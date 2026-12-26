@@ -1,0 +1,96 @@
+# 8m Double-Ended Naval Whaleboat (8.0m L x 2.30m W x 1.18m H)
+# Curved interior ribs, 4 thwarts, separate rudder node, bow rope coil
+# Grounded cleanly at z=0.0, +Y bow forward
+
+units("m")
+
+def m_hull(g) = g | mat("hull_cream", color=(0.84, 0.80, 0.71), metallic=0.04, roughness=0.56)
+def m_timber(g) = g | mat("teak_deck_wood", color=(0.56, 0.40, 0.24), metallic=0.0, roughness=0.72)
+def m_dark_wood(g) = g | mat("forged_anchor_iron", color=(0.28, 0.18, 0.11), metallic=0.05, roughness=0.78)
+def m_rope(g) = g | mat("blast_bag_canvas", color=(0.70, 0.58, 0.38), metallic=0.0, roughness=0.94)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.58, 0.26), metallic=0.86, roughness=0.34)
+
+# Double-ended whaleboat planform polygon in XY (+Y bow forward)
+def whale_pts(hb, hl, n=44) = [
+    (
+        hb * sin(2 * pi * i / n) * (1.0 - 0.17 * cos(2 * pi * i / n) * cos(2 * pi * i / n)),
+        hl * cos(2 * pi * i / n)
+    )
+    for i in range(n)
+]
+
+# 1. Stepped clinker hollow hull shell (solid bottom floor + 5 overlapping hollow rings)
+_floor = extrude2d(whale_pts(0.56, 2.86), 0.10, 0.25)
+_r1 = extrude2d(whale_pts(0.75, 3.24), 0.22, 0.41, holes=[whale_pts(0.54, 2.74)])
+_r2 = extrude2d(whale_pts(0.91, 3.52), 0.38, 0.57, holes=[whale_pts(0.70, 3.06)])
+_r3 = extrude2d(whale_pts(1.03, 3.74), 0.54, 0.73, holes=[whale_pts(0.84, 3.34)])
+_r4 = extrude2d(whale_pts(1.11, 3.90), 0.70, 0.90, holes=[whale_pts(0.95, 3.56)])
+_r5 = extrude2d(whale_pts(1.15, 4.00), 0.87, 1.06, holes=[whale_pts(1.01, 3.72)])
+hull_shell = _floor | add(_r1) | add(_r2) | add(_r3) | add(_r4) | add(_r5) | smooth(26) | m_hull()
+
+# 2. Dark oak external keel spine & angled stem/stern posts (grounded at z=0.0)
+_keel_bar = box(0.14, 5.76, 0.13, at=(0.0, 0.0, 0.065)) | bevel(sharp, 0.02, segs=1)
+_stem_fwd = box(0.12, 0.22, 1.38) | rot(-44, 0, 0) | move(0.0, 3.38, 0.59)
+_stem_aft = box(0.12, 0.22, 1.38) | rot(44, 0, 0) | move(0.0, -3.38, 0.59)
+keel_and_stems = _keel_bar | add(_stem_fwd) | add(_stem_aft) | m_dark_wood()
+
+# 3. Varnished timber gunwale capping rail, bow & stern breasthook decks
+_gunwale_ring = extrude2d(whale_pts(1.18, 4.03), 1.03, 1.12, holes=[whale_pts(0.98, 3.68)])
+_bow_deck = extrude2d([
+    (0.0, 3.84), (0.64, 2.86), (0.86, 2.38), (-0.86, 2.38), (-0.64, 2.86)
+], 0.90, 0.99)
+_stern_deck = extrude2d([
+    (0.0, -3.84), (-0.64, -2.86), (-0.86, -2.38), (0.86, -2.38), (0.64, -2.86)
+], 0.90, 0.99)
+gunwale_and_decks = _gunwale_ring | add(_bow_deck) | add(_stern_deck) | smooth(30) | m_timber()
+
+# 4. Curved interior wooden rib frames along inner hull wall
+def rib_hw(ry) = 0.96 * sqrt(max(0.15, 1.0 - (abs(ry) / 3.45) * (abs(ry) / 3.45) * 0.85))
+def rib_at(ry) = tube([(-rib_hw(ry), ry, 0.98), (-rib_hw(ry) * 0.86, ry, 0.62), (-rib_hw(ry) * 0.54, ry, 0.30), (0.0, ry, 0.23), (rib_hw(ry) * 0.54, ry, 0.30), (rib_hw(ry) * 0.86, ry, 0.62), (rib_hw(ry), ry, 0.98)], r=0.032, segs=6)
+
+_ribs = [rib_at(ry) for ry in [-2.20, -1.65, -1.10, -0.55, 0.0, 0.55, 1.10, 1.65, 2.20]]
+interior_ribs = add(_ribs) | m_dark_wood()
+
+# 5. Four interior wooden thwarts & slatted bilge floorboard gratings
+_thwart_1 = box(1.78, 0.34, 0.06, at=(0.0, 1.62, 0.74)) | bevel(sharp, 0.01, segs=1)
+_thwart_2 = box(1.94, 0.34, 0.06, at=(0.0, 0.54, 0.74)) | bevel(sharp, 0.01, segs=1)
+_thwart_3 = box(1.94, 0.34, 0.06, at=(0.0, -0.54, 0.74)) | bevel(sharp, 0.01, segs=1)
+_thwart_4 = box(1.78, 0.34, 0.06, at=(0.0, -1.62, 0.74)) | bevel(sharp, 0.01, segs=1)
+_side_knees = [
+    box(0.08, 0.20, 0.18, at=(sx * (0.82 if abs(ty) > 1.0 else 0.92), ty, 0.82))
+    for sx in [-1, 1] for ty in [-1.62, -0.54, 0.54, 1.62]
+]
+_bilge_slats = [
+    box(0.14, 4.10 if abs(sx) < 0.25 else 3.30, 0.038, at=(sx, 0.0, 0.268))
+    for sx in [-0.36, -0.18, 0.0, 0.18, 0.36]
+]
+thwarts_and_floorboards = _thwart_1 | add(_thwart_2) | add(_thwart_3) | add(_thwart_4) | add(_side_knees) | add(_bilge_slats) | m_timber()
+
+# 6. Coiled manila bow painter rope resting on forward breasthook deck (z=0.99)
+_c1 = torus(0.24, 0.034, segs=24, rings=10) | move(0.0, 2.86, 1.024)
+_c2 = torus(0.17, 0.032, segs=22, rings=10) | move(0.0, 2.86, 1.024)
+_c3 = torus(0.10, 0.028, segs=18, rings=10) | move(0.0, 2.86, 1.024)
+_c4 = torus(0.19, 0.028, segs=22, rings=10) | move(0.02, 2.85, 1.076)
+_tail = tube([(0.20, 2.98, 1.03), (0.14, 3.55, 1.07), (0.04, 3.96, 1.05)], r=0.028, segs=8)
+bow_rope_coil = _c1 | add(_c2) | add(_c3) | add(_c4) | add(_tail) | m_rope()
+
+# 7. Brass oarlocks & bow/stern lifting ring-bolts
+_oarlocks = [
+    cyl(0.028, 0.12, segs=10, z0=1.10, at=(sx * 1.08, oy, 0.0))
+    for sx in [-1, 1] for oy in [-1.15, -0.05, 1.05]
+]
+_ring_fwd = torus(0.085, 0.018, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, 3.96, 1.09)
+_ring_aft = torus(0.085, 0.018, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, -3.96, 1.09)
+oarlocks_hardware = add(_oarlocks) | add(_ring_fwd) | add(_ring_aft) | m_brass()
+
+# 8. Separate animated rudder node (blade + stock + tiller arm + pintle straps)
+_rudder_blade = box(0.075, 0.52, 0.78, at=(0.0, -4.08, 0.52)) | bevel(sharp, 0.012, segs=1)
+_rudder_stock = cyl(0.042, 1.04, segs=12, z0=0.16, at=(0.0, -3.90, 0.0))
+_pintle_top = box(0.09, 0.22, 0.05, at=(0.0, -3.86, 0.82))
+_pintle_bot = box(0.09, 0.26, 0.05, at=(0.0, -3.84, 0.42))
+_tiller = cyl(0.032, 0.92, segs=10, axis=y, at=(0.0, -3.46, 1.18)) | add(
+    sphere(0.042, segs=10) | move(0.0, -3.00, 1.18)
+)
+rudder = _rudder_blade | add(_rudder_stock) | add(_pintle_top) | add(_pintle_bot) | add(_tiller) | m_dark_wood()
+
+assert grounded(keel_and_stems, z=0.0), "whaleboat keel must rest cleanly at z=0.0"

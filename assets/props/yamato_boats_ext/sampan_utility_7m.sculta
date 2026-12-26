@@ -1,0 +1,92 @@
+# IJN 7m Flat-Bottomed Utility Sampan
+# Dimensions: ~7.0m (Y: -3.5 to +3.5) x ~1.86m beam x ~1.05m tall (prow)
+# Z-up, +Y = bow forward, flat bottom grounded cleanly at z = 0.0
+
+units("m")
+
+wood_hull    = (0.48, 0.34, 0.20)
+wood_dark    = (0.31, 0.21, 0.13)
+wood_oar     = (0.62, 0.49, 0.31)
+hull_oxide   = (0.42, 0.15, 0.11)
+iron_dark    = (0.16, 0.18, 0.20)
+rope_col     = (0.66, 0.56, 0.37)
+
+# Traditional flat-bottomed sampan cross-section (CCW): flared narrow bow, wide beam midships, square transom
+def sampan_sec(hw_bow, hw_mid, hw_aft, y_bow, y_stern) = [
+    (hw_bow, y_bow),
+    (hw_mid * 0.86, y_bow * 0.48),
+    (hw_mid, 0.10),
+    (hw_aft * 0.94, y_stern + 0.95),
+    (hw_aft, y_stern),
+    (-hw_aft, y_stern),
+    (-hw_aft * 0.94, y_stern + 0.95),
+    (-hw_mid, 0.10),
+    (-hw_mid * 0.86, y_bow * 0.48),
+    (-hw_bow, y_bow)
+]
+
+# 1. Flat-bottom lower anti-fouling plank base (grounded cleanly at z = 0.0)
+_bot_slab = loft([
+    (0.0, sampan_sec(0.24, 0.60, 0.46, 2.25, -3.10)),
+    (0.14, sampan_sec(0.28, 0.72, 0.54, 2.55, -3.26))
+])
+hull_bottom = _bot_slab | mat("hull_oxide_red", color=hull_oxide, metallic=0.05, roughness=0.76)
+
+# 2. Flared wooden hull shell with hollowed interior + upward-curved bow plank (prow)
+_hull_outer = loft([
+    (0.12, sampan_sec(0.28, 0.71, 0.53, 2.52, -3.24)),
+    (0.38, sampan_sec(0.33, 0.84, 0.64, 2.95, -3.40)),
+    (0.68, sampan_sec(0.36, 0.93, 0.70, 3.28, -3.50))
+])
+_hull_hollow = loft([
+    (0.16, sampan_sec(0.20, 0.63, 0.45, 2.18, -3.12)),
+    (0.42, sampan_sec(0.24, 0.75, 0.55, 2.60, -3.26)),
+    (0.84, sampan_sec(0.26, 0.84, 0.62, 2.95, -3.36))
+])
+# Iconic upward-sweeping curved bow stem plank (rotated at origin, then moved)
+_bow_plank_low = box(0.60, 0.09, 0.38) | bevel(sharp, 0.012, segs=1) | rot(-44, 0, 0) | move(0.0, 2.94, 0.40)
+_bow_plank_mid = box(0.66, 0.09, 0.40) | bevel(sharp, 0.012, segs=1) | rot(-28, 0, 0) | move(0.0, 3.22, 0.66)
+_bow_plank_top = box(0.62, 0.085, 0.30) | bevel(sharp, 0.012, segs=1) | rot(-16, 0, 0) | move(0.0, 3.36, 0.92)
+hull_wood = _hull_outer | cut(_hull_hollow) | add(_bow_plank_low) | add(_bow_plank_mid) | add(_bow_plank_top) | mat("teak_deck_wood", color=wood_hull, metallic=0.02, roughness=0.76)
+
+# 3. Dark timber gunwale rails, rub strakes, thwarts, floorboards & aft sculling platform
+_rub_r = tube([
+    (0.37, 3.26, 0.66), (0.81, 1.56, 0.66), (0.94, 0.10, 0.66),
+    (0.67, -2.52, 0.66), (0.71, -3.48, 0.66)
+], r=0.036, segs=8)
+_rub_l = tube([
+    (-0.37, 3.26, 0.66), (-0.81, 1.56, 0.66), (-0.94, 0.10, 0.66),
+    (-0.67, -2.52, 0.66), (-0.71, -3.48, 0.66)
+], r=0.036, segs=8)
+_floor_slats = [
+    box(0.16, 4.40 if abs(sx) < 0.25 else 3.80, 0.032, at=(sx, -0.35, 0.176))
+    for sx in [-0.38, -0.19, 0.0, 0.19, 0.38]
+]
+# 3 rowing/cargo cross thwarts + aft standing sculling deck
+_thwart_1 = box(1.42, 0.30, 0.052, at=(0.0, 1.25, 0.50)) | bevel(sharp, 0.008, segs=1)
+_thwart_2 = box(1.62, 0.30, 0.052, at=(0.0, 0.0, 0.50)) | bevel(sharp, 0.008, segs=1)
+_thwart_3 = box(1.46, 0.30, 0.052, at=(0.0, -1.25, 0.50)) | bevel(sharp, 0.008, segs=1)
+_aft_platform = box(1.24, 0.90, 0.055, at=(0.0, -2.85, 0.52)) | bevel(sharp, 0.008, segs=1)
+_bow_crossbeam = box(0.68, 0.14, 0.08, at=(0.0, 2.75, 0.66))
+interior_trim = _rub_r | add(_rub_l) | add(_floor_slats) | add(_thwart_1) | add(_thwart_2) | add(
+    _thwart_3
+) | add(_aft_platform) | add(_bow_crossbeam) | mat("wood_timber", color=wood_dark, metallic=0.02, roughness=0.80)
+
+# 4. Traditional Japanese sculling oar (ro) — single unified shape pivoting over stern pin
+_ro_loom = cyl(0.030, 1.35, segs=10, axis=y, at=(0.0, 0.55, 0.0))
+_ro_blade = box(0.13, 2.35, 0.032, at=(0.0, -1.15, 0.0)) | bevel(sharp, 0.006, segs=1)
+sculling_oar = (_ro_loom | add(_ro_blade)) | rot(10, 0, -12) | move(0.0, -3.44, 0.72) | mat("oar_ash_wood", color=wood_oar, metallic=0.0, roughness=0.68)
+
+# 5. Iron stern sculling pin bracket & mooring cleat
+_ro_pin = cyl(0.024, 0.18, segs=10, z0=0.66, at=(0.0, -3.44, 0.0))
+_pin_plate = box(0.24, 0.14, 0.04, at=(0.0, -3.44, 0.67))
+_cleat_fwd = box(0.28, 0.07, 0.07, at=(0.0, 2.75, 0.73))
+iron_hardware = _ro_pin | add(_pin_plate) | add(_cleat_fwd) | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.45)
+
+# 6. Coiled manila bow rope resting on forward crossbeam
+_coil_1 = torus(0.14, 0.024, segs=20, rings=8) | move(0.0, 2.38, 0.215)
+_coil_2 = torus(0.09, 0.022, segs=16, rings=8) | move(0.0, 2.38, 0.215)
+_painter = tube([(0.12, 2.45, 0.22), (0.08, 2.82, 0.72), (0.0, 3.38, 1.02)], r=0.020, segs=8)
+ropes = _coil_1 | add(_coil_2) | add(_painter) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.94)
+
+assert grounded(hull_bottom, z=0.0), "sampan_utility_7m flat bottom must rest at z=0.0"

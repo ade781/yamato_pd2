@@ -1,0 +1,139 @@
+# Heavy Naval Boat Hoisting Sling Assembly on Low Steel Deck Stand
+# Dimensions: ~2.60m wide (X) x ~0.95m deep (Y) x ~2.18m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+
+col_grey  = (0.31, 0.35, 0.38)
+col_iron  = (0.15, 0.17, 0.19)
+col_wire  = (0.28, 0.30, 0.32)
+col_brass = (0.76, 0.58, 0.24)
+col_wood  = (0.46, 0.32, 0.19)
+
+# 1. Low steel deck stowage stand (grounded at z=0.0)
+_skids = [
+    box(0.14, 0.90, 0.045, at=(sx * 1.10, 0.0, 0.0225)) | bevel(sharp, 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_cross_base = [
+    box(2.38, 0.11, 0.045, at=(0.0, sy * 0.34, 0.0225)) | bevel(sharp, 0.004, segs=1)
+    for sy in [-1, 1]
+]
+_bolt_tabs = [
+    box(0.10, 0.10, 0.026, at=(sx * 1.18, sy * 0.38, 0.013))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_uprights = [
+    box(0.08, 0.08, 1.06, at=(sx * 1.10, 0.0, 0.57))
+    for sx in [-1, 1]
+]
+_upright_braces = [
+    tube([(sx * 1.10, sy * 0.34, 0.045), (sx * 1.10, 0.0, 0.62)], r=0.024, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Spreader bar horizontal saddle rests at top of uprights
+_saddles = [
+    box(0.12, 0.22, 0.05, at=(sx * 1.10, 0.0, 1.10))
+    for sx in [-1, 1]
+]
+# Lower hook resting tray pads along deck stand
+_hook_pads = [
+    box(0.28, 0.24, 0.04, at=(hx, hy, 0.065))
+    for hx in [-0.72, 0.72] for hy in [-0.26, 0.26]
+]
+# Main horizontal heavy steel spreader bar (tubular + end flanges + collars)
+_spreader_tube = cyl(0.062, 2.52, segs=16, axis=x, at=(0.0, 0.0, 1.18))
+_spreader_caps = [
+    cyl(0.095, 0.045, segs=16, axis=x, at=(sx * 1.24, 0.0, 1.18))
+    for sx in [-1, 1]
+]
+_spreader_collars = [
+    cyl(0.082, 0.075, segs=16, axis=x, at=(cx, 0.0, 1.18))
+    for cx in [-0.88, -0.72, 0.0, 0.72, 0.88]
+]
+
+stand_and_bar = add(_skids) | add(_cross_base) | add(_bolt_tabs) | add(
+    _uprights
+) | add(_upright_braces) | add(_saddles) | add(_hook_pads) | add(
+    _spreader_tube
+) | add(_spreader_caps) | add(
+    _spreader_collars
+) | mat("kure_naval_grey", color=col_grey, metallic=0.62, roughness=0.52)
+
+# Wooden chafing strips inside the hook rest pads
+_wood_rests = [
+    box(0.22, 0.18, 0.025, at=(hx, hy, 0.096))
+    for hx in [-0.72, 0.72] for hy in [-0.26, 0.26]
+]
+wood_pads = add(_wood_rests) | mat("teak_deck_wood", color=col_wood, metallic=0.02, roughness=0.78)
+
+# 2. Four angled upper wire/chain bridle legs converging to central shackle & ring
+_top_shackle_pt = (0.0, 0.0, 1.94)
+_upper_legs = [
+    tube([(sx * 0.88, sy * 0.05, 1.24), _top_shackle_pt], r=0.020, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Four lower dropper wire legs hanging straight/angled from spreader bar to deck hooks
+_lower_legs = [
+    tube([(hx, 0.0, 1.12), (hx, hy, 0.26)], r=0.018, segs=10)
+    for hx in [-0.72, 0.72] for hy in [-0.26, 0.26]
+]
+# Thimble collars at wire ends
+_upper_thimbles = [
+    cyl(0.030, 0.06, segs=10, z0=1.22, at=(sx * 0.88, sy * 0.05, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_lower_thimbles = [
+    cyl(0.026, 0.06, segs=10, z0=1.08, at=(hx, 0.0, 0.0))
+    for hx in [-0.72, 0.72]
+]
+sling_wires = add(_upper_legs) | add(_lower_legs) | add(
+    _upper_thimbles
+) | add(_lower_thimbles) | mat("forged_wire_rope", color=col_wire, metallic=0.72, roughness=0.48)
+
+# 3. Forged iron central lifting ring, collector shackle, spreader pad-eyes & 4 lower shackles/hooks
+_top_ring = torus(0.115, 0.026, segs=18, rings=12) | rot(90, 0, 0) | move(0.0, 0.0, 2.06)
+_top_shackle = box(0.095, 0.068, 0.09, at=(0.0, 0.0, 1.93)) | bevel(sharp, 0.008, segs=1)
+_top_pin = cyl(0.022, 0.13, segs=12, axis=x, at=(0.0, 0.0, 1.94))
+
+# Upper attachment pad-eyes on spreader bar
+_up_eyes = [
+    cyl(0.036, 0.032, segs=12, axis=x, at=(sx * 0.88, 0.0, 1.25))
+    for sx in [-1, 1]
+]
+# Lower attachment pad-eyes on spreader bar
+_dn_eyes = [
+    cyl(0.034, 0.030, segs=12, axis=x, at=(hx, 0.0, 1.11))
+    for hx in [-0.72, 0.72]
+]
+# Lower heavy U-shackles & boat hooks resting on stand pads
+_bot_shackles = [
+    torus(0.045, 0.014, segs=12, rings=8) | rot(90, 0, 0) | move(hx, hy, 0.24)
+    for hx in [-0.72, 0.72] for hy in [-0.26, 0.26]
+]
+_bot_hooks = [
+    tube([
+        (hx, hy, 0.20), (hx, hy + 0.04, 0.14),
+        (hx, hy + 0.01, 0.105), (hx, hy - 0.05, 0.12), (hx, hy - 0.065, 0.165)
+    ], r=0.016, segs=10)
+    for hx in [-0.72, 0.72] for hy in [-0.26, 0.26]
+]
+# Deck hex bolts
+_bolts = [
+    cyl(0.016, 0.022, segs=6, z0=0.020, at=(sx * 1.18, sy * 0.38, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+hardware_iron = _top_ring | add(_top_shackle) | add(_top_pin) | add(
+    _up_eyes
+) | add(_dn_eyes) | add(_bot_shackles) | add(_bot_hooks) | add(
+    _bolts
+) | mat("forged_anchor_iron", color=col_iron, metallic=0.80, roughness=0.42)
+
+# 4. Brass load-rating plate & central collar pin cap
+_plaque = box(0.26, 0.018, 0.085, at=(0.0, -0.082, 1.18)) | bevel(sharp, 0.003, segs=1)
+_brass_caps = [
+    cyl(0.026, 0.024, segs=10, axis=x, at=(sx * 0.072, 0.0, 1.94))
+    for sx in [-1, 1]
+]
+brass_trim = _plaque | add(_brass_caps) | mat("naval_brass", color=col_brass, metallic=0.86, roughness=0.30)
+
+assert grounded(stand_and_bar, z=0.0), "boat slings stand must sit on z=0"

@@ -1,0 +1,66 @@
+# WWII Naval Kapok Lifebuoy Ring (Orange/White Striped) on Low Deck Display Stand
+# Grounded at z=0.0, facing +Y (forward)
+
+orange_col = (0.86, 0.31, 0.08)
+white_col  = (0.91, 0.90, 0.86)
+rope_col   = (0.64, 0.53, 0.34)
+strap_col  = (0.48, 0.44, 0.36)
+steel_col  = (0.31, 0.34, 0.37)
+
+# Low naval steel deck stand grounded at z=0.0
+_base = box(0.74, 0.38, 0.042, at=(0.0, 0.0, 0.021)) | bevel(sharp, 0.008, segs=1)
+_bolt_pts = [(-0.31, -0.13), (-0.31, 0.13), (0.31, -0.13), (0.31, 0.13)]
+_bolts = [cyl(0.018, 0.022, segs=6, z0=0.040, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts]
+# Twin vertical stanchions + diagonal rear braces + curved cradle arms holding the ring
+_post_l = box(0.055, 0.065, 0.62, at=(-0.24, -0.05, 0.35)) | bevel(sharp, 0.006, segs=1)
+_post_r = box(0.055, 0.065, 0.62, at=(0.24, -0.05, 0.35)) | bevel(sharp, 0.006, segs=1)
+_cross_bar = box(0.54, 0.048, 0.048, at=(0.0, -0.05, 0.22)) | bevel(sharp, 0.005, segs=1)
+_brace_l = box(0.042, 0.042, 0.28) | rot(-32, 0, 0) | move(-0.24, -0.115, 0.145)
+_brace_r = box(0.042, 0.042, 0.28) | rot(-32, 0, 0) | move(0.24, -0.115, 0.145)
+# Forward cradle hooks catching the bottom-outer edge of the buoy
+_hook_l = box(0.052, 0.18, 0.042, at=(-0.24, 0.04, 0.26)) | bevel(sharp, 0.005, segs=1)
+_hook_r = box(0.052, 0.18, 0.042, at=(0.24, 0.04, 0.26)) | bevel(sharp, 0.005, segs=1)
+_lip_l  = box(0.052, 0.032, 0.085, at=(-0.24, 0.12, 0.30))
+_lip_r  = box(0.052, 0.032, 0.085, at=(0.24, 0.12, 0.30))
+deck_stand = _base | add(_bolts) | add(_post_l) | add(_post_r) | add(_cross_bar) | add(_brace_l) | add(_brace_r) | add(_hook_l) | add(_hook_r) | add(_lip_l) | add(_lip_r) | mat("kure_naval_grey", color=steel_col, metallic=0.74, roughness=0.45)
+
+# Main lifebuoy center: (0.0, 0.038, 0.62), upright in X-Z plane facing +Y
+_cz = 0.62
+_cy = 0.038
+_R = 0.32
+_r_tube = 0.082
+
+# Base orange torus (rotated X=90 at origin BEFORE move)
+ring_orange = torus(_R, _r_tube, segs=40, rings=20) | rot(90, 0, 0) | move(0.0, _cy, _cz) | mat("kapok_orange", color=orange_col, metallic=0.0, roughness=0.72)
+
+# 4 crisp white painted band arcs slightly proud of the orange torus (at 45, 135, 225, 315 deg)
+def white_band(deg_center) = (
+    tube([
+        (
+            _R * cos((deg_center - 19 + i * 38 / 10) * pi / 180),
+            _cy,
+            _cz + _R * sin((deg_center - 19 + i * 38 / 10) * pi / 180)
+        )
+        for i in range(11)
+    ], r=_r_tube + 0.004, segs=18)
+)
+ring_white = white_band(45) | add(white_band(135)) | add(white_band(225)) | add(white_band(315)) | mat("kapok_white", color=white_col, metallic=0.0, roughness=0.74)
+
+# 4 canvas beckets/straps holding the grab line at 0, 90, 180, 270 deg
+def becket_strap(deg_c) = (
+    box(0.036, 0.184, 0.184) | bevel(sharp, 0.008, segs=1) | rot(0, deg_c, 0) | move(_R * cos(deg_c * pi / 180), _cy, _cz + _R * sin(deg_c * pi / 180))
+)
+canvas_beckets = becket_strap(0) | add(becket_strap(90)) | add(becket_strap(180)) | add(becket_strap(270)) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.90)
+
+# Perimeter Manila grab-line rope forming 4 drooping loops around the lifebuoy
+_rope_pts = [
+    (
+        (0.415 + 0.038 * abs(sin(2 * (2 * pi * (i % 48) / 48)))) * cos(2 * pi * (i % 48) / 48),
+        _cy + 0.012 * sin(4 * (2 * pi * (i % 48) / 48)),
+        _cz + (0.415 + 0.038 * abs(sin(2 * (2 * pi * (i % 48) / 48)))) * sin(2 * pi * (i % 48) / 48)
+    )
+    for i in range(49)
+]
+grab_rope = tube(_rope_pts, r=0.013, segs=10) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.95)
+
+assert grounded(deck_stand, z=0.0), "kapok_life_ring_single must sit on z=0"

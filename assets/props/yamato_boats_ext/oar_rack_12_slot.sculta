@@ -1,0 +1,113 @@
+# Naval 12-Slot Boat Oar Rack (~2.44m span with oars, rack 1.48m x 0.78m x 1.46m)
+# Grounded at z=0.0, +Y forward, double-sided A-frame (6 oars front -Y, 6 oars rear +Y)
+
+kure_naval_grey = (0.29, 0.33, 0.36)
+forged_iron     = (0.14, 0.16, 0.18)
+wood_timber     = (0.43, 0.31, 0.19)
+ash_oar_wood    = (0.64, 0.50, 0.32)
+naval_brass     = (0.78, 0.60, 0.25)
+
+# Deck skid base plates & bolted anchor flanges (grounded at z=0.0)
+_skid_l = box(0.14, 0.80, 0.040, at=(-0.62, 0.0, 0.020)) | bevel(sharp, 0.005, segs=1)
+_skid_r = box(0.14, 0.80, 0.040, at=(0.62, 0.0, 0.020)) | bevel(sharp, 0.005, segs=1)
+_bolt_pts = [(-0.62, -0.35), (-0.62, 0.35), (0.62, -0.35), (0.62, 0.35)]
+_anchor_bolts = [cyl(0.015, 0.022, segs=6, z0=0.036, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts]
+
+# Twin steel A-frame side uprights (x = +-0.62)
+_post_fl = box(0.055, 0.055, 1.38) | rot(-9.0, 0, 0) | move(-0.62, -0.20, 0.71)
+_post_rl = box(0.055, 0.055, 1.38) | rot(9.0, 0, 0) | move(-0.62, 0.20, 0.71)
+_post_fr = box(0.055, 0.055, 1.38) | rot(-9.0, 0, 0) | move(0.62, -0.20, 0.71)
+_post_rr = box(0.055, 0.055, 1.38) | rot(9.0, 0, 0) | move(0.62, 0.20, 0.71)
+
+# Top gusset caps joining each A-frame pair
+_top_cap_l = box(0.072, 0.24, 0.055, at=(-0.62, 0.0, 1.39)) | bevel(sharp, 0.006, segs=1)
+_top_cap_r = box(0.072, 0.24, 0.055, at=(0.62, 0.0, 1.39)) | bevel(sharp, 0.006, segs=1)
+
+# Horizontal side tie-bars and longitudinal steel cross-braces
+_side_tie_lo_l = box(0.042, 0.56, 0.042, at=(-0.62, 0.0, 0.24))
+_side_tie_lo_r = box(0.042, 0.56, 0.042, at=(0.62, 0.0, 0.24))
+_side_tie_hi_l = box(0.042, 0.36, 0.042, at=(-0.62, 0.0, 0.88))
+_side_tie_hi_r = box(0.042, 0.36, 0.042, at=(0.62, 0.0, 0.88))
+_long_tie_lo = box(1.24, 0.048, 0.048, at=(0.0, 0.0, 0.24))
+_long_tie_hi = box(1.24, 0.048, 0.048, at=(0.0, 0.0, 1.36))
+
+# Rear & front cantilevered steel peg brackets (6 tiers on both -Y and +Y faces)
+_tier_z = [0.22, 0.42, 0.62, 0.82, 1.02, 1.22]
+_pegs_f = [
+    box(0.044, 0.14, 0.028, at=(sx, -(0.305 - (tz - 0.18) * 0.158) - 0.055, tz))
+    for sx in [-0.62, 0.62] for tz in _tier_z
+]
+_pegs_r = [
+    box(0.044, 0.14, 0.028, at=(sx, (0.305 - (tz - 0.18) * 0.158) + 0.055, tz))
+    for sx in [-0.62, 0.62] for tz in _tier_z
+]
+
+# Turned-up keeper lips at ends of each bracket peg
+_lips_f = [
+    box(0.044, 0.020, 0.048, at=(sx, -(0.305 - (tz - 0.18) * 0.158) - 0.120, tz + 0.024))
+    for sx in [-0.62, 0.62] for tz in _tier_z
+]
+_lips_r = [
+    box(0.044, 0.020, 0.048, at=(sx, (0.305 - (tz - 0.18) * 0.158) + 0.120, tz + 0.024))
+    for sx in [-0.62, 0.62] for tz in _tier_z
+]
+
+rack_steel = _skid_l | add(_skid_r) | add(_anchor_bolts) | add(_post_fl) | add(_post_rl) | add(_post_fr) | add(_post_rr) | add(_top_cap_l) | add(_top_cap_r) | add(_side_tie_lo_l) | add(_side_tie_lo_r) | add(_side_tie_hi_l) | add(_side_tie_hi_r) | add(_long_tie_lo) | add(_long_tie_hi) | add(_pegs_f) | add(_pegs_r) | add(_lips_f) | add(_lips_r) | mat("kure_naval_grey", color=kure_naval_grey, metallic=0.62, roughness=0.52)
+
+# Wooden cradle liner blocks on pegs + lower deck cross plank
+_wood_plank = box(1.16, 0.24, 0.032, at=(0.0, 0.0, 0.28)) | bevel(sharp, 0.005, segs=1)
+_cradles_f = [
+    box(0.056, 0.105, 0.018, at=(sx, -(0.305 - (tz - 0.18) * 0.158) - 0.062, tz + 0.021))
+    for sx in [-0.62, 0.62] for tz in _tier_z
+]
+_cradles_r = [
+    box(0.056, 0.105, 0.018, at=(sx, (0.305 - (tz - 0.18) * 0.158) + 0.062, tz + 0.021))
+    for sx in [-0.62, 0.62] for tz in _tier_z
+]
+rack_wood = _wood_plank | add(_cradles_f) | add(_cradles_r) | mat("wood_timber", color=wood_timber, metallic=0.05, roughness=0.72)
+
+# 12 Ash Oars (6 front -Y, 6 rear +Y), each resting cleanly on cradle pads at tz + 0.052
+_oar_y = [-(0.305 - (tz - 0.18) * 0.158) - 0.066 for tz in _tier_z] + [(0.305 - (tz - 0.18) * 0.158) + 0.066 for tz in _tier_z]
+_oar_z = _tier_z + _tier_z
+
+_oar_shafts = [
+    cyl(0.022, 1.48, segs=14, axis=x, at=(-0.18, _oar_y[i], _oar_z[i] + 0.052))
+    for i in range(12)
+]
+_oar_grips = [
+    cyl(0.015, 0.30, segs=12, axis=x, at=(-1.06, _oar_y[i], _oar_z[i] + 0.052))
+    for i in range(12)
+]
+_oar_grip_caps = [
+    sphere(0.016, segs=10, rings=8) | move(-1.21, _oar_y[i], _oar_z[i] + 0.052)
+    for i in range(12)
+]
+# Flat tapered oar blades extending toward +X (0.54 .. 1.22)
+_oar_blades = [
+    box(0.64, 0.016, 0.118, at=(0.86, _oar_y[i], _oar_z[i] + 0.052)) | bevel(sharp, 0.005, segs=1)
+    for i in range(12)
+]
+_oar_necks = [
+    box(0.14, 0.026, 0.068, at=(0.55, _oar_y[i], _oar_z[i] + 0.052)) | bevel(sharp, 0.006, segs=1)
+    for i in range(12)
+]
+oars_wood = add(_oar_shafts) | add(_oar_grips) | add(_oar_grip_caps) | add(_oar_blades) | add(_oar_necks) | mat("ash_oar_wood", color=ash_oar_wood, metallic=0.04, roughness=0.58)
+
+# Brass oar loom collars, stop rings & blade tip wear-bands
+_brass_collars = [
+    cyl(0.026, 0.15, segs=14, axis=x, at=(-0.44, _oar_y[i], _oar_z[i] + 0.052))
+    for i in range(12)
+]
+_brass_stops = [
+    cyl(0.032, 0.024, segs=14, axis=x, at=(-0.35, _oar_y[i], _oar_z[i] + 0.052))
+    for i in range(12)
+]
+_brass_tips = [
+    box(0.055, 0.020, 0.122, at=(1.185, _oar_y[i], _oar_z[i] + 0.052)) | bevel(sharp, 0.003, segs=1)
+    for i in range(12)
+]
+# Brass ID plaque on top longitudinal cross-bar
+_plaque = box(0.24, 0.012, 0.042, at=(0.0, -0.028, 1.36))
+oar_brass = add(_brass_collars) | add(_brass_stops) | add(_brass_tips) | add(_plaque) | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)
+
+assert grounded(rack_steel, z=0.0), "oar rack steel skids must sit on z=0.0"

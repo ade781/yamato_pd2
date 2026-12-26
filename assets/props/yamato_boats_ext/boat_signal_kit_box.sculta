@@ -1,0 +1,83 @@
+# IJN Compact Boat Signal & Flare Kit Box with hinged hatch_lid, brass clasps & side grab handles
+# Dimensions: ~0.82m wide (X) x ~0.50m deep (Y) x ~0.46m tall (Z)
+# Z-up, +Y forward (brass clasps & hazard stripe face +Y), base grounded cleanly at z = 0.0
+# Animation node: hatch_lid (hinged lid pivoted cleanly at rear -Y top edge)
+
+kure_grey   = (0.31, 0.35, 0.39)
+lid_grey    = (0.35, 0.39, 0.43)
+dark_iron   = (0.14, 0.16, 0.18)
+brass_col   = (0.78, 0.59, 0.24)
+red_warn    = (0.68, 0.16, 0.12)
+
+# 1. Grounded base corner feet & main reinforced naval steel chest body (z = 0.0..0.37)
+_feet = [
+    box(0.11, 0.11, 0.036, at=(sx * 0.31, sy * 0.175, 0.018)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_body = box(0.76, 0.46, 0.33, at=(0.0, 0.0, 0.201)) | bevel(sharp, 0.010, segs=1)
+_rim_lip = box(0.79, 0.49, 0.030, at=(0.0, 0.0, 0.362)) | bevel(sharp, 0.005, segs=1)
+_base_flange = box(0.79, 0.49, 0.026, at=(0.0, 0.0, 0.048))
+# Vertical stiffening ribs on front (+Y), rear (-Y), and sides (±X)
+_ribs_fb = [
+    box(0.032, 0.022, 0.27, at=(rx, sy * 0.236, 0.201))
+    for rx in [-0.24, 0.24] for sy in [-1, 1]
+]
+_ribs_s = [
+    box(0.022, 0.032, 0.27, at=(sx * 0.386, ry, 0.201))
+    for sx in [-1, 1] for ry in [-0.11, 0.11]
+]
+box_body = add(_feet) | add(_body) | add(_rim_lip) | add(_base_flange) | add(_ribs_fb) | add(_ribs_s) | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+
+# 2. Hazard red warning stripe wrapping front (+Y) and both sides (±X)
+_stripe_f = box(0.766, 0.014, 0.056, at=(0.0, 0.233, 0.245))
+_stripe_s = [
+    box(0.014, 0.466, 0.056, at=(sx * 0.383, 0.0, 0.245))
+    for sx in [-1, 1]
+]
+hazard_stripe = _stripe_f | add(_stripe_s) | mat("danger_red", color=red_warn, metallic=0.10, roughness=0.62)
+
+# 3. Separate hinged animation node: hatch_lid (seated flush on rim z = 0.377..0.445)
+_lid_slab = box(0.80, 0.50, 0.056, at=(0.0, 0.0, 0.405)) | bevel(sharp, 0.009, segs=1)
+_lid_dome = box(0.68, 0.38, 0.026, at=(0.0, 0.0, 0.438)) | bevel(sharp, 0.008, segs=1)
+_lid_ribs = [
+    box(0.028, 0.34, 0.018, at=(rx, 0.0, 0.453))
+    for rx in [-0.22, 0.0, 0.22]
+]
+hatch_lid = _lid_slab | add(_lid_dome) | add(_lid_ribs) | mat("hatch_lid_grey", color=lid_grey, metallic=0.62, roughness=0.48)
+
+# 4. Rear dark-iron barrel hinges (-Y edge) & corner reinforcing brackets
+_hinges = [
+    cyl(0.018, 0.095, segs=12, axis=x, at=(hx, -0.252, 0.377))
+    for hx in [-0.24, 0.24]
+]
+_corners = [
+    box(0.052, 0.052, 0.052, at=(sx * 0.365, sy * 0.215, 0.068))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+iron_hardware = add(_hinges) | add(_corners) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+# 5. Brass front toggle clasps (+Y face), brass nameplate, and side U-shaped grab handles
+_clasps = [
+    (
+        box(0.048, 0.026, 0.088, at=(cx, 0.248, 0.365))
+        | add(box(0.036, 0.024, 0.040, at=(cx, 0.258, 0.398)))
+        | add(box(0.060, 0.020, 0.024, at=(cx, 0.252, 0.320)))
+    )
+    for cx in [-0.22, 0.22]
+]
+_plaque = box(0.20, 0.012, 0.066, at=(0.0, 0.236, 0.145)) | bevel(sharp, 0.003, segs=1)
+_handle_l = tube([
+    (-0.382, -0.095, 0.225), (-0.432, -0.095, 0.225),
+    (-0.432, 0.095, 0.225), (-0.382, 0.095, 0.225)
+], r=0.013, segs=10)
+_handle_r = tube([
+    (0.382, -0.095, 0.225), (0.432, -0.095, 0.225),
+    (0.432, 0.095, 0.225), (0.382, 0.095, 0.225)
+], r=0.013, segs=10)
+_handle_plates = [
+    box(0.018, 0.042, 0.056, at=(sx * 0.388, ry, 0.225))
+    for sx in [-1, 1] for ry in [-0.095, 0.095]
+]
+brass_hardware = add(_clasps) | add(_plaque) | add(_handle_l) | add(_handle_r) | add(_handle_plates) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.26)
+
+assert grounded(box_body, z=0.0), "signal kit box must sit on z=0"

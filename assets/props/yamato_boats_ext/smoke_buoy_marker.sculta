@@ -1,0 +1,71 @@
+# Naval Man-Overboard Smoke / Calcium Flare Buoy on Sloped Release Cradle
+# (~0.56m x 0.78m x 1.06m), Grounded at z=0.0, chute sloped toward +Y
+
+grey_col   = (0.31, 0.35, 0.38)
+iron_col   = (0.14, 0.16, 0.18)
+orange_col = (0.86, 0.26, 0.08)
+white_col  = (0.90, 0.89, 0.85)
+brass_col  = (0.78, 0.58, 0.24)
+red_col    = (0.70, 0.14, 0.10)
+
+# Heavy steel deck mounting plate & hex anchor bolts grounded at z=0.0
+_base_plate = box(0.48, 0.68, 0.032, at=(0.0, 0.0, 0.016)) | bevel(sharp, 0.005, segs=1)
+_bolt_pts = [(-0.19, -0.28), (-0.19, 0.0), (-0.19, 0.28), (0.19, -0.28), (0.19, 0.0), (0.19, 0.28)]
+_base_bolts = [cyl(0.015, 0.022, segs=6, z0=0.030, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+cradle_base = _base_plate | add(_base_bolts) | mat("forged_anchor_iron", color=iron_col, metallic=0.78, roughness=0.46)
+
+# Twin A-frame cradle stanchions supporting sloped launch chute
+_front_legs = [
+    tube([(sx * 0.18, 0.22, 0.03), (sx * 0.18, 0.16, 0.58)], r=0.022, segs=10)
+    for sx in [-1, 1]
+]
+_rear_legs = [
+    tube([(sx * 0.18, -0.22, 0.03), (sx * 0.18, -0.18, 0.78)], r=0.022, segs=10)
+    for sx in [-1, 1]
+]
+_diag_braces = [
+    tube([(sx * 0.18, -0.22, 0.14), (sx * 0.18, 0.16, 0.52)], r=0.014, segs=8)
+    for sx in [-1, 1]
+]
+_cross_low = cyl(0.018, 0.38, segs=10, axis=x, at=(0.0, 0.0, 0.36))
+_cross_rear = cyl(0.018, 0.38, segs=10, axis=x, at=(0.0, -0.18, 0.72))
+
+# Sloped chute rails (angled 28 deg downward toward +Y)
+# Build at origin along Y (length 0.72), rotate around X by -28 deg (+Y tilts down toward -Z!)
+_rail_l = box(0.032, 0.72, 0.042, at=(-0.18, 0.0, 0.0))
+_rail_r = box(0.032, 0.72, 0.042, at=(0.18, 0.0, 0.0))
+_saddle_a = box(0.38, 0.056, 0.028, at=(0.0, -0.20, 0.022))
+_saddle_b = box(0.38, 0.056, 0.028, at=(0.0, 0.20, 0.022))
+_rear_stop = box(0.38, 0.034, 0.22, at=(0.0, -0.34, 0.12)) | bevel(sharp, 0.005, segs=1)
+_chute = (_rail_l | add(_rail_r) | add(_saddle_a) | add(_saddle_b) | add(_rear_stop)) | rot(-28, 0, 0) | move(0.0, 0.02, 0.66)
+
+cradle_frame = add(_front_legs) | add(_rear_legs) | add(_diag_braces) | add(_cross_low) | add(_cross_rear) | add(_chute) | mat("kure_naval_grey", color=grey_col, metallic=0.60, roughness=0.52)
+
+# Cylindrical smoke/calcium flare buoy resting on sloped chute (axis along tilted Y)
+_buoy_cyl = cyl(0.132, 0.60, segs=28, axis=y, at=(0.0, 0.0, 0.0))
+_cap_f = sphere(0.132, segs=24, rings=12, at=(0.0, 0.30, 0.0))
+_cap_b = sphere(0.132, segs=24, rings=12, at=(0.0, -0.30, 0.0))
+_float_collar = cyl(0.158, 0.12, segs=28, axis=y, at=(0.0, 0.04, 0.0)) | bevel(sharp, 0.012, segs=1)
+smoke_buoy_body = (_buoy_cyl | add(_cap_f) | add(_cap_b) | add(_float_collar)) | smooth(45) | rot(-28, 0, 0) | move(0.0, 0.02, 0.825) | mat("smoke_buoy_orange", color=orange_col, metallic=0.18, roughness=0.54)
+
+# High-visibility white reflective bands on buoy canister
+_band_f = cyl(0.138, 0.072, segs=28, axis=y, at=(0.0, 0.20, 0.0))
+_band_b = cyl(0.138, 0.072, segs=28, axis=y, at=(0.0, -0.18, 0.0))
+buoy_stripes = (_band_f | add(_band_b)) | smooth(45) | rot(-28, 0, 0) | move(0.0, 0.02, 0.825) | mat("life_ring_white", color=white_col, metallic=0.05, roughness=0.66)
+
+# Brass retaining hoop, percussion cap, ignition plug & pull lug
+_hoop = torus(0.145, 0.011, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -0.08, 0.0)
+_perc_cap = cyl(0.046, 0.058, segs=16, axis=y, at=(0.0, -0.43, 0.0))
+_ign_lug = cyl(0.022, 0.068, segs=12, z0=0.12, at=(0.0, 0.18, 0.0))
+buoy_brass = (_hoop | add(_perc_cap) | add(_ign_lug)) | rot(-28, 0, 0) | move(0.0, 0.02, 0.825) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.32)
+
+# Hinged quick-release trip lever mechanism on right side (+X)
+_lever_pivot = cyl(0.022, 0.44, segs=12, axis=x, at=(0.0, 0.20, 0.56))
+_lever_arm = tube([(0.22, 0.20, 0.56), (0.25, 0.24, 0.82), (0.25, 0.28, 1.00)], r=0.015, segs=10)
+_stop_finger = box(0.036, 0.034, 0.28, at=(0.0, 0.34, 0.08)) | rot(-28, 0, 0) | move(0.0, 0.02, 0.66)
+_lever_link = tube([(0.0, 0.20, 0.56), (0.0, 0.31, 0.58)], r=0.014, segs=10)
+_lever_grip = cyl(0.022, 0.12, segs=12, z0=0.96, at=(0.25, 0.28, 0.0))
+release_lever = _lever_pivot | add(_lever_arm) | add(_stop_finger) | add(_lever_link) | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.46)
+lever_handle = _lever_grip | mat("danger_red", color=red_col, metallic=0.08, roughness=0.58)
+
+assert grounded(cradle_base, z=0.0), "smoke buoy cradle must sit on z=0"

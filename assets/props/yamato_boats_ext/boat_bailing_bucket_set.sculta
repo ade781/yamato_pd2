@@ -1,0 +1,86 @@
+# IJN Naval Deck Bailing Bucket Set (nested pair + companion upright bucket on deck mat)
+# Dimensions: ~0.92m wide (X) x ~0.58m deep (Y) x ~0.62m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+
+mat_coir     = (0.52, 0.42, 0.27)
+rope_col     = (0.66, 0.55, 0.36)
+oak_wood     = (0.44, 0.31, 0.19)
+galv_steel   = (0.48, 0.51, 0.53)
+dark_iron    = (0.16, 0.18, 0.20)
+brass_col    = (0.76, 0.58, 0.24)
+
+# Closed revolve profile for a hollow tapered bucket (outer bottom r_bot, outer top r_top, height h, wall thickness t)
+def bucket_shell(r_bot, r_top, h, t) = revolve([
+    (0.0, 0.0),
+    (r_bot, 0.0),
+    (r_top, h),
+    (r_top - t, h),
+    (r_bot - t, t * 1.4),
+    (0.0, t * 1.4)
+], segs=24)
+
+def bucket_hoops(r_bot, r_top, h) = (
+    torus(r_bot + (r_top - r_bot) * 0.18 + 0.004, 0.009, segs=24, rings=8) | move(0.0, 0.0, h * 0.18)
+    | add(torus(r_bot + (r_top - r_bot) * 0.56 + 0.004, 0.009, segs=24, rings=8) | move(0.0, 0.0, h * 0.56))
+    | add(torus(r_top + 0.004, 0.011, segs=24, rings=8) | move(0.0, 0.0, h - 0.020))
+)
+
+def ear_lugs(r_top, h) = (
+    box(0.018, 0.040, 0.056, at=(r_top + 0.008, 0.0, h - 0.010))
+    | add(box(0.018, 0.040, 0.056, at=(-(r_top + 0.008), 0.0, h - 0.010)))
+)
+
+def bail_arc(r_span, z_base, lift, tilt_deg) = (
+    tube([
+        (r_span * cos(pi * i / 16), 0.0, lift * sin(pi * i / 16))
+        for i in range(17)
+    ], r=0.011, segs=8)
+    | rot(tilt_deg, 0, 0)
+    | move(0.0, 0.0, z_base)
+)
+
+# 1. Woven coir deck mat grounded at z = 0.0
+_mat_slab = box(0.92, 0.56, 0.022, at=(0.0, 0.0, 0.011)) | bevel(sharp, 0.006, segs=1)
+_mat_slats = [
+    box(0.86, 0.028, 0.008, at=(0.0, -0.22 + i * 0.055, 0.024))
+    for i in range(9)
+]
+_mat_trim = tube([
+    (-0.46, -0.28, 0.014), (0.46, -0.28, 0.014),
+    (0.46, 0.28, 0.014), (-0.46, 0.28, 0.014), (-0.46, -0.28, 0.014)
+], r=0.013, segs=8)
+deck_mat = _mat_slab | add(_mat_slats) | add(_mat_trim) | mat("coir_deck_mat", color=mat_coir, metallic=0.0, roughness=0.95)
+
+# 2. Nested stack of 2 wooden oak buckets (left side at x = -0.20, y = 0.01)
+_b1 = bucket_shell(0.130, 0.172, 0.30, 0.016) | move(-0.20, 0.01, 0.022)
+_b2 = bucket_shell(0.114, 0.154, 0.28, 0.015) | move(-0.20, 0.01, 0.155)
+oak_buckets = _b1 | add(_b2) | mat("teak_deck_wood", color=oak_wood, metallic=0.0, roughness=0.78)
+
+# 3. Companion galvanized steel bailing bucket (right side at x = 0.23, y = -0.02)
+_b3 = bucket_shell(0.122, 0.164, 0.29, 0.012) | move(0.23, -0.02, 0.022)
+galv_bucket = _b3 | mat("forecastle_steel", color=galv_steel, metallic=0.72, roughness=0.40)
+
+# 4. Iron hoops and rim ear lugs for all 3 buckets
+_h1 = bucket_hoops(0.130, 0.172, 0.30) | move(-0.20, 0.01, 0.022)
+_h2 = bucket_hoops(0.114, 0.154, 0.28) | move(-0.20, 0.01, 0.155)
+_h3 = bucket_hoops(0.122, 0.164, 0.29) | move(0.23, -0.02, 0.022)
+_l1 = ear_lugs(0.172, 0.30) | move(-0.20, 0.01, 0.022)
+_l2 = ear_lugs(0.154, 0.28) | move(-0.20, 0.01, 0.155)
+_l3 = ear_lugs(0.164, 0.29) | move(0.23, -0.02, 0.022)
+iron_hoops = _h1 | add(_h2) | add(_h3) | add(_l1) | add(_l2) | add(_l3) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+# 5. Rope bail handles arched neatly above/outside each bucket
+_r1 = bail_arc(0.178, 0.326, 0.14, 72) | move(-0.20, 0.01, 0.0)
+_r2 = bail_arc(0.158, 0.440, 0.17, -16) | move(-0.20, 0.01, 0.0)
+_r3 = bail_arc(0.168, 0.318, 0.18, -14) | move(0.23, -0.02, 0.0)
+rope_bails = _r1 | add(_r2) | add(_r3) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.92)
+
+# 6. Small brass tag rivets on ear lugs
+_rivets = [
+    cyl(0.010, 0.028, segs=8, axis=x, at=(cx + sx * r_off, cy, cz))
+    for (cx, cy, cz, r_off) in [(-0.20, 0.01, 0.318, 0.180), (-0.20, 0.01, 0.430, 0.162), (0.23, -0.02, 0.308, 0.172)]
+    for sx in [-1, 1]
+]
+brass_rivets = add(_rivets) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(deck_mat, z=0.0), "deck mat must sit on z=0"

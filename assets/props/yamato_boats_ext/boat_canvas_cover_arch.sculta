@@ -1,0 +1,96 @@
+# IJN Stored Deck Boat Arched Steel Hoop Frame & Draped Folded Canvas Weather Cover
+# Dimensions: ~1.58m wide (X) x ~3.24m long (Y) x ~1.18m tall (Z)
+# Z-up, +Y forward (open exposed steel arches at +Y, draped folded canvas at -Y..center)
+
+kure_grey   = (0.30, 0.34, 0.38)
+canvas_col  = (0.72, 0.67, 0.55)
+strap_col   = (0.44, 0.40, 0.32)
+dark_iron   = (0.15, 0.17, 0.19)
+rope_col    = (0.64, 0.53, 0.34)
+brass_col   = (0.76, 0.58, 0.24)
+
+def arch_pts(rx, rz, z0, n=20) = [
+    (rx * cos(pi * i / n), 0.0, z0 + rz * sin(pi * i / n))
+    for i in range(n + 1)
+]
+
+# Outer & inner arch profile polygon for thick draped canvas canopy
+def canopy_shell_pts(rx, rz, z0, thick, n=24) = (
+    [(rx * cos(pi * i / n), z0 + rz * sin(pi * i / n)) for i in range(n + 1)]
+    + [((rx - thick) * cos(pi * (n - i) / n), z0 + (rz - thick) * sin(pi * (n - i) / n)) for i in range(n + 1)]
+)
+
+# 1. Grounded longitudinal steel base rails & bolted mounting pads (z = 0.0)
+_base_rails = [
+    box(0.08, 3.20, 0.06, at=(sx * 0.72, 0.0, 0.03)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1]
+]
+_cross_ties = [
+    box(1.50, 0.07, 0.05, at=(0.0, ty, 0.025))
+    for ty in [-1.52, -0.52, 0.52, 1.52]
+]
+_hoop_sockets = [
+    cyl(0.042, 0.10, segs=12, z0=0.05, at=(sx * 0.72, hy, 0.0))
+    for sx in [-1, 1] for hy in [-1.42, -0.48, 0.48, 1.42]
+]
+# 4 arched steel tubular hoops spanning X at y = -1.42, -0.48, 0.48, 1.42
+_hoops = [
+    tube(arch_pts(0.72, 0.96, 0.14, 22), r=0.026, segs=10) | move(0.0, hy, 0.0)
+    for hy in [-1.42, -0.48, 0.48, 1.42]
+]
+# Central ridge pole and 2 side purlin bars linking the arches
+_ridge = cyl(0.024, 2.98, segs=10, axis=y, at=(0.0, 0.0, 1.10))
+_purlins = [
+    cyl(0.020, 2.94, segs=10, axis=y, at=(sx * 0.54, 0.0, 0.77))
+    for sx in [-1, 1]
+]
+frame_steel = add(_base_rails) | add(_cross_ties) | add(_hoop_sockets) | add(_hoops) | add(_ridge) | add(_purlins) | mat("kure_naval_grey", color=kure_grey, metallic=0.64, roughness=0.50)
+
+# 2. Draped & folded canvas weather cover spanning rear (-1.48..0.36), leaving +Y arch exposed
+_canopy_sym = extrude2d(canopy_shell_pts(0.765, 1.005, 0.14, 0.036, 26), -0.92, 0.92) | rot(90, 0, 0) | move(0.0, -0.56, 0.0)
+
+# Rolled/folded front canvas cuff bunched around the exposed middle hoop (y ~ 0.38)
+_fold_roll = tube(arch_pts(0.785, 1.03, 0.14, 22), r=0.056, segs=10) | move(0.0, 0.38, 0.0)
+# Second soft bunched canvas fold just behind it
+_fold_ridge = tube(arch_pts(0.778, 1.02, 0.14, 22), r=0.042, segs=10) | move(0.0, 0.25, 0.0)
+# Side skirt hems hanging down toward the rails
+_skirts = [
+    box(0.034, 1.88, 0.16, at=(sx * 0.752, -0.56, 0.16)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1]
+]
+# Rear draped flap closing part of the -Y arch
+_rear_flap_pts = [(0.74 * cos(pi * i / 20), 0.14 + 0.98 * sin(pi * i / 20)) for i in range(21)]
+_rear_flap = extrude2d(_rear_flap_pts, -0.025, 0.025) | rot(90, 0, 0) | move(0.0, -1.48, 0.0)
+
+canvas_cover = _canopy_sym | add(_fold_roll) | add(_fold_ridge) | add(_skirts) | add(_rear_flap) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.90)
+
+# 3. Lashing straps holding the folded roll & cover down to the rails
+_tie_straps = [
+    box(0.06, 0.03, 0.14, at=(sx * 0.74, ty, 0.09))
+    for sx in [-1, 1] for ty in [-1.20, -0.56, 0.08, 0.38]
+]
+_roll_belts = [
+    box(0.05, 0.18, 0.14) | rot(0, sx * 38, 0) | move(sx * 0.60, 0.34, 0.80)
+    for sx in [-1, 1]
+]
+lashing_straps = add(_tie_straps) | add(_roll_belts) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.92)
+
+# 4. Rope tie-down cords zig-zagging along both lower hems
+_rope_l = tube([(-0.76, -1.20 + i * 0.32, 0.10 if i % 2 == 0 else 0.04) for i in range(6)], r=0.011, segs=8)
+_rope_r = tube([(0.76, -1.20 + i * 0.32, 0.10 if i % 2 == 0 else 0.04) for i in range(6)], r=0.011, segs=8)
+tie_ropes = _rope_l | add(_rope_r) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.94)
+
+# 5. Brass grommet eyelets & dark iron bolt heads on deck rails
+_grommets = [
+    cyl(0.018, 0.044, segs=10, axis=x, at=(sx * 0.752, ty, 0.11))
+    for sx in [-1, 1] for ty in [-1.20, -0.56, 0.08]
+]
+brass_grommets = add(_grommets) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.055, at=(sx * 0.72, by, 0.0))
+    for sx in [-1, 1] for by in [-1.52, -0.52, 0.52, 1.52]
+]
+iron_bolts = add(_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+assert grounded(frame_steel, z=0.0), "arch frame must sit on z=0"

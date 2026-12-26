@@ -20,7 +20,7 @@
 ---
 
 ## Fase 1B — Ekspansi Sekoci, Perahu & Keselamatan Dek *(40 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/yamato_boats_ext/`
 - **Node Animasi Wajib (bila bergerak):** `propeller`, `rudder`, `crane_boom`, `winch_drum`, `hatch_lid`, `door_hinge`, `flag_cloth`.
 - **Aset (8 grup × 5):**
@@ -189,4 +189,5 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `2026-12-27` | Init | `57/57 baseline` | Repo `Opsi 1` + `AGENTS.md` + `VPS_INIT_PROMPT.md` + roadmap awal | `initial` |
 | `2026-12-26T19:48Z` | Fase 1 | `4/4 OK` | 4 aset `yamato_boats/` (`WT=ok NM=0 B=0`, 2-pass visual review) via `sculta-3d 0.5.1` | `169b259` |
-| `2026-12-26T19:55Z` | Upgrade 10× | `14×40 queued` | Ekspansi roadmap ke 10× Factory (8 subagent × 5 aset = 40/fase, `--size 512`, `ASSET_MANIFEST.md`, mulai `06:10 WIB`) | `pending` |
+| `2026-12-26T19:55Z` | Upgrade 10× | `14×40 queued` | Ekspansi roadmap ke 10× Factory (8 subagent × 5 aset = 40/fase, `--size 512`, `ASSET_MANIFEST.md`, mulai `06:10 WIB`) | `9ce4ecc` |
+| `2026-12-26T23:25Z` | Fase 1B | `40/40 OK` | 40 aset `yamato_boats_ext/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-01b` |

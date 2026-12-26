@@ -1,0 +1,77 @@
+# WWII Stacked Pair of Rectangular Balsa-Wood Lattice Life Rafts on Low Steel Skids
+# Grounded at z=0.0, length along +Y (2.40m Y x 1.56m X x ~0.82m Z)
+
+steel_col = (0.31, 0.34, 0.37)
+balsa_a   = (0.64, 0.51, 0.34)
+balsa_b   = (0.58, 0.45, 0.29)
+slat_col  = (0.48, 0.34, 0.20)
+strap_col = (0.40, 0.37, 0.29)
+rope_col  = (0.64, 0.53, 0.34)
+iron_col  = (0.24, 0.25, 0.27)
+
+# Low steel skids grounded at z=0.0
+_skid_l = box(0.11, 2.10, 0.14, at=(-0.56, 0.0, 0.07)) | bevel(sharp, 0.010, segs=1)
+_skid_r = box(0.11, 2.10, 0.14, at=(0.56, 0.0, 0.07)) | bevel(sharp, 0.010, segs=1)
+_foot_fl = box(0.18, 0.24, 0.03, at=(-0.56, 0.90, 0.015))
+_foot_fr = box(0.18, 0.24, 0.03, at=(0.56, 0.90, 0.015))
+_foot_rl = box(0.18, 0.24, 0.03, at=(-0.56, -0.90, 0.015))
+_foot_rr = box(0.18, 0.24, 0.03, at=(0.56, -0.90, 0.015))
+_cross_f = box(1.24, 0.08, 0.08, at=(0.0, 0.72, 0.08))
+_cross_r = box(1.24, 0.08, 0.08, at=(0.0, -0.72, 0.08))
+_stop_fl = box(0.12, 0.06, 0.22, at=(-0.56, 1.03, 0.11))
+_stop_fr = box(0.12, 0.06, 0.22, at=(0.56, 1.03, 0.11))
+_stop_rl = box(0.12, 0.06, 0.22, at=(-0.56, -1.03, 0.11))
+_stop_rr = box(0.12, 0.06, 0.22, at=(0.56, -1.03, 0.11))
+steel_skids = _skid_l | add(_skid_r) | add(_foot_fl) | add(_foot_fr) | add(_foot_rl) | add(_foot_rr) | add(_cross_f) | add(_cross_r) | add(_stop_fl) | add(_stop_fr) | add(_stop_rl) | add(_stop_rr) | mat("kure_naval_grey", color=steel_col, metallic=0.72, roughness=0.46)
+
+# Helper to build rectangular balsa pontoon frame at height z_center (fast CSG: non-overlapping sides + segs=1 bevel)
+# Outer 1.48m X x 2.36m Y, balsa beam thickness 0.26m X/Y x 0.28m Z
+def balsa_frame(zc) = (
+    box(0.26, 2.36, 0.28, at=(-0.61, 0.0, zc)) | bevel(sharp, 0.042, segs=1)
+    | add(box(0.26, 2.36, 0.28, at=(0.61, 0.0, zc)) | bevel(sharp, 0.042, segs=1))
+    | add(box(0.96, 0.26, 0.28, at=(0.0, 1.05, zc)) | bevel(sharp, 0.042, segs=1))
+    | add(box(0.96, 0.26, 0.28, at=(0.0, -1.05, zc)) | bevel(sharp, 0.042, segs=1))
+)
+
+raft_lower_frame = balsa_frame(0.28) | mat("balsa_wood_lower", color=balsa_a, metallic=0.0, roughness=0.84)
+raft_upper_frame = balsa_frame(0.64) | mat("balsa_wood_upper", color=balsa_b, metallic=0.0, roughness=0.82)
+
+# Lattice wooden floors inside both rafts + spacer chocks between lower and upper raft
+_low_slats_x = [box(0.065, 1.88, 0.032, at=(sx, 0.0, 0.21)) for sx in [-0.36, -0.18, 0.0, 0.18, 0.36]]
+_low_slats_y = [box(0.98, 0.070, 0.032, at=(0.0, sy, 0.245)) for sy in [-0.72, -0.48, -0.24, 0.0, 0.24, 0.48, 0.72]]
+_up_slats_x  = [box(0.065, 1.88, 0.032, at=(sx, 0.0, 0.57)) for sx in [-0.36, -0.18, 0.0, 0.18, 0.36]]
+_up_slats_y  = [box(0.98, 0.070, 0.032, at=(0.0, sy, 0.605)) for sy in [-0.72, -0.48, -0.24, 0.0, 0.24, 0.48, 0.72]]
+_chocks = [
+    box(0.16, 0.14, 0.085, at=(cx, cy, 0.46)) for cx in [-0.61, 0.61] for cy in [-0.68, 0.68]
+]
+lattice_decks = add(_low_slats_x) | add(_low_slats_y) | add(_up_slats_x) | add(_up_slats_y) | add(_chocks) | mat("raft_teak", color=slat_col, metallic=0.0, roughness=0.80)
+
+# Two heavy hold-down straps wrapping around both stacked rafts + side tie-downs to skids
+def wrap_strap(sy) = (
+    box(1.52, 0.068, 0.032, at=(0.0, sy, 0.794))
+    | add(box(0.032, 0.068, 0.67, at=(-0.754, sy, 0.465)))
+    | add(box(0.032, 0.068, 0.67, at=(0.754, sy, 0.465)))
+    | add(box(0.16, 0.068, 0.028, at=(-0.67, sy, 0.138)))
+    | add(box(0.16, 0.068, 0.028, at=(0.67, sy, 0.138)))
+)
+lashing_straps = wrap_strap(-0.56) | add(wrap_strap(0.56)) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.90)
+
+# Iron buckle clips on top of straps
+_buckles = [
+    box(0.09, 0.088, 0.044, at=(bx, by, 0.800)) for bx in [-0.42, 0.42] for by in [-0.56, 0.56]
+]
+# Corner reinforcing steel brackets on lower & upper rafts
+_brackets = [
+    box(0.285, 0.08, 0.06, at=(sx * 0.61, sy * 1.155, zc))
+    for sx in [-1, 1] for sy in [-1, 1] for zc in [0.28, 0.64]
+]
+iron_hardware = add(_buckles) | add(_brackets) | mat("forged_iron", color=iron_col, metallic=0.82, roughness=0.40)
+
+# Grab ropes along both outer long sides of both rafts
+_r_pts_ll = [(-0.755, -0.95 + i * 1.90 / 16, 0.28 - 0.035 * abs(sin(i * pi / 4))) for i in range(17)]
+_r_pts_lr = [(0.755, -0.95 + i * 1.90 / 16, 0.28 - 0.035 * abs(sin(i * pi / 4))) for i in range(17)]
+_r_pts_ul = [(-0.755, -0.95 + i * 1.90 / 16, 0.64 - 0.035 * abs(sin(i * pi / 4))) for i in range(17)]
+_r_pts_ur = [(0.755, -0.95 + i * 1.90 / 16, 0.64 - 0.035 * abs(sin(i * pi / 4))) for i in range(17)]
+grab_ropes = tube(_r_pts_ll, r=0.015, segs=8) | add(tube(_r_pts_lr, r=0.015, segs=8)) | add(tube(_r_pts_ul, r=0.015, segs=8)) | add(tube(_r_pts_ur, r=0.015, segs=8)) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.95)
+
+assert grounded(steel_skids, z=0.0), "balsa_raft_stacked must sit on z=0"

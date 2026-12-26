@@ -1,0 +1,52 @@
+# WWII Small Compact Oval Carley Float Life Raft (1.8m x 1.2m x 0.32m)
+# Grounded at z=0.0, major axis along +Y (forward)
+
+canvas_col = (0.73, 0.68, 0.56)
+strap_col  = (0.47, 0.43, 0.35)
+teak_col   = (0.47, 0.32, 0.19)
+rope_col   = (0.64, 0.53, 0.34)
+
+def oval_pts(a, b, n=44) = [(a * cos(2 * pi * i / n), b * sin(2 * pi * i / n)) for i in range(n)]
+
+# Compact pontoon from 5 stacked oval rings (outer: 1.20m X x 1.80m Y x 0.32m Z)
+_p0 = extrude2d(oval_pts(0.52, 0.82, 44), 0.000, 0.044, holes=[oval_pts(0.36, 0.66, 44)])
+_p1 = extrude2d(oval_pts(0.58, 0.88, 44), 0.036, 0.114, holes=[oval_pts(0.30, 0.60, 44)])
+_p2 = extrude2d(oval_pts(0.60, 0.90, 44), 0.104, 0.218, holes=[oval_pts(0.28, 0.58, 44)])
+_p3 = extrude2d(oval_pts(0.58, 0.88, 44), 0.208, 0.284, holes=[oval_pts(0.30, 0.60, 44)])
+_p4 = extrude2d(oval_pts(0.52, 0.82, 44), 0.276, 0.320, holes=[oval_pts(0.36, 0.66, 44)])
+float_body = _p0 | add(_p1) | add(_p2) | add(_p3) | add(_p4) | smooth(45) | mat("carley_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+
+# 8 radial canvas lashing straps
+_straps = [
+    box(0.34, 0.046, 0.330) | bevel(sharp, 0.009, segs=1) | rot(0, 0, atan2(sin(i * pi / 4) / 0.74, cos(i * pi / 4) / 0.44) * 180 / pi) | move(0.44 * cos(i * pi / 4), 0.74 * sin(i * pi / 4), 0.165)
+    for i in range(8)
+]
+lashing_bands = add(_straps) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.92)
+
+# Compact slatted floor deck + 2 stowed wooden oars
+_runners = [
+    box(0.56, 0.048, 0.070, at=(0.0, ry, 0.045)) for ry in [-0.40, 0.0, 0.40]
+]
+_slats_x = [-0.21, -0.14, -0.07, 0.0, 0.07, 0.14, 0.21]
+_slats = [
+    box(0.052, 1.12 if abs(sx) < 0.10 else (0.98 if abs(sx) < 0.17 else 0.82), 0.026, at=(sx, 0.0, 0.093))
+    for sx in _slats_x
+]
+_oar1_shaft = cyl(0.016, 1.02, segs=12, axis=y) | rot(0, 0, 2) | move(-0.135, -0.04, 0.128)
+_oar1_blade = box(0.092, 0.28, 0.018) | bevel(sharp, 0.004, segs=1) | rot(0, 0, 2) | move(-0.153, 0.48, 0.128)
+_oar2_shaft = cyl(0.016, 1.02, segs=12, axis=y) | rot(0, 0, -2) | move(0.135, 0.04, 0.128)
+_oar2_blade = box(0.092, 0.28, 0.018) | bevel(sharp, 0.004, segs=1) | rot(0, 0, -2) | move(0.153, -0.48, 0.128)
+floor_deck = add(_runners) | add(_slats) | add(_oar1_shaft) | add(_oar1_blade) | add(_oar2_shaft) | add(_oar2_blade) | mat("raft_teak", color=teak_col, metallic=0.0, roughness=0.78)
+
+# Outer perimeter Manila grab rope
+_rope_pts = [
+    (
+        (0.608 + 0.020 * abs(sin(4 * (2 * pi * (i % 32) / 32)))) * cos(2 * pi * (i % 32) / 32),
+        (0.908 + 0.020 * abs(sin(4 * (2 * pi * (i % 32) / 32)))) * sin(2 * pi * (i % 32) / 32),
+        0.175 - 0.034 * abs(sin(4 * (2 * pi * (i % 32) / 32)))
+    )
+    for i in range(33)
+]
+grab_lines = tube(_rope_pts, r=0.016, segs=10) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.95)
+
+assert grounded(float_body, z=0.0), "carley_float_small must sit on z=0"

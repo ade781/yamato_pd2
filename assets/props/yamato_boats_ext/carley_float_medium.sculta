@@ -1,0 +1,58 @@
+# WWII Medium Oval Carley Float Life Raft (2.5m x 1.6m x 0.38m)
+# Grounded at z=0.0, major axis along +Y (forward)
+
+canvas_col = (0.71, 0.66, 0.54)
+strap_col  = (0.45, 0.41, 0.33)
+teak_col   = (0.45, 0.30, 0.18)
+rope_col   = (0.63, 0.52, 0.33)
+tin_gray   = (0.52, 0.55, 0.56)
+olive_tin  = (0.34, 0.38, 0.26)
+
+def oval_pts(a, b, n=48) = [(a * cos(2 * pi * i / n), b * sin(2 * pi * i / n)) for i in range(n)]
+
+# Pontoon from 5 stacked oval rings (outer: 1.60m X x 2.50m Y x 0.38m Z)
+_p0 = extrude2d(oval_pts(0.71, 1.16, 48), 0.000, 0.052, holes=[oval_pts(0.50, 0.95, 48)])
+_p1 = extrude2d(oval_pts(0.78, 1.23, 48), 0.042, 0.135, holes=[oval_pts(0.43, 0.88, 48)])
+_p2 = extrude2d(oval_pts(0.80, 1.25, 48), 0.122, 0.258, holes=[oval_pts(0.41, 0.86, 48)])
+_p3 = extrude2d(oval_pts(0.78, 1.23, 48), 0.245, 0.338, holes=[oval_pts(0.43, 0.88, 48)])
+_p4 = extrude2d(oval_pts(0.71, 1.16, 48), 0.328, 0.380, holes=[oval_pts(0.50, 0.95, 48)])
+float_body = _p0 | add(_p1) | add(_p2) | add(_p3) | add(_p4) | smooth(45) | mat("carley_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+
+# 12 radial canvas lashing bands aligned to oval normal
+_straps = [
+    box(0.42, 0.052, 0.390) | bevel(sharp, 0.010, segs=1) | rot(0, 0, atan2(sin(i * pi / 6) / 1.055, cos(i * pi / 6) / 0.605) * 180 / pi) | move(0.605 * cos(i * pi / 6), 1.055 * sin(i * pi / 6), 0.195)
+    for i in range(12)
+]
+lashing_bands = add(_straps) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.92)
+
+# Slatted wood deck on cross-runners
+_runners = [
+    box(0.82, 0.055, 0.082, at=(0.0, ry, 0.051)) for ry in [-0.62, -0.31, 0.0, 0.31, 0.62]
+]
+_slats_x = [-0.32, -0.24, -0.16, -0.08, 0.0, 0.08, 0.16, 0.24, 0.32]
+_slats = [
+    box(0.062, 1.68 if abs(sx) < 0.18 else (1.46 if abs(sx) < 0.26 else 1.22), 0.030, at=(sx, 0.0, 0.107))
+    for sx in _slats_x
+]
+floor_deck = add(_runners) | add(_slats) | mat("raft_teak", color=teak_col, metallic=0.0, roughness=0.78)
+
+# Outer perimeter Manila grab-line rope loops
+_rope_pts = [
+    (
+        (0.810 + 0.022 * abs(sin(6 * (2 * pi * (i % 36) / 36)))) * cos(2 * pi * (i % 36) / 36),
+        (1.260 + 0.022 * abs(sin(6 * (2 * pi * (i % 36) / 36)))) * sin(2 * pi * (i % 36) / 36),
+        0.205 - 0.040 * abs(sin(6 * (2 * pi * (i % 36) / 36)))
+    )
+    for i in range(37)
+]
+grab_lines = tube(_rope_pts, r=0.018, segs=10) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.95)
+
+# Waterproof ration tin with beveled lid + side carry strap
+_tin_body = box(0.28, 0.36, 0.18, at=(0.0, 0.0, 0.212)) | bevel(sharp, 0.010, segs=1)
+_tin_lid  = box(0.30, 0.38, 0.032, at=(0.0, 0.0, 0.302)) | bevel(sharp, 0.006, segs=1)
+ration_tin = _tin_body | add(_tin_lid) | mat("olive_tin", color=olive_tin, metallic=0.45, roughness=0.52)
+
+# Small cylindrical water canteen tin beside ration box
+water_can = cyl(0.085, 0.19, segs=18, z0=0.122, at=(0.0, -0.34, 0.0)) | bevel(top_rim, 0.007, segs=1) | mat("supply_tin", color=tin_gray, metallic=0.65, roughness=0.42)
+
+assert grounded(float_body, z=0.0), "carley_float_medium must sit on z=0"

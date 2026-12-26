@@ -1,0 +1,80 @@
+# 4-Prong Forged Iron Grapnel Boat Anchor & Coiled Rope on Low Wooden Deck Pallet
+# Grounded at z=0.0, +Y forward, pallet ~0.96m x 0.88m x 0.102m, anchor top ~0.98m
+
+forged_iron = (0.14, 0.16, 0.18)
+wood_timber = (0.44, 0.32, 0.20)
+hemp_rope   = (0.62, 0.52, 0.34)
+naval_brass = (0.76, 0.58, 0.24)
+
+# Low wooden deck pallet (3 bottom skids z=0.0..0.068 + 6 transverse top deck slats z=0.068..0.102)
+_skids = [
+    box(0.085, 0.86, 0.068, at=(sx, 0.0, 0.034)) | bevel(sharp, 0.005, segs=1)
+    for sx in [-0.38, 0.0, 0.38]
+]
+_slats = [
+    box(0.96, 0.118, 0.034, at=(0.0, sy, 0.085)) | bevel(sharp, 0.004, segs=1)
+    for sy in [-0.36, -0.216, -0.072, 0.072, 0.216, 0.36]
+]
+# Low timber saddle block under anchor crown so anchor sits securely at (0.20, 0.08, 0.102)
+_chock = cyl(0.11, 0.044, segs=18, z0=0.098, at=(0.20, 0.08, 0.0)) | bevel(top_rim, 0.006, segs=1)
+pallet_wood = add(_skids) | add(_slats) | add(_chock) | mat("wood_timber", color=wood_timber, metallic=0.04, roughness=0.78)
+
+# Corner iron pallet brackets & nail heads
+_b_pts = [(-0.44, -0.39), (0.44, -0.39), (-0.44, 0.39), (0.44, 0.39)]
+_brackets = [box(0.072, 0.056, 0.010, at=(bx, by, 0.104)) for (bx, by) in _b_pts]
+_studs = [cyl(0.009, 0.010, segs=6, z0=0.106, at=(bx, by, 0.0)) for (bx, by) in _b_pts]
+
+# 4-Prong Forged Iron Grapnel Boat Anchor seated upright on chock at (0.20, 0.08)
+_ax = 0.20
+_ay = 0.08
+# Crown hub & vertical tapered shank
+_crown = sphere(0.058, segs=18, rings=12) | move(_ax, _ay, 0.165)
+_shank = revolve([
+    (0.0, 0.16), (0.042, 0.16), (0.036, 0.30), (0.029, 0.64), (0.036, 0.78), (0.046, 0.82), (0.0, 0.84)
+], segs=18) | move(_ax, _ay, 0.0)
+_eye_boss = cyl(0.048, 0.036, segs=18, axis=x, at=(_ax, _ay, 0.84))
+# Forged stock ring at top of shank
+_ring = torus(0.088, 0.016, segs=24, rings=10) | rot(0, 90, 0) | move(_ax, _ay, 0.925)
+_shackle_pin = cyl(0.014, 0.072, segs=12, axis=x, at=(_ax, _ay, 0.855))
+
+# 4 curved grapnel prongs radiating at 0, 90, 180, 270 deg with spade fluke palms
+_prong_0 = tube([
+    (0.0, 0.0, 0.165), (0.11, 0.0, 0.145), (0.195, 0.0, 0.208), (0.238, 0.0, 0.312)
+], r=0.022, segs=12)
+_fluke_0 = box(0.018, 0.088, 0.098) | rot(0, -24, 0) | move(0.244, 0.0, 0.332)
+_prong_unit = _prong_0 | add(_fluke_0)
+
+_prongs = [
+    _prong_unit | rot(0, 0, i * 90) | move(_ax, _ay, 0.0)
+    for i in range(4)
+]
+
+anchor_iron = add(_brackets) | add(_studs) | add(_crown) | add(_shank) | add(_eye_boss) | add(_ring) | add(_shackle_pin) | add(_prongs) | mat("forged_anchor_iron", color=forged_iron, metallic=0.78, roughness=0.46)
+
+# Stacked coiled hemp rope resting cleanly on pallet top (z=0.102) beside anchor
+_cx = -0.25
+_cy = -0.17
+_coil_turns = [
+    torus(rr, 0.019, segs=26, rings=10) | move(_cx, _cy, zz)
+    for (rr, zz) in [
+        (0.092, 0.121), (0.128, 0.121), (0.164, 0.121),
+        (0.110, 0.155), (0.146, 0.155),
+        (0.128, 0.189)
+    ]
+]
+# Neat trailing mooring lead connecting rope coil up to anchor stock ring
+_lead = tube([
+    (_cx + 0.11, _cy + 0.05, 0.192),
+    (-0.04, -0.09, 0.155),
+    (0.08, -0.03, 0.34),
+    (0.16, 0.02, 0.64),
+    (_ax, _ay - 0.02, 0.875)
+], r=0.015, segs=10)
+
+rope_hemp = add(_coil_turns) | add(_lead) | mat("hemp_rope", color=hemp_rope, metallic=0.02, roughness=0.90)
+
+# Small brass identification tag wired to pallet corner
+_tag = box(0.085, 0.045, 0.008, at=(-0.34, 0.36, 0.106))
+tag_brass = _tag | mat("naval_brass", color=naval_brass, metallic=0.84, roughness=0.30)
+
+assert grounded(pallet_wood, z=0.0), "pallet skids must sit on z=0.0"

@@ -1,0 +1,87 @@
+# Classic Naval Brass Oil Navigation Lantern (~0.26m x 0.26m x 0.54m)
+# Grounded at z=0.0, +Y forward, protective wire cage, domed vent cap, dark glass lens, bail handle
+
+naval_brass = (0.80, 0.62, 0.27)
+dark_brass  = (0.58, 0.44, 0.20)
+lens_glass  = (0.11, 0.18, 0.21)
+wood_grip   = (0.36, 0.21, 0.12)
+
+# Stepped flared brass oil fount base (seated flat at z=0.0)
+_base_fount = revolve([
+    (0.0, 0.0), (0.118, 0.0), (0.120, 0.018), (0.105, 0.042),
+    (0.110, 0.072), (0.098, 0.104), (0.092, 0.118), (0.0, 0.118)
+], segs=32)
+
+# Lower & upper brass lens bezel collars
+_bezel_lo = pipe(0.096, 0.074, 0.022, segs=32) | move(0.0, 0.0, 0.126)
+_bezel_hi = pipe(0.096, 0.074, 0.024, segs=32) | move(0.0, 0.0, 0.292)
+
+# Side oil filler neck + knurled thumb cap (+X side of oil fount)
+_filler_neck = cyl(0.016, 0.032, segs=14) | rot(0, 52, 0) | move(0.108, 0.0, 0.068)
+_filler_cap = cyl(0.021, 0.014, segs=12) | rot(0, 52, 0) | move(0.120, 0.0, 0.077)
+
+# Protective brass wire cage: 6 vertical guard rods + 2 horizontal wire guard rings
+_cage_rods = [
+    cyl(0.0055, 0.192, segs=10, z0=0.112, at=(0.102 * cos(i * pi / 3), 0.102 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_cage_ring_lo = torus(0.102, 0.0055, segs=28, rings=10) | move(0.0, 0.0, 0.172)
+_cage_ring_hi = torus(0.102, 0.0055, segs=28, rings=10) | move(0.0, 0.0, 0.238)
+
+# Stepped conical hood & domed mushroom vent cap (z=0.300..0.448)
+_hood = revolve([
+    (0.0, 0.300), (0.108, 0.300), (0.114, 0.312), (0.096, 0.332),
+    (0.074, 0.365), (0.058, 0.392), (0.048, 0.402), (0.0, 0.402)
+], segs=32)
+_vent_struts = [
+    box(0.014, 0.010, 0.034) | rot(0, 0, i * 90) | move(0.042 * cos(i * pi / 2), 0.042 * sin(i * pi / 2), 0.406)
+    for i in range(4)
+]
+_vent_dome = revolve([
+    (0.0, 0.415), (0.068, 0.415), (0.070, 0.425), (0.054, 0.444), (0.026, 0.456), (0.0, 0.460)
+], segs=28)
+
+# Top hanging eye lug on dome cap
+_top_eye = torus(0.018, 0.005, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 0.0, 0.474)
+
+# Side bail mounting ears & arched carrying bail handle sweeping cleanly over dome
+_ear_l = box(0.022, 0.028, 0.036, at=(-0.114, 0.0, 0.318)) | bevel(sharp, 0.004, segs=1)
+_ear_r = box(0.022, 0.028, 0.036, at=(0.114, 0.0, 0.318)) | bevel(sharp, 0.004, segs=1)
+_bail = tube([
+    (-0.118, 0.0, 0.326),
+    (-0.128, 0.0, 0.375),
+    (-0.132, 0.0, 0.425),
+    (-0.122, 0.0, 0.470),
+    (-0.098, 0.0, 0.506),
+    (-0.064, 0.0, 0.526),
+    (-0.036, 0.0, 0.532),
+    (0.036, 0.0, 0.532),
+    (0.064, 0.0, 0.526),
+    (0.098, 0.0, 0.506),
+    (0.122, 0.0, 0.470),
+    (0.132, 0.0, 0.425),
+    (0.128, 0.0, 0.375),
+    (0.118, 0.0, 0.326)
+], r=0.0065, segs=12)
+
+# Base deck tie-down lug ring (-Y front)
+_tie_lug = box(0.030, 0.026, 0.018, at=(0.0, -0.116, 0.028))
+
+lantern_brass = _base_fount | add(_bezel_lo) | add(_bezel_hi) | add(_filler_neck) | add(_filler_cap) | add(_cage_rods) | add(_cage_ring_lo) | add(_cage_ring_hi) | add(_hood) | add(_vent_struts) | add(_vent_dome) | add(_top_eye) | add(_ear_l) | add(_ear_r) | add(_bail) | add(_tie_lug) | mat("naval_brass", color=naval_brass, metallic=0.88, roughness=0.25)
+
+# Dark Fresnel-ribbed glass navigation lens cylinder (z=0.134..0.284)
+lantern_lens = revolve([
+    (0.0, 0.134), (0.072, 0.134), (0.077, 0.150), (0.073, 0.165),
+    (0.080, 0.184), (0.074, 0.200), (0.082, 0.210), (0.074, 0.220),
+    (0.080, 0.236), (0.073, 0.255), (0.077, 0.270), (0.072, 0.284), (0.0, 0.284)
+], segs=32) | mat("bridge_glass_dark", color=lens_glass, metallic=0.18, roughness=0.10)
+
+# Turned mahogany grip sleeve at center of bail handle
+bail_grip = cyl(0.014, 0.078, segs=16, axis=x, at=(0.0, 0.0, 0.532)) | mat("wood_grip", color=wood_grip, metallic=0.05, roughness=0.52)
+
+# Darker antique brass wick-adjuster knob on lower neck (-Y)
+_wick_stem = cyl(0.006, 0.032, segs=10, axis=y, at=(0.0, -0.104, 0.102))
+_wick_knob = cyl(0.014, 0.010, segs=14, axis=y, at=(0.0, -0.120, 0.102))
+wick_adjuster = _wick_stem | add(_wick_knob) | mat("dark_brass", color=dark_brass, metallic=0.82, roughness=0.36)
+
+assert grounded(lantern_brass, z=0.0), "lantern base must sit on z=0.0"

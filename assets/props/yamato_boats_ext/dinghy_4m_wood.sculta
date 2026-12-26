@@ -1,0 +1,73 @@
+# 4m Wooden Ship Dinghy (4.0m L x 1.54m W x 0.74m H)
+# Transom stern, 2 benches, stowed pair of oars
+# Grounded cleanly at z=0.0, +Y bow forward
+
+units("m")
+
+def m_hull(g) = g | mat("teak_deck_wood", color=(0.54, 0.36, 0.20), metallic=0.02, roughness=0.68)
+def m_dark_wood(g) = g | mat("forged_anchor_iron", color=(0.28, 0.17, 0.10), metallic=0.04, roughness=0.80)
+def m_trim(g) = g | mat("hull_cream", color=(0.82, 0.77, 0.66), metallic=0.02, roughness=0.58)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.58, 0.26), metallic=0.86, roughness=0.34)
+
+# Transom-stern dinghy planform polygon (+Y bow forward, flat stern at y = -hl_aft)
+def transom_pts(hb, hl_fwd, hl_aft, tw, n_side=12) = [
+    (hb * sin(0.5 * pi * i / n_side), hl_fwd * cos(0.5 * pi * i / n_side))
+    for i in range(n_side + 1)
+] + [
+    (hb - (hb - tw) * (j / 8.0), -hl_aft * (j / 8.0))
+    for j in range(1, 9)
+] + [
+    (-tw - (hb - tw) * (k / 8.0), -hl_aft * (1.0 - (k / 8.0)))
+    for k in range(0, 9)
+] + [
+    (-hb * cos(0.5 * pi * m / n_side), hl_fwd * sin(0.5 * pi * m / n_side))
+    for m in range(1, n_side)
+]
+
+# 1. Stepped hollow wooden dinghy hull (clockwise points work fine in extrude2d)
+_floor = extrude2d(transom_pts(0.42, 1.44, 1.54, 0.36), 0.08, 0.18)
+_r1 = extrude2d(transom_pts(0.54, 1.62, 1.70, 0.45), 0.15, 0.29, holes=[transom_pts(0.41, 1.38, 1.48, 0.34)])
+_r2 = extrude2d(transom_pts(0.65, 1.78, 1.82, 0.52), 0.26, 0.41, holes=[transom_pts(0.52, 1.56, 1.64, 0.42)])
+_r3 = extrude2d(transom_pts(0.73, 1.90, 1.92, 0.57), 0.38, 0.54, holes=[transom_pts(0.61, 1.70, 1.76, 0.49)])
+_r4 = extrude2d(transom_pts(0.77, 1.98, 1.98, 0.60), 0.51, 0.66, holes=[transom_pts(0.66, 1.80, 1.84, 0.52)])
+hull_wood = _floor | add(_r1) | add(_r2) | add(_r3) | add(_r4) | smooth(24) | m_hull()
+
+# 2. Dark oak external keel, angled bow stem & solid transom stern board (grounded at z=0.0)
+_keel = box(0.10, 3.12, 0.10, at=(0.0, -0.06, 0.05)) | bevel(sharp, 0.015, segs=1)
+_stem = box(0.09, 0.15, 0.78) | rot(-40, 0, 0) | move(0.0, 1.72, 0.38)
+_transom_board = box(1.26, 0.12, 0.62, at=(0.0, -1.96, 0.39)) | bevel(sharp, 0.015, segs=1)
+_skeg = box(0.08, 0.48, 0.20, at=(0.0, -1.66, 0.12)) | bevel(sharp, 0.01, segs=1)
+keel_and_transom = _keel | add(_stem) | add(_transom_board) | add(_skeg) | m_dark_wood()
+
+# 3. Cream-painted gunwale capping rail & small bow breasthook deck
+_gunwale = extrude2d(transom_pts(0.80, 2.01, 2.00, 0.62), 0.64, 0.71, holes=[transom_pts(0.64, 1.78, 1.82, 0.50)])
+_bow_breasthook = extrude2d([(0.0, 1.92), (0.44, 1.32), (-0.44, 1.32)], 0.56, 0.63)
+gunwale_trim = _gunwale | add(_bow_breasthook) | smooth(24) | m_trim()
+
+# 4. Two wide wooden thwart benches + small stern transom seat + bilge floorboards
+_bench_1 = box(1.26, 0.28, 0.048, at=(0.0, 0.46, 0.49)) | bevel(sharp, 0.008, segs=1)
+_bench_2 = box(1.22, 0.28, 0.048, at=(0.0, -0.58, 0.49)) | bevel(sharp, 0.008, segs=1)
+_stern_seat = box(1.06, 0.30, 0.048, at=(0.0, -1.68, 0.49)) | bevel(sharp, 0.008, segs=1)
+_slats = [
+    box(0.11, 2.20 if abs(sx) < 0.2 else 1.86, 0.030, at=(sx, -0.10, 0.195))
+    for sx in [-0.26, -0.13, 0.0, 0.13, 0.26]
+]
+benches_and_floorboards = _bench_1 | add(_bench_2) | add(_stern_seat) | add(_slats) | m_hull()
+
+# 5. Stowed pair of wooden oars resting cleanly across the 2 benches
+_oar_l_shaft = cyl(0.020, 2.05, segs=10, axis=y, at=(-0.38, -0.06, 0.535))
+_oar_l_blade = box(0.11, 0.46, 0.020, at=(-0.38, -1.04, 0.535)) | bevel(sharp, 0.005, segs=1)
+_oar_r_shaft = cyl(0.020, 2.05, segs=10, axis=y, at=(0.38, 0.02, 0.535))
+_oar_r_blade = box(0.11, 0.46, 0.020, at=(0.38, 1.00, 0.535)) | bevel(sharp, 0.005, segs=1)
+stowed_oars = _oar_l_shaft | add(_oar_l_blade) | add(_oar_r_shaft) | add(_oar_r_blade) | m_trim()
+
+# 6. Brass rowlocks & bow painter ring
+_rowlocks = [
+    cyl(0.022, 0.09, segs=10, z0=0.70, at=(sx * 0.72, ry, 0.0))
+    for sx in [-1, 1] for ry in [-0.22, 0.16]
+]
+_bow_ring = torus(0.060, 0.014, segs=14, rings=8) | rot(0, 90, 0) | move(0.0, 2.00, 0.68)
+_stern_eye = torus(0.055, 0.013, segs=14, rings=8) | rot(0, 90, 0) | move(0.0, -2.01, 0.58)
+hardware_brass = add(_rowlocks) | add(_bow_ring) | add(_stern_eye) | m_brass()
+
+assert grounded(keel_and_transom, z=0.0), "dinghy keel must rest cleanly at z=0.0"

@@ -1,0 +1,114 @@
+# Jacob's Rope Boarding Ladder Draped on Low Steel Stanchion Frame
+# Dimensions: ~1.16m wide (X) x ~1.18m deep (Y) x ~1.92m tall (Z)
+# Z-up, +Y forward, steel frame & draped tail grounded cleanly at z = 0.0
+
+col_grey   = (0.31, 0.35, 0.38)
+col_rope   = (0.66, 0.56, 0.37)
+col_wood   = (0.48, 0.34, 0.20)
+col_seize  = (0.52, 0.44, 0.30)
+col_iron   = (0.15, 0.17, 0.19)
+
+# 1. Low steel stanchion frame (grounded at z=0.0)
+_base_plates = [
+    box(0.24, 0.30, 0.032, at=(sx * 0.48, 0.0, 0.016)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1]
+]
+_base_tie = box(1.04, 0.08, 0.032, at=(0.0, 0.0, 0.016))
+_drip_tray = box(0.92, 0.74, 0.028, at=(0.0, -0.39, 0.014)) | bevel(sharp, 0.004, segs=1)
+_posts = [
+    cyl(0.032, 1.84, segs=14, z0=0.03, at=(sx * 0.48, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_post_collars = [
+    cyl(0.050, 0.06, segs=14, z0=0.03, at=(sx * 0.48, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_gussets = [
+    tube([(sx * 0.48, sy * 0.13, 0.032), (sx * 0.48, 0.0, 0.36)], r=0.014, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_top_bar = cyl(0.030, 1.12, segs=14, axis=x, at=(0.0, 0.0, 1.86))
+_top_caps = [
+    cyl(0.044, 0.038, segs=14, axis=x, at=(sx * 0.56, 0.0, 1.86))
+    for sx in [-1, 1]
+]
+stanchion_frame = add(_base_plates) | add(_base_tie) | add(_drip_tray) | add(
+    _posts
+) | add(_post_collars) | add(_gussets) | add(_top_bar) | add(
+    _top_caps
+) | mat("kure_naval_grey", color=col_grey, metallic=0.60, roughness=0.52)
+
+# 2. Forged iron suspension shackles & base anchor bolts
+_shackles = [
+    torus(0.045, 0.012, segs=12, rings=8) | rot(0, 90, 0) | move(sx * 0.28, 0.0, 1.855)
+    for sx in [-1, 1]
+]
+_bolts = [
+    cyl(0.014, 0.022, segs=6, z0=0.026, at=(sx * 0.48 + dx, sy * 0.11, 0.0))
+    for sx in [-1, 1] for dx in [-0.08, 0.08] for sy in [-1, 1]
+]
+hardware_iron = add(_shackles) | add(
+    _bolts
+) | mat("forged_anchor_iron", color=col_iron, metallic=0.80, roughness=0.44)
+
+# 3. Parallel manila rope side lines draped cleanly over top bar down to coiled tail on tray
+def rope_line(rx) = tube([
+    (rx, -0.02, 1.81),
+    (rx, -0.035, 1.54),
+    (rx, -0.045, 1.24),
+    (rx, -0.055, 0.94),
+    (rx, -0.068, 0.64),
+    (rx, -0.095, 0.34),
+    (rx, -0.17, 0.11),
+    (rx, -0.32, 0.048),
+    (rx, -0.62, 0.048)
+], r=0.018, segs=10)
+
+# Coiled slack rope loop resting cleanly on the tray between the two flat tail rungs (no clipping)
+_slack_coil = [
+    tube([
+        (0.0 + 0.072 * cos(2 * pi * i / 16), -0.47 + 0.072 * sin(2 * pi * i / 16), 0.044)
+        for i in range(17)
+    ], r=0.015, segs=8),
+    tube([
+        (0.0 + 0.046 * cos(2 * pi * i / 12), -0.47 + 0.046 * sin(2 * pi * i / 12), 0.062)
+        for i in range(13)
+    ], r=0.014, segs=8)
+]
+ropes = rope_line(-0.28) | add(rope_line(0.28)) | add(
+    _slack_coil
+) | mat("manila_rope", color=col_rope, metallic=0.0, roughness=0.94)
+
+# 4. Wide hardwood non-slip rungs along hanging run + 2 rungs flat in the draped tail
+_hanging_rungs = [
+    box(0.68, 0.11, 0.036, at=(0.0, ry, rz)) | bevel(sharp, 0.005, segs=1)
+    for (ry, rz) in [
+        (-0.038, 1.56),
+        (-0.046, 1.28),
+        (-0.055, 1.00),
+        (-0.066, 0.72),
+        (-0.090, 0.44),
+        (-0.155, 0.18)
+    ]
+]
+_tail_rungs = [
+    box(0.68, 0.11, 0.036, at=(0.0, -0.32, 0.048)) | bevel(sharp, 0.005, segs=1),
+    box(0.68, 0.11, 0.036, at=(0.0, -0.62, 0.048)) | bevel(sharp, 0.005, segs=1)
+]
+wooden_rungs = add(_hanging_rungs) | add(
+    _tail_rungs
+) | mat("teak_deck_wood", color=col_wood, metallic=0.02, roughness=0.76)
+
+# 5. Rope seizings/lashings around each rung-to-rope joint
+_seizings = [
+    box(0.055, 0.06, 0.065, at=(sx * 0.28, ry, rz))
+    for sx in [-1, 1]
+    for (ry, rz) in [
+        (-0.038, 1.56), (-0.046, 1.28), (-0.055, 1.00),
+        (-0.066, 0.72), (-0.090, 0.44), (-0.155, 0.18),
+        (-0.32, 0.048), (-0.62, 0.048)
+    ]
+]
+rope_lashings = add(_seizings) | mat("blast_bag_canvas", color=col_seize, metallic=0.0, roughness=0.95)
+
+assert grounded(stanchion_frame, z=0.0), "jacob ladder stanchion must sit on z=0"

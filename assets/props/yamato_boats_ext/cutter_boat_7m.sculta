@@ -1,0 +1,140 @@
+# IJN 7m Clinker Rowing Cutter (Double-Ended Hull, 4 Thwarts, Stowed Oars)
+# Dimensions: ~7.0m (Y: -3.5 to +3.5) x ~2.00m beam x ~1.02m tall
+# Z-up, +Y = bow forward, keel grounded cleanly at z = 0.0
+# Animation node: rudder
+
+units("m")
+
+wood_hull    = (0.48, 0.34, 0.21)
+wood_clinker = (0.39, 0.27, 0.16)
+wood_oar     = (0.62, 0.49, 0.31)
+hull_oxide   = (0.44, 0.14, 0.11)
+rope_col     = (0.66, 0.56, 0.37)
+brass_col    = (0.76, 0.58, 0.24)
+iron_dark    = (0.16, 0.18, 0.20)
+
+# Double-ended naval cutter cross-section (CCW)
+def cutter7_sec(hw_b, hw_m, hw_s, y_bow, y_stern, y_mid=0.0) = [
+    (0.0, y_bow),
+    (hw_b * 0.65, y_bow * 0.72),
+    (hw_b, y_bow * 0.42),
+    (hw_m, y_mid),
+    (hw_s, y_stern * 0.46),
+    (hw_s * 0.62, y_stern * 0.76),
+    (0.0, y_stern),
+    (-hw_s * 0.62, y_stern * 0.76),
+    (-hw_s, y_stern * 0.46),
+    (-hw_m, y_mid),
+    (-hw_b, y_bow * 0.42),
+    (-hw_b * 0.65, y_bow * 0.72)
+]
+
+# 1. Outer watertight clinker hull shell (stepped horizontal lapstrake bands)
+_hull_outer = loft([
+    (0.06, cutter7_sec(0.26, 0.42, 0.26, 2.40, -2.40)),
+    (0.20, cutter7_sec(0.50, 0.72, 0.50, 2.92, -2.92)),
+    (0.38, cutter7_sec(0.68, 0.88, 0.68, 3.25, -3.25)),
+    (0.60, cutter7_sec(0.77, 0.96, 0.77, 3.42, -3.42)),
+    (0.82, cutter7_sec(0.80, 1.00, 0.80, 3.50, -3.50))
+])
+_hull_hollow = loft([
+    (0.20, cutter7_sec(0.37, 0.57, 0.37, 2.44, -2.44)),
+    (0.42, cutter7_sec(0.58, 0.77, 0.58, 2.86, -2.86)),
+    (0.66, cutter7_sec(0.68, 0.86, 0.68, 3.12, -3.12)),
+    (1.00, cutter7_sec(0.71, 0.90, 0.71, 3.22, -3.22))
+])
+# Clinker lapstrake exterior ridges hugging hull curve tightly
+_strake_list = [
+    tube([
+        (sx * 0.0, 3.24, 0.56), (sx * 0.40, 2.40, 0.56), (sx * 0.65, 1.48, 0.56),
+        (sx * 0.88, 0.0, 0.56), (sx * 0.65, -1.48, 0.56), (sx * 0.40, -2.40, 0.56), (sx * 0.0, -3.24, 0.56)
+    ], r=0.017, segs=8) for sx in [-1, 1]
+] + [
+    tube([
+        (sx * 0.0, 3.36, 0.70), (sx * 0.43, 2.50, 0.70), (sx * 0.70, 1.50, 0.70),
+        (sx * 0.94, 0.0, 0.70), (sx * 0.70, -1.50, 0.70), (sx * 0.43, -2.50, 0.70), (sx * 0.0, -3.36, 0.70)
+    ], r=0.018, segs=8) for sx in [-1, 1]
+] + [
+    tube([
+        (sx * 0.0, 3.44, 0.80), (sx * 0.45, 2.54, 0.80), (sx * 0.73, 1.52, 0.80),
+        (sx * 0.97, 0.0, 0.80), (sx * 0.73, -1.52, 0.80), (sx * 0.45, -2.54, 0.80), (sx * 0.0, -3.44, 0.80)
+    ], r=0.019, segs=8) for sx in [-1, 1]
+]
+# External oak keel bar & stem/stern posts raked neatly along hull curve
+_keel = box(0.12, 4.80, 0.13, at=(0.0, 0.0, 0.065)) | bevel(sharp, 0.012, segs=1)
+_stem_post = box(0.09, 0.16, 0.62) | rot(-32, 0, 0) | move(0.0, 3.16, 0.56)
+_stern_post = box(0.09, 0.16, 0.62) | rot(32, 0, 0) | move(0.0, -3.16, 0.56)
+
+hull_clinker = _hull_outer | cut(_hull_hollow) | add(_strake_list) | add(_keel) | add(
+    _stem_post
+) | add(_stern_post) | mat("teak_deck_wood", color=wood_hull, metallic=0.02, roughness=0.72)
+
+# 2. Lower hull anti-fouling coat
+_bottom_shoe = loft([
+    (0.05, cutter7_sec(0.22, 0.39, 0.22, 2.32, -2.32)),
+    (0.16, cutter7_sec(0.45, 0.65, 0.45, 2.78, -2.78))
+])
+hull_bottom = _bottom_shoe | mat("hull_oxide_red", color=hull_oxide, metallic=0.10, roughness=0.70)
+
+# 3. Interior floorboards, 4 rowing thwarts, bow/stern breasthook seats & side risers
+_floorboards = extrude2d(cutter7_sec(0.34, 0.52, 0.34, 2.20, -2.20), 0.18, 0.24)
+_thwarts = [
+    box(1.58 if abs(ty) < 0.7 else 1.36, 0.28, 0.05, at=(0.0, ty, 0.60))
+    for ty in [-1.50, -0.50, 0.50, 1.50]
+]
+_bow_seat = box(0.46, 0.46, 0.05, at=(0.0, 2.60, 0.65))
+_stern_seat = box(0.46, 0.46, 0.05, at=(0.0, -2.60, 0.65))
+_thwart_risers = [
+    box(0.065, 3.40, 0.065, at=(sx * 0.70, 0.0, 0.55)) for sx in [-1, 1]
+]
+interior_wood = _floorboards | add(_thwarts) | add(_bow_seat) | add(_stern_seat) | add(
+    _thwart_risers
+) | mat("wood_timber", color=wood_clinker, metallic=0.02, roughness=0.78)
+
+# 4. Four neatly stowed wooden oars (2 port, 2 starboard resting cleanly on thwarts)
+_oar_offsets = [(-0.36, -0.06), (-0.18, 0.06), (0.18, 0.06), (0.36, -0.06)]
+_oar_shafts = [
+    cyl(0.020, 2.75, segs=10, axis=y, at=(ox, oy, 0.64))
+    for (ox, oy) in _oar_offsets
+]
+_oar_blades = [
+    box(0.095, 0.56, 0.020, at=(ox, oy - 1.25, 0.64)) | bevel(sharp, 0.004, segs=1)
+    for (ox, oy) in _oar_offsets
+]
+oars = add(_oar_shafts) | add(_oar_blades) | mat("oar_ash_wood", color=wood_oar, metallic=0.0, roughness=0.66)
+
+# 5. Coiled bow painter rope & trailing mooring line
+_coil_pts = [
+    (0.14 * cos(2 * pi * i / 16), 2.64 + 0.14 * sin(2 * pi * i / 16), 0.70)
+    for i in range(17)
+]
+_coil_inner = [
+    (0.085 * cos(2 * pi * i / 12), 2.64 + 0.085 * sin(2 * pi * i / 12), 0.72)
+    for i in range(13)
+]
+_bow_painter = tube([
+    (0.0, 3.46, 0.80), (0.0, 3.74, 0.58), (0.0, 3.92, 0.20), (0.0, 4.00, 0.03)
+], r=0.022, segs=8)
+ropes = tube(_coil_pts, r=0.024, segs=8) | add(tube(_coil_inner, r=0.022, segs=8)) | add(
+    _bow_painter
+) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.94)
+
+# 6. Four brass oarlocks along gunwales & bow ringbolt
+_oarlocks = [
+    cyl(0.018, 0.12, segs=8, z0=0.80, at=(sx * 0.90, oy, 0.0))
+    for sx in [-1, 1] for oy in [-0.95, 0.95]
+]
+_bow_ring = torus(0.062, 0.015, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 3.48, 0.80)
+brass_oarlocks = add(_oarlocks) | add(_bow_ring) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# 7. Iron rudder pintle straps
+iron_hardware = box(0.09, 0.22, 0.035, at=(0.0, -3.38, 0.25)) | add(
+    box(0.09, 0.22, 0.035, at=(0.0, -3.38, 0.52))
+) | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.45)
+
+# 8. Separate animation node: rudder (blade + tiller bar)
+_rudder_blade = box(0.052, 0.42, 0.56, at=(0.0, -3.48, 0.36)) | bevel(sharp, 0.008, segs=1)
+_tiller = box(0.052, 0.64, 0.048, at=(0.0, -3.18, 0.72)) | bevel(sharp, 0.007, segs=1)
+rudder = _rudder_blade | add(_tiller) | mat("wood_timber", color=wood_clinker, metallic=0.02, roughness=0.78)
+
+assert grounded(hull_clinker, z=0.0), "cutter_boat_7m keel must rest at z=0.0"

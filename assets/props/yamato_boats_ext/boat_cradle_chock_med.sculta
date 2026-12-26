@@ -1,0 +1,81 @@
+# IJN Yamato Boat Cradle - Medium Padded Timber/Steel Deck Chock Pair (for 12m Barge)
+# Grounded at z=0.0, longitudinal boat axis along +Y, chocks spaced 3.2m apart
+# Static structural prop with cross tie beams, bolt flanges, and keel slot
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.64, roughness=0.55)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.76, roughness=0.46)
+def m_timber(g)      = g | mat("wood_timber",        color=(0.45, 0.32, 0.20), metallic=0.02, roughness=0.80)
+def m_pad(g)         = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.05, roughness=0.88)
+
+# 1. Grounded steel chock base frames with bolt flanges & cross tie beams (z=0.0)
+def make_med_steel_chock(oy) = (
+    # Grounded wide deck flange plate (z=0.0 -> 0.065)
+    box(3.04, 0.38, 0.065, at=(0.0, oy, 0.0325)) | bevel(top_rim, 0.01, segs=1)
+    # Main steel saddle web with flat central keel slot
+    | add(
+        extrude2d([
+            (-1.42, 0.06), (1.42, 0.06), (1.42, 0.68),
+            (1.22, 0.68), (0.94, 0.48), (0.48, 0.32), (0.14, 0.28),
+            (0.14, 0.20), (-0.14, 0.20), (-0.14, 0.28),
+            (-0.48, 0.32), (-0.94, 0.48), (-1.22, 0.68), (-1.42, 0.68)
+        ], -0.075, 0.075) | rot(90, 0, 0) | move(0.0, oy, 0.0)
+    )
+    # Vertical steel stiffening ribs on both sides of web
+    | add([
+        box(0.05, 0.32, rh, at=(rx, oy, 0.06 + rh * 0.5))
+        for (rx, rh) in [(-1.28, 0.54), (-0.78, 0.36), (0.78, 0.36), (1.28, 0.54)]
+    ])
+)
+
+# Longitudinal cross tie beams connecting front & rear chocks (z=0.0..0.11)
+_tie_l = box(0.14, 3.42, 0.11, at=(-0.86, 0.0, 0.055)) | bevel(sharp, 0.012, segs=1)
+_tie_r = box(0.14, 3.42, 0.11, at=(0.86, 0.0, 0.055)) | bevel(sharp, 0.012, segs=1)
+# Mid-span center cross brace
+_mid_brace = box(1.82, 0.12, 0.08, at=(0.0, 0.0, 0.04))
+
+base_steel = (
+    make_med_steel_chock(-1.60) | add(make_med_steel_chock(1.60))
+    | add(_tie_l) | add(_tie_r) | add(_mid_brace)
+    | m_kure_grey()
+)
+
+# 2. Padded timber curved saddle blocks (split left/right around keel slot)
+def make_timber_half(oy, sx) = (
+    extrude2d([
+        (sx * 0.15, 0.27), (sx * 0.48, 0.31), (sx * 0.94, 0.47), (sx * 1.26, 0.67),
+        (sx * 1.26, 0.79), (sx * 0.92, 0.58), (sx * 0.48, 0.42), (sx * 0.15, 0.38)
+    ], -0.115, 0.115) | rot(90, 0, 0) | move(0.0, oy, 0.0)
+)
+timber_pads = (
+    make_timber_half(-1.60, -1) | add(make_timber_half(-1.60, 1))
+    | add(make_timber_half(1.60, -1)) | add(make_timber_half(1.60, 1))
+    | m_timber()
+)
+
+# 3. Dark rubber/felt padded chock cushion liner along top face of timber pads
+def make_liner_half(oy, sx) = (
+    extrude2d([
+        (sx * 0.16, 0.375), (sx * 0.48, 0.415), (sx * 0.92, 0.575), (sx * 1.25, 0.785),
+        (sx * 1.25, 0.83),  (sx * 0.92, 0.62),  (sx * 0.48, 0.46),  (sx * 0.16, 0.42)
+    ], -0.105, 0.105) | rot(90, 0, 0) | move(0.0, oy, 0.0)
+)
+chafe_liners = (
+    make_liner_half(-1.60, -1) | add(make_liner_half(-1.60, 1))
+    | add(make_liner_half(1.60, -1)) | add(make_liner_half(1.60, 1))
+    | m_pad()
+)
+
+# 4. Flange hex bolts & outer boat-gripe padeyes (forged iron)
+def make_hardware(oy) = (
+    [box(0.08, 0.20, 0.13, at=(sx * 1.48, oy, 0.12))
+     | add(cyl(0.045, 0.032, segs=12, axis=y, at=(sx * 1.48, oy, 0.20)))
+     for sx in [-1, 1]]
+    + [cyl(0.026, 0.038, segs=6, z0=0.06, at=(bx, oy + sy * 0.135, 0.0))
+       for bx in [-1.26, -0.86, -0.42, 0.42, 0.86, 1.26]
+       for sy in [-1, 1]]
+)
+hardware_iron = add(make_hardware(-1.60)) | add(make_hardware(1.60)) | m_iron()
+
+assert grounded(base_steel, z=0.0), "base_steel must sit on z=0.0"

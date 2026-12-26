@@ -1,0 +1,104 @@
+# IJN Yamato Boat Davit - Classic Curved Gooseneck Radial Davit Pair
+# Grounded at z=0.0, spaced 4.2m along X axis, goosenecks swing over +Y
+# Animation nodes: yaw_pivot_left, yaw_pivot_right
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.65, roughness=0.54)
+def m_armor_grey(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.50)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.76, roughness=0.46)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.76, 0.57, 0.24), metallic=0.84, roughness=0.34)
+def m_rope(g)        = g | mat("blast_bag_canvas",   color=(0.58, 0.53, 0.43), metallic=0.04, roughness=0.88)
+
+# 1. Fixed deck socket pedestals (grounded z=0.0)
+def make_socket(ox) = (
+    # Bolted circular deck flange resting on z=0.0
+    cyl(0.46, 0.08, segs=24, z0=0.0, at=(ox, 0.0, 0.0))
+    # Anchor bolts around flange perimeter
+    | add([cyl(0.028, 0.045, segs=6, z0=0.075, at=(ox + dx, dy, 0.0))
+           for (dx, dy) in [(-0.36, 0.0), (0.36, 0.0), (0.0, -0.36), (0.0, 0.36),
+                            (-0.26, -0.26), (0.26, -0.26), (-0.26, 0.26), (0.26, 0.26)]])
+    # Heavy tapered socket barrel
+    | add(cone(0.30, 0.21, 0.72, segs=24, z0=0.07, at=(ox, 0.0, 0.0)))
+    # Top brass/iron bearing collar
+    | add(cyl(0.24, 0.11, segs=24, z0=0.78, at=(ox, 0.0, 0.0)))
+    # Triangular gusset stiffening fins around socket base
+    | add([box(0.045, 0.18, 0.46, at=(ox, sy * 0.28, 0.30)) for sy in [-1, 1]])
+    | add([box(0.18, 0.045, 0.46, at=(ox + sx * 0.28, 0.0, 0.30)) for sx in [-1, 1]])
+    # Welded belaying cleat on side of socket barrel for fall rope tying
+    | add(box(0.06, 0.06, 0.16, at=(ox, -0.25, 0.54)))
+    | add(cyl(0.024, 0.28, segs=12, axis=x, at=(ox, -0.30, 0.62)))
+)
+deck_sockets = make_socket(-2.10) | add(make_socket(2.10)) | m_armor_grey()
+
+# Grounded deck tie-down padeyes between the two sockets
+_padeyes = [
+    box(0.14, 0.22, 0.04, at=(px, 0.0, 0.02))
+    | add(cyl(0.055, 0.036, segs=16, axis=x, at=(px, 0.0, 0.08)))
+    for px in [-0.95, 0.95]
+]
+# Span guy-rope bar / coiled deck rope next to each socket
+_rope_coil_l = torus(0.22, 0.032, segs=20, rings=10, at=(-2.10, -0.72, 0.032))
+_rope_coil_r = torus(0.22, 0.032, segs=20, rings=10, at=(2.10, -0.72, 0.032))
+_coil_l2 = torus(0.15, 0.028, segs=18, rings=10, at=(-2.10, -0.72, 0.058))
+_coil_r2 = torus(0.15, 0.028, segs=18, rings=10, at=(2.10, -0.72, 0.058))
+deck_details = add(_padeyes) | m_iron()
+deck_coils = _rope_coil_l | add(_rope_coil_r) | add(_coil_l2) | add(_coil_r2) | m_rope()
+
+# 2. Separate animated curved gooseneck radial davit booms with hanging fall blocks
+def make_gooseneck(ox) = (
+    # Curved forged steel gooseneck arm rising from socket bearing (z=0.82) to z=4.65, reaching +Y=1.82
+    tube([
+        (ox, 0.00, 0.80),
+        (ox, 0.00, 2.25),
+        (ox, 0.06, 3.15),
+        (ox, 0.26, 3.88),
+        (ox, 0.68, 4.38),
+        (ox, 1.24, 4.62),
+        (ox, 1.78, 4.52)
+    ], r=0.145, segs=14)
+    # Tapered tip reinforcement collar & guy-line horn ring
+    | add(cyl(0.175, 0.12, segs=16, z0=0.84, at=(ox, 0.0, 0.0)))
+    | add(cyl(0.11, 0.10, segs=14, axis=y, at=(ox, 1.80, 4.50)))
+    | add(box(0.08, 0.22, 0.26, at=(ox, 1.84, 4.34)) | bevel(sharp, 0.02, segs=1))
+    # Rear span-wire attachment ring
+    | add(torus(0.095, 0.022, segs=14, rings=8, at=(ox, 1.76, 4.70)))
+)
+
+def make_hanging_fall(ox) = (
+    # Upper double-sheave block housing
+    box(0.18, 0.24, 0.34, at=(ox, 1.84, 4.02)) | bevel(sharp, 0.03, segs=1)
+    # Lower double-sheave block housing
+    | add(box(0.18, 0.24, 0.34, at=(ox, 1.84, 2.18)) | bevel(sharp, 0.03, segs=1))
+    # Hanging boat sling hook below lower block
+    | add(cyl(0.030, 0.16, segs=10, z0=1.88, at=(ox, 1.84, 0.0)))
+    | add(tube([
+        (ox, 1.84, 1.90), (ox, 1.84, 1.72),
+        (ox, 1.96, 1.64), (ox, 2.06, 1.73), (ox, 2.03, 1.85)
+    ], r=0.026, segs=8))
+)
+
+def make_fall_ropes(ox) = (
+    # Triple parallel tackle lines between upper and lower blocks
+    tube([(ox - 0.05, 1.84, 3.90), (ox - 0.05, 1.84, 2.30)], r=0.016, segs=8)
+    | add(tube([(ox, 1.84, 3.90), (ox, 1.84, 2.30)], r=0.016, segs=8))
+    | add(tube([(ox + 0.05, 1.84, 3.90), (ox + 0.05, 1.84, 2.30)], r=0.016, segs=8))
+    # Hauling line running back toward gooseneck heel cleat
+    | add(tube([(ox, 1.72, 4.04), (ox, 0.24, 3.35), (ox, -0.24, 0.64)], r=0.016, segs=8))
+)
+
+yaw_pivot_left = (
+    (make_gooseneck(-2.10) | m_kure_grey())
+    | add(make_hanging_fall(-2.10) | m_iron())
+    | add(make_fall_ropes(-2.10) | m_rope())
+)
+yaw_pivot_right = (
+    (make_gooseneck(2.10) | m_kure_grey())
+    | add(make_hanging_fall(2.10) | m_iron())
+    | add(make_fall_ropes(2.10) | m_rope())
+)
+
+# Overhead inter-davit span guy wire connecting both gooseneck tips
+span_wire = tube([(-2.10, 1.76, 4.70), (0.0, 1.76, 4.54), (2.10, 1.76, 4.70)], r=0.020, segs=8) | m_rope()
+
+assert grounded(deck_sockets, z=0.0), "deck_sockets must sit on z=0.0"

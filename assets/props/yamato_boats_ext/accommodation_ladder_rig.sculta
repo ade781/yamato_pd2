@@ -1,0 +1,135 @@
+# Shipboard Accommodation Boarding Ladder Rig with Lower Stage & Davit Boom
+# Dimensions: ~1.95m wide (X) x ~4.95m long (Y) x ~3.85m tall (Z)
+# Z-up, +Y forward (upward to upper ship landing), grounded cleanly at z = 0.0
+# Animated node: crane_boom (davit post & gooseneck arm)
+
+col_grey  = (0.31, 0.35, 0.38)
+col_teak  = (0.50, 0.36, 0.22)
+col_iron  = (0.15, 0.17, 0.19)
+col_brass = (0.76, 0.58, 0.24)
+col_rope  = (0.66, 0.56, 0.37)
+
+# 1. Grounded lower floating-stage platform (Y: -2.45 to -1.15, Z: 0.0 to 0.22)
+_lower_pontoon = box(1.64, 1.30, 0.16, at=(0.0, -1.80, 0.08)) | bevel(sharp, 0.015, segs=1)
+_fender_bumpers = [
+    box(1.74, 0.09, 0.11, at=(0.0, -2.46, 0.09)),
+    box(0.09, 1.34, 0.11, at=(-0.84, -1.80, 0.09)),
+    box(0.09, 1.34, 0.11, at=(0.84, -1.80, 0.09))
+]
+# Upper ship-side landing platform (Y: +1.65 to +2.45, Z: 2.24 to 2.38) with steel support frame to z=0.0
+_upper_frame = box(1.36, 0.82, 0.12, at=(0.0, 2.05, 2.30)) | bevel(sharp, 0.008, segs=1)
+_upper_legs = [
+    box(0.10, 0.10, 2.26, at=(sx * 0.58, ly, 1.13))
+    for sx in [-1, 1] for ly in [1.74, 2.36]
+]
+_upper_foot_pads = [
+    box(0.24, 0.24, 0.04, at=(sx * 0.58, ly, 0.02))
+    for sx in [-1, 1] for ly in [1.74, 2.36]
+]
+_upper_xbrace = [
+    tube([(sx * 0.58, 1.74, 0.20), (sx * 0.58, 2.36, 1.65)], r=0.024, segs=8)
+    for sx in [-1, 1]
+]
+_rear_tie = box(1.16, 0.08, 0.08, at=(0.0, 2.36, 0.90))
+
+# Angled twin ladder stringers connecting lower stage (-1.20, 0.18) to upper landing (+1.70, 2.28)
+_stringers = [
+    tube([(sx * 0.50, -1.24, 0.18), (sx * 0.50, 1.70, 2.30)], r=0.048, segs=10)
+    for sx in [-1, 1]
+]
+# Handrail stanchion posts along ladder flight & both platforms
+_flight_stanchions = [
+    cyl(0.018, 0.92, segs=10, z0=0.18 + i * 0.424, at=(sx * 0.50, -1.24 + i * 0.588, 0.0))
+    for sx in [-1, 1] for i in range(6)
+]
+_lower_stanchions = [
+    cyl(0.018, 0.92, segs=10, z0=0.16, at=(sx * 0.74, ly, 0.0))
+    for sx in [-1, 1] for ly in [-2.36, -1.80]
+]
+_upper_stanchions = [
+    cyl(0.018, 0.92, segs=10, z0=2.34, at=(sx * 0.58, 2.36, 0.0))
+    for sx in [-1, 1]
+]
+# Top steel handrails
+_flight_rails = [
+    tube([(sx * 0.50, -1.24, 1.10), (sx * 0.50, 1.70, 3.22)], r=0.022, segs=10)
+    for sx in [-1, 1]
+]
+_lower_side_rails = [
+    tube([(sx * 0.74, -2.36, 1.08), (sx * 0.74, -1.80, 1.08), (sx * 0.50, -1.24, 1.10)], r=0.020, segs=10)
+    for sx in [-1, 1]
+]
+_upper_side_rails = [
+    tube([(sx * 0.50, 1.70, 3.22), (sx * 0.58, 2.36, 3.26)], r=0.020, segs=10)
+    for sx in [-1, 1]
+]
+# Heavy steel pedestal base for davit boom at starboard side of upper landing
+_davit_base = cyl(0.18, 0.14, segs=16, z0=0.0, at=(0.94, 1.98, 0.0))
+_davit_pedestal = cyl(0.095, 2.24, segs=16, z0=0.14, at=(0.94, 1.98, 0.0))
+_davit_brace = tube([(0.58, 1.98, 2.28), (0.94, 1.98, 2.28)], r=0.042, segs=10)
+
+structure_steel = _lower_pontoon | add(_fender_bumpers) | add(_upper_frame) | add(
+    _upper_legs
+) | add(_upper_foot_pads) | add(_upper_xbrace) | add(_rear_tie) | add(
+    _stringers
+) | add(_flight_stanchions) | add(_lower_stanchions) | add(_upper_stanchions) | add(
+    _flight_rails
+) | add(_lower_side_rails) | add(_upper_side_rails) | add(
+    _davit_base
+) | add(_davit_pedestal) | add(_davit_brace) | mat("kure_naval_grey", color=col_grey, metallic=0.60, roughness=0.52)
+
+# 2. Teak decking on lower stage, upper landing & 11 horizontal stepped treads
+_lower_deck = box(1.52, 1.18, 0.048, at=(0.0, -1.80, 0.184)) | bevel(sharp, 0.005, segs=1)
+_upper_deck = box(1.24, 0.72, 0.048, at=(0.0, 2.05, 2.384)) | bevel(sharp, 0.005, segs=1)
+_step_treads = [
+    box(0.94, 0.25, 0.042, at=(0.0, -1.04 + i * 0.255, 0.32 + i * 0.184)) | bevel(sharp, 0.005, segs=1)
+    for i in range(11)
+]
+teak_wood = _lower_deck | add(_upper_deck) | add(
+    _step_treads
+) | mat("teak_deck_wood", color=col_teak, metallic=0.02, roughness=0.74)
+
+# 3. Brass step nosing strips & corner mooring cleats
+_nosings = [
+    box(0.94, 0.028, 0.018, at=(0.0, -1.16 + i * 0.255, 0.336 + i * 0.184))
+    for i in range(11)
+]
+brass_trim = add(_nosings) | mat("naval_brass", color=col_brass, metallic=0.86, roughness=0.30)
+
+# 4. Lower rope guard lines along flight & stage
+_lower_ropes = [
+    tube([(sx * 0.50, -1.24, 0.66), (sx * 0.50, 1.70, 2.78)], r=0.012, segs=8)
+    for sx in [-1, 1]
+]
+guard_ropes = add(_lower_ropes) | mat("manila_rope", color=col_rope, metallic=0.0, roughness=0.94)
+
+# 5. Forged iron mooring cleats on lower floating stage & lifting bail on ladder mid-point
+_cleats = [
+    box(0.18, 0.045, 0.055, at=(sx * 0.62, -2.26, 0.23))
+    for sx in [-1, 1]
+]
+_lift_bail = tube([(0.50, 0.25, 1.24), (0.62, 0.25, 1.32), (0.62, 0.25, 1.40)], r=0.018, segs=8)
+_bolt_heads = [
+    cyl(0.016, 0.022, segs=6, z0=0.036, at=(sx * 0.58, ly, 0.0))
+    for sx in [-1, 1] for ly in [1.74, 2.36]
+]
+hardware_iron = add(_cleats) | add(_lift_bail) | add(
+    _bolt_heads
+) | mat("forged_anchor_iron", color=col_iron, metallic=0.80, roughness=0.44)
+
+# 6. Animated node: crane_boom (davit post rotating upper arm, gooseneck boom, sheave wheel & hoist cable)
+_boom_arm = tube([
+    (0.94, 1.98, 2.38),
+    (0.94, 1.98, 3.22),
+    (0.84, 1.62, 3.66),
+    (0.62, 0.85, 3.74),
+    (0.62, 0.25, 3.68)
+], r=0.046, segs=12)
+_boom_collar = cyl(0.115, 0.14, segs=16, z0=2.36, at=(0.94, 1.98, 0.0))
+_boom_sheave = cyl(0.095, 0.045, segs=14, axis=x, at=(0.62, 0.25, 3.56))
+_hoist_wire = tube([(0.62, 0.25, 3.56), (0.62, 0.25, 1.40)], r=0.012, segs=8)
+crane_boom = _boom_arm | add(_boom_collar) | add(_boom_sheave) | add(
+    _hoist_wire
+) | mat("kure_naval_grey", color=col_grey, metallic=0.64, roughness=0.48)
+
+assert grounded(structure_steel, z=0.0), "accommodation ladder must sit on z=0"

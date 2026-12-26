@@ -1,0 +1,87 @@
+# Portable Mahogany & Brass Boat Compass Box (~0.40m x 0.36m x 0.54m with open hatch_lid)
+# Grounded at z=0.0, +Y forward (front brass clasp faces -Y, rear hinges at +Y)
+# Animation node: hatch_lid (pivoted at rear hinge line (0.0, 0.165, 0.215))
+
+mahogany    = (0.34, 0.15, 0.09)
+naval_brass = (0.80, 0.62, 0.27)
+dial_ivory  = (0.90, 0.87, 0.78)
+dark_iron   = (0.14, 0.15, 0.17)
+red_north   = (0.72, 0.15, 0.12)
+glass_tint  = (0.16, 0.24, 0.26)
+
+# 4 brass feet grounded squarely at z=0.0
+_foot_pts = [(-0.145, -0.130), (0.145, -0.130), (-0.145, 0.130), (0.145, 0.130)]
+_feet = [
+    cyl(0.022, 0.020, segs=16, z0=0.0, at=(fx, fy, 0.0)) | bevel(top_rim, 0.004, segs=1)
+    for (fx, fy) in _foot_pts
+]
+
+# Mahogany chest body (hollowed interior cavity for gimbaled compass bowl)
+_outer_box = box(0.36, 0.33, 0.198, at=(0.0, 0.0, 0.118)) | bevel(sharp, 0.006, segs=1)
+_cavity = box(0.295, 0.265, 0.088, at=(0.0, 0.0, 0.180))
+box_wood = _outer_box | cut(_cavity) | mat("mahogany_wood", color=mahogany, metallic=0.06, roughness=0.42)
+
+# Brass corner brackets (4 bottom, 4 top), upper rim collar, front clasp, side handles, rear hinge barrels
+_corner_xy = [(-0.178, -0.163), (0.178, -0.163), (-0.178, 0.163), (0.178, 0.163)]
+_corner_lo = [box(0.036, 0.036, 0.034, at=(cx, cy, 0.035)) | bevel(sharp, 0.003, segs=1) for (cx, cy) in _corner_xy]
+_corner_hi = [box(0.036, 0.036, 0.032, at=(cx, cy, 0.200)) | bevel(sharp, 0.003, segs=1) for (cx, cy) in _corner_xy]
+_rim_f = box(0.366, 0.018, 0.016, at=(0.0, -0.158, 0.214))
+_rim_b = box(0.366, 0.018, 0.016, at=(0.0, 0.158, 0.214))
+_rim_l = box(0.018, 0.332, 0.016, at=(-0.173, 0.0, 0.214))
+_rim_r = box(0.018, 0.332, 0.016, at=(0.173, 0.0, 0.214))
+
+# Front brass latch clasp plate (-Y)
+_clasp_plate = box(0.068, 0.012, 0.052, at=(0.0, -0.169, 0.184)) | bevel(sharp, 0.002, segs=1)
+_clasp_pin = cyl(0.009, 0.018, segs=10, axis=y, at=(0.0, -0.178, 0.188))
+
+# Twin side brass carrying bail handles
+_hplate_l = box(0.010, 0.115, 0.044, at=(-0.182, 0.0, 0.118))
+_hplate_r = box(0.010, 0.115, 0.044, at=(0.182, 0.0, 0.118))
+_handle_l = tube([(-0.186, -0.042, 0.125), (-0.216, -0.042, 0.105), (-0.216, 0.042, 0.105), (-0.186, 0.042, 0.125)], r=0.007, segs=10)
+_handle_r = tube([(0.186, -0.042, 0.125), (0.216, -0.042, 0.105), (0.216, 0.042, 0.105), (0.186, 0.042, 0.125)], r=0.007, segs=10)
+
+# Rear brass hinge knuckles (+Y edge)
+_hinge_l = cyl(0.011, 0.056, segs=12, axis=x, at=(-0.105, 0.165, 0.215))
+_hinge_r = cyl(0.011, 0.056, segs=12, axis=x, at=(0.105, 0.165, 0.215))
+
+# Inner brass gimbal rings & bowl collar
+_gimbal_outer = torus(0.118, 0.0075, segs=28, rings=10) | move(0.0, 0.0, 0.192)
+_gimbal_inner = torus(0.100, 0.0065, segs=26, rings=10) | move(0.0, 0.0, 0.196)
+_gim_pin_x1 = cyl(0.006, 0.036, segs=10, axis=x, at=(-0.132, 0.0, 0.192))
+_gim_pin_x2 = cyl(0.006, 0.036, segs=10, axis=x, at=(0.132, 0.0, 0.192))
+_gim_pin_y1 = cyl(0.005, 0.022, segs=10, axis=y, at=(0.0, -0.109, 0.194))
+_gim_pin_y2 = cyl(0.005, 0.022, segs=10, axis=y, at=(0.0, 0.109, 0.194))
+_bowl = cyl(0.094, 0.056, segs=28, z0=0.140, at=(0.0, 0.0, 0.0))
+
+box_brass = add(_feet) | add(_corner_lo) | add(_corner_hi) | add(_rim_f) | add(_rim_b) | add(_rim_l) | add(_rim_r) | add(_clasp_plate) | add(_clasp_pin) | add(_hplate_l) | add(_hplate_r) | add(_handle_l) | add(_handle_r) | add(_hinge_l) | add(_hinge_r) | add(_gimbal_outer) | add(_gimbal_inner) | add(_gim_pin_x1) | add(_gim_pin_x2) | add(_gim_pin_y1) | add(_gim_pin_y2) | add(_bowl) | mat("naval_brass", color=naval_brass, metallic=0.88, roughness=0.25)
+
+# Compass dial card, cardinal rose cross, red north needle & dark bezel lens ring
+dial_face = cyl(0.088, 0.008, segs=28, z0=0.193, at=(0.0, 0.0, 0.0)) | mat("compass_ivory", color=dial_ivory, metallic=0.05, roughness=0.45)
+
+_rose_ns = box(0.012, 0.138, 0.005, at=(0.0, 0.0, 0.203))
+_rose_ew = box(0.138, 0.012, 0.005, at=(0.0, 0.0, 0.203))
+_hub_cap = cyl(0.010, 0.010, segs=14, z0=0.200, at=(0.0, 0.0, 0.0))
+dial_markings = _rose_ns | add(_rose_ew) | add(_hub_cap) | mat("dark_iron", color=dark_iron, metallic=0.65, roughness=0.38)
+
+north_ptr = box(0.018, 0.058, 0.006, at=(0.0, 0.036, 0.205)) | mat("red_north", color=red_north, metallic=0.15, roughness=0.42)
+
+# Subtle dark glass bezel ring above dial (keeps dial readable inside)
+compass_glass = pipe(0.092, 0.084, 0.008, segs=28) | move(0.0, 0.0, 0.206) | mat("bridge_glass_dark", color=glass_tint, metallic=0.25, roughness=0.08)
+
+# --- HINGED LID ASSEMBLY (node: hatch_lid, pivot at rear hinge (0.0, 0.165, 0.215)) ---
+# Build lid lying closed in local hinge space (y in [-0.33, 0.0], z in [0.0, 0.044]),
+# rotate open around X by -102 deg (raises front -Y edge UP and slightly back past vertical), then move to hinge!
+_lid_slab_loc = box(0.36, 0.33, 0.044, at=(0.0, -0.165, 0.022)) | bevel(sharp, 0.005, segs=1)
+_lid_in_cut = box(0.30, 0.27, 0.024, at=(0.0, -0.165, 0.008))
+lid_wood = _lid_slab_loc | cut(_lid_in_cut) | rot(-102.0, 0.0, 0.0) | move(0.0, 0.165, 0.215) | mat("mahogany_wood", color=mahogany, metallic=0.06, roughness=0.42)
+
+_lid_rim_loc = box(0.366, 0.016, 0.014, at=(0.0, -0.322, 0.007))
+_lid_plate_loc = box(0.14, 0.075, 0.008, at=(0.0, -0.165, 0.046)) | bevel(sharp, 0.002, segs=1)
+_lid_hasp_loc = box(0.032, 0.016, 0.038, at=(0.0, -0.332, -0.008))
+_lid_br_l = box(0.034, 0.034, 0.026, at=(-0.168, -0.318, 0.032))
+_lid_br_r = box(0.034, 0.034, 0.026, at=(0.168, -0.318, 0.032))
+lid_brass = _lid_rim_loc | add(_lid_plate_loc) | add(_lid_hasp_loc) | add(_lid_br_l) | add(_lid_br_r) | rot(-102.0, 0.0, 0.0) | move(0.0, 0.165, 0.215) | mat("naval_brass", color=naval_brass, metallic=0.88, roughness=0.25)
+
+hatch_lid = group("hatch_lid", ["lid_wood", "lid_brass"], pivot=(0.0, 0.165, 0.215))
+
+assert grounded(box_brass, z=0.0), "compass box brass feet must sit on z=0.0"

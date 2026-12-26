@@ -1,0 +1,104 @@
+# 8m Fast Harbor Dispatch / Mail Boat (8.0m L x 2.34m W x 2.25m H)
+# Forward sloped windscreen, enclosed small cabin, exhaust stack, separate propeller & rudder
+# Grounded cleanly at z=0.0, +Y bow forward
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.38, 0.41, 0.44), metallic=0.35, roughness=0.50)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.48, 0.14, 0.12), metallic=0.08, roughness=0.62)
+def m_dark(g) = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.72, roughness=0.46)
+def m_teak(g) = g | mat("teak_deck_wood", color=(0.56, 0.42, 0.26), metallic=0.0, roughness=0.72)
+def m_glass(g) = g | mat("bridge_glass_dark", color=(0.09, 0.15, 0.20), metallic=0.78, roughness=0.12)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.58, 0.26), metallic=0.86, roughness=0.32)
+
+# Fast dispatch hull planform (+Y bow forward, wide planing transom stern)
+def mail_pts(hb, hl_fwd, hl_aft, tw, n_side=12) = [
+    (hb * sin(0.5 * pi * i / n_side), hl_fwd * cos(0.5 * pi * i / n_side))
+    for i in range(n_side + 1)
+] + [
+    (hb - (hb - tw) * (j / 8.0), -hl_aft * (j / 8.0))
+    for j in range(1, 9)
+] + [
+    (-tw - (hb - tw) * (k / 8.0), -hl_aft * (1.0 - (k / 8.0)))
+    for k in range(0, 9)
+] + [
+    (-hb * cos(0.5 * pi * m / n_side), hl_fwd * sin(0.5 * pi * m / n_side))
+    for m in range(1, n_side)
+]
+
+# 1. Dark iron keel, bow stem & aft skeg (grounded at z=0.0)
+_keel = box(0.14, 5.95, 0.16, at=(0.0, 0.15, 0.08)) | bevel(sharp, 0.02, segs=1)
+_stem = box(0.12, 0.24, 1.04) | rot(-36, 0, 0) | move(0.0, 3.55, 0.56)
+_skeg = box(0.10, 0.78, 0.28, at=(0.0, -3.12, 0.15)) | bevel(sharp, 0.015, segs=1)
+keel_skeg = _keel | add(_stem) | add(_skeg) | m_dark()
+
+# 2. Oxide-red lower hull
+_b1 = extrude2d(mail_pts(0.84, 3.30, 3.35, 0.68), 0.12, 0.29)
+_b2 = extrude2d(mail_pts(1.02, 3.66, 3.62, 0.80), 0.27, 0.46)
+hull_bottom = _b1 | add(_b2) | smooth(26) | m_oxide()
+
+# 3. Kure naval grey topsides & low cockpit coaming
+_t1 = extrude2d(mail_pts(1.12, 3.88, 3.78, 0.88), 0.44, 0.74)
+_t2 = extrude2d(mail_pts(1.17, 4.00, 3.86, 0.92), 0.72, 1.00)
+_coaming = extrude2d([
+    (0.92, -1.05), (0.86, -3.15), (-0.86, -3.15), (-0.92, -1.05)
+], 0.98, 1.14, holes=[[
+    (0.80, -1.16), (0.74, -3.03), (-0.74, -3.03), (-0.80, -1.16)
+]])
+hull_topsides = _t1 | add(_t2) | add(_coaming) | smooth(24) | m_grey()
+
+# 4. Teak deck overlay
+deck_teak = extrude2d(mail_pts(1.08, 3.78, 3.70, 0.84), 0.98, 1.03) | m_teak()
+
+# 5. Compact enclosed cabin house with forward sloped roof brow
+_cab_main = box(1.56, 2.74, 0.50, at=(0.0, 0.34, 1.27)) | bevel(sharp, 0.04, segs=2)
+_cab_upper = box(1.42, 2.38, 0.42, at=(0.0, 0.26, 1.70)) | bevel(sharp, 0.03, segs=2)
+_cab_roof = box(1.54, 2.60, 0.09, at=(0.0, 0.28, 1.94)) | bevel(sharp, 0.025, segs=2)
+_fwd_slope = box(1.40, 0.46, 0.44) | rot(-24, 0, 0) | move(0.0, 1.56, 1.66)
+_door_frame = box(0.68, 0.08, 0.82, at=(0.0, -1.04, 1.44))
+cabin_house = _cab_main | add(_cab_upper) | add(_cab_roof) | add(_fwd_slope) | add(_door_frame) | m_grey()
+
+# 6. Forward sloped windscreen glass & side cabin windows
+_win_fwd = box(1.24, 0.10, 0.30) | rot(-24, 0, 0) | move(0.0, 1.72, 1.68)
+_win_sides = [
+    box(0.07, 1.88, 0.26, at=(sx * 0.70, 0.22, 1.70))
+    for sx in [-1, 1]
+]
+windscreen_glass = _win_fwd | add(_win_sides) | m_glass()
+
+# 7. Prominent slightly raked exhaust stack seated cleanly on aft deck behind cabin
+_stack_ped = cyl(0.14, 0.42, segs=12, z0=1.00, at=(0.0, -1.20, 0.0))
+_stack_base = cyl(0.11, 1.06, segs=14) | rot(8, 0, 0) | move(0.0, -1.26, 1.76)
+_stack_pipe = cyl(0.075, 0.28, segs=12) | rot(8, 0, 0) | move(0.0, -1.34, 2.34)
+exhaust_stack = _stack_ped | add(_stack_base) | add(_stack_pipe) | m_dark()
+
+# 8. Brass trim, stack cap, windscreen mullions, roof grab rails, signal mast & bow cleat
+_stack_cap = cyl(0.125, 0.05, segs=14) | rot(8, 0, 0) | move(0.0, -1.33, 2.27)
+_mullion = box(0.04, 0.06, 0.32) | rot(-24, 0, 0) | move(0.0, 1.75, 1.68)
+_grab_rails = [
+    cyl(0.018, 2.15, segs=8, axis=y, at=(sx * 0.62, 0.26, 2.04))
+    for sx in [-1, 1]
+]
+_mast = cyl(0.022, 0.56, segs=8, z0=1.96, at=(0.0, 0.92, 0.0)) | add(
+    sphere(0.052, segs=10) | move(0.0, 0.92, 2.52)
+)
+_cleat_fwd = box(0.09, 0.24, 0.06, at=(0.0, 3.22, 1.05))
+_cleats_aft = [
+    box(0.08, 0.22, 0.06, at=(sx * 0.72, -3.44, 1.05))
+    for sx in [-1, 1]
+]
+hardware_brass = _stack_cap | add(_mullion) | add(_grab_rails) | add(_mast) | add(_cleat_fwd) | add(_cleats_aft) | m_brass()
+
+# 9. Separate animated propeller node
+_prop_hub = cyl(0.075, 0.20, segs=12, axis=y, at=(0.0, -3.56, 0.20))
+_b1 = box(0.036, 0.12, 0.22) | rot(0, 0, 24) | move(0.0, -3.56, 0.34)
+_b2 = box(0.036, 0.12, 0.22) | rot(0, 120, 24) | move(0.12, -3.56, 0.13)
+_b3 = box(0.036, 0.12, 0.22) | rot(0, 240, 24) | move(-0.12, -3.56, 0.13)
+propeller = _prop_hub | add(_b1) | add(_b2) | add(_b3) | m_brass()
+
+# 10. Separate animated rudder node
+_rud_blade = box(0.065, 0.44, 0.48, at=(0.0, -3.92, 0.28)) | bevel(sharp, 0.012, segs=1)
+_rud_stock = cyl(0.038, 0.68, segs=10, z0=0.18, at=(0.0, -3.78, 0.0))
+rudder = _rud_blade | add(_rud_stock) | m_grey()
+
+assert grounded(keel_skeg, z=0.0), "mail boat keel must rest cleanly at z=0.0"

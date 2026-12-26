@@ -1,0 +1,123 @@
+# 10m Hydrographic Survey Motor Boat (10.0m L x 2.80m W x 2.95m H)
+# Chart cabin, davit boom arm (crane_boom), sounder reel, separate propeller & rudder
+# Grounded cleanly at z=0.0, +Y bow forward
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.37, 0.40, 0.43), metallic=0.35, roughness=0.52)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.48, 0.14, 0.12), metallic=0.08, roughness=0.62)
+def m_dark(g) = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.74, roughness=0.45)
+def m_teak(g) = g | mat("teak_deck_wood", color=(0.56, 0.42, 0.26), metallic=0.0, roughness=0.72)
+def m_glass(g) = g | mat("bridge_glass_dark", color=(0.09, 0.15, 0.20), metallic=0.78, roughness=0.12)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.58, 0.26), metallic=0.86, roughness=0.32)
+def m_buoy(g) = g | mat("blast_bag_canvas", color=(0.82, 0.30, 0.20), metallic=0.0, roughness=0.78)
+
+# Beamy sturdy survey boat planform (+Y bow forward, broad working transom)
+def survey_pts(hb, hl_fwd, hl_aft, tw, n_side=12) = [
+    (hb * sin(0.5 * pi * i / n_side), hl_fwd * cos(0.5 * pi * i / n_side))
+    for i in range(n_side + 1)
+] + [
+    (hb - (hb - tw) * (j / 8.0), -hl_aft * (j / 8.0))
+    for j in range(1, 9)
+] + [
+    (-tw - (hb - tw) * (k / 8.0), -hl_aft * (1.0 - (k / 8.0)))
+    for k in range(0, 9)
+] + [
+    (-hb * cos(0.5 * pi * m / n_side), hl_fwd * sin(0.5 * pi * m / n_side))
+    for m in range(1, n_side)
+]
+
+# 1. Steel keel, bow stem & aft skeg (grounded at z=0.0)
+_keel = box(0.18, 7.60, 0.18, at=(0.0, 0.12, 0.09)) | bevel(sharp, 0.025, segs=1)
+_stem = box(0.15, 0.28, 1.32) | rot(-34, 0, 0) | move(0.0, 4.44, 0.67)
+_skeg = box(0.12, 0.96, 0.32, at=(0.0, -3.96, 0.18)) | bevel(sharp, 0.02, segs=1)
+keel_skeg = _keel | add(_stem) | add(_skeg) | m_dark()
+
+# 2. Oxide-red lower hull
+_b1 = extrude2d(survey_pts(1.06, 4.18, 4.24, 0.86), 0.14, 0.34)
+_b2 = extrude2d(survey_pts(1.26, 4.62, 4.56, 1.00), 0.32, 0.54)
+hull_bottom = _b1 | add(_b2) | smooth(26) | m_oxide()
+
+# 3. Kure naval grey topsides & raised bulwark coaming around aft working deck
+_t1 = extrude2d(survey_pts(1.35, 4.84, 4.74, 1.08), 0.52, 0.84)
+_t2 = extrude2d(survey_pts(1.40, 5.00, 4.86, 1.12), 0.82, 1.14)
+_bulwark = extrude2d([
+    (1.22, -0.58), (1.16, -4.40), (-1.16, -4.40), (-1.22, -0.58)
+], 1.12, 1.34, holes=[[
+    (1.08, -0.70), (1.02, -4.26), (-1.02, -4.26), (-1.08, -0.70)
+]])
+hull_topsides = _t1 | add(_t2) | add(_bulwark) | smooth(24) | m_grey()
+
+# 4. Wide teak working deck & foredeck
+work_deck = extrude2d(survey_pts(1.30, 4.76, 4.66, 1.04), 1.12, 1.18) | m_teak()
+
+# 5. Roomy mid-forward chart & wheelhouse cabin
+_cab_low = box(1.94, 3.44, 0.56, at=(0.0, 1.12, 1.45)) | bevel(sharp, 0.04, segs=2)
+_cab_up = box(1.80, 3.16, 0.48, at=(0.0, 1.08, 1.94)) | bevel(sharp, 0.035, segs=2)
+_cab_roof = box(1.96, 3.40, 0.11, at=(0.0, 1.10, 2.22)) | bevel(sharp, 0.03, segs=2)
+_roof_brow = box(1.86, 0.36, 0.08) | rot(-12, 0, 0) | move(0.0, 2.86, 2.18)
+_vent_l = cyl(0.085, 0.24, segs=12, z0=2.26, at=(-0.56, 0.28, 0.0))
+_vent_r = cyl(0.085, 0.24, segs=12, z0=2.26, at=(0.56, 0.28, 0.0))
+chart_cabin = _cab_low | add(_cab_up) | add(_cab_roof) | add(_roof_brow) | add(_vent_l) | add(_vent_r) | m_grey()
+
+# 6. Wraparound forward wheelhouse windows & wide side chart-room windows
+_win_fwd = box(1.56, 0.09, 0.32, at=(0.0, 2.66, 1.95))
+_win_sides = [
+    box(0.08, 2.48, 0.30, at=(sx * 0.89, 1.08, 1.95))
+    for sx in [-1, 1]
+]
+_win_aft = box(1.30, 0.08, 0.28, at=(0.0, -0.50, 1.95))
+cabin_windows = _win_fwd | add(_win_sides) | add(_win_aft) | m_glass()
+
+# 7. Depth-sounder cable reel & winch on aft working deck
+_reel_base = box(0.76, 0.62, 0.12, at=(0.46, -2.55, 1.24))
+_cheek_l = box(0.08, 0.44, 0.56, at=(0.20, -2.55, 1.54))
+_cheek_r = box(0.08, 0.44, 0.56, at=(0.72, -2.55, 1.54))
+_drum = cyl(0.20, 0.44, segs=16, axis=x, at=(0.46, -2.55, 1.62))
+_flange_l = cyl(0.26, 0.04, segs=16, axis=x, at=(0.26, -2.55, 1.62))
+_flange_r = cyl(0.26, 0.04, segs=16, axis=x, at=(0.66, -2.55, 1.62))
+_crank = box(0.05, 0.06, 0.28, at=(0.79, -2.55, 1.72)) | add(
+    cyl(0.032, 0.14, segs=8, axis=x, at=(0.86, -2.55, 1.84))
+)
+sounder_reel = _reel_base | add(_cheek_l) | add(_cheek_r) | add(_drum) | add(_flange_l) | add(_flange_r) | add(_crank) | m_dark()
+
+# 8. Separate animated davit boom arm node (crane_boom) on port aft deck
+_boom_post = cyl(0.072, 1.15, segs=12, z0=1.28, at=(-0.82, -3.20, 0.0))
+_boom_arm = tube([(-0.82, -3.20, 2.26), (-1.44, -4.34, 3.04)], r=0.044, segs=8)
+_boom_brace = tube([(-0.82, -3.20, 1.88), (-1.16, -3.82, 2.69)], r=0.026, segs=8)
+_pulley = cyl(0.08, 0.055, segs=12, axis=x, at=(-1.44, -4.34, 3.04))
+_plumb_line = cyl(0.012, 0.62, segs=6, z0=2.42, at=(-1.44, -4.34, 0.0)) | add(
+    cone(0.055, 0.006, 0.18, segs=10) | rot(180, 0, 0) | move(-1.44, -4.34, 2.38)
+)
+crane_boom = _boom_post | add(_boom_arm) | add(_boom_brace) | add(_pulley) | add(_plumb_line) | m_dark()
+
+# 9. Davit deck pedestal, survey mast, bollards & lifebuoy ring
+_davit_ped = cyl(0.16, 0.22, segs=12, z0=1.16, at=(-0.82, -3.20, 0.0))
+_mast = cyl(0.032, 0.92, segs=10, z0=2.24, at=(0.0, 2.02, 0.0)) | add(
+    box(0.86, 0.04, 0.04, at=(0.0, 2.02, 2.94))
+)
+_bollards = [
+    cyl(0.055, 0.18, segs=10, z0=1.16, at=(sx * 0.92, by, 0.0))
+    for sx in [-1, 1] for by in [3.95, -4.32]
+]
+_grab_rails = [
+    cyl(0.020, 2.90, segs=8, axis=y, at=(sx * 0.86, 1.08, 2.32))
+    for sx in [-1, 1]
+]
+davit_base_and_hardware = _davit_ped | add(_mast) | add(_bollards) | add(_grab_rails) | m_brass()
+
+lifebuoy = torus(0.24, 0.062, segs=20, rings=10) | rot(0, 90, 0) | move(1.01, 1.18, 1.54) | m_buoy()
+
+# 10. Separate animated propeller node
+_prop_hub = cyl(0.085, 0.22, segs=12, axis=y, at=(0.0, -4.48, 0.22))
+_b1 = box(0.040, 0.13, 0.25) | rot(0, 0, 25) | move(0.0, -4.48, 0.38)
+_b2 = box(0.040, 0.13, 0.25) | rot(0, 120, 25) | move(0.14, -4.48, 0.14)
+_b3 = box(0.040, 0.13, 0.25) | rot(0, 240, 25) | move(-0.14, -4.48, 0.14)
+propeller = _prop_hub | add(_b1) | add(_b2) | add(_b3) | m_brass()
+
+# 11. Separate animated rudder node
+_rud_blade = box(0.075, 0.50, 0.56, at=(0.0, -4.88, 0.32)) | bevel(sharp, 0.014, segs=1)
+_rud_stock = cyl(0.044, 0.78, segs=10, z0=0.20, at=(0.0, -4.74, 0.0))
+rudder = _rud_blade | add(_rud_stock) | m_grey()
+
+assert grounded(keel_skeg, z=0.0), "hydro survey boat keel must rest cleanly at z=0.0"

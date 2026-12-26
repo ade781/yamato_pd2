@@ -1,0 +1,124 @@
+# IJN 9m Cutter Boat Cradle Chock Pair (Steel & Oak Padded V-Cradles)
+# Dimensions: ~2.16m wide (X) x ~3.40m long (Y) x ~0.58m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+
+col_grey   = (0.31, 0.35, 0.38)
+col_wood   = (0.46, 0.32, 0.19)
+col_canvas = (0.72, 0.67, 0.54)
+col_iron   = (0.15, 0.17, 0.19)
+col_brass  = (0.76, 0.58, 0.24)
+
+# Build one symmetric V-cradle steel profile in (X, Z) extruded along Y
+# Extrude in XY (X = chock width, Y = chock height), then rot(90, 0, 0) -> Y becomes Z!
+def chock_steel_poly() = [
+    (-1.02, 0.04), (1.02, 0.04), (1.02, 0.44),
+    (0.92, 0.44), (0.18, 0.19), (0.0, 0.16),
+    (-0.18, 0.19), (-0.92, 0.44), (-1.02, 0.44)
+]
+
+# Build wood V-bedding cushion blocks following the exact angled slope
+def chock_wood_left() = [
+    (-0.92, 0.41), (-0.18, 0.17), (-0.18, 0.23), (-0.86, 0.47)
+]
+def chock_wood_right() = [
+    (0.18, 0.17), (0.92, 0.41), (0.86, 0.47), (0.18, 0.23)
+]
+
+# Build canvas felt padding strips sitting snugly atop the wood V-blocks
+def chock_pad_left() = [
+    (-0.87, 0.46), (-0.19, 0.225), (-0.19, 0.265), (-0.83, 0.50)
+]
+def chock_pad_right() = [
+    (0.19, 0.225), (0.87, 0.46), (0.83, 0.50), (0.19, 0.265)
+]
+
+# Pair of cradle positions along Y for 9m cutter
+chock_ys = [-1.45, 1.45]
+
+# 1. Steel base plates, deck bolt tabs, gusseted V-frames, longitudinal tie skids
+_base_plates = [
+    box(2.16, 0.36, 0.04, at=(0.0, cy, 0.02)) | bevel(sharp, 0.005, segs=1)
+    for cy in chock_ys
+]
+_bolt_tabs = [
+    box(0.12, 0.11, 0.028, at=(tx, cy + sy * 0.21, 0.014))
+    for cy in chock_ys for sy in [-1, 1] for tx in [-0.92, -0.35, 0.35, 0.92]
+]
+_cradle_webs = [
+    extrude2d(chock_steel_poly(), -0.09, 0.09) | rot(90, 0, 0) | move(0.0, cy, 0.0)
+    for cy in chock_ys
+]
+_side_flanges = [
+    box(0.04, 0.22, 0.40, at=(sx * 1.00, cy, 0.24))
+    for cy in chock_ys for sx in [-1, 1]
+]
+_rib_gussets = [
+    box(0.036, 0.24, 0.22, at=(gx, cy, 0.15))
+    for cy in chock_ys for gx in [-0.66, -0.32, 0.32, 0.66]
+]
+# Low deck longitudinal connecting tie channels (keep both chocks aligned)
+_tie_rails = [
+    box(0.09, 3.00, 0.04, at=(sx * 0.82, 0.0, 0.02)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1]
+]
+_center_keel_bar = box(0.24, 0.24, 0.15, at=(0.0, -1.45, 0.075)) | add(
+    box(0.24, 0.24, 0.15, at=(0.0, 1.45, 0.075))
+)
+
+cradle_steel = add(_base_plates) | add(_bolt_tabs) | add(_cradle_webs) | add(
+    _side_flanges
+) | add(_rib_gussets) | add(_tie_rails) | add(
+    _center_keel_bar
+) | mat("kure_naval_grey", color=col_grey, metallic=0.58, roughness=0.55)
+
+# 2. Heavy oak/teak V-bedding timber blocks
+_wood_blocks = [
+    extrude2d(chock_wood_left(), -0.11, 0.11) | rot(90, 0, 0) | move(0.0, cy, 0.0)
+    for cy in chock_ys
+] + [
+    extrude2d(chock_wood_right(), -0.11, 0.11) | rot(90, 0, 0) | move(0.0, cy, 0.0)
+    for cy in chock_ys
+] + [
+    box(0.38, 0.22, 0.065, at=(0.0, cy, 0.185)) | bevel(sharp, 0.006, segs=1)
+    for cy in chock_ys
+]
+chock_timber = add(_wood_blocks) | mat("teak_deck_wood", color=col_wood, metallic=0.02, roughness=0.78)
+
+# 3. Canvas/felt padded rubbing strips on top of V-bedding
+_pads = [
+    extrude2d(chock_pad_left(), -0.105, 0.105) | rot(90, 0, 0) | move(0.0, cy, 0.0)
+    for cy in chock_ys
+] + [
+    extrude2d(chock_pad_right(), -0.105, 0.105) | rot(90, 0, 0) | move(0.0, cy, 0.0)
+    for cy in chock_ys
+] + [
+    box(0.36, 0.21, 0.036, at=(0.0, cy, 0.232)) | bevel(sharp, 0.008, segs=1)
+    for cy in chock_ys
+]
+chock_padding = add(_pads) | mat("blast_bag_canvas", color=col_canvas, metallic=0.0, roughness=0.92)
+
+# 4. Forged iron hex deck bolts & end lashing pad-eye rings
+_hex_bolts = [
+    cyl(0.018, 0.028, segs=6, z0=0.022, at=(tx, cy + sy * 0.21, 0.0))
+    for cy in chock_ys for sy in [-1, 1] for tx in [-0.92, -0.35, 0.35, 0.92]
+]
+_pad_eyes = [
+    box(0.06, 0.08, 0.06, at=(sx * 1.05, cy, 0.08))
+    for cy in chock_ys for sx in [-1, 1]
+]
+_lashing_rings = [
+    torus(0.055, 0.014, segs=14, rings=10) | rot(0, 90, 0) | move(sx * 1.09, cy, 0.09)
+    for cy in chock_ys for sx in [-1, 1]
+]
+hardware_iron = add(_hex_bolts) | add(_pad_eyes) | add(
+    _lashing_rings
+) | mat("forged_anchor_iron", color=col_iron, metallic=0.78, roughness=0.45)
+
+# 5. Small brass identification plaques on outer face of each chock
+_plaques = [
+    box(0.18, 0.016, 0.075, at=(0.0, cy + sy * 0.10, 0.10)) | bevel(sharp, 0.003, segs=1)
+    for cy in chock_ys for sy in [-1, 1]
+]
+brass_plates = add(_plaques) | mat("naval_brass", color=col_brass, metallic=0.86, roughness=0.30)
+
+assert grounded(cradle_steel, z=0.0), "boat cradle chock must sit on z=0"

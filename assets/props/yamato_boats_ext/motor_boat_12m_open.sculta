@@ -1,0 +1,155 @@
+# IJN 12m Open Naval Liberty / Crew Motor Boat
+# Dimensions: ~12.0m (Y: -6.0 to +6.0) x ~3.05m beam x ~1.88m tall
+# Z-up, +Y = bow forward, keel/skeg grounded cleanly at z = 0.0
+# Animation nodes: propeller, rudder
+
+units("m")
+
+kure_grey    = (0.31, 0.35, 0.39)
+hull_oxide   = (0.44, 0.14, 0.11)
+boot_dark    = (0.11, 0.12, 0.14)
+teak_wood    = (0.47, 0.33, 0.19)
+cabin_mahog  = (0.35, 0.22, 0.13)
+steel_dark   = (0.17, 0.19, 0.21)
+brass_col    = (0.76, 0.58, 0.25)
+glass_dark   = (0.07, 0.11, 0.16)
+
+def boat12_sec(hw_fwd, hw_mid, hw_aft, y_bow, y_stern, y_mid=0.32) = [
+    (0.0, y_bow),
+    (hw_fwd * 0.55, y_bow * 0.78),
+    (hw_fwd, y_bow * 0.45),
+    (hw_mid, y_mid),
+    (hw_aft, y_stern + 1.35),
+    (hw_aft * 0.74, y_stern + 0.30),
+    (hw_aft * 0.56, y_stern),
+    (-hw_aft * 0.56, y_stern),
+    (-hw_aft * 0.74, y_stern + 0.30),
+    (-hw_aft, y_stern + 1.35),
+    (-hw_mid, y_mid),
+    (-hw_fwd, y_bow * 0.45),
+    (-hw_fwd * 0.55, y_bow * 0.78)
+]
+
+# 1. Lower anti-fouling hull + keel bar + skeg shoe (grounded at z = 0.0)
+_hull_bot = loft([
+    (0.07, boat12_sec(0.46, 0.74, 0.52, 4.35, -5.25, 0.08)),
+    (0.28, boat12_sec(0.80, 1.16, 0.88, 5.10, -5.65, 0.20)),
+    (0.58, boat12_sec(1.06, 1.41, 1.14, 5.58, -5.85, 0.28))
+])
+_keel_bar = box(0.18, 9.10, 0.19, at=(0.0, -0.45, 0.095)) | bevel(sharp, 0.018, segs=1)
+_skeg_shoe = box(0.15, 1.55, 0.09, at=(0.0, -4.72, 0.045))
+hull_lower = _hull_bot | add(_keel_bar) | add(_skeg_shoe) | mat("hull_oxide_red", color=hull_oxide, metallic=0.12, roughness=0.68)
+
+# 2. Boot-topping dark waterline band
+boot_stripe = loft([
+    (0.54, boat12_sec(1.04, 1.39, 1.12, 5.55, -5.83, 0.28)),
+    (0.72, boat12_sec(1.13, 1.48, 1.20, 5.72, -5.92, 0.32))
+]) | mat("boot_topping_dark", color=boot_dark, metallic=0.15, roughness=0.60)
+
+# 3. Upper grey hull shell with long open cockpit well + rubbing strake
+_upper_outer = loft([
+    (0.69, boat12_sec(1.12, 1.47, 1.19, 5.70, -5.90, 0.32)),
+    (1.02, boat12_sec(1.19, 1.52, 1.25, 5.88, -5.97, 0.36)),
+    (1.30, boat12_sec(1.21, 1.51, 1.23, 6.00, -6.00, 0.36))
+])
+_cockpit_cut = loft([
+    (0.80, boat12_sec(0.88, 1.22, 0.96, 3.65, -4.85, 0.32)),
+    (1.48, boat12_sec(0.92, 1.26, 1.00, 3.65, -4.85, 0.32))
+])
+_rub_pts_r = [
+    (1.14, 3.70, 1.18), (1.35, 1.85, 1.18), (1.48, 0.36, 1.18),
+    (1.43, -1.55, 1.18), (1.32, -3.50, 1.18), (1.18, -4.80, 1.18), (0.94, -5.72, 1.18)
+]
+_rub_pts_l = [(-px, py, pz) for (px, py, pz) in _rub_pts_r]
+_rub_r = tube(_rub_pts_r, r=0.056, segs=10)
+_rub_l = tube(_rub_pts_l, r=0.056, segs=10)
+_bow_cap = box(0.28, 0.78, 0.075, at=(0.0, 5.56, 1.31)) | bevel(sharp, 0.012, segs=1)
+_transom_fenders = [box(0.13, 0.14, 0.58, at=(sx * 0.68, -6.00, 1.00)) for sx in [-1, 1]]
+hull_upper = _upper_outer | cut(_cockpit_cut) | add(_rub_r) | add(_rub_l) | add(_bow_cap) | add(_transom_fenders) | mat("kure_naval_grey", color=kure_grey, metallic=0.28, roughness=0.56)
+
+# 4. Teak cockpit sole, fore/aft decks, crew thwart benches & side benches
+_cockpit_floor = extrude2d(boat12_sec(0.86, 1.20, 0.94, 3.60, -4.80, 0.32), 0.70, 0.83)
+_foredeck_plank = extrude2d([
+    (0.0, 5.38), (0.54, 4.65), (0.94, 3.72), (1.06, 3.45),
+    (-1.06, 3.45), (-0.94, 3.72), (-0.54, 4.65)
+], 1.21, 1.31)
+_aftdeck_plank = extrude2d([
+    (0.98, -4.75), (0.92, -5.72), (0.66, -5.90), (-0.66, -5.90), (-0.92, -5.72), (-0.98, -4.75)
+], 1.20, 1.30)
+# 4 cross thwart benches for liberty crew + side benches in aft bay
+_thwarts = [
+    box(2.14 if abs(ty) < 1.2 else 1.92, 0.34, 0.055, at=(0.0, ty, 1.04))
+    for ty in [-3.40, -2.35, -1.30, -0.25]
+]
+_thwart_legs = [
+    box(0.07, 0.07, 0.21, at=(sx * 0.72, ty, 0.935))
+    for sx in [-1, 1] for ty in [-3.40, -2.35, -1.30, -0.25]
+]
+_side_benches_aft = [box(0.28, 1.40, 0.055, at=(sx * 0.88, -4.15, 1.04)) for sx in [-1, 1]]
+_flagstaff = cyl(0.030, 1.48, segs=12, z0=0.0) | rot(14, 0, 0) | move(0.0, -5.66, 1.26)
+_jackstaff = cyl(0.024, 0.76, segs=10, z0=1.28, at=(0.0, 5.38, 0.0))
+deck_wood = _cockpit_floor | add(_foredeck_plank) | add(_aftdeck_plank) | add(_thwarts) | add(_thwart_legs) | add(
+    _side_benches_aft
+) | add(_flagstaff) | add(_jackstaff) | mat("teak_deck_wood", color=teak_wood, metallic=0.02, roughness=0.78)
+
+# 5. Mahogany engine box, helm console & sleek windshield cowl frame
+_engine_box = box(0.92, 1.65, 0.50, at=(0.0, 1.15, 1.04)) | bevel(sharp, 0.028, segs=1)
+_cowl_deck = box(1.94, 1.02, 0.16, at=(0.0, 2.75, 1.32)) | bevel(sharp, 0.022, segs=1)
+_cowl_side_l = box(0.09, 0.88, 0.34, at=(-0.93, 2.55, 1.50)) | bevel(sharp, 0.015, segs=1)
+_cowl_side_r = box(0.09, 0.88, 0.34, at=(0.93, 2.55, 1.50)) | bevel(sharp, 0.015, segs=1)
+_ws_frame_bot = box(1.94, 0.09, 0.06, at=(0.0, 2.40, 1.42))
+_ws_frame_top = box(1.94, 0.08, 0.06, at=(0.0, 2.18, 1.82))
+_ws_mullions = [
+    box(0.065, 0.075, 0.48) | rot(-28, 0, 0) | move(wx, 2.29, 1.62)
+    for wx in [-0.93, -0.31, 0.31, 0.93]
+]
+cabin_wood = _engine_box | add(_cowl_deck) | add(_cowl_side_l) | add(_cowl_side_r) | add(
+    _ws_frame_bot
+) | add(_ws_frame_top) | add(_ws_mullions) | mat("cabin_mahogany", color=cabin_mahog, metallic=0.06, roughness=0.58)
+
+# 6. Sloped dark windshield glass panes
+_ws_panes = [
+    box(0.55, 0.035, 0.44) | rot(-28, 0, 0) | move(wx, 2.29, 1.62)
+    for wx in [-0.62, 0.0, 0.62]
+]
+windshield_glass = add(_ws_panes) | mat("bridge_glass_dark", color=glass_dark, metallic=0.25, roughness=0.12)
+
+# 7. Steel exhaust pipe, prop shaft, mooring bitts & grab rail
+_exhaust_pipe = cyl(0.052, 0.68, segs=12, z0=1.24, at=(0.34, 0.72, 0.0))
+_exhaust_cap = pipe(0.068, 0.044, 0.052, segs=12, at=(0.34, 0.72, 1.88))
+_prop_shaft = cyl(0.040, 1.48, segs=12, axis=y, at=(0.0, -4.55, 0.29))
+_mooring_bitts = [
+    cyl(0.048, 0.21, segs=12, z0=1.26, at=(0.0, 4.98, 0.0)),
+    cyl(0.048, 0.18, segs=12, z0=1.26, at=(-0.54, -5.42, 0.0)),
+    cyl(0.048, 0.18, segs=12, z0=1.26, at=(0.54, -5.42, 0.0))
+]
+_grab_rails = [
+    tube([(sx * 0.56, 3.36, 1.38), (sx * 0.38, 4.38, 1.38)], r=0.020, segs=10)
+    for sx in [-1, 1]
+]
+steel_fittings = _exhaust_pipe | add(_exhaust_cap) | add(_prop_shaft) | add(_mooring_bitts) | add(
+    _grab_rails
+) | mat("forged_anchor_iron", color=steel_dark, metallic=0.76, roughness=0.42)
+
+# 8. Brass helm wheel, binnacle, bow chock & flag truck
+_wheel_rim = torus(0.20, 0.020, segs=18, rings=8) | rot(75, 0, 0) | move(-0.38, 1.98, 1.32)
+_wheel_hub = cyl(0.036, 0.14, segs=12, axis=y, at=(-0.38, 2.02, 1.32))
+_binnacle = cyl(0.085, 0.26, segs=14, z0=1.32, at=(0.0, 2.65, 0.0))
+_bow_chock = box(0.24, 0.12, 0.075, at=(0.0, 5.76, 1.32))
+_flag_truck = sphere(0.052, segs=12, at=(0.0, -5.66 - 1.48 * sin(14 * pi / 180), 1.26 + 1.48 * cos(14 * pi / 180)))
+brass_trim = _wheel_rim | add(_wheel_hub) | add(_binnacle) | add(_bow_chock) | add(_flag_truck) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# 9. Separate animation node: propeller (3-blade brass screw)
+_prop_hub = cyl(0.076, 0.19, segs=14, axis=y, at=(0.0, -5.06, 0.29))
+_prop_blades = [
+    box(0.034, 0.14, 0.24) | bevel(sharp, 0.007, segs=1) | rot(0, a, 18) | move(0.12 * sin(a * pi / 180), -5.06, 0.29 + 0.12 * cos(a * pi / 180))
+    for a in [0, 120, 240]
+]
+propeller = _prop_hub | add(_prop_blades) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# 10. Separate animation node: rudder (blade + rudder post)
+_rudder_blade = box(0.080, 0.62, 0.46, at=(0.0, -5.54, 0.31)) | bevel(sharp, 0.010, segs=1)
+_rudder_post = cyl(0.048, 0.74, segs=12, z0=0.10, at=(0.0, -5.28, 0.0))
+rudder = _rudder_blade | add(_rudder_post) | mat("hull_oxide_red", color=hull_oxide, metallic=0.15, roughness=0.65)
+
+assert grounded(hull_lower, z=0.0), "motor_boat_12m_open keel must rest at z=0.0"

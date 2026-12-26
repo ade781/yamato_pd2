@@ -1,0 +1,105 @@
+# Naval Deck Life Jacket Chest - Open (~1.62m x 0.84m x 1.48m with open hatch_lid)
+# Grounded at z=0.0, opening toward +Y
+# Animation node: hatch_lid
+
+steel_col  = (0.31, 0.35, 0.38)
+wood_col   = (0.48, 0.33, 0.19)
+iron_col   = (0.14, 0.16, 0.18)
+brass_col  = (0.78, 0.58, 0.24)
+jacket_org = (0.83, 0.34, 0.10)
+canvas_col = (0.75, 0.70, 0.58)
+strap_col  = (0.38, 0.35, 0.28)
+
+# Deck skid feet grounded at z=0.0
+_skids = [
+    box(0.14, 0.78, 0.064, at=(sx, 0.0, 0.032)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-0.66, -0.22, 0.22, 0.66]
+]
+_foot_tabs = [
+    box(0.08, 0.08, 0.020, at=(sx, sy, 0.010))
+    for sx in [-0.70, 0.70] for sy in [-0.36, 0.36]
+]
+_foot_bolts = [
+    cyl(0.014, 0.022, segs=6, z0=0.014, at=(sx, sy, 0.0))
+    for sx in [-0.70, 0.70] for sy in [-0.36, 0.36]
+]
+chest_skids = add(_skids) | add(_foot_tabs) | add(_foot_bolts) | mat("forged_anchor_iron", color=iron_col, metallic=0.74, roughness=0.50)
+
+# Hollow timber chest body (floor + 4 walls, interior clearly open)
+_floor = box(1.56, 0.74, 0.055, at=(0.0, 0.0, 0.090))
+_front_wall = box(1.56, 0.052, 0.68, at=(0.0, 0.344, 0.405))
+_back_wall  = box(1.56, 0.052, 0.68, at=(0.0, -0.344, 0.405))
+_left_wall  = box(0.052, 0.64, 0.68, at=(-0.754, 0.0, 0.405))
+_right_wall = box(0.052, 0.64, 0.68, at=(0.754, 0.0, 0.405))
+# Interior divider partition between two jacket stacks
+_divider = box(0.030, 0.63, 0.56, at=(0.0, 0.0, 0.375))
+chest_wood = _floor | add(_front_wall) | add(_back_wall) | add(_left_wall) | add(_right_wall) | add(_divider) | mat("teak_deck_wood", color=wood_col, metallic=0.0, roughness=0.78)
+
+# Steel angle-iron corner framing, stiffening ribs, and top rim coaming
+_corner_posts = [
+    box(0.068, 0.068, 0.70, at=(sx * 0.76, sy * 0.35, 0.41)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_top_rim_f = box(1.60, 0.072, 0.036, at=(0.0, 0.35, 0.752)) | bevel(sharp, 0.004, segs=1)
+_top_rim_b = box(1.60, 0.072, 0.036, at=(0.0, -0.35, 0.752)) | bevel(sharp, 0.004, segs=1)
+_top_rim_l = box(0.072, 0.66, 0.036, at=(-0.76, 0.0, 0.752)) | bevel(sharp, 0.004, segs=1)
+_top_rim_r = box(0.072, 0.66, 0.036, at=(0.76, 0.0, 0.752)) | bevel(sharp, 0.004, segs=1)
+_bot_band_f = box(1.59, 0.030, 0.045, at=(0.0, 0.365, 0.092))
+_bot_band_b = box(1.59, 0.030, 0.045, at=(0.0, -0.365, 0.092))
+_bot_band_l = box(0.030, 0.74, 0.045, at=(-0.775, 0.0, 0.092))
+_bot_band_r = box(0.030, 0.74, 0.045, at=(0.775, 0.0, 0.092))
+_front_ribs = [box(0.042, 0.024, 0.64, at=(rx, 0.376, 0.42)) for rx in [-0.42, 0.0, 0.42]]
+_back_ribs  = [box(0.042, 0.024, 0.64, at=(rx, -0.376, 0.42)) for rx in [-0.42, 0.0, 0.42]]
+# Side steel carrying handles
+_handle_l = tube([(-0.78, -0.14, 0.48), (-0.845, -0.14, 0.48), (-0.845, 0.14, 0.48), (-0.78, 0.14, 0.48)], r=0.013, segs=10)
+_handle_r = tube([(0.78, -0.14, 0.48), (0.845, -0.14, 0.48), (0.845, 0.14, 0.48), (0.78, 0.14, 0.48)], r=0.013, segs=10)
+chest_frame = add(_corner_posts) | add(_top_rim_f) | add(_top_rim_b) | add(_top_rim_l) | add(_top_rim_r) | add(_bot_band_f) | add(_bot_band_b) | add(_bot_band_l) | add(_bot_band_r) | add(_front_ribs) | add(_back_ribs) | add(_handle_l) | add(_handle_r) | mat("kure_naval_grey", color=steel_col, metallic=0.60, roughness=0.52)
+
+# Stacked kapok life jackets inside chest (left bay & right bay)
+def kapok_vest(cx, cy, cz, yaw) = ((box(0.24, 0.46, 0.088) | bevel(sharp, 0.024, segs=2) | move(-0.14, 0.0, 0.0)) | add(box(0.24, 0.46, 0.088) | bevel(sharp, 0.024, segs=2) | move(0.14, 0.0, 0.0)) | add(box(0.46, 0.16, 0.095) | bevel(sharp, 0.026, segs=2) | move(0.0, -0.20, 0.012))) | rot(0, 0, yaw) | move(cx, cy, cz)
+
+def vest_straps(cx, cy, cz, yaw) = ((box(0.50, 0.036, 0.096) | move(0.0, 0.08, 0.0)) | add(box(0.50, 0.036, 0.096) | move(0.0, -0.06, 0.0))) | rot(0, 0, yaw) | move(cx, cy, cz)
+
+_vest_poses = [
+    (-0.39, 0.01, 0.175, 2),
+    (-0.38, -0.01, 0.275, -3),
+    (-0.39, 0.02, 0.375, 1),
+    (-0.37, 0.00, 0.475, -4),
+    (-0.38, -0.01, 0.575, 5),
+    (0.39, -0.01, 0.175, -2),
+    (0.38, 0.02, 0.275, 3),
+    (0.39, 0.00, 0.375, -1),
+    (0.37, 0.01, 0.475, 4),
+    (0.38, 0.02, 0.575, -6),
+    (0.36, 0.04, 0.675, 8)
+]
+life_jackets = add([kapok_vest(x, y, z, yaw) for (x, y, z, yaw) in _vest_poses]) | smooth(40) | mat("kapok_orange", color=jacket_org, metallic=0.0, roughness=0.84)
+jacket_straps = add([vest_straps(x, y, z, yaw) for (x, y, z, yaw) in _vest_poses]) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.92)
+
+# Brass hinges at rear rim, front latch catches, and front stencil plaque
+_hinges = [
+    cyl(0.018, 0.088, segs=12, axis=x, at=(hx, -0.388, 0.768))
+    for hx in [-0.56, 0.0, 0.56]
+]
+_front_catches = [
+    box(0.056, 0.026, 0.068, at=(lx, 0.392, 0.70)) | bevel(sharp, 0.004, segs=1)
+    for lx in [-0.52, -0.18, 0.18, 0.52]
+]
+_plaque = box(0.32, 0.012, 0.11, at=(0.0, 0.378, 0.52)) | bevel(sharp, 0.003, segs=1)
+hardware_brass = add(_hinges) | add(_front_catches) | add(_plaque) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.32)
+
+# Hinged open lid (separate animation node: hatch_lid)
+# Build flat with hinge edge at y=0, z=0 extending toward +Y (0..0.79), then rot(+104, 0, 0) to swing UP & BACK over -Y!
+_lid_panel = box(1.62, 0.79, 0.044, at=(0.0, 0.395, 0.024)) | bevel(sharp, 0.008, segs=1)
+_lid_lip_f = box(1.62, 0.042, 0.056, at=(0.0, 0.770, -0.006))
+_lid_lip_l = box(0.042, 0.78, 0.056, at=(-0.789, 0.395, -0.006))
+_lid_lip_r = box(0.042, 0.78, 0.056, at=(0.789, 0.395, -0.006))
+_lid_ribs_out = [box(0.045, 0.74, 0.026, at=(rx, 0.395, 0.052)) for rx in [-0.50, 0.0, 0.50]]
+_lid_ribs_in  = [box(1.48, 0.036, 0.022, at=(0.0, ry, -0.002)) for ry in [0.22, 0.56]]
+_lid_raw = _lid_panel | add(_lid_lip_f) | add(_lid_lip_l) | add(_lid_lip_r) | add(_lid_ribs_out) | add(_lid_ribs_in)
+hatch_lid = _lid_raw | rot(104, 0, 0) | move(0.0, -0.388, 0.768) | mat("kure_naval_grey", color=steel_col, metallic=0.60, roughness=0.50)
+
+# Lid prop stay rod holding lid open on left inside wall
+_stay_rod = tube([(-0.72, -0.08, 0.68), (-0.72, -0.45, 1.06)], r=0.011, segs=10) | mat("forged_anchor_iron", color=iron_col, metallic=0.78, roughness=0.44)
+
+assert grounded(chest_skids, z=0.0), "open life jacket chest must sit on z=0"

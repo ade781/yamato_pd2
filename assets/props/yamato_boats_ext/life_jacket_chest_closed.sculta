@@ -1,0 +1,81 @@
+# Naval Deck Life Jacket Chest - Closed (~1.62m x 0.84m x 0.85m)
+# Grounded at z=0.0, latches facing +Y
+# Animation node: hatch_lid
+
+steel_col  = (0.31, 0.35, 0.38)
+lid_col    = (0.35, 0.39, 0.42)
+iron_col   = (0.14, 0.16, 0.18)
+brass_col  = (0.78, 0.58, 0.24)
+white_col  = (0.88, 0.87, 0.82)
+red_col    = (0.68, 0.16, 0.12)
+
+# Deck skid feet grounded at z=0.0
+_skids = [
+    box(0.14, 0.78, 0.064, at=(sx, 0.0, 0.032)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-0.66, -0.22, 0.22, 0.66]
+]
+_foot_tabs = [
+    box(0.08, 0.08, 0.020, at=(sx, sy, 0.010))
+    for sx in [-0.70, 0.70] for sy in [-0.36, 0.36]
+]
+_foot_bolts = [
+    cyl(0.014, 0.022, segs=6, z0=0.014, at=(sx, sy, 0.0))
+    for sx in [-0.70, 0.70] for sy in [-0.36, 0.36]
+]
+_hasp_iron = box(0.044, 0.042, 0.072, at=(0.0, 0.415, 0.715))
+_handle_l = tube([(-0.78, -0.14, 0.48), (-0.845, -0.14, 0.48), (-0.845, 0.14, 0.48), (-0.78, 0.14, 0.48)], r=0.013, segs=10)
+_handle_r = tube([(0.78, -0.14, 0.48), (0.845, -0.14, 0.48), (0.845, 0.14, 0.48), (0.78, 0.14, 0.48)], r=0.013, segs=10)
+chest_skids = add(_skids) | add(_foot_tabs) | add(_foot_bolts) | add(_hasp_iron) | add(_handle_l) | add(_handle_r) | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.48)
+
+# Solid weatherproof naval steel chest body
+_box_body = box(1.56, 0.74, 0.68, at=(0.0, 0.0, 0.404)) | bevel(sharp, 0.008, segs=1)
+_corner_posts = [
+    box(0.068, 0.068, 0.70, at=(sx * 0.76, sy * 0.35, 0.41)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_bot_flange = box(1.60, 0.78, 0.042, at=(0.0, 0.0, 0.084))
+_front_ribs = [box(0.042, 0.026, 0.63, at=(rx, 0.376, 0.42)) for rx in [-0.46, -0.16, 0.16, 0.46]]
+_back_ribs  = [box(0.042, 0.026, 0.63, at=(rx, -0.376, 0.42)) for rx in [-0.46, -0.16, 0.16, 0.46]]
+_side_ribs  = [box(0.026, 0.042, 0.63, at=(sx * 0.785, ry, 0.42)) for sx in [-1, 1] for ry in [-0.16, 0.16]]
+_gasket_rim = box(1.58, 0.76, 0.024, at=(0.0, 0.0, 0.746))
+chest_body = _box_body | add(_corner_posts) | add(_bot_flange) | add(_front_ribs) | add(_back_ribs) | add(_side_ribs) | add(_gasket_rim) | mat("kure_naval_grey", color=steel_col, metallic=0.60, roughness=0.52)
+
+# Separate weatherproof hinged hatch_lid sitting cleanly closed on gasket rim
+_lid_slab = box(1.62, 0.80, 0.056, at=(0.0, 0.0, 0.784)) | bevel(sharp, 0.010, segs=1)
+_lid_crown = box(1.54, 0.72, 0.026, at=(0.0, 0.0, 0.822)) | bevel(sharp, 0.010, segs=1)
+_lid_ribs = [box(0.048, 0.70, 0.028, at=(rx, 0.0, 0.834)) | bevel(sharp, 0.005, segs=1) for rx in [-0.52, -0.18, 0.18, 0.52]]
+_lid_lip_f = box(1.64, 0.036, 0.068, at=(0.0, 0.398, 0.770))
+_lid_lip_b = box(1.64, 0.036, 0.068, at=(0.0, -0.398, 0.770))
+_lid_lip_l = box(0.036, 0.79, 0.068, at=(-0.808, 0.0, 0.770))
+_lid_lip_r = box(0.036, 0.79, 0.068, at=(0.808, 0.0, 0.770))
+_padeyes = [
+    cyl(0.028, 0.020, segs=12, axis=x, at=(sx * 0.72, sy * 0.32, 0.840))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+hatch_lid = _lid_slab | add(_lid_crown) | add(_lid_ribs) | add(_lid_lip_f) | add(_lid_lip_b) | add(_lid_lip_l) | add(_lid_lip_r) | add(_padeyes) | mat("forecastle_steel", color=lid_col, metallic=0.62, roughness=0.48)
+
+# Brass hinges (rear), dogging clamps & latches (front), ID plaque
+_hinges = [
+    cyl(0.019, 0.092, segs=12, axis=x, at=(hx, -0.415, 0.758))
+    for hx in [-0.56, 0.0, 0.56]
+]
+_dog_clamps = [
+    box(0.048, 0.034, 0.105, at=(dx, 0.412, 0.728)) | bevel(sharp, 0.004, segs=1)
+    for dx in [-0.56, -0.26, 0.26, 0.56]
+]
+_dog_toggles = [
+    box(0.095, 0.020, 0.020, at=(dx, 0.432, 0.692))
+    for dx in [-0.56, -0.26, 0.26, 0.56]
+]
+_center_latch = box(0.064, 0.032, 0.092, at=(0.0, 0.412, 0.742))
+_plaque = box(0.32, 0.012, 0.11, at=(0.0, 0.378, 0.48)) | bevel(sharp, 0.003, segs=1)
+hardware_brass = add(_hinges) | add(_dog_clamps) | add(_dog_toggles) | add(_center_latch) | add(_plaque) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.32)
+
+# White/red rescue identification band stripe on lid & front
+_id_stripe_w = box(1.38, 0.012, 0.088, at=(0.0, 0.376, 0.26))
+_lid_cross_a = box(0.28, 0.09, 0.010, at=(0.0, 0.0, 0.840))
+_lid_cross_b = box(0.09, 0.28, 0.010, at=(0.0, 0.0, 0.840))
+stencil_white = _id_stripe_w | mat("life_ring_white", color=white_col, metallic=0.0, roughness=0.72)
+rescue_cross = _lid_cross_a | add(_lid_cross_b) | mat("danger_red", color=red_col, metallic=0.05, roughness=0.64)
+
+assert grounded(chest_skids, z=0.0), "closed life jacket chest must sit on z=0"
