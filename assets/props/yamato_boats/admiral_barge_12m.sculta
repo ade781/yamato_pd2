@@ -1,0 +1,167 @@
+# IJN 12m Admiral's Barge (Yamato Command Boat)
+# Dimensions: ~12.0m (Y: -6.0 to +6.0) x ~3.0m beam x ~2.75m tall
+# Z-up, +Y = bow forward, keel grounded cleanly at z = 0.0
+
+kure_grey    = (0.31, 0.35, 0.39)
+barge_white  = (0.86, 0.85, 0.81)
+hull_oxide   = (0.44, 0.14, 0.11)
+boot_dark    = (0.11, 0.12, 0.14)
+teak_wood    = (0.48, 0.33, 0.19)
+cabin_mahog  = (0.36, 0.21, 0.12)
+brass_col    = (0.78, 0.60, 0.25)
+gold_col     = (0.86, 0.70, 0.24)
+glass_dark   = (0.06, 0.10, 0.15)
+ring_orange  = (0.78, 0.28, 0.14)
+flag_white   = (0.90, 0.88, 0.82)
+flag_red     = (0.68, 0.12, 0.10)
+steel_dark   = (0.17, 0.19, 0.21)
+
+def barge_sec(hw_fwd, hw_mid, hw_aft, y_bow, y_stern, y_mid=0.2) = [
+    (0.0, y_bow),
+    (hw_fwd * 0.56, y_bow * 0.78),
+    (hw_fwd, y_bow * 0.45),
+    (hw_mid, y_mid),
+    (hw_aft, y_stern + 1.35),
+    (hw_aft * 0.76, y_stern + 0.30),
+    (hw_aft * 0.55, y_stern),
+    (-hw_aft * 0.55, y_stern),
+    (-hw_aft * 0.76, y_stern + 0.30),
+    (-hw_aft, y_stern + 1.35),
+    (-hw_mid, y_mid),
+    (-hw_fwd, y_bow * 0.45),
+    (-hw_fwd * 0.56, y_bow * 0.78)
+]
+
+# 1. Lower hull (oxide red) + keel + skeg + rudder grounded at z = 0.0
+_hull_bot = loft([
+    (0.08, barge_sec(0.45, 0.72, 0.50, 4.35, -5.20, 0.10)),
+    (0.28, barge_sec(0.80, 1.15, 0.86, 5.10, -5.60, 0.18)),
+    (0.58, barge_sec(1.06, 1.40, 1.12, 5.58, -5.82, 0.25))
+])
+_keel = box(0.18, 9.10, 0.20, at=(0.0, -0.42, 0.10)) | bevel(sharp, 0.02, segs=1)
+_skeg = box(0.16, 1.45, 0.10, at=(0.0, -4.65, 0.05))
+_rudder = box(0.08, 0.58, 0.48, at=(0.0, -5.52, 0.34)) | bevel(sharp, 0.01, segs=1)
+hull_lower = _hull_bot | add(_keel) | add(_skeg) | add(_rudder) | mat("hull_oxide_red", color=hull_oxide, metallic=0.12, roughness=0.66)
+
+# 2. Boot-topping dark stripe
+boot_stripe = loft([
+    (0.54, barge_sec(1.04, 1.38, 1.10, 5.55, -5.80, 0.25)),
+    (0.70, barge_sec(1.13, 1.47, 1.19, 5.72, -5.88, 0.28))
+]) | mat("boot_topping_dark", color=boot_dark, metallic=0.15, roughness=0.58)
+
+# 3. Upper barge hull (dress admiral white/cream finish with recessed open cockpit)
+_upper_outer = loft([
+    (0.68, barge_sec(1.12, 1.46, 1.18, 5.70, -5.87, 0.28)),
+    (1.06, barge_sec(1.20, 1.52, 1.24, 5.88, -5.96, 0.30)),
+    (1.34, barge_sec(1.22, 1.50, 1.22, 6.00, -6.00, 0.30))
+])
+_cockpit_cut = loft([
+    (0.82, barge_sec(0.88, 1.20, 0.94, 3.25, -4.55, 0.28)),
+    (1.50, barge_sec(0.92, 1.24, 0.98, 3.25, -4.55, 0.28))
+])
+hull_upper = _upper_outer | cut(_cockpit_cut) | mat("barge_hull_cream", color=barge_white, metallic=0.10, roughness=0.44)
+
+# 4. Teak deck, rubbing strake, cockpit sole, and bow/stern flagstaffs
+_cockpit_sole = extrude2d(barge_sec(0.86, 1.18, 0.92, 3.20, -4.50, 0.28), 0.72, 0.85)
+_foredeck = extrude2d([
+    (0.0, 5.38), (0.50, 4.65), (0.90, 3.65), (1.02, 3.10),
+    (-1.02, 3.10), (-0.90, 3.65), (-0.50, 4.65)
+], 1.24, 1.35)
+_aftdeck = extrude2d([
+    (0.96, -4.40), (0.88, -5.65), (0.64, -5.88), (-0.64, -5.88), (-0.88, -5.65), (-0.96, -4.40)
+], 1.24, 1.35)
+_rub_r = tube([
+    (1.10, 3.25, 1.22), (1.33, 1.68, 1.22), (1.46, 0.28, 1.22),
+    (1.40, -1.65, 1.22), (1.28, -3.55, 1.22), (1.14, -4.75, 1.22), (0.86, -5.60, 1.22)
+], r=0.052, segs=10)
+_rub_l = tube([
+    (-1.10, 3.25, 1.22), (-1.33, 1.68, 1.22), (-1.46, 0.28, 1.22),
+    (-1.40, -1.65, 1.22), (-1.28, -3.55, 1.22), (-1.14, -4.75, 1.22), (-0.86, -5.60, 1.22)
+], r=0.052, segs=10)
+_aft_bench = box(1.75, 0.42, 0.07, at=(0.0, -3.95, 1.12))
+_jackstaff = cyl(0.025, 1.18, segs=10, z0=1.30, at=(0.0, 5.42, 0.0))
+_flagstaff = cyl(0.030, 1.48, segs=10, z0=0.0) | rot(14, 0, 0) | move(0.0, -5.62, 1.30)
+
+deck_teak = _cockpit_sole | add(_foredeck) | add(_aftdeck) | add(_rub_r) | add(_rub_l) | add(
+    _aft_bench
+) | add(_jackstaff) | add(_flagstaff) | mat("teak_deck_wood", color=teak_wood, metallic=0.04, roughness=0.58)
+
+# 5. Officer passenger cabin (mahogany with arched roof & brass trim windows)
+_cab_outer = box(2.02, 4.40, 0.88, at=(0.0, -0.35, 1.32)) | bevel(sharp, 0.03, segs=1)
+_cab_inner = box(1.76, 4.10, 0.84, at=(0.0, -0.35, 1.42))
+_win_side_cuts = [box(2.30, 0.62, 0.36, at=(0.0, wy, 1.50)) for wy in [-1.65, -0.78, 0.09, 0.96]]
+_win_fwd_cuts = [box(0.46, 0.40, 0.36, at=(wx, 1.85, 1.50)) for wx in [-0.52, 0.0, 0.52]]
+_cabin_shell = _cab_outer | cut(_cab_inner) | cut(_win_side_cuts) | cut(_win_fwd_cuts)
+
+# Arched barrel-vault cabin roof (distinctive Admiral Barge silhouette)
+_roof_arch = extrude2d([
+    (-1.12, 0.00), (1.12, 0.00), (1.10, 0.07), (0.86, 0.16), (0.48, 0.23),
+    (0.0, 0.26), (-0.48, 0.23), (-0.86, 0.16), (-1.10, 0.07)
+], -2.40, 2.40) | rot(90, 0, 0) | move(0.0, -0.35, 1.76)
+
+# Forward helm windshield cowl + engine hatch
+_helm_cowling = box(1.48, 1.15, 0.42, at=(0.0, 2.38, 1.28)) | bevel(sharp, 0.03, segs=1)
+_engine_hatch = box(1.06, 0.92, 0.18, at=(0.0, 3.35, 1.40)) | bevel(sharp, 0.02, segs=1)
+
+cabin_mahogany = _cabin_shell | add(_roof_arch) | add(_helm_cowling) | add(_engine_hatch) | mat("cabin_mahogany", color=cabin_mahog, metallic=0.08, roughness=0.42)
+
+# 6. Dark cabin glass panes
+_glass_sides = [box(1.94, 0.60, 0.34, at=(0.0, wy, 1.50)) for wy in [-1.65, -0.78, 0.09, 0.96]]
+_glass_fwd = [box(0.44, 0.06, 0.34, at=(wx, 1.82, 1.50)) for wx in [-0.52, 0.0, 0.52]]
+cabin_glass = add(_glass_sides) | add(_glass_fwd) | mat("bridge_glass_dark", color=glass_dark, metallic=0.30, roughness=0.10)
+
+# 7. Brass & gold ceremonial fittings (grab rails, window mullions, bow ornament, propeller, exhaust)
+_roof_rails = [
+    tube([(sx * 0.78, -2.55, 1.99), (sx * 0.78, 1.85, 1.99)], r=0.022, segs=10)
+    for sx in [-1, 1]
+] + [
+    cyl(0.018, 0.14, segs=8, z0=1.86, at=(sx * 0.78, ry, 0.0))
+    for sx in [-1, 1] for ry in [-2.30, -0.35, 1.60]
+]
+_bow_cleats = [
+    cyl(0.045, 0.18, segs=12, z0=1.32, at=(0.0, 4.92, 0.0)),
+    cyl(0.045, 0.16, segs=12, z0=1.32, at=(-0.50, -5.42, 0.0)),
+    cyl(0.045, 0.16, segs=12, z0=1.32, at=(0.50, -5.42, 0.0))
+]
+_funnel_pipe = cyl(0.085, 0.50, segs=16, z0=1.96, at=(0.0, 1.15, 0.0))
+_funnel_ring = pipe(0.11, 0.08, 0.06, segs=16, at=(0.0, 1.15, 2.44))
+_jack_truck = sphere(0.05, segs=12, at=(0.0, 5.42, 2.50))
+_flag_truck = sphere(0.052, segs=12, at=(0.0, -5.62 - 1.48 * sin(14 * pi / 180), 1.30 + 1.48 * cos(14 * pi / 180)))
+_prop_hub = cyl(0.075, 0.18, segs=14, axis=y, at=(0.0, -5.06, 0.28))
+_prop_blades = [
+    box(0.036, 0.13, 0.22) | bevel(sharp, 0.006, segs=1) | rot(0, a, 18) | move(0.12 * sin(a * pi / 180), -5.06, 0.28 + 0.12 * cos(a * pi / 180))
+    for a in [0, 120, 240]
+]
+# Ornamental bow rail stanchions
+_bow_rail_r = tube([(0.92, 3.05, 1.62), (0.64, 4.45, 1.62), (0.0, 5.38, 1.62)], r=0.018, segs=8)
+_bow_rail_l = tube([(-0.92, 3.05, 1.62), (-0.64, 4.45, 1.62), (0.0, 5.38, 1.62)], r=0.018, segs=8)
+_bow_stanchions = [
+    cyl(0.016, 0.30, segs=8, z0=1.32, at=(sx * 0.92, 3.05, 0.0)) for sx in [-1, 1]
+] + [
+    cyl(0.016, 0.30, segs=8, z0=1.32, at=(sx * 0.64, 4.45, 0.0)) for sx in [-1, 1]
+]
+
+# Gold side stripe band along cabin waist
+_gold_bands = [box(0.04, 4.44, 0.05, at=(sx * 1.02, -0.35, 1.24)) for sx in [-1, 1]]
+
+brass_fittings = add(_roof_rails) | add(_bow_cleats) | add(_funnel_pipe) | add(_funnel_ring) | add(
+    _jack_truck
+) | add(_flag_truck) | add(_prop_hub) | add(_prop_blades) | add(_bow_rail_r) | add(_bow_rail_l) | add(
+    _bow_stanchions
+) | add(_gold_bands) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.24)
+
+# 8. Bow admiral pennant flag (streaming slightly aft)
+_flag_field = box(0.018, 0.56, 0.34, at=(0.0, 5.13, 2.26))
+admiral_flag = _flag_field | mat("flag_white", color=flag_white, metallic=0.0, roughness=0.85)
+_flag_disc = cyl(0.095, 0.026, segs=18, axis=x, at=(0.0, 5.13, 2.26))
+flag_emblem = _flag_disc | mat("flag_red", color=flag_red, metallic=0.0, roughness=0.85)
+
+# 9. Side mounted life rings (port & starboard cabin sides)
+_buoy_r = torus(0.24, 0.055, segs=24, rings=10) | rot(0, 90, 0) | move(1.06, -1.95, 1.48)
+_buoy_l = torus(0.24, 0.055, segs=24, rings=10) | rot(0, 90, 0) | move(-1.06, -1.95, 1.48)
+life_buoys = _buoy_r | add(_buoy_l) | mat("lifebuoy_orange", color=ring_orange, metallic=0.0, roughness=0.72)
+
+# Dark steel prop shaft
+prop_shaft = cyl(0.04, 1.45, segs=12, axis=y, at=(0.0, -4.55, 0.28)) | mat("forged_anchor_iron", color=steel_dark, metallic=0.76, roughness=0.42)
+
+assert grounded(hull_lower, z=0.0), "admiral barge keel must sit on z=0"

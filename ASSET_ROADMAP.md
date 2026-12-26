@@ -7,13 +7,13 @@
 ---
 
 ## Fase 1 — Yamato Deck Boats & Life-Saving Craft
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/yamato_boats/`
 - **Aset:**
-  - [ ] `motor_launch_15m.sculta` — Sekoci motor 15 m IJN (lambung ramping, kanopi kabin kayu, jendela, cerobong knalpot kecil, baling-baling, tiang buritan, *rubbing strake*)
-  - [ ] `admiral_barge_12m.sculta` — Perahu komando laksamana 12 m (kabin penumpang perwira kuningan/jati, atap melengkung, bendera haluan, pelampung samping)
-  - [ ] `cutter_boat_9m.sculta` — Sekoci dayung 9 m (lambung kayu *clinker* berongga watertight, bangku dayung, 6 dayung rapi, tali haluan, kemudi belakang)
-  - [ ] `inflatable_raft_pack.sculta` — Tumpukan rakit penyelamat kanvas & drum apung berbingkai rak baja miring untuk sisi superstruktur
+  - [x] `motor_launch_15m.sculta` — Sekoci motor 15 m IJN (lambung ramping, kanopi kabin kayu, jendela, cerobong knalpot kecil, baling-baling, tiang buritan, *rubbing strake*)
+  - [x] `admiral_barge_12m.sculta` — Perahu komando laksamana 12 m (kabin penumpang perwira kuningan/jati, atap melengkung, bendera haluan, pelampung samping)
+  - [x] `cutter_boat_9m.sculta` — Sekoci dayung 9 m (lambung kayu *clinker* berongga watertight, bangku dayung, 6 dayung rapi, tali haluan, kemudi belakang)
+  - [x] `inflatable_raft_pack.sculta` — Tumpukan rakit penyelamat kanvas & drum apung berbingkai rak baja miring untuk sisi superstruktur
 
 ## Fase 2 — Yamato Deck Machinery & Anchoring
 - **Status:** `TODO`
@@ -101,3 +101,4 @@
 | Timestamp (UTC) | Fase | Hasil (OK/SKIP) | Catatan Ringkas | Commit |
 | :--- | :--- | :--- | :--- | :--- |
 | `2026-12-27` | Init | `57/57 baseline` | Repo `Opsi 1` + `AGENTS.md` + `VPS_INIT_PROMPT.md` + 10-phase roadmap siap | `initial` |
+| `2026-12-26T19:48Z` | Fase 1 | `4/4 OK` | 4 aset `yamato_boats/` (`WT=ok NM=0 B=0`, 2-pass visual review) via `sculta-3d 0.5.1` | `phase-01` |

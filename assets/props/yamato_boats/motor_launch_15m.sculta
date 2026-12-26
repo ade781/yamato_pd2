@@ -1,0 +1,168 @@
+# IJN 15m Motor Launch (Yamato Deck Boat)
+# Dimensions: ~15.0m (Y: -7.5 to +7.5) x ~3.6m beam x ~2.9m tall
+# Z-up, +Y = bow forward, keel/skeg grounded cleanly at z = 0.0
+
+kure_grey    = (0.31, 0.35, 0.39)
+hull_oxide   = (0.44, 0.14, 0.11)
+boot_dark    = (0.11, 0.12, 0.14)
+teak_wood    = (0.47, 0.33, 0.19)
+cabin_mahog  = (0.35, 0.22, 0.13)
+steel_dark   = (0.17, 0.19, 0.21)
+brass_col    = (0.76, 0.58, 0.25)
+glass_dark   = (0.07, 0.11, 0.16)
+canvas_col   = (0.72, 0.67, 0.55)
+
+# Helper: CCW sleek double-ended/transom launch cross-section at length scale
+def launch_sec(hw_fwd, hw_mid, hw_aft, y_bow, y_stern, y_mid=0.4) = [
+    (0.0, y_bow),
+    (hw_fwd * 0.55, y_bow * 0.78),
+    (hw_fwd, y_bow * 0.45),
+    (hw_mid, y_mid),
+    (hw_aft, y_stern + 1.65),
+    (hw_aft * 0.74, y_stern + 0.35),
+    (hw_aft * 0.54, y_stern),
+    (-hw_aft * 0.54, y_stern),
+    (-hw_aft * 0.74, y_stern + 0.35),
+    (-hw_aft, y_stern + 1.65),
+    (-hw_mid, y_mid),
+    (-hw_fwd, y_bow * 0.45),
+    (-hw_fwd * 0.55, y_bow * 0.78)
+]
+
+# 1. Lower anti-fouling hull + keel bar + rudder + propeller (grounded at z = 0.0)
+_hull_bot = loft([
+    (0.08, launch_sec(0.56, 0.88, 0.62, 5.45, -6.55, 0.1)),
+    (0.32, launch_sec(0.96, 1.38, 1.04, 6.35, -7.05, 0.25)),
+    (0.68, launch_sec(1.28, 1.68, 1.34, 6.95, -7.30, 0.35))
+])
+_keel_bar = box(0.20, 11.40, 0.22, at=(0.0, -0.55, 0.11)) | bevel(sharp, 0.02, segs=1)
+_skeg_shoe = box(0.18, 1.85, 0.10, at=(0.0, -5.85, 0.05))
+_rudder_blade = extrude2d([
+    (-6.50, 0.10), (-7.18, 0.14), (-7.24, 0.66), (-6.50, 0.66)
+], -0.05, 0.05) | rot(0, -90, 0) | rot(0, 0, -90)
+# Simpler crisp rudder plate built directly in YZ via rot
+_rudder = box(0.09, 0.72, 0.56, at=(0.0, -6.92, 0.38)) | bevel(sharp, 0.012, segs=1)
+_rudder_post = cyl(0.055, 0.85, segs=12, z0=0.14, at=(0.0, -6.62, 0.0))
+
+hull_lower = _hull_bot | add(_keel_bar) | add(_skeg_shoe) | add(_rudder) | add(_rudder_post) | mat("hull_oxide_red", color=hull_oxide, metallic=0.12, roughness=0.68)
+
+# 2. Boot-topping dark waterline band
+boot_stripe = loft([
+    (0.64, launch_sec(1.26, 1.66, 1.32, 6.92, -7.28, 0.35)),
+    (0.84, launch_sec(1.36, 1.76, 1.42, 7.12, -7.38, 0.40))
+]) | mat("boot_topping_dark", color=boot_dark, metallic=0.15, roughness=0.60)
+
+# 3. Upper grey hull shell with recessed open cockpit well + rubbing strake
+_upper_outer = loft([
+    (0.80, launch_sec(1.35, 1.75, 1.41, 7.10, -7.36, 0.40)),
+    (1.22, launch_sec(1.44, 1.82, 1.48, 7.34, -7.46, 0.45)),
+    (1.56, launch_sec(1.46, 1.80, 1.46, 7.50, -7.50, 0.45))
+])
+_cockpit_cut = loft([
+    (0.95, launch_sec(1.06, 1.46, 1.12, 4.10, -5.80, 0.40)),
+    (1.75, launch_sec(1.10, 1.50, 1.16, 4.10, -5.80, 0.40))
+])
+# Rubbing strake fenders hugging port & starboard sheer edge
+_rub_pts_r = [
+    (1.36, 4.15, 1.42), (1.60, 2.20, 1.42), (1.76, 0.45, 1.42),
+    (1.70, -1.95, 1.42), (1.56, -4.35, 1.42), (1.39, -5.85, 1.42), (1.10, -7.12, 1.42)
+]
+_rub_pts_l = [(-px, py, pz) for (px, py, pz) in _rub_pts_r]
+_rub_r = tube(_rub_pts_r, r=0.065, segs=10)
+_rub_l = tube(_rub_pts_l, r=0.065, segs=10)
+
+# Bow raised spray chine / gunwale cap
+_bow_cap = box(0.32, 0.90, 0.08, at=(0.0, 6.95, 1.58)) | bevel(sharp, 0.015, segs=1)
+# Stern transom corner fenders
+_transom_fenders = [box(0.14, 0.16, 0.68, at=(sx * 0.80, -7.50, 1.20)) for sx in [-1, 1]]
+
+hull_upper = _upper_outer | cut(_cockpit_cut) | add(_rub_r) | add(_rub_l) | add(_bow_cap) | add(_transom_fenders) | mat("kure_naval_grey", color=kure_grey, metallic=0.28, roughness=0.56)
+
+# 4. Teak main deck planks, cockpit sole, and side thwarts
+_cockpit_floor = extrude2d(launch_sec(1.04, 1.44, 1.10, 4.05, -5.75, 0.40), 0.84, 0.99)
+_foredeck_plank = extrude2d([
+    (0.0, 6.72), (0.62, 5.80), (1.10, 4.60), (1.24, 3.85),
+    (-1.24, 3.85), (-1.10, 4.60), (-0.62, 5.80)
+], 1.44, 1.56)
+_aftdeck_plank = extrude2d([
+    (1.14, -5.65), (1.06, -7.12), (0.76, -7.36), (-0.76, -7.36), (-1.06, -7.12), (-1.14, -5.65)
+], 1.44, 1.56)
+# Side crew benches in aft open bay
+_benches = [box(0.30, 2.20, 0.06, at=(sx * 1.10, -4.45, 1.22)) for sx in [-1, 1]]
+_bench_legs = [box(0.08, 0.08, 0.24, at=(sx * 1.06, ly, 1.10)) for sx in [-1, 1] for ly in [-5.30, -4.45, -3.60]]
+# Stern flagstaff mast (rotate at origin, then place on aft deck)
+_flagstaff = cyl(0.036, 1.78, segs=12, z0=0.0) | rot(14, 0, 0) | move(0.0, -7.08, 1.50)
+_flag_truck = sphere(0.062, segs=12, at=(0.0, -7.08 - 1.78 * sin(14 * pi / 180), 1.50 + 1.78 * cos(14 * pi / 180)))
+# Small forward jackstaff at bow
+_jackstaff = cyl(0.026, 0.88, segs=10, z0=1.52, at=(0.0, 6.72, 0.0))
+
+deck_wood = _cockpit_floor | add(_foredeck_plank) | add(_aftdeck_plank) | add(_benches) | add(_bench_legs) | add(_flagstaff) | add(_jackstaff) | mat("teak_deck_wood", color=teak_wood, metallic=0.02, roughness=0.78)
+
+# 5. Wooden cabin house with canopy roof & recessed side window frames
+_cab_main = box(2.34, 5.20, 0.92, at=(0.0, 0.55, 1.46)) | bevel(sharp, 0.03, segs=1)
+_cab_hollow = box(2.04, 4.86, 0.88, at=(0.0, 0.55, 1.56))
+_win_cut_side = [box(2.60, 0.72, 0.34, at=(0.0, wy, 1.66)) for wy in [-1.05, 0.05, 1.15, 2.25]]
+_win_cut_fwd = [box(0.54, 0.42, 0.34, at=(wx, 3.12, 1.66)) for wx in [-0.62, 0.0, 0.62]]
+_cabin_shell = _cab_main | cut(_cab_hollow) | cut(_win_cut_side) | cut(_win_cut_fwd)
+# Forward sloped wheelhouse brow + aft cabin coaming
+_cab_roof = extrude2d([
+    (-1.26, 0.0), (1.26, 0.0), (1.22, 0.07), (0.68, 0.14), (0.0, 0.16), (-0.68, 0.14), (-1.22, 0.07)
+], -2.85, 2.85) | rot(90, 0, 0) | move(0.0, 0.55, 1.92)
+# Cabin roof longitudinal grab rails
+_roof_rails = [
+    tube([(sx * 0.96, -1.95, 2.13), (sx * 0.96, 2.95, 2.13)], r=0.022, segs=10)
+    for sx in [-1, 1]
+]
+# Raised engine skylight hatch on forward deck
+_engine_hatch = box(1.20, 1.25, 0.24, at=(0.0, 4.25, 1.60)) | bevel(sharp, 0.02, segs=1)
+
+cabin_wood = _cabin_shell | add(_cab_roof) | add(_roof_rails) | add(_engine_hatch) | mat("cabin_mahogany", color=cabin_mahog, metallic=0.06, roughness=0.58)
+
+# 6. Dark cabin window panes (slightly inset inside cutouts)
+_win_pane_side = [box(2.26, 0.70, 0.32, at=(0.0, wy, 1.66)) for wy in [-1.05, 0.05, 1.15, 2.25]]
+_win_pane_fwd = [box(0.52, 0.06, 0.32, at=(wx, 3.08, 1.66)) for wx in [-0.62, 0.0, 0.62]]
+cabin_glass = add(_win_pane_side) | add(_win_pane_fwd) | mat("bridge_glass_dark", color=glass_dark, metallic=0.25, roughness=0.12)
+
+# 7. Aft canvas sun awning frame & canopy
+_awning_posts = [
+    cyl(0.024, 0.92, segs=10, z0=1.42, at=(sx * 1.10, py, 0.0))
+    for sx in [-1, 1] for py in [-2.60, -4.40, -5.70]
+]
+_awning_rails = [
+    box(0.04, 3.35, 0.04, at=(sx * 1.10, -4.15, 2.28)) for sx in [-1, 1]
+] + [
+    box(2.24, 0.04, 0.04, at=(0.0, py, 2.28)) for py in [-2.60, -4.40, -5.70]
+]
+_awning_top = extrude2d([
+    (-1.18, 0.0), (1.18, 0.0), (1.14, 0.04), (0.0, 0.14), (-1.14, 0.04)
+], -1.80, 1.80) | rot(90, 0, 0) | move(0.0, -4.15, 2.28)
+aft_canopy = _awning_top | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.86)
+
+# 8. Small exhaust funnel stack, propeller shaft, hub, and 3-blade brass propeller
+_funnel_base = cyl(0.16, 0.18, segs=16, z0=2.04, at=(0.0, -0.35, 0.0))
+_funnel_pipe = cyl(0.11, 0.68, segs=16, z0=2.16, at=(0.0, -0.35, 0.0))
+_funnel_cap = pipe(0.14, 0.10, 0.08, segs=16, at=(0.0, -0.35, 2.82))
+_prop_shaft = cyl(0.045, 1.85, segs=12, axis=y, at=(0.0, -5.75, 0.34))
+_mooring_bitts = [
+    cyl(0.055, 0.24, segs=12, z0=1.52, at=(0.0, 6.20, 0.0)),
+    cyl(0.055, 0.20, segs=12, z0=1.52, at=(-0.62, -6.78, 0.0)),
+    cyl(0.055, 0.20, segs=12, z0=1.52, at=(0.62, -6.78, 0.0))
+]
+steel_fittings = _funnel_base | add(_funnel_pipe) | add(_funnel_cap) | add(_prop_shaft) | add(
+    _awning_posts
+) | add(_awning_rails) | add(_mooring_bitts) | mat("forged_anchor_iron", color=steel_dark, metallic=0.76, roughness=0.42)
+
+# Brass 3-blade propeller + bow chock + flagstaff truck + searchlight
+_prop_hub = cyl(0.09, 0.22, segs=14, axis=y, at=(0.0, -6.30, 0.34))
+_blades = [
+    box(0.04, 0.16, 0.26) | bevel(sharp, 0.008, segs=1) | rot(0, a, 18) | move(0.14 * sin(a * pi / 180), -6.30, 0.34 + 0.14 * cos(a * pi / 180))
+    for a in [0, 120, 240]
+]
+_searchlight_drum = cyl(0.11, 0.18, segs=16, axis=y, at=(0.0, 2.82, 2.22))
+_searchlight_post = cyl(0.032, 0.16, segs=10, z0=2.04, at=(0.0, 2.82, 0.0))
+_bow_chock = box(0.28, 0.14, 0.09, at=(0.0, 7.22, 1.59))
+brass_trim = _prop_hub | add(_blades) | add(_flag_truck) | add(_searchlight_drum) | add(
+    _searchlight_post
+) | add(_bow_chock) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(hull_lower, z=0.0), "motor launch keel must sit on z=0"

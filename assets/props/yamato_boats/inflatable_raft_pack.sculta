@@ -1,0 +1,106 @@
+# IJN Stacked Canvas Life Rafts & Floating Drum Pack on Sloped Steel Rack
+# Dimensions: ~3.10m wide (X) x ~1.35m deep (Y) x ~2.25m tall (Z)
+# Z-up, +Y = outward/seaward launch face, base grounded cleanly at z = 0.0
+
+kure_grey    = (0.30, 0.34, 0.38)
+steel_dark   = (0.16, 0.18, 0.20)
+canvas_col   = (0.72, 0.67, 0.55)
+strap_col    = (0.45, 0.41, 0.33)
+drum_grey    = (0.42, 0.46, 0.48)
+rope_col     = (0.64, 0.53, 0.34)
+brass_col    = (0.76, 0.58, 0.25)
+
+def oval_pts(a, b, n=36) = [(a * cos(2 * pi * i / n), b * sin(2 * pi * i / n)) for i in range(n)]
+
+# Build one compact oval canvas raft pontoon centered at origin, lying flat in XY
+def raft_unit(rx, ry, h) = (
+    extrude2d(oval_pts(rx * 0.94, ry * 0.92, 32), 0.0, h * 0.22, holes=[oval_pts(rx * 0.68, ry * 0.58, 32)])
+    | add(extrude2d(oval_pts(rx, ry, 32), h * 0.18, h * 0.82, holes=[oval_pts(rx * 0.62, ry * 0.50, 32)]))
+    | add(extrude2d(oval_pts(rx * 0.94, ry * 0.92, 32), h * 0.78, h, holes=[oval_pts(rx * 0.68, ry * 0.58, 32)]))
+)
+
+# 1. Sloped steel deck mounting rack frame (grounded at z = 0.0)
+_base_feet = [
+    box(0.18, 0.22, 0.06, at=(fx, fy, 0.03)) | bevel(sharp, 0.008, segs=1)
+    for fx in [-1.32, 0.0, 1.32] for fy in [-0.46, 0.42]
+]
+# Back taller stanchions (-Y side) & front shorter stanchions (+Y seaward drop side)
+_posts_back = [
+    box(0.08, 0.08, 2.08, at=(px, -0.44, 1.08)) for px in [-1.32, 0.0, 1.32]
+]
+_posts_front = [
+    box(0.08, 0.08, 1.48, at=(px, 0.40, 0.78)) for px in [-1.32, 0.0, 1.32]
+]
+# Diagonal sloped launching rails connecting back and front posts
+_slide_rails = [
+    box(0.09, 1.12, 0.07) | rot(-32, 0, 0) | move(px, -0.02, 0.78)
+    for px in [-1.32, 0.0, 1.32]
+]
+# Horizontal cross beams along back & front
+_cross_beams = [
+    box(2.74, 0.06, 0.07, at=(0.0, -0.44, bz)) for bz in [0.42, 1.24, 2.06]
+] + [
+    box(2.74, 0.06, 0.07, at=(0.0, 0.40, 0.42))
+]
+# Rear retaining cradle stops
+_front_lip = [
+    box(0.10, 0.08, 0.24, at=(px, 0.44, 0.56)) for px in [-1.32, 0.0, 1.32]
+]
+# Base tie channels linking front & back feet
+_base_ties = [
+    box(0.09, 0.96, 0.06, at=(px, -0.02, 0.06)) for px in [-1.32, 0.0, 1.32]
+]
+
+rack_frame = add(_base_feet) | add(_posts_back) | add(_posts_front) | add(_slide_rails) | add(
+    _cross_beams
+) | add(_front_lip) | add(_base_ties) | mat("kure_naval_grey", color=kure_grey, metallic=0.58, roughness=0.54)
+
+# 2. Stacked oval canvas life rafts tilted forward on the rack (facing +Y launch side)
+# Standing upright-angled along XZ so they slot tightly into the rack
+_raft1 = raft_unit(1.34, 0.76, 0.28) | rot(72, 0, 0) | move(0.0, 0.16, 1.12)
+_raft2 = raft_unit(1.32, 0.74, 0.28) | rot(72, 0, 0) | move(0.0, -0.14, 1.22)
+rafts_canvas = _raft1 | add(_raft2) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+
+# 3. Heavy canvas lashing straps securing both stacked rafts snugly
+_straps = [
+    box(0.09, 0.62, 1.48) | rot(-18, 0, 0) | move(sx, 0.01, 1.17)
+    for sx in [-0.78, 0.0, 0.78]
+]
+lashing_straps = add(_straps) | mat("canvas_strap", color=strap_col, metallic=0.0, roughness=0.92)
+
+# 4. Two cylindrical steel buoyancy / ration drums nestled along the lower front shelf
+_drums = [
+    cyl(0.18, 0.88, segs=20, axis=x, at=(dx, 0.06, 0.24)) | bevel(sharp, 0.012, segs=1)
+    for dx in [-0.66, 0.66]
+]
+# Raised rolling ribs on each buoyancy drum
+_drum_ribs = [
+    cyl(0.195, 0.04, segs=20, axis=x, at=(dx + rx, 0.06, 0.24))
+    for dx in [-0.66, 0.66] for rx in [-0.22, 0.22]
+]
+buoy_drums = add(_drums) | add(_drum_ribs) | mat("forecastle_steel", color=drum_grey, metallic=0.62, roughness=0.46)
+
+# 5. Grab-line rope hugging the front exposed raft perimeter
+_rope_pts = [
+    (
+        (1.35 * cos(2 * pi * i / 28)),
+        0.16 - 0.14 * sin(72 * pi / 180) + (0.77 * sin(2 * pi * i / 28)) * cos(72 * pi / 180),
+        1.12 + 0.14 * cos(72 * pi / 180) + (0.77 * sin(2 * pi * i / 28)) * sin(72 * pi / 180)
+    )
+    for i in range(29)
+]
+grab_rope = tube(_rope_pts, r=0.022, segs=8) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.94)
+
+# 6. Quick-release slip hook latches & tie rods (iron + brass)
+_iron_bolts = [
+    cyl(0.026, 0.06, segs=8, z0=0.05, at=(fx, fy, 0.0))
+    for fx in [-1.32, 0.0, 1.32] for fy in [-0.46, 0.42]
+]
+iron_hardware = add(_iron_bolts) | mat("forged_anchor_iron", color=steel_dark, metallic=0.76, roughness=0.45)
+
+_brass_clips = [
+    box(0.11, 0.06, 0.10, at=(sx, 0.42, 0.54)) for sx in [-0.78, 0.0, 0.78]
+]
+brass_releases = add(_brass_clips) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(rack_frame, z=0.0), "raft rack frame must sit on z=0"
