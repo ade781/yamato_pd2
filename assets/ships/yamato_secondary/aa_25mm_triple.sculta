@@ -1,0 +1,220 @@
+# IJN Type 96 25 mm/60 Triple AA Autocannon (Ultra-Detail Edition)
+# Real-world scale in meters | Z-up | +Y = barrel forward | grounded z=0.0
+# Parts preserved: base_pedestal, yaw_mount, gun_cradle
+
+def c_kure(m) = m | mat("kure_grey", color=(0.31, 0.34, 0.37), metallic=0.52, roughness=0.58)
+def c_dark(m) = m | mat("kure_dark", color=(0.20, 0.22, 0.25), metallic=0.60, roughness=0.64)
+def c_light(m) = m | mat("kure_light", color=(0.40, 0.43, 0.46), metallic=0.46, roughness=0.55)
+def c_steel(m) = m | mat("gun_steel", color=(0.18, 0.20, 0.22), metallic=0.86, roughness=0.30)
+def c_iron(m) = m | mat("dark_iron", color=(0.10, 0.11, 0.12), metallic=0.78, roughness=0.45)
+def c_seat(m) = m | mat("seat_leather", color=(0.22, 0.16, 0.12), metallic=0.05, roughness=0.78)
+def c_brass(m) = m | mat("brass_accent", color=(0.74, 0.60, 0.28), metallic=0.88, roughness=0.28)
+
+_yaw_z = 0.68
+_elev_y = 0.05
+_elev_z = 1.18
+
+# ============================================================
+# 1. BASE PEDESTAL (flared conical naval pedestal + 6 gussets + bolts)
+# ============================================================
+_ped_cone = revolve([(0.0, 0.0), (0.64, 0.0), (0.64, 0.055), (0.56, 0.08), (0.45, 0.08), (0.30, 0.56), (0.37, 0.60), (0.37, 0.70), (0.24, 0.70), (0.22, 0.06), (0.0, 0.06)], segs=28) | c_dark() | smooth(35)
+_bearing = pipe(0.38, 0.28, 0.06, segs=24) | move(0, 0, 0.64) | c_iron() | smooth(25)
+_bolts = cyl(0.025, 0.045, segs=6) | move(0, 0, 0.065) | c_iron() | radial(12, r=0.57, axis=z)
+_gusset = loft([(0.05, [(-0.025, 0.36), (0.025, 0.36), (0.025, 0.56), (-0.025, 0.56)]), (0.38, [(-0.022, 0.31), (0.022, 0.31), (0.022, 0.40), (-0.022, 0.40)])]) | c_dark()
+_gussets = _gusset | radial(6, r=0, axis=z)
+_ped_hatch = box(0.20, 0.10, 0.22) | move(0, -0.37, 0.30) | c_light()
+
+base_pedestal = _ped_cone | add(_bearing) | add(_bolts) | add(_gussets) | add(_ped_hatch) | pivot((0.0, 0.0, 0.0))
+
+# ============================================================
+# 2. YAW MOUNT (carriage fork, splinter shield, seats, pedal bar, rack)
+# ============================================================
+_turntable = cyl(0.36, 0.08, segs=24) | move(0, 0, 0.72) | c_dark() | smooth(35)
+_azimuth_ring = pipe(0.372, 0.31, 0.044, segs=24) | move(0, 0, 0.73) | c_brass() | smooth(25)
+_cross_beam = box(0.88, 0.40, 0.11) | move(0, 0.02, 0.76) | c_kure()
+_upright_l = loft([(0.76, [(-0.43, -0.15), (-0.33, -0.15), (-0.33, 0.23), (-0.43, 0.23)]), (1.24, [(-0.42, -0.06), (-0.34, -0.06), (-0.34, 0.14), (-0.42, 0.14)])]) | c_kure() | smooth(20)
+_upright_r = loft([(0.76, [(0.33, -0.15), (0.43, -0.15), (0.43, 0.23), (0.33, 0.23)]), (1.24, [(0.34, -0.06), (0.42, -0.06), (0.42, 0.14), (0.34, 0.14)])]) | c_kure() | smooth(20)
+_caps = add([
+    cyl(0.080, 0.11, segs=16) | rot(0, 90, 0) | move(-0.38, _elev_y, _elev_z) | c_iron() | smooth(35),
+    cyl(0.080, 0.11, segs=16) | rot(0, 90, 0) | move( 0.38, _elev_y, _elev_z) | c_iron() | smooth(35),
+])
+
+# Continuous angled gunner splinter shield + reinforced top lip + gusset braces + rivets
+_shield = add([
+    # Center sloped lower apron bridging continuously beneath the 3 barrels
+    box(0.80, 0.048, 0.34) | rot(-18, 0, 0) | move(0.0, 0.44, 0.87) | c_kure(),
+    box(0.82, 0.062, 0.045) | rot(-18, 0, 0) | move(0.0, 0.39, 1.03) | c_light(),
+    # Left & right angled cheek panels joining seamlessly to lower apron corners
+    box(0.44, 0.048, 0.72) | rot(0, 0, -14) | move(-0.56, 0.38, 1.07) | c_kure(),
+    box(0.44, 0.048, 0.72) | rot(0, 0,  14) | move( 0.56, 0.38, 1.07) | c_kure(),
+    # Top lip trim bars on cheek panels
+    box(0.46, 0.064, 0.042) | rot(0, 0, -14) | move(-0.56, 0.38, 1.43) | c_light(),
+    box(0.46, 0.064, 0.042) | rot(0, 0,  14) | move( 0.56, 0.38, 1.43) | c_light(),
+    # Swept outer side wings cleanly meeting outer edge of cheek panels (x=±0.76, y=0.33)
+    box(0.048, 0.30, 0.70) | rot(0, 0, -8) | move(-0.77, 0.21, 1.06) | c_dark(),
+    box(0.048, 0.30, 0.70) | rot(0, 0,  8) | move( 0.77, 0.21, 1.06) | c_dark(),
+    # Lower horizontal apron bridges connecting outer wings & cheeks straight into cross_beam
+    box(0.36, 0.32, 0.045) | move(-0.56, 0.22, 0.76) | c_dark(),
+    box(0.36, 0.32, 0.045) | move( 0.56, 0.22, 0.76) | c_dark(),
+    # Structural diagonal brace struts linking splinter shield straight to uprights
+    box(0.045, 0.38, 0.055) | move(-0.38, 0.26, 0.90) | c_iron(),
+    box(0.045, 0.38, 0.055) | move( 0.38, 0.26, 0.90) | c_iron(),
+] + [
+    # Shield edge rivets
+    cyl(0.015, 0.025, segs=6) | rot(90, 0, 0) | move(sx * 0.56, 0.41, 0.80 + i * 0.16) | c_iron() for sx in [-1, 1] for i in range(4)
+])
+
+# Twin gunner seats + curved booms + connected cross pedal bar + foot pedals
+def _gunner_seat(sx) = add([
+    tube([(sx * 0.28, -0.05, 0.77), (sx * 0.56, -0.22, 0.70), (sx * 0.68, -0.44, 0.69), (sx * 0.68, -0.48, 0.75)], r=0.036, segs=10) | c_dark() | smooth(30),
+    cyl(0.20, 0.034, segs=16) | move(sx * 0.68, -0.48, 0.74) | c_dark() | smooth(30),
+    cyl(0.188, 0.056, segs=16) | move(sx * 0.68, -0.48, 0.77) | c_seat() | smooth(30),
+    box(0.05, 0.035, 0.28) | rot(-12, 0, 0) | move(sx * 0.68, -0.64, 0.89) | c_iron(),
+    box(0.29, 0.058, 0.17) | rot(-12, 0, 0) | move(sx * 0.68, -0.67, 1.01) | c_seat(),
+    tube([(sx * 0.38, 0.08, 0.75), (sx * 0.62, 0.04, 0.60), (sx * 0.68, -0.08, 0.60)], r=0.022, segs=8) | c_iron(),
+    box(0.15, 0.19, 0.035) | rot(-20, 0, 0) | move(sx * 0.68, -0.02, 0.61) | c_dark(),
+    # Foot trigger pedal
+    box(0.06, 0.14, 0.024) | rot(-24, 0, 0) | move(sx * 0.56, 0.02, 0.64) | c_brass(),
+])
+# Cross pedal bar linking both gunner footrests seamlessly beneath the mount
+_pedal_bar = add([
+    cyl(0.022, 1.38, segs=10) | rot(0, 90, 0) | move(0.0, -0.08, 0.60) | c_iron() | smooth(30),
+    box(0.04, 0.08, 0.18) | move(-0.28, -0.08, 0.68) | c_dark(),
+    box(0.04, 0.08, 0.18) | move( 0.28, -0.08, 0.68) | c_dark(),
+])
+
+# Spoked elevation & traverse handwheels with brass hubs & crank knobs
+def _handwheel_x(cx, cy, cz, r) = add([
+    torus(r, 0.018, segs=20, rings=8) | rot(0, 90, 0) | move(cx, cy, cz) | c_iron() | smooth(35),
+    cyl(0.038, 0.06, segs=12) | rot(0, 90, 0) | move(cx, cy, cz) | c_brass() | smooth(30),
+    cyl(0.013, r * 1.9, segs=8) | move(cx, cy, cz) | c_iron(),
+    cyl(0.013, r * 1.9, segs=8) | rot(90, 0, 0) | move(cx, cy, cz) | c_iron(),
+    cyl(0.019, 0.08, segs=10) | rot(0, 90, 0) | move(cx + (0.04 if cx > 0 else -0.04), cy, cz + r) | c_brass(),
+])
+
+_controls = add([
+    box(0.13, 0.18, 0.19) | move(-0.46, -0.08, 1.00) | c_dark(),
+    cyl(0.024, 0.22, segs=10) | rot(0, 90, 0) | move(-0.55, -0.08, 1.00) | c_iron(),
+    _handwheel_x(-0.64, -0.08, 1.00, 0.165),
+    box(0.13, 0.18, 0.19) | move(0.46, -0.10, 0.94) | c_dark(),
+    cyl(0.024, 0.22, segs=10) | rot(0, 90, 0) | move(0.55, -0.10, 0.94) | c_iron(),
+    _handwheel_x(0.64, -0.10, 0.94, 0.165),
+    box(0.60, 0.09, 0.09) | move(0, -0.26, 0.78) | c_dark(),
+])
+
+# Rear ready-use AMMO RACK BAR holding 4 spare 25mm box magazines cleanly between seats
+_spare_mag = add([
+    box(0.056, 0.13, 0.22) | c_dark(),
+    box(0.062, 0.05, 0.03) | move(0, 0, -0.09) | c_brass(),
+])
+_ammo_rack = add([
+    box(0.72, 0.05, 0.05) | move(0.0, -0.42, 0.80) | c_iron(),
+    box(0.72, 0.05, 0.05) | move(0.0, -0.42, 0.94) | c_iron(),
+    box(0.04, 0.28, 0.04) | move(-0.24, -0.30, 0.80) | c_iron(),
+    box(0.04, 0.28, 0.04) | move( 0.24, -0.30, 0.80) | c_iron(),
+    _spare_mag | move(-0.26, -0.47, 0.92),
+    _spare_mag | move(-0.09, -0.47, 0.92),
+    _spare_mag | move( 0.09, -0.47, 0.92),
+    _spare_mag | move( 0.26, -0.47, 0.92),
+])
+
+yaw_mount = (
+    _turntable
+    | add(_azimuth_ring)
+    | add(_cross_beam)
+    | add(_upright_l)
+    | add(_upright_r)
+    | add(_caps)
+    | add(_shield)
+    | add(_gunner_seat(-1))
+    | add(_gunner_seat(1))
+    | add(_pedal_bar)
+    | add(_controls)
+    | add(_ammo_rack)
+    | pivot((0.0, 0.0, _yaw_z))
+)
+
+# ============================================================
+# 3. GUN CRADLE (3x 25mm + TWIN vertical box mags + perforated cooling jackets + shoulder rests!)
+# ============================================================
+_yoke = add([
+    box(0.68, 0.11, 0.13) | move(0, 0.18, _elev_z) | c_dark(),
+    box(0.68, 0.11, 0.12) | move(0, -0.36, _elev_z) | c_dark(),
+    cyl(0.038, 0.82, segs=14) | rot(0, 90, 0) | move(0.0, _elev_y, _elev_z) | c_iron() | smooth(30),
+])
+
+# Barrel + flared bell flash suppressor (y=0.64..1.66)
+_brl_25 = revolve([
+    (0.0, 0.0), (0.034, 0.0), (0.025, 0.78), (0.032, 0.80),
+    (0.066, 1.02), (0.052, 1.02), (0.020, 0.83), (0.0, 0.83),
+], segs=20) | rot(-90, 0, 0) | move(0, 0.64, _elev_z + 0.02) | c_steel() | smooth(35)
+_flash_collar = pipe(0.036, 0.022, 0.05, segs=16) | rot(-90, 0, 0) | move(0, 1.43, _elev_z + 0.02) | c_iron()
+
+# Perforated multi-ribbed cooling jacket (dark inner tube + 10 radial discs + 4 longitudinal cage ribs!)
+_cool_core = cyl(0.028, 0.50, segs=14) | rot(-90, 0, 0) | move(0, 0.43, _elev_z + 0.02) | c_iron() | smooth(30)
+_cool_discs = add([cyl(0.050, 0.018, segs=16) | rot(-90, 0, 0) | move(0, 0.22 + i * 0.048, _elev_z + 0.02) | c_dark() | smooth(30) for i in range(10)])
+_cool_ribs = add([
+    box(0.012, 0.46, 0.012) | move(rx, 0.43, _elev_z + 0.02 + rz) | c_steel()
+    for (rx, rz) in [(0.044, 0.0), (-0.044, 0.0), (0.0, 0.044), (0.0, -0.044)]
+])
+_cool_clamps = add([
+    pipe(0.052, 0.028, 0.04, segs=16) | rot(-90, 0, 0) | move(0, 0.20, _elev_z + 0.02) | c_iron(),
+    pipe(0.046, 0.026, 0.04, segs=16) | rot(-90, 0, 0) | move(0, 0.66, _elev_z + 0.02) | c_iron(),
+])
+
+# Twin vertical box magazines perched atop EACH receiver (side-by-side + slight Y-stagger for crisp read from ALL views!)
+def _box_mag(mx, my) = add([
+    box(0.042, 0.16, 0.29) | rot(-8, 0, 0) | move(mx, my, _elev_z + 0.235) | c_dark(),
+    box(0.048, 0.13, 0.036) | rot(-8, 0, 0) | move(mx, my, _elev_z + 0.36) | c_iron(),
+    box(0.046, 0.055, 0.042) | rot(-8, 0, 0) | move(mx, my, _elev_z + 0.125) | c_brass(),
+    box(0.048, 0.022, 0.20) | rot(-8, 0, 0) | move(mx, my + 0.03, _elev_z + 0.24) | c_iron(),
+])
+
+_gun_proto = add([
+    # Receiver block + top feed cover + rear recoil buffer tube + brass ejection port
+    box(0.118, 0.80, 0.145) | move(0, -0.18, _elev_z + 0.01) | c_steel(),
+    box(0.106, 0.44, 0.05) | move(0, -0.09, _elev_z + 0.09) | c_dark(),
+    cyl(0.038, 0.28, segs=12) | rot(-90, 0, 0) | move(0, -0.68, _elev_z + 0.01) | c_iron() | smooth(30),
+    box(0.04, 0.15, 0.075) | move(0.062, -0.12, _elev_z - 0.02) | c_brass(),
+    # Under-barrel gas cylinder tube + gas block collar
+    cyl(0.021, 0.66, segs=10) | rot(-90, 0, 0) | move(0, 0.46, _elev_z - 0.048) | c_iron() | smooth(30),
+    box(0.052, 0.065, 0.092) | move(0, 0.72, _elev_z - 0.015) | c_dark(),
+    cyl(0.016, 0.035, segs=10) | rot(-90, 0, 0) | move(0, 0.77, _elev_z - 0.048) | c_brass(),
+    _cool_core,
+    _cool_discs,
+    _cool_ribs,
+    _cool_clamps,
+    _brl_25,
+    _flash_collar,
+    # Twin vertical box mags atop receiver!
+    _box_mag(-0.032, -0.08),
+    _box_mag( 0.032, -0.04),
+])
+
+_guns = add([_gun_proto | move(gx, 0, 0) for gx in [-0.21, 0.0, 0.21]])
+
+# Twin curved gunner shoulder rests bolted solidly onto rear cradle yoke
+def _shoulder_rest(sx) = add([
+    tube([(sx * 0.31, -0.36, _elev_z), (sx * 0.42, -0.56, _elev_z - 0.06), (sx * 0.46, -0.66, _elev_z - 0.14)], r=0.018, segs=8) | c_iron(),
+    box(0.07, 0.035, 0.16) | rot(18, 0, sx * 12) | move(sx * 0.46, -0.68, _elev_z - 0.14) | c_seat(),
+])
+
+# Connected optical AA ring-sight bracket + brass crosshair ring + forward bead post
+_sight = add([
+    box(0.036, 0.06, 0.30) | move(-0.34, 0.08, _elev_z + 0.14) | c_iron(),
+    box(0.030, 0.35, 0.030) | move(-0.34, 0.23, _elev_z + 0.22) | c_iron(),
+    torus(0.075, 0.011, segs=18, rings=8) | rot(90, 0, 0) | move(-0.34, 0.08, _elev_z + 0.35) | c_brass(),
+    cyl(0.004, 0.14, segs=6) | move(-0.34, 0.08, _elev_z + 0.35) | c_brass(),
+    cyl(0.004, 0.14, segs=6) | rot(0, 90, 0) | move(-0.34, 0.08, _elev_z + 0.35) | c_brass(),
+    cyl(0.009, 0.17, segs=8) | move(-0.34, 0.39, _elev_z + 0.30) | c_brass(),
+    cyl(0.017, 0.032, segs=10) | move(-0.34, 0.39, _elev_z + 0.38) | c_brass(),
+])
+
+gun_cradle = (
+    _yoke
+    | add(_guns)
+    | add(_shoulder_rest(-1))
+    | add(_shoulder_rest(1))
+    | add(_sight)
+    | pivot((0.0, _elev_y, _elev_z))
+)

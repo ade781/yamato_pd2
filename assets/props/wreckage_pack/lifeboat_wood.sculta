@@ -1,0 +1,86 @@
+# WWII Classic Clinker Wooden Naval Lifeboat (~4.52m L x 1.64m W x 0.86m H)
+# Hollowed watertight interior shell, timber gunwales, benches/thwarts, coiled bow line, oars
+# Grounded cleanly at z=0.0
+
+units("m")
+
+def m_cream(g) = g | mat("hull_cream", color=(0.86, 0.82, 0.72), metallic=0.02, roughness=0.58)
+def m_timber(g) = g | mat("boat_timber", color=(0.48, 0.31, 0.17), metallic=0.0, roughness=0.72)
+def m_dark_wood(g) = g | mat("keel_oak", color=(0.30, 0.19, 0.11), metallic=0.0, roughness=0.80)
+def m_rope(g) = g | mat("manila_rope", color=(0.68, 0.56, 0.36), metallic=0.0, roughness=0.95)
+def m_brass(g) = g | mat("boat_brass", color=(0.76, 0.58, 0.26), metallic=0.86, roughness=0.34)
+
+# Double-ended whaler hull cross-section polygon in XY (length along Y, beam along X)
+def boat_pts(hb, hl, n=40) = [
+    (
+        hb * sin(2 * pi * i / n) * (1.0 - 0.18 * cos(2 * pi * i / n) * cos(2 * pi * i / n)),
+        hl * cos(2 * pi * i / n)
+    )
+    for i in range(n)
+]
+
+# 1. White-cream clinker lapstrake hollow hull shell (solid watertight double-walled shell!)
+# Bottom floor slab (solid)
+_hull_floor = extrude2d(boat_pts(0.42, 1.62), 0.08, 0.19)
+# 5 stacked stepped clinker plank rings with hollow interior cavities
+_ring_1 = extrude2d(boat_pts(0.56, 1.84), 0.16, 0.30, holes=[boat_pts(0.39, 1.54)])
+_ring_2 = extrude2d(boat_pts(0.68, 2.00), 0.27, 0.42, holes=[boat_pts(0.51, 1.72)])
+_ring_3 = extrude2d(boat_pts(0.75, 2.11), 0.39, 0.54, holes=[boat_pts(0.60, 1.86)])
+_ring_4 = extrude2d(boat_pts(0.80, 2.20), 0.51, 0.66, holes=[boat_pts(0.67, 1.98)])
+_ring_5 = extrude2d(boat_pts(0.82, 2.26), 0.63, 0.77, holes=[boat_pts(0.71, 2.06)])
+hull_cream = _hull_floor | add(_ring_1) | add(_ring_2) | add(_ring_3) | add(_ring_4) | add(_ring_5) | smooth(25) | m_cream()
+
+# 2. Dark oak external keel spine & stem/stern posts curving UP and OUT along exact hull line
+_keel_bar = box(0.11, 3.24, 0.10, at=(0.0, 0.0, 0.05)) | bevel(sharp, 0.015, segs=1)
+_stem_fwd = box(0.10, 0.16, 0.86) | rot(-42, 0, 0) | move(0.0, 1.93, 0.44)
+_stem_aft = box(0.10, 0.16, 0.86) | rot(42, 0, 0) | move(0.0, -1.93, 0.44)
+_rudder = box(0.06, 0.36, 0.56, at=(0.0, -2.30, 0.40)) | bevel(sharp, 0.01, segs=1)
+keel_and_rudder = _keel_bar | add(_stem_fwd) | add(_stem_aft) | add(_rudder) | m_dark_wood()
+
+# 3. Warm varnished timber gunwale capping rail, bow & stern breasthook decks
+_gunwale_ring = extrude2d(boat_pts(0.84, 2.28), 0.75, 0.82, holes=[boat_pts(0.69, 2.04)])
+_bow_deck = extrude2d([
+    (0.0, 2.18), (0.48, 1.52), (0.58, 1.24), (-0.58, 1.24), (-0.48, 1.52)
+], 0.66, 0.73)
+_stern_deck = extrude2d([
+    (0.0, -2.18), (-0.48, -1.52), (-0.58, -1.24), (0.58, -1.24), (0.48, -1.52)
+], 0.66, 0.73)
+gunwale_timber = _gunwale_ring | add(_bow_deck) | add(_stern_deck) | smooth(30) | m_timber()
+
+# 4. Interior wooden benches (thwarts), bilge floorboard gratings & stowed oars
+_thwart_1 = box(1.24, 0.30, 0.052, at=(0.0, 0.88, 0.56)) | bevel(sharp, 0.008, segs=1)
+_thwart_2 = box(1.36, 0.30, 0.052, at=(0.0, 0.24, 0.56)) | bevel(sharp, 0.008, segs=1)
+_thwart_3 = box(1.36, 0.30, 0.052, at=(0.0, -0.40, 0.56)) | bevel(sharp, 0.008, segs=1)
+_thwart_4 = box(1.18, 0.30, 0.052, at=(0.0, -1.00, 0.56)) | bevel(sharp, 0.008, segs=1)
+# Bottom slatted bilge floorboard planks resting cleanly on hull floor (z=0.19)
+_bilge_slats = [
+    box(0.11, 2.10 if abs(sx) < 0.2 else 1.72, 0.032, at=(sx, 0.0, 0.206))
+    for sx in [-0.28, -0.14, 0.0, 0.14, 0.28]
+]
+# Two stowed wooden oars resting cleanly across the thwarts inside the boat
+_oar_l = cyl(0.022, 2.15, segs=10, axis=y, at=(-0.44, -0.05, 0.61)) | add(
+    box(0.12, 0.48, 0.022, at=(-0.44, -1.08, 0.61)) | bevel(sharp, 0.005, segs=1)
+)
+_oar_r = cyl(0.022, 2.15, segs=10, axis=y, at=(0.44, 0.05, 0.61)) | add(
+    box(0.12, 0.48, 0.022, at=(0.44, 1.08, 0.61)) | bevel(sharp, 0.005, segs=1)
+)
+thwarts_and_oars = _thwart_1 | add(_thwart_2) | add(_thwart_3) | add(_thwart_4) | add(_bilge_slats) | add(_oar_l) | add(_oar_r) | m_timber()
+
+# 5. Coiled manila bow painter rope resting cleanly on forward breasthook deck (z=0.73)
+_coil_1 = torus(0.18, 0.028, segs=24, rings=10) | move(0.0, 1.56, 0.758)
+_coil_2 = torus(0.125, 0.026, segs=20, rings=10) | move(0.0, 1.56, 0.758)
+_coil_3 = torus(0.072, 0.024, segs=16, rings=10) | move(0.0, 1.56, 0.758)
+_coil_top = torus(0.14, 0.024, segs=20, rings=10) | move(0.02, 1.55, 0.800)
+_painter_tail = tube([(0.16, 1.62, 0.76), (0.12, 1.98, 0.80), (0.04, 2.24, 0.78)], r=0.022, segs=8)
+bow_line = _coil_1 | add(_coil_2) | add(_coil_3) | add(_coil_top) | add(_painter_tail) | m_rope()
+
+# 6. Brass oarlocks & bow/stern lifting ring-bolts
+_oarlocks = [
+    cyl(0.024, 0.095, segs=10, z0=0.81, at=(sx * 0.76, oy, 0.0))
+    for sx in [-1, 1] for oy in [-0.55, 0.55]
+]
+_ring_fwd = torus(0.065, 0.015, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, 2.24, 0.80)
+_ring_aft = torus(0.065, 0.015, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, -2.24, 0.80)
+oarlocks_hardware = add(_oarlocks) | add(_ring_fwd) | add(_ring_aft) | m_brass()
+
+assert grounded(keel_and_rudder, z=0.0), "lifeboat keel must rest at z=0.0"

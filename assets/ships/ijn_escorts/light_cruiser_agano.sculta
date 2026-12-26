@@ -1,0 +1,382 @@
+# IJN Agano-class Light Cruiser (CL) — WWII Imperial Japanese Navy (~50.0 m x 5.2 m)
+# Z-up, +Y = forward bow (-> -Z in Godot Y-up), z = 0.0 = waterline, draft = -1.6 m
+# Kure Naval Grey, dark red oxide lower hull, black boot-topping, dark brown linoleum deck.
+# All parts watertight, zero non-manifold edges.
+
+units("m")
+
+# CCW cruiser hull planform helper (18 points: stern -> starboard -> bow -> port)
+def ag_sec(w0, w1, w2, w3, w4, w5, w6, y_bow, y_stern) = [
+    (0.0, y_stern),
+    (w6 * 0.62, y_stern + 0.55),
+    (w6, -20.5),
+    (w5, -13.0),
+    (w4,  -3.5),
+    (w3,   6.0),
+    (w2,  14.2),
+    (w1,  y_bow - 6.8),
+    (w0,  y_bow - 2.6),
+    (0.0, y_bow),
+    (-w0, y_bow - 2.6),
+    (-w1, y_bow - 6.8),
+    (-w2, 14.2),
+    (-w3,  6.0),
+    (-w4, -3.5),
+    (-w5, -13.0),
+    (-w6, -20.5),
+    (-w6 * 0.62, y_stern + 0.55)
+]
+
+# Raised sweeping forecastle section (from y_aft forward to bow tip, CCW)
+def ag_fc(w_aft, w_mid, w_fwd, w_tip, y_aft, y_bow) = [
+    (w_aft, y_aft),
+    (w_mid, 14.4),
+    (w_fwd, y_bow - 6.8),
+    (w_tip, y_bow - 2.5),
+    (0.0,   y_bow),
+    (-w_tip, y_bow - 2.5),
+    (-w_fwd, y_bow - 6.8),
+    (-w_mid, 14.4),
+    (-w_aft, y_aft)
+]
+
+# Helper: IJN Twin 15.2 cm/50 Type 41 Light Cruiser Turret (facing +Y before optional 180 deg rot)
+def ijn_twin_152(cx, cy, cz, yaw_deg=0) = (
+    # Circular armored barbette ring
+    cyl(1.06, 0.30, segs=24, at=(0, 0, 0.10)) | add(
+        # Sleek faceted Agano gunhouse
+        loft([
+            (0.20, [(-0.98, -1.04), (0.98, -1.04), (1.06, 0.42), (0.76, 1.04), (-0.76, 1.04), (-1.06, 0.42)]),
+            (1.08, [(-0.90, -0.94), (0.90, -0.94), (0.96, 0.30), (0.62, 0.80), (-0.62, 0.80), (-0.96, 0.30)]),
+            (1.38, [(-0.68, -0.78), (0.68, -0.78), (0.72, 0.18), (0.46, 0.56), (-0.46, 0.56), (-0.72, 0.18)])
+        ])
+    ) | add(
+        # Side optical rangefinder ears
+        [box(0.24, 0.42, 0.30, at=(sx * 0.98, -0.22, 0.92)) for sx in [-1, 1]]
+    ) | add(
+        # Rear bustle overhang
+        box(1.38, 0.36, 0.66, at=(0, -1.06, 0.80))
+    ) | add(
+        # Twin canvas blast bags
+        [box(0.28, 0.42, 0.32, at=(sx * 0.32, 0.90, 0.74)) for sx in [-1, 1]]
+    ) | add(
+        # Twin heavy recoil jackets (slight +8 deg elevation)
+        [cyl(0.115, 0.92, segs=12, axis=y, at=(sx * 0.32, 1.32, 0.80), rot=(8, 0, 0)) for sx in [-1, 1]]
+    ) | add(
+        # Twin long slender 15.2 cm/50 barrels
+        [cyl(0.075, 2.25, segs=12, axis=y, at=(sx * 0.32, 2.38, 0.95), rot=(8, 0, 0)) for sx in [-1, 1]]
+    ) | add(
+        # Muzzle flare rings
+        [cyl(0.095, 0.15, segs=12, axis=y, at=(sx * 0.32, 3.45, 1.10), rot=(8, 0, 0)) for sx in [-1, 1]]
+    ) | add(
+        # Roof sighting dome
+        cyl(0.24, 0.12, segs=14, at=(0, -0.26, 1.41))
+    ) | rot(0, 0, yaw_deg) | move(cx, cy, cz)
+)
+
+# Helper: IJN Type 92 Quad 610 mm Torpedo Launcher with splinter shield
+def ijn_cl_torpedo_quad(cx, cy, cz) = (
+    cyl(0.84, 0.30, segs=22, at=(0, 0, 0.12)) | add(
+        box(1.80, 0.84, 0.24, at=(0, 0, 0.34))
+    ) | add(
+        [cyl(0.18, 2.75, segs=14, axis=y, at=(tx, 0.0, 0.62)) for tx in [-0.63, -0.21, 0.21, 0.63]]
+    ) | add(
+        [cyl(0.20, 0.16, segs=14, axis=y, at=(tx, 1.38, 0.62)) for tx in [-0.63, -0.21, 0.21, 0.63]]
+    ) | add(
+        [cyl(0.20, 0.15, segs=14, axis=y, at=(tx, -1.38, 0.62)) for tx in [-0.63, -0.21, 0.21, 0.63]]
+    ) | add(
+        loft([
+            (0.36, [(-0.98, -0.74), (0.98, -0.74), (0.98, 0.62), (0.76, 0.92), (-0.76, 0.92), (-0.98, 0.62)]),
+            (1.04, [(-0.90, -0.66), (0.90, -0.66), (0.90, 0.54), (0.64, 0.80), (-0.64, 0.80), (-0.90, 0.54)]),
+            (1.24, [(-0.68, -0.52), (0.68, -0.52), (0.68, 0.42), (0.48, 0.60), (-0.48, 0.60), (-0.68, 0.42)])
+        ])
+    ) | add(
+        [box(1.76, 0.14, 0.42, at=(0, by, 0.62)) for by in [-1.06, 1.06]]
+    ) | move(cx, cy, cz)
+)
+
+# ---------- 1. Lower Hull (Anti-fouling Dark Red Oxide, draft z = -1.60 .. +0.08) ----------
+hull_lower = loft([
+    (-1.60, ag_sec(0.06, 0.26, 0.60, 0.88, 0.94, 0.82, 0.44,  21.5, -21.2)),
+    (-1.05, ag_sec(0.22, 0.78, 1.44, 1.88, 1.98, 1.76, 1.08,  23.2, -22.9)),
+    (-0.45, ag_sec(0.36, 1.12, 1.90, 2.34, 2.42, 2.20, 1.48,  24.1, -23.8)),
+    ( 0.08, ag_sec(0.44, 1.32, 2.12, 2.50, 2.56, 2.36, 1.68,  24.6, -24.2))
+]) | add(
+    # Subtle Agano bulbous bow forefoot
+    sphere(0.44, segs=16, rings=10) | scale(0.66, 2.05, 0.88) | move(0.0, 23.6, -1.16)
+) | add(
+    # Stern rudder + skeg keel
+    box(0.18, 1.95, 1.24, at=(0, -22.9, -0.92))
+) | add(
+    box(0.26, 4.10, 0.58, at=(0, -19.8, -1.26))
+) | add(
+    # Twin submerged propeller shafts & prop disks
+    [cyl(0.09, 3.80, segs=10, axis=y, at=(sx * 1.05, -20.2, -1.04)) for sx in [-1, 1]]
+) | add(
+    [cyl(0.42, 0.16, segs=14, axis=y, at=(sx * 1.05, -21.9, -1.04)) for sx in [-1, 1]]
+) | mat("HullRed", color=(0.42, 0.12, 0.10), metallic=0.08, roughness=0.70)
+
+# ---------- 2. Boot-Topping Black Waterline Stripe (z = -0.05 .. +0.24) ----------
+boot_stripe = loft([
+    (-0.05, ag_sec(0.42, 1.28, 2.08, 2.48, 2.54, 2.34, 1.64,  24.45, -24.1)),
+    ( 0.24, ag_sec(0.48, 1.38, 2.18, 2.54, 2.60, 2.40, 1.74,  24.85, -24.3))
+]) | mat("BootBlack", color=(0.10, 0.11, 0.13), metallic=0.14, roughness=0.64)
+
+# ---------- 3. Upper Hull (Kure Naval Grey, z = 0.20 .. 2.22) + Raised Forecastle ----------
+hull_upper = loft([
+    (0.20, ag_sec(0.47, 1.36, 2.16, 2.52, 2.58, 2.38, 1.72,  24.80, -24.25)),
+    (1.22, ag_sec(0.62, 1.54, 2.28, 2.58, 2.62, 2.44, 1.84,  25.25, -24.40)),
+    (2.22, ag_sec(0.76, 1.68, 2.34, 2.58, 2.60, 2.46, 1.88,  25.55, -24.50))
+]) | add(
+    # Raised sweeping Agano forecastle (y = +4.2 .. +25.75)
+    loft([
+        (2.14, ag_fc(2.58, 2.32, 1.66, 0.74, 4.20, 25.50)),
+        (2.74, ag_fc(2.56, 2.36, 1.76, 0.80, 4.20, 25.72))
+    ])
+) | add(
+    # Sweeping clipper bow sheer rise (distinctive IJN light cruiser forefoot)
+    loft([
+        (2.64, [(1.62, 18.0), (1.70, 19.4), (0.86, 22.8), (0.0, 25.70), (-0.86, 22.8), (-1.70, 19.4), (-1.62, 18.0)]),
+        (3.10, [(1.52, 19.2), (1.58, 20.6), (0.78, 23.2), (0.0, 25.92), (-0.78, 23.2), (-1.58, 20.6), (-1.52, 19.2)]),
+        (3.38, [(0.92, 22.2), (0.66, 24.0), (0.0, 26.08), (-0.66, 24.0), (-0.92, 22.2)])
+    ])
+) | add(
+    # Port & starboard bow anchors in hawsepipes
+    [box(0.24, 0.78, 0.56, at=(sx * 1.32, 21.4, 1.92), rot=(0, 0, sx * -16)) for sx in [-1, 1]]
+) | add(
+    # Subtle side waterline armor belt / spray rail strake
+    [box(0.10, 26.0, 0.16, at=(sx * 2.61, -2.5, 2.02)) for sx in [-1, 1]]
+) | mat("KureGrey", color=(0.36, 0.39, 0.42), metallic=0.22, roughness=0.56)
+
+# ---------- 4. Dark Brown Linoleum Decks + V-Breakwater ----------
+deck_main = extrude2d(ag_sec(0.70, 1.60, 2.24, 2.48, 2.52, 2.38, 1.80, 24.95, -24.40), 2.16, 2.28) | add(
+    extrude2d(ag_fc(2.48, 2.24, 1.68, 0.74, 4.25, 25.55), 2.66, 2.80)
+) | mat("LinoleumBrown", color=(0.28, 0.19, 0.14), metallic=0.06, roughness=0.76)
+
+bow_fittings = (
+    box(1.92, 0.22, 0.52, at=(0.64, 19.85, 3.04), rot=(0, 0, -26)) | add(
+        box(1.92, 0.22, 0.52, at=(-0.64, 19.85, 3.04), rot=(0, 0, 26))
+    ) | add(
+        cyl(0.28, 0.38, segs=12, at=(0.0, 21.85, 2.98))
+    ) | add(
+        [cyl(0.16, 0.28, segs=10, at=(sx * 0.68, 21.45, 2.94)) for sx in [-1, 1]]
+    ) | mat("KureGrey", color=(0.36, 0.39, 0.42), metallic=0.24, roughness=0.55)
+)
+
+# ---------- 5. Barbette for Superfiring B-Turret + Midship Deckhouse ----------
+superstructure_mid = (
+    # Superfiring turret_f1 barbette pedestal (supports turret_f1 at y=+11.2, top z=3.92)
+    cyl(1.30, 1.24, segs=24, at=(0, 11.20, 3.34)) | add(
+        box(2.28, 1.50, 1.22, at=(0, 10.20, 3.34))
+    ) | add(
+        # Lower forward superstructure / crew deckhouse joining bridge (y=+4.2..+9.4)
+        box(3.05, 5.20, 1.22, at=(0, 6.80, 3.34))
+    ) | add(
+        # Main waist engine room deckhouse supporting funnel & AA tubs (y=-3.2..+4.2)
+        box(3.12, 7.60, 1.06, at=(0, 0.50, 2.76))
+    ) | add(
+        # Torpedo #1 raised deck block (y=-4.8)
+        box(2.15, 3.10, 0.72, at=(0, -4.80, 2.60))
+    ) | add(
+        # Torpedo #2 raised deck block (y=-8.4)
+        box(2.15, 3.10, 0.72, at=(0, -8.40, 2.60))
+    ) | add(
+        # Elevated seaplane catapult platform deck (y=-11.6, top z=3.92, clears torpedo tubes!)
+        box(2.85, 3.55, 1.72, at=(0, -11.65, 3.08))
+    ) | add(
+        # Aft deckhouse base for aft tripod mast (y=-14.3)
+        box(2.40, 2.35, 1.15, at=(0, -14.25, 2.80))
+    ) | mat("KureGrey", color=(0.36, 0.39, 0.42), metallic=0.22, roughness=0.56)
+)
+
+# ---------- 6. Slender Tall Iconic IJN Agano Tower Bridge ----------
+bridge_tower = (
+    # Lower slender faceted bridge tier (y=+4.5..+8.4)
+    loft([
+        (3.86, [(-1.26, 4.65), (1.26, 4.65), (1.36, 7.10), (0.86, 8.32), (-0.86, 8.32), (-1.36, 7.10)]),
+        (5.40, [(-1.14, 4.82), (1.14, 4.82), (1.22, 7.00), (0.76, 8.12), (-0.76, 8.12), (-1.22, 7.00)])
+    ]) | add(
+        # Mid slim tower column with wrap-around navigation gallery
+        loft([
+            (5.36, [(-1.02, 5.05), (1.02, 5.05), (1.10, 6.95), (0.68, 7.85), (-0.68, 7.85), (-1.10, 6.95)]),
+            (6.88, [(-0.92, 5.20), (0.92, 5.20), (1.00, 6.86), (0.60, 7.66), (-0.60, 7.66), (-1.00, 6.86)])
+        ])
+    ) | add(
+        # Open slender bridge wings with splinter shields (z=5.65)
+        box(4.80, 1.48, 0.24, at=(0, 6.75, 5.55))
+    ) | add(
+        box(4.86, 0.14, 0.56, at=(0, 7.44, 5.84))
+    ) | add(
+        [box(0.15, 1.54, 0.56, at=(sx * 2.38, 6.75, 5.84)) for sx in [-1, 1]]
+    ) | add(
+        # Upper enclosed armored air-defense / compass house
+        loft([
+            (6.82, [(-0.82, 5.32), (0.82, 5.32), (0.88, 6.82), (0.54, 7.50), (-0.54, 7.50), (-0.88, 6.82)]),
+            (7.76, [(-0.76, 5.42), (0.76, 5.42), (0.82, 6.76), (0.48, 7.38), (-0.48, 7.38), (-0.82, 6.76)])
+        ])
+    ) | add(
+        # Roof canopy & Type 94 director pedestal
+        cyl(0.56, 0.68, segs=18, at=(0, 6.40, 8.08))
+    ) | add(
+        box(1.04, 1.12, 0.66, at=(0, 6.40, 8.68))
+    ) | add(
+        # Prominent wide optical rangefinder T-bar crowning the slender bridge
+        cyl(0.16, 2.55, segs=12, axis=x, at=(0, 6.50, 8.76))
+    ) | mat("KureGrey", color=(0.36, 0.39, 0.42), metallic=0.22, roughness=0.56)
+)
+
+# Dark bridge window slit trim (proud +0.03 m so windows read sharply)
+bridge_windows = loft([
+    (7.20, [(-0.87, 6.18), (0.87, 6.18), (0.93, 6.86), (0.58, 7.57), (-0.58, 7.57), (-0.93, 6.86)]),
+    (7.44, [(-0.87, 6.18), (0.87, 6.18), (0.93, 6.86), (0.58, 7.57), (-0.58, 7.57), (-0.93, 6.86)])
+]) | mat("BootBlack", color=(0.08, 0.10, 0.13), metallic=0.38, roughness=0.22)
+
+# ---------- 7. Single Massive Raked Funnel (Iconic Agano Silhouette, raked aft +10 deg!) ----------
+funnel_main = (
+    loft([
+        (0.0,  ellipse2d(1.08, 1.72, segs=28)),
+        (1.95, ellipse2d(0.98, 1.56, segs=28)),
+        (3.82, ellipse2d(0.88, 1.38, segs=28))
+    ]) | add(
+        # Prominent external steam/waste pipes (fore & aft)
+        cyl(0.10, 3.60, segs=10, at=(0, 1.62, 1.80))
+    ) | add(
+        cyl(0.075, 3.25, segs=10, at=(0, -1.52, 1.62))
+    ) | add(
+        # Side funnel stiffening flange collar
+        loft([
+            (1.75, ellipse2d(1.05, 1.64, segs=28)),
+            (1.98, ellipse2d(1.04, 1.62, segs=28))
+        ])
+    ) | add(
+        # Side searchlight/signal gallery brackets hugging lower funnel
+        [box(0.32, 1.05, 0.18, at=(sx * 1.12, -0.25, 1.18)) for sx in [-1, 1]]
+    ) | rot(10, 0, 0) | move(0, -0.60, 3.22) | mat("KureGrey", color=(0.36, 0.39, 0.42), metallic=0.22, roughness=0.56)
+)
+
+funnel_main_cap = (
+    loft([
+        (3.75, ellipse2d(0.93, 1.44, segs=28)),
+        (4.62, ellipse2d(0.89, 1.38, segs=28))
+    ]) | cut(
+        loft([
+            (3.98, ellipse2d(0.66, 1.08, segs=24)),
+            (4.80, ellipse2d(0.66, 1.08, segs=24))
+        ])
+    ) | rot(10, 0, 0) | move(0, -0.60, 3.22) | mat("BootBlack", color=(0.10, 0.11, 0.12), metallic=0.22, roughness=0.74)
+)
+
+# ---------- 8. Forward & Aft Tripod Masts + Open Lattice Type 21 Radar ----------
+mast_fwd = (
+    # Central main pole mast right aft of bridge (y=+3.35)
+    cone(0.18, 0.08, 8.60, segs=12) | align_z0(3.95) | move(0, 3.35, 0) | add(
+        # Twin splayed aft tripod legs (top meets pole at (0, 3.35, 9.25), base seated on deckhouse z=2.99)
+        [cyl(0.11, 6.60, segs=10, at=(sx * 0.69, 2.57, 6.12), rot=(-14, sx * -12, 0)) for sx in [-1, 1]]
+    ) | add(
+        # Lookout / fighting top platform
+        cyl(0.76, 0.18, segs=18, at=(0, 3.35, 9.25))
+    ) | add(
+        pipe(0.76, 0.67, 0.34, segs=18, at=(0, 3.35, 9.42))
+    ) | add(
+        # Lower & upper crossed signal yardarms
+        cyl(0.06, 4.60, segs=8, axis=x, at=(0, 3.35, 10.65))
+    ) | add(
+        cyl(0.048, 2.85, segs=8, axis=x, at=(0, 3.35, 11.75))
+    ) | add(
+        # Open lattice Type 21 "bedspring" air-search radar frame
+        [box(1.95, 0.07, 0.065, at=(0, 3.56, rz)) for rz in [11.88, 12.22, 12.56]]
+    ) | add(
+        [box(0.06, 0.10, 0.78, at=(rx, 3.56, 12.22)) for rx in [-0.90, -0.45, 0.0, 0.45, 0.90]]
+    ) | mat("KureDark", color=(0.21, 0.24, 0.27), metallic=0.38, roughness=0.50)
+)
+
+mast_aft = (
+    # Aft tripod mast behind seaplane catapult (y=-14.2)
+    cone(0.15, 0.07, 7.20, segs=10) | align_z0(3.32) | move(0, -14.20, 0) | add(
+        [cyl(0.09, 5.10, segs=8, at=(sx * 0.62, -13.55, 5.72), rot=(-14, sx * -14, 0)) for sx in [-1, 1]]
+    ) | add(
+        # Small signal platform + yardarm
+        cyl(0.56, 0.16, segs=16, at=(0, -14.20, 7.95))
+    ) | add(
+        cyl(0.05, 3.60, segs=8, axis=x, at=(0, -14.20, 9.20))
+    ) | mat("KureDark", color=(0.21, 0.24, 0.27), metallic=0.38, roughness=0.50)
+)
+
+# ---------- 9. Three Twin 15.2 cm Turrets (Separated & Pivoted for Godot Yaw!) ----------
+turret_f0 = ijn_twin_152(0,  15.80, 2.74,   0) | mat("KureTurret", color=(0.39, 0.42, 0.45), metallic=0.30, roughness=0.48) | pivot((0.0,  15.80, 2.74))
+turret_f1 = ijn_twin_152(0,  11.20, 3.92,   0) | mat("KureTurret", color=(0.39, 0.42, 0.45), metallic=0.30, roughness=0.48) | pivot((0.0,  11.20, 3.92))
+turret_r0 = ijn_twin_152(0, -17.80, 2.24, 180) | mat("KureTurret", color=(0.39, 0.42, 0.45), metallic=0.30, roughness=0.48) | pivot((0.0, -17.80, 2.24))
+
+# ---------- 10. Two Quad 610 mm Type 92 Torpedo Mounts (Separated & Pivoted!) ----------
+torpedo_fwd = ijn_cl_torpedo_quad(0, -4.80, 2.94) | mat("KureDark", color=(0.24, 0.27, 0.30), metallic=0.42, roughness=0.46) | pivot((0.0, -4.80, 2.94))
+torpedo_aft = ijn_cl_torpedo_quad(0, -8.40, 2.94) | mat("KureDark", color=(0.24, 0.27, 0.30), metallic=0.42, roughness=0.46) | pivot((0.0, -8.40, 2.94))
+
+# ---------- 11. Center-Aft Seaplane Catapult, Scout Floatplane & Handling Crane ----------
+catapult_assembly = (
+    # Circular rotating pedestal on elevated aircraft deck (y=-11.65, deck top z=3.94)
+    cyl(0.62, 0.44, segs=18, at=(0, -11.65, 4.12)) | add(
+        # Twin steel lattice launch rails (angled 62 deg from Y so clear of torpedo/mast!)
+        box(5.00, 0.14, 0.34, at=(0, -11.35, 4.46), rot=(0, 0, 22))
+    ) | add(
+        box(5.00, 0.14, 0.34, at=(0, -11.95, 4.46), rot=(0, 0, 22))
+    ) | add(
+        box(4.85, 0.72, 0.14, at=(0, -11.65, 4.34), rot=(0, 0, 22))
+    ) | mat("Gunmetal", color=(0.22, 0.25, 0.28), metallic=0.60, roughness=0.42)
+)
+
+# Miniature IJN scout floatplane (Aichi E13A style) seated on catapult
+floatplane = (
+    cyl(0.22, 2.25, segs=12, axis=x, at=(0.0, -11.65, 4.92), rot=(0, 0, 22)) | add(
+        # Main wing
+        box(0.68, 3.05, 0.10, at=(0.18, -11.58, 4.94), rot=(0, 0, 22))
+    ) | add(
+        # Horizontal tailplane + vertical fin
+        box(0.36, 0.96, 0.08, at=(-0.92, -12.02, 5.02), rot=(0, 0, 22))
+    ) | add(
+        box(0.46, 0.08, 0.50, at=(-0.92, -12.02, 5.26), rot=(0, 0, 22))
+    ) | add(
+        # Twin floats under wings
+        [cyl(0.11, 1.38, segs=10, axis=x, at=(fx, -11.65 + fy, 4.62), rot=(0, 0, 22)) for (fx, fy) in [(-0.22, 0.54), (0.22, -0.54)]]
+    ) | mat("IJNPlaneGreen", color=(0.19, 0.26, 0.21), metallic=0.22, roughness=0.52)
+)
+
+# Aircraft handling crane flanking catapult platform (starboard, clear of floatplane)
+aircraft_crane = (
+    cyl(0.34, 1.85, segs=12, at=(1.68, -13.15, 3.16)) | add(
+        box(0.20, 3.40, 0.22, at=(1.22, -12.05, 5.05), rot=(28, 0, 24))
+    ) | mat("KureDark", color=(0.24, 0.27, 0.30), metallic=0.48, roughness=0.44)
+)
+
+# ---------- 12. Lifeboats, Secondary Twin 8 cm AA & 25 mm AA Tubs ----------
+def cl_cutter(lx, ly, lz) = (
+    loft([
+        (0.0,  [(0, -1.25), (0.34, -0.55), (0.34, 0.55), (0, 1.25), (-0.34, 0.55), (-0.34, -0.55)]),
+        (0.40, [(0, -1.45), (0.44, -0.65), (0.44, 0.65), (0, 1.45), (-0.44, 0.65), (-0.44, -0.65)])
+    ]) | move(lx, ly, lz)
+)
+
+lifeboats = (
+    cl_cutter(-2.06, 1.15, 3.30) | add(
+        cl_cutter(2.06, 1.15, 3.30)
+    ) | add(
+        cl_cutter(-2.06, -2.25, 3.30)
+    ) | add(
+        cl_cutter(2.06, -2.25, 3.30)
+    ) | add(
+        [box(0.56, 0.14, 0.68, at=(sx * 1.78, ly + dy, 3.04)) for sx in [-1, 1] for ly in [1.15, -2.25] for dy in [-0.80, 0.80]]
+    ) | mat("CanvasWhite", color=(0.79, 0.76, 0.70), metallic=0.05, roughness=0.74)
+)
+
+# Flanking twin 8 cm/60 Type 98 dual-purpose AA shields (near funnel waist) & aft 25 mm tubs
+aa_mounts = union(
+    # Forward-waist twin 8cm DP mounts on sponsons
+    [cyl(0.58, 0.42, segs=16, at=(sx * 1.98, 3.25, 2.52)) for sx in [-1, 1]] +
+    [box(0.86, 0.88, 0.64, at=(sx * 1.98, 3.25, 3.02)) for sx in [-1, 1]] +
+    [cyl(0.055, 1.25, segs=8, axis=y, at=(sx * 1.98 + bx, 3.68, 3.16), rot=(18, 0, 0)) for sx in [-1, 1] for bx in [-0.14, 0.14]] +
+    # Aft waist 25mm triple AA gun tubs
+    [pipe(0.60, 0.48, 0.40, segs=16, at=(sx * 1.88, -14.80, 2.40)) for sx in [-1, 1]] +
+    [cyl(0.50, 0.18, segs=14, at=(sx * 1.88, -14.80, 2.44)) for sx in [-1, 1]] +
+    [cyl(0.048, 0.90, segs=8, axis=y, at=(sx * 1.88 + bx, -15.05, 2.76), rot=(-16, 0, 0)) for sx in [-1, 1] for bx in [-0.11, 0.11]] +
+    # Stern depth charge chutes / racks
+    [box(0.56, 1.45, 0.42, at=(sx * 1.05, -22.8, 2.44)) for sx in [-1, 1]]
+) | mat("Gunmetal", color=(0.16, 0.18, 0.21), metallic=0.68, roughness=0.40)

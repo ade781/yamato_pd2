@@ -1,0 +1,620 @@
+# ==============================================================================
+# IJN Yamato - Midship Hull & Cutaway Shell (ULTRA-DETAIL, 1:1, Z-up, +Y Bow)
+# Single source of truth for yamato_pd2 Godot 4.8 integration.
+#   y = -114.0 .. -34.0  (80.0 m length, flush with bow @ -34 & stern @ -114)
+#   x = -19.45 .. +19.45 (38.90 m max beam @ y=-74; ±17.50 m at both seams)
+#   armor belt overhang  = +0.22 m (±17.72 m at seams, ±19.67 m at y=-74)
+#   z = -4.20  .. +6.00  (keel=-4.20, double-bottom=-3.65, WL=0.0, deck=+6.00)
+#   wall thickness       = 0.65 m (hollow interior open for cutaway inspection)
+#
+# Preserved Exact Scene Nodes (10):
+#   hull_port, hull_bottom, belt_armor_port, teak_deck_port,
+#   bulkhead_fore, bulkhead_aft, aa_sponsons_mid,
+#   cutaway_hull_stbd, cutaway_belt_stbd, cutaway_deck_stbd
+# ==============================================================================
+
+units("m")
+
+# ---- Core Analytic Hull Curves (Exact Contract) ----
+_y0     = -114.0
+_y1     = -34.0
+_len    = 80.0
+_wall   = 0.65
+_n_seg  = 36
+
+def mid_hb_wl(y)   = 17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0)
+def mid_hb_deck(y) = 17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0)
+def mid_hb_belt(y) = mid_hb_wl(y) + 0.22
+def keel_factor(z) = 0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (z + 4.2) / 4.2)
+
+# ---- Sampled Station Y Coordinates ----
+_ys_fwd = [-114.0 + 80.0 * (i / _n_seg) for i in range(_n_seg + 1)]
+_ys_aft = [-34.0 - 80.0 * (i / _n_seg) for i in range(_n_seg + 1)]
+
+# ---- 2D Planform Loop Builders (CCW winding, inline math for fast eval) ----
+def _port_strip_loop(o_out, o_in) = (
+    [(-(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) + o_out), y) for y in _ys_aft] +
+    [(-(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) - o_in),  y) for y in _ys_fwd]
+)
+
+def _stbd_strip_loop(o_out, o_in) = (
+    [(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) + o_out, y) for y in _ys_fwd] +
+    [(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) - o_in,  y) for y in _ys_aft]
+)
+
+# Partial-range curved side wall strip for boat hangar alcoves & shutter ribs
+def _port_substrip_loop(y0, y1, n, o_out, o_in) = (
+    [(-(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) + o_out), y) for y in [y1 - (y1 - y0) * (i / n) for i in range(n + 1)]] +
+    [(-(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) - o_in),  y) for y in [y0 + (y1 - y0) * (i / n) for i in range(n + 1)]]
+)
+
+def _stbd_substrip_loop(y0, y1, n, o_out, o_in) = (
+    [(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) + o_out, y) for y in [y0 + (y1 - y0) * (i / n) for i in range(n + 1)]] +
+    [(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) - o_in,  y) for y in [y1 - (y1 - y0) * (i / n) for i in range(n + 1)]]
+)
+
+# Half-deck planform (from inner x = x_off to centerline x = 0.0)
+def _port_deck_loop(x_inset) = (
+    [(-(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) - x_inset), y) for y in _ys_aft] +
+    [(0.0, -114.0), (0.0, -34.0)]
+)
+
+def _stbd_deck_loop(x_inset) = (
+    [(17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0) - x_inset, y) for y in _ys_fwd] +
+    [(0.0, -34.0), (0.0, -114.0)]
+)
+
+# Full-breadth lower hull cross-section loop at height z (CCW)
+def _bottom_loop(z, inset=0.0, y_pad=0.0) = (
+    [
+        (
+            (17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0))
+            * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (1.0 if z >= 0.0 else (z + 4.2) / 4.2)))
+            - inset,
+            y
+        ) for y in [(-114.0 - y_pad) + (80.0 + 2.0 * y_pad) * (i / _n_seg) for i in range(_n_seg + 1)]
+    ] +
+    [
+        (
+            -(
+                (17.50 + 1.95 * sin(pi * (y + 114.0) / 80.0))
+                * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (1.0 if z >= 0.0 else (z + 4.2) / 4.2)))
+                - inset
+            ),
+            y
+        ) for y in [(-34.0 + y_pad) - (80.0 + 2.0 * y_pad) * (i / _n_seg) for i in range(_n_seg + 1)]
+    ]
+)
+
+# Exact transverse cross-section loop (in X-Z plane) for watertight bulkheads at seams (±17.50 m)
+_bh_zs_up   = [-3.65, -3.00, -2.10, -1.20, -0.40, 0.00]
+_bh_zs_down = [0.00, -0.40, -1.20, -2.10, -3.00, -3.65]
+def _seam_bulkhead_xz(inset=0.08, z_top=5.92) = (
+    [
+        (
+            17.50 * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (1.0 if z >= 0.0 else (z + 4.2) / 4.2))) - inset,
+            z
+        ) for z in _bh_zs_up
+    ] +
+    [(17.50 - inset, z_top), (-(17.50 - inset), z_top)] +
+    [
+        (
+            -(17.50 * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (1.0 if z >= 0.0 else (z + 4.2) / 4.2))) - inset),
+            z
+        ) for z in _bh_zs_down
+    ]
+)
+
+# ---- PBR Materials (Exact Palette!) ----
+def m_red(p)     = p | mat("hull_oxide_red",     color=(0.45, 0.14, 0.11), metallic=0.10, roughness=0.58)
+def m_boot(p)    = p | mat("boot_topping_dark",  color=(0.08, 0.09, 0.10), metallic=0.15, roughness=0.52)
+def m_grey(p)    = p | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.22, roughness=0.48)
+def m_grey_dk(p) = p | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.30, roughness=0.44)
+def m_teak(p)    = p | mat("teak_deck_wood",     color=(0.50, 0.36, 0.22), metallic=0.02, roughness=0.72)
+def m_iron(p)    = p | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.68, roughness=0.40)
+def m_brass(p)   = p | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.28)
+def m_fcastle(p) = p | mat("forecastle_steel",   color=(0.20, 0.22, 0.25), metallic=0.38, roughness=0.52)
+
+# ---- Station Lists (Clear of Boat Alcoves [-100.5..-89.5] & [-56.5..-45.5]) ----
+_ph_upper_ys = [-110.5, -106.5, -103.0, -86.5, -83.0, -79.5, -76.0, -72.5, -69.0, -65.5, -62.0, -59.0, -42.5, -39.0, -36.0]
+_ph_lower_ys = [-108.5, -104.7, -84.7, -81.2, -77.7, -74.2, -70.7, -67.2, -63.7, -60.5, -40.7, -37.5]
+_frame_ys    = [-106.0 + 8.0 * i for i in range(9)]
+_stanch_ys   = [-113.0 + 2.5 * i for i in range(32)]
+_scupper_ys  = [-109.5, -103.5, -97.5, -91.5, -85.5, -79.5, -73.5, -67.5, -61.5, -55.5, -49.5, -43.5, -37.5]
+_dgauss_ys   = [-112.0 + 4.0 * i for i in range(20)]
+_boll_ys     = [-109.0, -96.0, -82.0, -62.0, -48.0, -38.0]
+_hatch_ys    = [-105.0, -90.0, -75.0, -55.0, -41.0]
+_vent_ys     = [-102.0, -87.0, -78.0, -60.0, -52.0, -43.5]
+_reel_ys     = [-99.0, -84.5, -64.5, -46.0]
+_belt_seam_ys = [-106.0, -98.0, -90.0, -82.0, -74.0, -66.0, -58.0, -50.0, -42.0]
+_belt_bolt_ys = [-112.0 + 3.0 * i for i in range(27)]
+
+# ---- Reusable Hull Detail Builders ----
+# Porthole cutter, forged iron scuttle collar ring, and semicircular rain-hood eyebrow
+def _ph_cut(y, z, r, side) = cyl(r, 1.05, segs=12, axis="x") | move(side * (mid_hb_wl(y) - 0.10), y, z)
+
+def _ph_rim(y, z, r, side) = (
+    pipe(r + 0.065, r - 0.015, 0.12, segs=12)
+    | rot(0, 90, 0)
+    | move(side * (mid_hb_wl(y) + 0.01), y, z)
+)
+
+# Curved eyebrow rain hood crowning upper half of each porthole (+0.11 m proud)
+def _ph_eyebrow(y, z, r, side) = (
+    extrude2d([
+        (-(r + 0.10), 0.02), (-(r + 0.07), r * 0.62), (-(r * 0.55), r * 0.96),
+        (0.0, r + 0.08),
+        (r * 0.55, r * 0.96), (r + 0.07, r * 0.62), (r + 0.10, 0.02),
+        (r + 0.03, 0.02), (r * 0.48, r * 0.80), (0.0, r + 0.01),
+        (-(r * 0.48), r * 0.80), (-(r + 0.03), 0.02)
+    ], 0.0, 0.13)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90 if side > 0 else -90)
+    | move(side * (mid_hb_wl(y) - 0.01), y, z + 0.02)
+)
+
+# Interior vertical hull rib frame (shallow 0.22 m)
+def _hull_rib(y, side) = (
+    box(0.24, 0.28, 5.55)
+    | move(side * (mid_hb_wl(y) - _wall - 0.10), y, 2.88)
+)
+
+# Degaussing cable mounting strap bracket along upper hull
+def _dgauss_clamp(y, side) = (
+    box(0.32, 0.14, 0.125)
+    | move(side * (mid_hb_wl(y) + 0.02), y, 5.588)
+)
+
+# Boat hangar alcove recess, rolling corrugated door ribs, jamb pillars & gantry rail beam
+def _alcove_cut_port(y0, y1) = extrude2d(_port_substrip_loop(y0, y1, 8, 0.18, 0.34), 4.48, 5.40)
+def _alcove_cut_stbd(y0, y1) = extrude2d(_stbd_substrip_loop(y0, y1, 8, 0.18, 0.34), 4.48, 5.40)
+
+def _alcove_detail_port(y0, y1) = (
+    # Heavy overhanging upper gantry I-beam rail & bottom sill lip
+    extrude2d(_port_substrip_loop(y0 - 0.35, y1 + 0.35, 8, 0.20, 0.46), 5.36, 5.52)
+    | add(extrude2d(_port_substrip_loop(y0 - 0.25, y1 + 0.25, 8, 0.12, 0.46), 4.38, 4.50))
+    # Armored vertical door jamb pillars
+    | add(extrude2d(_port_substrip_loop(y0 - 0.32, y0 + 0.08, 2, 0.14, 0.48), 4.44, 5.44))
+    | add(extrude2d(_port_substrip_loop(y1 - 0.08, y1 + 0.32, 2, 0.14, 0.48), 4.44, 5.44))
+    # Center divider stanchion splitting rolling bay into twin shutter doors
+    | add(extrude2d(_port_substrip_loop((y0 + y1) * 0.5 - 0.18, (y0 + y1) * 0.5 + 0.18, 2, 0.08, 0.48), 4.44, 5.44))
+    # Rolling corrugated shutter door horizontal ribs inside recess
+    | add([extrude2d(_port_substrip_loop(y0 + 0.02, y1 - 0.02, 8, -0.20, 0.42), z, z + 0.07) for z in [4.58, 4.73, 4.88, 5.03, 5.18, 5.31]])
+    # Upper sliding door trolley hanger brackets along gantry rail
+    | add([box(0.14, 0.22, 0.18) | move(-(mid_hb_wl(y) + 0.14), y, 5.34) for y in [y0 + 1.2, y0 + 4.0, y1 - 4.0, y1 - 1.2]])
+)
+
+def _alcove_detail_stbd(y0, y1) = (
+    extrude2d(_stbd_substrip_loop(y0 - 0.35, y1 + 0.35, 8, 0.20, 0.46), 5.36, 5.52)
+    | add(extrude2d(_stbd_substrip_loop(y0 - 0.25, y1 + 0.25, 8, 0.12, 0.46), 4.38, 4.50))
+    | add(extrude2d(_stbd_substrip_loop(y0 - 0.32, y0 + 0.08, 2, 0.14, 0.48), 4.44, 5.44))
+    | add(extrude2d(_stbd_substrip_loop(y1 - 0.08, y1 + 0.32, 2, 0.14, 0.48), 4.44, 5.44))
+    | add(extrude2d(_stbd_substrip_loop((y0 + y1) * 0.5 - 0.18, (y0 + y1) * 0.5 + 0.18, 2, 0.08, 0.48), 4.44, 5.44))
+    | add([extrude2d(_stbd_substrip_loop(y0 + 0.02, y1 - 0.02, 8, -0.20, 0.42), z, z + 0.07) for z in [4.58, 4.73, 4.88, 5.03, 5.18, 5.31]])
+    | add([box(0.14, 0.22, 0.18) | move(mid_hb_wl(y) + 0.14, y, 5.34) for y in [y0 + 1.2, y0 + 4.0, y1 - 4.0, y1 - 1.2]])
+)
+
+# Deck scupper / freeing port cutout through gunwale toe-rail + exterior discharge chute hood
+def _scupper_cut(y, side) = box(0.75, 0.90, 0.16) | move(side * (mid_hb_deck(y) - 0.10), y, 6.06)
+def _scupper_hood(y, side) = (
+    box(0.16, 0.96, 0.16)
+    | move(side * (mid_hb_wl(y) + 0.11), y, 5.86)
+)
+
+# Continuous perimeter stanchions (with base flange collar) + 3 horizontal rail bars
+def _rail_stanchion(y, side) = (
+    cyl(0.09, 0.06, segs=8, z0=0.0)
+    | add(cyl(0.048, 1.00, segs=6, z0=0.0))
+    | move(side * (mid_hb_deck(y) - 0.20), y, 6.00)
+)
+
+def _rail_assembly(side) = (
+    tube([(side * (mid_hb_deck(y) - 0.20), y, 6.96) for y in _stanch_ys], r=0.042, segs=6)
+    | add(tube([(side * (mid_hb_deck(y) - 0.20), y, 6.60) for y in _stanch_ys], r=0.030, segs=6))
+    | add(tube([(side * (mid_hb_deck(y) - 0.20), y, 6.26) for y in _stanch_ys], r=0.028, segs=6))
+    | add([_rail_stanchion(y, side) for y in _stanch_ys])
+)
+
+# Upgraded twin naval mooring bollards with flared caps, horn cleat & base bevel
+def _bitt(y, side) = (
+    box(0.62, 1.66, 0.14, at=(0.0, 0.0, 0.07))
+    | add(box(0.54, 1.54, 0.06, at=(0.0, 0.0, 0.15)))
+    | add(cyl(0.18, 0.56, segs=12, z0=0.14) | move(0.0, -0.46, 0.0))
+    | add(cyl(0.24, 0.09, segs=12, z0=0.66) | move(0.0, -0.46, 0.0))
+    | add(cyl(0.18, 0.56, segs=12, z0=0.14) | move(0.0,  0.46, 0.0))
+    | add(cyl(0.24, 0.09, segs=12, z0=0.66) | move(0.0,  0.46, 0.0))
+    | add(cyl(0.065, 1.24, segs=8, axis="y") | move(0.0, 0.0, 0.42))
+    | move(side * (mid_hb_deck(y) - 1.22), y, 6.00)
+)
+
+# Panama fairlead mooring chock seated at gunwale edge opposite bollards
+def _fairlead(y, side) = (
+    (box(0.32, 0.92, 0.34, at=(0.0, 0.0, 0.17)) | cut(cyl(0.16, 0.52, segs=12, axis="x") | move(0.0, 0.0, 0.22)))
+    | move(side * (mid_hb_deck(y) - 0.26), y, 6.08)
+)
+
+# Watertight armored deck hatch with coaming, bevel lid, hinge bars & brass dog wheel
+def _hatch_steel(y, side) = (
+    box(1.36, 1.62, 0.24, at=(0.0, 0.0, 0.10))
+    | add(box(1.18, 1.44, 0.11, at=(0.0, 0.0, 0.26)))
+    | add(box(0.16, 0.22, 0.12, at=(-0.56, -0.42, 0.28)))
+    | add(box(0.16, 0.22, 0.12, at=(-0.56,  0.42, 0.28)))
+    | move(side * (mid_hb_deck(y) - 2.65), y, 6.00)
+)
+
+def _hatch_wheel(y, side) = (
+    torus(0.20, 0.036, segs=14, rings=8)
+    | add(cyl(0.03, 0.38, segs=6, axis="x"))
+    | add(cyl(0.03, 0.38, segs=6, axis="y"))
+    | add(cyl(0.045, 0.10, segs=8, z0=-0.09))
+    | move(side * (mid_hb_deck(y) - 2.65), y, 6.38)
+)
+
+# Mushroom ventilator with flanged deck base, ribbed trunk & domed cap
+def _vent(y, side) = (
+    revolve([
+        (0.0, -0.06), (0.42, -0.06), (0.42, 0.08), (0.30, 0.14),
+        (0.30, 0.50), (0.35, 0.54), (0.30, 0.58), (0.30, 0.78),
+        (0.66, 0.80), (0.64, 0.96), (0.44, 1.12), (0.0, 1.18)
+    ], segs=16)
+    | move(side * (mid_hb_deck(y) - 2.05), y, 6.00)
+)
+
+# Fire hose reel on iron A-frame stand with flanged drum & brass nozzle
+def _hose_reel_iron(y, side) = (
+    box(0.62, 0.78, 0.08, at=(0.0, 0.0, 0.04))
+    | add(box(0.10, 0.12, 0.74, at=(0.0, -0.30, 0.40)))
+    | add(box(0.10, 0.12, 0.74, at=(0.0,  0.30, 0.40)))
+    | add(cyl(0.32, 0.06, segs=16, axis="y") | move(0.0, -0.22, 0.62))
+    | add(cyl(0.32, 0.06, segs=16, axis="y") | move(0.0,  0.22, 0.62))
+    | add(cyl(0.06, 0.68, segs=8, axis="y") | move(0.0, 0.0, 0.62))
+    | move(side * (mid_hb_deck(y) - 1.55), y, 6.00)
+)
+
+def _hose_reel_coil(y, side) = (
+    (cyl(0.27, 0.36, segs=16, axis="y") | move(0.0, 0.0, 0.62))
+    | add(cyl(0.045, 0.28, segs=8, axis="z") | move(0.24, 0.0, 0.36))
+    | move(side * (mid_hb_deck(y) - 1.55), y, 6.00)
+)
+
+# 410 mm inclined armor belt strake (z = +0.45 .. +4.35, exact overhang +0.22 m)
+def _make_belt_port() = (
+    loft([
+        (0.45, _port_strip_loop(0.16, 0.08)),
+        (0.62, _port_strip_loop(0.22, 0.08)),
+        (4.15, _port_strip_loop(0.22, 0.08)),
+        (4.35, _port_strip_loop(0.14, 0.08)),
+    ])
+    # 3 crisp horizontal armor plate strake bands following exact curved belt
+    | add(extrude2d(_port_strip_loop(0.265, 0.12), 1.62, 1.72))
+    | add(extrude2d(_port_strip_loop(0.265, 0.12), 2.82, 2.92))
+    | add(extrude2d(_port_strip_loop(0.265, 0.12), 3.92, 4.02))
+)
+
+def _make_belt_stbd() = (
+    loft([
+        (0.45, _stbd_strip_loop(0.16, 0.08)),
+        (0.62, _stbd_strip_loop(0.22, 0.08)),
+        (4.15, _stbd_strip_loop(0.22, 0.08)),
+        (4.35, _stbd_strip_loop(0.14, 0.08)),
+    ])
+    | add(extrude2d(_stbd_strip_loop(0.265, 0.12), 1.62, 1.72))
+    | add(extrude2d(_stbd_strip_loop(0.265, 0.12), 2.82, 2.92))
+    | add(extrude2d(_stbd_strip_loop(0.265, 0.12), 3.92, 4.02))
+)
+
+# Vertical belt plate butt-seam strips every 8 m
+def _belt_seam(y, side) = (
+    box(0.11, 0.16, 3.60)
+    | move(side * (mid_hb_belt(y) + 0.015), y, 2.38)
+)
+
+# Small forged armor fastening lugs along top & bottom strake seams
+def _belt_bolts(y, side) = (
+    (box(0.08, 0.10, 0.10) | move(side * (mid_hb_belt(y) + 0.03), y, 4.08))
+    | add(box(0.08, 0.10, 0.10) | move(side * (mid_hb_belt(y) + 0.03), y, 0.72))
+)
+
+# ==============================================================================
+# 1. HULL PORT (x <= 0, portholes+eyebrows, degaussing, alcoves, scuppers, rails)
+# ==============================================================================
+_port_wall_raw = extrude2d(_port_strip_loop(0.0, _wall), 0.0, 6.00)
+_port_rub_rail = extrude2d(_port_strip_loop(0.15, 0.06), 5.66, 6.00)
+_port_dgauss   = extrude2d(_port_substrip_loop(-113.96, -34.04, 36, 0.11, 0.18), 5.55, 5.63)
+_port_toe_rail = extrude2d(_port_strip_loop(-0.04, 0.26), 5.96, 6.18)
+_port_stringer = extrude2d(_port_strip_loop(-(_wall - 0.06), _wall + 0.24), 4.18, 4.42)
+_port_ribs     = [_hull_rib(y, -1.0) for y in _frame_ys]
+_port_boot     = extrude2d(_port_strip_loop(0.06, 0.35), -0.12, 0.44)
+
+_port_ph_cuts  = [_ph_cut(y, 5.06, 0.21, -1.0) for y in _ph_upper_ys] + [_ph_cut(y, 4.64, 0.13, -1.0) for y in _ph_lower_ys]
+_port_ph_rims  = [_ph_rim(y, 5.06, 0.21, -1.0) for y in _ph_upper_ys] + [_ph_rim(y, 4.64, 0.13, -1.0) for y in _ph_lower_ys]
+_port_ph_brows = [_ph_eyebrow(y, 5.06, 0.21, -1.0) for y in _ph_upper_ys] + [_ph_eyebrow(y, 4.64, 0.13, -1.0) for y in _ph_lower_ys]
+_port_alcoves  = [_alcove_cut_port(-100.5, -89.5), _alcove_cut_port(-56.5, -45.5)]
+_port_sc_cuts  = [_scupper_cut(y, -1.0) for y in _scupper_ys]
+_port_sc_hoods = [_scupper_hood(y, -1.0) for y in _scupper_ys]
+
+_hull_port_grey = (
+    _port_wall_raw
+    | cut(_port_ph_cuts)
+    | cut(_port_alcoves)
+    | add(_port_rub_rail)
+    | add(_port_stringer)
+    | add(_port_ribs)
+    | add(_alcove_detail_port(-100.5, -89.5))
+    | add(_alcove_detail_port(-56.5, -45.5))
+    | smooth(32)
+)
+
+hull_port = (
+    m_grey(_hull_port_grey)
+    | add(m_boot(_port_boot | smooth(32)))
+    | add(m_iron(
+        _port_ph_rims
+        | add(_port_ph_brows)
+        | add(_port_sc_hoods)
+        | add(_port_dgauss)
+        | add([_dgauss_clamp(y, -1.0) for y in _dgauss_ys])
+        | smooth(24)
+    ))
+    | add(m_grey_dk(
+        (_port_toe_rail | cut(_port_sc_cuts))
+        | add(_rail_assembly(-1.0))
+        | add([_bitt(y, -1.0) for y in _boll_ys])
+        | add([_fairlead(y, -1.0) for y in _boll_ys])
+        | smooth(24)
+    ))
+)
+
+# ==============================================================================
+# 2. HULL BOTTOM (z = -4.2..+0.40, curved bilge keels w/ bulb flange & webs)
+# ==============================================================================
+_bot_zs_out = [-4.20, -3.70, -3.00, -2.10, -1.20, -0.40, 0.00, 0.40]
+_bot_zs_in  = [-3.65, -3.00, -2.10, -1.20, -0.40, 0.00, 0.80]
+
+_bot_outer  = loft([(z, _bottom_loop(z, inset=0.0, y_pad=0.0)) for z in _bot_zs_out])
+_bot_cavity = loft([(z, _bottom_loop(z, inset=_wall, y_pad=0.40)) for z in _bot_zs_in])
+
+# Curved bilge keels running y = -108 .. -40 with bulb outer flange & web brackets
+_bk_ys_fwd = [-108.0 + 68.0 * (i / 24.0) for i in range(25)]
+_bk_ys_aft = [-40.0 - 68.0 * (i / 24.0) for i in range(25)]
+def _bk_loop(x_in, x_out) = (
+    [(mid_hb_wl(y) * keel_factor(-2.85) + x_out, y) for y in _bk_ys_fwd] +
+    [(mid_hb_wl(y) * keel_factor(-2.85) + x_in,  y) for y in _bk_ys_aft]
+)
+_bilge_keel_r = (
+    loft([
+        (-3.28, _bk_loop(0.38, 0.58)),
+        (-2.80, _bk_loop(-0.18, 0.10)),
+    ])
+    # Outer T-bar bulb flange along free edge
+    | add(extrude2d(_bk_loop(0.32, 0.66), -3.32, -3.22))
+    # Root web stiffener brackets every 6 m
+    | add([
+        box(0.58, 0.18, 0.42)
+        | rot(0, -34, 0)
+        | move(mid_hb_wl(y) * keel_factor(-2.85) + 0.12, y, -2.96)
+        for y in [-102.0 + 6.0 * i for i in range(11)]
+    ])
+)
+_bilge_keel_l = _bilge_keel_r | mirror("x")
+
+# Low outer-bilge web frames inside lower hull (keep central double-bottom flat @ -3.65!)
+def _bilge_web_pair(y) = (
+    box(2.2, 0.24, 0.52)
+    | rot(0, -24, 0)
+    | move(mid_hb_wl(y) * keel_factor(-3.10) - 1.75, y, -3.40)
+)
+_bilge_webs_r = [_bilge_web_pair(y) for y in _frame_ys]
+_bilge_webs_l = [w | mirror("x") for w in _bilge_webs_r]
+
+# Subtle docking keel strakes flanking bottom centerline
+_dock_keel_r = box(0.28, 78.0, 0.14, at=( 4.80, -74.0, -4.16))
+_dock_keel_l = box(0.28, 78.0, 0.14, at=(-4.80, -74.0, -4.16))
+
+hull_bottom = m_red(
+    _bot_outer
+    | cut(_bot_cavity)
+    | add([_bilge_keel_r, _bilge_keel_l, _dock_keel_r, _dock_keel_l])
+    | add(_bilge_webs_r)
+    | add(_bilge_webs_l)
+    | smooth(36)
+)
+
+# ==============================================================================
+# 3. BELT ARMOR PORT (410 mm main belt + horizontal strakes + seams + bolts)
+# ==============================================================================
+belt_armor_port = (
+    m_grey_dk(
+        _make_belt_port()
+        | add([_belt_seam(y, -1.0) for y in _belt_seam_ys])
+        | smooth(32)
+    )
+    | add(m_iron([_belt_bolts(y, -1.0) for y in _belt_bolt_ys] | smooth(16)))
+)
+
+# ==============================================================================
+# 4. TEAK DECK PORT (x <= 0, deck hatches, ventilators, hose reels, gutter)
+# ==============================================================================
+_teak_port_slab   = extrude2d(_port_deck_loop(_wall - 0.05), 5.70, 6.00)
+_teak_port_gutter = extrude2d(_port_strip_loop(-(_wall - 0.05), _wall + 0.42), 5.90, 6.00)
+
+teak_deck_port = (
+    m_teak(_teak_port_slab | smooth(24))
+    | add(m_grey_dk(
+        _teak_port_gutter
+        | add([_hatch_steel(y, -1.0) for y in _hatch_ys])
+        | add([_vent(y, -1.0) for y in _vent_ys])
+        | smooth(24)
+    ))
+    | add(m_iron([_hose_reel_iron(y, -1.0) for y in _reel_ys] | smooth(18)))
+    | add(m_brass(
+        [_hatch_wheel(y, -1.0) for y in _hatch_ys]
+        | add([_hose_reel_coil(y, -1.0) for y in _reel_ys])
+        | smooth(20)
+    ))
+)
+
+# ==============================================================================
+# 5. BULKHEAD FORE (watertight armored bulkhead @ y = -34.0)
+# ==============================================================================
+def _make_bulkhead(y_seam, inward_dir) = (
+    (extrude2d(_seam_bulkhead_xz(inset=0.08, z_top=5.92), -0.18, 0.18) | rot(90, 0, 0)
+     | move(0.0, y_seam + inward_dir * 0.18, 0.0))
+    | add([
+        box(0.30, 0.36, 8.95 if abs(x) <= 4.6 else (7.60 if abs(x) <= 10.0 else 5.60))
+        | move(x, y_seam + inward_dir * 0.46, 1.38 if abs(x) <= 4.6 else (2.05 if abs(x) <= 10.0 else 3.05))
+        for x in [-14.0, -10.0, -6.0, -2.0, 2.0, 6.0, 10.0, 14.0]
+    ])
+    | add(box(33.4, 0.38, 0.42) | move(0.0, y_seam + inward_dir * 0.46, 5.58))
+    | add(box(32.0, 0.34, 0.38) | move(0.0, y_seam + inward_dir * 0.44, 1.15))
+    | add(box(20.0, 0.32, 0.34) | move(0.0, y_seam + inward_dir * 0.44, -2.10))
+    | add(box(1.70, 0.24, 2.35) | move(0.0, y_seam + inward_dir * 0.42, 2.55))
+    | add(box(1.26, 0.18, 1.95) | move(0.0, y_seam + inward_dir * 0.50, 2.55))
+)
+
+bulkhead_fore = m_grey_dk(_make_bulkhead(-34.02, -1.0) | smooth(24))
+
+# ==============================================================================
+# 6. BULKHEAD AFT (watertight armored bulkhead @ y = -114.0)
+# ==============================================================================
+bulkhead_aft = m_grey_dk(_make_bulkhead(-113.98, 1.0) | smooth(24))
+
+# ==============================================================================
+# 7. AA SPONSONS MID (2x 12.7 cm Twin AA at (±14.2, -68.0, top_z = 8.20))
+# ==============================================================================
+def _make_mid_127_sponson(side) = (
+    revolve([
+        (0.0,  5.90), (2.78, 5.90), (2.78, 6.26), (2.30, 6.55),
+        (2.26, 7.62), (2.64, 7.96), (2.56, 8.20), (0.0,  8.20)
+    ], segs=32)
+    | cut(pipe(2.14, 1.74, 0.10, segs=32, z0=8.14))
+    # 8 exterior triangular gusset brackets bracing overhang platform
+    | add([
+        extrude2d([(0.0, 0.0), (0.85, 0.0), (0.0, 1.38)], -0.11, 0.11)
+        | rot(90, 0, 0)
+        | rot(0, 0, k * 45.0)
+        | move(1.92 * cos(k * 45.0 * pi / 180.0), 1.92 * sin(k * 45.0 * pi / 180.0), 6.26)
+        for k in range(8)
+    ])
+    # Armored crew access hatch facing inboard + ready-use ammo locker boxes
+    | add(box(0.28, 0.88, 1.16) | move(-2.24 * side, 0.0, 6.95))
+    | add(box(0.65, 1.05, 0.72) | move(0.0, -2.55, 6.36))
+    | add(box(0.65, 1.05, 0.72) | move(0.0,  2.55, 6.36))
+    # Structural diagonal brace knee running down onto midship deck edge
+    | add(
+        extrude2d([(0.0, 0.0), (1.85, 0.0), (0.0, 1.95)], -0.32, 0.32)
+        | rot(90, 0, 0)
+        | rot(0, 0, 0 if side > 0 else 180)
+        | move(2.10 * side, 0.0, 5.96)
+    )
+    # Perimeter safety rail ring stanchions + top hoop around outer lip
+    | add([
+        cyl(0.036, 0.78, segs=6, z0=8.20)
+        | move(2.44 * cos(k * 30.0 * pi / 180.0), 2.44 * sin(k * 30.0 * pi / 180.0), 0.0)
+        for k in range(12)
+    ])
+    | add(torus(2.44, 0.032, segs=32, rings=6) | move(0.0, 0.0, 8.94))
+    | add(torus(2.44, 0.024, segs=32, rings=6) | move(0.0, 0.0, 8.58))
+    | move(side * 14.2, -68.0, 0.0)
+)
+
+_sponson_bolts = (
+    [cyl(0.055, 0.10, segs=6, z0=6.24) | move(14.2 + 2.58 * cos(k * 22.5 * pi / 180.0), -68.0 + 2.58 * sin(k * 22.5 * pi / 180.0), 0.0) for k in range(16)]
+    + [cyl(0.055, 0.10, segs=6, z0=6.24) | move(-14.2 + 2.58 * cos(k * 22.5 * pi / 180.0), -68.0 + 2.58 * sin(k * 22.5 * pi / 180.0), 0.0) for k in range(16)]
+)
+# Vertical access ladder rungs flanking inboard faces of both sponsons
+_sponson_ladders = (
+    [box(0.06, 0.56, 0.04, at=( 11.88, -68.0, 6.20 + i * 0.34)) for i in range(6)]
+    + [box(0.06, 0.56, 0.04, at=(-11.88, -68.0, 6.20 + i * 0.34)) for i in range(6)]
+    + [cyl(0.03, 2.20, segs=6, z0=6.00) | move( 11.88, -68.0 + dy, 0.0) for dy in [-0.28, 0.28]]
+    + [cyl(0.03, 2.20, segs=6, z0=6.00) | move(-11.88, -68.0 + dy, 0.0) for dy in [-0.28, 0.28]]
+)
+
+aa_sponsons_mid = (
+    m_grey(_make_mid_127_sponson(1.0) | add(_make_mid_127_sponson(-1.0)) | smooth(30))
+    | add(m_iron(_sponson_bolts | add(_sponson_ladders) | smooth(20)))
+)
+
+# ==============================================================================
+# 8. CUTAWAY HULL STBD (x >= 0, hidden in Cutaway mode [F]!)
+# ==============================================================================
+_stbd_wall_raw = extrude2d(_stbd_strip_loop(0.0, _wall), 0.0, 6.00)
+_stbd_rub_rail = extrude2d(_stbd_strip_loop(0.15, 0.06), 5.66, 6.00)
+_stbd_dgauss   = extrude2d(_stbd_substrip_loop(-113.96, -34.04, 36, 0.11, 0.18), 5.55, 5.63)
+_stbd_toe_rail = extrude2d(_stbd_strip_loop(-0.04, 0.26), 5.96, 6.18)
+_stbd_stringer = extrude2d(_stbd_strip_loop(-(_wall - 0.06), _wall + 0.24), 4.18, 4.42)
+_stbd_ribs     = [_hull_rib(y, 1.0) for y in _frame_ys]
+_stbd_boot     = extrude2d(_stbd_strip_loop(0.06, 0.35), -0.12, 0.44)
+
+_stbd_ph_cuts  = [_ph_cut(y, 5.06, 0.21, 1.0) for y in _ph_upper_ys] + [_ph_cut(y, 4.64, 0.13, 1.0) for y in _ph_lower_ys]
+_stbd_ph_rims  = [_ph_rim(y, 5.06, 0.21, 1.0) for y in _ph_upper_ys] + [_ph_rim(y, 4.64, 0.13, 1.0) for y in _ph_lower_ys]
+_stbd_ph_brows = [_ph_eyebrow(y, 5.06, 0.21, 1.0) for y in _ph_upper_ys] + [_ph_eyebrow(y, 4.64, 0.13, 1.0) for y in _ph_lower_ys]
+_stbd_alcoves  = [_alcove_cut_stbd(-100.5, -89.5), _alcove_cut_stbd(-56.5, -45.5)]
+_stbd_sc_cuts  = [_scupper_cut(y, 1.0) for y in _scupper_ys]
+_stbd_sc_hoods = [_scupper_hood(y, 1.0) for y in _scupper_ys]
+
+_hull_stbd_grey = (
+    _stbd_wall_raw
+    | cut(_stbd_ph_cuts)
+    | cut(_stbd_alcoves)
+    | add(_stbd_rub_rail)
+    | add(_stbd_stringer)
+    | add(_stbd_ribs)
+    | add(_alcove_detail_stbd(-100.5, -89.5))
+    | add(_alcove_detail_stbd(-56.5, -45.5))
+    | smooth(32)
+)
+
+cutaway_hull_stbd = (
+    m_grey(_hull_stbd_grey)
+    | add(m_boot(_stbd_boot | smooth(32)))
+    | add(m_iron(
+        _stbd_ph_rims
+        | add(_stbd_ph_brows)
+        | add(_stbd_sc_hoods)
+        | add(_stbd_dgauss)
+        | add([_dgauss_clamp(y, 1.0) for y in _dgauss_ys])
+        | smooth(24)
+    ))
+    | add(m_grey_dk(
+        (_stbd_toe_rail | cut(_stbd_sc_cuts))
+        | add(_rail_assembly(1.0))
+        | add([_bitt(y, 1.0) for y in _boll_ys])
+        | add([_fairlead(y, 1.0) for y in _boll_ys])
+        | smooth(24)
+    ))
+)
+
+# ==============================================================================
+# 9. CUTAWAY BELT STBD (410 mm main belt, x >= 0, hidden in [F]!)
+# ==============================================================================
+cutaway_belt_stbd = (
+    m_grey_dk(
+        _make_belt_stbd()
+        | add([_belt_seam(y, 1.0) for y in _belt_seam_ys])
+        | smooth(32)
+    )
+    | add(m_iron([_belt_bolts(y, 1.0) for y in _belt_bolt_ys] | smooth(16)))
+)
+
+# ==============================================================================
+# 10. CUTAWAY DECK STBD (teak deck x >= 0 + stbd fittings, hidden in [F]!)
+# ==============================================================================
+_teak_stbd_slab   = extrude2d(_stbd_deck_loop(_wall - 0.05), 5.70, 6.00)
+_teak_stbd_gutter = extrude2d(_stbd_strip_loop(-(_wall - 0.05), _wall + 0.42), 5.90, 6.00)
+
+cutaway_deck_stbd = (
+    m_teak(_teak_stbd_slab | smooth(24))
+    | add(m_grey_dk(
+        _teak_stbd_gutter
+        | add([_hatch_steel(y, 1.0) for y in _hatch_ys])
+        | add([_vent(y, 1.0) for y in _vent_ys])
+        | smooth(24)
+    ))
+    | add(m_iron([_hose_reel_iron(y, 1.0) for y in _reel_ys] | smooth(18)))
+    | add(m_brass(
+        [_hatch_wheel(y, 1.0) for y in _hatch_ys]
+        | add([_hose_reel_coil(y, 1.0) for y in _reel_ys])
+        | smooth(20)
+    ))
+)

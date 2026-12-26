@@ -1,0 +1,698 @@
+# IJN Yamato Compass Bridge & CIC Interior (Tier 3 bridge_pagoda)
+# Real-world scale in meters | Z-up | +Y = forward (toward bridge_glass at y=-16.96, z=17.34)
+# Exact bounding-box contract:
+#   X = -3.35 .. +3.35
+#   Y = -24.20 .. -17.20
+#   Z = +15.90 .. +18.25  (floor bottom strictly z = 15.90, deck surface z = 15.96)
+# Exact named parts (8):
+#   bridge_floor, helm_wheel, telegraphs, binnacle_compass,
+#   chart_table, admiral_chair, binoculars, panel_lights
+
+# ==============================================================================
+# 0. PBR MATERIAL PALETTE
+# ==============================================================================
+def m_int_cream(p) = p | mat("int_cream_bulkhead", color=(0.82, 0.79, 0.71), metallic=0.06, roughness=0.58)
+def m_int_floor(p) = p | mat("int_floor_linoleum", color=(0.18, 0.21, 0.22), metallic=0.35, roughness=0.55)
+def m_teak(p)      = p | mat("teak_deck_wood",     color=(0.50, 0.36, 0.22), metallic=0.02, roughness=0.72)
+def m_brass(p)     = p | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.28)
+def m_iron(p)      = p | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.68, roughness=0.40)
+def m_lamp_warm(p) = p | mat("lamp_warm_glow",     color=(1.00, 0.90, 0.65), metallic=0.00, roughness=0.18, emissive=(1.00, 0.76, 0.36))
+def m_lamp_red(p)  = p | mat("lamp_red_night",     color=(0.95, 0.14, 0.10), metallic=0.00, roughness=0.20, emissive=(1.00, 0.12, 0.06))
+def m_glass(p)     = p | mat("bridge_glass_dark",  color=(0.08, 0.16, 0.22), metallic=0.88, roughness=0.08)
+
+# Supporting detail accents for chart paper, leather upholstery, and indicator LEDs
+def m_leather(p)     = p | mat("chair_leather_dk",  color=(0.24, 0.11, 0.08), metallic=0.04, roughness=0.46)
+def m_chart_paper(p) = p | mat("pacific_chart",     color=(0.86, 0.82, 0.68), metallic=0.00, roughness=0.88)
+def m_lamp_green(p)  = p | mat("indicator_green",   color=(0.18, 0.92, 0.34), metallic=0.00, roughness=0.18, emissive=(0.16, 0.95, 0.30))
+def m_lamp_amber(p)  = p | mat("indicator_amber",   color=(0.98, 0.68, 0.14), metallic=0.00, roughness=0.18, emissive=(1.00, 0.62, 0.10))
+
+# ==============================================================================
+# 1. SHARED DIMENSIONS (Strictly inside Tier 3 bridge_pagoda)
+# ==============================================================================
+_fl_bot = 15.90
+_fl     = 15.96
+_ceil   = 18.25
+
+# Chamfered octagonal interior perimeter matching yamato_bow _tier3
+_room_poly = [
+    (-3.35, -24.20),
+    ( 3.35, -24.20),
+    ( 3.35, -18.62),
+    ( 2.14, -17.20),
+    (-2.14, -17.20),
+    (-3.35, -18.62)
+]
+
+# Helper for oriented segment beams along wall edges
+def wall_bar(x0, y0, x1, y1, z0, z1, thick) = (
+    box(sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), thick, z1 - z0)
+    | rot(0, 0, atan2(y1 - y0, x1 - x0) * 180.0 / pi)
+    | move((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5)
+)
+
+# ==============================================================================
+# 2. BRIDGE_FLOOR: Linoleum/steel deck, rear wall strip, side counters & frames
+# ==============================================================================
+_floor_slab = m_int_floor(extrude2d(_room_poly, _fl_bot, _fl))
+
+# Non-slip steel center deck tread strips
+_tread_strips = m_iron(
+    box(0.08, 6.20, 0.012, at=(-1.35, -20.65, _fl + 0.002))
+    | add(box(0.08, 6.20, 0.012, at=(1.35, -20.65, _fl + 0.002)))
+    | add(box(2.70, 0.08, 0.012, at=(0.0, -19.25, _fl + 0.002)))
+    | add(box(2.70, 0.08, 0.012, at=(0.0, -22.75, _fl + 0.002)))
+)
+
+# Raised teak duckboard grating mat at helm station + forward walkway
+_helm_mat_base = box(2.85, 1.55, 0.026, at=(0.0, -18.22, _fl + 0.009))
+_helm_slats = [box(0.11, 1.48, 0.012, at=(-1.30 + i * 0.20, -18.22, _fl + 0.024)) for i in range(14)]
+_duckboard = m_teak(_helm_mat_base | add(_helm_slats))
+_duck_trim = m_brass(
+    box(2.90, 0.04, 0.024, at=(0.0, -18.995, _fl + 0.008))
+    | add(box(2.90, 0.04, 0.024, at=(0.0, -17.445, _fl + 0.008)))
+    | add(box(0.04, 1.59, 0.024, at=(-1.43, -18.22, _fl + 0.008)))
+    | add(box(0.04, 1.59, 0.024, at=(1.43, -18.22, _fl + 0.008)))
+)
+
+# Rear wall strip (full height z=15.95..18.25, inset flush inside y=-24.20)
+_rear_wall_upper = m_int_cream(box(6.70, 0.14, 1.32, at=(0.0, -24.13, 17.57)))
+_rear_wall_dado  = m_int_floor(box(6.70, 0.16, 0.99, at=(0.0, -24.12, 16.44)))
+_rear_rail       = m_teak(box(6.68, 0.18, 0.055, at=(0.0, -24.10, 16.92)))
+_rear_baseboard  = m_iron(box(6.68, 0.19, 0.11, at=(0.0, -24.09, _fl + 0.05)))
+
+# Rear port-side watertight hatch door relief (x = -2.28, y = -24.04)
+_hatch_frame = m_iron(
+    box(0.92, 0.10, 1.66, at=(-2.35, -24.02, _fl + 0.85))
+    | cut(box(0.76, 0.12, 1.50, at=(-2.35, -23.98, _fl + 0.85)))
+)
+_hatch_panel = m_int_cream(box(0.75, 0.06, 1.49, at=(-2.35, -24.02, _fl + 0.85)))
+_hatch_wheel = m_brass(
+    (torus(0.14, 0.016, segs=18, rings=10) | rot(90, 0, 0) | move(-2.35, -23.94, _fl + 0.88))
+    | add(cyl(0.032, 0.07, segs=12, axis="y") | move(-2.35, -23.97, _fl + 0.88))
+    | add(box(0.28, 0.016, 0.020, at=(-2.35, -23.94, _fl + 0.88)))
+    | add(box(0.020, 0.016, 0.28, at=(-2.35, -23.94, _fl + 0.88)))
+)
+_hatch_dogs = m_brass(
+    [box(0.035, 0.05, 0.10, at=(-2.71, -23.96, z)) for z in [16.38, 16.82, 17.26]]
+    + [box(0.035, 0.05, 0.10, at=(-1.99, -23.96, z)) for z in [16.38, 16.82, 17.26]]
+)
+
+# Forward & side lower coaming sill (up to bridge window sill z = 16.86)
+_sill_front  = wall_bar(-2.10, -17.31,  2.10, -17.31, _fl - 0.01, 16.86, 0.14)
+_sill_fr_r   = wall_bar( 2.10, -17.31,  3.255, -18.64, _fl - 0.01, 16.86, 0.14)
+_sill_fr_l   = wall_bar(-2.10, -17.31, -3.255, -18.64, _fl - 0.01, 16.86, 0.14)
+_sill_side_r = wall_bar( 3.255, -18.64,  3.255, -24.13, _fl - 0.01, 16.86, 0.14)
+_sill_side_l = wall_bar(-3.255, -18.64, -3.255, -24.13, _fl - 0.01, 16.86, 0.14)
+_dado_walls  = m_int_cream(_sill_front | add([_sill_fr_r, _sill_fr_l, _sill_side_r, _sill_side_l]))
+
+# Teak elbow ledge cap along front/angled/side window sills (strictly within X=±3.35, Y=-24.20..-17.20)
+_ledge_f    = wall_bar(-2.10, -17.31,  2.10, -17.31, 16.855, 16.905, 0.21)
+_ledge_fr_r = wall_bar( 2.10, -17.31,  3.255, -18.64, 16.855, 16.905, 0.19)
+_ledge_fr_l = wall_bar(-2.10, -17.31, -3.255, -18.64, 16.855, 16.905, 0.19)
+_ledge_sr   = wall_bar( 3.255, -18.64,  3.255, -24.12, 16.855, 16.905, 0.18)
+_ledge_sl   = wall_bar(-3.255, -18.64, -3.255, -24.12, 16.855, 16.905, 0.18)
+_sill_ledge = m_teak(_ledge_f | add([_ledge_fr_r, _ledge_fr_l, _ledge_sr, _ledge_sl]))
+
+# Slender structural corner columns, window mullions & side frames (z = 15.96..18.25)
+_col_pts = [
+    (-3.255, -24.10), (3.255, -24.10),
+    (-3.255, -21.40), (3.255, -21.40),
+    (-3.255, -18.64), (3.255, -18.64),
+    (-2.10, -17.31), (2.10, -17.31),
+    (-0.88, -17.31), (0.88, -17.31)
+]
+_columns = m_iron([box(0.11, 0.11, _ceil - _fl, at=(x, y, (_fl + _ceil) * 0.5)) for (x, y) in _col_pts])
+
+# Overhead perimeter fascia ring (z = 18.08..18.25) keeping interior open for quad visibility
+_hdr_back  = wall_bar(-3.33, -24.12,  3.33, -24.12, 18.08, _ceil, 0.16)
+_hdr_sr    = wall_bar( 3.255, -24.12,  3.255, -18.64, 18.08, _ceil, 0.16)
+_hdr_sl    = wall_bar(-3.255, -24.12, -3.255, -18.64, 18.08, _ceil, 0.16)
+_hdr_fr_r  = wall_bar( 3.255, -18.64,  2.10, -17.31, 18.08, _ceil, 0.16)
+_hdr_fr_l  = wall_bar(-3.255, -18.64, -2.10, -17.31, 18.08, _ceil, 0.16)
+_hdr_front = wall_bar(-2.10, -17.31,  2.10, -17.31, 18.08, _ceil, 0.16)
+_headers   = m_iron(_hdr_back | add([_hdr_sr, _hdr_sl, _hdr_fr_r, _hdr_fr_l, _hdr_front]))
+
+# Port side equipment counter (x = -3.22..-2.68, y = -23.45..-19.35)
+_ctr_p_base = m_iron(box(0.52, 4.05, 0.10, at=(-2.94, -21.40, _fl + 0.045)))
+_ctr_p_body = m_int_cream(box(0.54, 4.08, 0.72, at=(-2.94, -21.40, _fl + 0.45)))
+_ctr_p_top  = m_teak(box(0.58, 4.14, 0.048, at=(-2.93, -21.40, 16.82)))
+_ctr_p_pulls = m_brass([box(0.03, 0.16, 0.025, at=(-2.655, -22.90 + i * 0.98, 16.66)) for i in range(4)])
+_ctr_p_radio = m_iron(box(0.32, 0.74, 0.34, at=(-3.02, -22.65, 17.01)))
+_ctr_p_dials = m_brass(
+    [cyl(0.045, 0.025, segs=12, axis="x") | move(-2.85, -22.84 + i * 0.18, 17.03) for i in range(3)]
+)
+
+# Starboard side equipment counter (x = +2.68..+3.22, y = -23.45..-19.55)
+_ctr_s_base = m_iron(box(0.52, 3.85, 0.10, at=(2.94, -21.50, _fl + 0.045)))
+_ctr_s_body = m_int_cream(box(0.54, 3.88, 0.72, at=(2.94, -21.50, _fl + 0.45)))
+_ctr_s_top  = m_teak(box(0.58, 3.94, 0.048, at=(2.93, -21.50, 16.82)))
+_ctr_s_pulls = m_brass([box(0.03, 0.16, 0.025, at=(2.655, -22.95 + i * 0.96, 16.66)) for i in range(4)])
+_ctr_s_box   = m_iron(box(0.30, 0.62, 0.28, at=(3.02, -20.20, 16.98)))
+
+# Brass speaking tubes rising along port & starboard side counters
+_voice_tube_p = m_brass(
+    cyl(0.032, 1.32, segs=12) | move(-3.08, -19.55, 16.62)
+    | add(cone(0.032, 0.075, 0.11, segs=14) | move(-3.08, -19.55, 17.32))
+)
+_voice_tube_s = m_brass(
+    cyl(0.032, 1.32, segs=12) | move(3.08, -19.55, 16.62)
+    | add(cone(0.032, 0.075, 0.11, segs=14) | move(3.08, -19.55, 17.32))
+)
+
+# Subtle brass forward grab handrail across inside window sill
+_grab_rail = m_brass(
+    (cyl(0.018, 3.60, segs=12, axis="x") | move(0.0, -17.43, 16.98))
+    | add([cyl(0.016, 0.10, segs=10) | move(x, -17.43, 16.92) for x in [-1.55, -0.52, 0.52, 1.55]])
+)
+
+bridge_floor = (
+    _floor_slab
+    | add([_tread_strips, _duckboard, _duck_trim])
+    | add([_rear_wall_upper, _rear_wall_dado, _rear_rail, _rear_baseboard])
+    | add([_hatch_frame, _hatch_panel, _hatch_wheel, _hatch_dogs])
+    | add([_dado_walls, _sill_ledge, _columns, _headers])
+    | add([_ctr_p_base, _ctr_p_body, _ctr_p_top, _ctr_p_pulls, _ctr_p_radio, _ctr_p_dials])
+    | add([_ctr_s_base, _ctr_s_body, _ctr_s_top, _ctr_s_pulls, _ctr_s_box])
+    | add([_voice_tube_p, _voice_tube_s, _grab_rail])
+)
+
+# ==============================================================================
+# 3. HELM_WHEEL: 8-spoke brass ship's wheel + pedestal, pivot=(0.0, -18.5, 16.95)
+# ==============================================================================
+_hx = 0.0
+_hy = -18.50
+_hz = 16.95
+
+# Pedestal anchored to deck z=15.96, column centered slightly forward (y=-18.30)
+_ped_base = m_iron(
+    revolve([
+        (0.0, _fl - 0.004), (0.24, _fl - 0.004), (0.24, _fl + 0.055),
+        (0.19, _fl + 0.09), (0.145, _fl + 0.12), (0.0, _fl + 0.12)
+    ], segs=20)
+    | move(_hx, _hy + 0.20, 0.0)
+)
+_ped_bolts = m_brass([
+    cyl(0.016, 0.032, segs=6) | move(_hx + 0.205 * cos(i * pi / 4.0), _hy + 0.20 + 0.205 * sin(i * pi / 4.0), _fl + 0.062)
+    for i in range(8)
+])
+_ped_col_wood = m_teak(
+    revolve([
+        (0.0, _fl + 0.11), (0.14, _fl + 0.11), (0.125, _fl + 0.28),
+        (0.105, _fl + 0.56), (0.125, _fl + 0.84), (0.145, _fl + 0.90), (0.0, _fl + 0.90)
+    ], segs=20)
+    | move(_hx, _hy + 0.20, 0.0)
+)
+_ped_bands = m_brass(
+    (cyl(0.145, 0.038, segs=20) | move(_hx, _hy + 0.20, _fl + 0.26))
+    | add(cyl(0.120, 0.032, segs=20) | move(_hx, _hy + 0.20, _fl + 0.58))
+    | add(cyl(0.155, 0.055, segs=20) | move(_hx, _hy + 0.20, _fl + 0.88))
+)
+_ped_gearbox = m_brass(
+    box(0.24, 0.24, 0.24, at=(_hx, _hy + 0.20, _hz))
+    | add(cyl(0.088, 0.26, segs=18, axis="y") | move(_hx, _hy + 0.11, _hz))
+)
+# Curved rudder-angle indicator housing atop steering pedestal
+_rudder_dial = m_brass(
+    (cyl(0.11, 0.07, segs=20, axis="y") | move(_hx, _hy + 0.17, _hz + 0.16))
+)
+_rudder_face = m_chart_paper(
+    cyl(0.088, 0.015, segs=20, axis="y") | move(_hx, _hy + 0.132, _hz + 0.16)
+)
+_rudder_needle = m_lamp_red(
+    box(0.012, 0.016, 0.075) | rot(0, 14, 0) | move(_hx - 0.01, _hy + 0.124, _hz + 0.17)
+)
+
+# 8-spoke brass ship's wheel centered EXACTLY at (_hx, _hy, _hz) = (0.0, -18.50, 16.95)
+_wheel_rim_teak = m_teak(
+    torus(0.42, 0.030, segs=32, rings=14) | rot(90, 0, 0) | move(_hx, _hy, _hz)
+)
+_wheel_rim_brass_in = m_brass(
+    torus(0.382, 0.016, segs=32, rings=10) | rot(90, 0, 0) | move(_hx, _hy, _hz)
+)
+_wheel_rim_brass_out = m_brass(
+    torus(0.452, 0.011, segs=32, rings=10) | rot(90, 0, 0) | move(_hx, _hy, _hz)
+)
+_wheel_hub = m_brass(
+    (cyl(0.095, 0.11, segs=20, axis="y") | move(_hx, _hy, _hz))
+    | add(cyl(0.052, 0.16, segs=18, axis="y") | move(_hx, _hy - 0.02, _hz))
+    | add(sphere(0.042, segs=14, rings=10) | move(_hx, _hy - 0.095, _hz))
+    | add(cyl(0.034, 0.22, segs=16, axis="y") | move(_hx, _hy + 0.09, _hz))
+)
+
+# 8 radial brass spokes + turned teak exterior grip handles
+_spokes_brass = m_brass([
+    cyl(0.017, 0.44, segs=12)
+    | move(0, 0, 0.24)
+    | rot(0, i * 45.0, 0)
+    | move(_hx, _hy, _hz)
+    for i in range(8)
+])
+_handles_teak = m_teak([
+    cyl(0.024, 0.125, segs=12)
+    | move(0, 0, 0.505)
+    | rot(0, i * 45.0, 0)
+    | move(_hx, _hy, _hz)
+    for i in range(8)
+])
+_handle_caps = m_brass([
+    sphere(0.025, segs=10, rings=8)
+    | move(0, 0, 0.568)
+    | rot(0, i * 45.0, 0)
+    | move(_hx, _hy, _hz)
+    for i in range(8)
+])
+
+helm_wheel = (
+    _wheel_rim_teak
+    | add([_wheel_rim_brass_in, _wheel_rim_brass_out, _wheel_hub, _spokes_brass, _handles_teak, _handle_caps])
+    | add([_ped_base, _ped_bolts, _ped_col_wood, _ped_bands, _ped_gearbox, _rudder_dial, _rudder_face, _rudder_needle])
+    | smooth(30)
+    | pivot((0.0, -18.5, 16.95))
+)
+
+# ==============================================================================
+# 4. TELEGRAPHS: 2 brass engine order telegraph stands left & right of helm
+# ==============================================================================
+def make_telegraph(tx, ty, lever_deg_l, lever_deg_r) = (
+    m_iron(
+        revolve([
+            (0.0, _fl - 0.004), (0.20, _fl - 0.004), (0.20, _fl + 0.045),
+            (0.15, _fl + 0.078), (0.11, _fl + 0.105), (0.0, _fl + 0.105)
+        ], segs=20)
+        | move(tx, ty, 0.0)
+    )
+    | add(m_brass(
+        revolve([
+            (0.0, _fl + 0.10), (0.11, _fl + 0.10), (0.088, _fl + 0.30),
+            (0.068, _fl + 0.62), (0.082, _fl + 0.78), (0.115, _fl + 0.85), (0.0, _fl + 0.85)
+        ], segs=20)
+        | move(tx, ty, 0.0)
+    ))
+    # Brass collar ring below drum
+    | add(m_brass(cyl(0.115, 0.036, segs=20) | move(tx, ty, _fl + 0.83)))
+    # Main cylindrical brass telegraph drum
+    | add(m_brass(cyl(0.205, 0.155, segs=24, axis="y") | move(tx, ty, 17.00)))
+    | add(m_brass(torus(0.202, 0.018, segs=24, rings=10) | rot(90, 0, 0) | move(tx, ty - 0.074, 17.00)))
+    | add(m_brass(torus(0.202, 0.018, segs=24, rings=10) | rot(90, 0, 0) | move(tx, ty + 0.074, 17.00)))
+    # Top dome finial
+    | add(m_brass(sphere(0.052, segs=12, rings=8) | move(tx, ty, 17.215)))
+    # Illuminated cream dial faces + dark glass bezels (facing -Y operator and +Y forward)
+    | add(m_chart_paper(cyl(0.172, 0.012, segs=24, axis="y") | move(tx, ty - 0.076, 17.00)))
+    | add(m_chart_paper(cyl(0.172, 0.012, segs=24, axis="y") | move(tx, ty + 0.076, 17.00)))
+    | add(m_lamp_red(box(0.012, 0.012, 0.11) | rot(0, lever_deg_l, 0) | move(tx, ty - 0.086, 17.03)))
+    # Twin side articulated telegraph levers with teak T-grips
+    | add(m_brass(
+        (box(0.022, 0.022, 0.30) | move(0, 0, 0.15) | rot(lever_deg_l, 0, 0) | move(tx - 0.115, ty, 17.00))
+        | add(box(0.022, 0.022, 0.30) | move(0, 0, 0.15) | rot(lever_deg_r, 0, 0) | move(tx + 0.115, ty, 17.00))
+    ))
+    | add(m_teak(
+        (cyl(0.022, 0.11, segs=12, axis="x") | move(0, 0, 0.305) | rot(lever_deg_l, 0, 0) | move(tx - 0.115, ty, 17.00))
+        | add(cyl(0.022, 0.11, segs=12, axis="x") | move(0, 0, 0.305) | rot(lever_deg_r, 0, 0) | move(tx + 0.115, ty, 17.00))
+    ))
+    # Pedestal brass anchor bolts
+    | add(m_brass([
+        cyl(0.014, 0.028, segs=6) | move(tx + 0.168 * cos(i * pi / 3.0), ty + 0.168 * sin(i * pi / 3.0), _fl + 0.05)
+        for i in range(6)
+    ]))
+)
+
+telegraphs = (
+    make_telegraph(-1.02, -18.42, 26.0, 20.0)
+    | add(make_telegraph(1.02, -18.42, 22.0, 28.0))
+    | smooth(28)
+)
+
+# ==============================================================================
+# 5. BINNACLE_COMPASS: Spherical brass magnetic binnacle compass forward of helm
+# ==============================================================================
+_bx = 0.0
+_by = -17.78
+
+_bin_base = m_iron(
+    revolve([
+        (0.0, _fl - 0.004), (0.23, _fl - 0.004), (0.23, _fl + 0.05),
+        (0.18, _fl + 0.08), (0.145, _fl + 0.11), (0.0, _fl + 0.11)
+    ], segs=20)
+    | move(_bx, _by, 0.0)
+)
+_bin_ped = m_teak(
+    revolve([
+        (0.0, _fl + 0.10), (0.142, _fl + 0.10), (0.128, _fl + 0.34),
+        (0.116, _fl + 0.60), (0.138, _fl + 0.80), (0.168, _fl + 0.87), (0.0, _fl + 0.87)
+    ], segs=20)
+    | move(_bx, _by, 0.0)
+)
+_bin_hoops = m_brass(
+    (cyl(0.138, 0.030, segs=20) | move(_bx, _by, _fl + 0.28))
+    | add(cyl(0.126, 0.030, segs=20) | move(_bx, _by, _fl + 0.56))
+    | add(cyl(0.188, 0.075, segs=24) | move(_bx, _by, 16.86))
+)
+# Flinders / Kelvin compensating iron spheres on left & right arms
+_bin_arms = m_brass(
+    box(0.64, 0.052, 0.038, at=(_bx, _by, 16.86))
+    | add(cyl(0.022, 0.12, segs=12) | move(_bx - 0.285, _by, 16.92))
+    | add(cyl(0.022, 0.12, segs=12) | move(_bx + 0.285, _by, 16.92))
+)
+_bin_spheres = m_iron(
+    (sphere(0.092, segs=18, rings=12) | move(_bx - 0.285, _by, 17.02))
+    | add(sphere(0.092, segs=18, rings=12) | move(_bx + 0.285, _by, 17.02))
+)
+# Vertical corrector magnet housing box on front (+Y) face
+_bin_flinders = m_brass(
+    cyl(0.044, 0.52, segs=16) | move(_bx, _by + 0.175, 16.52)
+    | add(sphere(0.046, segs=12, rings=8) | move(_bx, _by + 0.175, 16.78))
+)
+# Iconic spherical brass binnacle hood with cut-open viewing visor toward helmsman (-Y)
+_bin_hood_raw = (
+    sphere(0.195, segs=24, rings=16)
+    | move(_bx, _by, 17.02)
+    | cut(box(0.30, 0.24, 0.16, at=(_bx, _by - 0.15, 16.99)))
+    | cut(box(0.50, 0.50, 0.20, at=(_bx, _by, 16.78)))
+)
+_bin_hood = m_brass(
+    _bin_hood_raw
+    | add(cyl(0.048, 0.09, segs=14) | move(_bx, _by, 17.22))
+    | add(sphere(0.036, segs=12, rings=8) | move(_bx, _by, 17.275))
+)
+# Internal illuminated compass card & glass bowl
+_bin_glass = m_glass(cyl(0.125, 0.048, segs=20) | move(_bx, _by, 16.935))
+_bin_card  = m_lamp_warm(cyl(0.105, 0.016, segs=20) | move(_bx, _by, 16.915))
+_bin_lamp_pod = m_brass(cyl(0.034, 0.08, segs=12, axis="x") | move(_bx + 0.185, _by - 0.04, 17.06))
+_bin_lamp_lens = m_lamp_warm(sphere(0.022, segs=10, rings=8) | move(_bx + 0.155, _by - 0.04, 17.06))
+
+binnacle_compass = (
+    _bin_base
+    | add([_bin_ped, _bin_hoops, _bin_arms, _bin_spheres, _bin_flinders, _bin_hood, _bin_glass, _bin_card, _bin_lamp_pod, _bin_lamp_lens])
+    | smooth(30)
+)
+
+# ==============================================================================
+# 6. CHART_TABLE: Wide Pacific navigation chart table (y=-21.5) + scrolls + lamps
+# ==============================================================================
+_cx = 0.0
+_cy = -21.50
+
+_ct_base = m_iron(box(2.34, 1.04, 0.10, at=(_cx, _cy, _fl + 0.048)))
+_ct_body = m_int_cream(box(2.38, 1.08, 0.70, at=(_cx, _cy, _fl + 0.44)))
+# 2 columns x 3 wide flat map drawers on the front (+Y) & rear (-Y) faces
+_ct_drawers = m_teak(
+    [box(1.06, 0.045, 0.175, at=(_cx + sx * 0.57, _cy + 0.54, _fl + 0.22 + r * 0.21)) for sx in [-1, 1] for r in range(3)]
+    + [box(1.06, 0.045, 0.175, at=(_cx + sx * 0.57, _cy - 0.54, _fl + 0.22 + r * 0.21)) for sx in [-1, 1] for r in range(3)]
+)
+_ct_pulls = m_brass(
+    [box(0.16, 0.032, 0.028, at=(_cx + sx * 0.57, _cy + 0.57, _fl + 0.23 + r * 0.21)) for sx in [-1, 1] for r in range(3)]
+    + [box(0.16, 0.032, 0.028, at=(_cx + sx * 0.57, _cy - 0.57, _fl + 0.23 + r * 0.21)) for sx in [-1, 1] for r in range(3)]
+)
+# Wide teak tabletop (2.52 x 1.20) at z = 16.79..16.845
+_ct_top = m_teak(box(2.52, 1.20, 0.055, at=(_cx, _cy, 16.818)))
+# Raised brass sea-rails around perimeter to keep charts from sliding
+_ct_rails = m_brass(
+    box(2.54, 0.032, 0.038, at=(_cx, _cy + 0.59, 16.858))
+    | add(box(2.54, 0.032, 0.038, at=(_cx, _cy - 0.59, 16.858)))
+    | add(box(0.032, 1.21, 0.038, at=(_cx - 1.25, _cy, 16.858)))
+    | add(box(0.032, 1.21, 0.038, at=(_cx + 1.25, _cy, 16.858)))
+)
+
+# Open Pacific navigation chart + subtle compass rose/grid framing strips
+_chart_sheet = m_chart_paper(box(1.62, 0.84, 0.010, at=(_cx + 0.08, _cy + 0.02, 16.848)))
+_chart_border = m_iron(
+    box(1.54, 0.012, 0.008, at=(_cx + 0.08, _cy + 0.40, 16.852))
+    | add(box(1.54, 0.012, 0.008, at=(_cx + 0.08, _cy - 0.36, 16.852)))
+    | add(box(0.012, 0.77, 0.008, at=(_cx - 0.69, _cy + 0.02, 16.852)))
+    | add(box(0.012, 0.77, 0.008, at=(_cx + 0.85, _cy + 0.02, 16.852)))
+    | add(box(1.52, 0.008, 0.007, at=(_cx + 0.08, _cy + 0.02, 16.852)))
+    | add(box(0.008, 0.75, 0.007, at=(_cx + 0.08, _cy + 0.02, 16.852)))
+)
+# Brass chart paperweights
+_paperweights = m_brass(
+    box(0.055, 0.16, 0.024, at=(_cx + 0.82, _cy + 0.32, 16.860))
+    | add(box(0.055, 0.16, 0.024, at=(_cx - 0.66, _cy + 0.32, 16.860)))
+)
+# 3 rolled-up chart scrolls on the left side
+_scrolls = m_chart_paper(
+    (cyl(0.036, 0.72, segs=14, axis="y") | move(_cx - 0.96, _cy + 0.04, 16.878))
+    | add(cyl(0.034, 0.64, segs=14, axis="y") | move(_cx - 1.045, _cy + 0.00, 16.876))
+    | add(cyl(0.032, 0.68, segs=14, axis="y") | rot(0, 0, -14) | move(_cx - 1.00, _cy + 0.06, 16.932))
+)
+_scroll_bands = m_brass(
+    (pipe(0.040, 0.034, 0.024, segs=14) | rot(90, 0, 0) | move(_cx - 0.96, _cy - 0.12, 16.878))
+    | add(pipe(0.040, 0.034, 0.024, segs=14) | rot(90, 0, 0) | move(_cx - 0.96, _cy + 0.20, 16.878))
+    | add(pipe(0.038, 0.032, 0.024, segs=14) | rot(90, 0, 0) | move(_cx - 1.045, _cy - 0.14, 16.876))
+    | add(pipe(0.038, 0.032, 0.024, segs=14) | rot(90, 0, 0) | move(_cx - 1.045, _cy + 0.14, 16.876))
+)
+# Parallel brass ruler & protractor resting on the open Pacific chart
+_ruler = m_brass(
+    (box(0.56, 0.046, 0.014) | rot(0, 0, 18) | move(_cx + 0.12, _cy - 0.14, 16.860))
+    | add(box(0.56, 0.046, 0.014) | rot(0, 0, 18) | move(_cx + 0.07, _cy + 0.00, 16.860))
+    | add(box(0.016, 0.16, 0.018) | rot(0, 0, 18) | move(_cx - 0.08, _cy - 0.10, 16.864))
+    | add(box(0.016, 0.16, 0.018) | rot(0, 0, 18) | move(_cx + 0.26, _cy - 0.04, 16.864))
+    | add(cyl(0.11, 0.012, segs=18) | move(_cx + 0.56, _cy + 0.12, 16.858))
+    | add(pipe(0.155, 0.138, 0.008, segs=22) | move(_cx + 0.56, _cy + 0.12, 16.858))
+)
+
+# 2 articulated brass reading lamps on back corners of chart table + 1 center red map lamp
+def make_desk_lamp(lx, ly, is_red) = (
+    m_brass(
+        (cyl(0.068, 0.028, segs=14) | move(lx, ly, 16.856))
+        | add(cyl(0.015, 0.42, segs=10) | move(lx, ly, 17.07))
+        | add(cyl(0.014, 0.24, segs=10, axis="y") | move(lx, ly + 0.10, 17.27))
+    )
+    | add(m_iron(cone(0.115, 0.036, 0.095, segs=16) | move(lx, ly + 0.20, 17.22)))
+    | add(
+        (m_lamp_red(sphere(0.046, segs=12, rings=8) | move(lx, ly + 0.20, 17.185)))
+        if is_red else
+        (m_lamp_warm(sphere(0.046, segs=12, rings=8) | move(lx, ly + 0.20, 17.185)))
+    )
+)
+
+chart_table = (
+    _ct_base
+    | add([_ct_body, _ct_drawers, _ct_pulls, _ct_top, _ct_rails])
+    | add([_chart_sheet, _chart_border, _paperweights, _scrolls, _scroll_bands, _ruler])
+    | add(make_desk_lamp(_cx - 0.94, _cy - 0.46, false))
+    | add(make_desk_lamp(_cx + 0.94, _cy - 0.46, false))
+    | add(make_desk_lamp(_cx + 0.02, _cy - 0.48, true))
+    | smooth(24)
+)
+
+# ==============================================================================
+# 7. ADMIRAL_CHAIR: Leather Admiral chair (starboard-rear) + Operator chair (port-rear)
+# ==============================================================================
+def make_admiral_seat(ax, ay, yaw_deg) = (
+    (
+        # 4-legged cast-iron bolted deck pedestal + brass footrest ring
+        m_iron(
+            (cyl(0.068, 0.44, segs=14) | move(0, 0, _fl + 0.22))
+            | add([box(0.065, 0.30, 0.055) | move(0, 0.14, _fl + 0.04) | rot(0, 0, i * 90.0) for i in range(4)])
+            | add([cyl(0.052, 0.032, segs=10) | move(0, 0.28, _fl + 0.015) | rot(0, 0, i * 90.0) for i in range(4)])
+        )
+        | add(m_brass(
+            (torus(0.24, 0.015, segs=22, rings=8) | move(0, 0, _fl + 0.20))
+            | add([box(0.020, 0.24, 0.018) | move(0, 0.12, _fl + 0.20) | rot(0, 0, i * 90.0) for i in range(4)])
+            | add(cyl(0.088, 0.045, segs=16) | move(0, 0, _fl + 0.45))
+        ))
+        # Thick leather-upholstered seat cushion + teak seat pan
+        | add(m_teak(box(0.56, 0.52, 0.055, at=(0, 0, _fl + 0.49))))
+        | add(m_leather(
+            box(0.53, 0.49, 0.11, at=(0, 0.01, _fl + 0.565))
+            | add(cyl(0.24, 0.11, segs=16, axis="x") | rot(0, 0, 0) | scale(1.0, 0.28, 0.48) | move(0, 0.255, _fl + 0.565))
+        ))
+        # Contoured tall leather backrest + headrest bolster
+        | add(m_leather(
+            box(0.52, 0.095, 0.62, at=(0, -0.22, _fl + 0.90))
+            | add(box(0.42, 0.11, 0.16, at=(0, -0.20, _fl + 1.24)))
+        ))
+        # Brass rear support spine & rivets
+        | add(m_brass(
+            box(0.06, 0.04, 0.52, at=(0, -0.28, _fl + 0.78))
+            | add(box(0.52, 0.032, 0.035, at=(0, -0.28, _fl + 0.51)))
+            | add(cyl(0.018, 0.26, segs=10) | move(-0.27, 0.12, _fl + 0.65))
+            | add(cyl(0.018, 0.26, segs=10) | move( 0.27, 0.12, _fl + 0.65))
+            | add(cyl(0.018, 0.26, segs=10) | move(-0.27, -0.14, _fl + 0.65))
+            | add(cyl(0.018, 0.26, segs=10) | move( 0.27, -0.14, _fl + 0.65))
+        ))
+        # Teak armrests with padded leather top caps
+        | add(m_teak(
+            box(0.072, 0.44, 0.042, at=(-0.27, 0.01, _fl + 0.785))
+            | add(box(0.072, 0.44, 0.042, at=( 0.27, 0.01, _fl + 0.785)))
+        ))
+        | add(m_leather(
+            box(0.064, 0.34, 0.026, at=(-0.27, 0.01, _fl + 0.818))
+            | add(box(0.064, 0.34, 0.026, at=( 0.27, 0.01, _fl + 0.818)))
+        ))
+    )
+    | rot(0, 0, yaw_deg)
+    | move(ax, ay, 0.0)
+)
+
+def make_operator_chair(ox, oy, yaw_deg) = (
+    (
+        m_iron(
+            (cyl(0.055, 0.44, segs=12) | move(0, 0, _fl + 0.22))
+            | add([box(0.052, 0.24, 0.048) | move(0, 0.12, _fl + 0.036) | rot(0, 0, i * 90.0) for i in range(4)])
+            | add(box(0.042, 0.035, 0.34, at=(0, -0.21, _fl + 0.66)))
+            | add(box(0.042, 0.22, 0.035, at=(0, -0.11, _fl + 0.47)))
+        )
+        | add(m_brass(torus(0.20, 0.013, segs=20, rings=8) | move(0, 0, _fl + 0.19)))
+        | add(m_leather(
+            (cyl(0.21, 0.075, segs=18) | move(0, 0, _fl + 0.50))
+            | add(box(0.36, 0.068, 0.22, at=(0, -0.20, _fl + 0.82)))
+        ))
+    )
+    | rot(0, 0, yaw_deg)
+    | move(ox, oy, 0.0)
+)
+
+admiral_chair = (
+    make_admiral_seat(1.94, -20.55, 16.0)
+    | add(make_operator_chair(-1.92, -21.45, -24.0))
+    | add(make_operator_chair(0.45, -22.62, 0.0))
+    | smooth(24)
+)
+
+# ==============================================================================
+# 8. BINOCULARS: 2 azimuth sighting binoculars at x=±1.8, y=-17.9
+# ==============================================================================
+def make_binocular_stand(sx, sy, yaw_deg) = (
+    m_iron(
+        revolve([
+            (0.0, _fl - 0.004), (0.21, _fl - 0.004), (0.21, _fl + 0.05),
+            (0.155, _fl + 0.085), (0.118, _fl + 0.12), (0.092, _fl + 0.52),
+            (0.082, _fl + 0.96), (0.115, _fl + 1.08), (0.0, _fl + 1.08)
+        ], segs=20)
+        | move(sx, sy, 0.0)
+    )
+    # Brass anchor bolts
+    | add(m_brass([
+        cyl(0.014, 0.028, segs=6) | move(sx + 0.175 * cos(i * pi / 3.0), sy + 0.175 * sin(i * pi / 3.0), _fl + 0.055)
+        for i in range(6)
+    ]))
+    # Brass azimuth bearing ring & vernier drum
+    | add(m_brass(
+        (cyl(0.155, 0.095, segs=22) | move(sx, sy, _fl + 1.12))
+        | add(cyl(0.125, 0.045, segs=20) | move(sx, sy, _fl + 1.19))
+    ))
+    # Rotating trunnion fork & twin monumental 120mm sighting barrels
+    | add(
+        (
+            m_brass(
+                box(0.32, 0.10, 0.052, at=(0, 0, 17.20))
+                | add(box(0.052, 0.085, 0.24, at=(-0.135, 0, 17.32)))
+                | add(box(0.052, 0.085, 0.24, at=( 0.135, 0, 17.32)))
+                | add(cyl(0.028, 0.34, segs=12, axis="x") | move(0, 0, 17.42))
+            )
+            | add(
+                (
+                    # Twin tapered optical barrels facing +Y through front bridge glass
+                    m_iron(
+                        (cyl(0.066, 0.42, segs=18, axis="y") | move(-0.082, 0.06, 0.0))
+                        | add(cyl(0.066, 0.42, segs=18, axis="y") | move( 0.082, 0.06, 0.0))
+                        | add(pipe(0.079, 0.069, 0.22, segs=18) | rot(90, 0, 0) | move(-0.082, 0.32, 0.0))
+                        | add(pipe(0.079, 0.069, 0.22, segs=18) | rot(90, 0, 0) | move( 0.082, 0.32, 0.0))
+                        # Rear prism housing block + eyepieces
+                        | add(box(0.24, 0.14, 0.14, at=(0, -0.16, 0.0)))
+                        | add(cyl(0.036, 0.095, segs=14, axis="y") | move(-0.060, -0.26, 0.0))
+                        | add(cyl(0.036, 0.095, segs=14, axis="y") | move( 0.060, -0.26, 0.0))
+                        # Dual side training handles
+                        | add(cyl(0.016, 0.18, segs=10, axis="x") | move(-0.20, -0.14, -0.02))
+                        | add(cyl(0.016, 0.18, segs=10, axis="x") | move( 0.20, -0.14, -0.02))
+                    )
+                    | add(m_brass(
+                        (pipe(0.076, 0.062, 0.036, segs=18) | rot(90, 0, 0) | move(-0.082, 0.18, 0.0))
+                        | add(pipe(0.076, 0.062, 0.036, segs=18) | rot(90, 0, 0) | move( 0.082, 0.18, 0.0))
+                        | add(pipe(0.045, 0.031, 0.032, segs=14) | rot(90, 0, 0) | move(-0.060, -0.23, 0.0))
+                        | add(pipe(0.045, 0.031, 0.032, segs=14) | rot(90, 0, 0) | move( 0.060, -0.23, 0.0))
+                    ))
+                    | add(m_glass(
+                        (cyl(0.061, 0.024, segs=18, axis="y") | move(-0.082, 0.268, 0.0))
+                        | add(cyl(0.061, 0.024, segs=18, axis="y") | move( 0.082, 0.268, 0.0))
+                    ))
+                )
+                | rot(6.0, 0, 0)
+                | move(0, 0, 17.42)
+            )
+        )
+        | rot(0, 0, yaw_deg)
+        | move(sx, sy, 0.0)
+    )
+)
+
+binoculars = (
+    make_binocular_stand(-1.80, -17.90, 8.0)
+    | add(make_binocular_stand(1.80, -17.90, -8.0))
+    | smooth(28)
+)
+
+# ==============================================================================
+# 9. PANEL_LIGHTS: Rear switchboard + green/amber indicators + red battle lamps
+# ==============================================================================
+# 3-bay electrical & CIC switchboard against rear bulkhead (x = -1.45..+2.65, y = -24.04..-23.62)
+_sw_base = m_iron(box(4.06, 0.44, 0.12, at=(0.60, -23.84, _fl + 0.058)))
+_sw_body = m_int_cream(box(4.10, 0.40, 1.82, at=(0.60, -23.86, _fl + 1.02)))
+# Sloped control apron desk shelf
+_sw_desk = m_iron(box(4.06, 0.24, 0.08, at=(0.60, -23.58, 16.72)))
+# 3 bay divider trims
+_sw_bays = m_iron(
+    [box(0.055, 0.44, 1.86, at=(-1.45 + i * 1.366, -23.85, _fl + 1.02)) for i in range(4)]
+    + [box(4.14, 0.44, 0.065, at=(0.60, -23.85, 17.92))]
+)
+
+# Brass analog dial bezels + glass faces across the 3 bays
+_sw_dials_brass = m_brass(
+    [cyl(0.085, 0.032, segs=16, axis="y") | move(-1.12 + b * 1.366 + c * 0.34, -23.65, 17.56) for b in range(3) for c in range(3)]
+    + [cyl(0.062, 0.030, segs=14, axis="y") | move(-1.12 + b * 1.366 + c * 0.24, -23.65, 17.28) for b in range(3) for c in range(4)]
+)
+_sw_dials_glass = m_glass(
+    [cyl(0.068, 0.014, segs=16, axis="y") | move(-1.12 + b * 1.366 + c * 0.34, -23.632, 17.56) for b in range(3) for c in range(3)]
+    + [cyl(0.048, 0.012, segs=14, axis="y") | move(-1.12 + b * 1.366 + c * 0.24, -23.632, 17.28) for b in range(3) for c in range(4)]
+)
+# Rotary brass selector switches & toggle levers on lower panel
+_sw_knobs = m_brass(
+    [cyl(0.026, 0.045, segs=10, axis="y") | move(-1.16 + i * 0.25, -23.645, 16.96) for i in range(15)]
+    + [box(0.018, 0.045, 0.055, at=(-1.12 + i * 0.26, -23.56, 16.775)) for i in range(14)]
+)
+
+# Indicator status lights: GREEN (online), AMBER (standby/ready), RED (battle/alert)
+_ind_green = m_lamp_green(
+    [sphere(0.026, segs=10, rings=8) | move(-1.18 + i * 0.24, -23.648, 17.78) for i in range(6)]
+    + [sphere(0.022, segs=10, rings=8) | move(0.32 + i * 0.24, -23.648, 17.12) for i in range(5)]
+)
+_ind_amber = m_lamp_amber(
+    [sphere(0.026, segs=10, rings=8) | move(0.26 + i * 0.24, -23.648, 17.78) for i in range(5)]
+    + [sphere(0.022, segs=10, rings=8) | move(-1.16 + i * 0.24, -23.648, 17.12) for i in range(5)]
+)
+_ind_red = m_lamp_red(
+    [sphere(0.026, segs=10, rings=8) | move(1.56 + i * 0.24, -23.648, 17.78) for i in range(4)]
+    + [sphere(0.022, segs=10, rings=8) | move(1.58 + i * 0.24, -23.648, 17.12) for i in range(4)]
+)
+
+# Bulkhead & brow caged night-vision red battle lamps (m_lamp_red)
+def make_sconce(lx, ly, lz, is_red) = (
+    m_brass(
+        (cyl(0.072, 0.045, segs=14) | move(lx, ly, lz + 0.04))
+        | add(pipe(0.070, 0.059, 0.026, segs=14) | move(lx, ly, lz - 0.015))
+    )
+    | add(
+        (m_lamp_red(sphere(0.049, segs=14, rings=10) | move(lx, ly, lz - 0.025)))
+        if is_red else
+        (m_lamp_warm(sphere(0.049, segs=14, rings=10) | move(lx, ly, lz - 0.025)))
+    )
+)
+
+_battle_lamps = (
+    make_sconce(-2.85, -23.94, 18.02, true)
+    | add(make_sconce( 2.85, -23.94, 18.02, true))
+    | add(make_sconce(-1.55, -17.44, 18.02, true))
+    | add(make_sconce( 1.55, -17.44, 18.02, true))
+    | add(make_sconce(-3.12, -20.80, 18.02, true))
+    | add(make_sconce( 3.12, -20.80, 18.02, true))
+    | add(make_sconce(-0.85, -23.92, 18.02, false))
+    | add(make_sconce( 1.05, -23.92, 18.02, false))
+)
+
+panel_lights = (
+    _sw_base
+    | add([_sw_body, _sw_desk, _sw_bays, _sw_dials_brass, _sw_dials_glass, _sw_knobs])
+    | add([_ind_green, _ind_amber, _ind_red, _battle_lamps])
+    | smooth(24)
+)

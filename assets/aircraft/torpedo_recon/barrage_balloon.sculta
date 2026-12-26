@@ -1,0 +1,154 @@
+# ==============================================================================
+# WWII Barrage Balloon (barrage_balloon)
+# Sculta Z-up, +Y = nose/forward, +X = starboard, +Z = up, envelope CG (0,0,0)
+# Length ~7.50 m | Envelope max diameter ~3.00 m | Multi-part watertight
+# ==============================================================================
+
+scene = true
+
+# --- Materials (RAF/Allied Doped Aluminum Silver-Gray Fabric & Steel Rigging) ---
+def m_env(x)        = x | mat("envelope_silver", color=(0.66, 0.69, 0.72), metallic=0.34, roughness=0.48)
+def m_fin(x)        = x | mat("fin_silver",      color=(0.61, 0.64, 0.68), metallic=0.30, roughness=0.52)
+def m_seam(x)       = x | mat("gore_seam",       color=(0.42, 0.45, 0.49), metallic=0.22, roughness=0.64)
+def m_nose(x)       = x | mat("nose_patch",      color=(0.68, 0.28, 0.18), metallic=0.18, roughness=0.54)
+def m_patch(x)      = x | mat("rig_patch",       color=(0.30, 0.32, 0.35), metallic=0.15, roughness=0.72)
+def m_rope(x)       = x | mat("rigging_rope",    color=(0.28, 0.25, 0.21), metallic=0.30, roughness=0.78)
+def m_steel(x)      = x | mat("steel_hw",        color=(0.36, 0.39, 0.43), metallic=0.86, roughness=0.30)
+def m_cable(x)      = x | mat("anchor_wire",     color=(0.18, 0.20, 0.23), metallic=0.82, roughness=0.38)
+def m_pennant(x)    = x | mat("warn_marker",     color=(0.86, 0.56, 0.14), metallic=0.06, roughness=0.58)
+
+# ==============================================================================
+# PART 1: envelope (aerodynamic teardrop gasbag + 4 puffy stabilizer tail fins)
+# ==============================================================================
+# Revolved along Z from -3.75 (tail tip) to +3.75 (nose cap), then rot(-90,0,0) -> +Y!
+_hull = revolve([
+    (0.0,   -3.75),
+    (0.14,  -3.64),
+    (0.32,  -3.38),
+    (0.54,  -2.96),
+    (0.76,  -2.46),
+    (0.98,  -1.88),
+    (1.18,  -1.26),
+    (1.34,  -0.60),
+    (1.45,   0.05),
+    (1.50,   0.68),
+    (1.49,   1.28),
+    (1.40,   1.84),
+    (1.24,   2.36),
+    (1.00,   2.84),
+    (0.70,   3.24),
+    (0.42,   3.52),
+    (0.20,   3.68),
+    (0.0,    3.75),
+], segs=44) | rot(-90, 0, 0) | m_env() | smooth(60)
+
+# Reinforced nose mooring cap & subtle doped fabric seam rings
+_nose_cap = revolve([
+    (0.0,   3.44),
+    (0.52,  3.44),
+    (0.44,  3.53),
+    (0.22,  3.69),
+    (0.0,   3.77),
+], segs=32) | rot(-90, 0, 0) | m_nose() | smooth(45)
+
+_nose_ring = torus(0.52, 0.035, segs=32, rings=10) | rot(90, 0, 0) | move(0, 3.44, 0) | m_steel()
+
+# Subtle gore reinforcement seam bands wrapping the envelope
+_band1 = torus(1.455, 0.022, segs=44, rings=10) | rot(90, 0, 0) | move(0,  0.10, 0) | m_seam()
+_band2 = torus(1.425, 0.022, segs=44, rings=10) | rot(90, 0, 0) | move(0,  1.68, 0) | m_seam()
+_band3 = torus(1.175, 0.022, segs=44, rings=10) | rot(90, 0, 0) | move(0, -1.26, 0) | m_seam()
+
+# Puffy inflated stabilizer fin (horizontal right side, then radial x4 at 90 deg)
+# Cross-section: thick bulbous rounded pillow lobe along Z from tail forward!
+def _fin_ring(x_in, x_out, half_t, n=18) = [
+    (
+        (x_in + x_out) * 0.5 + (x_out - x_in) * 0.5 * cos(2 * pi * i / n),
+        half_t * sin(2 * pi * i / n) * (0.85 + 0.15 * max(0, cos(2 * pi * i / n)))
+    )
+    for i in range(n)
+]
+
+# Single puffy fin built in +X, swept smoothly with 12 stations along Y (-0.98 to -3.62)
+_fin_one = loft([
+    (-3.62, _fin_ring(0.10, 0.72, 0.12, 20)),
+    (-3.50, _fin_ring(0.18, 1.08, 0.19, 22)),
+    (-3.34, _fin_ring(0.26, 1.40, 0.26, 22)),
+    (-3.12, _fin_ring(0.36, 1.70, 0.31, 22)),
+    (-2.86, _fin_ring(0.44, 1.90, 0.35, 22)),
+    (-2.58, _fin_ring(0.50, 2.00, 0.36, 22)),
+    (-2.28, _fin_ring(0.54, 2.02, 0.36, 22)),
+    (-1.98, _fin_ring(0.60, 1.96, 0.34, 22)),
+    (-1.70, _fin_ring(0.68, 1.82, 0.30, 22)),
+    (-1.42, _fin_ring(0.76, 1.62, 0.25, 22)),
+    (-1.18, _fin_ring(0.84, 1.38, 0.19, 20)),
+    (-0.98, _fin_ring(0.88, 1.16, 0.12, 20)),
+], t=0.0) | rot(-90, 0, 0) | m_fin() | smooth(60)
+
+# 4 cruciform puffy tail fins (0°, 90°, 180°, 270° around Y flight axis!)
+_fins = [
+    _fin_one | rot(0, i * 90, 0)
+    for i in range(4)
+]
+
+# Belly suspension fabric patch strips along port & starboard flanks
+_patch_pts_y = [1.85, 1.05, 0.20, -0.65, -1.45]
+_patch_pts_r = [1.39, 1.50, 1.47, 1.32, 1.10]
+_patches_r = [
+    sphere(0.11, segs=14, rings=10) | scale(0.45, 1.65, 1.0) | move(_patch_pts_r[k] * 0.78, _patch_pts_y[k], -_patch_pts_r[k] * 0.62) | m_patch()
+    for k in range(len(_patch_pts_y))
+]
+_patches_l = [p | mirror(x) | m_patch() for p in _patches_r]
+
+# Aft inflation / rudder pressure cap dot on rear tip
+_tail_cap = sphere(0.10, segs=16, rings=10) | move(0, -3.72, 0) | m_seam()
+
+envelope = add([_hull, _nose_cap, _nose_ring, _band1, _band2, _band3, _tail_cap] + _fins + _patches_r + _patches_l)
+
+# ==============================================================================
+# PART 2: rigging_harness (belly catenary suspension ropes + junction spreader ring)
+# ==============================================================================
+_jx = 0.0
+_jy = 0.22
+_jz = -2.55
+
+# Upper rigging spreader ring & shackle block beneath the balloon belly
+_j_ring = torus(0.16, 0.032, segs=24, rings=12) | move(_jx, _jy, _jz) | m_steel() | smooth(45)
+_j_hub = cyl(0.068, 0.18, segs=18, axis=z) | move(_jx, _jy, _jz - 0.11) | m_steel()
+_j_clevis = torus(0.072, 0.022, segs=18, rings=10) | rot(90, 0, 0) | move(_jx, _jy, _jz - 0.22) | m_steel()
+
+# Taut straight tensioned rigging bridle lines converging from flank patches to junction ring
+_lines_r = [
+    tube([
+        (_patch_pts_r[k] * 0.78, _patch_pts_y[k], -_patch_pts_r[k] * 0.62),
+        (_jx + 0.13 * cos((k - 2) * 0.42), _jy + 0.13 * sin((k - 2) * 0.42), _jz + 0.02),
+    ], r=0.024, segs=10) | m_rope()
+    for k in range(len(_patch_pts_y))
+]
+_lines_l = [l | mirror(x) | m_rope() for l in _lines_r]
+
+# Aft stabilizing line tied taut from bottom tail fin curve to junction ring
+_aft_line = tube([
+    (0.0, -2.05, -1.48),
+    (_jx, _jy - 0.14, _jz),
+], r=0.022, segs=10) | m_rope()
+
+# Forward mooring bridle line taut from nose belly curve to junction ring
+_fwd_line = tube([
+    (0.0, 2.55, -1.06),
+    (_jx, _jy + 0.14, _jz),
+], r=0.022, segs=10) | m_rope()
+
+rigging_harness = add([_j_ring, _j_hub, _j_clevis, _aft_line, _fwd_line] + _lines_r + _lines_l)
+
+# ==============================================================================
+# PART 3: anchor_cable (thin steel tether cable extending down from shackle)
+# ==============================================================================
+_cable_top = _jz - 0.22
+_cable_bot = -5.75
+
+_cable_main = cyl(0.020, _cable_top - _cable_bot, segs=12, axis=z) | move(_jx, _jy, (_cable_top + _cable_bot) * 0.5) | m_cable()
+_swivel_top = cyl(0.048, 0.14, segs=16, axis=z) | move(_jx, _jy, _cable_top - 0.12) | m_steel()
+_marker_mid = cone(0.065, 0.065, 0.22, segs=14) | move(_jx, _jy, -4.10) | m_pennant()
+_thimble_end = torus(0.058, 0.018, segs=16, rings=10) | rot(90, 0, 0) | move(_jx, _jy, _cable_bot) | m_steel()
+
+anchor_cable = add([_cable_main, _swivel_top, _marker_mid, _thimble_end]) | pivot((_jx, _jy, _cable_top))

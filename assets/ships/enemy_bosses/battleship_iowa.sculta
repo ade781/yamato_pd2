@@ -1,0 +1,168 @@
+﻿# ==============================================================================
+# USS Iowa-class Fast Battleship (Enemy Boss - Scaled Tactical WWII)
+# Coordinates: Sculta Z-up, +Y bow (forward -> -Z in Godot), waterline z = 0.0
+# Dimensions: ~64.0 m length (y: -32..+32), ~9.2 m beam (x: -4.6..+4.6), draft -2.1 m
+# Pivoted Turret Groups: turret_f0, turret_f1 (superfiring), turret_r0 (aft)
+# ==============================================================================
+
+# --- Materials (US Navy WWII Measure 21 / Haze Grey) ---
+def m_red(g)   = g | mat("oxide_red",    color=(0.48, 0.14, 0.11), metallic=0.06, roughness=0.68)
+def m_boot(g)  = g | mat("boot_top",     color=(0.09, 0.10, 0.12), metallic=0.10, roughness=0.55)
+def m_hull(g)  = g | mat("haze_grey",    color=(0.43, 0.47, 0.52), metallic=0.18, roughness=0.56)
+def m_super(g) = g | mat("light_grey",   color=(0.53, 0.57, 0.62), metallic=0.16, roughness=0.54)
+def m_deck(g)  = g | mat("deck_blue",    color=(0.16, 0.21, 0.29), metallic=0.06, roughness=0.78)
+def m_dark(g)  = g | mat("gunmetal",     color=(0.17, 0.19, 0.22), metallic=0.68, roughness=0.38)
+def m_soot(g)  = g | mat("soot_black",   color=(0.08, 0.09, 0.10), metallic=0.12, roughness=0.72)
+def m_glass(g) = g | mat("bridge_glass", color=(0.06, 0.10, 0.15), metallic=0.35, roughness=0.16)
+def m_bag(g)   = g | mat("blast_bag",    color=(0.12, 0.12, 0.13), metallic=0.04, roughness=0.88)
+def m_brass(g) = g | mat("bronze",       color=(0.64, 0.47, 0.22), metallic=0.82, roughness=0.34)
+def m_radar(g) = g | mat("radar_grey",   color=(0.60, 0.64, 0.68), metallic=0.45, roughness=0.42)
+
+# --- Parametric Hull Half-Beam Helper (strictly CCW from stern -31.8 to bow +32.0) ---
+def clamp_min(v, lo) = v if v > lo else lo
+def hb(w, sx, bx) = clamp_min(w * sx + bx, 0.08)
+
+def hull_ring(sy, sx, bx=0.0) = [(0.0, -31.8 * sy), (hb(2.25, sx, bx), -31.2 * sy), (hb(3.15, sx, bx), -27.5 * sy), (hb(3.95, sx, bx), -22.5 * sy), (hb(4.42, sx, bx), -16.0 * sy), (hb(4.60, sx, bx), -8.0 * sy), (hb(4.60, sx, bx), 0.0), (hb(4.54, sx, bx), 8.0 * sy), (hb(4.15, sx, bx), 14.5 * sy), (hb(3.20, sx, bx), 20.5 * sy), (hb(2.05, sx, bx), 25.5 * sy), (hb(1.02, sx, bx), 29.0 * sy), (hb(0.34, sx, bx), 31.2 * sy), (0.0, 32.0 * sy), (-hb(0.34, sx, bx), 31.2 * sy), (-hb(1.02, sx, bx), 29.0 * sy), (-hb(2.05, sx, bx), 25.5 * sy), (-hb(3.20, sx, bx), 20.5 * sy), (-hb(4.15, sx, bx), 14.5 * sy), (-hb(4.54, sx, bx), 8.0 * sy), (-hb(4.60, sx, bx), 0.0), (-hb(4.60, sx, bx), -8.0 * sy), (-hb(4.42, sx, bx), -16.0 * sy), (-hb(3.95, sx, bx), -22.5 * sy), (-hb(3.15, sx, bx), -27.5 * sy), (-hb(2.25, sx, bx), -31.2 * sy)]
+
+# Underwater hull (z = -2.10 keel to z = 0.0 waterline)
+hull_lower = loft([(-2.10, hull_ring(0.84, 0.56)), (-1.85, hull_ring(0.90, 0.78)), (-1.35, hull_ring(0.95, 0.91)), (-0.75, hull_ring(0.98, 0.97)), (-0.12, hull_ring(1.00, 1.00)), (0.02, hull_ring(1.00, 1.00))]) | m_red()
+
+# Boot-topping dark waterline stripe
+boot_top = loft([(-0.22, hull_ring(1.00, 1.00, 0.045)), (0.24, hull_ring(1.00, 1.00, 0.045))]) | m_boot()
+
+# Main upper hull sides (subtle clipper flare)
+hull_upper = loft([(0.00, hull_ring(1.000, 0.990)), (1.10, hull_ring(1.005, 1.005)), (2.15, hull_ring(1.012, 1.015)), (2.62, hull_ring(1.018, 1.022))]) | m_hull()
+
+# Forward clipper bow raised sheer (Iowa bow sweeps upward toward y=+32.8)
+_bow_bot = [(0.0, 32.35), (0.38, 31.2), (1.06, 29.0), (2.10, 25.5), (3.24, 20.5), (4.20, 14.5), (4.58, 10.5), (-4.58, 10.5), (-4.20, 14.5), (-3.24, 20.5), (-2.10, 25.5), (-1.06, 29.0), (-0.38, 31.2)]
+_bow_top = [(0.0, 32.90), (0.45, 31.6), (1.25, 29.0), (2.30, 25.4), (3.45, 20.5), (4.32, 14.8), (4.62, 10.5), (-4.62, 10.5), (-4.32, 14.8), (-3.45, 20.5), (-2.30, 25.4), (-1.25, 29.0), (-0.45, 31.6)]
+_bow_sheer_cut = box(14.0, 30.0, 4.0) | move(0.0, 15.0, 4.88) | rot(-2.9, 0, 0)
+bow_sheer = (loft([(2.54, _bow_bot), (3.72, _bow_top)]) | cut(_bow_sheer_cut)) | m_hull()
+
+# Main dark-blue weather deck plate
+deck_main = loft([(2.56, hull_ring(1.006, 0.992)), (2.74, hull_ring(1.006, 0.992))]) | m_deck()
+
+# Raised bow weather deck matching sheer angle
+_bow_deck_pts = [(0.0, 32.55), (0.40, 31.3), (1.16, 29.0), (2.18, 25.4), (3.30, 20.5), (4.22, 14.8), (4.50, 10.6), (-4.50, 10.6), (-4.22, 14.8), (-3.30, 20.5), (-2.18, 25.4), (-1.16, 29.0), (-0.40, 31.3)]
+bow_deck = extrude2d(_bow_deck_pts, -0.09, 0.09) | move(0.0, -21.0, 0.0) | rot(2.9, 0, 0) | move(0.0, 21.0, 3.16) | m_deck()
+
+# Bow V-breakwater wave shield & anchors
+bow_breakwater = (box(0.24, 3.25, 0.68) | rot(0, 0, -48) | move(1.12, 22.8, 3.42)) | add(box(0.24, 3.25, 0.68) | rot(0, 0, 48) | move(-1.12, 22.8, 3.42)) | m_super()
+
+anchors = (box(0.46, 0.68, 0.98) | rot(0, 18, 0) | move(1.92, 26.8, 2.22)) | add(box(0.46, 0.68, 0.98) | rot(0, -18, 0) | move(-1.92, 26.8, 2.22)) | m_dark()
+
+# Bow bullnose chock, bollards & stern capstan
+deck_fittings = (cyl(0.42, 0.56, segs=12) | move(0.0, 27.6, 3.55)) | add(cyl(0.22, 0.46, segs=10) | move(-1.10, 25.2, 3.36)) | add(cyl(0.22, 0.46, segs=10) | move(1.10, 25.2, 3.36)) | add(cyl(0.28, 0.44, segs=10) | move(0.00, -26.8, 2.94)) | add(cyl(0.20, 0.38, segs=10) | move(-1.60, -28.0, 2.90)) | add(cyl(0.20, 0.38, segs=10) | move(1.60, -28.0, 2.90)) | m_dark()
+
+# --- Underwater Propulsion: Twin Skegs, 4 Shafts/Props, Twin Rudders ---
+prop_skegs = (box(0.55, 6.2, 1.35) | move(-1.65, -23.0, -1.25)) | add(box(0.55, 6.2, 1.35) | move(1.65, -23.0, -1.25)) | m_red()
+
+def make_prop(px, py, pz, r) = (cyl(0.14, 0.52, segs=12, axis=y) | move(px, py, pz)) | add(box(0.09, 0.22, r * 2.0) | rot(26, 0, 0) | move(px, py, pz)) | add(box(r * 2.0, 0.22, 0.09) | rot(0, 26, 0) | move(px, py, pz))
+
+propellers = make_prop(-2.55, -24.5, -1.35, 0.56) | add(make_prop(2.55, -24.5, -1.35, 0.56)) | add(make_prop(-1.15, -27.3, -1.48, 0.58)) | add(make_prop(1.15, -27.3, -1.48, 0.58)) | m_brass()
+
+prop_shafts = (cyl(0.10, 4.2, segs=10, axis=y) | move(-2.55, -22.5, -1.35)) | add(cyl(0.10, 4.2, segs=10, axis=y) | move(2.55, -22.5, -1.35)) | add(cyl(0.10, 4.8, segs=10, axis=y) | move(-1.15, -25.0, -1.48)) | add(cyl(0.10, 4.8, segs=10, axis=y) | move(1.15, -25.0, -1.48)) | m_dark()
+
+rudders = (extrude2d([(-0.18, -29.2), (0.18, -29.2), (0.12, -26.8), (-0.12, -26.8)], -1.95, -0.35) | move(-1.15, 0.0, 0.0)) | add(extrude2d([(-0.18, -29.2), (0.18, -29.2), (0.12, -26.8), (-0.12, -26.8)], -1.95, -0.35) | move(1.15, 0.0, 0.0)) | m_red()
+
+# --- Fixed Main Turret Barbettes ---
+barbette_f0 = cyl(2.15, 1.35, segs=24) | move(0.0, 17.8, 2.52) | m_hull()
+barbette_f1 = cyl(2.20, 3.05, segs=24) | move(0.0, 11.4, 3.85) | m_hull()
+barbette_r0 = cyl(2.15, 1.25, segs=24) | move(0.0, -15.6, 2.38) | m_hull()
+
+# --- 16-inch/50 Mk 7 Triple Turret Macros ---
+def turret_house_geo() = loft([(0.0, [(-2.15, -2.85), (2.15, -2.85), (2.30, 0.45), (1.98, 2.15), (-1.98, 2.15), (-2.30, 0.45)]), (0.55, [(-2.22, -2.92), (2.22, -2.92), (2.35, 0.45), (1.95, 2.05), (-1.95, 2.05), (-2.35, 0.45)]), (1.62, [(-1.92, -2.75), (1.92, -2.75), (2.02, 0.30), (1.68, 1.25), (-1.68, 1.25), (-2.02, 0.30)]), (1.88, [(-1.72, -2.55), (1.72, -2.55), (1.80, 0.22), (1.50, 1.08), (-1.50, 1.08), (-1.80, 0.22)])]) | add(box(0.58, 0.86, 0.56) | move(-2.15, -1.65, 1.38)) | add(box(0.58, 0.86, 0.56) | move(2.15, -1.65, 1.38))
+def turret_roof_geo() = extrude2d([(-1.66, -2.48), (1.66, -2.48), (1.72, 0.18), (1.44, 1.00), (-1.44, 1.00), (-1.72, 0.18)], 1.85, 1.98)
+def one_bag(bx) = cone(0.36, 0.25, 0.68, segs=12) | rot(-90, 0, 0) | move(bx, 1.68, 0.96)
+def turret_bags_geo() = one_bag(-1.05) | add(one_bag(0.0)) | add(one_bag(1.05))
+def one_16in(bx, el) = (cone(0.20, 0.135, 8.6, segs=14) | rot(-90, 0, 0) | add(cyl(0.155, 0.34, segs=14, axis=y) | move(0.0, 4.30, 0.0)) | move(0.0, 4.25, 0.0) | rot(el, 0, 0) | move(bx, 1.55, 0.96))
+def turret_barrels_geo(el) = one_16in(-1.05, el) | add(one_16in(0.0, el)) | add(one_16in(1.05, el))
+
+# Turret #1 (Forward lower) â€” pivot at (0, 17.8, 3.12)
+turret_f0_body    = turret_house_geo() | move(0.0, 17.8, 3.12) | m_super()
+turret_f0_roof    = turret_roof_geo()  | move(0.0, 17.8, 3.12) | m_deck()
+turret_f0_bags    = turret_bags_geo()  | move(0.0, 17.8, 3.12) | m_bag()
+turret_f0_barrels = turret_barrels_geo(7.5) | move(0.0, 17.8, 3.12) | m_dark()
+group("turret_f0", ["turret_f0_body", "turret_f0_roof", "turret_f0_bags", "turret_f0_barrels"], pivot=(0.0, 17.8, 3.12))
+
+# Turret #2 (Forward superfiring) â€” pivot at (0, 11.4, 5.26)
+turret_f1_body    = turret_house_geo() | move(0.0, 11.4, 5.26) | m_super()
+turret_f1_roof    = turret_roof_geo()  | move(0.0, 11.4, 5.26) | m_deck()
+turret_f1_bags    = turret_bags_geo()  | move(0.0, 11.4, 5.26) | m_bag()
+turret_f1_barrels = turret_barrels_geo(9.5) | move(0.0, 11.4, 5.26) | m_dark()
+group("turret_f1", ["turret_f1_body", "turret_f1_roof", "turret_f1_bags", "turret_f1_barrels"], pivot=(0.0, 11.4, 5.26))
+
+# Turret #3 (Aft facing -Y) â€” pivot at (0, -15.6, 2.86)
+turret_r0_body    = turret_house_geo() | rot(0, 0, 180) | move(0.0, -15.6, 2.86) | m_super()
+turret_r0_roof    = turret_roof_geo()  | rot(0, 0, 180) | move(0.0, -15.6, 2.86) | m_deck()
+turret_r0_bags    = turret_bags_geo()  | rot(0, 0, 180) | move(0.0, -15.6, 2.86) | m_bag()
+turret_r0_barrels = turret_barrels_geo(7.5) | rot(0, 0, 180) | move(0.0, -15.6, 2.86) | m_dark()
+group("turret_r0", ["turret_r0_body", "turret_r0_roof", "turret_r0_bags", "turret_r0_barrels"], pivot=(0.0, -15.6, 2.86))
+
+# --- Superstructure Deckhouses (Multi-Tier Citadel) ---
+_ss0_pts = [(-2.80, -12.6), (2.80, -12.6), (3.25, -9.0), (3.25, 4.8), (2.65, 8.2), (1.45, 9.2), (-1.45, 9.2), (-2.65, 8.2), (-3.25, 4.8), (-3.25, -9.0)]
+super_l1 = extrude2d(_ss0_pts, 2.66, 5.05) | m_super()
+super_l1_deck = extrude2d([(-2.86, -12.66), (2.86, -12.66), (3.30, -9.0), (3.30, 4.8), (2.70, 8.2), (1.48, 9.25), (-1.48, 9.25), (-2.70, 8.2), (-3.30, 4.8), (-3.30, -9.0)], 5.02, 5.18) | m_deck()
+
+_ss1_pts = [(-2.25, -10.5), (2.25, -10.5), (2.60, -6.5), (2.60, 4.6), (2.00, 7.0), (-2.00, 7.0), (-2.60, 4.6), (-2.60, -6.5)]
+super_l2 = extrude2d(_ss1_pts, 5.12, 7.10) | m_super()
+super_l2_deck = extrude2d([(-2.30, -10.55), (2.30, -10.55), (2.66, -6.5), (2.66, 4.6), (2.05, 7.05), (-2.05, 7.05), (-2.66, 4.6), (-2.66, -6.5)], 7.08, 7.22) | m_deck()
+
+# Armored Conning Tower Drum + Tiered Forward Bridge Citadel
+conning_base = extrude2d([(-1.95, 1.4), (1.95, 1.4), (2.15, 4.6), (1.55, 6.2), (-1.55, 6.2), (-2.15, 4.6)], 7.15, 9.15) | add(cyl(1.48, 2.35, segs=20) | move(0.0, 5.0, 8.35)) | m_super()
+
+# Wide Port/Starboard Bridge Wings
+bridge_wings = (box(7.8, 2.1, 0.92) | move(0.0, 4.4, 9.02)) | add(box(1.15, 2.4, 1.10) | move(-3.55, 4.4, 9.25)) | add(box(1.15, 2.4, 1.10) | move(3.55, 4.4, 9.25)) | m_super()
+
+# Bridge glazing dark window strip
+bridge_glass = (box(3.5, 0.28, 0.42) | move(0.0, 6.18, 8.65)) | add(box(4.0, 0.28, 0.44) | move(0.0, 5.42, 10.62)) | m_glass()
+
+# Upper Navigating Bridge & Fire Control Tower
+bridge_upper = extrude2d([(-1.82, 1.9), (1.82, 1.9), (1.95, 4.9), (1.35, 5.6), (-1.35, 5.6), (-1.95, 4.9)], 9.12, 11.15) | add(extrude2d([(-1.35, 2.35), (1.35, 2.35), (1.42, 4.75), (-1.42, 4.75)], 11.10, 12.65)) | m_super()
+
+bridge_decks = (box(7.92, 2.22, 0.14) | move(0.0, 4.4, 9.48)) | add(extrude2d([(-1.88, 1.85), (1.88, 1.85), (2.00, 4.95), (1.40, 5.65), (-1.40, 5.65), (-2.00, 4.95)], 11.12, 11.24)) | add(extrude2d([(-1.42, 2.30), (1.42, 2.30), (1.48, 4.80), (-1.48, 4.80)], 12.62, 12.74)) | m_deck()
+
+# --- Forward Tripod Mainmast & SK Air-Search Radar ---
+fore_mast = (cone(0.32, 0.12, 7.6, segs=12) | move(0.0, 2.65, 16.45)) | add(cyl(0.10, 6.2, segs=8) | rot(18, -14, 0) | move(-0.62, 1.95, 14.3)) | add(cyl(0.10, 6.2, segs=8) | rot(18, 14, 0) | move(0.62, 1.95, 14.3)) | add(cyl(0.92, 0.35, segs=16) | move(0.0, 2.65, 16.0)) | add(box(6.2, 0.16, 0.16) | move(0.0, 2.65, 15.1)) | add(box(3.8, 0.14, 0.14) | move(0.0, 2.65, 18.6)) | add(cyl(0.06, 2.8, segs=8) | move(0.0, 2.65, 21.1)) | m_super()
+
+# Mk 37 Fire Control Directors
+def make_mk37(mx, my, mz, yaw=0.0) = ((box(1.55, 1.85, 1.15) | move(0.0, 0.0, 0.58)) | add(box(2.65, 0.32, 0.32) | move(0.0, -0.15, 0.72)) | add(cyl(0.58, 0.55, segs=12) | move(0.0, 0.0, -0.25)) | rot(0, 0, yaw) | move(mx, my, mz))
+
+director_f = make_mk37(0.0, 4.15, 12.95, 0.0) | m_super()
+director_r = make_mk37(0.0, -9.35, 7.65, 180.0) | m_super()
+
+# Radar dishes (Mk 12/22 on directors + large SK bedspring lattice)
+radars = (box(1.45, 0.16, 0.65) | move(0.0, 4.25, 14.35)) | add(cyl(0.14, 0.38, segs=10) | move(0.0, 4.15, 14.08)) | add(box(1.35, 0.16, 0.60) | move(0.0, -9.45, 9.00)) | add(box(3.4, 0.18, 1.85) | move(0.0, 2.92, 17.55)) | add(box(3.6, 0.24, 0.16) | move(0.0, 2.96, 18.45)) | add(box(3.6, 0.24, 0.16) | move(0.0, 2.96, 16.65)) | m_radar()
+
+# Aft fire-control mast
+aft_mast = (cone(0.24, 0.10, 6.2, segs=10) | move(0.0, -8.35, 10.25)) | add(box(3.4, 0.14, 0.14) | move(0.0, -8.35, 12.1)) | add(cyl(0.06, 2.4, segs=8) | move(0.0, -8.35, 14.2)) | m_super()
+
+# --- 2x Iconic Raked Streamlined Funnels (Cerobong Miring) ---
+def make_funnel(fy, z0, h) = extrude2d(ellipse2d(1.22, 2.55, segs=24), 0.0, h) | deform("shear", axis=z, angle=-10, dir="-y", subdivs=6) | move(0.0, fy, z0)
+
+funnel_f = make_funnel(-0.35, 5.05, 6.85) | m_hull()
+funnel_r = make_funnel(-6.45, 5.05, 6.25) | m_hull()
+
+funnel_caps = (extrude2d(ellipse2d(1.26, 2.60, segs=24), 0.0, 1.15) | deform("shear", axis=z, angle=-10, dir="-y", subdivs=4) | move(0.0, -1.38, 10.85)) | add(extrude2d(ellipse2d(1.26, 2.60, segs=24), 0.0, 1.05) | deform("shear", axis=z, angle=-10, dir="-y", subdivs=4) | move(0.0, -7.38, 10.30)) | m_soot()
+
+funnel_collars = (extrude2d(ellipse2d(1.62, 2.85, segs=20), 0.0, 0.25) | move(0.0, -6.95, 7.65)) | add(extrude2d(ellipse2d(1.52, 2.75, segs=20), 0.0, 0.24) | move(0.0, -0.75, 7.95)) | m_deck()
+
+# --- Sponson 5-inch/38 Twin Secondary Turrets (5 per side = 10 total!) ---
+_sec_pos = [(3.75, 4.2, 4.95, 1), (-3.75, 4.2, 4.95, -1), (3.92, 0.6, 3.65, 1), (-3.92, 0.6, 3.65, -1), (3.85, -3.2, 4.95, 1), (-3.85, -3.2, 4.95, -1), (3.92, -6.8, 3.65, 1), (-3.92, -6.8, 3.65, -1), (3.55, -10.2, 4.95, 1), (-3.55, -10.2, 4.95, -1)]
+
+sec_sponsons = union([cyl(1.05, 1.35, segs=12) | move(sx, sy, sz - 0.65) for (sx, sy, sz, ss) in _sec_pos]) | m_hull()
+sec_turrets  = union([box(1.38, 1.48, 0.92) | move(sx, sy, sz + 0.45) for (sx, sy, sz, ss) in _sec_pos]) | m_super()
+sec_barrels  = union([(cyl(0.068, 2.15, segs=8, axis=x) | move(sx + ss * 1.15, sy - 0.24, sz + 0.56)) | add(cyl(0.068, 2.15, segs=8, axis=x) | move(sx + ss * 1.15, sy + 0.24, sz + 0.56)) for (sx, sy, sz, ss) in _sec_pos]) | m_dark()
+
+# --- AA Gun Tubs (Bofors 40mm quad mounts) ---
+def make_aa_tub(ax, ay, az) = pipe(0.88, 0.72, 0.52, segs=14) | add(cyl(0.86, 0.16, segs=14) | move(0, 0, -0.18)) | move(ax, ay, az)
+
+aa_tubs = make_aa_tub(-2.85, 15.6, 2.98) | add(make_aa_tub(2.85, 15.6, 2.98)) | add(make_aa_tub(0.00, 22.1, 3.45)) | add(make_aa_tub(-2.75, -18.5, 2.98)) | add(make_aa_tub(2.75, -18.5, 2.98)) | add(make_aa_tub(0.00, -22.2, 2.98)) | m_super()
+
+# --- 2x Stern Aircraft Catapults & Boat Crane ---
+def make_catapult(cx, cy, cz, yaw_deg) = ((box(0.72, 1.35, 0.85) | move(0.0, 0.0, 0.42)) | add(box(0.58, 6.20, 0.30) | move(0.0, -2.0, 0.96)) | add(box(0.14, 6.20, 0.18) | move(-0.24, -2.0, 1.18)) | add(box(0.14, 6.20, 0.18) | move(0.24, -2.0, 1.18)) | rot(0, 0, yaw_deg) | move(cx, cy, cz))
+
+catapults = make_catapult(-2.55, -25.2, 2.72, -14.0) | add(make_catapult(2.55, -25.2, 2.72, 14.0)) | m_dark()
+
+stern_crane = (cyl(0.28, 1.65, segs=12) | move(0.0, -30.1, 3.45)) | add(box(0.24, 5.2, 0.30) | rot(26, 0, 0) | move(0.0, -28.0, 4.95)) | m_super()
+

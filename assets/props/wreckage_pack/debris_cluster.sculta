@@ -1,0 +1,89 @@
+# WWII Floating Naval Wreckage Cluster (~5.5m x 4.5m footprint)
+# Splintered deck planks, 2 steel oil drums, wooden supply crate, rusted lifebuoy ring
+# Every item is a cleanly separated watertight part resting around z=0.0
+
+units("m")
+
+def m_plank(g) = g | mat("wreck_plank", color=(0.39, 0.27, 0.17), metallic=0.0, roughness=0.88)
+def m_char_wood(g) = g | mat("wreck_char_wood", color=(0.18, 0.13, 0.10), metallic=0.0, roughness=0.94)
+def m_crate(g) = g | mat("crate_timber", color=(0.50, 0.37, 0.22), metallic=0.0, roughness=0.86)
+def m_drum_grey(g) = g | mat("drum_steel_grey", color=(0.25, 0.29, 0.32), metallic=0.68, roughness=0.58)
+def m_drum_rust(g) = g | mat("drum_oxide_rust", color=(0.44, 0.19, 0.12), metallic=0.45, roughness=0.72)
+def m_buoy_red(g) = g | mat("buoy_rust_red", color=(0.64, 0.19, 0.13), metallic=0.05, roughness=0.78)
+def m_buoy_cream(g) = g | mat("buoy_strap_cream", color=(0.82, 0.77, 0.66), metallic=0.0, roughness=0.88)
+def m_iron(g) = g | mat("wreck_iron", color=(0.16, 0.17, 0.18), metallic=0.78, roughness=0.54)
+
+# 1. Long splintered deck plank cluster (~3.2m long) resting at (-0.75, 1.48)
+_pa_1 = extrude2d([(-1.55, -0.14), (1.32, -0.14), (1.62, -0.02), (1.18, 0.13), (-1.42, 0.14)], 0.0, 0.075)
+_pa_2 = extrude2d([(-1.25, 0.15), (1.10, 0.15), (1.38, 0.28), (0.95, 0.38), (-1.38, 0.38)], 0.0, 0.072)
+_pa_strap = box(0.08, 0.56, 0.09, at=(-0.45, 0.12, 0.045))
+plank_a = (_pa_1 | add(_pa_2) | add(_pa_strap) | rot(0, 0, 12) | move(-0.75, 1.48, 0.0)) | m_plank()
+
+# 2. Medium splintered timber beam (~2.2m long) resting at (-1.92, -0.45)
+_pb_body = extrude2d([(-1.08, -0.12), (0.92, -0.12), (1.15, 0.02), (0.86, 0.12), (-1.02, 0.12)], 0.0, 0.11)
+_pb_bolt1 = cyl(0.024, 0.14, segs=6, z0=0.0, at=(-0.65, 0.0, 0.0))
+_pb_bolt2 = cyl(0.024, 0.14, segs=6, z0=0.0, at=(0.45, 0.0, 0.0))
+plank_b = (_pb_body | add(_pb_bolt1) | add(_pb_bolt2) | rot(0, 0, 72) | move(-1.92, -0.45, 0.0)) | m_plank()
+
+# 3. Broken decking pallet section (3 parallel weathered planks pinned across 2 cross battens) at (0.35, -1.32)
+_pc_slats = [
+    extrude2d([(-0.88, sy - 0.11), (0.72 + i * 0.08, sy - 0.11), (0.90 + i * 0.05, sy + 0.02), (0.68, sy + 0.11), (-0.82, sy + 0.11)], 0.06, 0.115)
+    for (i, sy) in [(0, -0.28), (1, 0.0), (2, 0.28)]
+]
+_pc_bat1 = box(0.11, 0.84, 0.062, at=(-0.48, 0.0, 0.031))
+_pc_bat2 = box(0.11, 0.84, 0.062, at=(0.32, 0.0, 0.031))
+plank_c = (add(_pc_slats) | add(_pc_bat1) | add(_pc_bat2) | rot(0, 0, -16) | move(0.35, -1.32, 0.0)) | m_plank()
+
+# 4. Small charred floating timber slat (~1.15m long) cleanly separated at (1.88, 0.26)
+_pd_body = extrude2d([(-0.56, -0.09), (0.48, -0.09), (0.60, 0.01), (0.40, 0.09), (-0.52, 0.09)], 0.0, 0.068)
+plank_d = (_pd_body | rot(0, 0, -8) | move(1.88, 0.26, 0.0)) | m_char_wood()
+
+# 5. Classic 55-gallon ribbed steel oil drum helper (horizontal lying at z=0.0 -> radius 0.295m)
+def make_oil_drum() = (
+    # Main cylinder body along Y (length 0.88m, radius 0.285m)
+    cyl(0.285, 0.88, segs=24, axis=y, at=(0.0, 0.0, 0.298))
+    # Rolled stiffener hoops/chimes (outer radius 0.298m rests cleanly on z=0.0!)
+    | add(cyl(0.298, 0.036, segs=24, axis=y, at=(0.0, -0.422, 0.298)))
+    | add(cyl(0.298, 0.036, segs=24, axis=y, at=(0.0, -0.145, 0.298)))
+    | add(cyl(0.298, 0.036, segs=24, axis=y, at=(0.0,  0.145, 0.298)))
+    | add(cyl(0.298, 0.036, segs=24, axis=y, at=(0.0,  0.422, 0.298)))
+    # Bung filler plugs on drum end cap (+Y)
+    | add(cyl(0.034, 0.032, segs=10, axis=y, at=(0.12, 0.448, 0.36)))
+    | add(cyl(0.022, 0.028, segs=10, axis=y, at=(-0.10, 0.448, 0.24)))
+    | smooth(40)
+)
+oil_drum_1 = (make_oil_drum() | rot(0, 0, -28) | move(-0.92, 0.14, 0.0)) | m_drum_grey()
+oil_drum_2 = (make_oil_drum() | rot(0, 0, 48) | move(0.62, 0.32, 0.0)) | m_drum_rust()
+
+# 6. Wooden WWII naval supply crate (~1.12m x 0.78m x 0.64m) at (1.58, 1.38)
+_c_core = box(0.98, 0.64, 0.54, at=(0.0, 0.0, 0.32))
+_c_frame_x = [
+    box(1.12, 0.075, 0.075, at=(0.0, sy * 0.352, sz))
+    for sy in [-1, 1] for sz in [0.038, 0.602]
+]
+_c_frame_y = [
+    box(0.075, 0.78, 0.075, at=(sx * 0.522, 0.0, sz))
+    for sx in [-1, 1] for sz in [0.038, 0.602]
+]
+_c_posts = [
+    box(0.075, 0.075, 0.64, at=(sx * 0.522, sy * 0.352, 0.32))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_c_diag_f = box(0.98, 0.045, 0.068) | rot(0, 26, 0) | move(0.0, -0.34, 0.32)
+_c_diag_b = box(0.98, 0.045, 0.068) | rot(0, -26, 0) | move(0.0,  0.34, 0.32)
+supply_crate = (_c_core | add(_c_frame_x) | add(_c_frame_y) | add(_c_posts) | add(_c_diag_f) | add(_c_diag_b) | rot(0, 0, -22) | move(1.62, 1.48, 0.0)) | m_crate()
+
+# 7. Small weathered rusted lifebuoy ring (~0.78m OD) with aged cream straps resting cleanly at (1.92, -0.68)
+_buoy_torus = torus(0.30, 0.095, segs=28, rings=16) | move(0.0, 0.0, 0.095)
+_buoy_straps = [
+    box(0.22, 0.095, 0.190, at=(0.30, 0.0, 0.095)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+_buoy_rope = torus(0.415, 0.015, segs=28, rings=8) | move(0.0, 0.0, 0.095)
+lifebuoy_ring = ((_buoy_torus | smooth(45)) | move(1.92, -0.68, 0.0)) | m_buoy_red()
+lifebuoy_straps = ((add(_buoy_straps) | add(_buoy_rope) | smooth(45)) | move(1.92, -0.68, 0.0)) | m_buoy_cream()
+
+assert grounded(plank_a, z=0.0), "debris plank_a must sit at z=0.0"
+assert grounded(oil_drum_1, z=0.0), "oil_drum_1 must sit at z=0.0"
+assert grounded(supply_crate, z=0.0), "supply_crate must sit at z=0.0"
+assert grounded(lifebuoy_ring, z=0.0), "lifebuoy_ring must sit at z=0.0"

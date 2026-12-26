@@ -1,0 +1,402 @@
+# F4U Corsair — WWII Carrier Fighter (Showcase Scale: ~4.2 m long, ~5.0 m wingspan)
+# Sculta Z-up, +Y = Nose / Forward flight direction (Godot -Z), CG centered near (0,0,0)
+# Parts: fuselage, wings (inverted gull), tail, propeller (3-blade + spinner at nose axis)
+
+# Materials
+_m_navy = [0.08, 0.14, 0.25]
+_m_belly = [0.60, 0.65, 0.72]
+_m_glare = [0.06, 0.07, 0.08]
+_m_white = [0.90, 0.91, 0.92]
+_m_insig_red = [0.76, 0.16, 0.16]
+_m_insig_blue = [0.10, 0.18, 0.36]
+_m_glass = [0.06, 0.13, 0.20]
+_m_metal = [0.58, 0.60, 0.63]
+_m_dark = [0.11, 0.12, 0.14]
+_m_yellow = [0.94, 0.76, 0.10]
+
+# Helper: elliptical cross-section loop in XY plane (for loft along Z -> rotated to Y)
+def oval(rx, rz, segs=24, z_off=0) = [(rx * cos(i * 2 * pi / segs), -z_off + rz * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# Airfoil loop in (x=-thickness, y=chord) for wing loft along Z -> rotated ry=+90 to X
+def naca_foil(c, t, le_y, z_off=0, n=8) = [(-(z_off + t * 0.52 * sin(pi * i / n) * (0.72 + 0.28 * cos(pi * i / n))), le_y - c * (0.5 - 0.5 * cos(pi * i / n))) for i in range(n + 1)] + [(-(z_off - t * 0.34 * sin(pi * (n - j) / n) * (0.72 + 0.28 * cos(pi * (n - j) / n))), le_y - c * (0.5 - 0.5 * cos(pi * (n - j) / n))) for j in range(1, n)]
+
+# ==============================================================================
+# 1. FUSELAGE (y from -1.92 tail end to +1.76 cowling front lip)
+# ==============================================================================
+_fuse_sections = [
+  (-1.90, oval(0.07, 0.14, 24, 0.06)),
+  (-1.55, oval(0.14, 0.21, 24, 0.05)),
+  (-1.05, oval(0.22, 0.28, 24, 0.04)),
+  (-0.55, oval(0.30, 0.34, 24, 0.02)),
+  (-0.10, oval(0.34, 0.36, 24, 0.00)),
+  (0.45,  oval(0.36, 0.37, 24, 0.00)),
+  (0.95,  oval(0.37, 0.37, 24, 0.00)),
+  (1.25,  oval(0.37, 0.37, 24, 0.00)),
+  (1.62,  oval(0.35, 0.35, 24, 0.00)),
+  (1.74,  oval(0.29, 0.29, 24, 0.00)),
+]
+
+_fuse_body = (
+  loft(_fuse_sections)
+  | rot(-90, 0, 0)
+  | mat("navy_sea_blue", color=_m_navy, metallic=0.28, roughness=0.34)
+  | smooth(42)
+)
+
+# Hollowed cowl front rim & dark recessed radial engine face inside
+_cowl_ring = (
+  revolve([(0.20, 1.60), (0.34, 1.60), (0.36, 1.67), (0.33, 1.75), (0.27, 1.77), (0.24, 1.72), (0.24, 1.62), (0.20, 1.62)], segs=28)
+  | rot(-90, 0, 0)
+  | mat("navy_cowl", color=_m_navy, metallic=0.32, roughness=0.30)
+  | smooth(42)
+)
+
+# Radial engine face (cylinder bank spokes behind cowl opening)
+_eng_core = (
+  cyl(0.25, 0.14, segs=24, axis="y")
+  | move(0, 1.63, 0)
+  | mat("engine_dark", color=_m_dark, metallic=0.72, roughness=0.45)
+)
+_eng_cyls = [
+  cyl(0.052, 0.11, segs=12, axis="z")
+  | move(0, 0, 0.20)
+  | rot(0, i * 40, 0)
+  | move(0, 1.65, 0)
+  | mat("engine_metal", color=_m_metal, metallic=0.78, roughness=0.38)
+  for i in range(9)
+]
+
+# Anti-glare matte black strip flush on top of nose
+_anti_glare = (
+  loft([
+    (0.32, oval(0.115, 0.018, 16, 0)),
+    (0.95, oval(0.125, 0.020, 16, 0)),
+    (1.52, oval(0.110, 0.018, 16, 0)),
+  ])
+  | rot(-90, 0, 0)
+  | move(0, 0, 0.358)
+  | mat("anti_glare", color=_m_glare, metallic=0.05, roughness=0.82)
+  | smooth(42)
+)
+
+# Exhaust stubs (3 per side behind cowl flaps)
+_exhaust_r = [
+  cyl(0.026, 0.14, segs=10, axis="x")
+  | rot(0, 0, -18)
+  | move(0.36, 0.96 - i * 0.12, -0.05 - i * 0.015)
+  | mat("exhaust", color=[0.22, 0.16, 0.13], metallic=0.75, roughness=0.55)
+  for i in range(3)
+]
+_exhaust_l = [e | mirror("x") for e in _exhaust_r]
+
+# Bubble/framed cockpit canopy (characteristic rearward Corsair position!)
+_canopy_glass = (
+  loft([
+    (-0.78, oval(0.11, 0.12, 20, 0.00)),
+    (-0.52, oval(0.17, 0.20, 20, 0.03)),
+    (-0.22, oval(0.18, 0.21, 20, 0.03)),
+    (0.02,  oval(0.15, 0.16, 20, 0.01)),
+    (0.18,  oval(0.08, 0.06, 20, -0.02)),
+  ])
+  | rot(-90, 0, 0)
+  | move(0, 0, 0.34)
+  | mat("canopy_glass", color=_m_glass, metallic=0.18, roughness=0.08)
+  | smooth(48)
+)
+
+_canopy_frame_front = (
+  torus(0.175, 0.016, segs=20, rings=8)
+  | scale(1.0, 1.12, 1.0)
+  | rot(90, 0, 0)
+  | move(0, -0.08, 0.36)
+  | mat("navy_frame", color=_m_navy, metallic=0.3, roughness=0.32)
+)
+_canopy_frame_mid = (
+  torus(0.185, 0.016, segs=20, rings=8)
+  | scale(1.0, 1.12, 1.0)
+  | rot(90, 0, 0)
+  | move(0, -0.34, 0.37)
+  | mat("navy_frame", color=_m_navy, metallic=0.3, roughness=0.32)
+)
+_canopy_frame_rear = (
+  torus(0.16, 0.016, segs=20, rings=8)
+  | scale(1.0, 1.10, 1.0)
+  | rot(90, 0, 0)
+  | move(0, -0.58, 0.36)
+  | mat("navy_frame", color=_m_navy, metallic=0.3, roughness=0.32)
+)
+
+# Spine fairing tapering behind canopy into vertical fin
+_spine = (
+  loft([
+    (-1.60, [(-0.04, -0.04), (0.04, -0.04), (0.02, 0.10), (-0.02, 0.10)]),
+    (-1.10, [(-0.09, -0.04), (0.09, -0.04), (0.05, 0.18), (-0.05, 0.18)]),
+    (-0.62, [(-0.14, -0.02), (0.14, -0.02), (0.09, 0.24), (-0.09, 0.24)]),
+  ])
+  | rot(-90, 0, 0)
+  | move(0, 0, 0.24)
+  | mat("navy_spine", color=_m_navy, metallic=0.28, roughness=0.34)
+  | smooth(35)
+)
+
+# Dorsal antenna mast behind cockpit
+_mast = (
+  box(0.022, 0.055, 0.30)
+  | rot(-14, 0, 0)
+  | move(0, -0.78, 0.56)
+  | mat("mast_dark", color=_m_dark, metallic=0.6, roughness=0.4)
+)
+
+# Subtle light grey belly fairing hugging curved underside of center fuselage
+_belly_fairing = (
+  loft([
+    (-0.72, oval(0.14, 0.04, 16, -0.25)),
+    (-0.18, oval(0.22, 0.055, 16, -0.31)),
+    (0.45,  oval(0.25, 0.062, 16, -0.33)),
+    (0.95,  oval(0.21, 0.050, 16, -0.32)),
+    (1.30,  oval(0.13, 0.030, 16, -0.29)),
+  ])
+  | rot(-90, 0, 0)
+  | mat("belly_grey", color=_m_belly, metallic=0.18, roughness=0.45)
+  | smooth(42)
+)
+
+# Fuselage side Star-and-Bar bands (crisp white bar + blue surround + red center dot)
+_bar_r = (
+  box(0.035, 0.42, 0.085)
+  | move(0.275, -0.96, 0.02)
+  | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45)
+)
+_bar_r_trim = (
+  box(0.028, 0.45, 0.115)
+  | move(0.272, -0.96, 0.02)
+  | mat("insig_blue", color=_m_insig_blue, metallic=0.08, roughness=0.45)
+)
+_roundel_r = (
+  cyl(0.115, 0.032, segs=20, axis="x")
+  | move(0.275, -0.96, 0.02)
+  | mat("insig_blue", color=_m_insig_blue, metallic=0.08, roughness=0.45)
+)
+_roundel_r_in = (
+  cyl(0.072, 0.038, segs=20, axis="x")
+  | move(0.277, -0.96, 0.02)
+  | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45)
+)
+_fus_insig_r = _bar_r | add(_bar_r_trim) | add(_roundel_r) | add(_roundel_r_in)
+_fus_insig_l = _fus_insig_r | mirror("x")
+
+# Ventral tailhook recess housing
+_hook = (
+  box(0.036, 0.40, 0.045)
+  | rot(6, 0, 0)
+  | move(0, -1.60, -0.10)
+  | mat("hook_dark", color=_m_dark, metallic=0.65, roughness=0.42)
+)
+
+fuselage = (
+  _fuse_body
+  | add(_cowl_ring)
+  | add(_eng_core)
+  | add(_eng_cyls)
+  | add(_anti_glare)
+  | add(_exhaust_r)
+  | add(_exhaust_l)
+  | add(_canopy_glass)
+  | add(_canopy_frame_front)
+  | add(_canopy_frame_mid)
+  | add(_canopy_frame_rear)
+  | add(_spine)
+  | add(_mast)
+  | add(_belly_fairing)
+  | add(_fus_insig_r)
+  | add(_fus_insig_l)
+  | add(_hook)
+  | smooth(40)
+)
+
+# ==============================================================================
+# 2. WINGS — ICONIC INVERTED GULL WING (W-shape front profile!)
+# ==============================================================================
+_wing_r_mesh = (
+  loft([
+    # span_x, naca_foil(chord, thick, le_y, z_off)
+    (0.08,  naca_foil(1.16, 0.22, 0.66, -0.08)),
+    (0.32,  naca_foil(1.12, 0.20, 0.64, -0.18)),
+    (0.70,  naca_foil(1.06, 0.18, 0.60, -0.34)),  # Inverted gull elbow (lowest point!)
+    (0.90,  naca_foil(1.02, 0.16, 0.58, -0.35)),  # Smooth bend bottom
+    (1.22,  naca_foil(0.96, 0.14, 0.54, -0.25)),  # Sweeping upward!
+    (1.72,  naca_foil(0.84, 0.11, 0.46, -0.09)),
+    (2.18,  naca_foil(0.66, 0.085, 0.36, 0.05)),
+    (2.44,  naca_foil(0.42, 0.055, 0.24, 0.13)),
+    (2.55,  naca_foil(0.20, 0.025, 0.12, 0.16)),  # Rounded elliptical Corsair tip
+  ])
+  | rot(0, 90, 0)
+  | mat("navy_wing", color=_m_navy, metallic=0.28, roughness=0.34)
+  | smooth(45)
+)
+
+# Oil-cooler / supercharger intake ducts tucked into inner wing leading edge roots
+_intake_r = (
+  box(0.36, 0.18, 0.12)
+  | bevel("all", 0.025, segs=2)
+  | rot(0, 22, 0)
+  | move(0.48, 0.59, -0.22)
+  | mat("intake_lip", color=_m_navy, metallic=0.25, roughness=0.38)
+)
+_intake_slot_r = (
+  box(0.28, 0.06, 0.07)
+  | rot(0, 22, 0)
+  | move(0.48, 0.67, -0.22)
+  | mat("intake_dark", color=_m_dark, metallic=0.2, roughness=0.8)
+)
+
+# Outer wing .50 cal gun ports (3 barrels per wing peeking past leading edge)
+_guns_r = [
+  cyl(0.015, 0.18, segs=8, axis="y")
+  | move(1.24 + i * 0.16, 0.56 - i * 0.05, -0.23 + i * 0.05)
+  | mat("gun_metal", color=_m_dark, metallic=0.85, roughness=0.35)
+  for i in range(3)
+]
+
+# Wing Star-and-Bar stripe accent (flush on upper surface of port wing, aligned with +17 deg dihedral)
+_wing_bar_top = (
+  box(0.54, 0.095, 0.032)
+  | rot(0, 17, 0)
+  | move(-1.72, 0.08, -0.052)
+  | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45)
+)
+_wing_disc_top = (
+  cyl(0.14, 0.028, segs=20, axis="z")
+  | rot(0, 17, 0)
+  | move(-1.72, 0.08, -0.054)
+  | mat("insig_blue", color=_m_insig_blue, metallic=0.08, roughness=0.45)
+)
+_wing_dot_top = (
+  cyl(0.082, 0.036, segs=20, axis="z")
+  | rot(0, 17, 0)
+  | move(-1.72, 0.08, -0.052)
+  | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45)
+)
+
+# Landing gear fairing knuckles tucked slightly under the gull elbows
+_elbow_fair_r = (
+  loft([
+    (-0.22, oval(0.09, 0.06, 14, 0)),
+    (0.10,  oval(0.11, 0.08, 14, 0)),
+    (0.52,  oval(0.08, 0.06, 14, 0)),
+  ])
+  | rot(-90, 0, 0)
+  | move(0.76, 0.10, -0.37)
+  | mat("belly_elbow", color=_m_belly, metallic=0.20, roughness=0.42)
+  | smooth(40)
+)
+
+_wings_half = (
+  _wing_r_mesh
+  | add(_intake_r)
+  | add(_intake_slot_r)
+  | add(_guns_r)
+  | add(_elbow_fair_r)
+)
+
+wings = (
+  _wings_half
+  | add(_wings_half | mirror("x"))
+  | add(_wing_bar_top)
+  | add(_wing_disc_top)
+  | add(_wing_dot_top)
+  | smooth(42)
+)
+
+# ==============================================================================
+# 3. TAIL (Horizontal stabilizers + tall rounded Corsair vertical fin & rudder)
+# ==============================================================================
+_hstab_r = (
+  loft([
+    (0.02, naca_foil(0.66, 0.095, -1.30, 0.07)),
+    (0.45, naca_foil(0.56, 0.078, -1.34, 0.07)),
+    (0.84, naca_foil(0.38, 0.052, -1.40, 0.07)),
+    (0.96, naca_foil(0.20, 0.028, -1.46, 0.07)),
+  ])
+  | rot(0, 90, 0)
+  | mat("navy_tail", color=_m_navy, metallic=0.28, roughness=0.34)
+  | smooth(40)
+)
+
+_vfin = (
+  loft([
+    (0.08, [(-0.08, -1.16), (0.08, -1.16), (0.07, -1.52), (0.03, -1.96), (-0.03, -1.96), (-0.07, -1.52)]),
+    (0.46, [(-0.06, -1.32), (0.06, -1.32), (0.05, -1.62), (0.025, -1.94), (-0.025, -1.94), (-0.05, -1.62)]),
+    (0.80, [(-0.042, -1.48), (0.042, -1.48), (0.036, -1.70), (0.018, -1.90), (-0.018, -1.90), (-0.036, -1.70)]),
+    (0.96, [(-0.022, -1.60), (0.022, -1.60), (0.018, -1.75), (0.008, -1.84), (-0.008, -1.84), (-0.018, -1.75)]),
+  ])
+  | mat("navy_vfin", color=_m_navy, metallic=0.28, roughness=0.34)
+  | smooth(38)
+)
+
+# Horizontal white carrier tail band flush across vertical fin
+_tail_stripe = (
+  loft([
+    (0.54, [(-0.062, -1.42), (0.062, -1.42), (0.052, -1.70), (0.028, -1.94), (-0.028, -1.94), (-0.052, -1.70)]),
+    (0.68, [(-0.054, -1.48), (0.054, -1.48), (0.046, -1.72), (0.025, -1.92), (-0.025, -1.92), (-0.046, -1.72)]),
+  ])
+  | mat("tail_white", color=_m_white, metallic=0.05, roughness=0.45)
+)
+
+tail = (
+  _hstab_r
+  | add(_hstab_r | mirror("x"))
+  | add(_vfin)
+  | add(_tail_stripe)
+  | smooth(38)
+)
+
+# ==============================================================================
+# 4. PROPELLER — 3 Wide-Chord Blades + Spinner at Nose Axis (0, 1.80, 0)
+# ==============================================================================
+_prop_y = 1.80
+
+_spinner = (
+  revolve([(0.0, 0.34), (0.055, 0.28), (0.105, 0.18), (0.132, 0.06), (0.132, -0.05), (0.0, -0.05)], segs=24)
+  | rot(-90, 0, 0)
+  | move(0, _prop_y, 0)
+  | mat("prop_spinner", color=_m_metal, metallic=0.84, roughness=0.24)
+  | smooth(48)
+)
+
+_blade_base = (
+  loft([
+    (0.08, [(-0.032, -0.026), (0.032, -0.026), (0.036, 0.026), (-0.036, 0.026)]),
+    (0.24, [(-0.068, -0.018), (0.068, -0.018), (0.064, 0.018), (-0.064, 0.018)]),
+    (0.56, [(-0.090, -0.013), (0.090, -0.013), (0.082, 0.013), (-0.082, 0.013)]),
+    (0.84, [(-0.068, -0.010), (0.068, -0.010), (0.060, 0.010), (-0.060, 0.010)]),
+    (0.95, [(-0.036, -0.008), (0.036, -0.008), (0.030, 0.008), (-0.030, 0.008)]),
+  ])
+  | rot(0, 0, 22)
+  | mat("prop_blade", color=_m_dark, metallic=0.35, roughness=0.45)
+  | smooth(35)
+)
+
+_tip_base = (
+  loft([
+    (0.86, [(-0.064, -0.011), (0.064, -0.011), (0.056, 0.011), (-0.056, 0.011)]),
+    (0.96, [(-0.034, -0.009), (0.034, -0.009), (0.028, 0.009), (-0.028, 0.009)]),
+  ])
+  | rot(0, 0, 22)
+  | mat("prop_tip", color=_m_yellow, metallic=0.05, roughness=0.42)
+  | smooth(35)
+)
+
+_one_blade = _blade_base | add(_tip_base)
+
+_blades = [
+  _one_blade | rot(0, i * 120, 0) | move(0, _prop_y + 0.02, 0)
+  for i in range(3)
+]
+
+propeller = (
+  _spinner
+  | add(_blades)
+  | pivot((0, _prop_y, 0))
+  | smooth(40)
+)

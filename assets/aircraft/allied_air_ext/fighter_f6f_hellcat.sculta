@@ -1,0 +1,249 @@
+# ==============================================================================
+# Grumman F6F Hellcat — WWII Carrier Fighter (Showcase Scale)
+# ~4.4 m long, ~5.5 m wingspan | Sculta Z-up, +Y = nose/forward, CG near (0,0,0)
+# Parts: fuselage, wings, tail, propeller (3-blade + spinner pivoted at nose)
+# ==============================================================================
+
+# --- Materials (Glossy Sea Blue upper, light belly, yellow prop tips) ---
+def m_blue(g)    = g | mat("sea_blue",     color=(0.09, 0.16, 0.28), metallic=0.30, roughness=0.28)
+def m_belly(g)   = g | mat("belly_light",  color=(0.64, 0.69, 0.76), metallic=0.18, roughness=0.42)
+def m_glare(g)   = g | mat("anti_glare",   color=(0.05, 0.06, 0.08), metallic=0.05, roughness=0.84)
+def m_white(g)   = g | mat("insig_white",  color=(0.91, 0.92, 0.93), metallic=0.04, roughness=0.44)
+def m_insig_b(g) = g | mat("insig_blue",   color=(0.09, 0.17, 0.36), metallic=0.08, roughness=0.44)
+def m_glass(g)   = g | mat("canopy_glass", color=(0.06, 0.14, 0.22), metallic=0.22, roughness=0.08)
+def m_metal(g)   = g | mat("eng_metal",    color=(0.56, 0.59, 0.62), metallic=0.80, roughness=0.34)
+def m_dark(g)    = g | mat("gunmetal",     color=(0.11, 0.12, 0.14), metallic=0.46, roughness=0.44)
+def m_exhaust(g) = g | mat("exhaust_soot", color=(0.22, 0.16, 0.13), metallic=0.72, roughness=0.58)
+def m_yellow(g)  = g | mat("prop_yellow",  color=(0.95, 0.78, 0.10), metallic=0.05, roughness=0.40)
+def m_nav_r(g)   = g | mat("nav_red",      color=(0.86, 0.12, 0.10), emissive=(0.45, 0.04, 0.03), roughness=0.22)
+def m_nav_g(g)   = g | mat("nav_green",    color=(0.10, 0.82, 0.24), emissive=(0.04, 0.36, 0.08), roughness=0.22)
+
+# Elliptical cross-section loop for rot(-90, 0, 0): (x, -z_world) -> (x, +y_world, +z_world)
+def oval(rx, z_top, z_bot, zc=0.0, segs=26) = [
+    (
+        rx * cos(i * 2 * pi / segs),
+        -(zc + ((z_top - zc) if sin(i * 2 * pi / segs) >= 0 else (zc - z_bot)) * sin(i * 2 * pi / segs))
+    )
+    for i in range(segs)
+]
+
+# Hellcat airfoil loop for wing loft along +X (rot(0, 90, 0): (x, y, z) -> (+z, y, -x))
+def naca_foil(c, t, le_y, z_off=0.0, n=10) = (
+    [(-(z_off + t * 0.56 * sin(pi * i / n) * (0.74 + 0.26 * cos(pi * i / n))), le_y - c * (0.5 - 0.5 * cos(pi * i / n))) for i in range(n + 1)]
+    + [(-(z_off - t * 0.38 * sin(pi * (n - j) / n) * (0.74 + 0.26 * cos(pi * (n - j) / n))), le_y - c * (0.5 - 0.5 * cos(pi * (n - j) / n))) for j in range(1, n)]
+)
+
+# ==============================================================================
+# 1. FUSELAGE (Barrel-chested R-2800 body, grinning intake cowl, high bubble canopy)
+# ==============================================================================
+# Iconic deep Hellcat barrel spine tapering into tall rear tail post
+_fuse_body = loft([
+    (-2.05, oval(0.065, 0.20, -0.05,  0.07, 24)),
+    (-1.68, oval(0.145, 0.27, -0.13,  0.07, 24)),
+    (-1.12, oval(0.255, 0.35, -0.22,  0.06, 24)),
+    (-0.56, oval(0.355, 0.42, -0.32,  0.04, 24)),
+    ( 0.00, oval(0.415, 0.45, -0.39,  0.02, 24)),
+    ( 0.56, oval(0.435, 0.45, -0.42,  0.01, 24)),
+    ( 1.12, oval(0.440, 0.44, -0.43,  0.00, 24)),
+    ( 1.56, oval(0.425, 0.42, -0.42,  0.00, 24)),
+    ( 1.84, oval(0.370, 0.36, -0.36,  0.00, 24)),
+]) | rot(-90, 0, 0) | m_blue() | smooth(44)
+
+# Lighter belly fairing hugging underside of chunky fuselage
+_belly_fairing = loft([
+    (-1.60, oval(0.165, -0.02, -0.14, -0.08, 18)),
+    (-0.92, oval(0.285, -0.08, -0.27, -0.18, 18)),
+    (-0.20, oval(0.365, -0.16, -0.39, -0.28, 18)),
+    ( 0.55, oval(0.390, -0.20, -0.43, -0.32, 18)),
+    ( 1.28, oval(0.355, -0.20, -0.435, -0.32, 18)),
+    ( 1.72, oval(0.280, -0.18, -0.405, -0.29, 18)),
+]) | rot(-90, 0, 0) | m_belly() | smooth(42)
+
+# Iconic Hellcat "grinning" R-2800 radial cowling with recessed lower chin intake lip
+_cowl_ring = revolve([
+    (0.24, 1.54),
+    (0.42, 1.54),
+    (0.44, 1.66),
+    (0.41, 1.82),
+    (0.35, 1.88),
+    (0.31, 1.82),
+    (0.30, 1.66),
+    (0.24, 1.66),
+], segs=30) | rot(-90, 0, 0) | scale(1.0, 1.0, 1.06) | move(0, 0, -0.015) | m_blue() | smooth(44)
+
+# Recessed chin oil-cooler scoop mouth (signature Hellcat smile!)
+_chin_scoop = box(0.42, 0.24, 0.14) | bevel("all", 0.035, 2) | move(0, 1.76, -0.27) | m_blue()
+_chin_dark  = box(0.34, 0.08, 0.085) | move(0, 1.86, -0.275) | m_dark()
+
+# Double-row R-2800 radial engine face inside cowl opening
+_eng_core = cyl(0.29, 0.18, segs=24, axis="y") | move(0, 1.68, 0.0) | m_dark()
+_eng_hub  = cyl(0.12, 0.16, segs=18, axis="y") | move(0, 1.78, 0.0) | m_metal()
+_eng_cyls = [
+    cyl(0.056, 0.13, segs=12, axis="z") | move(0, 0, 0.23) | rot(0, i * 40, 0) | move(0, 1.72, 0.0) | m_metal()
+    for i in range(9)
+]
+
+# Matte black anti-glare strip flush in front of windshield (tapered gracefully)
+_anti_glare = loft([
+    (0.46, oval(0.135, 0.020, -0.015, 0.0, 16)),
+    (1.08, oval(0.125, 0.022, -0.016, 0.0, 16)),
+    (1.70, oval(0.095, 0.020, -0.015, 0.0, 16)),
+]) | rot(-90, 0, 0) | move(0, 0, 0.438) | m_glare() | smooth(40)
+
+# Cheek exhaust stubs (3 per side tucked behind cowl flaps)
+_exh_r = [
+    cyl(0.028, 0.14, segs=10, axis="x") | rot(0, 0, -18) | move(0.43, 1.06 - i * 0.13, -0.08 - i * 0.015) | m_exhaust()
+    for i in range(3)
+]
+_exh_l = [e | mirror("x") for e in _exh_r]
+
+# High-visibility bubble/framed canopy perched over deep fuselage spine
+_canopy_glass = loft([
+    (-0.82, oval(0.12, 0.16, -0.06, 0.04, 20)),
+    (-0.48, oval(0.20, 0.31, -0.08, 0.09, 20)),
+    (-0.10, oval(0.225, 0.35, -0.09, 0.10, 20)),
+    ( 0.24, oval(0.205, 0.32, -0.08, 0.09, 20)),
+    ( 0.48, oval(0.16, 0.21, -0.06, 0.06, 20)),
+    ( 0.64, oval(0.10, 0.09, -0.04, 0.02, 16)),
+]) | rot(-90, 0, 0) | move(0, 0, 0.37) | m_glass() | smooth(48)
+
+_cf_fwd = torus(0.205, 0.018, segs=22, rings=8) | scale(1.0, 1.24, 1.0) | rot(90, 0, 0) | move(0,  0.22, 0.44) | m_blue()
+_cf_mid = torus(0.225, 0.018, segs=22, rings=8) | scale(1.0, 1.28, 1.0) | rot(90, 0, 0) | move(0, -0.10, 0.45) | m_blue()
+_cf_aft = torus(0.195, 0.018, segs=22, rings=8) | scale(1.0, 1.22, 1.0) | rot(90, 0, 0) | move(0, -0.46, 0.43) | m_blue()
+
+# Sloping deep Grumman dorsal spine behind canopy tapering to vertical fin
+_spine = loft([
+    (-1.76, [(-0.048, -0.08), (0.048, -0.08), (0.024, 0.15), (-0.024, 0.15)]),
+    (-1.20, [(-0.110, -0.08), (0.110, -0.08), (0.058, 0.24), (-0.058, 0.24)]),
+    (-0.56, [(-0.175, -0.06), (0.175, -0.06), (0.102, 0.34), (-0.102, 0.34)]),
+]) | rot(-90, 0, 0) | move(0, 0, 0.27) | m_blue() | smooth(36)
+
+# Tall dorsal antenna mast firmly seated into fuselage spine behind canopy
+_mast = box(0.024, 0.062, 0.38) | rot(-14, 0, 0) | move(0, -0.78, 0.56) | m_dark()
+
+# Ventral carrier arresting tailhook fairing
+_hook = box(0.038, 0.46, 0.050) | rot(7, 0, 0) | move(0, -1.72, -0.13) | m_dark()
+
+# Crisp US Star-and-Bar fuselage side insignia
+_insig_r = add([
+    box(0.032, 0.48, 0.122) | move(0.285, -1.04, 0.06) | m_insig_b(),
+    box(0.038, 0.44, 0.086) | move(0.288, -1.04, 0.06) | m_white(),
+    cyl(0.128, 0.034, segs=22, axis="x") | move(0.286, -1.04, 0.06) | m_insig_b(),
+    cyl(0.082, 0.040, segs=22, axis="x") | move(0.289, -1.04, 0.06) | m_white(),
+])
+_insig_l = _insig_r | mirror("x")
+
+fuselage = add([
+    _fuse_body, _belly_fairing, _cowl_ring, _chin_scoop, _chin_dark,
+    _eng_core, _eng_hub, _anti_glare, _canopy_glass, _cf_fwd, _cf_mid, _cf_aft,
+    _spine, _mast, _hook, _insig_r, _insig_l
+] + _eng_cyls + _exh_r + _exh_l)
+
+# ==============================================================================
+# 2. WINGS — Straight/Broad Grumman Low Wings with Squared-Off Rounded Tips
+# ==============================================================================
+_wing_r_mesh = loft([
+    (0.10, naca_foil(1.36, 0.25,  0.72, -0.18)),
+    (0.55, naca_foil(1.30, 0.23,  0.69, -0.14)),
+    (1.18, naca_foil(1.18, 0.19,  0.64, -0.07)),
+    (1.85, naca_foil(1.02, 0.15,  0.58,  0.00)),
+    (2.38, naca_foil(0.84, 0.115, 0.52,  0.06)),
+    (2.68, naca_foil(0.58, 0.078, 0.44,  0.095)),
+    (2.78, naca_foil(0.28, 0.036, 0.34,  0.11)),
+]) | rot(0, 90, 0) | m_blue() | smooth(44)
+
+# Smooth wing-root fillets & subtle wheel-bay underside fairings
+_root_r = box(0.28, 1.32, 0.22) | bevel("all", 0.07, 2) | move(0.40, 0.04, -0.17) | m_blue() | smooth(40)
+_gear_fair_r = loft([
+    (-0.28, oval(0.11, 0.06, -0.06, 0.0, 14)),
+    ( 0.16, oval(0.14, 0.07, -0.07, 0.0, 14)),
+    ( 0.58, oval(0.09, 0.05, -0.05, 0.0, 14)),
+]) | rot(-90, 0, 0) | move(0.95, 0.04, -0.19) | m_belly() | smooth(38)
+
+# 3 .50-cal Browning machine gun barrels per wing peeking past leading edge
+_guns_r = [
+    cyl(0.016, 0.14, segs=8, axis="y") | move(1.22 + i * 0.18, 0.64 - i * 0.025, -0.07 + i * 0.02) | m_dark()
+    for i in range(3)
+]
+
+_pitot_l = cyl(0.010, 0.22, segs=8, axis="y") | move(-1.72, 0.66, -0.01) | m_metal()
+
+# Navigation lights at rounded tips
+_nav_r = sphere(0.028, segs=12, rings=8) | move(2.74, 0.22, 0.105) | m_nav_g()
+_nav_l = sphere(0.028, segs=12, rings=8) | move(-2.74, 0.22, 0.105) | m_nav_r()
+
+# Crisp US Star-and-Bar on UPPER port wing (flush with +6 deg dihedral)
+_w_insig_top = add([
+    box(0.66, 0.135, 0.030) | rot(0, -6, 0) | move(-1.82, 0.06, 0.074) | m_insig_b(),
+    box(0.60, 0.096, 0.036) | rot(0, -6, 0) | move(-1.82, 0.06, 0.076) | m_white(),
+    cyl(0.17, 0.032, segs=22, axis="z") | rot(0, -6, 0) | move(-1.82, 0.06, 0.075) | m_insig_b(),
+    cyl(0.105, 0.038, segs=22, axis="z") | rot(0, -6, 0) | move(-1.82, 0.06, 0.077) | m_white(),
+])
+
+# Matching Star-and-Bar on LOWER starboard wing
+_w_insig_bot = add([
+    box(0.66, 0.135, 0.030) | rot(0, 6, 0) | move(1.82, 0.06, -0.056) | m_insig_b(),
+    box(0.60, 0.096, 0.036) | rot(0, 6, 0) | move(1.82, 0.06, -0.058) | m_white(),
+    cyl(0.17, 0.032, segs=22, axis="z") | rot(0, 6, 0) | move(1.82, 0.06, -0.057) | m_insig_b(),
+    cyl(0.105, 0.038, segs=22, axis="z") | rot(0, 6, 0) | move(1.82, 0.06, -0.059) | m_white(),
+])
+
+_wing_half = add([_wing_r_mesh, _root_r, _gear_fair_r] + _guns_r)
+wings = add([_wing_half, _wing_half | mirror("x"), _pitot_l, _nav_r, _nav_l, _w_insig_top, _w_insig_bot])
+
+# ==============================================================================
+# 3. TAIL (Tall rounded Grumman vertical fin + straight broad horizontal stabs)
+# ==============================================================================
+_hstab_r = loft([
+    (0.04, naca_foil(0.76, 0.105, -1.36, 0.09, 10)),
+    (0.54, naca_foil(0.64, 0.088, -1.40, 0.09, 10)),
+    (0.96, naca_foil(0.46, 0.062, -1.46, 0.09, 10)),
+    (1.10, naca_foil(0.24, 0.032, -1.52, 0.09, 10)),
+]) | rot(0, 90, 0) | m_blue() | smooth(40)
+
+_vfin = loft([
+    (0.10, [(-0.085, -1.24), (0.085, -1.24), (0.072, -1.64), (0.032, -2.14), (-0.032, -2.14), (-0.072, -1.64)]),
+    (0.54, [(-0.068, -1.42), (0.068, -1.42), (0.056, -1.74), (0.026, -2.12), (-0.026, -2.12), (-0.056, -1.74)]),
+    (0.92, [(-0.048, -1.60), (0.048, -1.60), (0.040, -1.84), (0.020, -2.06), (-0.020, -2.06), (-0.040, -1.84)]),
+    (1.12, [(-0.024, -1.74), (0.024, -1.74), (0.020, -1.88), (0.010, -1.98), (-0.010, -1.98), (-0.020, -1.88)]),
+]) | m_blue() | smooth(38)
+
+# Subtle white carrier air-group identification band across vertical fin
+_fin_band = loft([
+    (0.66, [(-0.064, -1.48), (0.064, -1.48), (0.052, -1.78), (0.026, -2.10), (-0.026, -2.10), (-0.052, -1.78)]),
+    (0.80, [(-0.056, -1.55), (0.056, -1.55), (0.046, -1.81), (0.023, -2.08), (-0.023, -2.08), (-0.046, -1.81)]),
+]) | m_white()
+
+tail = add([_hstab_r, _hstab_r | mirror("x"), _vfin, _fin_band])
+
+# ==============================================================================
+# 4. PROPELLER — 3-Blade Hamilton Standard + Spinner at Nose Axis (0, 1.94, 0.0)
+# ==============================================================================
+_prop_y = 1.94
+
+_spinner = revolve([
+    (0.0,   0.32),
+    (0.058, 0.27),
+    (0.112, 0.17),
+    (0.140, 0.06),
+    (0.140, -0.06),
+    (0.0,   -0.06),
+], segs=26) | rot(-90, 0, 0) | move(0, _prop_y, 0) | m_metal() | smooth(46)
+
+_blade_main = loft([
+    (0.09, [(-0.032, -0.026), (0.032, -0.026), (0.036, 0.026), (-0.036, 0.026)]),
+    (0.28, [(-0.072, -0.018), (0.072, -0.018), (0.068, 0.018), (-0.068, 0.018)]),
+    (0.62, [(-0.094, -0.013), (0.094, -0.013), (0.086, 0.013), (-0.086, 0.013)]),
+    (0.88, [(-0.070, -0.010), (0.070, -0.010), (0.064, 0.010), (-0.064, 0.010)]),
+    (0.98, [(-0.042, -0.008), (0.042, -0.008), (0.036, 0.008), (-0.036, 0.008)]),
+]) | rot(0, 0, 22) | m_dark() | smooth(36)
+
+_blade_tip = loft([
+    (0.88, [(-0.072, -0.011), (0.072, -0.011), (0.065, 0.011), (-0.065, 0.011)]),
+    (1.01, [(-0.036, -0.009), (0.036, -0.009), (0.030, 0.009), (-0.030, 0.009)]),
+]) | rot(0, 0, 22) | m_yellow() | smooth(36)
+
+_one_blade = add([_blade_main, _blade_tip])
+_blades = [_one_blade | rot(0, i * 120, 0) | move(0, _prop_y + 0.02, 0) for i in range(3)]
+
+propeller = add([_spinner] + _blades) | pivot((0, _prop_y, 0))

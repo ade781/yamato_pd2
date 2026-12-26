@@ -1,0 +1,238 @@
+# WWII Fleet Oiler / Supply Tanker (~48.0 m x 7.2 m)
+# Z-up, +Y = forward bow, z = 0.0 = waterline
+# Classic three-island tanker: raised bow forecastle, tall midship bridge, raised aft engine room + big funnel.
+
+# CCW full-bodied tanker planform helper (16 points, symmetric across X)
+def tk_sec(w0, w1, w2, w3, w4, w5, y_bow, y_stern) = [
+    (0.0, y_bow),
+    (w0,  y_bow - 2.6),
+    (w1,  y_bow - 6.0),
+    (w2,  y_bow - 10.5),
+    (w3,  10.0),
+    (w3,  -9.5),
+    (w4, -16.5),
+    (w5,  y_stern + 2.4),
+    (0.0, y_stern),
+    (-w5, y_stern + 2.4),
+    (-w4, -16.5),
+    (-w3, -9.5),
+    (-w3, 10.0),
+    (-w2, y_bow - 10.5),
+    (-w1, y_bow - 6.0),
+    (-w0, y_bow - 2.6)
+]
+
+# Helper: twin goalpost kingpost derrick crane + angled cargo booms + winch house
+def kingpost_crane(cy, z_base, boom_dir=1) = (
+    # Port & starboard vertical steel kingpost masts
+    [cyl(0.28, 8.20, segs=16, at=(sx * 2.25, cy, z_base + 4.05)) for sx in [-1, 1]] +
+    # Mast cap finials
+    [cyl(0.36, 0.24, segs=16, at=(sx * 2.25, cy, z_base + 8.15)) for sx in [-1, 1]] +
+    # Upper horizontal cross-girder bridge & mid cross-strut beam
+    [box(4.85, 0.34, 0.42, at=(0, cy, z_base + 6.95)), box(4.55, 0.26, 0.28, at=(0, cy, z_base + 3.85))] +
+    # Twin angled tubular cargo booms leaning forward (+1) or aft (-1)
+    [cyl(0.14, 7.60, segs=12, at=(sx * 1.95, cy + boom_dir * 2.65, z_base + 4.25), rot=(boom_dir * -44, sx * 8, 0)) for sx in [-1, 1]] +
+    # Boom heel gooseneck brackets on masts
+    [box(0.45, 0.55, 0.46, at=(sx * 2.08, cy + boom_dir * 0.25, z_base + 1.45)) for sx in [-1, 1]] +
+    # Topping lift stay cables (thin rigid struts from masthead to boom tip)
+    [cyl(0.045, 5.55, segs=8, at=(sx * 1.85, cy + boom_dir * 2.55, z_base + 7.20), rot=(boom_dir * 68, 0, 0)) for sx in [-1, 1]] +
+    # Deck cargo winch house between kingposts + side drums
+    [box(1.90, 1.40, 0.72, at=(0, cy, z_base + 0.34))] +
+    [cyl(0.28, 0.58, segs=12, axis=x, at=(sx * 1.15, cy, z_base + 0.44)) for sx in [-1, 1]]
+)
+
+# Helper: lifeboat hull on davits
+def tk_lifeboat(lx, ly, lz) = (
+    loft([
+        (0.0,  [(0, 1.45), (0.38, 0.65), (0.40, -0.65), (0, -1.45), (-0.40, -0.65), (-0.38, 0.65)]),
+        (0.48, [(0, 1.68), (0.52, 0.80), (0.54, -0.80), (0, -1.68), (-0.54, -0.80), (-0.52, 0.80)])
+    ]) | move(lx, ly, lz)
+)
+
+# 1. Lower anti-fouling red oxide hull (draft z = -1.80 .. 0.08) + heavy rudder & single big prop
+hull_lower = loft([
+    (-1.80, tk_sec(0.18, 0.78, 1.65, 2.55, 1.68, 0.68,  20.8, -20.2)),
+    (-1.15, tk_sec(0.56, 1.48, 2.48, 3.18, 2.38, 1.25,  22.2, -21.8)),
+    (-0.50, tk_sec(0.86, 1.92, 2.94, 3.45, 2.75, 1.68,  23.0, -22.9)),
+    ( 0.08, tk_sec(1.02, 2.15, 3.12, 3.55, 2.92, 1.92,  23.4, -23.5))
+]) | add(
+    # Stern rudder + skeg keel + heavy single screw
+    box(0.24, 2.25, 1.55, at=(0, -22.25, -1.02))
+) | add(
+    box(0.32, 3.80, 0.70, at=(0, -19.8, -1.42))
+) | add(
+    cyl(0.55, 0.24, segs=16, axis=y, at=(0, -20.9, -1.08))
+) | mat("HullRed", color=(0.45, 0.14, 0.10), metallic=0.10, roughness=0.68)
+
+# 2. Dark waterline boot-topping stripe (z = -0.06 .. 0.22)
+boot_stripe = loft([
+    (-0.06, tk_sec(0.98, 2.08, 3.08, 3.52, 2.88, 1.86,  23.3, -23.35)),
+    ( 0.22, tk_sec(1.08, 2.22, 3.16, 3.58, 2.96, 1.98,  23.55, -23.65))
+]) | mat("BootBlack", color=(0.11, 0.13, 0.16), metallic=0.15, roughness=0.62)
+
+# 3. Upper chunky navy-gray hull (z = 0.18 .. 2.42) + raised forecastle & poop islands
+_main_hull = loft([
+    (0.18, tk_sec(1.06, 2.20, 3.15, 3.56, 2.94, 1.96,  23.50, -23.6)),
+    (1.30, tk_sec(1.22, 2.38, 3.28, 3.60, 3.04, 2.12,  23.80, -23.9)),
+    (2.42, tk_sec(1.34, 2.50, 3.36, 3.60, 3.10, 2.22,  24.00, -24.0))
+])
+
+# Raised bow forecastle (y = +16.2 .. +24.0, z = 2.32 .. 3.70)
+_forecastle = loft([
+    (2.32, [(0.0, 24.0), (1.34, 21.4), (2.50, 18.0), (3.12, 16.2), (-3.12, 16.2), (-2.50, 18.0), (-1.34, 21.4)]),
+    (3.70, [(0.0, 24.3), (1.42, 21.6), (2.58, 18.1), (3.16, 16.2), (-3.16, 16.2), (-2.58, 18.1), (-1.42, 21.6)])
+])
+
+# Raised stern poop deck island (y = -24.0 .. -12.6, z = 2.32 .. 3.70)
+_poop_island = loft([
+    (2.32, [(3.56, -12.6), (3.32, -16.5), (2.22, -21.6), (0.0, -24.0), (-2.22, -21.6), (-3.32, -16.5), (-3.56, -12.6)]),
+    (3.70, [(3.58, -12.6), (3.36, -16.5), (2.30, -21.7), (0.0, -24.1), (-2.30, -21.7), (-3.36, -16.5), (-3.58, -12.6)])
+])
+
+hull_upper = _main_hull | add(_forecastle) | add(_poop_island) | add(
+    # Low side bulwark rail lips along the cargo waist
+    [box(0.20, 28.8, 0.36, at=(sx * 3.50, 1.8, 2.58)) for sx in [-1, 1]]
+) | add(
+    # Bow hawsepipe anchors
+    [box(0.32, 0.90, 0.72, at=(sx * 1.92, 19.6, 2.18)) for sx in [-1, 1]]
+) | mat("NavyGray", color=(0.43, 0.47, 0.52), metallic=0.22, roughness=0.58)
+
+# 4. Dark weathered steel deck caps (waist, forecastle & poop)
+deck_main = extrude2d(tk_sec(1.24, 2.36, 3.20, 3.44, 2.94, 2.08, 23.4, -23.4), 2.36, 2.48) | add(
+    extrude2d([(0.0, 23.85), (1.30, 21.35), (2.44, 18.0), (2.98, 16.35), (-2.98, 16.35), (-2.44, 18.0), (-1.30, 21.35)], 3.64, 3.76)
+) | add(
+    extrude2d([(3.44, -12.75), (3.20, -16.5), (2.14, -21.55), (0.0, -23.75), (-2.14, -21.55), (-3.20, -16.5), (-3.44, -12.75)], 3.64, 3.76)
+) | mat("DeckSlate", color=(0.18, 0.21, 0.25), metallic=0.28, roughness=0.70)
+
+# 5. Cargo Tank Deck Piping, Expansion Trunks & Central Elevated Catwalk!
+cargo_tanks_pipes = union(
+    # 6 pairs of longitudinal fuel pipeline trunks spanning cargo waist (y = -12.6 .. +16.4)
+    [cyl(0.18, 29.0, segs=12, axis=y, at=(px, 1.9, 2.66)) for px in [-2.35, -1.75, -1.15, 1.15, 1.75, 2.35]] +
+    # Raised cylindrical/octagonal cargo tank expansion hatches (port & starboard rows)
+    [cyl(0.62, 0.68, segs=12, at=(sx * 2.15, hy, 2.74)) for sx in [-1, 1] for hy in [-10.0, -3.5, 0.5, 11.8, 14.8]] +
+    # Transverse valve manifold cross-pipes midships & aft
+    [box(5.60, 0.85, 0.36, at=(0, my, 2.64)) for my in [-9.8, -3.2, 1.2, 12.2]] +
+    # Iconic elevated steel central CATWALK connecting poop -> bridge -> forecastle
+    [box(1.12, 16.5, 0.16, at=(0, -4.6, 3.70))] +
+    [box(1.12, 7.2, 0.16, at=(0, 12.9, 3.70))] +
+    # Catwalk handrail stringers
+    [box(0.08, 16.5, 0.32, at=(sx * 0.54, -4.6, 3.92)) for sx in [-1, 1]] +
+    [box(0.08, 7.2, 0.32, at=(sx * 0.54, 12.9, 3.92)) for sx in [-1, 1]] +
+    # Vertical steel stanchion legs holding catwalk above cargo pipes
+    [box(0.16, 0.16, 1.32, at=(sx * 0.46, sy, 3.04)) for sx in [-1, 1] for sy in [-11.5, -8.2, -5.0, -1.8, 1.6, 10.6, 13.0, 15.2]]
+) | mat("NavyDark", color=(0.24, 0.27, 0.31), metallic=0.42, roughness=0.52)
+
+# 6. Tall Forward-Midship Bridge Island (y = +3.5 .. +9.6, z = 2.4 .. 8.3) + Foremast Radar
+bridge_fwd = (
+    # Lower accommodation block
+    box(6.40, 5.60, 1.95, at=(0, 6.5, 3.35)) | add(
+        # Middle officer cabin tier
+        box(5.75, 4.90, 1.65, at=(0, 6.5, 5.10))
+    ) | add(
+        # Wide open navigation bridge deck with wings projecting slightly past hull beam
+        box(7.90, 2.35, 0.32, at=(0, 7.65, 5.95))
+    ) | add(
+        box(7.96, 0.20, 0.85, at=(0, 8.75, 6.40))
+    ) | add(
+        [box(0.20, 2.42, 0.85, at=(sx * 3.90, 7.65, 6.40)) for sx in [-1, 1]]
+    ) | add(
+        # Enclosed armored pilothouse / wheelhouse
+        box(4.60, 3.40, 1.85, at=(0, 6.95, 6.85))
+    ) | add(
+        # Top compass deck housing & radio room
+        box(2.90, 2.20, 0.85, at=(0, 6.45, 8.15))
+    ) | add(
+        # Stub signal/radar foremast rising from bridge roof
+        cyl(0.18, 4.80, segs=14, at=(0, 6.20, 10.60))
+    ) | add(
+        cyl(0.08, 4.60, segs=10, axis=x, at=(0, 6.20, 11.45))
+    ) | add(
+        box(1.90, 0.16, 0.62, at=(0, 6.38, 12.65))
+    ) | mat("NavyGray", color=(0.45, 0.49, 0.54), metallic=0.22, roughness=0.55)
+)
+
+# Dark pilothouse window band
+bridge_windows = box(4.68, 0.85, 0.34, at=(0, 8.32, 7.22)) | mat("BootBlack", color=(0.11, 0.13, 0.16), metallic=0.15, roughness=0.62)
+
+# 7. Large Aft Machinery / Engine Room Superstructure (y = -21.2 .. -12.8, z = 3.65 .. 7.8)
+engine_house_aft = (
+    # Lower aft crew accommodation block
+    box(6.10, 7.80, 1.95, at=(0, -16.8, 4.62)) | add(
+        # Upper officer/machinery casing
+        box(4.90, 6.20, 1.68, at=(0, -17.0, 6.40))
+    ) | add(
+        # Engine room raised skylight trunk right behind funnel
+        box(2.85, 2.20, 0.88, at=(0, -19.5, 7.42))
+    ) | add(
+        # Side ventilation cowl ducts
+        [cyl(0.28, 1.40, segs=12, at=(sx * 2.15, -14.8, 7.65)) for sx in [-1, 1]]
+    ) | add(
+        # Aft signal/radio whip mast behind funnel
+        cyl(0.14, 3.60, segs=12, at=(0, -20.5, 9.25))
+    ) | mat("NavyGray", color=(0.45, 0.49, 0.54), metallic=0.22, roughness=0.55)
+)
+
+# 8. Large Chunky Aft Tanker Funnel (bold black top band!)
+funnel_aft = (
+    loft([
+        (7.15, ellipse2d(1.38, 1.95, segs=24)),
+        (10.55, ellipse2d(1.26, 1.78, segs=24))
+    ]) | add(
+        cyl(0.12, 3.10, segs=10, at=(0, 1.88, 8.75))
+    ) | rot(-4, 0, 0) | move(0, -17.85, 0) | mat("NavyGray", color=(0.45, 0.49, 0.54), metallic=0.22, roughness=0.55)
+)
+
+funnel_aft_cap = (
+    loft([
+        (10.45, ellipse2d(1.31, 1.84, segs=24)),
+        (11.65, ellipse2d(1.26, 1.76, segs=24))
+    ]) | cut(
+        loft([
+            (10.65, ellipse2d(0.96, 1.38, segs=20)),
+            (11.85, ellipse2d(0.96, 1.38, segs=20))
+        ])
+    ) | rot(-4, 0, 0) | move(0, -17.85, 0) | mat("BootBlack", color=(0.11, 0.13, 0.16), metallic=0.25, roughness=0.68)
+)
+
+# 9. Two Twin-Goalpost Kingpost Derrick Cranes (forward & aft of bridge!)
+derricks_fwd = union(kingpost_crane(13.2, 2.38, 1))  | mat("NavyDark", color=(0.24, 0.27, 0.31), metallic=0.40, roughness=0.52)
+derricks_aft = union(kingpost_crane(-6.8, 2.38, -1)) | mat("NavyDark", color=(0.24, 0.27, 0.31), metallic=0.40, roughness=0.52)
+
+# 10. Four Lifeboats on Davits (2 midship bridge, 2 aft engine house)
+lifeboats = (
+    tk_lifeboat(-3.25,   6.0, 5.45) | add(
+    tk_lifeboat( 3.25,   6.0, 5.45)) | add(
+    tk_lifeboat(-3.05, -16.0, 6.20)) | add(
+    tk_lifeboat( 3.05, -16.0, 6.20)) | add(
+        # Davit arm brackets
+        [box(0.62, 0.18, 0.72, at=(sx * 2.95, 6.0 + dy, 5.20)) for sx in [-1, 1] for dy in [-0.95, 0.95]]
+    ) | add(
+        [box(0.62, 0.18, 0.72, at=(sx * 2.70, -16.0 + dy, 5.95)) for sx in [-1, 1] for dy in [-0.95, 0.95]]
+    ) | mat("CanvasWhite", color=(0.82, 0.80, 0.75), metallic=0.05, roughness=0.72)
+)
+
+# 11. Stern Raised Circular AA Gun Tub (+ small bow forecastle defensive gun tub!)
+aa_tub_aft = (
+    # Raised cylindrical barbette pedestal on poop deck
+    cyl(1.18, 0.76, segs=24, at=(0, -22.25, 4.02)) | add(
+        # Armored splinter shield ring
+        pipe(1.24, 1.06, 0.72, segs=24, at=(0, -22.25, 4.38))
+    ) | add(
+        # Gun mount pedestal & shield
+        cyl(0.28, 0.78, segs=14, at=(0, -22.25, 4.72))
+    ) | add(
+        box(0.76, 0.24, 0.68, at=(0, -22.55, 5.05))
+    ) | add(
+        # 3"/50 defensive gun barrel pointing aft (-Y)
+        cyl(0.085, 2.35, segs=12, axis=y, at=(0, -23.55, 5.10))
+    ) | add(
+        # Bow defensive AA gun tub on forecastle
+        cyl(0.95, 0.56, segs=20, at=(0, 20.65, 3.92))
+    ) | add(
+        pipe(0.98, 0.82, 0.58, segs=20, at=(0, 20.65, 4.20))
+    ) | add(
+        cyl(0.22, 0.64, segs=12, at=(0, 20.65, 4.46))
+    ) | add(
+        cyl(0.07, 1.75, segs=12, axis=y, at=(0, 21.45, 4.72))
+    ) | mat("Gunmetal", color=(0.17, 0.19, 0.22), metallic=0.66, roughness=0.42)
+)

@@ -1,0 +1,174 @@
+# ==============================================================================
+# WWII Airbase Control Tower (control_tower)
+# ~9m x 9m x 19.2m tall | Z-up, +Y front, grounded z=0.0
+# Separate rotating node: `radar_dish` pivoted at (0.0, 0.0, 16.65)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("bunker_concrete", color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_trim(g)   = g | mat("concrete_trim",   color=(0.42, 0.41, 0.38), metallic=0.04, roughness=0.88)
+def m_steel(g)  = g | mat("tower_steel",     color=(0.28, 0.31, 0.34), metallic=0.68, roughness=0.48)
+def m_cab(g)    = g | mat("cab_olive",       color=(0.36, 0.39, 0.34), metallic=0.28, roughness=0.66)
+def m_visor(g)  = g | mat("visor_dark",      color=(0.20, 0.22, 0.21), metallic=0.45, roughness=0.58)
+def m_glass(g)  = g | mat("cab_glass",       color=(0.14, 0.30, 0.38), metallic=0.32, roughness=0.14, transmission=0.25)
+def m_dish(g)   = g | mat("radar_dish_mat",  color=(0.64, 0.66, 0.68), metallic=0.78, roughness=0.36)
+def m_red(g)    = g | mat("windsock_red",    color=(0.86, 0.18, 0.14), metallic=0.08, roughness=0.55)
+def m_white(g)  = g | mat("windsock_white",  color=(0.92, 0.91, 0.88), metallic=0.06, roughness=0.55)
+def m_beacon(g) = g | mat("beacon_glow",     color=(0.98, 0.22, 0.14), metallic=0.05, roughness=0.20, emissive=(0.98, 0.22, 0.14))
+
+# 1. Reinforced concrete base bunker (9m x 9m x 4.0m, grounded z=0.0)
+_plinth = box(9.0, 9.0, 0.45, at=(0.0, 0.0, 0.225)) | bevel(top_rim, 0.08, segs=1)
+_body = box(7.8, 7.8, 3.35, at=(0.0, 0.0, 2.08)) | bevel(sharp, 0.08, segs=1)
+_cap = box(8.3, 8.3, 0.36, at=(0.0, 0.0, 3.86)) | bevel(top_rim, 0.06, segs=1)
+_buttresses = [
+    box(1.10, 1.10, 3.45, at=(sx * 3.70, sy * 3.70, 1.95)) | bevel(top_rim, 0.06, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_canopy = box(2.6, 1.25, 0.22, at=(0.0, 4.35, 2.65)) | bevel(top_rim, 0.04, segs=1)
+_stoop = box(2.7, 1.15, 0.26, at=(0.0, 4.32, 0.13))
+_door_frame = box(1.35, 0.28, 2.25, at=(0.0, 3.92, 1.38)) | m_steel()
+_slits = [
+    box(1.8, 0.22, 0.48, at=(sx * 2.25, 3.92, 2.35)) | m_glass() for sx in [-1, 1]
+] + [
+    box(0.22, 2.2, 0.48, at=(sx * 3.92, 0.0, 2.35)) | m_glass() for sx in [-1, 1]
+] + [
+    box(2.2, 0.22, 0.48, at=(0.0, -3.92, 2.35)) | m_glass()
+]
+base_bunker = _plinth | add(_body) | add(_cap) | add(_buttresses) | add(_canopy) | add(_stoop) | m_conc() | add(_door_frame) | add(_slits)
+
+# 2. Steel column/truss tower + central elevator/utility core (z=4.0..12.4)
+def _tw(z) = 3.20 - 0.72 * ((z - 4.0) / 8.4)
+_core = box(2.15, 2.15, 8.55, at=(0.0, 0.0, 8.22)) | bevel(sharp, 0.05, segs=1) | m_trim()
+_legs = [
+    tube([(sx * 3.20, sy * 3.20, 3.95), (sx * 2.48, sy * 2.48, 12.40)], r=0.145, segs=12)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_z_lv = [4.0, 6.8, 9.6, 12.35]
+_girts_x = [
+    tube([(-_tw(z), sy * _tw(z), z), (_tw(z), sy * _tw(z), z)], r=0.082, segs=10)
+    for z in _z_lv[1:] for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * _tw(z), -_tw(z), z), (sx * _tw(z), _tw(z), z)], r=0.082, segs=10)
+    for z in _z_lv[1:] for sx in [-1, 1]
+]
+_xbr_a = [
+    tube([(-_tw(_z_lv[i]), sy * _tw(_z_lv[i]), _z_lv[i]), (_tw(_z_lv[i + 1]), sy * _tw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.055, segs=8)
+    for i in range(3) for sy in [-1, 1]
+] + [
+    tube([(_tw(_z_lv[i]), sy * _tw(_z_lv[i]), _z_lv[i]), (-_tw(_z_lv[i + 1]), sy * _tw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.055, segs=8)
+    for i in range(3) for sy in [-1, 1]
+]
+_xbr_b = [
+    tube([(sx * _tw(_z_lv[i]), -_tw(_z_lv[i]), _z_lv[i]), (sx * _tw(_z_lv[i + 1]), _tw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.055, segs=8)
+    for i in range(3) for sx in [-1, 1]
+] + [
+    tube([(sx * _tw(_z_lv[i]), _tw(_z_lv[i]), _z_lv[i]), (sx * _tw(_z_lv[i + 1]), -_tw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.055, segs=8)
+    for i in range(3) for sx in [-1, 1]
+]
+steel_tower = add(_legs) | add(_girts_x) | add(_girts_y) | add(_xbr_a) | add(_xbr_b) | m_steel() | add(_core)
+
+# 3. External steel stair wrap rising around tower exterior (3 flights z=4.0 -> 12.4)
+_landings = [
+    box(1.55, 1.55, 0.14, at=( 3.35, -3.35, 6.80)),
+    box(1.55, 1.55, 0.14, at=(-3.35, -3.35, 9.60)),
+    box(1.55, 1.55, 0.14, at=(-3.35,  3.35, 12.38)),
+]
+# Flight 1 (+X side, y=+3.0 -> -3.0, z=4.0 -> 6.8)
+_f1_steps = [box(1.08, 0.42, 0.08, at=(3.35, 2.7 - i * 0.56, 4.18 + i * 0.26)) for i in range(10)]
+_f1_rail = tube([(3.86, 3.0, 4.95), (3.86, -3.0, 7.75)], r=0.036, segs=8)
+_f1_str  = tube([(3.84, 3.0, 4.00), (3.84, -3.0, 6.80)], r=0.055, segs=8)
+# Flight 2 (-Y side, x=+3.0 -> -3.0, z=6.8 -> 9.6)
+_f2_steps = [box(0.42, 1.08, 0.08, at=(2.7 - i * 0.56, -3.35, 6.98 + i * 0.26)) for i in range(10)]
+_f2_rail = tube([(3.0, -3.86, 7.75), (-3.0, -3.86, 10.55)], r=0.036, segs=8)
+_f2_str  = tube([(3.0, -3.84, 6.80), (-3.0, -3.84, 9.60)], r=0.055, segs=8)
+# Flight 3 (-X side, y=-3.0 -> +3.0, z=9.6 -> 12.38)
+_f3_steps = [box(1.08, 0.42, 0.08, at=(-3.35, -2.7 + i * 0.56, 9.78 + i * 0.26)) for i in range(10)]
+_f3_rail = tube([(-3.86, -3.0, 10.55), (-3.86, 3.0, 13.35)], r=0.036, segs=8)
+_f3_str  = tube([(-3.84, -3.0, 9.60), (-3.84, 3.0, 12.38)], r=0.055, segs=8)
+external_stairs = (
+    add(_landings)
+    | add(_f1_steps) | add(_f1_rail) | add(_f1_str)
+    | add(_f2_steps) | add(_f2_rail) | add(_f2_str)
+    | add(_f3_steps) | add(_f3_rail) | add(_f3_str)
+    | m_steel()
+)
+
+# 4. Cantilevered octagonal observation deck & perimeter balcony railing (z=12.35..13.75)
+def _oct(r, z0, z1) = extrude2d([(r * cos(pi * (2 * i + 1) / 8.0), r * sin(pi * (2 * i + 1) / 8.0)) for i in range(8)], z0, z1)
+_deck = _oct(4.40, 12.30, 12.66) | bevel(top_rim, 0.04, segs=1) | m_trim()
+_brackets = [
+    tube([(2.40 * cos(pi * (2 * i + 1) / 8.0), 2.40 * sin(pi * (2 * i + 1) / 8.0), 11.15),
+          (4.05 * cos(pi * (2 * i + 1) / 8.0), 4.05 * sin(pi * (2 * i + 1) / 8.0), 12.38)], r=0.085, segs=8) | m_steel()
+    for i in range(8)
+]
+_rposts = [
+    cyl(0.042, 1.08, segs=8, z0=12.64, at=(4.18 * cos(pi * (2 * i + 1) / 8.0), 4.18 * sin(pi * (2 * i + 1) / 8.0), 0.0)) | m_steel()
+    for i in range(8)
+]
+_rtop = [
+    tube([(4.18 * cos(pi * (2 * i + 1) / 8.0), 4.18 * sin(pi * (2 * i + 1) / 8.0), 13.70),
+          (4.18 * cos(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 4.18 * sin(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 13.70)], r=0.036, segs=8) | m_steel()
+    for i in range(8)
+]
+_rmid = [
+    tube([(4.18 * cos(pi * (2 * i + 1) / 8.0), 4.18 * sin(pi * (2 * i + 1) / 8.0), 13.18),
+          (4.18 * cos(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 4.18 * sin(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 13.18)], r=0.028, segs=8) | m_steel()
+    for i in range(8)
+]
+cab_deck = _deck | add(_brackets) | add(_rposts) | add(_rtop) | add(_rmid)
+
+# 5. Octagonal 360-deg glazed observation cab + overhanging sun visor roof (z=12.66..16.55)
+_cab_low = _oct(3.15, 12.64, 13.85) | m_cab()
+_cab_glass = _oct(2.96, 13.82, 15.88) | m_glass()
+_cab_mullions = [
+    tube([(3.08 * cos(pi * (2 * i + 1) / 8.0), 3.08 * sin(pi * (2 * i + 1) / 8.0), 13.80),
+          (3.26 * cos(pi * (2 * i + 1) / 8.0), 3.26 * sin(pi * (2 * i + 1) / 8.0), 15.96)], r=0.11, segs=8) | m_steel()
+    for i in range(8)
+]
+_visor = loft([
+    (15.82, [(4.35 * cos(pi * (2 * i + 1) / 8.0), 4.35 * sin(pi * (2 * i + 1) / 8.0)) for i in range(8)]),
+    (16.22, [(3.55 * cos(pi * (2 * i + 1) / 8.0), 3.55 * sin(pi * (2 * i + 1) / 8.0)) for i in range(8)]),
+    (16.48, [(3.20 * cos(pi * (2 * i + 1) / 8.0), 3.20 * sin(pi * (2 * i + 1) / 8.0)) for i in range(8)]),
+]) | m_visor()
+_roof_parapet = _oct(3.12, 16.44, 16.66) | m_cab()
+_radar_ped = cyl(0.56, 0.36, segs=18, z0=16.55) | m_steel()
+observation_cab = _cab_low | add(_cab_glass) | add(_cab_mullions) | add(_visor) | add(_roof_parapet) | add(_radar_ped)
+
+# 6. Windsock pole (red/white striped cone) + red obstruction beacon
+_ws_pole = cyl(0.048, 2.75, segs=10, z0=16.40, at=(2.45, -1.95, 0.0)) | m_steel()
+_ws_ring1 = cone(0.24, 0.19, 0.45, segs=14) | rot(0, 102, 0) | move(2.72, -1.95, 18.88) | m_red()
+_ws_ring2 = cone(0.19, 0.15, 0.42, segs=14) | rot(0, 105, 0) | move(3.14, -1.95, 18.78) | m_white()
+_ws_ring3 = cone(0.15, 0.11, 0.40, segs=14) | rot(0, 108, 0) | move(3.52, -1.95, 18.66) | m_red()
+_b_post = cyl(0.042, 0.95, segs=8, z0=16.40, at=(-2.45, -1.95, 0.0)) | m_steel()
+_b_globe = sphere(0.14, segs=16, rings=10) | move(-2.45, -1.95, 17.45) | m_beacon()
+windsock_pole = _ws_pole | add(_ws_ring1) | add(_ws_ring2) | add(_ws_ring3) | add(_b_post) | add(_b_globe)
+
+# 7. SEPARATE ROTATING PART `radar_dish` pivoted at (0.0, 0.0, 16.65)
+_rd_mast = cyl(0.16, 1.35, segs=16, z0=16.65) | m_steel()
+_rd_head = box(0.76, 0.56, 0.48, at=(0.0, -0.15, 17.95)) | bevel(sharp, 0.04, segs=1) | m_steel()
+_rd_bars_h = [
+    tube([(-1.75, 0.36, 17.35 + i * 0.44), (1.75, 0.36, 17.35 + i * 0.44)], r=0.040, segs=8)
+    for i in range(4)
+]
+_rd_bars_v = [
+    tube([(-1.75 + i * 0.70, 0.36, 17.35), (-1.75 + i * 0.70, 0.36, 18.67)], r=0.036, segs=8)
+    for i in range(6)
+]
+_rd_ribs = [
+    tube([(sx * 1.45, 0.36, 18.01), (0.0, -0.12, 18.01)], r=0.036, segs=8) for sx in [-1, 1]
+]
+_rd_feed = tube([(0.0, 0.36, 18.01), (0.0, 1.15, 18.01)], r=0.032, segs=8)
+_rd_horn = cyl(0.12, 0.22, segs=12, axis=y, at=(0.0, 1.18, 18.01))
+_rd_needle = cyl(0.025, 0.58, segs=8, z0=18.65, at=(0.0, 0.0, 0.0))
+radar_dish = (
+    _rd_mast | add(_rd_head)
+    | add(_rd_bars_h) | add(_rd_bars_v)
+    | add(_rd_ribs) | add(_rd_feed) | add(_rd_horn) | add(_rd_needle)
+    | m_dish()
+    | pivot((0.0, 0.0, 16.65))
+)
+
+assert grounded(base_bunker, z=0.0), "control tower base must rest at z=0.0"

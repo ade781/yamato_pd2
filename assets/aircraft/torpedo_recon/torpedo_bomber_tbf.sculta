@@ -1,0 +1,336 @@
+# ==============================================================================
+# TBF Avenger Torpedo Bomber (torpedo_bomber_tbf)
+# Sculta Z-up, +Y = nose/forward, +X = starboard, +Z = up, CG near (0,0,0)
+# Length ~4.60 m | Wingspan ~6.08 m | Multi-part watertight
+# ==============================================================================
+
+scene = true
+
+# --- Materials (WWII USN Pacific Sea Blue / Light Gull Gray) ---
+def m_sea_blue(x)   = x | mat("hull_blue",    color=(0.19, 0.27, 0.38), metallic=0.20, roughness=0.52)
+def m_belly_lt(x)   = x | mat("hull_light",   color=(0.72, 0.75, 0.77), metallic=0.10, roughness=0.58)
+def m_cowl(x)       = x | mat("cowl_dark",    color=(0.12, 0.15, 0.20), metallic=0.38, roughness=0.40)
+def m_glass(x)      = x | mat("canopy_glass", color=(0.12, 0.25, 0.34), metallic=0.28, roughness=0.10)
+def m_frame(x)      = x | mat("canopy_frame", color=(0.22, 0.30, 0.42), metallic=0.26, roughness=0.44)
+def m_steel(x)      = x | mat("gun_steel",    color=(0.16, 0.17, 0.20), metallic=0.86, roughness=0.28)
+def m_prop_blk(x)   = x | mat("prop_black",   color=(0.09, 0.09, 0.10), metallic=0.28, roughness=0.42)
+def m_yellow(x)     = x | mat("stripe_yel",   color=(0.90, 0.70, 0.13), metallic=0.08, roughness=0.46)
+def m_alum(x)       = x | mat("spinner_alum", color=(0.74, 0.76, 0.79), metallic=0.88, roughness=0.24)
+def m_torp_body(x)  = x | mat("torp_olive",   color=(0.25, 0.30, 0.22), metallic=0.36, roughness=0.46)
+def m_torp_head(x)  = x | mat("torp_warhead", color=(0.78, 0.22, 0.15), metallic=0.26, roughness=0.40)
+def m_bronze(x)     = x | mat("torp_bronze",  color=(0.70, 0.52, 0.24), metallic=0.84, roughness=0.30)
+def m_white(x)      = x | mat("insig_white",  color=(0.88, 0.89, 0.90), metallic=0.06, roughness=0.54)
+def m_exhaust(x)    = x | mat("exhaust_soot", color=(0.18, 0.14, 0.12), metallic=0.42, roughness=0.76)
+def m_nav_r(x)      = x | mat("nav_red",      color=(0.86, 0.12, 0.10), emissive=(0.45, 0.04, 0.03), roughness=0.20)
+def m_nav_g(x)      = x | mat("nav_green",    color=(0.10, 0.82, 0.24), emissive=(0.04, 0.36, 0.08), roughness=0.20)
+
+# --- Helper: tubby cross-section ring for rot(-90, 0, 0) loft ---
+# Note: rot(-90,0,0) maps (px, py, z) -> (px, +z, -py)
+# So we pass world Z directly as z_top / z_bot and negate into py!
+def _tbf_ring(w, z_top, z_bot, zc=0.0, pinch=0.88, n=28) = [
+    (
+        w * (0.94 + 0.06 * sin(2 * pi * i / n)) * cos(2 * pi * i / n) * (1.0 - (1.0 - pinch) * max(0, sin(2 * pi * i / n))),
+        -(zc + ((z_top - zc) if sin(2 * pi * i / n) >= 0 else (zc - z_bot)) * sin(2 * pi * i / n))
+    )
+    for i in range(n)
+]
+
+# Built-in max/min available
+
+# Airfoil loop in XY for wing loft along Z (then rotated so span = +X)
+def _airfoil(chord, thick, y_le, z_off=0.0, n=24) = [
+    (
+        -(z_off + thick * 0.5 * (
+            (2.969 * sqrt(0.5 * (1 - cos(2*pi*i/n)))
+             - 1.260 * (0.5 * (1 - cos(2*pi*i/n)))
+             - 3.516 * (0.5 * (1 - cos(2*pi*i/n))) * (0.5 * (1 - cos(2*pi*i/n)))
+             + 2.843 * (0.5 * (1 - cos(2*pi*i/n))) * (0.5 * (1 - cos(2*pi*i/n))) * (0.5 * (1 - cos(2*pi*i/n)))
+             - 1.036 * (0.5 * (1 - cos(2*pi*i/n))) * (0.5 * (1 - cos(2*pi*i/n))) * (0.5 * (1 - cos(2*pi*i/n))) * (0.5 * (1 - cos(2*pi*i/n))))
+            * (1.0 if i <= n/2 else -1.0)
+            + (0.04 * 4.0 * (0.5 * (1 - cos(2*pi*i/n))) * (1.0 - 0.5 * (1 - cos(2*pi*i/n))))
+        )),
+        y_le - chord * (0.5 * (1 - cos(2*pi*i/n)))
+    )
+    for i in range(n)
+]
+
+# ==============================================================================
+# PART 1: fuselage (tubby body, radial cowl, belly doors, canopy, tail)
+# ==============================================================================
+_fus_main = loft([
+    (-2.16, _tbf_ring(0.055, 0.24, 0.04, 0.14, 0.78)),
+    (-1.90, _tbf_ring(0.115, 0.29, -0.02, 0.13, 0.80)),
+    (-1.45, _tbf_ring(0.205, 0.36, -0.14, 0.11, 0.84)),
+    (-0.95, _tbf_ring(0.320, 0.44, -0.29, 0.08, 0.86)),
+    (-0.45, _tbf_ring(0.415, 0.47, -0.44, 0.04, 0.88)),
+    ( 0.15, _tbf_ring(0.445, 0.46, -0.48, 0.02, 0.90)),
+    ( 0.72, _tbf_ring(0.435, 0.45, -0.46, 0.02, 0.92)),
+    ( 1.22, _tbf_ring(0.405, 0.42, -0.40, 0.03, 0.96)),
+    ( 1.56, _tbf_ring(0.390, 0.40, -0.34, 0.04, 0.98)),
+    ( 1.88, _tbf_ring(0.375, 0.38, -0.30, 0.04, 1.00)),
+], t=0.0) | rot(-90, 0, 0) | m_sea_blue() | smooth(45)
+
+# Light underside belly fairing plate (clean contrast for Avenger tri-color look)
+_belly_trim = loft([
+    (-1.75, _tbf_ring(0.125, 0.06, -0.05, 0.01, 0.95)),
+    (-1.20, _tbf_ring(0.235, 0.06, -0.22, -0.08, 0.96)),
+    (-0.50, _tbf_ring(0.385, 0.04, -0.45, -0.20, 0.96)),
+    ( 0.18, _tbf_ring(0.415, 0.03, -0.49, -0.22, 0.96)),
+    ( 0.78, _tbf_ring(0.400, 0.03, -0.47, -0.21, 0.96)),
+    ( 1.28, _tbf_ring(0.365, 0.02, -0.39, -0.18, 0.98)),
+    ( 1.68, _tbf_ring(0.340, 0.01, -0.31, -0.15, 0.99)),
+], t=0.0) | rot(-90, 0, 0) | m_belly_lt() | smooth(45)
+
+# Open/flared torpedo bay doors flanking the belly (angled high & wide so Mk 13 torpedo reads clearly!)
+_bay_door_r = box(0.032, 1.50, 0.16) | rot(0, 48, 0) | move(0.295, 0.14, -0.455) | m_belly_lt()
+_bay_door_l = _bay_door_r | mirror(x) | m_belly_lt()
+
+# Radial engine cowling lip & recessed intake cavity
+_cowl_outer = revolve([
+    (0.01, 0.00),
+    (0.385, 0.00),
+    (0.400, 0.06),
+    (0.398, 0.22),
+    (0.382, 0.34),
+    (0.340, 0.42),
+    (0.295, 0.43),
+    (0.285, 0.36),
+    (0.285, 0.14),
+    (0.01, 0.14),
+], segs=36) | rot(-90, 0, 0) | move(0, 1.50, 0.04) | m_cowl() | smooth(45)
+
+# Subtle yellow cowling recognition ring
+_cowl_band = cyl(0.399, 0.055, segs=36, axis=y) | move(0, 1.72, 0.04) | m_yellow() | smooth(45)
+
+# Wright R-2600 radial engine face + 10 cylinder heads inside cowl
+_eng_case = cyl(0.14, 0.18, segs=24, axis=y) | move(0, 1.74, 0.04) | m_steel()
+_eng_cyls = [
+    cyl(0.042, 0.14, segs=12, axis=z) | rot(0, i * 36, 0) | move(0.21 * sin(i * 36 * pi / 180), 1.73, 0.04 + 0.21 * cos(i * 36 * pi / 180)) | m_steel()
+    for i in range(10)
+]
+
+# Lower cowling oil-cooler scoop + upper carb intake scoop
+_oil_scoop = box(0.22, 0.38, 0.12) | bevel("all", 0.025, 2) | move(0, 1.48, -0.34) | m_cowl()
+_carb_scoop = box(0.15, 0.32, 0.09) | bevel("all", 0.02, 2) | move(0, 1.54, 0.41) | m_cowl()
+
+# Side exhaust collector stubs
+_exh_r = [
+    cyl(0.022, 0.11, segs=10, axis=x) | rot(0, 0, -28) | move(0.39, 1.24 + i * 0.09, -0.05 - i * 0.015) | m_exhaust()
+    for i in range(3)
+]
+_exh_l = [e | mirror(x) | m_exhaust() for e in _exh_r]
+
+# Long iconic stepped greenhouse canopy (glass volume)
+_canopy_glass = loft([
+    (-0.46, _tbf_ring(0.250, 0.62, 0.32, 0.44, 0.90, 20)),
+    (-0.20, _tbf_ring(0.268, 0.67, 0.32, 0.45, 0.90, 20)),
+    ( 0.15, _tbf_ring(0.268, 0.72, 0.32, 0.46, 0.90, 20)),
+    ( 0.56, _tbf_ring(0.262, 0.76, 0.32, 0.46, 0.90, 20)),
+    ( 0.78, _tbf_ring(0.242, 0.72, 0.33, 0.45, 0.90, 20)),
+    ( 0.98, _tbf_ring(0.195, 0.46, 0.34, 0.40, 0.92, 20)),
+], t=0.0) | rot(-90, 0, 0) | m_glass() | smooth(40)
+
+# Canopy transverse framing arches (greenhouse ribs)
+_frame_ys = [-0.36, -0.10, 0.18, 0.44, 0.68, 0.84]
+_frame_hs = [ 0.635, 0.685, 0.735, 0.768, 0.742, 0.61]
+_frame_ws = [ 0.258, 0.275, 0.276, 0.272, 0.258, 0.228]
+_canopy_ribs = [
+    loft([
+        (_frame_ys[k] - 0.018, _tbf_ring(_frame_ws[k], _frame_hs[k], 0.31, 0.45, 0.90, 18)),
+        (_frame_ys[k] + 0.018, _tbf_ring(_frame_ws[k], _frame_hs[k], 0.31, 0.45, 0.90, 18)),
+    ]) | rot(-90, 0, 0) | m_frame() | smooth(30)
+    for k in range(len(_frame_ys))
+]
+
+# Canopy longitudinal top spine bar hugging the stepped greenhouse roof
+_spine_bar = tube([(0.0, -0.36, 0.635), (0.0, 0.18, 0.735), (0.0, 0.68, 0.742)], r=0.020, segs=8) | m_frame()
+
+# Antenna mast rising forward of dorsal turret
+_mast = box(0.022, 0.068, 0.28) | rot(-14, 0, 0) | move(0, 0.46, 0.86) | m_frame()
+
+# Tall rounded vertical stabilizer (TBF signature tail fin)
+_vfin = loft([
+    (0.08, [(0.068, -1.24), (0.072, -1.65), (0.056, -2.06), (0.020, -2.26), (-0.020, -2.26), (-0.056, -2.06), (-0.072, -1.65), (-0.068, -1.24)]),
+    (0.45, [(0.054, -1.36), (0.058, -1.72), (0.045, -2.08), (0.016, -2.24), (-0.016, -2.24), (-0.045, -2.08), (-0.058, -1.72), (-0.054, -1.36)]),
+    (0.84, [(0.040, -1.52), (0.044, -1.80), (0.032, -2.07), (0.012, -2.19), (-0.012, -2.19), (-0.032, -2.07), (-0.044, -1.80), (-0.040, -1.52)]),
+    (1.06, [(0.026, -1.68), (0.028, -1.88), (0.020, -2.05), (0.008, -2.11), (-0.008, -2.11), (-0.020, -2.05), (-0.028, -1.88), (-0.026, -1.68)]),
+    (1.13, [(0.014, -1.80), (0.014, -1.94), (0.010, -2.02), (0.004, -2.05), (-0.004, -2.05), (-0.010, -2.02), (-0.014, -1.94), (-0.014, -1.80)]),
+], t=0.0) | m_sea_blue() | smooth(40)
+
+# Tail recognition stripe (clean full-chord white band matching fin taper)
+_vfin_band = loft([
+    (0.78, [(0.052, -1.49), (0.054, -1.78), (0.044, -2.07), (0.022, -2.19), (-0.022, -2.19), (-0.044, -2.07), (-0.054, -1.78), (-0.052, -1.49)]),
+    (0.88, [(0.044, -1.56), (0.046, -1.82), (0.038, -2.06), (0.018, -2.16), (-0.018, -2.16), (-0.038, -2.06), (-0.046, -1.82), (-0.044, -1.56)]),
+], t=0.0) | m_white() | smooth(30)
+
+# Horizontal stabilizers (tailplane)
+_htail_r = loft([
+    (0.06, _airfoil(0.76, 0.092, -1.42, 0.17, 20)),
+    (0.55, _airfoil(0.60, 0.070, -1.48, 0.17, 20)),
+    (0.98, _airfoil(0.40, 0.046, -1.56, 0.17, 20)),
+    (1.10, _airfoil(0.24, 0.028, -1.62, 0.17, 20)),
+], t=0.0) | rot(0, 90, 0) | m_sea_blue() | smooth(40)
+_htail_l = _htail_r | mirror(x) | m_sea_blue()
+
+# Tailcone end cap + small ventral stinger fairing & arrestor hook
+_stinger = cyl(0.036, 0.22, segs=12, axis=y) | move(0, -2.16, 0.14) | m_steel()
+_hook_strut = cyl(0.016, 0.44, segs=10, axis=y) | rot(-14, 0, 0) | move(0, -1.78, -0.05) | m_steel()
+_tail_wheel = cyl(0.065, 0.045, segs=16, axis=x) | move(0, -1.78, -0.14) | m_prop_blk()
+
+fuselage = add([
+    _fus_main, _belly_trim, _bay_door_r, _bay_door_l,
+    _cowl_outer, _cowl_band, _eng_case,
+    _oil_scoop, _carb_scoop,
+    _canopy_glass, _spine_bar, _mast,
+    _vfin, _vfin_band, _htail_r, _htail_l,
+    _stinger, _hook_strut, _tail_wheel
+] + _eng_cyls + _exh_r + _exh_l + _canopy_ribs)
+
+# ==============================================================================
+# PART 2: dorsal_turret (Martin powered ball turret, rotatable pivot at ring)
+# ==============================================================================
+_t_x = 0.0
+_t_y = -0.64
+_t_z = 0.44
+
+_turret_ring = cyl(0.275, 0.09, segs=28, axis=z) | move(_t_x, _t_y, _t_z) | m_frame() | smooth(40)
+_turret_dome = sphere(0.245, segs=28, rings=18) | scale(1.0, 1.04, 0.94) | move(_t_x, _t_y, _t_z + 0.04) | m_glass() | smooth(50)
+_turret_arch1 = torus(0.248, 0.018, segs=28, rings=10) | rot(90, 0, 0) | move(_t_x, _t_y, _t_z + 0.04) | m_frame()
+_turret_arch2 = torus(0.248, 0.018, segs=28, rings=10) | rot(0, 90, 0) | move(_t_x, _t_y, _t_z + 0.04) | m_frame()
+_turret_seat = cyl(0.08, 0.14, segs=16, axis=z) | move(_t_x, _t_y, _t_z + 0.02) | m_cowl()
+_gun_jacket = tube([(_t_x, _t_y - 0.10, _t_z + 0.10), (_t_x, _t_y - 0.34, _t_z + 0.22)], r=0.026, segs=12) | m_steel()
+_gun_barrel = tube([(_t_x, _t_y - 0.28, _t_z + 0.19), (_t_x, _t_y - 0.62, _t_z + 0.36)], r=0.014, segs=10) | m_steel()
+_gun_muzzle = tube([(_t_x, _t_y - 0.58, _t_z + 0.34), (_t_x, _t_y - 0.65, _t_z + 0.375)], r=0.020, segs=10) | m_steel()
+
+dorsal_turret = add([
+    _turret_ring, _turret_dome, _turret_arch1, _turret_arch2,
+    _turret_seat, _gun_jacket, _gun_barrel, _gun_muzzle
+]) | pivot((_t_x, _t_y, _t_z))
+
+# ==============================================================================
+# PART 3: wings (broad mid-wings with fillets, guns, stripes & nav lights)
+# ==============================================================================
+# Airfoil loft along Z rotated via rot(0,90,0): local (x,y,z) -> (+z, y, -x)
+# Gentle dihedral: 5.5 deg -> tip rises ~0.25 m
+_wing_r = loft([
+    (0.32, _airfoil(1.26, 0.205, 0.86, -0.10, 26)),
+    (0.82, _airfoil(1.16, 0.185, 0.83, -0.07, 26)),
+    (1.45, _airfoil(1.00, 0.150, 0.78, -0.01, 26)),
+    (2.15, _airfoil(0.82, 0.116, 0.71,  0.06, 26)),
+    (2.74, _airfoil(0.62, 0.082, 0.63,  0.12, 26)),
+    (2.98, _airfoil(0.44, 0.056, 0.56,  0.15, 26)),
+    (3.06, _airfoil(0.24, 0.032, 0.48,  0.16, 26)),
+], t=0.0) | rot(0, 90, 0) | m_sea_blue() | smooth(45)
+
+_wing_l = _wing_r | mirror(x) | m_sea_blue()
+
+# Wing-root fairings (blended fillets against tubby fuselage)
+_fillet_r = box(0.26, 1.30, 0.26) | bevel("all", 0.08, 3) | move(0.42, 0.20, -0.08) | m_sea_blue() | smooth(45)
+_fillet_l = _fillet_r | mirror(x) | m_sea_blue()
+
+# White/yellow tactical wing bands flush with airfoil upper camber
+_band_r = box(0.24, 0.64, 0.022) | rot(0, -5.0, 0) | move(1.94, 0.28, 0.108) | m_white()
+_band_l = _band_r | mirror(x) | m_white()
+_tip_stripe_r = box(0.20, 0.46, 0.020) | rot(0, -5.2, 0) | move(2.56, 0.31, 0.146) | m_yellow()
+_tip_stripe_l = _tip_stripe_r | mirror(x) | m_yellow()
+
+# Wing-mounted .50 cal gun stubs (mid-wing leading edge)
+_wgun_r = cyl(0.017, 0.28, segs=12, axis=y) | move(1.36, 0.86, 0.00) | m_steel()
+_wgun_l = _wgun_r | mirror(x) | m_steel()
+
+# Wingtip navigation lights
+_nav_starboard = sphere(0.034, segs=14, rings=10) | move(3.04, 0.38, 0.16) | m_nav_g()
+_nav_port      = sphere(0.034, segs=14, rings=10) | move(-3.04, 0.38, 0.16) | m_nav_r()
+
+# Pitot tube under port wing
+_pitot = cyl(0.010, 0.28, segs=10, axis=y) | move(-1.72, 0.82, -0.06) | m_steel()
+
+wings = add([
+    _wing_r, _wing_l, _fillet_r, _fillet_l,
+    _band_r, _band_l, _tip_stripe_r, _tip_stripe_l,
+    _wgun_r, _wgun_l, _nav_starboard, _nav_port, _pitot
+])
+
+# ==============================================================================
+# PART 4: torpedo (Mk 13 aerial torpedo slung under belly with fins & shroud)
+# ==============================================================================
+_ty = 0.14
+_tz = -0.56
+
+_torp_body = revolve([
+    (0.0,   -0.94),
+    (0.045, -0.82),
+    (0.088, -0.60),
+    (0.112, -0.34),
+    (0.115,  0.46),
+    (0.0,    0.46),
+], segs=28) | rot(-90, 0, 0) | move(0, _ty, _tz) | m_torp_body() | smooth(45)
+
+_torp_head = revolve([
+    (0.0,   0.44),
+    (0.115, 0.44),
+    (0.114, 0.62),
+    (0.104, 0.76),
+    (0.082, 0.88),
+    (0.046, 0.96),
+    (0.0,   0.99),
+], segs=28) | rot(-90, 0, 0) | move(0, _ty, _tz) | m_torp_head() | smooth(45)
+
+_torp_band = cyl(0.118, 0.055, segs=28, axis=y) | move(0, _ty + 0.46, _tz) | m_bronze() | smooth(45)
+
+# Cruciform tail stabilizer fins + ring shroud
+_tfin_h = box(0.32, 0.24, 0.018) | move(0, _ty - 0.76, _tz) | m_bronze()
+_tfin_v = box(0.018, 0.24, 0.32) | move(0, _ty - 0.76, _tz) | m_bronze()
+_tshroud = pipe(0.132, 0.114, 0.12, segs=28) | rot(-90, 0, 0) | move(0, _ty - 0.84, _tz) | m_steel()
+# Aft counter-rotating tiny props
+_tprop_hub = cyl(0.032, 0.14, segs=16, axis=y) | move(0, _ty - 0.94, _tz) | m_bronze()
+_tprop_b1 = box(0.19, 0.014, 0.038) | rot(0, 22, 0) | move(0, _ty - 0.94, _tz) | m_bronze()
+_tprop_b2 = box(0.038, 0.014, 0.19) | rot(22, 0, 0) | move(0, _ty - 0.97, _tz) | m_bronze()
+
+# Mounting sway braces up into open torpedo bay
+_shackle_f = box(0.07, 0.11, 0.22) | move(0, _ty + 0.38, _tz + 0.16) | m_steel()
+_shackle_r = box(0.07, 0.11, 0.22) | move(0, _ty - 0.32, _tz + 0.16) | m_steel()
+
+torpedo = add([
+    _torp_body, _torp_head, _torp_band,
+    _tfin_h, _tfin_v, _tshroud,
+    _tprop_hub, _tprop_b1, _tprop_b2,
+    _shackle_f, _shackle_r
+]) | pivot((0.0, _ty, _tz + 0.12))
+
+# ==============================================================================
+# PART 5: propeller (3-blade Hamilton Standard at nose pivot)
+# ==============================================================================
+_px = 0.0
+_py = 1.98
+_pz = 0.04
+
+_spinner = revolve([
+    (0.0,   0.00),
+    (0.128, 0.00),
+    (0.124, 0.07),
+    (0.104, 0.16),
+    (0.068, 0.25),
+    (0.028, 0.31),
+    (0.0,   0.33),
+], segs=28) | rot(-90, 0, 0) | move(_px, _py - 0.04, _pz) | m_alum() | smooth(45)
+
+def _blade_main() = loft([
+    (0.08, [(-0.028, -0.022), (0.028, -0.022), (0.028, 0.022), (-0.028, 0.022)]),
+    (0.24, [(-0.056, -0.015), (0.056, -0.012), (0.052, 0.015), (-0.052, 0.012)]),
+    (0.48, [(-0.070, -0.010), (0.070, -0.008), (0.064, 0.010), (-0.064, 0.008)]),
+    (0.68, [(-0.054, -0.007), (0.054, -0.005), (0.048, 0.007), (-0.048, 0.005)]),
+]) | rot(0, 0, 26) | m_prop_blk() | smooth(35)
+
+def _blade_tip() = loft([
+    (0.66, [(-0.055, -0.007), (0.055, -0.005), (0.049, 0.007), (-0.049, 0.005)]),
+    (0.76, [(-0.042, -0.006), (0.042, -0.004), (0.036, 0.006), (-0.036, 0.004)]),
+    (0.81, [(-0.020, -0.004), (0.020, -0.003), (0.016, 0.004), (-0.016, 0.003)]),
+]) | rot(0, 0, 26) | m_yellow() | smooth(35)
+
+_blades = [
+    add([_blade_main(), _blade_tip()]) | rot(0, i * 120, 0) | move(_px, _py + 0.04, _pz)
+    for i in range(3)
+]
+
+propeller = add([_spinner] + _blades) | pivot((_px, _py, _pz))

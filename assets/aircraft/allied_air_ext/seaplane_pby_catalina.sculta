@@ -1,0 +1,288 @@
+# ==============================================================================
+# Consolidated PBY Catalina — WWII Flying Boat (Showcase Scale)
+# ~7.0 m long, ~10.8 m wingspan | Sculta Z-up, +Y = nose/forward, CG near (0,0,0)
+# Parts: fuselage, wing_pylon, wings, tail, prop_left, prop_right
+# ==============================================================================
+
+# --- Materials (Navy Blue-Grey Upper + Off-White Hull Belly) ---
+def m_top(g)     = g | mat("navy_grey",    color=(0.20, 0.27, 0.36), metallic=0.22, roughness=0.44)
+def m_belly(g)   = g | mat("hull_white",   color=(0.78, 0.80, 0.82), metallic=0.12, roughness=0.46)
+def m_dark(g)    = g | mat("gunmetal",     color=(0.12, 0.14, 0.16), metallic=0.55, roughness=0.42)
+def m_strut(g)   = g | mat("strut_steel",  color=(0.26, 0.31, 0.38), metallic=0.46, roughness=0.40)
+def m_metal(g)   = g | mat("alum_metal",   color=(0.58, 0.61, 0.64), metallic=0.80, roughness=0.30)
+def m_glass(g)   = g | mat("blister_glass", color=(0.07, 0.16, 0.25), metallic=0.24, roughness=0.08)
+def m_white(g)   = g | mat("insig_white",  color=(0.91, 0.92, 0.93), metallic=0.04, roughness=0.44)
+def m_insig_b(g) = g | mat("insig_blue",   color=(0.09, 0.17, 0.36), metallic=0.08, roughness=0.44)
+def m_yellow(g)  = g | mat("prop_yellow",  color=(0.94, 0.77, 0.10), metallic=0.05, roughness=0.40)
+def m_exhaust(g) = g | mat("exhaust_rust", color=(0.22, 0.16, 0.13), metallic=0.72, roughness=0.58)
+def m_nav_r(g)   = g | mat("nav_red",      color=(0.86, 0.12, 0.10), emissive=(0.45, 0.04, 0.03), roughness=0.22)
+def m_nav_g(g)   = g | mat("nav_green",    color=(0.10, 0.82, 0.24), emissive=(0.04, 0.36, 0.08), roughness=0.22)
+
+# Boat hull cross-section in (x, -z_world) for rot(-90, 0, 0)
+def boat_sec(hw, z_top, z_sh, z_chine, z_keel) = [
+    ( 0.0,        -z_top),
+    ( hw * 0.58,  -(z_top - 0.05)),
+    ( hw * 0.95,  -z_sh),
+    ( hw,         -z_chine),
+    ( hw * 0.48,  -(z_chine * 0.45 + z_keel * 0.55)),
+    ( 0.0,        -z_keel),
+    (-hw * 0.48,  -(z_chine * 0.45 + z_keel * 0.55)),
+    (-hw,         -z_chine),
+    (-hw * 0.95,  -z_sh),
+    (-hw * 0.58,  -(z_top - 0.05)),
+]
+
+# Lower off-white hull belly band hugging keel & chines
+def belly_sec(hw, z_top, z_chine, z_keel) = [
+    ( 0.0,        -z_top),
+    ( hw * 0.94,  -z_top),
+    ( hw * 1.01,  -z_chine),
+    ( hw * 0.49,  -(z_chine * 0.45 + z_keel * 0.55)),
+    ( 0.0,        -z_keel),
+    (-hw * 0.49,  -(z_chine * 0.45 + z_keel * 0.55)),
+    (-hw * 1.01,  -z_chine),
+    (-hw * 0.94,  -z_top),
+]
+
+def oval(rx, z_top, z_bot, zc=0.0, segs=22) = [
+    (
+        rx * cos(i * 2 * pi / segs),
+        -(zc + ((z_top - zc) if sin(i * 2 * pi / segs) >= 0 else (zc - z_bot)) * sin(i * 2 * pi / segs))
+    )
+    for i in range(segs)
+]
+
+# Airfoil cross-section for wing loft along +X via rot(0, 90, 0)
+def naca_foil(c, t, le_y, z_off=0.0, n=10) = (
+    [(-(z_off + t * 0.56 * sin(pi * i / n) * (0.74 + 0.26 * cos(pi * i / n))), le_y - c * (0.5 - 0.5 * cos(pi * i / n))) for i in range(n + 1)]
+    + [(-(z_off - t * 0.38 * sin(pi * (n - j) / n) * (0.74 + 0.26 * cos(pi * (n - j) / n))), le_y - c * (0.5 - 0.5 * cos(pi * (n - j) / n))) for j in range(1, n)]
+)
+
+# ==============================================================================
+# 1. FUSELAGE (Stepped boat hull, glass nose turret, cockpit, twin waist blisters)
+# ==============================================================================
+# Aft hull section (upward-swept from hydroplane step y = -0.15 to tail y = -3.48)
+_hull_aft = loft([
+    (-3.48, boat_sec(0.08,  0.42,  0.34,  0.22,  0.14)),
+    (-2.90, boat_sec(0.22,  0.38,  0.24,  0.04, -0.06)),
+    (-2.05, boat_sec(0.38,  0.35,  0.16, -0.14, -0.26)),
+    (-1.15, boat_sec(0.49,  0.34,  0.12, -0.24, -0.40)),
+    (-0.18, boat_sec(0.55,  0.34,  0.10, -0.32, -0.50)),
+]) | rot(-90, 0, 0) | m_top() | smooth(34)
+
+# Forward boat hull section (lower V-keel forebody creating unmistakable step at y = -0.15!)
+_hull_fwd = loft([
+    (-0.15, boat_sec(0.57,  0.35,  0.10, -0.40, -0.68)),
+    ( 0.72, boat_sec(0.58,  0.36,  0.10, -0.42, -0.71)),
+    ( 1.62, boat_sec(0.55,  0.36,  0.12, -0.38, -0.66)),
+    ( 2.40, boat_sec(0.46,  0.32,  0.12, -0.28, -0.52)),
+    ( 3.05, boat_sec(0.31,  0.22,  0.08, -0.16, -0.34)),
+    ( 3.38, boat_sec(0.14,  0.10,  0.04, -0.08, -0.16)),
+]) | rot(-90, 0, 0) | m_top() | smooth(34)
+
+# Crisp off-white underside hull belly (stepped fore & aft, bold Catalina flank band)
+_belly_aft = loft([
+    (-3.36, belly_sec(0.11,  0.22,  0.14,  0.07)),
+    (-2.70, belly_sec(0.28,  0.10,  0.00, -0.10)),
+    (-1.90, belly_sec(0.41,  0.00, -0.15, -0.29)),
+    (-1.05, belly_sec(0.51, -0.06, -0.26, -0.43)),
+    (-0.18, belly_sec(0.57, -0.10, -0.33, -0.52)),
+]) | rot(-90, 0, 0) | m_belly() | smooth(24)
+
+_belly_fwd = loft([
+    (-0.15, belly_sec(0.585, -0.08, -0.41, -0.70)),
+    ( 0.72, belly_sec(0.595, -0.08, -0.43, -0.73)),
+    ( 1.62, belly_sec(0.565, -0.06, -0.39, -0.68)),
+    ( 2.40, belly_sec(0.475, -0.04, -0.29, -0.54)),
+    ( 3.05, belly_sec(0.325, -0.02, -0.17, -0.36)),
+    ( 3.36, belly_sec(0.155,  0.00, -0.09, -0.18)),
+]) | rot(-90, 0, 0) | m_belly() | smooth(24)
+
+# Distinctive rounded nose turret & glazed bow lookout dome
+_bow_turret = sphere(0.22, segs=18, rings=12) | move(0, 3.20, 0.14) | m_glass()
+_bow_ring   = cyl(0.23, 0.10, segs=18, axis="z") | move(0, 3.16, 0.04) | m_top()
+
+# Raised twin-pilot cockpit canopy forward of parasol wing pylon
+_cockpit_base = box(0.76, 1.32, 0.30) | bevel("vertical", 0.18, 2) | move(0, 1.56, 0.38) | m_top()
+_cockpit_glass = loft([
+    (0.88, oval(0.34, 0.62, 0.36, 0.48, 20)),
+    (1.52, oval(0.35, 0.64, 0.38, 0.50, 20)),
+    (2.04, oval(0.31, 0.58, 0.36, 0.46, 20)),
+    (2.26, oval(0.22, 0.44, 0.34, 0.38, 16)),
+]) | rot(-90, 0, 0) | m_glass() | smooth(40)
+_cockpit_frame = box(0.72, 0.06, 0.24) | move(0, 1.88, 0.52) | m_top()
+_cockpit_spine = box(0.06, 0.90, 0.05) | move(0, 1.50, 0.635) | m_top()
+
+# ICONIC TWIN GLASS WAIST OBSERVATION BLISTERS (port & starboard mid-fuselage!)
+def make_blister(sx) = add([
+    # Semi-ellipsoid clear glass blister bulging boldly outboard
+    sphere(0.34, segs=20, rings=12) | scale(0.84, 1.44, 0.84) | move(sx * 0.38, -1.25, 0.10) | m_glass(),
+    # Hull mounting collar ring
+    cyl(0.36, 0.12, segs=20, axis="x") | scale(1.0, 1.40, 0.86) | move(sx * 0.36, -1.25, 0.10) | m_top(),
+    # Vertical canopy frame arch across blister
+    torus(0.32, 0.022, segs=18, rings=8) | scale(0.86, 0.86, 1.0) | rot(0, 90, 0) | move(sx * 0.48, -1.25, 0.10) | m_top(),
+])
+_blister_r = make_blister( 1.0)
+_blister_l = make_blister(-1.0)
+
+# US Star-and-Bar on mid-aft hull sides behind waist blisters
+_fus_insig_r = add([
+    box(0.036, 0.58, 0.145) | move(0.345, -2.25, 0.14) | m_insig_b(),
+    box(0.042, 0.52, 0.100) | move(0.348, -2.25, 0.14) | m_white(),
+    cyl(0.155, 0.038, segs=22, axis="x") | move(0.346, -2.25, 0.14) | m_insig_b(),
+    cyl(0.098, 0.044, segs=22, axis="x") | move(0.349, -2.25, 0.14) | m_white(),
+])
+_fus_insig_l = _fus_insig_r | mirror("x")
+
+fuselage = add([
+    _hull_aft, _hull_fwd, _belly_aft, _belly_fwd,
+    _bow_turret, _bow_ring, _cockpit_base, _cockpit_glass, _cockpit_frame, _cockpit_spine,
+    _blister_r, _blister_l, _fus_insig_r, _fus_insig_l
+])
+
+# ==============================================================================
+# 2. PARASOL WING PYLON & TWIN SIDE BRACE STRUTS
+# ==============================================================================
+_pylon = loft([
+    (0.30, [(-0.34, 1.05), (0.34, 1.05), (0.30, -0.58), (0.0, -0.92), (-0.30, -0.58)]),
+    (0.68, [(-0.30, 0.92), (0.30, 0.92), (0.26, -0.54), (0.0, -0.82), (-0.26, -0.54)]),
+    (1.06, [(-0.28, 0.84), (0.28, 0.84), (0.24, -0.48), (0.0, -0.74), (-0.24, -0.48)]),
+]) | m_top() | smooth(36)
+
+# Pylon side flight-engineer observation windows
+_pylon_win = box(0.62, 0.28, 0.16) | move(0, 0.12, 0.72) | m_glass()
+
+# Iconic twin diagonal Catalina V-struts per side (hull chine -> parasol wing)
+def make_wing_struts(sx) = add([
+    tube([(sx * 0.48,  0.65, -0.02), (sx * 1.98,  0.68, 0.96)], r=0.044, segs=10) | m_strut(),
+    tube([(sx * 0.46, -0.25, -0.04), (sx * 1.98, -0.20, 0.96)], r=0.044, segs=10) | m_strut(),
+    # Cross aerodynamic spreader fairing between struts near midpoint
+    tube([(sx * 1.24,  0.66,  0.48), (sx * 1.24, -0.22, 0.48)], r=0.024, segs=8) | m_strut(),
+])
+
+wing_pylon = add([_pylon, _pylon_win, make_wing_struts(1.0), make_wing_struts(-1.0)])
+
+# ==============================================================================
+# 3. HIGH PARASOL WINGS (10.8 m span), NACELLES & RETRACTABLE WINGTIP FLOATS
+# ==============================================================================
+# Wide constant-chord center wing section tapering gently to rounded outer tips
+_wing_r = loft([
+    (0.02, naca_foil(1.70, 0.28, 1.02, 0.98, 10)),
+    (1.25, naca_foil(1.68, 0.27, 1.01, 0.98, 10)),
+    (2.35, naca_foil(1.62, 0.25, 0.98, 0.98, 10)),
+    (3.75, naca_foil(1.30, 0.19, 0.86, 1.00, 10)),
+    (4.92, naca_foil(0.92, 0.13, 0.72, 1.02, 10)),
+    (5.32, naca_foil(0.56, 0.08, 0.56, 1.03, 10)),
+    (5.44, naca_foil(0.28, 0.04, 0.42, 1.03, 10)),
+]) | rot(0, 90, 0) | m_top() | smooth(42)
+
+# Twin Pratt & Whitney R-1830 radial engine nacelles
+def make_nacelle(nx) = add([
+    loft([
+        (-0.36, oval(0.14, 0.16, -0.10, 0.03, 18)),
+        ( 0.25, oval(0.30, 0.26, -0.24, 0.01, 22)),
+        ( 0.98, oval(0.35, 0.34, -0.34, 0.00, 24)),
+        ( 1.42, oval(0.34, 0.33, -0.33, 0.00, 24)),
+        ( 1.56, oval(0.28, 0.27, -0.27, 0.00, 24)),
+    ]) | rot(-90, 0, 0) | move(nx, 0.0, 1.02) | m_top() | smooth(42),
+    # Recessed cowl rim & dark engine face
+    revolve([(0.20, 1.38), (0.33, 1.38), (0.35, 1.46), (0.31, 1.57), (0.26, 1.59), (0.22, 1.53), (0.20, 1.44)], segs=24) | rot(-90, 0, 0) | move(nx, 0.0, 1.02) | m_top() | smooth(40),
+    cyl(0.24, 0.12, segs=20, axis="y") | move(nx, 1.48, 1.02) | m_dark(),
+    cyl(0.09, 0.14, segs=14, axis="y") | move(nx, 1.54, 1.02) | m_metal(),
+    # Top carburetor scoop + lower exhaust stub
+    box(0.16, 0.42, 0.11) | bevel("all", 0.025, 2) | move(nx, 1.02, 1.36) | m_top(),
+    cyl(0.038, 0.26, segs=8, axis="y") | move(nx + 0.28, 0.92, 0.86) | m_exhaust(),
+])
+
+_nac_r = make_nacelle( 1.18)
+_nac_l = make_nacelle(-1.18)
+
+# Retractable-style Wingtip Floats (extended slightly downward for iconic Catalina silhouette)
+def make_tip_float(sx) = add([
+    loft([
+        (-0.82, boat_sec(0.04, 0.06, 0.02, -0.02, -0.05)),
+        (-0.35, boat_sec(0.18, 0.12, 0.02, -0.10, -0.18)),
+        ( 0.25, boat_sec(0.23, 0.14, 0.02, -0.13, -0.22)),
+        ( 0.72, boat_sec(0.17, 0.12, 0.02, -0.09, -0.16)),
+        ( 1.00, boat_sec(0.04, 0.05, 0.02, -0.02, -0.04)),
+    ]) | rot(-90, 0, 0) | move(sx * 5.05, 0.22, 0.24) | m_belly() | smooth(32),
+    # Struts linking float neatly to outer wing underside hinge
+    tube([(sx * 5.05,  0.48, 0.36), (sx * 4.76,  0.50, 0.98)], r=0.032, segs=8) | m_strut(),
+    tube([(sx * 5.05, -0.04, 0.36), (sx * 4.76, -0.02, 0.98)], r=0.032, segs=8) | m_strut(),
+    tube([(sx * 5.05,  0.22, 0.36), (sx * 4.40,  0.24, 0.98)], r=0.024, segs=8) | m_strut(),
+])
+
+# Wingtip navigation lights
+_nav_r = sphere(0.036, segs=12, rings=8) | move( 5.40, 0.30, 1.03) | m_nav_g()
+_nav_l = sphere(0.036, segs=12, rings=8) | move(-5.40, 0.30, 1.03) | m_nav_r()
+
+# Crisp US Star-and-Bar on UPPER port wing & LOWER starboard wing
+_w_insig_top = add([
+    box(1.10, 0.22, 0.036) | move(-3.45, 0.20, 1.118) | m_insig_b(),
+    box(1.00, 0.155, 0.042) | move(-3.45, 0.20, 1.121) | m_white(),
+    cyl(0.28, 0.038, segs=24, axis="z") | move(-3.45, 0.20, 1.119) | m_insig_b(),
+    cyl(0.175, 0.044, segs=24, axis="z") | move(-3.45, 0.20, 1.122) | m_white(),
+])
+_w_insig_bot = add([
+    box(1.10, 0.22, 0.036) | move(3.45, 0.20, 0.915) | m_insig_b(),
+    box(1.00, 0.155, 0.042) | move(3.45, 0.20, 0.912) | m_white(),
+    cyl(0.28, 0.038, segs=24, axis="z") | move(3.45, 0.20, 0.914) | m_insig_b(),
+    cyl(0.175, 0.044, segs=24, axis="z") | move(3.45, 0.20, 0.911) | m_white(),
+])
+
+wings = add([
+    _wing_r, _wing_r | mirror("x"), _nac_r, _nac_l,
+    make_tip_float(1.0), make_tip_float(-1.0),
+    _nav_r, _nav_l, _w_insig_top, _w_insig_bot
+])
+
+# ==============================================================================
+# 4. CRUCIFORM TAIL (Tall broad vertical fin + high-mounted braced stabilizers)
+# ==============================================================================
+_vfin = loft([
+    (0.18, [(-0.11, -2.35), (0.11, -2.35), (0.095, -2.98), (0.045, -3.55), (-0.045, -3.55), (-0.095, -2.98)]),
+    (0.86, [(-0.088, -2.58), (0.088, -2.58), (0.075, -3.12), (0.036, -3.60), (-0.036, -3.60), (-0.075, -3.12)]),
+    (1.48, [(-0.062, -2.82), (0.062, -2.82), (0.052, -3.22), (0.025, -3.56), (-0.025, -3.56), (-0.052, -3.22)]),
+    (1.86, [(-0.030, -3.02), (0.030, -3.02), (0.024, -3.28), (0.012, -3.46), (-0.012, -3.46), (-0.024, -3.28)]),
+]) | m_top() | smooth(38)
+
+_hstab_r = loft([
+    (0.04, naca_foil(0.96, 0.125, -2.62, 0.88, 10)),
+    (0.88, naca_foil(0.82, 0.105, -2.68, 0.88, 10)),
+    (1.56, naca_foil(0.58, 0.075, -2.78, 0.88, 10)),
+    (1.78, naca_foil(0.32, 0.042, -2.88, 0.88, 10)),
+]) | rot(0, 90, 0) | m_top() | smooth(40)
+
+_tail_struts = [
+    tube([(0.06, -2.88, 0.34), (0.68, -2.90, 0.86)], r=0.026, segs=8) | m_strut(),
+    tube([(-0.06, -2.88, 0.34), (-0.68, -2.90, 0.86)], r=0.026, segs=8) | m_strut(),
+]
+
+tail = add([_vfin, _hstab_r, _hstab_r | mirror("x")] + _tail_struts)
+
+# ==============================================================================
+# 5. SEPARATE PROPELLERS — prop_left & prop_right (3-blade + spinner/hub)
+# ==============================================================================
+def make_cat_prop(px, py, pz) = (
+    add([
+        revolve([(0.0, 0.24), (0.06, 0.19), (0.11, 0.09), (0.12, -0.05), (0.0, -0.05)], segs=22)
+        | rot(-90, 0, 0) | move(px, py, pz) | m_metal() | smooth(42)
+    ] + [
+        add([
+            loft([
+                (0.08, [(-0.028, -0.020), (0.028, -0.020), (0.030, 0.020), (-0.030, 0.020)]),
+                (0.28, [(-0.062, -0.015), (0.062, -0.015), (0.058, 0.015), (-0.058, 0.015)]),
+                (0.58, [(-0.072, -0.011), (0.072, -0.011), (0.066, 0.011), (-0.066, 0.011)]),
+                (0.80, [(-0.048, -0.008), (0.048, -0.008), (0.042, 0.008), (-0.042, 0.008)]),
+            ]) | rot(0, 0, 22) | m_dark() | smooth(34),
+            loft([
+                (0.72, [(-0.056, -0.009), (0.056, -0.009), (0.050, 0.009), (-0.050, 0.009)]),
+                (0.86, [(-0.030, -0.007), (0.030, -0.007), (0.025, 0.007), (-0.025, 0.007)]),
+            ]) | rot(0, 0, 22) | m_yellow() | smooth(34),
+        ]) | rot(0, i * 120, 0) | move(px, py + 0.02, pz)
+        for i in range(3)
+    ]) | pivot((px, py, pz))
+)
+
+prop_left  = make_cat_prop(-1.18, 1.66, 1.02)
+prop_right = make_cat_prop( 1.18, 1.66, 1.02)

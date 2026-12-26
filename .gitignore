@@ -1,0 +1,20 @@
+# Opsi 1 (VPS Asset Production Repo): Track ONLY .sculta + _preview.png + docs
+# Local PC keeps all .glb, .gd, .tscn, and .bat untouched on disk!
+
+# Ignore everything by default
+*
+
+# Allow repo metadata & documentation
+!.gitignore
+!README.md
+
+# Traverse directories
+!*/
+
+# Track strictly Sculta source scripts & quad preview renders
+!*.sculta
+!*_preview.png
+
+# Never traverse Godot cache
+.godot/
+renders/

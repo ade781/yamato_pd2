@@ -1,0 +1,190 @@
+# WWII Casablanca-class Escort Carrier ("Jeep Carrier", ~62 m length, ~11 m flight deck beam)
+# Convention: Z-up, +Y = bow, z = 0.0 = waterline, draft to z = -2.2
+
+units("m")
+
+# ---------- Parametric hull profiles (CCW in XY from +Z) ----------
+def cve_ring(k, y_bow, y_stern) = [
+    (2.65 * k, y_stern + 0.6),
+    (3.45 * k, -21.0),
+    (3.82 * k, -10.0),
+    (3.90 * k, 0.0),
+    (3.75 * k, 11.0),
+    (3.00 * k, 20.5),
+    (1.62 * k, 26.2),
+    (0.45 * k, y_bow - 0.9),
+    (0.0, y_bow),
+    (-0.45 * k, y_bow - 0.9),
+    (-1.62 * k, 26.2),
+    (-3.00 * k, 20.5),
+    (-3.75 * k, 11.0),
+    (-3.90 * k, 0.0),
+    (-3.82 * k, -10.0),
+    (-3.45 * k, -21.0),
+    (-2.65 * k, y_stern + 0.6),
+    (-1.35 * k, y_stern),
+    (1.35 * k, y_stern)
+]
+
+# ---------- 1. Hull, Waterline & Under-waterline ----------
+hull_lower = loft([
+    (-2.20, cve_ring(0.54, 28.4, -27.8)),
+    (-1.45, cve_ring(0.84, 29.8, -28.8)),
+    (-0.55, cve_ring(0.95, 30.3, -29.3)),
+    (0.12,  cve_ring(0.99, 30.5, -29.6))
+]) | mat("antifoul_red", color=(0.43, 0.14, 0.12), metallic=0.05, roughness=0.68) | group("hull")
+
+boot_topping = loft([
+    (0.02, cve_ring(0.995, 30.6, -29.65)),
+    (0.44, cve_ring(1.005, 30.8, -29.75))
+]) | mat("boot_dark", color=(0.12, 0.14, 0.17), metallic=0.08, roughness=0.60) | group("hull")
+
+hull_upper = loft([
+    (0.36, cve_ring(1.00, 30.7, -29.7)),
+    (1.95, cve_ring(1.02, 31.0, -29.65)),
+    (3.72, cve_ring(1.04, 30.85, -29.6))
+]) | mat("haze_grey", color=(0.46, 0.50, 0.54), metallic=0.18, roughness=0.58) | group("hull")
+
+# Measure 32 dark camo panel along lower hull flanks (angled 2.7 deg to match hull flare)
+camo_panel_l = box(0.16, 28.0, 2.10) | rot(0, -2.7, 0) | move(-3.98, -1.0, 2.05) | mat("camo_dark", color=(0.25, 0.30, 0.36), metallic=0.20, roughness=0.58) | group("hull")
+camo_panel_r = box(0.16, 28.0, 2.10) | rot(0, 2.7, 0) | move(3.98, -1.0, 2.05) | mat("camo_dark", color=(0.25, 0.30, 0.36), metallic=0.20, roughness=0.58) | group("hull")
+
+rudder = box(0.26, 2.2, 1.75) | move(0.0, -27.4, -1.22) | mat("antifoul_red", color=(0.40, 0.13, 0.11), metallic=0.12, roughness=0.65) | group("hull")
+prop_shaft_l = cyl(0.12, 5.4, segs=10) | rot(90, 0, 0) | move(-1.35, -23.0, -1.62) | mat("gun_metal", color=(0.24, 0.26, 0.29), metallic=0.72, roughness=0.38) | group("hull")
+prop_shaft_r = cyl(0.12, 5.4, segs=10) | rot(90, 0, 0) | move(1.35, -23.0, -1.62) | mat("gun_metal", color=(0.24, 0.26, 0.29), metallic=0.72, roughness=0.38) | group("hull")
+prop_l = cyl(0.58, 0.28, segs=12) | rot(90, 0, 0) | move(-1.35, -25.65, -1.62) | mat("brass", color=(0.68, 0.53, 0.28), metallic=0.82, roughness=0.32) | group("hull")
+prop_r = cyl(0.58, 0.28, segs=12) | rot(90, 0, 0) | move(1.35, -25.65, -1.62) | mat("brass", color=(0.68, 0.53, 0.28), metallic=0.82, roughness=0.32) | group("hull")
+
+# ---------- 2. Hangar Box, Gallery Sponsons & Overhang Struts ----------
+hangar_body = box(7.35, 44.5, 2.75) | align_z0(3.58) | move(0.0, 0.0, 0.0) | mat("haze_grey", color=(0.45, 0.49, 0.53), metallic=0.18, roughness=0.58) | group("hangar")
+
+# Recessed dark hangar roller doors fore and aft
+hangar_door_f = box(4.60, 0.35, 1.95) | align_z0(3.72) | move(0.0, 22.15, 0.0) | mat("hangar_dark", color=(0.12, 0.14, 0.16), metallic=0.20, roughness=0.75) | group("hangar")
+hangar_door_r = box(4.60, 0.35, 1.95) | align_z0(3.72) | move(0.0, -22.15, 0.0) | mat("hangar_dark", color=(0.12, 0.14, 0.16), metallic=0.20, roughness=0.75) | group("hangar")
+
+# Structural ribs along hangar flanks
+hangar_ribs = [box(7.65, 0.34, 2.55) | align_z0(3.62) | move(0.0, -18.0 + i * 6.0, 0.0) for i in range(7)]
+hangar_rib_set = union(hangar_ribs) | mat("camo_dark", color=(0.30, 0.34, 0.39), metallic=0.25, roughness=0.54) | group("hangar")
+
+# Gallery Deck Sponsons (port and starboard overhangs under flight deck)
+gallery_l = box(1.95, 40.5, 1.25) | align_z0(4.82) | move(-4.55, 0.0, 0.0) | mat("camo_dark", color=(0.31, 0.35, 0.40), metallic=0.22, roughness=0.56) | group("hangar")
+gallery_r = box(1.95, 40.5, 1.25) | align_z0(4.82) | move(4.55, 0.0, 0.0) | mat("camo_dark", color=(0.31, 0.35, 0.40), metallic=0.22, roughness=0.56) | group("hangar")
+
+# AA Gun Sponson Tubs jutting along gallery edges (3 port, 3 starboard)
+sponson_y = [-19.5, 0.0, 21.5]
+sponsons_l = [cyl(1.12, 0.85, segs=16) | align_z0(4.92) | move(-5.45, sy, 0.0) for sy in sponson_y]
+sponsons_r = [cyl(1.12, 0.85, segs=16) | align_z0(4.92) | move(5.45, sy, 0.0) for sy in sponson_y]
+sponson_tubs = union(sponsons_l + sponsons_r) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.55) | group("hangar")
+sponson_guns_l = [cyl(0.065, 1.4, segs=8) | rot(75, -45, 0) | move(-5.85, sy, 5.92) for sy in sponson_y]
+sponson_guns_r = [cyl(0.065, 1.4, segs=8) | rot(75, 45, 0) | move(5.85, sy, 5.92) for sy in sponson_y]
+sponson_barrels = union(sponson_guns_l + sponson_guns_r) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.38) | group("hangar")
+
+# Bow & stern cantilevered flight-deck support stanchions
+strut_f_l = cyl(0.18, 3.15, segs=8) | rot(16, -18, 0) | move(-2.35, 25.0, 4.95) | mat("camo_dark", color=(0.28, 0.32, 0.36), metallic=0.45, roughness=0.50) | group("hangar")
+strut_f_r = cyl(0.18, 3.15, segs=8) | rot(16, 18, 0) | move(2.35, 25.0, 4.95) | mat("camo_dark", color=(0.28, 0.32, 0.36), metallic=0.45, roughness=0.50) | group("hangar")
+strut_r_l = cyl(0.18, 3.15, segs=8) | rot(-16, -18, 0) | move(-2.35, -25.0, 4.95) | mat("camo_dark", color=(0.28, 0.32, 0.36), metallic=0.45, roughness=0.50) | group("hangar")
+strut_r_r = cyl(0.18, 3.15, segs=8) | rot(-16, 18, 0) | move(2.35, -25.0, 4.95) | mat("camo_dark", color=(0.28, 0.32, 0.36), metallic=0.45, roughness=0.50) | group("hangar")
+
+# Bow & stern AA platform sponsons
+bow_aa_plat = box(5.4, 2.2, 0.65) | align_z0(3.60) | move(0.0, 29.2, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.56) | group("hangar")
+stern_aa_plat = box(5.8, 2.2, 0.65) | align_z0(3.60) | move(0.0, -28.8, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.56) | group("hangar")
+
+# ---------- 3. Flat Flight Deck, Elevators & Painted Markings ----------
+deck_pts = [
+    (4.60, -29.8),
+    (5.50, -27.2),
+    (5.50, 26.8),
+    (4.35, 29.8),
+    (-4.35, 29.8),
+    (-5.50, 26.8),
+    (-5.50, -27.2),
+    (-4.60, -29.8)
+]
+flight_deck = loft([
+    (6.02, deck_pts),
+    (6.55, deck_pts)
+]) | mat("deck_slate", color=(0.22, 0.25, 0.29), metallic=0.06, roughness=0.78) | group("flight_deck")
+
+# Deck side coaming trim strips
+edge_l = box(0.24, 53.8, 0.14) | move(-5.22, -0.2, 6.53) | mat("mark_white", color=(0.76, 0.77, 0.75), metallic=0.04, roughness=0.70) | group("flight_deck")
+edge_r = box(0.24, 53.8, 0.14) | move(5.22, -0.2, 6.53) | mat("mark_white", color=(0.76, 0.77, 0.75), metallic=0.04, roughness=0.70) | group("flight_deck")
+
+# Painted dashed white centerline (skipping elevator hatches so markings stay crisp & zero Z-fight)
+center_dashes = [box(0.36, 2.65, 0.12) | move(0.0, y, 6.53) for y in [-24.5, -19.5, -14.5, -3.5, 1.5, 6.5, 18.5, 23.5]]
+deck_centerline = union(center_dashes) | mat("mark_white", color=(0.86, 0.85, 0.80), metallic=0.04, roughness=0.68) | group("flight_deck")
+
+# Transverse landing threshold stripe near stern
+threshold_bar = box(9.2, 0.52, 0.12) | move(0.0, -27.2, 6.53) | mat("mark_white", color=(0.86, 0.85, 0.80), metallic=0.04, roughness=0.68) | group("flight_deck")
+bow_stripe = box(7.8, 0.48, 0.12) | move(0.0, 27.6, 6.53) | mat("mark_white", color=(0.86, 0.85, 0.80), metallic=0.04, roughness=0.68) | group("flight_deck")
+
+# Arrestor wires aft
+wires = [box(9.6, 0.11, 0.10) | move(0.0, -23.0 + i * 2.8, 6.545) for i in range(4)]
+arrestor_wires = union(wires) | mat("gun_metal", color=(0.12, 0.13, 0.15), metallic=0.65, roughness=0.45) | group("flight_deck")
+
+# Two Aircraft Elevators (forward & aft) with full 4-sided yellow border frames
+elev_f_plate = box(4.25, 3.85, 0.12) | move(-0.25, 13.5, 6.51) | mat("elev_grey", color=(0.35, 0.38, 0.42), metallic=0.14, roughness=0.65) | group("flight_deck")
+elev_f_trim_l = box(0.18, 4.18, 0.13) | move(-2.42, 13.5, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+elev_f_trim_r = box(0.18, 4.18, 0.13) | move(1.92, 13.5, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+elev_f_trim_f = box(4.52, 0.18, 0.13) | move(-0.25, 15.50, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+elev_f_trim_b = box(4.52, 0.18, 0.13) | move(-0.25, 11.50, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+
+elev_r_plate = box(4.25, 3.85, 0.12) | move(-0.25, -8.5, 6.51) | mat("elev_grey", color=(0.35, 0.38, 0.42), metallic=0.14, roughness=0.65) | group("flight_deck")
+elev_r_trim_l = box(0.18, 4.18, 0.13) | move(-2.42, -8.5, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+elev_r_trim_r = box(0.18, 4.18, 0.13) | move(1.92, -8.5, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+elev_r_trim_f = box(4.52, 0.18, 0.13) | move(-0.25, -6.50, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+elev_r_trim_b = box(4.52, 0.18, 0.13) | move(-0.25, -10.50, 6.515) | mat("mark_yellow", color=(0.80, 0.67, 0.25), metallic=0.05, roughness=0.66) | group("flight_deck")
+
+# ---------- 4. Starboard Island Superstructure, Funnel & Tripod Mast ----------
+# Positioned on +X (right / starboard) side of flight deck
+island_base = box(2.05, 11.4, 2.85) | bevel("vertical", 0.32) | align_z0(6.48) | move(4.55, 6.8, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.18, roughness=0.56) | group("island")
+island_bridge = box(2.25, 4.65, 2.15) | bevel("vertical", 0.38) | align_z0(9.20) | move(4.42, 9.5, 0.0) | mat("haze_grey", color=(0.51, 0.55, 0.59), metallic=0.18, roughness=0.55) | group("island")
+island_wing = box(0.95, 2.65, 0.62) | align_z0(9.45) | move(3.38, 9.9, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.18, roughness=0.56) | group("island")
+island_windows = box(2.16, 3.05, 0.44) | bevel("vertical", 0.25) | align_z0(10.42) | move(4.42, 10.35, 0.0) | mat("bridge_glass", color=(0.08, 0.13, 0.18), metallic=0.45, roughness=0.18) | group("island")
+island_roof = box(2.40, 4.85, 0.24) | bevel("vertical", 0.35) | align_z0(11.28) | move(4.42, 9.5, 0.0) | mat("deck_slate", color=(0.22, 0.25, 0.29), metallic=0.06, roughness=0.75) | group("island")
+island_director = cyl(0.68, 1.05, segs=14) | align_z0(11.45) | move(4.45, 9.9, 0.0) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.28, roughness=0.50) | group("island")
+
+# Island Raked Funnel
+island_funnel = cyl(0.92, 4.45, segs=22) | scale(0.76, 1.58, 1.0) | deform("shear", axis="z", angle=8, dir="-y") | align_z0(9.05) | move(4.65, 4.35, 0.0) | mat("haze_grey", color=(0.46, 0.50, 0.54), metallic=0.22, roughness=0.58) | group("island")
+island_funnel_cap = cyl(0.96, 0.68, segs=22) | scale(0.78, 1.60, 1.0) | move(4.65, 3.72, 13.45) | mat("soot_black", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.78) | group("island")
+island_funnel_band = cyl(0.98, 0.32, segs=22) | scale(0.78, 1.60, 1.0) | move(4.65, 3.98, 11.95) | mat("camo_dark", color=(0.24, 0.28, 0.32), metallic=0.25, roughness=0.52) | group("island")
+
+# Secondary small aft starboard exhaust stack (classic Casablanca cue)
+aux_stack_r = cyl(0.32, 2.25, segs=12) | align_z0(4.85) | move(5.32, -14.8, 0.0) | mat("soot_black", color=(0.15, 0.16, 0.18), metallic=0.35, roughness=0.65) | group("island")
+
+# Island Tripod Radar Mast
+imast_pole = cone(0.20, 0.09, 6.2, segs=10) | align_z0(11.35) | move(4.52, 7.65, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("island")
+imast_leg_l = cyl(0.09, 4.4, segs=8) | rot(10, -13, 0) | move(4.02, 7.22, 13.2) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("island")
+imast_leg_r = cyl(0.09, 4.4, segs=8) | rot(10, 13, 0) | move(5.02, 7.22, 13.2) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("island")
+imast_yard = cyl(0.065, 3.85, segs=8) | rot(0, 90, 0) | move(4.52, 7.65, 15.15) | mat("gun_metal", color=(0.28, 0.31, 0.34), metallic=0.45, roughness=0.46) | group("island")
+imast_radar_t = box(2.15, 0.08, 0.08) | move(4.52, 7.82, 17.35) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("island")
+imast_radar_b = box(2.15, 0.08, 0.08) | move(4.52, 7.82, 16.45) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("island")
+imast_rbars = [box(0.06, 0.08, 0.96) | move(3.52 + i * 0.40, 7.82, 16.90) for i in range(6)]
+imast_radar_grid = union(imast_rbars) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("island")
+
+# ---------- 5. Three Small Parked Carrier Fighters on Aft Deck ----------
+# Plane 0 (port mid-aft, angled right)
+p0_fuse = cyl(0.30, 2.95, segs=12) | rot(90, 0, -24) | move(-2.45, -18.5, 7.02) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p0_wing = box(3.75, 0.92, 0.14) | rot(0, 0, -24) | move(-2.30, -18.18, 6.96) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p0_tail = box(1.32, 0.44, 0.09) | rot(0, 0, -24) | move(-2.96, -19.65, 7.08) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p0_fin = box(0.11, 0.62, 0.68) | rot(0, 0, -24) | move(-2.96, -19.65, 7.38) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p0_canopy = box(0.36, 0.85, 0.34) | rot(0, 0, -24) | move(-2.48, -18.56, 7.32) | mat("bridge_glass", color=(0.08, 0.13, 0.18), metallic=0.45, roughness=0.18) | group("aircraft")
+p0_prop = cyl(0.42, 0.08, segs=12) | rot(90, 0, -24) | move(-1.82, -17.08, 7.02) | mat("prop_grey", color=(0.20, 0.22, 0.24), metallic=0.50, roughness=0.42) | group("aircraft")
+p0_gear = box(1.45, 0.22, 0.45) | rot(0, 0, -24) | move(-2.30, -18.18, 6.72) | mat("soot_black", color=(0.12, 0.12, 0.13), metallic=0.25, roughness=0.68) | group("aircraft")
+
+# Plane 1 (starboard aft, angled left)
+p1_fuse = cyl(0.30, 2.95, segs=12) | rot(90, 0, 28) | move(2.55, -21.2, 7.02) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p1_wing = box(3.75, 0.92, 0.14) | rot(0, 0, 28) | move(2.38, -20.88, 6.96) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p1_tail = box(1.32, 0.44, 0.09) | rot(0, 0, 28) | move(3.15, -22.32, 7.08) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p1_fin = box(0.11, 0.62, 0.68) | rot(0, 0, 28) | move(3.15, -22.32, 7.38) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p1_canopy = box(0.36, 0.85, 0.34) | rot(0, 0, 28) | move(2.58, -21.26, 7.32) | mat("bridge_glass", color=(0.08, 0.13, 0.18), metallic=0.45, roughness=0.18) | group("aircraft")
+p1_prop = cyl(0.42, 0.08, segs=12) | rot(90, 0, 28) | move(1.82, -19.82, 7.02) | mat("prop_grey", color=(0.20, 0.22, 0.24), metallic=0.50, roughness=0.42) | group("aircraft")
+p1_gear = box(1.45, 0.22, 0.45) | rot(0, 0, 28) | move(2.38, -20.88, 6.72) | mat("soot_black", color=(0.12, 0.12, 0.13), metallic=0.25, roughness=0.68) | group("aircraft")
+
+# Plane 2 (port far-aft, angled right)
+p2_fuse = cyl(0.30, 2.95, segs=12) | rot(90, 0, -18) | move(-2.35, -24.8, 7.02) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p2_wing = box(3.75, 0.92, 0.14) | rot(0, 0, -18) | move(-2.24, -24.46, 6.96) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p2_tail = box(1.32, 0.44, 0.09) | rot(0, 0, -18) | move(-2.74, -26.00, 7.08) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p2_fin = box(0.11, 0.62, 0.68) | rot(0, 0, -18) | move(-2.74, -26.00, 7.38) | mat("navy_blue", color=(0.13, 0.20, 0.32), metallic=0.32, roughness=0.40) | group("aircraft")
+p2_canopy = box(0.36, 0.85, 0.34) | rot(0, 0, -18) | move(-2.38, -24.88, 7.32) | mat("bridge_glass", color=(0.08, 0.13, 0.18), metallic=0.45, roughness=0.18) | group("aircraft")
+p2_prop = cyl(0.42, 0.08, segs=12) | rot(90, 0, -18) | move(-1.86, -23.32, 7.02) | mat("prop_grey", color=(0.20, 0.22, 0.24), metallic=0.50, roughness=0.42) | group("aircraft")
+p2_gear = box(1.45, 0.22, 0.45) | rot(0, 0, -18) | move(-2.24, -24.46, 6.72) | mat("soot_black", color=(0.12, 0.12, 0.13), metallic=0.25, roughness=0.68) | group("aircraft")

@@ -1,0 +1,75 @@
+# ==============================================================================
+# Stylized WWII Soldier / Gunner Figure (island_soldier)
+# ~1.85m tall | Z-up, +Y front, grounded cleanly at z=0.0
+# Crisp multi-part silhouette readable from naval distance!
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_boot(g)   = g | mat("soldier_boot",   color=(0.14, 0.10, 0.08), metallic=0.10, roughness=0.72)
+def m_uni(g)    = g | mat("soldier_khaki",  color=(0.44, 0.42, 0.28), metallic=0.02, roughness=0.88)
+def m_web(g)    = g | mat("soldier_web",    color=(0.28, 0.24, 0.16), metallic=0.06, roughness=0.82)
+def m_skin(g)   = g | mat("soldier_skin",   color=(0.76, 0.58, 0.44), metallic=0.02, roughness=0.78)
+def m_helm(g)   = g | mat("soldier_helmet", color=(0.26, 0.30, 0.22), metallic=0.32, roughness=0.58)
+def m_wood(g)   = g | mat("rifle_stock",    color=(0.38, 0.22, 0.12), metallic=0.06, roughness=0.72)
+def m_gun(g)    = g | mat("rifle_steel",    color=(0.16, 0.18, 0.20), metallic=0.80, roughness=0.36)
+
+# 1. Planted leather combat boots (grounded flat z=0.0)
+def _boot(bx) = (
+    box(0.115, 0.22, 0.095, at=(bx, 0.04, 0.0475)) | bevel(top_rim, 0.018, segs=1)
+    | add(cyl(0.062, 0.18, segs=12, z0=0.04, at=(bx, -0.02, 0.0)))
+)
+boots = _boot(-0.13) | add(_boot(0.13)) | m_boot()
+
+# 2. Khaki trousers & flared tunic skirt
+_leg_l = tube([(-0.13, -0.02, 0.19), (-0.12, 0.01, 0.54), (-0.11, 0.0, 0.88)], r=0.088, segs=12)
+_leg_r = tube([( 0.13, -0.02, 0.19), ( 0.12, 0.01, 0.54), ( 0.11, 0.0, 0.88)], r=0.088, segs=12)
+_pelvis = box(0.36, 0.23, 0.20, at=(0.0, 0.0, 0.87)) | bevel(sharp, 0.04, segs=1)
+legs = _leg_l | add(_leg_r) | add(_pelvis) | m_uni()
+
+# 3. Torso tunic, webbing belt, front ammo pouches, rear pack & canteen
+_chest = box(0.42, 0.25, 0.46, at=(0.0, 0.0, 1.18)) | bevel(sharp, 0.055, segs=1) | m_uni()
+_collar = cyl(0.105, 0.08, segs=14, z0=1.39, at=(0.0, 0.0, 0.0)) | m_uni()
+_belt = box(0.41, 0.26, 0.068, at=(0.0, 0.0, 0.96)) | bevel(sharp, 0.014, segs=1) | m_web()
+_pouches = [
+    box(0.082, 0.068, 0.10, at=(px, 0.148, 0.96)) | bevel(sharp, 0.012, segs=1) | m_web()
+    for px in [-0.13, -0.045, 0.045, 0.13]
+]
+_pack = box(0.28, 0.14, 0.30, at=(0.0, -0.185, 1.20)) | bevel(sharp, 0.03, segs=1) | m_web()
+_canteen = cyl(0.068, 0.06, segs=12, axis=y, at=(0.21, -0.06, 0.94)) | m_web()
+torso = _chest | add(_collar) | add(_belt) | add(_pouches) | add(_pack) | add(_canteen)
+
+# 4. Head + flared WWII steel helmet (peak z=1.85m!)
+_neck = cyl(0.064, 0.10, segs=12, z0=1.42, at=(0.0, 0.0, 0.0)) | m_skin()
+_head = sphere(0.122, segs=18, rings=14) | scale(0.92, 1.0, 1.10) | move(0.0, 0.01, 1.60) | m_skin()
+_nose = box(0.042, 0.06, 0.048, at=(0.0, 0.125, 1.59)) | bevel(sharp, 0.01, segs=1) | m_skin()
+_helmet_prof = [
+    (0.0,   0.22),
+    (0.075, 0.21),
+    (0.130, 0.17),
+    (0.160, 0.09),
+    (0.168, 0.03),
+    (0.208, 0.005),
+    (0.184, -0.008),
+    (0.148, 0.03),
+    (0.136, 0.11),
+    (0.0,   0.16),
+]
+_helmet = revolve(_helmet_prof, segs=22) | rot(-6, 0, 0) | move(0.0, 0.01, 1.63) | m_helm()
+head_and_helmet = _neck | add(_head) | add(_nose) | add(_helmet)
+
+# 5. Arms posed holding angled WWII rifle forward-right (+Y)
+_arm_l = tube([(-0.24, 0.0, 1.34), (-0.27, 0.14, 1.14), (-0.06, 0.34, 1.12)], r=0.062, segs=12) | m_uni()
+_arm_r = tube([( 0.24, 0.0, 1.34), ( 0.27, 0.08, 1.12), ( 0.12, 0.22, 1.06)], r=0.062, segs=12) | m_uni()
+_hand_l = sphere(0.050, segs=10, rings=8) | move(-0.05, 0.36, 1.12) | m_skin()
+_hand_r = sphere(0.050, segs=10, rings=8) | move( 0.11, 0.23, 1.06) | m_skin()
+# Build complete rifle locally along +Y, THEN rotate & seat squarely into both hands!
+_r_stock = box(0.048, 0.64, 0.082, at=(0.0, -0.04, 0.0)) | bevel(sharp, 0.008, segs=1) | m_wood()
+_r_recv = box(0.052, 0.20, 0.065, at=(0.0, 0.20, 0.03)) | m_gun()
+_r_barrel = cyl(0.020, 0.72, segs=10, axis=y, at=(0.0, 0.56, 0.04)) | m_gun()
+_r_sight = box(0.018, 0.024, 0.058, at=(0.0, 0.89, 0.072)) | m_gun()
+_rifle = _r_stock | add(_r_recv) | add(_r_barrel) | add(_r_sight) | rot(16, 0, 22) | move(0.06, 0.20, 1.08)
+arms_and_rifle = _arm_l | add(_arm_r) | add(_hand_l) | add(_hand_r) | add(_rifle)
+
+assert grounded(boots, z=0.0), "soldier boots must rest cleanly at z=0.0"

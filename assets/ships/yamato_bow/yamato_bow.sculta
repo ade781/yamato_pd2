@@ -1,0 +1,1085 @@
+# ==============================================================================
+# IJN Yamato - Bow / Forward Hull Section (ULTRA-DETAIL, Scale 1:1, Z-up, +Y = Bow Forward)
+# Single source of truth for yamato_pd2 Godot 4.8 integration.
+#   y = -34.0 .. +58.0  (92.0 m length)
+#   x = -17.5 .. +17.5  (35.0 m max beam at aft cut)
+#   z = -4.2  .. +8.6   (waterline z=0.0, sheer rises from 6.0 to 8.6)
+# Preserved seams & integration hooks:
+#   - Aft seam: half_beam = ±17.50 m at y = -34.0, main deck z = 6.0
+#   - Turret seats: Main #1 (0, 14.0, z=6.20), Main #2 (0, -3.0, z=10.60)
+#   - Wing sponsons: 15.5cm (±10.5, -20.0, z=9.80), 12.7cm (±12.2, -7.0, z=8.40)
+#   - AA tubs: 25mm low (±13.5, 5.0, z=6.60), high (±11.0, -13.5, z=11.20)
+#   - Raked funnel cap: base (0, -29.8, 9.2), rake +14° aft, cap z ~ 19.6..20.5 (y ~ -32.2..-36.8)
+# ==============================================================================
+
+units("m")
+
+# ---- Parametric Ship Curves (smooth analytic polynomials, zero macro bloat) ----
+def sheer(y) = 6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0)
+
+def _pw_wl(y) = 0.08 if y >= 52.8 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8))
+def _pw_deck(y) = 0.18 if y >= 58.0 else 17.5 * (1.0 - ((y + 34.0) / 92.0) * ((y + 34.0) / 92.0)) * (1.0 + 0.12 * ((y + 34.0) / 92.0) - 0.05 * ((y + 34.0) / 92.0) * ((y + 34.0) / 92.0))
+
+def stem_y(z) = (
+    52.8 + 0.42857 * z if z <= 0.0 else (
+    52.8 + 0.57576 * z if z <= 6.6 else (
+    56.6 + 0.70000 * (z - 6.6)))
+)
+
+def hb_at_z(y, z) = (
+    (0.08 if y >= 51.0 else (
+        _pw_wl(y) * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (z + 4.2) / 4.2))
+    )) if z <= 0.0 else (
+        _pw_wl(y) + (_pw_deck(y) - _pw_wl(y)) * (0.22 * (z / sheer(y)) + 0.78 * (z / sheer(y)) * (z / sheer(y)))
+    )
+)
+
+# Outward starboard yaw angle (deg) matching hull tangent at (y, z)
+def hull_yaw_deg(y, z) = atan2(-(hb_at_z(y + 0.5, z) - hb_at_z(y - 0.5, z)), 1.0) * 180.0 / pi
+
+_n_st = 18
+
+def hull_upper_loop(z, inset=0.0) = (
+    [(-(v if v > 0.06 else 0.06), y) for (v, y) in [
+        (
+            (0.08 if y >= 52.8 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8)))
+            + (
+                (0.18 if y >= 58.0 else 17.5 * (1.0 - ((y + 34.0) / 92.0) * ((y + 34.0) / 92.0)) * (1.0 + 0.12 * ((y + 34.0) / 92.0) - 0.05 * ((y + 34.0) / 92.0) * ((y + 34.0) / 92.0)))
+                - (0.08 if y >= 52.8 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8)))
+            ) * (0.22 * (z / (6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0))) + 0.78 * (z / (6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0))) * (z / (6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0))))
+            - inset,
+            y
+        ) for y in [-34.0 + (stem_y(z) + 34.0) * (i / _n_st) for i in range(_n_st + 1)]
+    ]] +
+    [((v if v > 0.06 else 0.06), y) for (v, y) in [
+        (
+            (0.08 if y >= 52.8 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8)))
+            + (
+                (0.18 if y >= 58.0 else 17.5 * (1.0 - ((y + 34.0) / 92.0) * ((y + 34.0) / 92.0)) * (1.0 + 0.12 * ((y + 34.0) / 92.0) - 0.05 * ((y + 34.0) / 92.0) * ((y + 34.0) / 92.0)))
+                - (0.08 if y >= 52.8 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8)))
+            ) * (0.22 * (z / (6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0))) + 0.78 * (z / (6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0))) * (z / (6.0 if y <= 8.0 else 6.0 + 0.00104 * (y - 8.0) * (y - 8.0))))
+            - inset,
+            y
+        ) for y in [-34.0 + (stem_y(z) + 34.0) * ((_n_st - i) / _n_st) for i in range(_n_st + 1)]
+    ]]
+)
+
+def hull_lower_loop(z, inset=0.0) = (
+    [(-(v if v > 0.06 else 0.06), y) for (v, y) in [
+        (
+            (0.08 if y >= 51.0 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8)) * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (z + 4.2) / 4.2))) - inset,
+            y
+        ) for y in [-34.0 + (stem_y(z) + 34.0) * (i / _n_st) for i in range(_n_st + 1)]
+    ]] +
+    [((v if v > 0.06 else 0.06), y) for (v, y) in [
+        (
+            (0.08 if y >= 51.0 else 17.5 * (1.0 - ((y + 34.0) / 86.8) * ((y + 34.0) / 86.8)) * (1.0 - 0.35 * ((y + 34.0) / 86.8)) * (0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (z + 4.2) / 4.2))) - inset,
+            y
+        ) for y in [-34.0 + (stem_y(z) + 34.0) * ((_n_st - i) / _n_st) for i in range(_n_st + 1)]
+    ]]
+)
+
+def _lerp(a, b, t) = a + (b - a) * t
+def deck_hb(y) = _pw_deck(y)
+
+_sheer_pts = [(-36.0, 6.0), (8.0, 6.0)] + [(8.0 + 50.0 * (i / 22.0), sheer(8.0 + 50.0 * (i / 22.0))) for i in range(1, 23)] + [(62.0, 8.8), (62.0, 12.5), (-36.0, 12.5)]
+
+def make_sheer_prism(z_bot, z_top_pts, x_half) = (
+    extrude2d(z_top_pts, -x_half, x_half) | rot(90, 0, 0) | rot(0, 0, 90)
+)
+_sheer_cutter = make_sheer_prism(0, _sheer_pts, 22.0)
+
+def deck_slab_profile(y0, y1, z_bot, z_off=0.0) = (
+    [(y0, z_bot), (y1, z_bot), (y1, sheer(y1) + z_off)] +
+    [(y1 - (y1 - y0) * (i / 18.0), sheer(y1 - (y1 - y0) * (i / 18.0)) + z_off) for i in range(1, 18)] +
+    [(y0, sheer(y0) + z_off)]
+)
+
+# Helper: build a watertight catwalk balcony ring with stanchions and double rails from a closed 2D CCW loop
+def make_poly_rail_pts(pts, z_base) = [(x, y, z_base) for (x, y) in pts]
+
+def make_open_rail(path_xy, z_deck, h=0.92, r_post=0.036, r_top=0.034, r_mid=0.024) = (
+    tube([(x, y, z_deck + h) for (x, y) in path_xy], r=r_top, segs=6)
+    | add(tube([(x, y, z_deck + h * 0.52) for (x, y) in path_xy], r=r_mid, segs=6))
+    | add([cyl(r_post, h + 0.04, segs=6, z0=z_deck - 0.02) | move(x, y, 0.0) for (x, y) in path_xy])
+)
+
+# Helper: detailed inclined external companionway ladder (dual stringers + real step treads)
+def make_detailed_ladder(x0, y0, z0, x1, y1, z1, width=0.68, steps=8) = (
+    (
+        # Left & right inclined side stringers
+        box(0.06, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)) + 0.14, 0.14, at=(-width * 0.5, 0.0, 0.0))
+        | add(box(0.06, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)) + 0.14, 0.14, at=(width * 0.5, 0.0, 0.0)))
+        # Side handrails above stringers
+        | add(box(0.035, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)) + 0.08, 0.04, at=(-width * 0.5, 0.0, 0.82)))
+        | add(box(0.035, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)) + 0.08, 0.04, at=(width * 0.5, 0.0, 0.82)))
+        # Handrail vertical stanchion posts
+        | add([
+            box(0.035, 0.035, 0.84, at=(sx * width * 0.5, -0.45 * sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)) + 0.90 * sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)) * (k / 2.0), 0.41))
+            for sx in [-1.0, 1.0] for k in range(3)
+        ])
+    )
+    | rot(atan2(z1-z0, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0))) * 180.0 / pi, 0, -atan2(x1-x0, y1-y0) * 180.0 / pi)
+    | move((x0+x1)*0.5, (y0+y1)*0.5, (z0+z1)*0.5)
+    # Horizontal stepped treads
+    | add([
+        box(width - 0.02, 0.24, 0.045, at=(0.0, 0.0, 0.0))
+        | rot(0, 0, -atan2(x1-x0, y1-y0) * 180.0 / pi)
+        | move(_lerp(x0, x1, (i + 0.5) / steps), _lerp(y0, y1, (i + 0.5) / steps), _lerp(z0, z1, (i + 0.5) / steps))
+        for i in range(steps)
+    ])
+)
+
+# Helper: armored binocular housing on pedestal (compass bridge & lookout wings)
+def make_binocular_stand(x, y, z_deck, yaw_deg=0.0) = (
+    # Pedestal column & deck flange
+    cyl(0.24, 0.10, segs=12, z0=0.0)
+    | add(cyl(0.11, 0.92, segs=10, z0=0.08))
+    | add(box(0.32, 0.24, 0.18, at=(0.0, 0.0, 1.00)))
+    # Twin armored binocular barrels + sunshade cowls
+    | add(cyl(0.095, 0.48, segs=10, axis="y") | move(-0.11, 0.14, 1.12))
+    | add(cyl(0.095, 0.48, segs=10, axis="y") | move(0.11, 0.14, 1.12))
+    | add(box(0.34, 0.28, 0.20, at=(0.0, -0.02, 1.12)))
+    | rot(0, 0, yaw_deg)
+    | move(x, y, z_deck)
+)
+
+# ---- PBR Materials (IJN Kure Naval Arsenal Palette - names preserved!) ----
+def m_red(p)       = p | mat("hull_oxide_red",     color=(0.46, 0.13, 0.10), metallic=0.10, roughness=0.56)
+def m_boot(p)      = p | mat("boot_topping_dark",  color=(0.05, 0.06, 0.07), metallic=0.16, roughness=0.50)
+def m_grey(p)      = p | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.22, roughness=0.47)
+def m_grey_dk(p)   = p | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.32, roughness=0.43)
+def m_teak(p)      = p | mat("teak_deck_wood",     color=(0.50, 0.36, 0.22), metallic=0.02, roughness=0.72)
+def m_fcastle(p)   = p | mat("forecastle_steel",   color=(0.19, 0.21, 0.24), metallic=0.40, roughness=0.50)
+def m_iron(p)      = p | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.70, roughness=0.38)
+def m_gold(p)      = p | mat("imperial_gold",      color=(0.92, 0.71, 0.17), metallic=0.94, roughness=0.18)
+def m_brass(p)     = p | mat("naval_brass",        color=(0.80, 0.61, 0.25), metallic=0.88, roughness=0.26)
+def m_glass(p)     = p | mat("bridge_glass_dark",  color=(0.04, 0.10, 0.16), metallic=0.90, roughness=0.06)
+def m_lens(p)      = p | mat("searchlight_lens",   color=(0.84, 0.91, 0.99), metallic=0.20, roughness=0.05, emissive=(0.28, 0.35, 0.44))
+def m_funnel_cap(p)= p | mat("funnel_soot_black",  color=(0.06, 0.06, 0.07), metallic=0.35, roughness=0.64)
+
+# ==============================================================================
+# 1. HULL LOWER RED (z = -4.2 .. +0.4) + Iconic Yamato Bulbous Bow
+# ==============================================================================
+_red_zs = [-4.2, -3.7, -3.0, -2.1, -1.2, -0.4, 0.0, 0.38]
+_red_hull_base = loft([(z, hull_lower_loop(z)) for z in _red_zs])
+
+_bulb_prof = [
+    (0.0, -6.5), (0.65, -5.8), (1.35, -4.5), (1.85, -2.8), (2.10, -1.0),
+    (2.12,  0.8), (1.92,  2.3), (1.50,  3.4), (0.95,  4.1), (0.40,  4.5), (0.0, 4.65)
+]
+_bulb_core = revolve(_bulb_prof, segs=32) | scale(1.0, 1.0, 0.86) | rot(-90, 0, 0) | move(0.0, 53.35, -2.18)
+
+_bulb_neck = loft([
+    (-3.70, [(-0.75, 43.0), (-0.35, 54.0), (0.35, 54.0), (0.75, 43.0)]),
+    (-2.18, [(-2.15, 43.0), (-1.70, 53.8), (1.70, 53.8), (2.15, 43.0)]),
+    (-0.70, [(-1.20, 43.0), (-0.50, 52.8), (0.50, 52.8), (1.20, 43.0)]),
+])
+
+_bilge_keel_r = box(0.42, 30.0, 0.22) | rot(0, -32, 0) | rot(0, 0, 8.2) | move(10.8, -16.0, -2.85)
+_bilge_keel_l = _bilge_keel_r | mirror("x")
+
+hull_lower_red = _red_hull_base | add(_bulb_core) | add(_bulb_neck) | add([_bilge_keel_r, _bilge_keel_l]) | smooth(40) | m_red()
+
+# ==============================================================================
+# 2. HULL UPPER GREY + Boot-Topping + Armor Belt + Degaussing Band + Portholes
+# ==============================================================================
+_up_zs = [0.35, 1.1, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.1]
+_upper_raw = loft([(z, hull_upper_loop(z)) for z in _up_zs])
+_upper_sheered = _upper_raw | cut(_sheer_cutter)
+
+# Sharper, higher-contrast waterline boot-topping band (z = -0.15 .. +0.52, proud +0.08 m)
+_boot_zs = [-0.15, 0.18, 0.52]
+_boot_ring = loft([(z, hull_upper_loop(z, inset=-0.08)) for z in _boot_zs])
+_boot_core = loft([(z, hull_upper_loop(z, inset=0.45)) for z in _boot_zs])
+boot_topping = _boot_ring | cut(_boot_core) | smooth(36) | m_boot()
+
+# Inclined main armor belt strake (y = -34 .. +24, z = 0.50 .. 4.35, proud 0.24 m)
+_belt_outer = loft([(z, hull_upper_loop(z, inset=-0.24)) for z in [0.50, 2.4, 4.35]])
+_belt_inner = loft([(z, hull_upper_loop(z, inset=0.50)) for z in [0.46, 2.4, 4.39]])
+_belt_clip  = box(42.0, 58.2, 4.4, at=(0.0, -5.0, 2.45))
+hull_belt_armor = _belt_outer | cut(_belt_inner) | intersect(_belt_clip) | smooth(32) | m_grey_dk()
+
+# Raised sheer rub-rail molding along outer upper deck edge
+_rub_outer = loft([(z, hull_upper_loop(z, inset=-0.18)) for z in [5.55, 6.5, 7.6, 8.8]])
+_rub_cut_top = make_sheer_prism(0, [(y, z + 0.02) for (y, z) in _sheer_pts], 22.5)
+_rub_cut_bot = make_sheer_prism(0, [(y, z - 0.34) for (y, z) in _sheer_pts], 22.5)
+_rub_core = loft([(z, hull_upper_loop(z, inset=0.40)) for z in [5.50, 6.5, 7.6, 8.9]])
+_rub_rail = _rub_outer | cut(_rub_cut_top) | intersect(_rub_cut_bot) | cut(_rub_core)
+
+# Crisp continuous DEGAUSSING CABLE BAND hugging both flanks below sheer (y = -34 .. +52)
+_dg_outer = loft([(z, hull_upper_loop(z, inset=-0.14)) for z in [5.10, 6.0, 7.0, 8.1]])
+_dg_core  = loft([(z, hull_upper_loop(z, inset=0.38)) for z in [5.05, 6.0, 7.0, 8.2]])
+_dg_cut_top = make_sheer_prism(0, [(y, z - 0.44) for (y, z) in _sheer_pts], 22.5)
+_dg_cut_bot = make_sheer_prism(0, [(y, z - 0.72) for (y, z) in _sheer_pts], 22.5)
+_dg_clip = box(40.0, 86.5, 6.0, at=(0.0, 9.0, 6.0))
+hull_degaussing_band = _dg_outer | cut(_dg_core) | cut(_dg_cut_top) | intersect(_dg_cut_bot) | intersect(_dg_clip) | smooth(24) | m_iron()
+
+# Hawsepipe anchor pocket cutters on flared bow (y = +45.8, z = +5.25)
+_hawse_cut_r = cyl(0.70, 2.3, segs=24, axis="x") | rot(0, 12, -26) | move(3.15, 45.8, 5.25)
+_hawse_cut_l = _hawse_cut_r | mirror("x")
+
+# Porthole scuttles along both flanks (midship above armor belt + forward following sheer)
+_ph_specs = [
+    (-31.0, 4.92), (-27.0, 4.92), (-23.0, 4.92), (-19.0, 4.92), (-15.0, 4.92),
+    (-11.0, 4.92), (-7.0, 4.92),  (-3.0, 4.92),  (1.0, 4.92),   (5.0, 4.92),
+    (9.0, 4.92),   (13.0, 4.92),  (17.0, 4.95),  (21.0, 5.02),  (25.0, 5.15),
+    (29.0, 5.36),  (33.0, 5.62),  (37.0, 5.95),
+    # Forward lower auxiliary row (ahead of armor belt end y=24)
+    (26.0, 3.85),  (30.0, 4.00),  (34.0, 4.20),  (38.0, 4.45),
+]
+_portholes_r = [
+    cyl(0.24, 0.90, segs=12, axis="x") | rot(0, 0, hull_yaw_deg(y, z)) | move(hb_at_z(y, z) - 0.14, y, z)
+    for (y, z) in _ph_specs
+]
+_portholes_l = [p | mirror("x") for p in _portholes_r]
+
+# Porthole recessed glass panes & eyebrow rain hoods + brass collar bezels
+_ph_eyebrows_r = [
+    (
+        pipe(0.32, 0.23, 0.14, segs=14) | rot(0, 90, 0)
+        | add(box(0.20, 0.62, 0.06, at=(0.08, 0.0, 0.28)) | rot(0, 14, 0))
+        | rot(0, 0, hull_yaw_deg(y, z))
+        | move(hb_at_z(y, z) + 0.02, y, z)
+    )
+    for (y, z) in _ph_specs
+]
+_ph_eyebrows_l = [e | mirror("x") for e in _ph_eyebrows_r]
+
+_ph_glasses_r = [
+    cyl(0.22, 0.06, segs=12, axis="x") | rot(0, 0, hull_yaw_deg(y, z)) | move(hb_at_z(y, z) - 0.04, y, z)
+    for (y, z) in _ph_specs
+]
+_ph_glasses_l = [g | mirror("x") for g in _ph_glasses_r]
+
+# Aft section structural bulkhead backing frame so the rear cut looks crisp and intentional
+_aft_rib_xs = [-14, -10, -6, -2, 2, 6, 10, 14]
+_aft_ribs = [box(0.32, 0.35, 6.2, at=(x, -34.02, 2.9)) for x in _aft_rib_xs]
+
+hull_upper_grey = (
+    _upper_sheered
+    | cut([_hawse_cut_r, _hawse_cut_l])
+    | cut(_portholes_r) | cut(_portholes_l)
+    | add(_rub_rail) | add(_aft_ribs)
+    | smooth(36)
+    | m_grey()
+)
+
+hull_porthole_eyebrows = _ph_eyebrows_r[0] | add(_ph_eyebrows_r[1:]) | add(_ph_eyebrows_l) | smooth(24) | m_grey_dk()
+hull_porthole_glass = _ph_glasses_r[0] | add(_ph_glasses_r[1:]) | add(_ph_glasses_l) | smooth(18) | m_glass()
+
+# ==============================================================================
+# 3. TEAK DECK (y=-34..+24) & STEEL FORECASTLE DECK (y=+24..+58)
+# ==============================================================================
+_deck_vol = loft([(z, hull_upper_loop(z, inset=0.18)) for z in [5.5, 6.3, 7.3, 8.2, 9.0]])
+
+_teak_slab = extrude2d(deck_slab_profile(-33.95, 24.0, 5.55, 0.04), -19.0, 19.0) | rot(90, 0, 0) | rot(0, 0, 90)
+teak_deck = _deck_vol | intersect(_teak_slab) | smooth(24) | m_teak()
+
+_fc_slab = extrude2d(deck_slab_profile(24.0, 58.5, 5.55, 0.05), -14.0, 14.0) | rot(90, 0, 0) | rot(0, 0, 90)
+forecastle_steel_deck = _deck_vol | intersect(_fc_slab) | smooth(24) | m_fcastle()
+
+# Steel boundary strip, barbette blast aprons, raised armor deck coamings & chain locker plates
+_apron_strip = box(23.2, 0.90, 0.16, at=(0.0, 24.0, sheer(24.0) + 0.05))
+_apron_b1 = pipe(6.72, 5.75, 0.18, segs=40, z0=5.97) | move(0.0, 14.0, 0.0)
+_apron_b2 = pipe(6.92, 5.75, 0.18, segs=40, z0=5.97) | move(0.0, -3.0, 0.0)
+
+_lk_z0 = sheer(34.0)
+_lk_z1 = sheer(42.5)
+_lk_ang = atan2(_lk_z1 - _lk_z0, 8.5) * 180.0 / pi
+_locker_box = box(6.9, 8.7, 0.14, at=(0.0, 0.0, 0.0)) | rot(_lk_ang, 0, 0) | move(0.0, 38.25, (_lk_z0 + _lk_z1) * 0.5 + 0.08)
+_lk_frame_l = box(0.32, 8.7, 0.22, at=(-3.38, 0.0, 0.0)) | rot(_lk_ang, 0, 0) | move(0.0, 38.25, (_lk_z0 + _lk_z1) * 0.5 + 0.10)
+_lk_frame_r = _lk_frame_l | mirror("x")
+
+# Raised gunwale toe-rail around deck perimeter inside hull sheer
+_toe_outer = loft([(z, hull_upper_loop(z, inset=0.05)) for z in [5.95, 7.0, 8.0, 9.0]])
+_toe_inner = loft([(z, hull_upper_loop(z, inset=0.26)) for z in [5.90, 7.0, 8.0, 9.05]])
+_toe_top   = make_sheer_prism(0, [(y, z + 0.24) for (y, z) in _sheer_pts], 22.0)
+_toe_bot   = make_sheer_prism(0, [(y, z - 0.12) for (y, z) in _sheer_pts], 22.0)
+_gunwale_toe = _toe_outer | cut(_toe_inner) | cut(_toe_top) | intersect(_toe_bot)
+
+# Armored longitudinal deck cable/coaming trunks flanking main deck
+_coaming_r = box(0.55, 16.0, 0.22, at=(10.4, 15.0, sheer(15.0) + 0.08))
+_coaming_l = _coaming_r | mirror("x")
+_coaming_fwd_r = box(0.45, 7.5, 0.24) | rot(3.2, 0, 14) | move(6.2, 29.0, sheer(29.0) + 0.06)
+_coaming_fwd_l = _coaming_fwd_r | mirror("x")
+
+deck_plating_trim = (
+    _apron_strip
+    | add([_apron_b1, _apron_b2, _locker_box, _lk_frame_l, _lk_frame_r, _gunwale_toe, _coaming_r, _coaming_l, _coaming_fwd_r, _coaming_fwd_l])
+    | smooth(24)
+    | m_grey_dk()
+)
+
+# ==============================================================================
+# 4. REINFORCED V-SHAPED BREAKWATER (y = +26.8..+33.0) with 8+8 Gusset Ribs
+# ==============================================================================
+def _bw_z_at(y) = sheer(y) - 0.05
+_bw_wing_r_2d = [(0.0, 32.95), (9.05, 27.18), (8.75, 26.74), (0.0, 32.28)]
+_bw_wing_l_2d = [(0.0, 32.95), (0.0, 32.28), (-8.75, 26.74), (-9.05, 27.18)]
+
+_bw_r = extrude2d(_bw_wing_r_2d, 5.9, 8.48)
+_bw_l = extrude2d(_bw_wing_l_2d, 5.9, 8.48)
+_bw_top_cap_r = extrude2d([(0.0, 33.12), (9.22, 27.25), (8.68, 26.58), (0.0, 32.10)], 8.20, 8.54)
+_bw_top_cap_l = _bw_top_cap_r | mirror("x")
+
+# Slant top slightly downward toward wings (apex 8.5, wingtips 7.7)
+_bw_cut_r = box(14.5, 12.0, 3.0, at=(6.0, 29.8, 9.68)) | rot(0, 6.2, 0)
+_bw_cut_l = _bw_cut_r | mirror("x")
+
+# 8 sharp angled aft gusset ribs per wing with stepped deck footing plates
+_bw_rib_ts = [0.09, 0.21, 0.33, 0.45, 0.57, 0.69, 0.81, 0.92]
+def _bw_rib(t, side) = (
+    extrude2d([(0.0, 0.0), (1.58, 0.0), (1.58, 0.14), (0.28, 1.56), (0.0, 1.56)], -0.10, 0.10)
+    | add(box(1.66, 0.38, 0.12, at=(0.83, 0.0, 0.06)) | rot(90, 0, 0))
+    | rot(90, 0, 0)
+    | rot(0, 0, -90 - 32.8 * side)
+    | move(side * 8.68 * t, _lerp(32.22, 26.76, t) - 0.10, _bw_z_at(_lerp(32.22, 26.76, t)) + 0.02)
+)
+_bw_ribs_r = [_bw_rib(t, 1.0) for t in _bw_rib_ts]
+_bw_ribs_l = [_bw_rib(t, -1.0) for t in _bw_rib_ts]
+
+# Forward vertical stiffener ribs on wave face (yaw BEFORE move!)
+_bw_fwd_ribs_r = [
+    box(0.14, 0.16, 1.28)
+    | rot(0, 0, -32.8)
+    | move(8.8 * t, _lerp(32.98, 27.20, t) + 0.04, _bw_z_at(_lerp(32.98, 27.20, t)) + 0.72)
+    for t in [0.22, 0.46, 0.70, 0.90]
+]
+_bw_fwd_ribs_l = [r | mirror("x") for r in _bw_fwd_ribs_r]
+
+# Twin-flanged reinforced center apex buttress
+_bw_apex_rib = (
+    extrude2d([(0.0, 0.0), (2.05, 0.0), (0.35, 1.92), (0.0, 1.92)], -0.22, 0.22)
+    | rot(90, 0, 0) | rot(0, 0, -90)
+    | move(0.0, 32.30, _bw_z_at(32.30) + 0.02)
+)
+
+breakwater_v = (
+    _bw_r | add(_bw_l) | add([_bw_top_cap_r, _bw_top_cap_l])
+    | cut([_bw_cut_r, _bw_cut_l])
+    | add(_bw_ribs_r) | add(_bw_ribs_l) | add(_bw_fwd_ribs_r) | add(_bw_fwd_ribs_l) | add(_bw_apex_rib)
+    | smooth(20)
+    | m_grey_dk()
+)
+
+# ==============================================================================
+# 5. ANCHOR GEAR: Stud-Link Chains, Bolsters, Hawse Covers, Brass-Capped Capstans, Chocks
+# ==============================================================================
+def make_anchor(x_pos, y_pos, z_pos, side) = (
+    box(0.46, 0.52, 2.85, at=(0.0, 0.0, -0.35))
+    | add(box(0.68, 1.56, 0.72, at=(0.0, 0.0, -1.72)))
+    | add(cyl(0.28, 0.92, segs=12, axis="x") | move(0.0, 0.0, -1.72))
+    | add(extrude2d([(-0.50, 0.0), (0.50, 0.0), (0.30, 1.72), (0.0, 2.06), (-0.30, 1.72)], -0.18, 0.18) | rot(76, 0, 90) | move(0.0, 0.58, -1.66))
+    | add(extrude2d([(-0.50, 0.0), (0.50, 0.0), (0.30, 1.72), (0.0, 2.06), (-0.30, 1.72)], -0.18, 0.18) | rot(76, 0, 90) | move(0.0, -0.58, -1.66))
+    | add(torus(0.38, 0.12, segs=18, rings=10) | rot(0, 90, 0) | move(0.0, 0.0, 1.20))
+    | rot(-12, -26 * side, -22 * side)
+    | move(x_pos, y_pos, z_pos)
+)
+
+# Cast-steel hawsepipe lip bolsters (outer hull cheek)
+_hp_lip_r = (
+    pipe(0.92, 0.58, 0.62, segs=24)
+    | add(pipe(1.06, 0.78, 0.18, segs=24, z0=0.22))
+    | rot(0, 90, 0) | rot(0, 12, -26)
+    | move(3.22, 45.75, 5.20)
+)
+_hp_lip_l = _hp_lip_r | mirror("x")
+
+_anch_r = make_anchor(3.78, 45.55, 3.58, 1.0)
+_anch_l = make_anchor(-3.78, 45.55, 3.58, -1.0)
+
+# Chunky stud-link battleship anchor chains (torus link + inner stud bar!)
+def _chain_y(i) = 47.0 - i * 0.56
+def _chain_x(i, side) = side * (1.80 + 0.36 * (1.0 - i / 20.0))
+def _chain_link(i, side) = (
+    (
+        torus(0.26, 0.095, segs=14, rings=8)
+        | scale(1.0, 1.48, 1.0)
+        | add(cyl(0.065, 0.50, segs=6, axis="x"))
+    )
+    | rot(0, 0 if (i % 2 == 0) else 80, -10 * side)
+    | move(_chain_x(i, side), _chain_y(i), sheer(_chain_y(i)) + 0.17)
+)
+_chains_r = [_chain_link(i, 1.0) for i in range(21)]
+_chains_l = [_chain_link(i, -1.0) for i in range(21)]
+
+# Recessed deck hawsepipe bolsters with armored hoods + hinged storm covers
+_dp_r = (
+    revolve([(0.0, -0.10), (0.78, -0.10), (0.74, 0.25), (0.58, 0.58), (0.38, 0.58), (0.38, 0.10), (0.0, 0.10)], segs=20)
+    | rot(-12, 0, -12)
+    | move(2.16, 47.15, sheer(47.15) - 0.06)
+)
+_dp_l = _dp_r | mirror("x")
+
+# Bolted circular hawsepipe storm cover resting flush beside deck bolster
+_hw_cov_r = (
+    cyl(0.46, 0.12, segs=16, z0=0.0)
+    | add(box(0.55, 0.12, 0.16, at=(0.0, 0.0, 0.10)))
+    | move(3.05, 47.05, sheer(47.05) + 0.04)
+)
+_hw_cov_l = _hw_cov_r | mirror("x")
+
+# Chain locker spurling pipes
+_sp_r = revolve([(0.0, -0.10), (0.66, -0.10), (0.62, 0.22), (0.52, 0.62), (0.0, 0.62)], segs=18) | move(1.80, 35.8, sheer(35.8) - 0.06)
+_sp_l = _sp_r | mirror("x")
+
+# Heavy Devil's-claw chain stoppers with side cheeks & screw turnbuckles
+def make_chain_stopper(side) = (
+    box(0.84, 1.35, 0.16, at=(0.0, 0.0, 0.08))
+    | add(box(0.16, 1.18, 0.52, at=(-0.32, 0.0, 0.28)))
+    | add(box(0.16, 1.18, 0.52, at=(0.32, 0.0, 0.28)))
+    | add(cyl(0.10, 0.92, segs=10, axis="x") | move(0.0, 0.22, 0.42))
+    | add(cyl(0.08, 0.85, segs=8, axis="y") | move(0.0, -0.18, 0.36))
+    | move(side * 2.04, 42.6, sheer(42.6) + 0.03)
+)
+
+# Upgraded Panama fairlead chocks (bow, mid-forecastle, waist)
+def make_chock(y, side, yaw_deg) = (
+    pipe(0.50, 0.28, 0.46, segs=18) | rot(0, 90, 0) | rot(0, 0, yaw_deg * side)
+    | add(box(0.52, 1.25, 0.18, at=(0.0, 0.0, -0.32)) | rot(0, 0, yaw_deg * side))
+    | move(side * (deck_hb(y) - 0.38), y, sheer(y) + 0.38)
+)
+_chocks = [
+    make_chock(52.5, 1.0, -28), make_chock(52.5, -1.0, -28),
+    make_chock(49.2, 1.0, -22), make_chock(49.2, -1.0, -22),
+    make_chock(18.0, 1.0, -8),  make_chock(18.0, -1.0, -8),
+    make_chock(-24.0, 1.0, -2), make_chock(-24.0, -1.0, -2),
+]
+
+# Capstan bodies (iron drums with whelp ribs) + gleaming naval_brass domes separately!
+def make_capstan_body(cx, cy, r_base=1.12, h=1.38) = (
+    revolve([
+        (0.0, -0.25), (r_base, -0.25), (r_base, 0.20), (r_base * 0.72, 0.36),
+        (r_base * 0.56, 0.65), (r_base * 0.56, 0.94), (r_base * 0.82, 1.14),
+        (r_base * 0.82, h), (0.0, h)
+    ], segs=24)
+    | add([box(0.14, r_base * 1.48, 0.26, at=(0.0, 0.0, 0.70)) | rot(0, 0, k * 30.0) for k in range(6)])
+    | move(cx, cy, sheer(cy) + 0.02)
+)
+def make_capstan_brass_cap(cx, cy, r_cap=0.78, h=1.38) = (
+    revolve([
+        (0.0, h - 0.02), (r_cap * 1.04, h - 0.02), (r_cap * 1.04, h + 0.08),
+        (r_cap * 0.86, h + 0.22), (r_cap * 0.42, h + 0.28), (0.0, h + 0.30)
+    ], segs=24)
+    | add(torus(r_cap * 0.94, 0.045, segs=20, rings=8) | move(0.0, 0.0, h + 0.06))
+    | move(cx, cy, sheer(cy) + 0.02)
+)
+
+anchor_gear = (
+    _hp_lip_r | add([_hp_lip_l, _anch_r, _anch_l, _dp_r, _dp_l, _hw_cov_r, _hw_cov_l, _sp_r, _sp_l])
+    | add([make_chain_stopper(1.0), make_chain_stopper(-1.0)])
+    | add(_chocks)
+    | add([make_capstan_body(2.25, 39.2, 1.08, 1.40), make_capstan_body(-2.25, 39.2, 1.08, 1.40), make_capstan_body(0.0, 42.8, 0.92, 1.28)])
+    | add(_chains_r) | add(_chains_l)
+    | smooth(30)
+    | m_iron()
+)
+
+# Twin brass-capped anchor capstans + centerline capstan brass domes + bow jackstaff collar
+anchor_capstans_brass = (
+    make_capstan_brass_cap(2.25, 39.2, 0.82, 1.40)
+    | add(make_capstan_brass_cap(-2.25, 39.2, 0.82, 1.40))
+    | add(make_capstan_brass_cap(0.0, 42.8, 0.70, 1.28))
+    # Brass collar bands & stay ring on bow jackstaff
+    | add(cyl(0.22, 0.24, segs=14, z0=0.0) | move(0.0, 57.15, sheer(57.15) - 0.04))
+    | add(torus(0.14, 0.032, segs=14, rings=6) | rot(4, 0, 0) | move(0.0, 57.15 - 3.35 * sin(4.0 * pi / 180.0), sheer(57.15) - 0.10 + 3.35 * cos(4.0 * pi / 180.0)))
+    # Brass binnacle hood atop compass bridge centerline + searchlight brass bezels
+    | add(sphere(0.26, segs=16, rings=10) | scale(1.0, 1.0, 0.75) | move(0.0, -17.35, 16.95))
+    | add(pipe(0.68, 0.56, 0.18, segs=20) | rot(-90, 0, 0) | move(8.2, -22.38, 15.25))
+    | add(pipe(0.68, 0.56, 0.18, segs=20) | rot(-90, 0, 0) | move(-8.2, -22.38, 15.25))
+    # Optical rangefinder brass objective bezel rings
+    | add(pipe(0.42, 0.34, 0.12, segs=18) | rot(-90, 0, 0) | move(7.45, -19.52, 27.10))
+    | add(pipe(0.42, 0.34, 0.12, segs=18) | rot(-90, 0, 0) | move(-7.45, -19.52, 27.10))
+    | smooth(28)
+    | m_brass()
+)
+
+# ==============================================================================
+# 6. SHARPER EMBOSSED GOLDEN CHRYSANTHEMUM SEAL (Kikusui at y=+56.78, z=+6.60)
+# ==============================================================================
+_crest_disk = cyl(0.96, 0.22, segs=36, z0=-0.10)
+_crest_rim1 = torus(0.95, 0.085, segs=36, rings=10) | move(0.0, 0.0, 0.07)
+_crest_rim2 = torus(0.84, 0.045, segs=36, rings=8) | move(0.0, 0.0, 0.11)
+_crest_hub  = revolve([(0.0, 0.26), (0.14, 0.24), (0.28, 0.18), (0.31, 0.10), (0.0, 0.10)], segs=24)
+
+# Crisp beveled sharp-edged outer 16 petals + staggered inner 16 petals
+_petal_o = (
+    extrude2d([(-0.07, 0.22), (0.07, 0.22), (0.115, 0.62), (0.06, 0.84), (0.0, 0.88), (-0.06, 0.84), (-0.115, 0.62)], 0.06, 0.19)
+    | add(extrude2d([(-0.04, 0.24), (0.04, 0.24), (0.055, 0.68), (0.0, 0.82), (-0.055, 0.68)], 0.16, 0.24))
+)
+_petals_o = _petal_o | radial(16, axis="z")
+
+_petal_i = (
+    extrude2d([(-0.055, 0.18), (0.055, 0.18), (0.085, 0.46), (0.0, 0.60), (-0.085, 0.46)], 0.12, 0.26)
+)
+_petals_i = _petal_i | radial(16, axis="z") | rot(0, 0, 11.25)
+
+bow_chrysanthemum = (
+    _crest_disk | add([_crest_rim1, _crest_rim2, _crest_hub]) | add(_petals_o) | add(_petals_i)
+    | rot(0, 0, 180) | rot(-90, 0, 0) | rot(-30, 0, 0)
+    | move(0.0, 56.80, 6.60)
+    | smooth(28)
+    | m_gold()
+)
+
+# ==============================================================================
+# 7. BARBETTE SEAT 1 (No.1 Low at (0.0, 14.0), top_z = 6.20, outer r = 5.90 m)
+# ==============================================================================
+_b1_body = revolve([
+    (0.0, 5.30), (6.35, 5.30), (6.35, 5.95), (6.05, 6.18),
+    (5.90, 6.20), (0.0, 6.20)
+], segs=48)
+_b1_ring_groove = pipe(5.48, 4.72, 0.16, segs=48, z0=6.11)
+_b1_lugs = [cyl(0.08, 0.08, segs=8, z0=6.19) | move(5.72 * cos(k * 15.0 * pi / 180.0), 5.72 * sin(k * 15.0 * pi / 180.0), 0.0) for k in range(24)]
+
+barbette_seat_1 = _b1_body | cut(_b1_ring_groove) | add(_b1_lugs) | move(0.0, 14.0, 0.0) | smooth(32) | m_grey_dk()
+
+# ==============================================================================
+# 8. BARBETTE SEAT 2 (No.2 Superfiring High at (0.0, -3.0), top_z = 10.60, r = 5.90 m)
+# ==============================================================================
+_b2_body = revolve([
+    (0.0, 5.45), (6.45, 5.45), (6.45, 6.28), (6.15, 6.72),
+    (5.88, 6.80), (5.88, 8.20), (6.04, 8.32), (6.04, 8.58), (5.88, 8.68),
+    (5.88, 10.12), (6.08, 10.28), (5.90, 10.60), (0.0, 10.60)
+], segs=48)
+_b2_ring_groove = pipe(5.48, 4.72, 0.16, segs=48, z0=10.51)
+_b2_lugs = [cyl(0.08, 0.08, segs=8, z0=10.59) | move(5.72 * cos(k * 15.0 * pi / 180.0), 5.72 * sin(k * 15.0 * pi / 180.0), 0.0) for k in range(24)]
+_b2_hatch = box(1.05, 0.35, 1.85, at=(0.0, 5.95, 7.65))
+
+barbette_seat_2 = _b2_body | cut(_b2_ring_groove) | add(_b2_lugs) | add(_b2_hatch) | move(0.0, -3.0, 0.0) | smooth(32) | m_grey_dk()
+
+# ==============================================================================
+# 9. DECK SPONSONS (EXACT turret seat coordinates preserved!)
+# ==============================================================================
+def make_155_sponson(side) = (
+    revolve([
+        (0.0, 5.70), (3.55, 5.70), (3.55, 6.20), (3.18, 6.50),
+        (3.18, 9.25), (3.42, 9.48), (3.30, 9.80), (0.0, 9.80)
+    ], segs=32)
+    | cut(pipe(2.90, 2.35, 0.12, segs=32, z0=9.73))
+    | add(box(4.8, 5.2, 3.6, at=(-2.4 * side, 0.0, 7.6)))
+    | move(10.5 * side, -20.0, 0.0)
+)
+
+def make_127_sponson(side) = (
+    revolve([
+        (0.0, 5.70), (2.75, 5.70), (2.75, 6.12), (2.28, 6.45),
+        (2.28, 7.98), (2.56, 8.18), (2.50, 8.40), (0.0, 8.40)
+    ], segs=28)
+    | cut(pipe(2.12, 1.72, 0.10, segs=28, z0=8.34))
+    | add([extrude2d([(0.0, 0.0), (1.05, 0.0), (0.0, 1.65)], -0.11, 0.11) | rot(90, 0, 0) | rot(0, 0, k * 90.0) | move(1.75 * cos(k * 90.0 * pi / 180.0), 1.75 * sin(k * 90.0 * pi / 180.0), 6.12) for k in range(4)])
+    | move(12.2 * side, -7.0, 0.0)
+)
+
+def make_25_tub_low(side) = (
+    revolve([
+        (0.0, 5.70), (1.88, 5.70), (1.88, 6.32), (1.76, 6.60), (0.0, 6.60)
+    ], segs=24)
+    | add(pipe(1.88, 1.64, 0.42, segs=24, z0=6.58) | intersect(box(2.0, 4.0, 1.0, at=(0.95 * side, 0.0, 6.75))))
+    | move(13.5 * side, 5.0, 0.0)
+)
+
+def make_25_tub_high(side) = (
+    revolve([
+        (0.0, 10.45), (1.92, 10.45), (2.05, 10.85), (1.85, 11.20), (0.0, 11.20)
+    ], segs=24)
+    | add(cyl(0.85, 4.8, segs=18, z0=5.75))
+    | add(extrude2d([(0.0, 0.0), (2.8, 0.0), (0.0, 3.6)], -0.35, 0.35) | rot(90, 0, 0) | rot(0, 0, 0 if side < 0 else 180) | move(-0.6 * side, 0.0, 7.0))
+    | add(pipe(1.92, 1.68, 0.40, segs=24, z0=11.18) | intersect(box(2.0, 4.0, 1.0, at=(0.95 * side, 0.0, 11.35))))
+    | move(11.0 * side, -13.5, 0.0)
+)
+
+deck_sponsons = (
+    make_155_sponson(1.0)
+    | add([make_155_sponson(-1.0), make_127_sponson(1.0), make_127_sponson(-1.0)])
+    | add([make_25_tub_low(1.0), make_25_tub_low(-1.0), make_25_tub_high(1.0), make_25_tub_high(-1.0)])
+    | smooth(30)
+    | m_grey()
+)
+
+# ==============================================================================
+# 10. ULTRA-DETAIL PAGODA MAST & BRIDGE (TIERS 1-8, peaking at z = 33.8 m)
+# ==============================================================================
+# Tier 0: Armored Citadel Deckhouse (joins wing sponsons cleanly)
+_citadel = (
+    extrude2d([
+        (-8.6, -34.0), (8.6, -34.0), (8.8, -21.5), (7.6, -15.5),
+        (5.4, -12.8), (-5.4, -12.8), (-7.6, -15.5), (-8.8, -21.5)
+    ], 5.65, 9.85)
+    | add(box(17.6, 18.0, 0.30, at=(0.0, -25.0, 9.75)))
+    # Side armored ventilation/access doors with rain hoods
+    | add([box(0.28, 1.15, 1.95, at=(sx * 8.75, y, 7.25)) | add(box(0.45, 1.30, 0.14, at=(sx * 8.88, y, 8.28))) for sx in [-1.0, 1.0] for y in [-27.5, -24.0]])
+    # External stiffener buttress ribs on citadel flanks
+    | add([box(0.26, 0.28, 3.85, at=(sx * 8.72, y, 7.80)) for sx in [-1.0, 1.0] for y in [-31.0, -29.0, -26.0, -22.5]])
+)
+
+# Tier 1: Conning Tower (rounded forward glacis, catwalk balcony, armored eyebrow visor)
+_t1_poly = [(-4.6, -26.8), (4.6, -26.8), (4.8, -19.2), (3.4, -16.4), (0.0, -15.3), (-3.4, -16.4), (-4.8, -19.2)]
+_t1_balc = [(-5.4, -26.8), (5.4, -26.8), (5.65, -19.0), (4.1, -15.8), (0.0, -14.5), (-4.1, -15.8), (-5.65, -19.0)]
+_tier1 = (
+    extrude2d(_t1_poly, 9.80, 13.05)
+    | add(cyl(3.4, 3.25, segs=24, z0=9.80) | move(0.0, -18.5, 0.0))
+    # Wrap-around catwalk balcony deck
+    | add(extrude2d(_t1_balc, 9.96, 10.22))
+    # Armored eyebrow hood above conning slit band
+    | add(extrude2d([(-4.95, -26.6), (4.95, -26.6), (5.15, -19.0), (3.75, -15.9), (0.0, -14.75), (-3.75, -15.9), (-5.15, -19.0)], 12.02, 12.30))
+)
+
+# Tier 2: Lower Bridge + Sweeping Wings + Outboard & Upper Searchlight Balconies
+_t2_poly = [(-4.2, -25.6), (4.2, -25.6), (4.5, -19.0), (2.8, -16.5), (-2.8, -16.5), (-4.5, -19.0)]
+_t2_balc = [(-4.95, -25.6), (4.95, -25.6), (5.25, -18.8), (3.45, -15.9), (-3.45, -15.9), (-5.25, -18.8)]
+_tier2 = (
+    extrude2d(_t2_poly, 13.00, 15.85)
+    | add(extrude2d(_t2_balc, 13.08, 13.34))
+    # Sweeping cantilevered bridge wings (±7.6 m) + splinter wall + knee struts
+    | add(box(15.4, 4.6, 0.42, at=(0.0, -20.2, 13.25)))
+    | add(box(15.6, 4.8, 1.05, at=(0.0, -20.2, 13.88)) | cut(box(14.7, 3.9, 1.25, at=(0.0, -20.2, 14.08))))
+    | add(extrude2d([(0.0, 0.0), (2.85, 0.0), (0.0, 3.0)], -0.35, 0.35) | rot(90, 0, 0) | rot(0, 0, 180) | move(7.15, -20.2, 10.25))
+    | add(extrude2d([(0.0, 0.0), (2.85, 0.0), (0.0, 3.0)], -0.35, 0.35) | rot(90, 0, 0) | move(-7.15, -20.2, 10.25))
+    # Eyebrow visor hood over Tier 2 recessed window band
+    | add(extrude2d([(-4.65, -25.5), (4.65, -25.5), (4.90, -18.8), (3.20, -16.0), (-3.20, -16.0), (-4.90, -18.8)], 14.88, 15.14))
+    # Recessed lower outboard searchlight balconies (±8.2, -23.0, z=13.9..14.3) with diagonal stays
+    | add(cyl(1.48, 0.42, segs=20, z0=13.85) | move(8.2, -23.0, 0.0))
+    | add(cyl(1.48, 0.42, segs=20, z0=13.85) | move(-8.2, -23.0, 0.0))
+    | add(pipe(1.48, 1.30, 0.85, segs=20, z0=14.22) | move(8.2, -23.0, 0.0))
+    | add(pipe(1.48, 1.30, 0.85, segs=20, z0=14.22) | move(-8.2, -23.0, 0.0))
+    | add(tube([(8.05, -23.0, 13.95), (5.85, -23.0, 9.75)], r=0.18, segs=8))
+    | add(tube([(-8.05, -23.0, 13.95), (-5.85, -23.0, 9.75)], r=0.18, segs=8))
+    # Secondary upper recessed searchlight balconies flanking Tier 3/4 (±5.15, -23.2, z=18.0)
+    | add(cyl(1.08, 0.34, segs=18, z0=17.95) | move(5.15, -23.2, 0.0))
+    | add(cyl(1.08, 0.34, segs=18, z0=17.95) | move(-5.15, -23.2, 0.0))
+    | add(pipe(1.08, 0.94, 0.65, segs=18, z0=18.25) | move(5.15, -23.2, 0.0))
+    | add(pipe(1.08, 0.94, 0.65, segs=18, z0=18.25) | move(-5.15, -23.2, 0.0))
+    | add(box(1.85, 1.35, 0.36, at=(4.15, -23.2, 18.12)))
+    | add(box(1.85, 1.35, 0.36, at=(-4.15, -23.2, 18.12)))
+)
+
+# Tier 3: Compass / Navigation Bridge (overhanging visor brow + wrap-around catwalk balcony)
+_t3_poly = [(-3.6, -24.5), (3.6, -24.5), (3.85, -18.8), (2.3, -17.0), (-2.3, -17.0), (-3.85, -18.8)]
+_t3_balc = [(-4.48, -24.6), (4.48, -24.6), (4.78, -18.6), (2.95, -16.15), (-2.95, -16.15), (-4.78, -18.6)]
+_tier3 = (
+    extrude2d(_t3_poly, 15.80, 18.50)
+    | add(extrude2d(_t3_balc, 15.85, 16.14))
+    # Prominent slanted sun-visor / eyebrow hood crowning glazed navigation windows
+    | add(extrude2d([(-4.35, -24.65), (4.35, -24.65), (4.60, -18.5), (2.78, -16.38), (-2.78, -16.38), (-4.60, -18.5)], 17.85, 18.36))
+    # Vertical window mullions framing bridge glass
+    | add([box(0.11, 0.24, 1.02, at=(x, -16.92, 17.34)) for x in [-2.15, -1.28, -0.42, 0.42, 1.28, 2.15]])
+    | add([box(0.24, 0.11, 1.02, at=(sx * 3.84, y, 17.34)) for sx in [-1.0, 1.0] for y in [-21.6, -20.3, -19.0]])
+)
+
+# Tier 4: Air Defense / Lookout Bridge + Type 22 Radar Sponsons
+_t4_poly = [(-2.95, -23.6), (2.95, -23.6), (3.15, -19.2), (1.85, -17.55), (-1.85, -17.55), (-3.15, -19.2)]
+_t4_balc = [(-3.82, -23.8), (3.82, -23.8), (4.05, -19.0), (2.52, -16.82), (-2.52, -16.82), (-4.05, -19.0)]
+_tier4 = (
+    extrude2d(_t4_poly, 18.45, 20.95)
+    | add(extrude2d(_t4_balc, 18.50, 18.78))
+    # Eyebrow visor hood above lookout window band
+    | add(extrude2d([(-3.38, -23.7), (3.38, -23.7), (3.58, -19.0), (2.22, -17.12), (-2.22, -17.12), (-3.58, -19.0)], 20.05, 20.34))
+    | add([box(0.10, 0.22, 0.72, at=(x, -17.50, 19.68)) for x in [-1.45, -0.48, 0.48, 1.45]])
+    # Cantilevered side brackets supporting Type 22 horn/dish radar arrays
+    | add(box(1.55, 1.15, 0.30, at=(3.75, -20.5, 19.35)))
+    | add(box(1.55, 1.15, 0.30, at=(-3.75, -20.5, 19.35)))
+)
+
+# Tier 5: Secondary Fire-Control & Auxiliary Spotting Bar
+_t5_poly = [(-2.55, -23.0), (2.55, -23.0), (2.72, -19.4), (1.55, -18.15), (-1.55, -18.15), (-2.72, -19.4)]
+_t5_balc = [(-3.36, -23.2), (3.36, -23.2), (3.55, -19.1), (2.18, -17.42), (-2.18, -17.42), (-3.55, -19.1)]
+_tier5 = (
+    extrude2d(_t5_poly, 20.90, 23.15)
+    | add(extrude2d(_t5_balc, 20.95, 21.22))
+    | add(extrude2d([(-2.95, -23.1), (2.95, -23.1), (3.12, -19.2), (1.88, -17.75), (-1.88, -17.75), (-3.12, -19.2)], 22.36, 22.62))
+    # Signal flag locker chests on aft corners
+    | add(box(0.68, 0.92, 0.85, at=(2.42, -22.25, 21.62)))
+    | add(box(0.68, 0.92, 0.85, at=(-2.42, -22.25, 21.62)))
+    # Compact auxiliary rangefinder bar across forward brow
+    | add(box(6.4, 0.58, 0.54, at=(0.0, -18.55, 22.68)))
+    | add(box(0.62, 0.78, 0.72, at=(3.18, -18.55, 22.68)))
+    | add(box(0.62, 0.78, 0.72, at=(-3.18, -18.55, 22.68)))
+)
+
+# Tier 6: Upper Bridge / Circular Director Gallery
+_tier6 = (
+    cyl(2.18, 2.25, segs=24, z0=23.10) | move(0.0, -20.6, 0.0)
+    | add(cyl(3.08, 0.28, segs=28, z0=23.15) | move(0.0, -20.6, 0.0))
+    | add(cyl(2.50, 0.26, segs=24, z0=24.52) | move(0.0, -20.6, 0.0))
+)
+
+# Tier 7: Main Fire-Control Tower & Iconic 15 m Type 98 Optical Rangefinder Crown
+_tier7_core = (
+    revolve([(0.0, 25.25), (2.38, 25.25), (2.38, 25.55), (2.06, 25.75), (2.06, 26.45), (0.0, 26.45)], segs=24) | move(0.0, -20.6, 0.0)
+    | add(extrude2d([(-2.55, -22.55), (2.55, -22.55), (2.68, -19.25), (1.75, -18.35), (-1.75, -18.35), (-2.68, -19.25)], 26.05, 28.08))
+    # Armored director sighting cupola atop crown
+    | add(cyl(1.38, 0.78, segs=20, z0=27.95) | move(0.0, -20.55, 0.0))
+    # Vertical armored buttress ribs on pedestal (rot BEFORE move!)
+    | add([box(0.24, 0.42, 0.95) | rot(0, 0, k * 60.0) | move(2.18 * cos(k * 60.0 * pi / 180.0), -20.6 + 2.18 * sin(k * 60.0 * pi / 180.0), 25.75) for k in range(6)])
+)
+# Sharp 15.6 m Type 98 Rangefinder main octagonal tube + stiffener collar rings + armored end-hoods
+_rf_arm_main = (
+    extrude2d([(-7.35, -0.58), (7.35, -0.58), (7.35, 0.58), (-7.35, 0.58)], -0.72, 0.72)
+    | rot(90, 0, 0) | move(0.0, -20.6, 27.10)
+    # Collar stiffening ribs
+    | add([box(0.28, 1.56, 1.38, at=(x, -20.6, 27.10)) for x in [-5.6, -3.4, 3.4, 5.6]])
+    # Heavy chamfered armored end-hoods with protruding twin optical barrel cowls
+    | add(box(1.52, 2.02, 1.62, at=(7.45, -20.6, 27.10)))
+    | add(box(1.52, 2.02, 1.62, at=(-7.45, -20.6, 27.10)))
+    | add(box(1.66, 2.28, 0.24, at=(7.45, -20.6, 27.92)))
+    | add(box(1.66, 2.28, 0.24, at=(-7.45, -20.6, 27.92)))
+    | add(cyl(0.42, 0.48, segs=16, axis="y") | move(7.45, -19.65, 27.10))
+    | add(cyl(0.42, 0.48, segs=16, axis="y") | move(-7.45, -19.65, 27.10))
+    # Underside diagonal stiffening truss struts tying rangefinder wings to core tower
+    | add(tube([(5.35, -20.6, 26.62), (2.05, -20.6, 25.38)], r=0.22, segs=8))
+    | add(tube([(-5.35, -20.6, 26.62), (-2.05, -20.6, 25.38)], r=0.22, segs=8))
+)
+
+# Tier 8: Masthead Pole, Aft Tripod Legs, Crow's Nest
+_mast_base = cone(0.72, 0.30, 1.65, segs=16, z0=28.05) | move(0.0, -20.8, 0.0)
+_mast_pole = cone(0.24, 0.11, 5.20, segs=12, z0=28.55) | move(0.0, -20.8, 0.0)
+_crows_nest = cyl(0.92, 0.24, segs=18, z0=29.68) | move(0.0, -20.8, 0.0)
+_tripod_r = tube([(1.85, -22.25, 24.75), (0.95, -21.55, 27.45), (0.20, -20.85, 29.75)], r=0.12, segs=8)
+_tripod_l = _tripod_r | mirror("x")
+
+# Searchlight drum housings (lower ±8.2 and upper ±5.15)
+_sl_r = (cyl(0.68, 1.18, segs=20, axis="y") | move(0.0, 0.0, 0.95) | add(box(0.24, 0.24, 0.95, at=(0.0, 0.0, 0.45))) | move(8.2, -23.0, 14.3))
+_sl_l = _sl_r | mirror("x")
+_sl_ur = (cyl(0.46, 0.85, segs=18, axis="y") | move(0.0, 0.0, 0.72) | add(box(0.18, 0.18, 0.72, at=(0.0, 0.0, 0.35))) | move(5.15, -23.2, 18.28))
+_sl_ul = _sl_ur | mirror("x")
+
+# Compass bridge armored binocular housings (bridge wings + forward bridge brow)
+_bino_set = (
+    make_binocular_stand(4.25, -18.55, 16.12, 0.0)
+    | add(make_binocular_stand(-4.25, -18.55, 16.12, 0.0))
+    | add(make_binocular_stand(6.85, -18.45, 13.45, -12.0))
+    | add(make_binocular_stand(-6.85, -18.45, 13.45, 12.0))
+    | add(make_binocular_stand(2.85, -18.15, 18.76, -15.0))
+    | add(make_binocular_stand(-2.85, -18.15, 18.76, 15.0))
+)
+
+bridge_pagoda = (
+    _citadel
+    | add([_tier1, _tier2, _tier3, _tier4, _tier5, _tier6, _tier7_core, _rf_arm_main])
+    | add([_mast_base, _mast_pole, _crows_nest, _tripod_r, _tripod_l])
+    | add([_sl_r, _sl_l, _sl_ur, _sl_ul, _bino_set])
+    | smooth(24)
+    | m_grey()
+)
+
+# ---- Pagoda External Catwalk Railings & Inclined Companionway Ladders ----
+_rail_citadel_r = make_open_rail([(5.4, -13.1), (7.45, -15.6), (8.65, -21.5), (8.45, -33.5)], 9.85, 0.96, 0.04, 0.036, 0.025)
+_rail_citadel_l = _rail_citadel_r | mirror("x")
+
+_rail_t1 = make_open_rail([(-5.25, -26.5), (-5.5, -19.0), (-4.0, -15.9), (0.0, -14.65), (4.0, -15.9), (5.5, -19.0), (5.25, -26.5)], 10.22, 0.92)
+_rail_t2 = make_open_rail([(-4.85, -25.4), (-5.15, -18.85), (-3.35, -16.05), (3.35, -16.05), (5.15, -18.85), (4.85, -25.4)], 13.34, 0.90)
+_rail_t3 = make_open_rail([(-4.35, -24.4), (-4.66, -18.65), (-2.88, -16.28), (2.88, -16.28), (4.66, -18.65), (4.35, -24.4)], 16.14, 0.90)
+_rail_t4 = make_open_rail([(-3.70, -23.6), (-3.92, -19.05), (-2.44, -16.95), (2.44, -16.95), (3.92, -19.05), (3.70, -23.6)], 18.78, 0.88)
+_rail_t5 = make_open_rail([(-3.24, -23.0), (-3.42, -19.15), (-2.10, -17.55), (2.10, -17.55), (3.42, -19.15), (3.24, -23.0)], 21.22, 0.86)
+_rail_t6 = make_open_rail([(2.96 * cos(k * 20.0 * pi / 180.0), -20.6 + 2.96 * sin(k * 20.0 * pi / 180.0)) for k in range(19)], 23.43, 0.86)
+_rail_t7 = make_open_rail([(2.28 * cos(k * 30.0 * pi / 180.0), -20.6 + 2.28 * sin(k * 30.0 * pi / 180.0)) for k in range(13)], 25.55, 0.84)
+_rail_rf = make_open_rail([(-6.6, -20.05), (6.6, -20.05)], 27.82, 0.62, 0.028, 0.026, 0.018)
+_rail_cn = make_open_rail([(0.88 * cos(k * 30.0 * pi / 180.0), -20.8 + 0.88 * sin(k * 30.0 * pi / 180.0)) for k in range(13)], 29.92, 0.72, 0.028, 0.026, 0.018)
+
+# Detailed stepped inclined external companionway ladders connecting every tier!
+_lad_set = (
+    make_detailed_ladder(9.10, -16.2, 6.08, 9.10, -21.2, 9.85, 0.76, 9)
+    | add(make_detailed_ladder(-9.10, -16.2, 6.08, -9.10, -21.2, 9.85, 0.76, 9))
+    | add(make_detailed_ladder(5.32, -18.8, 10.22, 5.32, -22.2, 13.34, 0.68, 7))
+    | add(make_detailed_ladder(-5.32, -18.8, 10.22, -5.32, -22.2, 13.34, 0.68, 7))
+    | add(make_detailed_ladder(4.82, -21.5, 13.34, 4.82, -24.0, 16.14, 0.62, 6))
+    | add(make_detailed_ladder(-4.82, -21.5, 13.34, -4.82, -24.0, 16.14, 0.62, 6))
+    | add(make_detailed_ladder(4.22, -20.2, 16.14, 4.22, -22.6, 18.78, 0.58, 6))
+    | add(make_detailed_ladder(-3.52, -22.4, 18.78, -3.52, -20.0, 21.22, 0.56, 6))
+    | add(make_detailed_ladder(3.12, -20.0, 21.22, 3.12, -22.0, 23.43, 0.54, 5))
+    | add(make_detailed_ladder(-2.65, -21.8, 23.43, -2.65, -19.8, 25.55, 0.52, 5))
+)
+
+pagoda_railings_ladders = (
+    _rail_citadel_r | add([_rail_citadel_l, _rail_t1, _rail_t2, _rail_t3, _rail_t4, _rail_t5, _rail_t6, _rail_t7, _rail_rf, _rail_cn, _lad_set])
+    | smooth(18)
+    | m_grey_dk()
+)
+
+# ---- Open Lattice Radar Arrays (Type 21 Mattress + Type 22 Horns) & Angled Signal Yardarms ----
+# Type 21 "Mattress" Air-Search Radar at z=30.95, y=-20.15 (width 5.8 m x height 2.15 m open lattice!)
+_r21_frame = (
+    # Backing rotary yoke & mount collar onto mast
+    box(0.75, 0.65, 0.58, at=(0.0, -20.68, 30.95))
+    | add(box(5.85, 0.14, 0.10, at=(0.0, -20.18, 29.92)))
+    | add(box(5.85, 0.14, 0.10, at=(0.0, -20.18, 30.95)))
+    | add(box(5.85, 0.14, 0.10, at=(0.0, -20.18, 31.98)))
+    # Vertical lattice uprights
+    | add([box(0.08, 0.12, 2.14, at=(x, -20.18, 30.95)) for x in [-2.88, -1.92, -0.96, 0.0, 0.96, 1.92, 2.88]])
+    # Diagonal lattice cross-bracing struts (exact corner-to-corner endpoints)
+    | add(tube([(-2.88, -20.18, 29.92), (-0.96, -20.18, 31.98)], r=0.042, segs=6))
+    | add(tube([(-2.88, -20.18, 31.98), (-0.96, -20.18, 29.92)], r=0.042, segs=6))
+    | add(tube([(2.88, -20.18, 29.92), (0.96, -20.18, 31.98)], r=0.042, segs=6))
+    | add(tube([(2.88, -20.18, 31.98), (0.96, -20.18, 29.92)], r=0.042, segs=6))
+    | add(tube([(-0.96, -20.18, 29.92), (0.96, -20.18, 31.98)], r=0.038, segs=6))
+    | add(tube([(0.96, -20.18, 29.92), (-0.96, -20.18, 31.98)], r=0.038, segs=6))
+    # Forward projecting dipole radiator rows (6 x 3 array!)
+    | add([box(0.44, 0.34, 0.045, at=(x, -19.98, z)) for x in [-2.4, -1.44, -0.48, 0.48, 1.44, 2.4] for z in [30.18, 30.95, 31.72]])
+)
+
+# Type 22 Surface-Search Dual Horn/Dish Radars on Tier 4 sponsons (±4.25, -20.5, z=19.85)
+def make_type22_radar(side) = (
+    # Armored waveguide housing box
+    box(0.72, 0.85, 0.72, at=(0.0, 0.0, 0.0))
+    # Twin flared conical electromagnetic horns aiming slightly forward/outboard
+    | add(cone(0.11, 0.36, 0.92, segs=16) | rot(-90, 0, 0) | move(0.22 * side, 0.36, 0.22))
+    | add(cone(0.11, 0.36, 0.92, segs=16) | rot(-90, 0, 0) | move(-0.22 * side, 0.36, -0.18))
+    # Support pedestal bolted to Tier 4 bracket
+    | add(cyl(0.18, 0.48, segs=10, z0=-0.52))
+    | rot(0, 0, -18 * side)
+    | move(4.25 * side, -20.5, 19.95)
+)
+
+# Angled signal yardarms with V-shaped diagonal rigging struts
+_yard_lo_r = (
+    tube([(0.0, -20.8, 29.05), (5.2, -21.2, 29.68)], r=0.075, segs=8)
+    | add(tube([(0.0, -20.8, 27.95), (3.4, -21.06, 29.46)], r=0.045, segs=6))
+    | add(cyl(0.08, 0.28, segs=8, z0=29.52) | move(5.05, -21.18, 0.0))
+)
+_yard_lo_l = _yard_lo_r | mirror("x")
+
+_yard_hi_r = (
+    tube([(0.0, -20.8, 32.22), (2.75, -21.05, 32.56)], r=0.055, segs=8)
+    | add(tube([(0.0, -20.8, 31.35), (1.75, -20.96, 32.42)], r=0.036, segs=6))
+)
+_yard_hi_l = _yard_hi_r | mirror("x")
+
+# Whip antenna / masthead lightning finial peaking cleanly at z = 33.8 m
+_mast_whip = cone(0.06, 0.025, 1.35, segs=8, z0=32.55) | move(0.0, -20.8, 0.0)
+
+pagoda_radars_and_rigging = (
+    _r21_frame
+    | add([make_type22_radar(1.0), make_type22_radar(-1.0)])
+    | add([_yard_lo_r, _yard_lo_l, _yard_hi_r, _yard_hi_l, _mast_whip])
+    | smooth(16)
+    | m_iron()
+)
+
+# ---- Bridge Glass Bands & Optical Rangefinder Lenses ----
+_glass_t1      = extrude2d([(-3.55, -16.25), (3.55, -16.25), (3.55, -16.58), (-3.55, -16.58)], 11.45, 12.00)
+_glass_t2_f    = box(4.95, 0.22, 0.72) | rot(-8, 0, 0) | move(0.0, -16.46, 14.54)
+_glass_t2_sr   = box(0.22, 3.6, 0.68) | move(4.46, -21.0, 14.54)
+_glass_t2_sl   = _glass_t2_sr | mirror("x")
+_glass_t3_wrap = box(4.78, 0.24, 0.96) | rot(-10, 0, 0) | move(0.0, -16.96, 17.34)
+_glass_t3_ar   = box(2.58, 0.24, 0.92) | rot(-10, 0, -48) | move(3.06, -17.95, 17.34)
+_glass_t3_al   = _glass_t3_ar | mirror("x")
+_glass_t3_sr   = box(0.24, 3.4, 0.88) | move(3.80, -20.3, 17.34)
+_glass_t3_sl   = _glass_t3_sr | mirror("x")
+_glass_t4      = box(3.65, 0.22, 0.68) | rot(-8, 0, 0) | move(0.0, -17.53, 19.70)
+_glass_t5      = box(2.95, 0.20, 0.50) | rot(-6, 0, 0) | move(0.0, -18.12, 22.08)
+_glass_t6      = pipe(2.22, 2.08, 0.44, segs=24, z0=24.06) | move(0.0, -20.6, 0.0)
+_rf_lens_r     = cyl(0.35, 0.14, segs=16, axis="y") | move(7.45, -19.44, 27.10)
+_rf_lens_l     = _rf_lens_r | mirror("x")
+
+bridge_glass = (
+    _glass_t3_wrap
+    | add([_glass_t1, _glass_t2_f, _glass_t2_sr, _glass_t2_sl, _glass_t3_ar, _glass_t3_al, _glass_t3_sr, _glass_t3_sl, _glass_t4, _glass_t5, _glass_t6, _rf_lens_r, _rf_lens_l])
+    | smooth(24)
+    | m_glass()
+)
+
+# Glowing searchlight glass lenses (lower ±8.2 + upper ±5.15)
+_lens_r = cyl(0.56, 0.12, segs=20, axis="y") | move(8.2, -22.36, 15.25)
+_lens_l = _lens_r | mirror("x")
+_lens_ur = cyl(0.38, 0.10, segs=16, axis="y") | move(5.15, -22.74, 19.00)
+_lens_ul = _lens_ur | mirror("x")
+searchlight_lenses = _lens_r | add([_lens_l, _lens_ur, _lens_ul]) | smooth(24) | m_lens()
+
+# ==============================================================================
+# 11. RAKED MAIN FUNNEL (EXACT base/rake/cap preserved for yamato_ship_fx.gd!)
+# ==============================================================================
+# Note: rot(+14, 0, 0) maps (0,0,h) -> (0, -0.24192*h, +0.97030*h)
+_funnel_base_body = (
+    cyl(3.15, 11.4, segs=32, z0=0.0)
+    | add(revolve([(0.0, 0.0), (3.62, 0.0), (3.62, 0.72), (3.38, 0.92), (3.38, 1.55), (3.16, 1.80), (0.0, 1.80)], segs=32))
+    # Horizontal casing stiffener bands
+    | add(pipe(3.23, 3.08, 0.18, segs=32, z0=3.45))
+    | add(pipe(3.23, 3.08, 0.18, segs=32, z0=6.25))
+    # Maintenance platform grating collar right below soot cap (h=9.30)
+    | add(pipe(3.72, 3.08, 0.18, segs=32, z0=9.25))
+    | scale(0.82, 1.32, 1.0)
+    | rot(14, 0, 0)
+    | move(0.0, -29.8, 9.2)
+    | cut(box(12.0, 16.0, 6.0, at=(0.0, -32.5, 22.8)))
+    | cut(box(12.0, 16.0, 4.0, at=(0.0, -29.8, 7.6)))
+)
+# Side guy-strut brackets anchoring funnel shoulders into citadel roof
+_funnel_stays = (
+    tube([(2.50, -31.1, 14.35), (4.65, -30.5, 9.75)], r=0.14, segs=8)
+    | add(tube([(-2.50, -31.1, 14.35), (-4.65, -30.5, 9.75)], r=0.14, segs=8))
+    | add(box(0.65, 0.65, 0.48, at=(2.48, -31.3, 14.35)))
+    | add(box(0.65, 0.65, 0.48, at=(-2.48, -31.3, 14.35)))
+    | add(box(0.58, 0.58, 0.28, at=(4.65, -30.5, 9.90)))
+    | add(box(0.58, 0.58, 0.28, at=(-4.65, -30.5, 9.90)))
+)
+funnel_casing = _funnel_base_body | add(_funnel_stays) | smooth(26) | m_grey()
+
+# Black soot cap collar locked flush at exact original coordinate (h=10.0, cut z=20.35)
+_funnel_cap_rim = (
+    pipe(3.28, 2.65, 1.55, segs=32, z0=0.0)
+    | scale(0.82, 1.32, 1.0)
+    | rot(14, 0, 0)
+    | move(0.0, -29.8 - 10.0 * 0.24192, 9.2 + 10.0 * 0.97030)
+    | cut(box(12.0, 16.0, 4.0, at=(0.0, -32.5, 22.35)))
+)
+# Recessed intake vent louvers around funnel stepped base collar
+_funnel_base_vents = (
+    [box(0.55, 1.65, 0.42, at=(sx * 2.86, y_v, 1.08)) for sx in [-1.0, 1.0] for y_v in [-1.25, 0.85]]
+)
+_funnel_base_vents_world = _funnel_base_vents[0] | add(_funnel_base_vents[1:]) | rot(14, 0, 0) | move(0.0, -29.8, 9.2)
+funnel_soot_cap = _funnel_cap_rim | add(_funnel_base_vents_world) | smooth(30) | m_funnel_cap()
+
+# Crisp funnel cap exhaust grille / baffle bars (clipped cleanly inside inner soot cap opening!)
+_fgrille_inner = cyl(2.68, 2.2, segs=28, z0=9.8) | scale(0.82, 1.32, 1.0)
+_fgrille_bars = (
+    box(0.14, 6.8, 0.36, at=(0.0, 0.0, 10.75))
+    | add(box(0.10, 6.5, 0.30, at=(-0.95, 0.0, 10.75)))
+    | add(box(0.10, 6.5, 0.30, at=(0.95, 0.0, 10.75)))
+    | add([box(4.6, 0.12, 0.32) | rot(16, 0, 0) | move(0.0, y_b, 10.75) for y_b in [-2.6, -1.95, -1.3, -0.65, 0.0, 0.65, 1.3, 1.95, 2.6]])
+    | intersect(_fgrille_inner)
+    | rot(14, 0, 0)
+    | move(0.0, -29.8, 9.2)
+    | cut(box(12.0, 16.0, 4.0, at=(0.0, -32.5, 22.12)))
+)
+
+# External curved steam pipes wrapping BOTH flanks and aft spine of the raked funnel!
+def make_funnel_pipe(ang_deg, r_off, r_pipe, h_top=9.85) = (
+    tube([
+        ((3.15 * 0.82 + r_off + 0.35) * sin(ang_deg * pi / 180.0), (3.15 * 1.32 + r_off + 0.42) * cos(ang_deg * pi / 180.0), 0.2),
+        ((3.15 * 0.82 + r_off + 0.20) * sin(ang_deg * pi / 180.0), (3.15 * 1.32 + r_off + 0.24) * cos(ang_deg * pi / 180.0), 1.45),
+        ((3.15 * 0.82 + r_off) * sin(ang_deg * pi / 180.0),        (3.15 * 1.32 + r_off) * cos(ang_deg * pi / 180.0),        2.45),
+        ((3.15 * 0.82 + r_off) * sin(ang_deg * pi / 180.0),        (3.15 * 1.32 + r_off) * cos(ang_deg * pi / 180.0),        h_top),
+        ((3.15 * 0.82 + r_off - 0.14) * sin(ang_deg * pi / 180.0), (3.15 * 1.32 + r_off - 0.16) * cos(ang_deg * pi / 180.0), h_top + 0.50),
+    ], r=r_pipe, segs=8)
+)
+
+_f_pipes = [
+    # Port & Starboard curved flank steam blow-off pipes
+    make_funnel_pipe(92,  0.22, 0.19, 9.75),
+    make_funnel_pipe(108, 0.20, 0.15, 9.85),
+    make_funnel_pipe(124, 0.18, 0.12, 9.65),
+    make_funnel_pipe(-92,  0.22, 0.19, 9.75),
+    make_funnel_pipe(-108, 0.20, 0.15, 9.85),
+    make_funnel_pipe(-124, 0.18, 0.12, 9.65),
+    # Heavy aft centerline steam exhaust bundle
+    make_funnel_pipe(166, 0.24, 0.22, 9.85),
+    make_funnel_pipe(180, 0.26, 0.26, 9.95),
+    make_funnel_pipe(-166, 0.24, 0.22, 9.85),
+]
+# Horizontal clamp straps pinning steam pipes to funnel casing
+_f_clamps = [pipe(3.38, 3.12, 0.14, segs=28, z0=h_c) | scale(0.82, 1.32, 1.0) for h_c in [3.5, 6.3, 8.6]]
+
+# Maintenance platform handrail hugging oval collar near funnel cap
+_f_rail_pts = [
+    (3.62 * 0.82 * cos(k * 20.0 * pi / 180.0), 3.62 * 1.32 * sin(k * 20.0 * pi / 180.0))
+    for k in range(19)
+]
+_f_rail = make_open_rail(_f_rail_pts, 9.43, 0.78, 0.030, 0.028, 0.020)
+
+funnel_pipes_and_grille = (
+    _fgrille_bars
+    | add((_f_pipes[0] | add(_f_pipes[1:]) | add(_f_clamps) | add(_f_rail)) | rot(14, 0, 0) | move(0.0, -29.8, 9.2))
+    | smooth(20)
+    | m_iron()
+)
+
+# ==============================================================================
+# 12. DECK RAILS, JACKSTAFF & STAYS, BOLLARDS, VENTS, HATCHES & COAMINGS
+# ==============================================================================
+_jack_ang = 4.0 * pi / 180.0
+_jack_h = 5.10
+_jack_pole = cone(0.115, 0.048, _jack_h, segs=12, z0=0.0) | rot(4, 0, 0) | move(0.0, 57.15, sheer(57.15) - 0.10)
+_jack_base = cyl(0.28, 0.26, segs=14, z0=0.0) | move(0.0, 57.15, sheer(57.15) - 0.08)
+# Thin diagonal forestay rods anchoring jackstaff stay ring down to forecastle deck
+_jack_ring_y = 57.15 - 3.35 * sin(_jack_ang)
+_jack_ring_z = sheer(57.15) - 0.10 + 3.35 * cos(_jack_ang)
+_jack_stay_r = tube([(0.10, _jack_ring_y, _jack_ring_z), (0.95, 53.6, sheer(53.6) + 0.04)], r=0.025, segs=6)
+_jack_stay_l = _jack_stay_r | mirror("x")
+
+# Twin naval bollards/bitts with mushroom caps & beveled baseplates
+_bol_ys = [-28.0, -16.0, -2.0, 10.0, 21.0, 31.5, 42.5, 49.0]
+def make_bitt(y, side) = (
+    box(0.62, 1.65, 0.18, at=(0.0, 0.0, 0.07))
+    | add(cyl(0.19, 0.62, segs=12, z0=0.08) | add(cyl(0.26, 0.09, segs=12, z0=0.68)) | move(0.0, -0.46, 0.0))
+    | add(cyl(0.19, 0.62, segs=12, z0=0.08) | add(cyl(0.26, 0.09, segs=12, z0=0.68)) | move(0.0,  0.46, 0.0))
+    | move(side * (deck_hb(y) - 1.15), y, sheer(y) - 0.02)
+)
+_bitts_r = [make_bitt(y, 1.0) for y in _bol_ys]
+_bitts_l = [make_bitt(y, -1.0) for y in _bol_ys]
+
+# Mushroom ventilators + tall cowl deck ventilators (well clear of turret arcs!)
+def make_vent(x, y, s=1.0) = (
+    revolve([(0.0, -0.10), (0.34*s, -0.10), (0.34*s, 0.72*s), (0.70*s, 0.78*s), (0.58*s, 1.08*s), (0.0, 1.22*s)], segs=16)
+    | move(x, y, sheer(y) + 0.02)
+)
+def make_cowl_vent(x, y, yaw=0.0) = (
+    revolve([(0.0, -0.10), (0.38, -0.10), (0.38, 0.18), (0.28, 0.28), (0.28, 1.25), (0.0, 1.25)], segs=14)
+    | add(cone(0.28, 0.56, 0.65, segs=14) | rot(-90, 0, 0) | move(0.0, 0.0, 1.38))
+    | rot(0, 0, yaw)
+    | move(x, y, sheer(y) + 0.02)
+)
+_vents = [
+    make_vent(9.2, 10.0), make_vent(-9.2, 10.0),
+    make_vent(8.8, 21.2), make_vent(-8.8, 21.2),
+    make_vent(6.4, 26.2), make_vent(-6.4, 26.2),
+    make_vent(5.2, 34.8, 0.88), make_vent(-5.2, 34.8, 0.88),
+    make_vent(11.6, 17.5, 0.82), make_vent(-11.6, 17.5, 0.82),
+    make_vent(13.2, -16.5, 0.85), make_vent(-13.2, -16.5, 0.85),
+    make_cowl_vent(9.6, 22.8, 0.0), make_cowl_vent(-9.6, 22.8, 0.0),
+    make_cowl_vent(7.8, 27.2, 180.0), make_cowl_vent(-7.8, 27.2, 180.0),
+]
+
+# Armored deck access hatches with raised welded coamings & dogged cover rims
+def make_hatch(x, y, w=1.45, l=1.85) = (
+    box(w + 0.24, l + 0.24, 0.16, at=(0.0, 0.0, 0.06))
+    | add(box(w, l, 0.30, at=(0.0, 0.0, 0.14)))
+    | add(box(w - 0.18, l - 0.18, 0.12, at=(0.0, 0.0, 0.32)))
+    | move(x, y, sheer(y) + 0.02)
+)
+_hatches = [
+    make_hatch(0.0, 26.0, 1.75, 1.45),
+    make_hatch(4.8, 30.8, 1.38, 1.58), make_hatch(-4.8, 30.8, 1.38, 1.58),
+    make_hatch(7.4, 3.8, 1.45, 1.95),  make_hatch(-7.4, 3.8, 1.45, 1.95),
+    make_hatch(0.0, 48.2, 1.30, 1.48),
+    make_hatch(11.8, 11.2, 1.25, 1.65), make_hatch(-11.8, 11.2, 1.25, 1.65),
+]
+
+# Small carley-float life-raft racks mounted on citadel flank shoulders
+_rafts = [
+    (torus(0.72, 0.22, segs=16, rings=8) | scale(0.75, 1.25, 1.0) | rot(0, 82, 0) | move(sx * 9.02, -30.5, 8.15))
+    for sx in [-1.0, 1.0]
+]
+
+# Perimeter steel handrail stanchions + continuous double rail bars following sheer curve
+_rail_ys = [-33.0, -29.0, -25.0, -21.0, -17.0, -13.0, -9.0, -5.0, -1.0, 3.0, 7.0, 11.0, 15.0, 19.0, 23.0, 27.0, 31.0, 35.0, 39.0, 43.0, 47.0, 51.0, 54.5, 57.0]
+def _stanchion(y, side) = (
+    cyl(0.05, 1.05, segs=6, z0=0.0)
+    | move(side * (deck_hb(y) - 0.22), y, sheer(y))
+)
+_stanchions_r = [_stanchion(y, 1.0) for y in _rail_ys]
+_stanchions_l = [_stanchion(y, -1.0) for y in _rail_ys]
+
+_rail_top_r = tube([(deck_hb(y) - 0.22, y, sheer(y) + 0.98) for y in _rail_ys], r=0.045, segs=6)
+_rail_top_l = tube([(-(deck_hb(y) - 0.22), y, sheer(y) + 0.98) for y in _rail_ys], r=0.045, segs=6)
+_rail_mid_r = tube([(deck_hb(y) - 0.22, y, sheer(y) + 0.54) for y in _rail_ys], r=0.032, segs=6)
+_rail_mid_l = tube([(-(deck_hb(y) - 0.22), y, sheer(y) + 0.54) for y in _rail_ys], r=0.032, segs=6)
+
+deck_rails_and_details = (
+    _jack_pole | add([_jack_base, _jack_stay_r, _jack_stay_l])
+    | add(_bitts_r) | add(_bitts_l)
+    | add(_vents) | add(_hatches) | add(_rafts)
+    | add(_stanchions_r) | add(_stanchions_l)
+    | add([_rail_top_r, _rail_top_l, _rail_mid_r, _rail_mid_l])
+    | smooth(24)
+    | m_grey_dk()
+)
+
+# Exact golden finial ball atop raked bow jackstaff tip
+jackstaff_finial = (
+    sphere(0.145, segs=16, rings=10)
+    | move(0.0, 57.15 - _jack_h * sin(_jack_ang), sheer(57.15) - 0.10 + _jack_h * cos(_jack_ang))
+    | smooth(36)
+    | m_gold()
+)

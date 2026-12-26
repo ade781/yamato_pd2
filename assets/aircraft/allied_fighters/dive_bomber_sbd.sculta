@@ -1,0 +1,375 @@
+# SBD Dauntless — WWII Carrier Dive Bomber (Showcase Scale: ~4.4 m long, ~5.4 m wingspan)
+# Sculta Z-up, +Y = Nose / Forward flight direction (Godot -Z), CG centered near (0,0,0)
+# Parts: fuselage (with 2-crew canopy + tail), wings (with red/blue open dive brakes), belly_bomb (detachable 1000 lb + cradle), propeller (3-blade at nose)
+
+# Materials
+_m_blue = [0.22, 0.31, 0.42]
+_m_belly = [0.64, 0.67, 0.70]
+_m_brake_red = [0.80, 0.14, 0.12]
+_m_white = [0.91, 0.92, 0.92]
+_m_insig_blue = [0.10, 0.18, 0.36]
+_m_glass = [0.07, 0.14, 0.21]
+_m_metal = [0.60, 0.63, 0.66]
+_m_dark = [0.12, 0.13, 0.15]
+_m_yellow = [0.95, 0.76, 0.10]
+_m_bomb_od = [0.25, 0.29, 0.20]
+
+def oval(rx, rz, segs=24, z_off=0) = [(rx * cos(i * 2 * pi / segs), -z_off + rz * sin(i * 2 * pi / segs)) for i in range(segs)]
+def naca_foil(c, t, le_y, z_off=0, n=8) = [(-(z_off + t * 0.52 * sin(pi * i / n) * (0.72 + 0.28 * cos(pi * i / n))), le_y - c * (0.5 - 0.5 * cos(pi * i / n))) for i in range(n + 1)] + [(-(z_off - t * 0.34 * sin(pi * (n - j) / n) * (0.72 + 0.28 * cos(pi * (n - j) / n))), le_y - c * (0.5 - 0.5 * cos(pi * (n - j) / n))) for j in range(1, n)]
+
+# ==============================================================================
+# 1. FUSELAGE (2-crew greenhouse canopy, Wright Cyclone cowl, twin rear gun, tail)
+# ==============================================================================
+_fuse_body = (
+  loft([
+    (-2.06, oval(0.06, 0.12, 24, 0.08)),
+    (-1.60, oval(0.14, 0.21, 24, 0.06)),
+    (-1.05, oval(0.24, 0.29, 24, 0.04)),
+    (-0.45, oval(0.32, 0.35, 24, 0.01)),
+    (0.10,  oval(0.36, 0.38, 24, 0.00)),
+    (0.70,  oval(0.38, 0.39, 24, 0.00)),
+    (1.25,  oval(0.37, 0.38, 24, 0.00)),
+    (1.70,  oval(0.35, 0.35, 24, 0.00)),
+    (1.86,  oval(0.28, 0.28, 24, 0.00)),
+  ])
+  | rot(-90, 0, 0)
+  | mat("sbd_blue_grey", color=_m_blue, metallic=0.22, roughness=0.40)
+  | smooth(42)
+)
+
+# Radial engine cowling front lip + inner dark baffle + 9-cylinder radial relief
+_cowl_ring = (
+  revolve([(0.19, 1.72), (0.34, 1.72), (0.36, 1.80), (0.32, 1.87), (0.26, 1.89), (0.23, 1.84), (0.23, 1.74), (0.19, 1.74)], segs=28)
+  | rot(-90, 0, 0)
+  | mat("sbd_cowl", color=_m_blue, metallic=0.26, roughness=0.35)
+  | smooth(44)
+)
+_eng_core = (
+  cyl(0.24, 0.14, segs=22, axis="y")
+  | move(0, 1.76, 0)
+  | mat("engine_dark", color=_m_dark, metallic=0.72, roughness=0.48)
+)
+_eng_cyls = [
+  cyl(0.048, 0.10, segs=10, axis="z")
+  | move(0, 0, 0.19)
+  | rot(0, i * 40, 0)
+  | move(0, 1.78, 0)
+  | mat("engine_metal", color=_m_metal, metallic=0.78, roughness=0.36)
+  for i in range(9)
+]
+
+# Top carburetor scoop + chin oil cooler scoop (classic Dauntless cowling profile!)
+_top_scoop = (
+  loft([
+    (1.10, oval(0.075, 0.04, 14, 0)),
+    (1.52, oval(0.095, 0.065, 14, 0)),
+    (1.76, oval(0.088, 0.062, 14, 0)),
+  ])
+  | rot(-90, 0, 0)
+  | move(0, 0, 0.36)
+  | mat("sbd_scoop", color=_m_blue, metallic=0.22, roughness=0.40)
+)
+_chin_scoop = (
+  loft([
+    (1.18, oval(0.095, 0.055, 14, 0)),
+    (1.56, oval(0.115, 0.082, 14, 0)),
+    (1.78, oval(0.102, 0.075, 14, 0)),
+  ])
+  | rot(-90, 0, 0)
+  | move(0, 0, -0.355)
+  | mat("sbd_chin", color=_m_belly, metallic=0.18, roughness=0.44)
+)
+_chin_hole = (
+  box(0.14, 0.06, 0.075)
+  | move(0, 1.76, -0.365)
+  | mat("scoop_dark", color=_m_dark, metallic=0.2, roughness=0.8)
+)
+
+# Subtle belly fairing in Light Gull Grey hugging curved fuselage underside
+_belly = (
+  loft([
+    (-1.05, oval(0.14, 0.04, 16, -0.22)),
+    (-0.45, oval(0.23, 0.055, 16, -0.30)),
+    (0.15,  oval(0.27, 0.065, 16, -0.34)),
+    (0.75,  oval(0.26, 0.062, 16, -0.34)),
+    (1.30,  oval(0.20, 0.045, 16, -0.32)),
+  ])
+  | rot(-90, 0, 0)
+  | mat("sbd_belly", color=_m_belly, metallic=0.14, roughness=0.48)
+  | smooth(42)
+)
+
+# Long iconic 2-crew greenhouse canopy (pilot + rear gunner)
+_canopy = (
+  loft([
+    (-0.98, oval(0.13, 0.14, 20, 0.00)),
+    (-0.62, oval(0.185, 0.21, 20, 0.02)),
+    (-0.18, oval(0.20, 0.24, 20, 0.03)),
+    (0.28,  oval(0.205, 0.245, 20, 0.03)),
+    (0.62,  oval(0.185, 0.20, 20, 0.01)),
+    (0.84,  oval(0.10, 0.08, 20, -0.02)),
+  ])
+  | rot(-90, 0, 0)
+  | move(0, 0, 0.34)
+  | mat("sbd_glass", color=_m_glass, metallic=0.20, roughness=0.08)
+  | smooth(48)
+)
+
+_canopy_hoops = [
+  torus(r, 0.016, segs=20, rings=8)
+  | scale(1.0, 1.15, 1.0)
+  | rot(90, 0, 0)
+  | move(0, y_p, 0.36)
+  | mat("canopy_frame", color=_m_blue, metallic=0.24, roughness=0.38)
+  for (y_p, r) in [(0.58, 0.185), (0.30, 0.205), (0.00, 0.205), (-0.30, 0.20), (-0.60, 0.185), (-0.84, 0.155)]
+]
+
+# Rear gunner twin .30 cal defensive machine guns pointing aft
+_rear_gun = [
+  cyl(0.013, 0.44, segs=8, axis="y")
+  | rot(-14, 0, 0)
+  | move(dx, -0.96, 0.49)
+  | mat("gun_metal", color=_m_dark, metallic=0.85, roughness=0.34)
+  for dx in [-0.032, 0.032]
+]
+
+# Vertical mast forward of canopy
+_mast = (
+  box(0.022, 0.05, 0.28)
+  | rot(-10, 0, 0)
+  | move(0, 0.86, 0.50)
+  | mat("mast_dark", color=_m_dark, metallic=0.6, roughness=0.4)
+)
+
+# Tail assembly integrated into fuselage (broad rounded SBD vertical fin + horizontal stabilizers)
+_hstab_r = (
+  loft([
+    (0.02, naca_foil(0.76, 0.10, -1.36, 0.08)),
+    (0.55, naca_foil(0.62, 0.08, -1.42, 0.08)),
+    (1.02, naca_foil(0.42, 0.055, -1.48, 0.08)),
+    (1.16, naca_foil(0.22, 0.030, -1.55, 0.08)),
+  ])
+  | rot(0, 90, 0)
+  | mat("sbd_tail", color=_m_blue, metallic=0.22, roughness=0.40)
+  | smooth(40)
+)
+_vfin = (
+  loft([
+    (0.08, [(-0.085, -1.10), (0.085, -1.10), (0.072, -1.62), (0.032, -2.08), (-0.032, -2.08), (-0.072, -1.62)]),
+    (0.46, [(-0.065, -1.34), (0.065, -1.34), (0.054, -1.72), (0.026, -2.06), (-0.026, -2.06), (-0.054, -1.72)]),
+    (0.84, [(-0.044, -1.56), (0.044, -1.56), (0.038, -1.80), (0.018, -2.02), (-0.018, -2.02), (-0.038, -1.80)]),
+    (1.04, [(-0.022, -1.68), (0.022, -1.68), (0.018, -1.84), (0.008, -1.94), (-0.008, -1.94), (-0.018, -1.84)]),
+  ])
+  | mat("sbd_vfin", color=_m_blue, metallic=0.22, roughness=0.40)
+  | smooth(38)
+)
+
+# Fuselage side Star-and-Bar
+_insig_r = (
+  box(0.036, 0.44, 0.085) | move(0.252, -1.04, 0.04) | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45)
+  | add(cyl(0.115, 0.034, segs=20, axis="x") | move(0.252, -1.04, 0.04) | mat("insig_blue", color=_m_insig_blue, metallic=0.08, roughness=0.45))
+  | add(cyl(0.072, 0.040, segs=20, axis="x") | move(0.254, -1.04, 0.04) | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45))
+)
+
+fuselage = (
+  _fuse_body
+  | add(_cowl_ring)
+  | add(_eng_core)
+  | add(_eng_cyls)
+  | add(_top_scoop)
+  | add(_chin_scoop)
+  | add(_chin_hole)
+  | add(_belly)
+  | add(_canopy)
+  | add(_canopy_hoops)
+  | add(_rear_gun)
+  | add(_mast)
+  | add(_hstab_r)
+  | add(_hstab_r | mirror("x"))
+  | add(_vfin)
+  | add(_insig_r)
+  | add(_insig_r | mirror("x"))
+  | smooth(40)
+)
+
+# ==============================================================================
+# 2. WINGS — Wide Low Wing + Iconic Red/Blue Open Split Dive Brakes!
+# ==============================================================================
+_wing_r_main = (
+  loft([
+    (0.08,  naca_foil(1.38, 0.22, 0.72, -0.18)),
+    (0.86,  naca_foil(1.34, 0.20, 0.70, -0.18)),  # Straight center section
+    (1.65,  naca_foil(1.12, 0.16, 0.60, -0.11)),  # Subtle 5-deg outer dihedral
+    (2.38,  naca_foil(0.82, 0.11, 0.44, -0.03)),
+    (2.64,  naca_foil(0.46, 0.06, 0.26, 0.00)),
+    (2.74,  naca_foil(0.22, 0.028, 0.14, 0.01)),
+  ])
+  | rot(0, 90, 0)
+  | mat("sbd_wing_blue", color=_m_blue, metallic=0.22, roughness=0.40)
+  | smooth(44)
+)
+
+# Split Dive Brakes (upper + lower trailing edge flaps slightly cracked open revealing bright RED interiors!)
+_dive_brake_upper_r = (
+  box(1.16, 0.28, 0.022)
+  | rot(24, 0, 0)
+  | move(1.02, -0.58, -0.07)
+  | mat("brake_red_upper", color=_m_brake_red, metallic=0.10, roughness=0.44)
+)
+_dive_brake_lower_r = (
+  box(1.16, 0.28, 0.022)
+  | rot(-24, 0, 0)
+  | move(1.02, -0.58, -0.23)
+  | mat("brake_red_lower", color=_m_brake_red, metallic=0.10, roughness=0.44)
+)
+_dive_brake_trim_r = (
+  box(1.16, 0.27, 0.016)
+  | rot(-24, 0, 0)
+  | move(1.02, -0.585, -0.248)
+  | mat("brake_blue_outer", color=_m_blue, metallic=0.20, roughness=0.42)
+)
+
+# Subtle flap actuator ribs inside split brake gap (adds mechanical punch!)
+_brake_ribs_r = [
+  box(0.024, 0.22, 0.12)
+  | move(0.58 + i * 0.29, -0.55, -0.15)
+  | mat("brake_rib", color=_m_dark, metallic=0.65, roughness=0.42)
+  for i in range(4)
+]
+
+# Wing Star-and-Bar on port upper wing
+_wing_insig = (
+  box(0.60, 0.10, 0.028) | rot(0, 6, 0) | move(-1.86, 0.04, -0.018) | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45)
+  | add(cyl(0.155, 0.026, segs=20, axis="z") | rot(0, 6, 0) | move(-1.86, 0.04, -0.020) | mat("insig_blue", color=_m_insig_blue, metallic=0.08, roughness=0.45))
+  | add(cyl(0.092, 0.034, segs=20, axis="z") | rot(0, 6, 0) | move(-1.86, 0.04, -0.018) | mat("insig_white", color=_m_white, metallic=0.04, roughness=0.45))
+)
+
+_wings_half = (
+  _wing_r_main
+  | add(_dive_brake_upper_r)
+  | add(_dive_brake_lower_r)
+  | add(_dive_brake_trim_r)
+  | add(_brake_ribs_r)
+)
+
+wings = (
+  _wings_half
+  | add(_wings_half | mirror("x"))
+  | add(_wing_insig)
+  | smooth(40)
+)
+
+# ==============================================================================
+# 3. BELLY BOMB — Detachable 1000 lb AN-M65 Bomb + Swiveling Trapeze Cradle
+# ==============================================================================
+_bomb_z = -0.56
+_bomb_y = 0.18
+
+_bomb_body = (
+  revolve([
+    (0.0, -0.58),
+    (0.048, -0.54),
+    (0.095, -0.34),
+    (0.132, -0.08),
+    (0.135, 0.18),
+    (0.125, 0.34),
+    (0.090, 0.45),
+    (0.035, 0.51),
+    (0.0, 0.525),
+  ], segs=24)
+  | rot(-90, 0, 0)
+  | move(0, _bomb_y, _bomb_z)
+  | mat("bomb_olive", color=_m_bomb_od, metallic=0.35, roughness=0.48)
+  | smooth(44)
+)
+
+_bomb_nose_band = (
+  revolve([(0.105, 0.34), (0.129, 0.34), (0.120, 0.40), (0.098, 0.40), (0.105, 0.34)], segs=24)
+  | rot(-90, 0, 0)
+  | move(0, _bomb_y, _bomb_z)
+  | mat("bomb_yellow", color=_m_yellow, metallic=0.10, roughness=0.44)
+)
+
+# Cruciform tail fins + box ring stabilizer
+_bomb_fins = [
+  box(0.016, 0.24, 0.28)
+  | rot(0, i * 90, 0)
+  | move(0, _bomb_y - 0.44, _bomb_z)
+  | mat("bomb_fin", color=_m_bomb_od, metallic=0.42, roughness=0.45)
+  for i in range(2)
+]
+_bomb_ring = (
+  revolve([(0.126, -0.52), (0.140, -0.52), (0.140, -0.44), (0.126, -0.44), (0.126, -0.52)], segs=20)
+  | rot(-90, 0, 0)
+  | move(0, _bomb_y, _bomb_z)
+  | mat("bomb_ring", color=_m_bomb_od, metallic=0.45, roughness=0.45)
+)
+
+# Trapeze bomb cradle arms connecting fuselage belly down to bomb suspension ring
+_cradle_arms = [
+  box(0.028, 0.05, 0.34)
+  | rot(-18, sx * 12, 0)
+  | move(sx * 0.14, _bomb_y + 0.06, -0.41)
+  | mat("cradle_dark", color=_m_dark, metallic=0.72, roughness=0.40)
+  for sx in [-1, 1]
+]
+_cradle_strap = (
+  revolve([(0.132, -0.05), (0.152, -0.05), (0.152, 0.05), (0.132, 0.05), (0.132, -0.05)], segs=22)
+  | rot(-90, 0, 0)
+  | move(0, _bomb_y + 0.02, _bomb_z)
+  | mat("cradle_strap", color=_m_dark, metallic=0.75, roughness=0.40)
+)
+
+belly_bomb = (
+  _bomb_body
+  | add(_bomb_nose_band)
+  | add(_bomb_fins)
+  | add(_bomb_ring)
+  | add(_cradle_arms)
+  | add(_cradle_strap)
+  | pivot((0, _bomb_y, _bomb_z))
+  | smooth(40)
+)
+
+# ==============================================================================
+# 4. PROPELLER — 3 Blades + Spinner at Nose Axis (0, 1.92, 0)
+# ==============================================================================
+_prop_y = 1.92
+
+_spinner = (
+  revolve([(0.0, 0.32), (0.05, 0.26), (0.098, 0.16), (0.125, 0.05), (0.125, -0.05), (0.0, -0.05)], segs=24)
+  | rot(-90, 0, 0)
+  | move(0, _prop_y, 0)
+  | mat("prop_spinner", color=_m_metal, metallic=0.84, roughness=0.26)
+  | smooth(48)
+)
+
+_blade_base = (
+  loft([
+    (0.08, [(-0.028, -0.022), (0.028, -0.022), (0.032, 0.022), (-0.032, 0.022)]),
+    (0.24, [(-0.058, -0.016), (0.058, -0.016), (0.055, 0.016), (-0.055, 0.016)]),
+    (0.54, [(-0.072, -0.012), (0.072, -0.012), (0.066, 0.012), (-0.066, 0.012)]),
+    (0.78, [(-0.052, -0.009), (0.052, -0.009), (0.048, 0.009), (-0.048, 0.009)]),
+    (0.86, [(-0.030, -0.007), (0.030, -0.007), (0.026, 0.007), (-0.026, 0.007)]),
+  ])
+  | rot(0, 0, 20)
+  | mat("prop_blade", color=_m_dark, metallic=0.35, roughness=0.45)
+  | smooth(35)
+)
+_tip_base = (
+  loft([
+    (0.78, [(-0.050, -0.010), (0.050, -0.010), (0.046, 0.010), (-0.046, 0.010)]),
+    (0.87, [(-0.028, -0.008), (0.028, -0.008), (0.024, 0.008), (-0.024, 0.008)]),
+  ])
+  | rot(0, 0, 20)
+  | mat("prop_tip", color=_m_yellow, metallic=0.05, roughness=0.42)
+  | smooth(35)
+)
+
+_one_blade = _blade_base | add(_tip_base)
+propeller = (
+  _spinner
+  | add([_one_blade | rot(0, i * 120, 0) | move(0, _prop_y + 0.02, 0) for i in range(3)])
+  | pivot((0, _prop_y, 0))
+  | smooth(40)
+)

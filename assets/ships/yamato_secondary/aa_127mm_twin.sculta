@@ -1,0 +1,224 @@
+# IJN Type 89 12.7 cm/40 Twin Heavy AA Gun (Ultra-Detail Enclosed Mount)
+# Real-world scale in meters | Z-up | +Y = barrel forward | grounded z=0.0
+# Parts preserved: base_pedestal, yaw_shield, barrel_0, barrel_1
+
+def c_kure(m) = m | mat("kure_grey", color=(0.31, 0.34, 0.37), metallic=0.52, roughness=0.60)
+def c_dark(m) = m | mat("kure_dark", color=(0.20, 0.22, 0.25), metallic=0.58, roughness=0.66)
+def c_light(m) = m | mat("kure_light", color=(0.40, 0.43, 0.46), metallic=0.46, roughness=0.56)
+def c_steel(m) = m | mat("gun_steel", color=(0.21, 0.23, 0.26), metallic=0.84, roughness=0.33)
+def c_iron(m) = m | mat("dark_iron", color=(0.11, 0.12, 0.13), metallic=0.78, roughness=0.46)
+def c_brass(m) = m | mat("brass_trim", color=(0.72, 0.58, 0.28), metallic=0.86, roughness=0.32)
+def c_optics(m) = m | mat("optics_glass", color=(0.12, 0.26, 0.33), metallic=0.25, roughness=0.10)
+def c_canvas(m) = m | mat("blast_canvas", color=(0.64, 0.60, 0.51), metallic=0.0, roughness=0.92)
+def c_canvas_dk(m) = m | mat("blast_canvas", color=(0.44, 0.41, 0.34), metallic=0.0, roughness=0.95)
+
+_yaw_z = 0.98
+_trun_y = 0.35
+_trun_z = 1.98
+_b_spacing = 0.39
+
+# ============================================================
+# 1. BASE PEDESTAL (bolted deck mount + gussets + inspection hatch)
+# ============================================================
+_ped_body = revolve([(0.0, 0.0), (1.82, 0.0), (1.82, 0.12), (1.68, 0.18), (1.48, 0.18), (1.24, 0.88), (1.38, 0.92), (1.38, 1.03), (1.10, 1.03), (1.08, 0.08), (0.0, 0.08)], segs=32) | c_dark() | smooth(35)
+_gear_band = pipe(1.40, 1.24, 0.08, segs=32) | move(0, 0, 0.95) | c_iron() | smooth(25)
+_ped_bolts = cyl(0.045, 0.09, segs=6) | move(0, 0, 0.14) | c_iron() | radial(24, r=1.70, axis=z)
+_upper_bolts = cyl(0.030, 0.06, segs=6) | rot(90, 0, 0) | move(0, 1.38, 0.98) | c_iron() | radial(20, r=0, axis=z)
+# Rotate gussets 22.5 deg so rear access hatch sits cleanly BETWEEN two ribs
+_gusset = loft([(0.12, [(-0.045, 1.38), (0.045, 1.38), (0.045, 1.68), (-0.045, 1.68)]), (0.62, [(-0.035, 1.24), (0.035, 1.24), (0.035, 1.36), (-0.035, 1.36)])]) | c_dark()
+_gussets = _gusset | radial(8, r=0, axis=z) | rot(0, 0, 22.5)
+_ped_hatch = add([
+    box(0.54, 0.18, 0.48) | move(0, -1.33, 0.50) | c_dark(),
+    box(0.42, 0.12, 0.36) | move(0, -1.39, 0.50) | c_light(),
+    box(0.06, 0.08, 0.10) | move(0.14, -1.44, 0.50) | c_brass(),
+])
+# Pedestal side crew step rungs (port & starboard)
+def _ped_step(sx) = add([
+    box(0.18, 0.30, 0.045) | move(sx * 1.48, -0.35, 0.42) | c_dark(),
+    box(0.16, 0.036, 0.14) | rot(0, sx * 38, 0) | move(sx * 1.43, -0.46, 0.36) | c_iron(),
+    box(0.16, 0.036, 0.14) | rot(0, sx * 38, 0) | move(sx * 1.43, -0.24, 0.36) | c_iron(),
+    box(0.16, 0.28, 0.045) | move(sx * 1.36, -0.35, 0.74) | c_dark(),
+    box(0.14, 0.036, 0.12) | rot(0, sx * 38, 0) | move(sx * 1.31, -0.45, 0.68) | c_iron(),
+    box(0.14, 0.036, 0.12) | rot(0, sx * 38, 0) | move(sx * 1.31, -0.25, 0.68) | c_iron(),
+])
+
+base_pedestal = (
+    _ped_body
+    | add(_gear_band)
+    | add(_ped_bolts)
+    | add(_upper_bolts)
+    | add(_gussets)
+    | add(_ped_hatch)
+    | add(_ped_step(-1))
+    | add(_ped_step(1))
+    | pivot((0.0, 0.0, 0.0))
+)
+
+# ============================================================
+# 2. YAW SHIELD (faceted enclosed blast shield + bolt flanges + chute rail)
+# ============================================================
+_sh_0 = [(-1.42, 1.42), (1.42, 1.42), (1.66, 0.80), (1.66, -1.05), (1.32, -1.85), (-1.32, -1.85), (-1.66, -1.05), (-1.66, 0.80)]
+_sh_1 = [(-1.46, 1.56), (1.46, 1.56), (1.72, 0.86), (1.72, -1.10), (1.38, -1.96), (-1.38, -1.96), (-1.72, -1.10), (-1.72, 0.86)]
+_sh_2 = [(-1.38, 1.30), (1.38, 1.30), (1.66, 0.72), (1.66, -1.12), (1.30, -1.98), (-1.30, -1.98), (-1.66, -1.12), (-1.66, 0.72)]
+_sh_3 = [(-1.20, 0.88), (1.20, 0.88), (1.48, 0.42), (1.48, -1.05), (1.12, -1.84), (-1.12, -1.84), (-1.48, -1.05), (-1.48, 0.42)]
+_sh_4 = [(-0.98, 0.42), (0.98, 0.42), (1.22, 0.10), (1.22, -0.95), (0.92, -1.56), (-0.92, -1.56), (-1.22, -0.95), (-1.22, 0.10)]
+
+_shield_outer = loft([(1.00, _sh_0), (1.56, _sh_1), (2.38, _sh_2), (2.88, _sh_3), (3.16, _sh_4)]) | c_kure() | smooth(14)
+_deck_plate = extrude2d([(-1.50, 1.44), (1.50, 1.44), (1.80, 0.80), (1.80, -1.14), (1.44, -2.06), (-1.44, -2.06), (-1.80, -1.14), (-1.80, 0.80)], 0.94, 1.04) | c_dark() | smooth(20)
+
+# Cut deep twin vertical elevation slots (+90 deg AA arc)
+_slot_cut = box(0.48, 2.05, 2.05)
+_shield_slotted = _shield_outer | add(_deck_plate) | cut(_slot_cut, at=(-_b_spacing, 0.96, 2.52)) | cut(_slot_cut, at=(_b_spacing, 0.96, 2.52))
+
+# Slot interior backing, flush coaming flanges, bolt strips & raised upper hood lip
+_slot_details = add([
+    box(1.38, 0.95, 0.14) | move(0, 0.72, 1.44) | c_iron(),
+    box(0.14, 1.15, 1.38) | move(-0.77, 0.45, 2.02) | c_iron(),
+    box(0.24, 1.15, 1.38) | move(0.0, 0.45, 2.02) | c_dark(),
+    box(0.14, 1.15, 1.38) | move(0.77, 0.45, 2.02) | c_iron(),
+    box(0.10, 0.24, 1.06) | move(-0.69, 1.42, 1.98) | c_light(),
+    box(0.10, 0.24, 1.06) | move( 0.69, 1.42, 1.98) | c_light(),
+    box(1.48, 0.26, 0.14) | move(0, 0.80, 2.98) | c_light(),
+    box(1.48, 0.18, 0.12) | move(0, 1.46, 1.46) | c_dark(),
+])
+
+# Faceted armor seam bolt flanges & rivet strips
+_flanges = add([
+    box(0.08, 1.92, 0.08) | move(-1.69, -0.18, 1.56) | c_dark(),
+    box(0.08, 1.92, 0.08) | move( 1.69, -0.18, 1.56) | c_dark(),
+    box(0.08, 1.84, 0.08) | move(-1.62, -0.20, 2.38) | c_dark(),
+    box(0.08, 1.84, 0.08) | move( 1.62, -0.20, 2.38) | c_dark(),
+    box(2.58, 0.08, 0.08) | move(0, -1.97, 1.56) | c_dark(),
+    box(2.44, 0.08, 0.08) | move(0, -1.98, 2.38) | c_dark(),
+] + [
+    cyl(0.025, 0.05, segs=6) | rot(0, 90, 0) | move(sx * 1.72, -1.02 + i * 0.34, 1.56) | c_iron() for sx in [-1, 1] for i in range(6)
+] + [
+    cyl(0.025, 0.05, segs=6) | rot(90, 0, 0) | move(-1.12 + i * 0.37, -2.01, 1.56) | c_iron() for i in range(7)
+] + [
+    cyl(0.025, 0.05, segs=6) | rot(90, 0, 0) | move(-1.10 + i * 0.36, 1.56, 1.46) | c_iron() for i in range(7)
+])
+
+# Side armored crew access doors + foot-steps + vertical grab handles
+def _side_door(sx) = add([
+    box(0.14, 0.80, 1.22) | move(sx * 1.68, -0.45, 1.88) | c_dark(),
+    box(0.10, 0.64, 1.06) | move(sx * 1.73, -0.45, 1.88) | c_light(),
+    box(0.08, 0.10, 0.18) | move(sx * 1.79, -0.20, 1.86) | c_iron(),
+    cyl(0.032, 0.14, segs=10) | move(sx * 1.78, -0.80, 2.24) | c_iron(),
+    cyl(0.032, 0.14, segs=10) | move(sx * 1.78, -0.80, 1.52) | c_iron(),
+    # Crew stirrup foot-step mounted below side door
+    box(0.18, 0.42, 0.04) | move(sx * 1.79, -0.45, 1.08) | c_dark(),
+    box(0.04, 0.04, 0.14) | move(sx * 1.86, -0.62, 1.03) | c_iron(),
+    box(0.04, 0.04, 0.14) | move(sx * 1.86, -0.28, 1.03) | c_iron(),
+    # Vertical crew grab rail beside door
+    tube([(sx * 1.69, -0.96, 1.44), (sx * 1.82, -0.96, 1.44), (sx * 1.82, -0.96, 2.18), (sx * 1.69, -0.96, 2.18)], r=0.020, segs=8) | c_light(),
+])
+
+# Front stepped gunner visor hoods + recessed observation slits + side optical ports
+def _visor_hood(sx) = add([
+    box(0.50, 0.46, 0.44) | move(sx * 1.12, 1.38, 2.16) | c_kure(),
+    box(0.56, 0.52, 0.10) | rot(-12, 0, 0) | move(sx * 1.12, 1.42, 2.38) | c_light(),
+    box(0.38, 0.16, 0.10) | move(sx * 1.12, 1.56, 2.18) | c_iron(),
+    box(0.32, 0.12, 0.07) | move(sx * 1.12, 1.60, 2.18) | c_optics(),
+    cyl(0.095, 0.14, segs=14) | rot(0, 90, 0) | move(sx * 1.60, 1.02, 2.14) | c_optics(),
+    pipe(0.125, 0.085, 0.12, segs=14) | rot(0, 90, 0) | move(sx * 1.65, 1.02, 2.14) | c_dark(),
+])
+
+# Rear double access doors, hinges, wheel lock, louver vent bank, roof hatch, brass voice pipe
+_rear_details = add([
+    box(1.12, 0.16, 1.06) | move(0, -1.94, 1.78) | c_dark(),
+    box(0.46, 0.10, 0.90) | move(-0.25, -2.00, 1.78) | c_light(),
+    box(0.46, 0.10, 0.90) | move( 0.25, -2.00, 1.78) | c_light(),
+    box(0.05, 0.08, 0.90) | move(0.0, -2.02, 1.78) | c_iron(),
+    torus(0.09, 0.018, segs=12, rings=8) | rot(90, 0, 0) | move(-0.14, -2.07, 1.78) | c_iron(),
+    torus(0.09, 0.018, segs=12, rings=8) | rot(90, 0, 0) | move( 0.14, -2.07, 1.78) | c_iron(),
+    cyl(0.028, 0.12, segs=8) | move(-0.50, -2.01, 2.08) | c_iron(),
+    cyl(0.028, 0.12, segs=8) | move(-0.50, -2.01, 1.48) | c_iron(),
+    cyl(0.028, 0.12, segs=8) | move( 0.50, -2.01, 2.08) | c_iron(),
+    cyl(0.028, 0.12, segs=8) | move( 0.50, -2.01, 1.48) | c_iron(),
+    # Slatted rear ventilation louver above doors
+    box(0.84, 0.22, 0.30) | move(0, -1.86, 2.54) | c_dark(),
+] + [
+    box(0.72, 0.18, 0.04) | rot(-28, 0, 0) | move(0, -1.94, 2.45 + i * 0.07) | c_iron() for i in range(4)
+] + [
+    # Roof circular hatch + bolted rim + wheel + brass voice pipe + side traverse wheel
+    pipe(0.40, 0.32, 0.09, segs=18) | move(0, -0.92, 3.17) | c_dark(),
+    cyl(0.32, 0.07, segs=18) | move(0, -0.92, 3.24) | c_light(),
+    torus(0.10, 0.018, segs=12, rings=8) | move(0, -0.92, 3.30) | c_iron(),
+    cyl(0.055, 0.20, segs=12) | move(0.62, -0.78, 3.22) | c_brass(),
+    pipe(0.22, 0.18, 0.04, segs=16) | rot(0, 90, 0) | move(1.76, 0.36, 1.72) | c_iron(),
+    cyl(0.05, 0.14, segs=10) | rot(0, 90, 0) | move(1.74, 0.36, 1.72) | c_brass(),
+])
+
+# Armored ammunition feed / spent-casing chute rail (angled trough at rear deck lip)
+_ammo_chute = add([
+    box(0.66, 0.62, 0.10) | rot(26, 0, 0) | move(0, -2.06, 1.16) | c_dark(),
+    box(0.06, 0.62, 0.22) | rot(26, 0, 0) | move(-0.32, -2.06, 1.24) | c_light(),
+    box(0.06, 0.62, 0.22) | rot(26, 0, 0) | move( 0.32, -2.06, 1.24) | c_light(),
+    box(0.68, 0.08, 0.08) | move(0, -2.32, 1.00) | c_iron(),
+    box(0.08, 0.42, 0.24) | move(-0.26, -1.96, 1.06) | c_iron(),
+    box(0.08, 0.42, 0.24) | move( 0.26, -1.96, 1.06) | c_iron(),
+])
+
+yaw_shield = (
+    _shield_slotted
+    | add(_slot_details)
+    | add(_flanges)
+    | add(_side_door(-1))
+    | add(_side_door(1))
+    | add(_visor_hood(-1))
+    | add(_visor_hood(1))
+    | add(_rear_details)
+    | add(_ammo_chute)
+    | pivot((0.0, 0.0, _yaw_z))
+)
+
+# ============================================================
+# 3. TWIN 12.7 cm/40 BARRELS (stepped + blast bag + twin recuperators!)
+# ============================================================
+# NOTE: rot(-90, 0, 0) maps (x, y, z) -> (x, z, -y)!
+# So local -Y -> world +Z (ABOVE barrel), local +Y -> world -Z (BELOW barrel), local +Z -> world +Y (FORWARD)!
+_tube = revolve([
+    (0.0, -0.55), (0.195, -0.55), (0.195, 0.90), (0.162, 0.96),
+    (0.148, 1.92), (0.130, 1.96), (0.118, 3.12), (0.100, 3.16),
+    (0.088, 4.08), (0.112, 4.16), (0.112, 4.34), (0.0, 4.34),
+], segs=22) | c_steel() | smooth(40)
+_b_rings = add([
+    pipe(0.168, 0.13, 0.10, segs=22) | move(0, 0, 1.94) | c_dark() | smooth(40),
+    pipe(0.136, 0.10, 0.09, segs=22) | move(0, 0, 3.14) | c_dark() | smooth(40),
+])
+_bore = cyl(0.0635, 0.80, segs=20) | move(0, 0, 4.00)
+_muzzle_collar = revolve([
+    (0.0635, 4.10), (0.118, 4.10), (0.120, 4.22), (0.112, 4.26), (0.118, 4.30), (0.108, 4.36), (0.0635, 4.36), (0.0635, 4.10)
+], segs=22) | c_iron() | smooth(40)
+_tube_bored = _tube | add(_b_rings) | cut(_bore) | add(_muzzle_collar)
+_cradle = box(0.32, 0.36, 1.36) | move(0, 0, 0.25) | c_dark()
+
+# Recessed pleated canvas blast bag sealing trunnion port
+_blast_bag = revolve([
+    (0.0, -0.05), (0.24, -0.05), (0.26, 0.14), (0.21, 0.30),
+    (0.24, 0.46), (0.20, 0.62), (0.22, 0.76), (0.17, 0.88), (0.0, 0.88),
+], segs=20) | c_canvas() | smooth(30)
+_bag_clamp = pipe(0.20, 0.15, 0.07, segs=20) | move(0, 0, 0.86) | c_iron()
+_bag_crease = pipe(0.22, 0.15, 0.04, segs=20) | move(0, 0, 0.30) | c_canvas_dk()
+
+# Signature Type 89 OVER-BARREL recuperator (local -Y -> +Z UP)
+# PLUS UNDER-BARREL recoil recuperator cylinder (local +Y -> -Z DOWN!)
+_recoil = add([
+    # Upper main recuperator cylinder
+    cyl(0.104, 2.12, segs=18) | move(0, -0.23, 0.96) | c_kure() | smooth(35),
+    cone(0.106, 0.058, 0.16, segs=18) | move(0, -0.23, 2.10) | c_dark() | smooth(35),
+    cyl(0.118, 0.14, segs=18) | move(0, -0.23, -0.08) | c_iron() | smooth(35),
+    box(0.24, 0.34, 0.12) | move(0, -0.12, 1.05) | c_iron(),
+    box(0.22, 0.32, 0.12) | move(0, -0.12, 1.82) | c_iron(),
+    # Under-barrel recoil recuperator tube + yoke clamps + end caps (local +Y -> world -Z!)
+    cyl(0.068, 1.72, segs=16) | move(0, 0.21, 1.06) | c_kure() | smooth(35),
+    cone(0.070, 0.042, 0.12, segs=16) | move(0, 0.21, 1.98) | c_dark() | smooth(35),
+    cyl(0.080, 0.12, segs=16) | move(0, 0.21, 0.18) | c_iron() | smooth(35),
+    box(0.20, 0.24, 0.10) | move(0, 0.12, 0.96) | c_iron(),
+    box(0.18, 0.22, 0.10) | move(0, 0.12, 1.66) | c_iron(),
+])
+
+_b_proto = _tube_bored | add(_cradle) | add(_blast_bag) | add(_bag_clamp) | add(_bag_crease) | add(_recoil) | rot(-90, 0, 0)
+
+barrel_0 = _b_proto | move(-_b_spacing, _trun_y, _trun_z) | pivot((-_b_spacing, _trun_y, _trun_z))
+barrel_1 = _b_proto | move( _b_spacing, _trun_y, _trun_z) | pivot(( _b_spacing, _trun_y, _trun_z))

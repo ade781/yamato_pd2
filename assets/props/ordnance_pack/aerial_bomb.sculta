@@ -1,0 +1,85 @@
+# WWII 1000 lb Dive Bomb (AN-M65 style)
+# Length ~2.20 m along +Y (nose -> -Z in Godot), origin at CG (0, 0, 0)
+units("m")
+
+# 1. Main olive drab bomb casing (y = -0.62 to +0.98)
+bomb_body = revolve([
+    (0.0, 0.98),
+    (0.058, 0.972),
+    (0.118, 0.935),
+    (0.168, 0.865),
+    (0.208, 0.765),
+    (0.232, 0.620),
+    (0.240, 0.440),
+    (0.240, 0.140),
+    (0.228, -0.060),
+    (0.202, -0.240),
+    (0.166, -0.400),
+    (0.122, -0.540),
+    (0.092, -0.620),
+    (0.0, -0.620),
+], segs=40) | rot(-90, 0, 0) | smooth(40) | mat("olive_drab", color=(0.24, 0.28, 0.17), metallic=0.18, roughness=0.68)
+
+# 2. High-explosive yellow identification bands
+yellow_band = pipe(0.242, 0.218, 0.130, segs=40) | move(0, 0, 0.430) | rot(-90, 0, 0) | add(
+    revolve([
+        (0.164, -0.360),
+        (0.184, -0.360),
+        (0.204, -0.260),
+        (0.180, -0.260),
+        (0.164, -0.360),
+    ], segs=40) | rot(-90, 0, 0)
+) | smooth(40) | mat("he_yellow", color=(0.86, 0.68, 0.14), metallic=0.10, roughness=0.52)
+
+# 3. Nose fuze collar + brass arming vane hub (y = +0.95 to +1.10)
+nose_fuse = revolve([
+    (0.0, 1.078),
+    (0.022, 1.072),
+    (0.036, 1.045),
+    (0.048, 0.995),
+    (0.064, 0.950),
+    (0.0, 0.950),
+], segs=24) | rot(-90, 0, 0) | smooth(30) | mat("dark_steel", color=(0.26, 0.28, 0.30), metallic=0.84, roughness=0.38)
+
+arming_vane = cyl(0.022, 0.020, segs=18, z0=1.072) | rot(-90, 0, 0) | add([
+    box(0.096, 0.005, 0.018, at=(0, 1.092, 0)) | rot(0, 20, 0),
+    box(0.018, 0.005, 0.096, at=(0, 1.092, 0)) | rot(0, -20, 0),
+]) | mat("brass_fuze", color=(0.74, 0.56, 0.26), metallic=0.90, roughness=0.30)
+
+# 4. Twin dorsal suspension lugs + sway brace ridge
+suspension_lugs = add([
+    box(0.042, 0.072, 0.056, at=(0,  0.32, 0.252)),
+    box(0.042, 0.072, 0.056, at=(0,  0.04, 0.246)),
+    box(0.068, 0.340, 0.016, at=(0,  0.18, 0.236)),
+]) | cut([
+    cyl(0.016, 0.060, segs=14, axis=x, at=(-0.030, 0.32, 0.262)),
+    cyl(0.016, 0.060, segs=14, axis=x, at=(-0.030, 0.04, 0.256)),
+]) | mat("dark_steel", color=(0.26, 0.28, 0.30), metallic=0.84, roughness=0.38)
+
+# 5. Aft tail cone & base fuze plug (y = -1.06 to -0.58)
+tail_cone = revolve([
+    (0.0, -0.58),
+    (0.108, -0.58),
+    (0.104, -0.72),
+    (0.088, -0.92),
+    (0.076, -1.05),
+    (0.0, -1.05),
+], segs=32) | rot(-90, 0, 0) | add(
+    cyl(0.034, 0.060, segs=18, z0=-1.100) | rot(-90, 0, 0)
+) | smooth(38) | mat("olive_drab", color=(0.24, 0.28, 0.17), metallic=0.18, roughness=0.68)
+
+# 6. Four cruciform stabilizer fins (y = -1.09 to -0.44)
+_bfin_2d = [(-1.09, 0.072), (-1.09, 0.262), (-0.70, 0.262), (-0.44, 0.130), (-0.44, 0.072)]
+_bfin = extrude2d(_bfin_2d, -0.008, 0.008) | rot(90, 0, 90)
+tail_fins = add([
+    _bfin | rot(0,   0, 0),
+    _bfin | rot(0,  90, 0),
+    _bfin | rot(0, 180, 0),
+    _bfin | rot(0, 270, 0),
+]) | mat("olive_drab", color=(0.24, 0.28, 0.17), metallic=0.18, roughness=0.68)
+
+# 7. Box-ring stabilizer shroud connecting all 4 tail fins (y = -1.09 to -0.79)
+box_ring = pipe(0.270, 0.252, 0.300, segs=40) | move(0, 0, -0.940) | rot(-90, 0, 0) | add([
+    pipe(0.274, 0.252, 0.020, segs=40) | move(0, 0, -1.080) | rot(-90, 0, 0),
+    pipe(0.274, 0.252, 0.020, segs=40) | move(0, 0, -0.800) | rot(-90, 0, 0),
+]) | smooth(35) | mat("olive_drab", color=(0.24, 0.28, 0.17), metallic=0.18, roughness=0.68)

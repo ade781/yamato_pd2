@@ -1,0 +1,453 @@
+# Yamato Type 94 Triple 46 cm Main Battery Turret (Ultra-Detail Edition)
+# Z-up, meters, front faces +Y (maps to Godot -Z forward on glTF export)
+# Single source of truth for scenes/01_yamato_46cm/
+# Preserves all 21 part names, pivots, and material names.
+
+scene = true
+
+# --- Materials (Kure Naval Grey + Battleship PBR Palette) ---
+hull_col      = (0.33, 0.36, 0.40)
+armor_dark    = (0.20, 0.23, 0.27)
+armor_light   = (0.41, 0.44, 0.48)
+barrel_col    = (0.38, 0.41, 0.45)
+barrel_tip    = (0.14, 0.16, 0.19)
+canvas_col    = (0.54, 0.49, 0.38)
+canvas_dark   = (0.38, 0.34, 0.26)
+brass_col     = (0.76, 0.58, 0.26)
+copper_col    = (0.72, 0.38, 0.20)
+optic_col     = (0.08, 0.26, 0.36)
+oxide_col     = (0.45, 0.19, 0.15)
+hazard_amber  = (0.90, 0.58, 0.18)
+lamp_amber    = (1.00, 0.65, 0.22)
+lamp_red      = (0.95, 0.24, 0.14)
+iron_col      = (0.14, 0.16, 0.19)
+
+# --- Shared Dimensions ---
+BARB_R       = 6.15
+TRUN_Y       = 2.35
+TRUN_Z       = 4.42
+BARREL_XS    = [-2.42, 0.0, 2.42]
+
+def hull_ring(fy, by, hwf, hwm, hwr, ymf, ymr) = [(-hwf, fy), (hwf, fy), (hwm, ymf), (hwm, ymr), (hwr, by), (-hwr, by), (-hwm, ymr), (-hwm, ymf)]
+
+# Helper material wrappers (always called with parens in pipe chains)
+def m_hull(x)     = x | mat("turret_hull_armor", color=hull_col, metallic=0.68, roughness=0.40)
+def m_barb(x)     = x | mat("barbette_armor", color=armor_dark, metallic=0.70, roughness=0.44)
+def m_rf(x)       = x | mat("rangefinder_armor", color=armor_dark, metallic=0.72, roughness=0.38)
+def m_rf_brass(x) = x | mat("rangefinder_brass", color=brass_col, metallic=0.90, roughness=0.25)
+def m_gun(x)      = x | mat("naval_gun_steel", color=barrel_col, metallic=0.84, roughness=0.28)
+def m_muzzle(x)   = x | mat("muzzle_dark_ring", color=barrel_tip, metallic=0.88, roughness=0.22)
+def m_canvas(x)   = x | mat("blast_bag_canvas", color=canvas_col, metallic=0.06, roughness=0.90)
+def m_hatch(x)    = x | mat("rear_hatch_armor", color=armor_dark, metallic=0.72, roughness=0.38)
+
+# =========================================================================
+# 1. BARBETTE BASE (stationary armored cylinder grounded strictly at z=0)
+# =========================================================================
+_barb_skirt     = cone(r0=6.92, r1=6.48, h=0.44, segs=48) | align_z0(0.0)
+_barb_drum      = cyl(r=BARB_R, h=1.90, segs=48) | align_z0(0.42)
+_barb_belt      = pipe(ro=BARB_R + 0.16, ri=BARB_R - 0.15, h=0.24, segs=48) | align_z0(1.22)
+_barb_belt_lo   = pipe(ro=BARB_R + 0.12, ri=BARB_R - 0.15, h=0.14, segs=48) | align_z0(0.56)
+_barb_collar_lo = cone(r0=BARB_R + 0.36, r1=BARB_R + 0.16, h=0.28, segs=48) | align_z0(2.12)
+_barb_race      = pipe(ro=BARB_R + 0.22, ri=5.35, h=0.26, segs=48) | align_z0(2.34)
+_barb_inner     = cyl(r=5.45, h=2.55, segs=40) | align_z0(0.0)
+
+_base_bolts  = [cyl(r=0.11, h=0.18, segs=6) | move(0, 6.68, 0.36) | rot(0, 0, i * 10) for i in range(36)]
+_belt_rivets = [cyl(r=0.055, h=0.10, segs=6) | rot(90, 0, 0) | move(0, BARB_R + 0.17, 1.34) | rot(0, 0, i * 10) for i in range(36)]
+_ring_bolts  = [cyl(r=0.075, h=0.14, segs=6) | move(0, BARB_R + 0.24, 2.28) | rot(0, 0, i * 15) for i in range(24)]
+_barb_ribs   = [box(0.16, 0.24, 1.84) | bevel("all", 0.02, 1) | move(0, BARB_R + 0.03, 1.32) | rot(0, 0, i * 30) for i in range(12)]
+_barb_gusset = [box(0.14, 0.42, 0.56) | rot(-26, 0, 0) | move(0, 6.50, 0.34) | rot(0, 0, i * 30) for i in range(12)]
+
+_ladder_stiles_p = [box(0.07, 0.07, 2.15) | move(-6.34, s * 0.30, 1.25) for s in [-1, 1]]
+_ladder_rungs_p  = [box(0.06, 0.62, 0.05) | move(-6.36, 0.0, 0.42 + i * 0.32) for i in range(6)]
+_ladder_stiles_s = [box(0.07, 0.07, 2.15) | move( 6.34, s * 0.30, 1.25) for s in [-1, 1]]
+_ladder_rungs_s  = [box(0.06, 0.62, 0.05) | move( 6.36, 0.0, 0.42 + i * 0.32) for i in range(6)]
+_barb_hatch      = box(1.20, 0.28, 1.50) | bevel("all", 0.04, 1) | move(0, -BARB_R - 0.04, 1.28)
+_barb_hatch_rim  = box(1.36, 0.14, 1.66) | bevel("all", 0.02, 1) | move(0, -BARB_R - 0.01, 1.28)
+_barb_hatch_whl  = torus(R=0.14, r=0.028, segs=14, rings=8) | rot(90, 0, 0) | move(0.32, -BARB_R - 0.22, 1.28)
+_barb_drain_box  = [box(0.44, 0.20, 0.24) | bevel("all", 0.02, 1) | move(0, -BARB_R - 0.06, 0.64) | rot(0, 0, a) for a in [35, -35, 145, -145]]
+
+barbette_base = (
+    union([_barb_skirt, _barb_drum, _barb_belt, _barb_belt_lo, _barb_collar_lo, _barb_race, _barb_inner]
+          + _base_bolts + _belt_rivets + _ring_bolts + _barb_ribs + _barb_gusset
+          + _ladder_stiles_p + _ladder_rungs_p + _ladder_stiles_s + _ladder_rungs_s
+          + [_barb_hatch, _barb_hatch_rim, _barb_hatch_whl] + _barb_drain_box)
+    | align_z0(0.0)
+    | m_barb()
+    | group("barbette_base", pivot="origin")
+)
+
+barbette_trim = (
+    pipe(ro=7.02, ri=6.82, h=0.09, segs=48)
+    | align_z0(0.0)
+    | mat("barbette_trim", color=hazard_amber, metallic=0.35, roughness=0.52)
+    | group("barbette_trim", pivot="origin")
+)
+
+# =========================================================================
+# 2. TURRET HULL (iconic sloped Yamato Type 94 gunhouse + ultra details)
+# =========================================================================
+_hull_body = loft([
+    (2.66, hull_ring( 5.45, -7.75, 4.10, 6.08, 4.65,  1.20, -4.60)),
+    (3.15, hull_ring( 5.20, -7.75, 4.15, 6.18, 4.72,  1.15, -4.65)),
+    (5.25, hull_ring( 3.92, -7.65, 3.92, 5.95, 4.52,  0.80, -4.55)),
+    (6.32, hull_ring( 3.22, -7.30, 3.60, 5.38, 4.15,  0.40, -4.35)),
+    (6.66, hull_ring( 2.85, -6.95, 3.25, 4.92, 3.78,  0.10, -4.05)),
+])
+
+_roof_cap = loft([
+    (6.62, hull_ring( 2.65, -6.70, 3.05, 4.65, 3.55,  0.00, -3.85)),
+    (6.82, hull_ring( 2.40, -6.40, 2.75, 4.25, 3.25, -0.15, -3.60)),
+])
+
+_bustle_skirt = box(9.10, 0.42, 0.36) | bevel("all", 0.04, 1) | move(0, -7.68, 2.82)
+
+_port_cuts      = [box(1.58, 3.80, 1.94) | move(bx, 4.35, 4.52) for bx in BARREL_XS]
+_rear_bay_cut   = box(4.36, 4.40, 2.52) | move(0.0, -6.45, 4.38)
+_inner_room_cut = box(7.80, 4.20, 2.85) | move(0.0, -4.25, 4.52)
+
+_hull_core = (
+    union([_hull_body, _roof_cap, _bustle_skirt])
+    | cut(union(_port_cuts + [_rear_bay_cut, _inner_room_cut]))
+    | m_hull()
+)
+
+# Dark steel gunport coaming frames + heavy sloped eyebrow visors
+_port_coams = [box(1.88, 0.38, 2.18) | rot(32, 0, 0) | bevel("all", 0.04, 1) | move(bx, 4.28, 4.52) for bx in BARREL_XS]
+_port_frame_top = [box(1.98, 0.48, 0.24) | rot(32, 0, 0) | bevel("all", 0.03, 1) | move(bx, 3.74, 5.42) for bx in BARREL_XS]
+_port_frame_bot = [box(1.98, 0.48, 0.24) | rot(32, 0, 0) | bevel("all", 0.03, 1) | move(bx, 4.86, 3.58) for bx in BARREL_XS]
+_eyebrows   = [box(2.04, 1.04, 0.26) | rot(-28, 0, 0) | bevel("all", 0.03, 1) | move(bx, 3.98, 5.62) for bx in BARREL_XS]
+_eyebrow_gussets = [box(0.12, 0.62, 0.34) | rot(-22, 0, 0) | move(bx + sx * 0.90, 3.98, 5.44) for bx in BARREL_XS for sx in [-1, 1]]
+
+# Armor plate seam strips (glacis, sides, cheeks, roof)
+_cheek_ribs = [box(0.20, 4.68, 0.24) | rot(0, 0, s * 22) | move(s * 5.05, 2.90, 3.45) for s in [-1, 1]]
+_side_belts = [box(0.22, 5.72, 0.30) | bevel("all", 0.03, 1) | move(s * 6.08, -1.75, 3.68) for s in [-1, 1]]
+_side_seams_v = [box(0.12, 0.14, 2.05) | move(s * 6.04, sy, 4.25) for s in [-1, 1] for sy in [-3.40, -1.65, 0.10]]
+_side_seams_h = [box(0.14, 5.45, 0.12) | move(s * 5.98, -1.75, 5.15) for s in [-1, 1]]
+_glacis_seams = [box(0.12, 0.10, 3.55) | rot(32, 0, 0) | move(sx, 4.24, 4.74) for sx in [-3.65, -1.21, 1.21, 3.65]]
+_roof_seams_x = [box(7.80, 0.12, 0.08) | move(0.0, ry, 6.84) for ry in [-4.95, -2.95, -0.85, 1.45]]
+_roof_seams_y = [box(0.12, 8.20, 0.08) | move(rx, -1.95, 6.84) for rx in [-3.20, -1.22, 1.22, 3.20]]
+_roof_edge_rim = loft([
+    (6.72, hull_ring( 2.48, -6.50, 2.86, 4.38, 3.36, -0.10, -3.70)),
+    (6.84, hull_ring( 2.40, -6.40, 2.76, 4.26, 3.26, -0.15, -3.60)),
+])
+
+# Bolted rivet rows along glacis, side armor belts, roof coaming, and bustle skirt
+_glacis_bolts = [box(0.16, 0.14, 0.16) | rot(32, 0, 0) | move(sx * 3.74, 4.92 - i * 0.34, 3.60 + i * 0.54) for sx in [-1, 1] for i in range(6)]
+_slot_rivets  = [cyl(r=0.05, h=0.10, segs=6) | rot(58, 0, 0) | move(bx + sx * 0.96, 4.74 - i * 0.28, 3.82 + i * 0.45) for bx in BARREL_XS for sx in [-1, 1] for i in range(5)]
+_side_rivets  = [cyl(r=0.055, h=0.10, segs=6) | rot(0, 90, 0) | move(s * 6.18, -4.35 + i * 0.52, 3.68) for s in [-1, 1] for i in range(11)]
+_side_rivets_hi = [cyl(r=0.048, h=0.10, segs=6) | rot(0, 90, 0) | move(s * 6.02, -4.25 + i * 0.58, 5.15) for s in [-1, 1] for i in range(9)]
+_bustle_rivets = [cyl(r=0.055, h=0.10, segs=6) | rot(90, 0, 0) | move(-4.10 + i * 0.55, -7.88, 2.82) for i in range(16)]
+_roof_rivets_l = [cyl(r=0.045, h=0.07, segs=6) | move(-3.55, -5.65 + i * 0.72, 6.84) for i in range(10)]
+_roof_rivets_r = [cyl(r=0.045, h=0.07, segs=6) | move( 3.55, -5.65 + i * 0.72, 6.84) for i in range(10)]
+
+# Bustle overhang bracket ribs (bracing underside aft of barbette)
+_bustle_ribs = [box(0.18, 1.35, 0.34) | rot(-14, 0, 0) | bevel("all", 0.02, 1) | move(rx, -6.98, 2.58) for rx in [-3.95, -2.85, -1.75, -0.60, 0.60, 1.75, 2.85, 3.95]]
+_bustle_plate_lo = box(8.70, 1.35, 0.14) | move(0.0, -7.02, 2.66)
+
+# Rear ventilation louver banks (slatted angled housings flanking rear doors)
+_louver_frames = [box(0.84, 0.22, 1.32) | bevel("all", 0.03, 1) | move(s * 3.86, -7.64, 4.38) for s in [-1, 1]]
+_louver_slats  = [box(0.72, 0.20, 0.08) | rot(-28, 0, 0) | move(s * 3.86, -7.73, 3.88 + i * 0.16) for s in [-1, 1] for i in range(7)]
+_upper_vents   = [box(1.12, 0.22, 0.34) | bevel("all", 0.02, 1) | move(s * 3.35, -7.42, 5.95) for s in [-1, 1]]
+_upper_slats   = [box(0.98, 0.18, 0.06) | rot(-28, 0, 0) | move(s * 3.35, -7.50, 5.86 + i * 0.09) for s in [-1, 1] for i in range(3)]
+
+# Side grab rails (anchored horizontally & vertically into hull armor)
+_side_grab_lo = [tube([(s * 6.08, -4.15, 4.45), (s * 6.26, -4.15, 4.45), (s * 6.26, -0.35, 4.45), (s * 6.08, -0.35, 4.45)], r=0.042, segs=10) for s in [-1, 1]]
+_side_grab_st = [cyl(r=0.035, h=0.22, segs=8, axis="x") | move(s * 6.16, yp, 4.45) for s in [-1, 1] for yp in [-3.15, -2.15, -1.25]]
+_side_grab_hi = [tube([(s * 5.88, -3.95, 5.65), (s * 6.08, -3.95, 5.65), (s * 6.08, -0.85, 5.65), (s * 5.88, -0.85, 5.65)], r=0.038, segs=10) for s in [-1, 1]]
+_cheek_grab   = [tube([(s * 5.20, 1.55, 4.85), (s * 5.42, 1.55, 4.85), (s * 4.72, 3.35, 4.85), (s * 4.50, 3.35, 4.85)], r=0.038, segs=10) for s in [-1, 1]]
+
+# Multi-part armored roof periscope hoods (3 forward stations)
+_peri_bases  = [box(1.12, 1.56, 0.22) | bevel("all", 0.03, 1) | move(bx, 0.56, 6.88) for bx in BARREL_XS]
+_peri_hoods  = [box(0.96, 1.38, 0.54) | bevel("top_rim", 0.09, 1) | move(bx, 0.54, 7.16) for bx in BARREL_XS]
+_peri_visors = [box(1.06, 0.36, 0.14) | rot(-14, 0, 0) | move(bx, 1.24, 7.36) for bx in BARREL_XS]
+_peri_cheek  = [box(0.12, 0.42, 0.36) | move(bx + sx * 0.46, 1.22, 7.16) for bx in BARREL_XS for sx in [-1, 1]]
+_peri_caps   = [cyl(r=0.26, h=0.14, segs=16) | move(bx, 0.22, 7.46) for bx in BARREL_XS]
+
+# Twin raised armored sighting cupolas (flanking front roof shoulders)
+_cupola_base = [cyl(r=0.58, h=0.34, segs=20) | move(s * 3.10, 0.95, 6.96) for s in [-1, 1]]
+_cupola_cap  = [cone(r0=0.62, r1=0.34, h=0.26, segs=20) | move(s * 3.10, 0.95, 7.22) for s in [-1, 1]]
+_cupola_ring = [pipe(ro=0.62, ri=0.50, h=0.12, segs=20) | move(s * 3.10, 0.95, 6.86) for s in [-1, 1]]
+_cupola_bolt = [cyl(r=0.032, h=0.08, segs=6) | move(0.56, 0.0, 0.0) | rot(0, 0, i * 45) | move(s * 3.10, 0.95, 6.90) for s in [-1, 1] for i in range(8)]
+
+# Upgraded roof crew hatches (bolted coamings, hinges, dog wheels)
+_hatch_coam  = [pipe(ro=0.72, ri=0.58, h=0.14, segs=20) | move(s * 2.85, -2.15, 6.88) for s in [-1, 1]]
+_hatch_lids  = [cyl(r=0.64, h=0.16, segs=20) | bevel("top_rim", 0.04, 1) | move(s * 2.85, -2.15, 6.96) for s in [-1, 1]]
+_hatch_hinge = [box(0.28, 0.16, 0.14) | move(s * 2.85, -2.76, 6.98) for s in [-1, 1]]
+_hatch_wheel = [torus(R=0.18, r=0.03, segs=16, rings=8) | move(s * 2.85, -2.15, 7.12) for s in [-1, 1]]
+_hatch_ctr   = [box(0.84, 0.72, 0.18) | bevel("all", 0.03, 1) | move(0.0, -2.25, 6.92)]
+_hatch_c_lid = [box(0.72, 0.60, 0.10) | bevel("all", 0.02, 1) | move(0.0, -2.25, 7.03)]
+_hatch_c_whl = [torus(R=0.14, r=0.026, segs=14, rings=8) | move(0.0, -2.25, 7.13)]
+
+# Louvered mushroom ventilators
+_vent_base   = [pipe(ro=0.56, ri=0.40, h=0.14, segs=20) | move(s * 2.05, -4.85, 6.86) for s in [-1, 1]]
+_vents       = [cyl(r=0.42, h=0.62, segs=20) | move(s * 2.05, -4.85, 7.16) for s in [-1, 1]]
+_vent_ribs   = [pipe(ro=0.48, ri=0.39, h=0.07, segs=20) | move(s * 2.05, -4.85, 7.02 + i * 0.13) for s in [-1, 1] for i in range(3)]
+_vent_caps   = [cone(r0=0.72, r1=0.22, h=0.30, segs=20) | move(s * 2.05, -4.85, 7.52) for s in [-1, 1]]
+
+# Pad-eyes, stanchioned roof handrails, comms mast w/ crossarm
+_pad_eyes    = [box(0.24, 0.54, 0.36) | bevel("top_rim", 0.05, 1) | move(sx * 3.15, sy, 6.92) for sx in [-1, 1] for sy in [1.95, -4.15, -5.85]]
+_roof_rails  = [tube([(s * 4.12, -3.65, 7.14), (s * 4.12, 1.65, 7.14)], r=0.052, segs=10) for s in [-1, 1]]
+_roof_rail_m = [tube([(s * 4.12, -3.65, 6.98), (s * 4.12, 1.65, 6.98)], r=0.032, segs=8) for s in [-1, 1]]
+_rail_posts  = [cyl(r=0.044, h=0.40, segs=8) | move(s * 4.12, yp, 6.96) for s in [-1, 1] for yp in [-3.60, -2.55, -1.50, -0.45, 0.60, 1.60]]
+_comms_base  = [cone(r0=0.26, r1=0.14, h=0.28, segs=16) | move(0.0, -5.85, 6.92)]
+_comms_mast  = [cyl(r=0.058, h=1.50, segs=12) | move(0.0, -5.85, 7.58)]
+_comms_cap   = [box(0.54, 0.14, 0.12) | move(0.0, -5.85, 8.20), box(0.32, 0.12, 0.10) | move(0.0, -5.85, 7.86)]
+
+# Rear side ladders beside armored doors (shifted cleanly inboard of louvers)
+_rear_lad_s  = [box(0.06, 0.06, 2.35) | move(s * (2.94 + o), -7.78, 4.14) for s in [-1, 1] for o in [-0.22, 0.22]]
+_rear_lad_r  = [box(0.46, 0.05, 0.05) | move(s * 2.94, -7.80, 3.16 + i * 0.34) for s in [-1, 1] for i in range(7)]
+
+# Rear armored door frame + overhead rain drip hood
+_door_frame_top = box(4.92, 0.44, 0.30) | bevel("all", 0.03, 1) | move(0, -7.68, 5.74)
+_door_drip_hood = box(5.12, 0.56, 0.14) | rot(-18, 0, 0) | move(0, -7.86, 5.92)
+_door_frame_bot = box(4.92, 0.48, 0.24) | bevel("all", 0.03, 1) | move(0, -7.70, 3.04)
+_door_frame_l   = box(0.30, 0.44, 2.86) | bevel("all", 0.03, 1) | move(-2.31, -7.68, 4.38)
+_door_frame_r   = box(0.30, 0.44, 2.86) | bevel("all", 0.03, 1) | move( 2.31, -7.68, 4.38)
+
+_hull_dark_trim = (
+    add(_port_coams + _port_frame_top + _port_frame_bot + _eyebrow_gussets
+        + _cheek_ribs + _side_belts + _side_seams_v + _side_seams_h + _glacis_seams
+        + _roof_seams_x + _roof_seams_y + _bustle_ribs + [_bustle_plate_lo]
+        + _louver_frames + _louver_slats + _upper_vents + _upper_slats
+        + _glacis_bolts + _slot_rivets + _side_rivets + _side_rivets_hi
+        + _bustle_rivets + _roof_rivets_l + _roof_rivets_r
+        + _peri_bases + _peri_visors + _cupola_ring + _hatch_coam + _hatch_hinge
+        + _hatch_wheel + _hatch_c_whl + _vent_base + _vent_ribs
+        + _side_grab_lo + _side_grab_st + _side_grab_hi + _cheek_grab
+        + _roof_rails + _roof_rail_m + _rail_posts + _comms_base + _comms_mast + _comms_cap
+        + _rear_lad_s + _rear_lad_r
+        + [_door_frame_top, _door_drip_hood, _door_frame_bot, _door_frame_l, _door_frame_r])
+    | m_barb()
+)
+
+_hull_upper_armor = (
+    add(_eyebrows + [_roof_edge_rim] + _peri_hoods + _peri_cheek + _peri_caps
+        + _cupola_base + _cupola_cap + _cupola_bolt
+        + _hatch_lids + _hatch_ctr + _hatch_c_lid
+        + _vents + _vent_caps + _pad_eyes)
+    | m_hull()
+)
+
+turret_hull = (
+    _hull_core
+    | add(_hull_dark_trim)
+    | add(_hull_upper_armor)
+    | group("turret_hull", pivot="origin")
+)
+
+turret_optics = (
+    union([box(0.74, 0.16, 0.18) | move(bx, 1.24, 7.18) for bx in BARREL_XS]
+          + [box(0.46, 0.16, 0.14) | move(s * 3.10, 1.46, 7.12) for s in [-1, 1]])
+    | mat("periscope_glass", color=optic_col, metallic=0.92, roughness=0.10)
+    | group("turret_optics", pivot="origin")
+)
+
+turret_beacons = (
+    union([cyl(r=0.11, h=0.22, segs=12) | move(s * 3.85, -6.55, 6.84) for s in [-1, 1]])
+    | mat("turret_beacon_red", color=lamp_red, metallic=0.2, roughness=0.2, emissive=(1.0, 0.25, 0.10))
+    | group("turret_beacons", pivot="origin")
+)
+
+# =========================================================================
+# 3. RANGEFINDER POD (15.5 m iconic Yamato duplex optical telemeter)
+# =========================================================================
+_rf_center_tube = cyl(r=0.66, h=15.00, segs=24, axis="x") | move(0.0, -5.25, 5.42)
+_rf_collar_in   = [pipe(ro=0.96, ri=0.60, h=0.34, segs=24) | rot(0, 90, 0) | move(s * 5.02, -5.25, 5.42) for s in [-1, 1]]
+_rf_collar_bolt = [cyl(r=0.055, h=0.14, segs=6) | rot(0, 90, 0) | move(0.0, 0.0, 0.82) | rot(i * 30, 0, 0) | move(s * 5.20, -5.25, 5.42) for s in [-1, 1] for i in range(12)]
+_rf_saddles     = [box(1.72, 1.72, 1.68) | bevel("all", 0.08, 1) | move(s * 5.65, -5.25, 5.26) for s in [-1, 1]]
+_rf_braces      = [box(1.10, 1.24, 0.90) | rot(0, s * 28, 0) | bevel("all", 0.04, 1) | move(s * 6.38, -5.25, 4.74) for s in [-1, 1]]
+_rf_gusset_lo   = [box(0.24, 0.92, 0.72) | rot(0, s * 32, 0) | move(s * 5.65, -5.25, 4.22) for s in [-1, 1]]
+_rf_rings       = [pipe(ro=0.78, ri=0.56, h=0.26, segs=24) | rot(0, 90, 0) | move(s * 6.62, -5.25, 5.42) for s in [-1, 1]]
+_rf_hoods       = [box(1.76, 1.96, 1.38) | bevel("all", 0.10, 1) | move(s * 7.66, -5.06, 5.42) for s in [-1, 1]]
+_rf_top_hatch   = [box(1.06, 0.92, 0.18) | bevel("all", 0.03, 1) | move(s * 7.66, -5.16, 6.14) for s in [-1, 1]]
+_rf_visors      = [box(1.86, 0.88, 0.18) | rot(-18, 0, 0) | bevel("all", 0.03, 1) | move(s * 7.66, -4.02, 5.98) for s in [-1, 1]]
+_rf_blinders    = [box(0.14, 0.72, 1.04) | move(s * 7.66 + sx * 0.86, -4.04, 5.42) for s in [-1, 1] for sx in [-1, 1]]
+_rf_end_caps    = [cyl(r=0.58, h=0.18, segs=20, axis="x") | move(s * 8.56, -5.10, 5.42) for s in [-1, 1]]
+_rf_end_bolts   = [cyl(r=0.045, h=0.10, segs=6) | rot(0, 90, 0) | move(0.0, 0.0, 0.44) | rot(i * 45, 0, 0) | move(s * 8.66, -5.10, 5.42) for s in [-1, 1] for i in range(8)]
+_rf_side_ribs   = [box(1.80, 0.14, 0.14) | move(s * 7.66, -6.02, 5.42 + sz * 0.42) for s in [-1, 1] for sz in [-1, 1]]
+
+rangefinder_pod = (
+    add([_rf_center_tube] + _rf_collar_in + _rf_collar_bolt + _rf_saddles + _rf_braces + _rf_gusset_lo
+        + _rf_rings + _rf_hoods + _rf_top_hatch + _rf_visors + _rf_blinders
+        + _rf_end_caps + _rf_end_bolts + _rf_side_ribs)
+    | m_rf()
+    | group("rangefinder_pod", pivot="origin")
+)
+
+rangefinder_lens = (
+    union([cyl(r=0.42, h=0.14, segs=24, axis="y") | move(s * 7.66, -4.06, 5.42) for s in [-1, 1]]
+          + [cyl(r=0.22, h=0.10, segs=18, axis="x") | move(s * 8.64, -5.10, 5.42) for s in [-1, 1]])
+    | mat("rangefinder_glass", color=optic_col, metallic=0.95, roughness=0.06)
+    | group("rangefinder_lens", pivot="origin")
+)
+
+rangefinder_bezel = (
+    add([pipe(ro=0.53, ri=0.40, h=0.24, segs=24) | rot(90, 0, 0) | move(s * 7.66, -4.05, 5.42) for s in [-1, 1]]
+        + [pipe(ro=0.47, ri=0.39, h=0.12, segs=24) | rot(90, 0, 0) | move(s * 7.66, -3.96, 5.42) for s in [-1, 1]]
+        + [pipe(ro=0.28, ri=0.21, h=0.14, segs=18) | rot(0, 90, 0) | move(s * 8.64, -5.10, 5.42) for s in [-1, 1]])
+    | m_rf_brass()
+    | group("rangefinder_bezel", pivot="origin")
+)
+
+# =========================================================================
+# 4. REAR INSPECTION HATCHES (hinged doors opened by [F] and [R] reload)
+# =========================================================================
+def make_rear_hatch(side) = union([
+    box(2.16, 0.24, 2.40) | bevel("all", 0.04, 1) | move(side * 1.08, -7.72, 4.38),
+    box(1.98, 0.12, 0.14) | move(side * 1.08, -7.86, 3.45),
+    box(1.98, 0.12, 0.14) | move(side * 1.08, -7.86, 4.08),
+    box(1.98, 0.12, 0.14) | move(side * 1.08, -7.86, 4.70),
+    box(1.98, 0.12, 0.14) | move(side * 1.08, -7.86, 5.32),
+    box(0.14, 0.12, 2.08) | move(side * 1.92, -7.86, 4.38),
+    box(0.14, 0.12, 2.08) | move(side * 0.24, -7.86, 4.38),
+    cyl(r=0.12, h=0.36, segs=12) | move(side * 2.18, -7.76, 3.55),
+    cyl(r=0.12, h=0.36, segs=12) | move(side * 2.18, -7.76, 4.38),
+    cyl(r=0.12, h=0.36, segs=12) | move(side * 2.18, -7.76, 5.20),
+    torus(R=0.24, r=0.042, segs=18, rings=10) | rot(90, 0, 0) | move(side * 0.42, -7.96, 4.38),
+    cyl(r=0.075, h=0.18, segs=12, axis="y") | move(side * 0.42, -7.90, 4.38),
+    cyl(r=0.045, h=0.10, segs=6) | rot(90, 0, 0) | move(side * 1.08, -7.89, 3.45),
+    cyl(r=0.045, h=0.10, segs=6) | rot(90, 0, 0) | move(side * 1.08, -7.89, 5.32),
+])
+
+rear_hatch_left  = make_rear_hatch(-1) | m_hatch() | pivot((-2.18, -7.76, 4.38)) | group("rear_hatch_left",  pivot=(-2.18, -7.76, 4.38))
+rear_hatch_right = make_rear_hatch( 1) | m_hatch() | pivot(( 2.18, -7.76, 4.38)) | group("rear_hatch_right", pivot=( 2.18, -7.76, 4.38))
+
+# =========================================================================
+# 5. INTERNAL BREECH, AMMO HOIST & HYDRAULIC RAMMER (visible when [F] open)
+# =========================================================================
+_bay_floor    = box(7.40, 4.40, 0.18) | move(0.0, -4.35, 3.16)
+_dividers     = [box(0.22, 3.80, 2.55) | move(sx, -4.10, 4.45) for sx in [-1.22, 1.22]]
+_breech_rings = [pipe(ro=0.78, ri=0.44, h=0.58, segs=24) | rot(90, 0, 0) | move(bx, -2.55, TRUN_Z) for bx in BARREL_XS]
+_hoist_rails  = [box(0.14, 0.14, 2.50) | move(s * 0.64, -5.25, 4.40) for s in [-1, 1]]
+_hoist_cross  = [box(1.42, 0.12, 0.12) | move(0.0, -5.32, z) for z in [3.45, 4.95, 5.55]]
+_acc_tanks    = [cyl(r=0.28, h=1.85, segs=16) | move(s * 2.95, -5.65, 4.18) for s in [-1, 1]]
+
+internal_breech = (
+    union([_bay_floor] + _dividers + _breech_rings + _hoist_rails + _hoist_cross + _acc_tanks)
+    | mat("internal_oxide_steel", color=oxide_col, metallic=0.55, roughness=0.50)
+    | group("internal_breech", pivot="origin")
+)
+
+_rammer_bar  = box(0.32, 2.15, 0.24) | move(0.0, -6.10, TRUN_Z)
+_rammer_pad  = cyl(r=0.26, h=0.22, segs=16, axis="y") | move(0.0, -4.96, TRUN_Z)
+_rammer_yoke = box(1.10, 0.28, 0.42) | move(0.0, -7.05, TRUN_Z)
+rammer_head = (
+    union([_rammer_bar, _rammer_pad, _rammer_yoke])
+    | mat("rammer_brass", color=brass_col, metallic=0.86, roughness=0.26)
+    | pivot((0.0, -6.10, TRUN_Z))
+    | group("rammer_head", pivot=(0.0, -6.10, TRUN_Z))
+)
+
+_shell_prof = [
+    (0.00, 0.00), (0.22, 0.00), (0.23, 0.88), (0.22, 1.15),
+    (0.18, 1.44), (0.11, 1.72), (0.03, 1.92), (0.00, 1.96),
+]
+_shell_body = revolve(_shell_prof, segs=24) | rot(-90, 0, 0) | move(0.0, -4.95, 3.68)
+_shell_tray = box(0.68, 1.65, 0.14) | move(0.0, -4.15, 3.40)
+hoist_shell = (
+    union([_shell_body, _shell_tray])
+    | mat("shell_ap_metal", color=copper_col, metallic=0.80, roughness=0.28)
+    | pivot((0.0, -4.15, 3.68))
+    | group("hoist_shell", pivot=(0.0, -4.15, 3.68))
+)
+
+internal_lamps = (
+    union([box(0.18, 1.25, 0.12) | move(s * 1.95, -5.25, 5.56) for s in [-1, 1]])
+    | mat("bay_amber_lamp", color=lamp_amber, metallic=0.1, roughness=0.2, emissive=(1.0, 0.58, 0.16))
+    | group("internal_lamps", pivot="origin")
+)
+
+# =========================================================================
+# 6. THREE SCULPTED PLEATED CANVAS BLAST BAGS (bloomers sealing gunports)
+# =========================================================================
+# Rear rectangular armored-slot boot sealing corners of the gunport slot
+_cradle_boot = loft([
+    (-0.45, [(-0.78, -0.92), ( 0.78, -0.92), ( 0.78,  0.92), (-0.78,  0.92)]),
+    ( 0.90, [(-0.76, -0.84), ( 0.76, -0.84), ( 0.76,  0.84), (-0.76,  0.84)]),
+    ( 1.38, [(-0.68, -0.74), ( 0.68, -0.74), ( 0.68,  0.74), (-0.68,  0.74)]),
+]) | rot(-90, 0, 0) | m_canvas()
+
+# Sculpted accordion-pleated heavy canvas bloomer tapering onto the gun jacket
+_pleated_bloomer = revolve([
+    (0.00, 1.15),
+    (0.74, 1.15),
+    (0.86, 1.34),
+    (0.72, 1.54),
+    (0.84, 1.72),
+    (0.70, 1.92),
+    (0.81, 2.10),
+    (0.68, 2.28),
+    (0.77, 2.46),
+    (0.65, 2.64),
+    (0.73, 2.80),
+    (0.63, 2.96),
+    (0.66, 3.08),
+    (0.00, 3.08),
+], segs=28) | rot(-90, 0, 0) | m_canvas()
+
+# Clamped steel retention ring + canvas crease shadow rings
+_bloomer_clamp = pipe(ro=0.72, ri=0.52, h=0.26, segs=28) | rot(-90, 0, 0) | move(0, 3.02, 0) | m_muzzle()
+_bloomer_bolts = [cyl(r=0.042, h=0.08, segs=6) | move(0, 3.02, 0.73) | rot(0, i * 30, 0) | m_muzzle() for i in range(12)]
+_pleat_bands   = [pipe(ro=r_b, ri=0.54, h=0.06, segs=28) | rot(-90, 0, 0) | move(0, y_b, 0) | mat("blast_bag_canvas", color=canvas_dark, metallic=0.05, roughness=0.94) for (y_b, r_b) in [(1.54, 0.75), (1.92, 0.73), (2.28, 0.71), (2.64, 0.68)]]
+
+_cradle_proto = add([_cradle_boot, _pleated_bloomer, _bloomer_clamp] + _bloomer_bolts + _pleat_bands)
+
+barrel_cradle_0 = _cradle_proto | move(BARREL_XS[0], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[0], TRUN_Y, TRUN_Z)) | group("barrel_cradle_0", pivot=(BARREL_XS[0], TRUN_Y, TRUN_Z))
+barrel_cradle_1 = _cradle_proto | move(BARREL_XS[1], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[1], TRUN_Y, TRUN_Z)) | group("barrel_cradle_1", pivot=(BARREL_XS[1], TRUN_Y, TRUN_Z))
+barrel_cradle_2 = _cradle_proto | move(BARREL_XS[2], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[2], TRUN_Y, TRUN_Z)) | group("barrel_cradle_2", pivot=(BARREL_XS[2], TRUN_Y, TRUN_Z))
+
+# =========================================================================
+# 7. THREE INDEPENDENT 46 cm / 45-CALIBER BARRELS (MUZZLE_DIST = 14.92 m!)
+# =========================================================================
+_barrel_profile = [
+    (0.00, -3.55),
+    (0.68, -3.55),
+    (0.75, -3.35),
+    (0.75, -1.65),
+    (0.70, -1.55),
+    (0.70,  0.40),
+    (0.65,  0.55),
+    (0.65,  2.85),
+    (0.59,  3.10),
+    (0.56,  6.15),
+    (0.50,  6.40),
+    (0.46, 10.05),
+    (0.41, 10.30),
+    (0.37, 13.75),
+    (0.45, 13.98),
+    (0.45, 14.78),
+    (0.41, 14.92),
+    (0.23, 14.92),
+    (0.225, 12.10),
+    (0.00, 12.10),
+]
+
+_b_tube   = revolve(_barrel_profile, segs=32) | rot(-90, 0, 0) | m_gun()
+# Sharp stepped barrel hoops / shrinkage jackets with chamfered lips
+_b_band0  = pipe(ro=0.70, ri=0.58, h=0.40, segs=32) | rot(-90, 0, 0) | move(0, 3.06, 0) | m_muzzle()
+_b_band1  = pipe(ro=0.63, ri=0.50, h=0.34, segs=32) | rot(-90, 0, 0) | move(0, 4.72, 0) | m_gun()
+_b_band2  = pipe(ro=0.60, ri=0.47, h=0.34, segs=32) | rot(-90, 0, 0) | move(0, 6.26, 0) | m_muzzle()
+_b_band3  = pipe(ro=0.54, ri=0.42, h=0.28, segs=32) | rot(-90, 0, 0) | move(0, 8.20, 0) | m_gun()
+_b_band4  = pipe(ro=0.50, ri=0.39, h=0.30, segs=32) | rot(-90, 0, 0) | move(0, 10.16, 0) | m_muzzle()
+_b_band5  = pipe(ro=0.43, ri=0.34, h=0.24, segs=32) | rot(-90, 0, 0) | move(0, 12.10, 0) | m_gun()
+_b_breech = box(1.20, 0.94, 1.20) | bevel("all", 0.08, 1) | move(0, -3.55, 0) | m_gun()
+_b_slide  = box(0.42, 3.20, 0.24) | move(0, -0.45, -0.74) | m_muzzle()
+
+_barrel_proto = add([_b_tube, _b_band0, _b_band1, _b_band2, _b_band3, _b_band4, _b_band5, _b_breech, _b_slide])
+
+barrel_0 = _barrel_proto | move(BARREL_XS[0], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[0], TRUN_Y, TRUN_Z)) | group("barrel_0", pivot=(BARREL_XS[0], TRUN_Y, TRUN_Z))
+barrel_1 = _barrel_proto | move(BARREL_XS[1], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[1], TRUN_Y, TRUN_Z)) | group("barrel_1", pivot=(BARREL_XS[1], TRUN_Y, TRUN_Z))
+barrel_2 = _barrel_proto | move(BARREL_XS[2], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[2], TRUN_Y, TRUN_Z)) | group("barrel_2", pivot=(BARREL_XS[2], TRUN_Y, TRUN_Z))
+
+# Chamfered multi-step dark muzzle collars ending strictly flush at y = 14.92
+_muzzle_proto = add([
+    revolve([(0.23, 14.20), (0.48, 14.20), (0.49, 14.42), (0.46, 14.52), (0.48, 14.60), (0.48, 14.84), (0.43, 14.92), (0.23, 14.92), (0.23, 14.20)], segs=32) | rot(-90, 0, 0) | m_muzzle(),
+    pipe(ro=0.47, ri=0.35, h=0.20, segs=32) | rot(-90, 0, 0) | move(0, 13.88, 0) | m_muzzle(),
+])
+
+barrel_muzzle_0 = _muzzle_proto | move(BARREL_XS[0], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[0], TRUN_Y, TRUN_Z)) | group("barrel_muzzle_0", pivot=(BARREL_XS[0], TRUN_Y, TRUN_Z))
+barrel_muzzle_1 = _muzzle_proto | move(BARREL_XS[1], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[1], TRUN_Y, TRUN_Z)) | group("barrel_muzzle_1", pivot=(BARREL_XS[1], TRUN_Y, TRUN_Z))
+barrel_muzzle_2 = _muzzle_proto | move(BARREL_XS[2], TRUN_Y, TRUN_Z) | pivot((BARREL_XS[2], TRUN_Y, TRUN_Z)) | group("barrel_muzzle_2", pivot=(BARREL_XS[2], TRUN_Y, TRUN_Z))
+
+# --- Spatial Contracts ---
+assert grounded(barbette_base, z=0, tol=0.01), "barbette_base must rest on z=0"

@@ -1,0 +1,100 @@
+# ==============================================================================
+# Gato-class Fleet Submarine (WWII Enemy Submarine)
+# Coordinates: Sculta Z-up, +Y bow forward (-> -Z in Godot), waterline z = 0.0
+# Dimensions: ~28.0 m length, ~2.9 m beam, draft -1.8 m
+# Pivoted nodes: deck_gun
+# ==============================================================================
+
+units("m")
+
+def m_hull(g)   = g | mat("sub_slate_grey", color=(0.20, 0.22, 0.25), metallic=0.28, roughness=0.52)
+def m_dark(g)   = g | mat("sub_black",      color=(0.08, 0.09, 0.11), metallic=0.22, roughness=0.58)
+def m_deck(g)   = g | mat("sub_deck_wood",  color=(0.14, 0.14, 0.13), metallic=0.06, roughness=0.78)
+def m_red(g)    = g | mat("sub_oxide_red",  color=(0.40, 0.12, 0.10), metallic=0.08, roughness=0.66)
+def m_brass(g)  = g | mat("prop_bronze",    color=(0.72, 0.50, 0.22), metallic=0.90, roughness=0.24)
+def m_iron(g)   = g | mat("gunmetal",       color=(0.18, 0.20, 0.23), metallic=0.70, roughness=0.38)
+def m_glass(g)  = g | mat("scope_glass",    color=(0.05, 0.14, 0.18), metallic=0.88, roughness=0.08)
+
+# Elliptical horizontal cross-section helper
+def sub_ring(y_half, w, segs=20) = (
+    [(w * sin(2.0 * pi * i / segs), y_half * cos(2.0 * pi * i / segs)) for i in range(segs)]
+)
+
+# Main pressure/outer hull (draft -1.80 .. deck +0.72)
+_hull_top = loft([
+    (-0.20, sub_ring(13.8, 1.44, 24)),
+    (0.25,  sub_ring(13.6, 1.38, 24)),
+    (0.68,  sub_ring(13.0, 1.12, 24)),
+    (0.76,  sub_ring(12.2, 0.78, 24)),
+])
+hull_upper = _hull_top | m_hull()
+
+hull_lower = loft([
+    (-1.80, sub_ring(10.8, 0.36, 20)),
+    (-1.42, sub_ring(12.2, 0.96, 24)),
+    (-0.85, sub_ring(13.3, 1.36, 24)),
+    (-0.18, sub_ring(13.8, 1.45, 24)),
+]) | m_red()
+
+# Flat wooden-slat upper deck casing running along spine
+deck_casing = (
+    extrude2d([
+        (-0.72, -10.5), (0.72, -10.5), (0.86, -4.0), (0.86, 5.5),
+        (0.62, 10.6), (0.0, 13.0), (-0.62, 10.6), (-0.86, 5.5), (-0.86, -4.0)
+    ], 0.56, 0.86)
+    | m_deck()
+)
+
+# Conning tower / sail (stepped WWII Gato silhouette)
+_sail_base = extrude2d([
+    (-0.62, -2.9), (0.62, -2.9), (0.72, -0.4), (0.66, 2.0), (0.0, 2.9),
+    (-0.66, 2.0), (-0.72, -0.4)
+], 0.78, 2.42)
+_sail_upper = extrude2d([
+    (-0.54, -2.2), (0.54, -2.2), (0.58, 1.3), (0.0, 2.1), (-0.58, 1.3)
+], 2.38, 3.05)
+_sail_aft_step = box(0.95, 1.45, 0.78, at=(0.0, -2.6, 1.85))
+_shears = cyl(0.05, 1.85, segs=10, z0=2.85) | move(0.0, 0.35, 0.0)
+conning_tower = (_sail_base | add([_sail_upper, _sail_aft_step, _shears]) | smooth(24)) | m_dark()
+
+# Dual periscopes & SD radar mast
+_scope_1 = cyl(0.055, 1.95, segs=10, z0=2.90) | move(-0.14, 0.78, 0.0)
+_scope_2 = cyl(0.050, 1.55, segs=10, z0=2.90) | move(0.16, 0.25, 0.0)
+_radar_p = cyl(0.045, 2.15, segs=10, z0=2.90) | move(0.0, -0.75, 0.0)
+_radar_d = box(0.75, 0.10, 0.38, at=(0.0, -0.75, 4.95))
+_scope_h = box(0.16, 0.26, 0.14, at=(-0.14, 0.86, 4.82))
+periscopes = (_scope_1 | add([_scope_2, _radar_p, _radar_d, _scope_h])) | m_iron()
+scope_lens = (cyl(0.04, 0.06, segs=10, axis="y") | move(-0.14, 0.99, 4.82)) | m_glass()
+
+# Pivoted 5-inch/25 Deck Gun forward of sail
+_dg_ped = cyl(0.26, 0.56, segs=12, z0=0.0)
+_dg_sh  = box(0.56, 0.58, 0.42, at=(0.0, -0.05, 0.62))
+_dg_br  = cone(0.085, 0.055, 1.75, segs=12) | rot(-86, 0, 0) | move(0.0, 0.95, 0.72)
+_dg_rc  = cyl(0.05, 0.65, segs=10, axis="y") | move(0.0, 0.38, 0.84)
+deck_gun = (_dg_ped | add([_dg_sh, _dg_br, _dg_rc]) | move(0.0, 4.85, 0.84)) | m_iron()
+group("deck_gun", ["deck_gun"], pivot=(0.0, 4.85, 0.84))
+
+# Bow & stern dive planes
+_bp_l = box(1.35, 0.72, 0.10, at=(-1.25, 9.2, -0.25))
+_bp_r = _bp_l | mirror("x")
+_sp_l = box(1.25, 0.82, 0.10, at=(-1.05, -11.4, -0.28))
+_sp_r = _sp_l | mirror("x")
+dive_planes = (_bp_l | add([_bp_r, _sp_l, _sp_r])) | m_dark()
+
+# Stern rudders (upper/lower vertical fin) & twin shafts/props
+rudders = (extrude2d([(-0.10, -13.6), (0.10, -13.6), (0.10, -11.8), (-0.10, -11.8)], -1.45, 0.65)) | m_dark()
+_shaft_l = cyl(0.075, 2.8, segs=10, axis="y") | move(-0.68, -11.4, -0.68)
+_shaft_r = _shaft_l | mirror("x")
+prop_shafts = (_shaft_l | add(_shaft_r)) | m_iron()
+
+def mk_prop(px) = (
+    (cyl(0.11, 0.34, segs=10, axis="y") | move(px, -12.85, -0.68))
+    | add(box(0.08, 0.14, 0.88) | rot(26, 0, 0) | move(px, -12.85, -0.68))
+    | add(box(0.88, 0.14, 0.08) | rot(0, 26, 0) | move(px, -12.85, -0.68))
+)
+propellers = (mk_prop(-0.68) | add(mk_prop(0.68))) | m_brass()
+
+# Small aft AA gun pedestal behind sail
+aft_aa = (cyl(0.12, 0.52, segs=10, z0=0.84) | move(0.0, -4.15, 0.0) | add(box(0.32, 0.36, 0.18, at=(0.0, -4.15, 1.38))) | add(cyl(0.03, 0.85, segs=8, axis="y") | rot(22, 0, 0) | move(0.0, -4.55, 1.56))) | m_iron()
+
+scene = true

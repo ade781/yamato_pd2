@@ -1,0 +1,79 @@
+# WWII Naval Steel Flag Mast / Ensign Staff (~6.40m tall)
+# Grounded at z=0.0, "flag" is a separate thin segmented plate pivoted on the mast hoist edge
+
+mast_gray  = (0.31, 0.34, 0.37)
+dark_steel = (0.15, 0.17, 0.20)
+brass_col  = (0.82, 0.64, 0.24)
+flag_white = (0.91, 0.89, 0.84)
+lamp_glow  = (0.95, 0.88, 0.62)
+
+# Heavy circular bolted deck flange with gusset stiffeners (grounded at z=0.0)
+_base_disk = cyl(0.40, 0.085, segs=24, z0=0.0) | bevel(top_rim, 0.015, segs=2)
+_coaming = cyl(0.24, 0.14, segs=24, z0=0.075) | bevel(top_rim, 0.012, segs=1)
+_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.078, at=(0.335 * cos(i * pi / 4), 0.335 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.18, 0.028, 0.44, at=(0.18, 0.0, 0.27)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_coaming) | add(_bolts) | add(_gussets) | mat("mast_base_gray", color=mast_gray, metallic=0.62, roughness=0.55)
+
+# Tapered stepped naval mast pole (z=0.14 -> 6.00m) + climbing rungs + halyard cleats
+_pole = revolve([
+    (0.0, 0.14), (0.135, 0.14), (0.115, 2.10),
+    (0.128, 2.12), (0.128, 2.20), (0.098, 2.22),
+    (0.078, 4.10), (0.090, 4.12), (0.090, 4.20),
+    (0.068, 4.22), (0.056, 5.96), (0.082, 5.98), (0.082, 6.03),
+    (0.0, 6.03)
+], segs=24)
+# Welded climbing rung ladder on rear side (+Y)
+_rungs = [
+    tube([(-0.11, 0.08, rz), (-0.11, 0.22, rz), (0.11, 0.22, rz), (0.11, 0.08, rz)], r=0.011, segs=8)
+    for rz in [0.90, 1.32, 1.74, 2.16, 2.58, 3.00, 3.42, 3.84]
+]
+# Halyard rope cleat bracket near waist height
+_cleat_f = box(0.036, 0.18, 0.036, at=(0.0, -0.14, 1.25)) | bevel(sharp, 0.005, segs=1)
+_cleat_bar = cyl(0.012, 0.22, segs=10, axis=z, at=(0.0, -0.175, 1.25))
+mast_pole = _pole | add(_rungs) | add(_cleat_f) | add(_cleat_bar) | mat("mast_pole_gray", color=mast_gray, metallic=0.64, roughness=0.48)
+
+# Crossbar signal yardarm (span 2.68m along X at z=4.72m) with diagonal braces & rigging blocks
+_yard_collar = cyl(0.094, 0.16, segs=20, z0=4.64)
+_yard_bar = revolve([
+    (0.0, -1.34), (0.024, -1.34), (0.044, 0.0), (0.024, 1.34), (0.0, 1.34)
+], segs=18) | rot(0, 90, 0) | move(0.0, 0.0, 4.72)
+_brace_l = tube([(0.0, 0.0, 4.14), (-0.62, 0.0, 4.72)], r=0.018, segs=10)
+_brace_r = tube([(0.0, 0.0, 4.14), (0.62, 0.0, 4.72)], r=0.018, segs=10)
+# Pulley block sheaves under yardarm ends
+_blocks = [
+    box(0.048, 0.036, 0.085, at=(bx, 0.0, 4.65))
+    for bx in [-1.24, -0.78, 0.78, 1.24]
+]
+yardarm = _yard_collar | add(_yard_bar) | add(_brace_l) | add(_brace_r) | add(_blocks) | mat("yardarm_steel", color=dark_steel, metallic=0.68, roughness=0.46)
+
+# Brass top truck ball + lightning finial + yardarm navigation light housings
+_ball = sphere(0.105, segs=24, rings=16) | move(0.0, 0.0, 6.12)
+_finial_stem = cone(0.042, 0.008, 0.34, segs=16, z0=6.20)
+_hoist_rings = [
+    torus(0.068, 0.012, segs=16, rings=8) | move(0.0, 0.0, hz)
+    for hz in [4.90, 5.88]
+]
+top_finial = _ball | add(_finial_stem) | add(_hoist_rings) | mat("mast_brass", color=brass_col, metallic=0.90, roughness=0.22)
+
+# Tiny masthead signal lamp glow spheres at yardarm tips
+signal_lamps = add([
+    cyl(0.032, 0.075, segs=12, z0=4.745, at=(lx, 0.0, 0.0)) for lx in [-1.32, 1.32]
+]) | mat("mast_lamp", color=lamp_glow, metallic=0.20, roughness=0.18, emissive=lamp_glow)
+
+# Separate thin ensign flag plate (1.76m x 0.018m x 1.06m) with multi-segment X ribs for smooth wind flutter in Godot!
+# Pivot set directly on the hoist edge (0.075, 0.0, 5.38)
+_n_seg = 12
+_x0 = 0.075
+_dx = 1.76 / _n_seg
+_t = 0.009
+_pts_bot = [(_x0 + i * _dx, -_t) for i in range(_n_seg + 1)]
+_pts_top = [(_x0 + (_n_seg - i) * _dx, _t) for i in range(_n_seg + 1)]
+flag = extrude2d(_pts_bot + _pts_top, 4.86, 5.90) | smooth(30) | mat("ensign_fabric", color=flag_white, metallic=0.0, roughness=0.88) | pivot((0.075, 0.0, 5.38))
+
+assert grounded(base_flange, z=0.0), "flag mast must sit on z=0"

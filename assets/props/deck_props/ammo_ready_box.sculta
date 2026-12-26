@@ -1,0 +1,91 @@
+# WWII Naval Ready-Use Ammunition Locker (~1.52m x 0.74m x 1.06m)
+# Grounded at z=0.0, doors facing -Y
+
+hull_gray  = (0.29, 0.33, 0.36)
+door_gray  = (0.33, 0.37, 0.40)
+dark_iron  = (0.13, 0.15, 0.17)
+brass_col  = (0.76, 0.57, 0.24)
+red_warn   = (0.64, 0.17, 0.13)
+
+# Deck skid feet (4 raised armored feet, grounded at z=0.0)
+_skid_l = box(0.14, 0.72, 0.065, at=(-0.64, 0.0, 0.0325)) | bevel(sharp, 0.006, segs=1)
+_skid_r = box(0.14, 0.72, 0.065, at=(0.64, 0.0, 0.0325)) | bevel(sharp, 0.006, segs=1)
+_skid_ml = box(0.10, 0.68, 0.065, at=(-0.22, 0.0, 0.0325))
+_skid_mr = box(0.10, 0.68, 0.065, at=(0.22, 0.0, 0.0325))
+_bolt_pts = [(-0.68, -0.31), (-0.68, 0.31), (0.68, -0.31), (0.68, 0.31)]
+_foot_tabs = [box(0.08, 0.09, 0.022, at=(px, py, 0.011)) for (px, py) in _bolt_pts]
+_foot_bolts = [cyl(0.016, 0.024, segs=6, z0=0.015, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+_skids = _skid_l | add(_skid_r) | add(_skid_ml) | add(_skid_mr) | add(_foot_tabs) | add(_foot_bolts)
+
+# Main locker cabinet with sloped rain-shedding roof
+_main_box = extrude2d([
+    (-0.34, 0.060), (0.34, 0.060), (0.34, 1.020), (-0.34, 0.915)
+], -0.74, 0.74) | rot(0, -90, 0) | rot(0, 0, 90)
+# Align explicitly: extrude along X using clean profile via rot(0,90,0) -> x in [0.06,1.02], y in [-0.34,0.34], z in [-0.74,0.74]
+# Easier: build direct side polygon in (Y,Z) then rotate once around Y:
+# Start in XY where X=height(z), Y=depth(y), extrude along Z [-0.74, 0.74] -> rot(0, -90, 0): X'=Z, Y'=Y, Z'=X!
+_box_body = extrude2d([
+    (0.060, -0.34), (0.915, -0.34), (1.025, 0.34), (0.060, 0.34)
+], -0.74, 0.74) | rot(0, -90, 0)
+# Overhanging sloped lid / rain drip edge
+_lid_slab = extrude2d([
+    (0.900, -0.385), (0.945, -0.385), (1.060, 0.370), (1.012, 0.370)
+], -0.765, 0.765) | rot(0, -90, 0)
+# Vertical stiffening ribs on back (+Y) and both sides (±X)
+_back_ribs = [box(0.045, 0.036, 0.90, at=(rx, 0.345, 0.54)) for rx in [-0.52, -0.26, 0.0, 0.26, 0.52]]
+_side_ribs = [
+    box(0.036, 0.045, 0.85, at=(-0.745, ry, 0.51)) for ry in [-0.14, 0.14]
+] + [
+    box(0.036, 0.045, 0.85, at=(0.745, ry, 0.51)) for ry in [-0.14, 0.14]
+]
+# Base skirt lip & top front lip
+_bot_flange = box(1.50, 0.70, 0.038, at=(0.0, 0.0, 0.075))
+# Corner lifting pad-eyes on roof edges
+_padeyes = [
+    cyl(0.032, 0.022, segs=14, axis=x, at=(sx * 0.69, sy * 0.28, 1.03 if sy > 0 else 0.96))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+locker_body = _skids | add(_box_body) | add(_lid_slab) | add(_back_ribs) | add(_side_ribs) | add(_bot_flange) | add(_padeyes) | mat("locker_hull", color=hull_gray, metallic=0.58, roughness=0.58)
+
+# Twin front hinged armored doors (-Y side)
+_door_l = box(0.66, 0.042, 0.76, at=(-0.345, -0.352, 0.495)) | bevel(sharp, 0.009, segs=1)
+_door_r = box(0.66, 0.042, 0.76, at=(0.345, -0.352, 0.495)) | bevel(sharp, 0.009, segs=1)
+# Pressed panel recess frames (raised stiffening borders)
+_door_ribs = [
+    box(0.54, 0.018, 0.032, at=(sx * 0.345, -0.376, rz))
+    for sx in [-1, 1] for rz in [0.22, 0.495, 0.77]
+]
+_center_strip = box(0.036, 0.026, 0.78, at=(0.0, -0.368, 0.495))
+# Heavy barrel hinges (3 per door)
+_hinges = [
+    cyl(0.018, 0.075, segs=12, z0=hz, at=(sx * 0.680, -0.366, 0.0))
+    for sx in [-1, 1] for hz in [0.20, 0.46, 0.72]
+]
+locker_doors = _door_l | add(_door_r) | add(_door_ribs) | add(_center_strip) | add(_hinges) | mat("locker_door", color=door_gray, metallic=0.60, roughness=0.52)
+
+# Brass & dark iron hardware: side grab handles, dogging latches, lock bar
+_handle_l = tube([
+    (-0.74, -0.14, 0.56), (-0.805, -0.14, 0.56), (-0.805, 0.14, 0.56), (-0.74, 0.14, 0.56)
+], r=0.014, segs=12)
+_handle_r = tube([
+    (0.74, -0.14, 0.56), (0.805, -0.14, 0.56), (0.805, 0.14, 0.56), (0.74, 0.14, 0.56)
+], r=0.014, segs=12)
+_lock_bar = box(0.026, 0.022, 0.60, at=(0.0, -0.390, 0.495))
+_latch_handles = [
+    box(0.095, 0.022, 0.024, at=(sx * 0.045, -0.402, 0.495)) for sx in [-1, 1]
+]
+_dog_clamps = [
+    box(0.055, 0.032, 0.028, at=(dx, -0.382, 0.875)) for dx in [-0.46, -0.18, 0.18, 0.46]
+]
+_brass_plaque = box(0.24, 0.014, 0.095, at=(0.345, -0.376, 0.64)) | bevel(sharp, 0.003, segs=1)
+hardware_brass = _handle_l | add(_handle_r) | add(_lock_bar) | add(_latch_handles) | add(_dog_clamps) | add(_brass_plaque) | mat("locker_brass", color=brass_col, metallic=0.84, roughness=0.34)
+
+# Red hazard stencil stripe band plate on left door
+warning_plate = box(0.46, 0.012, 0.065, at=(-0.345, -0.376, 0.64)) | mat("danger_red", color=red_warn, metallic=0.10, roughness=0.68)
+
+# Dark gasket framing & padlock hasp
+_hasp = box(0.046, 0.044, 0.065, at=(0.0, -0.400, 0.445))
+_trim_bot = box(1.38, 0.018, 0.022, at=(0.0, -0.345, 0.105))
+gasket_iron = _hasp | add(_trim_bot) | mat("dark_iron", color=dark_iron, metallic=0.72, roughness=0.50)
+
+assert grounded(locker_body, z=0.0), "ammo box must sit on z=0"

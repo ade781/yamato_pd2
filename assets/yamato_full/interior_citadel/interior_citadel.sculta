@@ -1,0 +1,490 @@
+# ==============================================================================
+# IJN Yamato - Citadel Armor & Crew Corridor (Port Cutaway Interior)
+# Scale 1:1, Z-up, +Y = Bow Forward
+# Exact Bounding Box Contract:
+#   X = -15.60 .. -7.80   (7.80 m width; 0.80 m clear of interior_machinery x>=-7.0)
+#   Y = -108.00 .. -35.00 (73.00 m midship port citadel span)
+#   Z = +1.65 .. +5.45    (Middle Deck floor z=+1.65; roof & +X open for cutaway)
+# Exact Nodes:
+#   citadel_bulkheads, watertight_doors, overhead_pipes,
+#   crew_bunks, mess_tables, corridor_lamps
+# ==============================================================================
+
+units("m")
+
+# ---- Exact PBR Material Palette ----
+def m_int_cream(p) = p | mat("m_int_cream", color=(0.82, 0.79, 0.71), metallic=0.05, roughness=0.58)
+def m_int_floor(p) = p | mat("m_int_floor", color=(0.22, 0.24, 0.27), metallic=0.34, roughness=0.55)
+def m_grey(p)      = p | mat("m_grey",      color=(0.31, 0.34, 0.37), metallic=0.26, roughness=0.48)
+def m_iron(p)      = p | mat("m_iron",      color=(0.14, 0.15, 0.17), metallic=0.70, roughness=0.40)
+def m_teak(p)      = p | mat("m_teak",      color=(0.50, 0.35, 0.20), metallic=0.02, roughness=0.70)
+def m_pipe_red(p)  = p | mat("m_pipe_red",  color=(0.74, 0.16, 0.12), metallic=0.26, roughness=0.38)
+def m_pipe_cu(p)   = p | mat("m_pipe_cu",   color=(0.79, 0.46, 0.25), metallic=0.84, roughness=0.29)
+def m_brass(p)     = p | mat("m_brass",     color=(0.81, 0.63, 0.24), metallic=0.88, roughness=0.25)
+def m_powder(p)    = p | mat("m_powder",    color=(0.84, 0.85, 0.82), metallic=0.00, roughness=0.88)
+def m_lamp_warm(p) = p | mat("m_lamp_warm", color=(1.00, 0.86, 0.56), metallic=0.04, roughness=0.14, emissive=(1.00, 0.78, 0.38))
+def m_lamp_red(p)  = p | mat("m_lamp_red",  color=(0.95, 0.18, 0.14), metallic=0.04, roughness=0.14, emissive=(1.00, 0.12, 0.08))
+
+# ---- Exact Spatial Bounds & Shared Coordinates ----
+_X0 = -15.60
+_X1 = -7.80
+_Y0 = -108.00
+_Y1 = -35.00
+_Z0 = 1.65
+_ZF = 1.90    # Finished interior deck top
+_ZC = 5.20    # Underside of overhead deck beams
+_Z1 = 5.45    # Top of structural deck beams
+
+_BHD_YS = [-93.60, -74.00, -61.60, -45.00]
+_BHD_HT = 0.18     # Bulkhead half-thickness (0.36 m total)
+_DOOR_X = -9.15    # Main corridor centerline
+_DOOR_W = 1.08     # Clear doorway width
+_DOOR_Z0 = 2.12    # Sill height
+_DOOR_Z1 = 4.04    # Doorway top height
+_DOOR_R = 0.32     # Rounded oval corner radius
+
+# ---- Geometry Helpers ----
+def bx(x0, x1, y0, y1, z0, z1) = box(x1 - x0, y1 - y0, z1 - z0) | move((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5)
+
+# Rounded-rectangle (stadium/oval) loop in 2D (X-Z), centered at (cx, cz); cos/sin use radians!
+def rrect_xz(cx, z0, z1, w, r, n=4) = (
+    [(cx + w * 0.5 - r + r * cos(a), z1 - r + r * sin(a)) for a in [0.5 * pi * (i / n) for i in range(n + 1)]] +
+    [(cx - w * 0.5 + r + r * cos(a), z1 - r + r * sin(a)) for a in [0.5 * pi + 0.5 * pi * (i / n) for i in range(n + 1)]] +
+    [(cx - w * 0.5 + r + r * cos(a), z0 + r + r * sin(a)) for a in [pi + 0.5 * pi * (i / n) for i in range(n + 1)]] +
+    [(cx + w * 0.5 - r + r * cos(a), z0 + r + r * sin(a)) for a in [1.5 * pi + 0.5 * pi * (i / n) for i in range(n + 1)]]
+)
+
+# Extrude a 2D (x, z) profile along Y in [y0, y1]
+def ext_y(pts, y0, y1, holes=[]) = (
+    extrude2d(pts, -y1, -y0, holes=holes) | rot(90, 0, 0)
+)
+
+# ==============================================================================
+# 1. CITADEL BULKHEADS (Floor + Grating + Outer Armor Wall + 4 Watertight Bulkheads)
+# ==============================================================================
+_floor_slab = bx(_X0, _X1, _Y0, _Y1, _Z0, _ZF) | m_int_floor()
+
+# Raised corridor grating along main walkway (X = -10.02 .. -8.28)
+_grate_rails = [
+    bx(-10.00 + i * 0.24, -9.94 + i * 0.24, _Y0 + 0.15, _Y1 - 0.15, _ZF - 0.01, _ZF + 0.035) | m_iron()
+    for i in range(8)
+]
+_grate_cross = [
+    bx(-10.02, -8.26, _Y0 + 0.40 + i * 1.44, _Y0 + 0.47 + i * 1.44, _ZF - 0.01, _ZF + 0.032) | m_iron()
+    for i in range(51)
+]
+
+# Cutaway starboard (+X) edge curb coaming & end threshold sills
+_cut_curb = bx(_X1 - 0.20, _X1, _Y0, _Y1, _ZF - 0.01, _ZF + 0.12) | m_grey()
+_aft_sill = bx(_X0 + 0.55, _X1 - 0.02, _Y0, _Y0 + 0.22, _ZF - 0.01, _ZF + 0.10) | m_iron()
+_fwd_sill = bx(_X0 + 0.55, _X1 - 0.02, _Y1 - 0.22, _Y1, _ZF - 0.01, _ZF + 0.10) | m_iron()
+
+# Outer port citadel armor wall (solid heavy backing, cream inner liner, dado kickplate)
+_outer_wall = bx(_X0, -15.04, _Y0, _Y1, _ZF - 0.02, _Z1) | m_grey()
+_outer_liner = bx(-15.05, -14.88, _Y0 + 0.08, _Y1 - 0.08, _ZF + 0.02, _ZC - 0.02) | m_int_cream()
+_outer_dado = bx(-14.89, -14.79, _Y0 + 0.08, _Y1 - 0.08, _ZF - 0.01, _ZF + 0.34) | m_iron()
+_top_girder = bx(_X0 + 0.02, -14.36, _Y0, _Y1, _ZC, _Z1) | m_grey()
+
+# Vertical armor wall stiffener ribs spaced evenly along 73 m
+_rib_ys = [-107.88 + i * 4.54 for i in range(17)]
+_wall_ribs = [bx(-14.89, -14.56, y - 0.11, y + 0.11, _ZF - 0.01, _ZC + 0.02) | m_grey() for y in _rib_ys]
+
+# Overhead cutaway transverse deck beams (keep ceiling open between beams!)
+_beam_ys = [-107.88, -100.80, -93.60, -86.00, -78.60, -74.00, -67.80, -61.60, -53.30, -45.00, -39.50, -35.12]
+_deck_beams = [bx(-14.38, _X1, y - 0.12, y + 0.12, _ZC, _Z1) | m_grey() for y in _beam_ys]
+
+# Vertical stanchion posts along corridor edge (X = -10.30) supporting beams without blocking cutaway view
+_stanch_ys = [-100.80, -86.00, -78.60, -67.80, -53.30, -39.50]
+_stanchions = [bx(-10.36, -10.22, y - 0.07, y + 0.07, _ZF - 0.01, _ZC + 0.02) | m_grey() for y in _stanch_ys]
+
+# Slim longitudinal overhead lighting conduit rail along main corridor (supports ALL corridor warm lamps!)
+_corridor_rail = bx(_DOOR_X - 0.05, _DOOR_X + 0.05, _Y0 + 0.10, _Y1 - 0.10, 5.14, 5.23) | m_iron()
+_bay_lamp_rail = bx(-12.54, -12.46, _Y0 + 0.10, _Y1 - 0.10, 4.94, 5.02) | m_iron()
+
+# 4 Transverse Watertight Steel Bulkheads with true oval doorway holes + cream lining & stiffeners
+_bhd_outer = [(-14.90, _ZF - 0.01), (-7.88, _ZF - 0.01), (-7.88, _ZC + 0.02), (-14.90, _ZC + 0.02)]
+_bhd_hole = rrect_xz(_DOOR_X, _DOOR_Z0, _DOOR_Z1, _DOOR_W, _DOOR_R, n=4)
+
+_bulkhead_plates = [ext_y(_bhd_outer, y - _BHD_HT, y + _BHD_HT, holes=[_bhd_hole]) | m_grey() for y in _BHD_YS]
+
+# Cream bulkhead inner panel inserts on the room side (-14.82 .. -10.25) for authentic naval contrast
+_bhd_liners = [
+    bx(-14.80, -10.28, y - _BHD_HT - 0.03, y - _BHD_HT + 0.01, _ZF + 0.34, _ZC - 0.12) | m_int_cream()
+    for y in _BHD_YS
+] + [
+    bx(-14.80, -10.28, y + _BHD_HT - 0.01, y + _BHD_HT + 0.03, _ZF + 0.34, _ZC - 0.12) | m_int_cream()
+    for y in _BHD_YS
+]
+
+# Bulkhead vertical T-stiffener ribs on room side
+_bhd_ribs = [
+    bx(xr - 0.06, xr + 0.06, y - _BHD_HT - 0.12, y - _BHD_HT + 0.01, _ZF - 0.01, _ZC + 0.01) | m_grey()
+    for y in _BHD_YS for xr in [-13.60, -12.10, -10.65]
+]
+
+# Bulkhead baseboard kickplates
+_bhd_dados = [
+    bx(-14.82, -9.85, y - _BHD_HT - 0.05, y + _BHD_HT + 0.05, _ZF - 0.01, _ZF + 0.28) | m_iron()
+    for y in _BHD_YS
+]
+
+citadel_bulkheads = union(
+    [_floor_slab] + _grate_rails + _grate_cross +
+    [_cut_curb, _aft_sill, _fwd_sill, _outer_wall, _outer_liner, _outer_dado, _top_girder, _corridor_rail, _bay_lamp_rail] +
+    _wall_ribs + _deck_beams + _stanchions +
+    _bulkhead_plates + _bhd_liners + _bhd_ribs + _bhd_dados
+)
+
+# ==============================================================================
+# 2. WATERTIGHT DOORS (Coaming frames, oval steel leaves, brass dog clamps & wheels)
+# ==============================================================================
+_frame_outer = rrect_xz(_DOOR_X, _DOOR_Z0 - 0.10, _DOOR_Z1 + 0.10, _DOOR_W + 0.20, _DOOR_R + 0.08, n=4)
+_frame_hole  = rrect_xz(_DOOR_X, _DOOR_Z0, _DOOR_Z1, _DOOR_W - 0.02, _DOOR_R - 0.01, n=4)
+
+_door_frames = [
+    ext_y(_frame_outer, y - _BHD_HT - 0.07, y + _BHD_HT + 0.07, holes=[_frame_hole]) | m_iron()
+    for y in _BHD_YS
+]
+
+# Build one complete oval watertight door leaf in hinge-local coords:
+#   hinge axis at (0, 0), leaf extends X in [0.00, 1.04], thickness Y in [-0.04, +0.04], Z in [2.14, 4.02]
+_leaf_pts = rrect_xz(0.52, _DOOR_Z0 + 0.02, _DOOR_Z1 - 0.02, _DOOR_W - 0.04, _DOOR_R - 0.02, n=4)
+_leaf_body = ext_y(_leaf_pts, -0.04, 0.04) | m_grey()
+_leaf_rim  = ext_y(
+    rrect_xz(0.52, _DOOR_Z0 + 0.02, _DOOR_Z1 - 0.02, _DOOR_W - 0.04, _DOOR_R - 0.02, n=4),
+    -0.055, 0.055,
+    holes=[rrect_xz(0.52, _DOOR_Z0 + 0.11, _DOOR_Z1 - 0.11, _DOOR_W - 0.22, _DOOR_R - 0.09, n=4)]
+) | m_iron()
+_leaf_bars = [
+    bx(0.16, 0.88, -0.055, 0.055, zb - 0.035, zb + 0.035) | m_iron()
+    for zb in [2.62, 3.08, 3.54]
+]
+# 6 Brass dog clamps around door perimeter (protruding on both sides)
+_dog_coords = [(0.14, 2.52), (0.14, 3.08), (0.14, 3.64), (0.90, 2.52), (0.90, 3.08), (0.90, 3.64)]
+_leaf_dogs = [
+    cyl(0.032, 0.19, segs=10, axis="y") | move(dx, 0.0, dz) | m_brass()
+    for (dx, dz) in _dog_coords
+] + [
+    bx(dx - 0.02, dx + 0.02, 0.075, 0.11, dz - 0.02, dz + 0.13) | m_brass()
+    for (dx, dz) in _dog_coords
+] + [
+    bx(dx - 0.02, dx + 0.02, -0.11, -0.075, dz - 0.02, dz + 0.13) | m_brass()
+    for (dx, dz) in _dog_coords
+]
+# Central brass quick-acting handwheel on both sides + spindle
+_wheel_spindle = cyl(0.035, 0.28, segs=12, axis="y") | move(0.52, 0.0, 3.08) | m_brass()
+_wheel_f = torus(0.18, 0.022, segs=18, rings=8) | rot(90, 0, 0) | move(0.52, 0.13, 3.08) | m_brass()
+_wheel_b = torus(0.18, 0.022, segs=18, rings=8) | rot(90, 0, 0) | move(0.52, -0.13, 3.08) | m_brass()
+_wheel_spokes = [
+    bx(0.52 - 0.16, 0.52 + 0.16, 0.115, 0.145, 3.065, 3.095) | m_brass(),
+    bx(0.505, 0.535, 0.115, 0.145, 2.92, 3.24) | m_brass(),
+    bx(0.52 - 0.16, 0.52 + 0.16, -0.145, -0.115, 3.065, 3.095) | m_brass(),
+    bx(0.505, 0.535, -0.145, -0.115, 2.92, 3.24) | m_brass(),
+]
+# 3 forged iron hinge barrels on left edge
+_hinges = [
+    cyl(0.042, 0.18, segs=10, axis="z") | move(0.0, 0.05, hz) | m_iron()
+    for hz in [2.44, 3.08, 3.72]
+]
+# Brass nameplate plaque near top
+_plaque = bx(0.36, 0.68, 0.04, 0.065, 3.68, 3.79) | m_brass()
+
+_door_leaf_proto = (
+    [_leaf_body, _leaf_rim, _wheel_spindle, _wheel_f, _wheel_b, _plaque] +
+    _leaf_bars + _leaf_dogs + _wheel_spokes + _hinges
+)
+
+def make_door_at(y_bhd, open_deg=0.0) = (
+    [p | rot(0, 0, open_deg) | move(_DOOR_X - 0.52, y_bhd + (_BHD_HT + 0.04 if open_deg > 1.0 else 0.0), 0.0)
+     for p in _door_leaf_proto]
+)
+
+# Alternate closed & ajar doors for dynamic cutaway depth & clear sightlines
+watertight_doors = union(
+    _door_frames +
+    make_door_at(-93.60, 0.0) +
+    make_door_at(-74.00, 55.0) +
+    make_door_at(-61.60, 0.0) +
+    make_door_at(-45.00, 50.0)
+)
+
+# ==============================================================================
+# 3. OVERHEAD PIPES (73 m steam red, copper, grey compressed air + cable tray)
+# ==============================================================================
+_PLEN = _Y1 - _Y0 - 0.40   # 72.60 m inside Y bounds
+_PYMID = (_Y0 + _Y1) * 0.5
+
+def long_pipe(x, z, r, segs=14) = cyl(r, _PLEN, segs=segs, axis="y") | move(x, _PYMID, z)
+
+# Main longitudinal pipe runs — staggered vertically & ordered so red steam + copper are clearly visible from +X cutaway!
+_air_1   = long_pipe(-14.02, 5.04, 0.11, segs=12) | m_grey()
+_air_2   = long_pipe(-13.66, 5.02, 0.085, segs=12) | m_grey()
+_cu_1    = long_pipe(-11.42, 4.78, 0.095, segs=12) | m_pipe_cu()
+_cu_2    = long_pipe(-11.12, 4.74, 0.075, segs=12) | m_pipe_cu()
+_steam_1 = long_pipe(-10.74, 4.66, 0.135, segs=14) | m_pipe_red()
+_steam_2 = long_pipe(-10.36, 4.64, 0.095, segs=12) | m_pipe_red()
+
+# Bolted brass & iron flange collars along the 73 m runs
+_flange_ys = [-104.5 + i * 7.6 for i in range(10)]
+_pipe_flanges = [
+    cyl(0.18, 0.08, segs=12, axis="y") | move(-10.74, fy, 4.66) | m_brass() for fy in _flange_ys
+] + [
+    cyl(0.135, 0.07, segs=12, axis="y") | move(-10.36, fy, 4.64) | m_brass() for fy in _flange_ys
+] + [
+    cyl(0.135, 0.07, segs=12, axis="y") | move(-11.42, fy, 4.78) | m_brass() for fy in _flange_ys
+] + [
+    cyl(0.15, 0.075, segs=12, axis="y") | move(-14.02, fy, 5.04) | m_iron() for fy in _flange_ys
+]
+
+# Bulkhead penetration collar plates at each of the 4 watertight bulkheads
+_bhd_collars = [
+    bx(-14.26, -10.18, by - _BHD_HT - 0.08, by + _BHD_HT + 0.08, 4.48, 5.19) | m_iron()
+    for by in _BHD_YS
+]
+
+# Overhead gate-valve handwheels (brass) clearly visible along red steam line
+_valve_ys = [-98.5, -84.0, -69.5, -52.5, -41.5]
+_valve_stems = [
+    cyl(0.03, 0.24, segs=8, axis="z") | move(-10.74, vy, 4.44) | m_brass() for vy in _valve_ys
+]
+_valve_wheels = [
+    torus(0.15, 0.022, segs=14, rings=6) | move(-10.74, vy, 4.32) | m_brass() for vy in _valve_ys
+]
+
+# Overhead cable tray (X = -13.28 .. -12.22, Z = 4.86 .. 5.00) + armored cables inside
+_tray_base = bx(-13.28, -12.22, _Y0 + 0.20, _Y1 - 0.20, 4.86, 4.90) | m_iron()
+_tray_lip_l = bx(-13.28, -13.21, _Y0 + 0.20, _Y1 - 0.20, 4.88, 5.02) | m_iron()
+_tray_lip_r = bx(-12.29, -12.22, _Y0 + 0.20, _Y1 - 0.20, 4.88, 5.02) | m_iron()
+_tray_cables = [
+    cyl(0.042, _PLEN, segs=10, axis="y") | move(-13.02, _PYMID, 4.95) | m_iron(),
+    cyl(0.036, _PLEN, segs=10, axis="y") | move(-12.75, _PYMID, 4.94) | m_brass(),
+    cyl(0.042, _PLEN, segs=10, axis="y") | move(-12.48, _PYMID, 4.95) | m_iron(),
+]
+
+# Steel pipe hanger brackets aligned directly under overhead deck beams (zero floating stubs!)
+_hanger_ys = [-107.88, -100.80, -86.00, -78.60, -67.80, -53.30, -39.50, -35.12]
+_hangers = [
+    bx(-14.25, -10.20, hy - 0.055, hy + 0.055, 4.45, 4.55) | m_iron() for hy in _hanger_ys
+] + [
+    bx(-14.21, -14.11, hy - 0.045, hy + 0.045, 4.53, _ZC + 0.03) | m_iron() for hy in _hanger_ys
+] + [
+    bx(-10.35, -10.25, hy - 0.045, hy + 0.045, 4.53, _ZC + 0.03) | m_iron() for hy in _hanger_ys
+]
+
+# Vertical branch riser pipes dropping cleanly along outer wall (clear of sideboards & bunks!)
+_riser_red_1 = cyl(0.075, 2.80, segs=10, axis="z") | move(-14.42, -65.4, 3.28) | m_pipe_red()
+_riser_red_2 = cyl(0.065, 2.80, segs=10, axis="z") | move(-14.42, -95.2, 3.28) | m_pipe_red()
+_riser_cu_1  = cyl(0.055, 2.90, segs=10, axis="z") | move(-14.42, -83.8, 3.33) | m_pipe_cu()
+_riser_top_1 = cyl(0.075, 3.74, segs=10, axis="x") | move(-12.58, -65.4, 4.66) | m_pipe_red()
+_riser_top_2 = cyl(0.065, 3.74, segs=10, axis="x") | move(-12.58, -95.2, 4.66) | m_pipe_red()
+_riser_top_3 = cyl(0.055, 3.06, segs=10, axis="x") | move(-12.92, -83.8, 4.78) | m_pipe_cu()
+
+overhead_pipes = union(
+    [_steam_1, _steam_2, _cu_1, _cu_2, _air_1, _air_2,
+     _tray_base, _tray_lip_l, _tray_lip_r,
+     _riser_red_1, _riser_red_2, _riser_cu_1, _riser_top_1, _riser_top_2, _riser_top_3] +
+    _pipe_flanges + _bhd_collars + _valve_stems + _valve_wheels + _tray_cables + _hangers
+)
+
+# ==============================================================================
+# 4. CREW BUNKS (3-tier naval berths with m_powder mattresses/pillows + steel lockers)
+# ==============================================================================
+# Single 3-tier bunk unit oriented along X: X = -14.42 .. -12.32 (2.10 m), width Y = 0.88 m
+def make_bunk(yc, side_rail=1) = (
+    # 4 corner posts (Z = 1.90 .. 4.22)
+    [bx(-14.42, -14.36, yc - 0.44, yc - 0.38, _ZF - 0.01, 4.22) | m_iron(),
+     bx(-14.42, -14.36, yc + 0.38, yc + 0.44, _ZF - 0.01, 4.22) | m_iron(),
+     bx(-12.38, -12.32, yc - 0.44, yc - 0.38, _ZF - 0.01, 4.22) | m_iron(),
+     bx(-12.38, -12.32, yc + 0.38, yc + 0.44, _ZF - 0.01, 4.22) | m_iron()] +
+    # 3 steel bed pans (grey) + mattresses (powder) + pillows (powder)
+    [bx(-14.38, -12.36, yc - 0.42, yc + 0.42, zt, zt + 0.065) | m_grey() for zt in [2.22, 2.98, 3.74]] +
+    [bx(-14.34, -12.40, yc - 0.39, yc + 0.39, zt + 0.06, zt + 0.19) | m_powder() for zt in [2.22, 2.98, 3.74]] +
+    [bx(-14.30, -13.94, yc - 0.30, yc + 0.30, zt + 0.18, zt + 0.28) | m_powder() for zt in [2.22, 2.98, 3.74]] +
+    # Side guard rails on Tier 2 and Tier 3 (facing exposed aisle side)
+    [bx(-14.20, -12.55, yc + side_rail * 0.40 - 0.02, yc + side_rail * 0.40 + 0.02, zt + 0.34, zt + 0.38) | m_iron()
+     for zt in [2.98, 3.74]] +
+    # Foot-end climb ladder rungs (on corridor-facing +X end)
+    [bx(-12.39, -12.31, yc - 0.28, yc + 0.28, zr, zr + 0.035) | m_brass()
+     for zr in [2.46, 2.86, 3.26, 3.66]]
+)
+
+# Steel crew locker (against outer wall X = -14.52 .. -13.88, width along Y = 0.50 m, height Z = 1.90 .. 4.08)
+def make_locker(yc) = [
+    bx(-14.52, -13.90, yc - 0.24, yc + 0.24, _ZF - 0.01, _ZF + 0.10) | m_iron(),
+    bx(-14.52, -13.88, yc - 0.24, yc + 0.24, _ZF + 0.09, 4.08) | m_grey(),
+    # Door recessed highlight frame & brass pull knob
+    bx(-13.89, -13.84, yc - 0.19, yc + 0.19, 2.08, 3.98) | m_grey(),
+    bx(-13.85, -13.81, yc - 0.13, yc + 0.13, 3.68, 3.72) | m_iron(),
+    bx(-13.85, -13.81, yc - 0.13, yc + 0.13, 3.78, 3.82) | m_iron(),
+    bx(-13.85, -13.79, yc + 0.12, yc + 0.15, 2.98, 3.12) | m_brass(),
+]
+
+# Mid-Forward Berthing (Y = -61.4 .. -45.2): 6 three-tier bunks (18 berths) + 6 lockers + bench
+_mid_bunks = (
+    make_bunk(-59.55, -1) + make_bunk(-58.62, 1) +
+    make_bunk(-55.45, -1) + make_bunk(-54.52, 1) +
+    make_bunk(-51.35, -1) + make_bunk(-50.42, 1)
+)
+_mid_lockers = [
+    p for yc in [-48.65, -48.10, -47.55, -47.00, -46.45, -45.90] for p in make_locker(yc)
+]
+_locker_bench = [
+    bx(-12.92, -12.42, -48.70, -45.85, 2.34, 2.41) | m_teak(),
+    bx(-12.86, -12.48, -48.55, -48.45, _ZF - 0.01, 2.35) | m_iron(),
+    bx(-12.86, -12.48, -46.10, -46.00, _ZF - 0.01, 2.35) | m_iron(),
+]
+
+# Forward Berthing Alcove (Y = -44.8 .. -35.2): 4 three-tier bunks (12 berths) + 4 lockers
+_fwd_bunks = (
+    make_bunk(-43.05, -1) + make_bunk(-42.12, 1) +
+    make_bunk(-39.15, -1) + make_bunk(-38.22, 1)
+)
+_fwd_lockers = [
+    p for yc in [-36.95, -36.40, -35.85, -35.35] for p in make_locker(yc)
+]
+
+crew_bunks = union(_mid_bunks + _mid_lockers + _locker_bench + _fwd_bunks + _fwd_lockers)
+
+# ==============================================================================
+# 5. MESS TABLES (Long teak tables + brass storm rims + wooden benches + sideboards)
+# ==============================================================================
+def make_mess_table(yc) = [
+    # Tabletop (X = -14.30 .. -10.80, width 0.88 m, Z = 2.66 .. 2.74)
+    bx(-14.30, -10.80, yc - 0.44, yc + 0.44, 2.66, 2.74) | m_teak(),
+    # Brass storm-fiddle edge rims around perimeter
+    bx(-14.30, -10.80, yc - 0.46, yc - 0.43, 2.72, 2.77) | m_brass(),
+    bx(-14.30, -10.80, yc + 0.43, yc + 0.46, 2.72, 2.77) | m_brass(),
+    bx(-14.32, -14.29, yc - 0.46, yc + 0.46, 2.72, 2.77) | m_brass(),
+    bx(-10.81, -10.78, yc - 0.46, yc + 0.46, 2.72, 2.77) | m_brass(),
+    # Heavy forged iron table legs + cross-stretcher bar
+    bx(-14.08, -13.98, yc - 0.36, yc + 0.36, _ZF - 0.01, 2.67) | m_iron(),
+    bx(-11.12, -11.02, yc - 0.36, yc + 0.36, _ZF - 0.01, 2.67) | m_iron(),
+    bx(-14.04, -11.06, yc - 0.04, yc + 0.04, 2.08, 2.15) | m_iron(),
+    # Paired wooden benches flanking table
+    bx(-14.20, -10.90, yc - 0.90, yc - 0.56, 2.34, 2.41) | m_teak(),
+    bx(-14.20, -10.90, yc + 0.56, yc + 0.90, 2.34, 2.41) | m_teak(),
+    # Bench iron legs
+    bx(-13.96, -13.88, yc - 0.86, yc - 0.60, _ZF - 0.01, 2.35) | m_iron(),
+    bx(-11.22, -11.14, yc - 0.86, yc - 0.60, _ZF - 0.01, 2.35) | m_iron(),
+    bx(-13.96, -13.88, yc + 0.60, yc + 0.86, _ZF - 0.01, 2.35) | m_iron(),
+    bx(-11.22, -11.14, yc + 0.60, yc + 0.86, _ZF - 0.01, 2.35) | m_iron(),
+    # Scale-cue mess trays & brass serving pot on tabletop
+    bx(-13.45, -13.05, yc - 0.16, yc + 0.16, 2.735, 2.765) | m_grey(),
+    bx(-12.35, -11.95, yc - 0.16, yc + 0.16, 2.735, 2.765) | m_grey(),
+    cyl(0.085, 0.18, segs=12, axis="z") | move(-12.68, yc, 2.825) | m_brass(),
+]
+
+# Floor-standing teak serving sideboards between mess tables (full-height iron legs supporting BOTH shelves!)
+def make_sideboard(yc) = [
+    bx(-14.54, -14.10, yc - 0.95, yc + 0.95, 2.76, 2.83) | m_teak(),
+    bx(-14.54, -14.10, yc - 0.95, yc + 0.95, 3.24, 3.30) | m_teak(),
+    bx(-14.52, -14.16, yc - 0.88, yc - 0.80, _ZF - 0.01, 3.26) | m_iron(),
+    bx(-14.52, -14.16, yc + 0.80, yc + 0.88, _ZF - 0.01, 3.26) | m_iron(),
+]
+
+mess_tables = union(
+    make_mess_table(-90.40) +
+    make_mess_table(-86.00) +
+    make_mess_table(-81.60) +
+    make_mess_table(-77.20) +
+    make_sideboard(-88.20) +
+    make_sideboard(-79.40)
+)
+
+# ==============================================================================
+# 6. CORRIDOR LAMPS (Warm & red battle lanterns + electrical switchgear + vertical ladders)
+# ==============================================================================
+def make_warm_lamp(x, y, z=4.72, stem_top=5.18) = [
+    cyl(0.042, stem_top - (z + 0.12), segs=10, axis="z") | move(x, y, (stem_top + z + 0.12) * 0.5) | m_iron(),
+    cyl(0.16, 0.08, segs=12, axis="z") | move(x, y, z + 0.10) | m_brass(),
+    sphere(0.115, segs=12, rings=8) | move(x, y, z - 0.02) | m_lamp_warm(),
+]
+
+def make_red_lamp(x, y, z=4.22) = [
+    bx(x - 0.08, x + 0.08, y - 0.09, y + 0.09, z - 0.08, z + 0.08) | m_iron(),
+    cyl(0.075, 0.06, segs=10, axis="y") | move(x, y + 0.09, z) | m_brass(),
+    sphere(0.075, segs=10, rings=6) | move(x, y + 0.14, z) | m_lamp_red(),
+]
+
+def make_red_lamp_wall(y, z=4.28) = [
+    bx(-14.90, -14.74, y - 0.09, y + 0.09, z - 0.08, z + 0.08) | m_iron(),
+    cyl(0.075, 0.06, segs=10, axis="x") | move(-14.71, y, z) | m_brass(),
+    sphere(0.075, segs=10, rings=6) | move(-14.66, y, z) | m_lamp_red(),
+]
+
+# Warm lamps down the main corridor (stem reaches _corridor_rail at Z=5.18) + inside bays (stem reaches _bay_lamp_rail at Z=4.98)
+_corridor_warm_ys = [-105.0, -99.0, -90.5, -84.0, -77.5, -70.5, -64.5, -58.0, -51.5, -47.2, -41.8, -37.2]
+_bay_warm_coords = [(-12.50, -101.0), (-12.50, -86.0), (-12.50, -77.5), (-12.50, -55.0), (-12.50, -40.5)]
+_warm_lamps = (
+    [p for y in _corridor_warm_ys for p in make_warm_lamp(_DOOR_X, y, 4.72, 5.18)] +
+    [p for (x, y) in _bay_warm_coords for p in make_warm_lamp(x, y, 4.52, 4.98)]
+)
+
+# Red emergency battle lamps flanking each watertight door + mounted cleanly on outer wall clear of ladder!
+_red_lamps = (
+    [p for y in _BHD_YS for p in make_red_lamp(-10.08, y + _BHD_HT + 0.05, 4.22)] +
+    make_red_lamp_wall(-104.90, 4.38) +
+    make_red_lamp_wall(-95.80, 4.38) +
+    make_red_lamp_wall(-66.75, 4.32)
+)
+
+# Large naval electrical switchboard cabinets (Aft Electrical Station, Y = -107 .. -94.5)
+def make_switchboard(yc, len_y=2.45) = [
+    bx(-14.52, -13.68, yc - len_y * 0.5, yc + len_y * 0.5, _ZF - 0.01, _ZF + 0.14) | m_iron(),
+    bx(-14.52, -13.70, yc - len_y * 0.5, yc + len_y * 0.5, _ZF + 0.13, 4.22) | m_grey(),
+    # Brass busbars & instrument panel frame
+    bx(-13.71, -13.64, yc - len_y * 0.42, yc + len_y * 0.42, 3.22, 3.30) | m_brass(),
+    bx(-13.71, -13.64, yc - len_y * 0.42, yc + len_y * 0.42, 3.55, 3.63) | m_brass(),
+    # Pilot indicator lamps (red/warm)
+    sphere(0.05, segs=8, rings=6) | move(-13.66, yc - 0.55, 3.92) | m_lamp_red(),
+    sphere(0.05, segs=8, rings=6) | move(-13.66, yc + 0.55, 3.92) | m_lamp_warm(),
+    # Lower switch handles
+    bx(-13.71, -13.62, yc - 0.65, yc - 0.45, 2.65, 2.95) | m_iron(),
+    bx(-13.71, -13.62, yc + 0.45, yc + 0.65, 2.65, 2.95) | m_iron(),
+]
+
+# Control desk in Aft Electrical Station
+_elec_desk = [
+    bx(-12.40, -11.45, -103.2, -98.8, 2.72, 2.82) | m_grey(),
+    bx(-12.35, -11.50, -103.1, -98.9, _ZF - 0.01, 2.73) | m_iron(),
+    bx(-12.32, -11.88, -102.8, -99.2, 2.81, 3.12) | m_iron(),
+    sphere(0.045, segs=8, rings=6) | move(-11.86, -102.0, 2.98) | m_lamp_red(),
+    sphere(0.045, segs=8, rings=6) | move(-11.86, -100.8, 2.98) | m_lamp_warm(),
+    sphere(0.045, segs=8, rings=6) | move(-11.86, -99.6, 2.98) | m_lamp_warm(),
+]
+
+# Wall-mounted electrical breaker / junction boxes along corridor hub & bulkheads (with conduit risers up to ceiling tray!)
+def make_jbox(y, z=3.20) = [
+    bx(-14.88, -14.22, y - 0.38, y + 0.38, z - 0.48, z + 0.48) | m_grey(),
+    bx(-14.23, -14.17, y - 0.32, y + 0.32, z - 0.40, z + 0.40) | m_iron(),
+    bx(-14.19, -14.13, y + 0.16, y + 0.22, z - 0.08, z + 0.08) | m_brass(),
+    cyl(0.035, 5.04 - (z + 0.46), segs=8, axis="z") | move(-14.56, y - 0.18, (5.04 + z + 0.46) * 0.5) | m_iron(),
+    cyl(0.035, 5.04 - (z + 0.46), segs=8, axis="z") | move(-14.56, y + 0.18, (5.04 + z + 0.46) * 0.5) | m_iron(),
+]
+
+# Vertical companionway steel ladders (Center Corridor Hub & Aft Electrical Station)
+def make_ladder(yc) = [
+    bx(-14.40, -14.32, yc - 0.34, yc - 0.26, _ZF - 0.01, _ZC + 0.02) | m_iron(),
+    bx(-14.40, -14.32, yc + 0.26, yc + 0.34, _ZF - 0.01, _ZC + 0.02) | m_iron(),
+] + [
+    cyl(0.022, 0.56, segs=8, axis="y") | move(-14.36, yc, 2.22 + i * 0.30) | m_brass()
+    for i in range(10)
+] + [
+    # Wall stand-off brackets
+    bx(-14.56, -14.38, yc - 0.34, yc - 0.26, zb, zb + 0.07) | m_iron() for zb in [2.60, 3.85, 4.95]
+] + [
+    bx(-14.56, -14.38, yc + 0.26, yc + 0.34, zb, zb + 0.07) | m_iron() for zb in [2.60, 3.85, 4.95]
+]
+
+corridor_lamps = union(
+    _warm_lamps + _red_lamps +
+    make_switchboard(-104.0, 2.55) +
+    make_switchboard(-100.6, 2.55) +
+    make_switchboard(-97.2, 2.55) +
+    _elec_desk +
+    make_jbox(-70.1, 3.25) +
+    make_jbox(-64.2, 3.25) +
+    make_jbox(-44.1, 3.25) +
+    make_ladder(-67.80) +
+    make_ladder(-106.45)
+)

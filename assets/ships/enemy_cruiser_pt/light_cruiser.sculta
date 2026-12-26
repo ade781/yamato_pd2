@@ -1,0 +1,250 @@
+# WWII Light Cruiser (~58 m length, ~6.8 m beam)
+# Convention: Z-up, +Y = bow, z = 0.0 = waterline, draft to z = -2.2
+
+units("m")
+
+# ---------- Parametric hull profiles (CCW in XY from +Z) ----------
+# Half-beams along stations from stern (y=-29) to bow tip (y=+29)
+def lc_ring(k, y_bow, y_stern, s_bulge=1.0) = [
+    (2.35 * k, y_stern + 0.5),
+    (2.90 * k, -22.0),
+    (3.30 * k * s_bulge, -11.0),
+    (3.40 * k * s_bulge, 0.0),
+    (3.25 * k * s_bulge, 10.5),
+    (2.50 * k, 18.5),
+    (1.30 * k, 23.8),
+    (0.32 * k, y_bow - 0.9),
+    (0.0, y_bow),
+    (-0.32 * k, y_bow - 0.9),
+    (-1.30 * k, 23.8),
+    (-2.50 * k, 18.5),
+    (-3.25 * k * s_bulge, 10.5),
+    (-3.40 * k * s_bulge, 0.0),
+    (-3.30 * k * s_bulge, -11.0),
+    (-2.90 * k, -22.0),
+    (-2.35 * k, y_stern + 0.5),
+    (-1.20 * k, y_stern),
+    (1.20 * k, y_stern)
+]
+
+def fc_ring(k, y_aft, y_bow) = [
+    (3.42 * k, y_aft),
+    (3.32 * k, 11.0),
+    (2.68 * k, 19.0),
+    (1.52 * k, 24.4),
+    (0.45 * k, y_bow - 0.8),
+    (0.0, y_bow),
+    (-0.45 * k, y_bow - 0.8),
+    (-1.52 * k, 24.4),
+    (-2.68 * k, 19.0),
+    (-3.32 * k, 11.0),
+    (-3.42 * k, y_aft)
+]
+
+# ---------- Materials (helper lambdas via inline mat) ----------
+# Anti-fouling red: (0.43, 0.14, 0.12)
+# Boot-topping:     (0.13, 0.15, 0.18)
+# Haze grey:        (0.48, 0.52, 0.56)
+# Camo dark grey:   (0.30, 0.35, 0.40)
+# Deck blue:        (0.20, 0.25, 0.31)
+# Gun metal:        (0.22, 0.24, 0.27)
+# Brass/copper:     (0.68, 0.53, 0.28)
+# Glass dark:       (0.09, 0.14, 0.19)
+# Soot cap:         (0.10, 0.11, 0.12)
+# Canvas/boat:      (0.70, 0.68, 0.63)
+
+# ---------- 1. Lower Hull, Bulbous Bow & Waterline ----------
+hull_lower = loft([
+    (-2.20, lc_ring(0.50, 27.6, -26.8, 0.92)),
+    (-1.75, lc_ring(0.74, 28.9, -27.6, 0.96)),
+    (-1.10, lc_ring(0.88, 29.25, -28.2, 0.99)),
+    (-0.45, lc_ring(0.95, 28.5, -28.6, 1.00)),
+    (0.12,  lc_ring(0.99, 28.3, -28.9, 1.00))
+]) | mat("antifoul_red", color=(0.43, 0.14, 0.12), metallic=0.05, roughness=0.68) | group("hull")
+
+# Subtle bulbous bow pod smoothly embedded at forefoot
+bulbous_bow = sphere(0.58, segs=18, rings=12) | scale(0.78, 2.25, 0.92) | move(0.0, 28.25, -1.28) | mat("antifoul_red", color=(0.43, 0.14, 0.12), metallic=0.05, roughness=0.68) | group("hull")
+
+boot_topping = loft([
+    (0.02, lc_ring(0.995, 28.45, -28.95, 1.00)),
+    (0.42, lc_ring(1.005, 28.70, -29.00, 1.00))
+]) | mat("boot_dark", color=(0.12, 0.14, 0.17), metallic=0.08, roughness=0.60) | group("hull")
+
+hull_upper = loft([
+    (0.36, lc_ring(1.00, 28.65, -29.0, 1.00)),
+    (1.25, lc_ring(1.01, 29.05, -28.95, 1.00)),
+    (2.26, lc_ring(1.02, 29.40, -28.85, 1.00))
+]) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.18, roughness=0.58) | group("hull")
+
+# Side armor belt dark camo band (Measure 22 lower freeboard contrast, hugs parallel midbody)
+armor_belt_l = box(0.22, 24.0, 1.02) | move(-3.36, -1.0, 1.38) | mat("camo_dark", color=(0.28, 0.33, 0.38), metallic=0.22, roughness=0.55) | group("hull")
+armor_belt_r = box(0.22, 24.0, 1.02) | move(3.36, -1.0, 1.38) | mat("camo_dark", color=(0.28, 0.33, 0.38), metallic=0.22, roughness=0.55) | group("hull")
+
+# Stepped clipper forecastle rising forward
+forecastle_hull = loft([
+    (2.18, fc_ring(0.99, 1.2, 29.35)),
+    (2.75, fc_ring(1.01, 1.2, 29.68)),
+    (3.16, fc_ring(1.03, 1.2, 30.00))
+]) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.18, roughness=0.58) | group("hull")
+
+# Main deck & forecastle deck (dark naval blue-slate)
+quarter_deck = loft([
+    (2.20, lc_ring(0.97, 1.8, -28.65, 0.99)),
+    (2.30, lc_ring(0.97, 1.8, -28.65, 0.99))
+]) | mat("deck_blue", color=(0.19, 0.24, 0.30), metallic=0.06, roughness=0.72) | group("hull")
+
+forecastle_deck = loft([
+    (3.10, fc_ring(0.98, 1.4, 29.72)),
+    (3.22, fc_ring(0.98, 1.4, 29.72))
+]) | mat("deck_blue", color=(0.19, 0.24, 0.30), metallic=0.06, roughness=0.72) | group("hull")
+
+# V-shaped bow breakwater ahead of turret_f0
+breakwater_l = box(2.45, 0.22, 0.58) | rot(0, 0, -28) | move(-0.98, 22.8, 3.46) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.20, roughness=0.56) | group("hull")
+breakwater_r = box(2.45, 0.22, 0.58) | rot(0, 0, 28) | move(0.98, 22.8, 3.46) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.20, roughness=0.56) | group("hull")
+
+# Bow anchor bolsters & anchors
+anchor_l = box(0.28, 0.95, 0.65) | rot(0, 0, -18) | move(-1.55, 24.4, 2.65) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.65, roughness=0.45) | group("hull")
+anchor_r = box(0.28, 0.95, 0.65) | rot(0, 0, 18) | move(1.55, 24.4, 2.65) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.65, roughness=0.45) | group("hull")
+
+# Underwater propulsion & rudder
+rudder = box(0.22, 2.1, 1.65) | move(0.0, -26.8, -1.25) | mat("antifoul_red", color=(0.40, 0.13, 0.11), metallic=0.12, roughness=0.65) | group("hull")
+prop_shaft_l = cyl(0.11, 5.2, segs=10) | rot(90, 0, 0) | move(-1.15, -22.2, -1.62) | mat("gun_metal", color=(0.24, 0.26, 0.29), metallic=0.72, roughness=0.38) | group("hull")
+prop_shaft_r = cyl(0.11, 5.2, segs=10) | rot(90, 0, 0) | move(1.15, -22.2, -1.62) | mat("gun_metal", color=(0.24, 0.26, 0.29), metallic=0.72, roughness=0.38) | group("hull")
+prop_l = cyl(0.55, 0.26, segs=12) | rot(90, 0, 0) | move(-1.15, -24.75, -1.62) | mat("brass", color=(0.68, 0.53, 0.28), metallic=0.82, roughness=0.32) | group("hull")
+prop_r = cyl(0.55, 0.26, segs=12) | rot(90, 0, 0) | move(1.15, -24.75, -1.62) | mat("brass", color=(0.68, 0.53, 0.28), metallic=0.82, roughness=0.32) | group("hull")
+
+# ---------- 2. Barbettes & 3 Twin Main Turrets ----------
+def turret_house_pts(s=1.0) = [
+    (1.18 * s, -1.65 * s),
+    (1.36 * s, -0.35 * s),
+    (1.22 * s, 1.38 * s),
+    (-1.22 * s, 1.38 * s),
+    (-1.36 * s, -0.35 * s),
+    (-1.18 * s, -1.65 * s)
+]
+
+# Forward A-turret (turret_f0) at y = +17.5, deck z = 3.20
+barbette_f0 = cyl(1.32, 0.85, segs=24) | align_z0(3.15) | move(0.0, 17.5, 0.0) | mat("haze_grey", color=(0.45, 0.49, 0.53), metallic=0.22, roughness=0.55) | group("turret_f0")
+turret_f0_body = loft([
+    (0.0, turret_house_pts(1.0)),
+    (0.82, turret_house_pts(0.95)),
+    (1.16, turret_house_pts(0.80))
+]) | move(0.0, 17.5, 3.88) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.28, roughness=0.50) | group("turret_f0")
+turret_f0_ears = box(3.05, 0.42, 0.38) | move(0.0, 16.55, 4.55) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.25, roughness=0.52) | group("turret_f0")
+turret_f0_b_l = cyl(0.115, 4.65, segs=12) | rot(82, 0, 0) | move(-0.48, 20.45, 4.68) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.36) | group("turret_f0")
+turret_f0_b_r = cyl(0.115, 4.65, segs=12) | rot(82, 0, 0) | move(0.48, 20.45, 4.68) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.36) | group("turret_f0")
+turret_f0_bag_l = box(0.46, 0.58, 0.44) | move(-0.48, 18.75, 4.52) | mat("canvas_dark", color=(0.28, 0.30, 0.32), metallic=0.05, roughness=0.80) | group("turret_f0")
+turret_f0_bag_r = box(0.46, 0.58, 0.44) | move(0.48, 18.75, 4.52) | mat("canvas_dark", color=(0.28, 0.30, 0.32), metallic=0.05, roughness=0.80) | group("turret_f0")
+
+# Superfiring Forward B-turret (turret_f1) at y = +11.7, elevated barbette
+barbette_f1 = cyl(1.36, 2.28, segs=24) | align_z0(3.15) | move(0.0, 11.7, 0.0) | mat("haze_grey", color=(0.45, 0.49, 0.53), metallic=0.22, roughness=0.55) | group("turret_f1")
+turret_f1_body = loft([
+    (0.0, turret_house_pts(1.0)),
+    (0.82, turret_house_pts(0.95)),
+    (1.16, turret_house_pts(0.80))
+]) | move(0.0, 11.7, 5.32) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.28, roughness=0.50) | group("turret_f1")
+turret_f1_ears = box(3.05, 0.42, 0.38) | move(0.0, 10.75, 5.98) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.25, roughness=0.52) | group("turret_f1")
+turret_f1_b_l = cyl(0.115, 4.65, segs=12) | rot(80, 0, 0) | move(-0.48, 14.65, 6.16) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.36) | group("turret_f1")
+turret_f1_b_r = cyl(0.115, 4.65, segs=12) | rot(80, 0, 0) | move(0.48, 14.65, 6.16) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.36) | group("turret_f1")
+turret_f1_bag_l = box(0.46, 0.58, 0.44) | move(-0.48, 12.95, 5.95) | mat("canvas_dark", color=(0.28, 0.30, 0.32), metallic=0.05, roughness=0.80) | group("turret_f1")
+turret_f1_bag_r = box(0.46, 0.58, 0.44) | move(0.48, 12.95, 5.95) | mat("canvas_dark", color=(0.28, 0.30, 0.32), metallic=0.05, roughness=0.80) | group("turret_f1")
+
+# Aft X-turret (turret_r0) at y = -15.2, pointing -Y
+barbette_r0 = cyl(1.34, 1.35, segs=24) | align_z0(2.24) | move(0.0, -15.2, 0.0) | mat("haze_grey", color=(0.45, 0.49, 0.53), metallic=0.22, roughness=0.55) | group("turret_r0")
+turret_r0_body = loft([
+    (0.0, turret_house_pts(1.0)),
+    (0.82, turret_house_pts(0.95)),
+    (1.16, turret_house_pts(0.80))
+]) | rot(0, 0, 180) | move(0.0, -15.2, 3.48) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.28, roughness=0.50) | group("turret_r0")
+turret_r0_ears = box(3.05, 0.42, 0.38) | move(0.0, -14.25, 4.15) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.25, roughness=0.52) | group("turret_r0")
+turret_r0_b_l = cyl(0.115, 4.65, segs=12) | rot(-82, 0, 0) | move(-0.48, -18.15, 4.28) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.36) | group("turret_r0")
+turret_r0_b_r = cyl(0.115, 4.65, segs=12) | rot(-82, 0, 0) | move(0.48, -18.15, 4.28) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.36) | group("turret_r0")
+turret_r0_bag_l = box(0.46, 0.58, 0.44) | move(-0.48, -16.45, 4.12) | mat("canvas_dark", color=(0.28, 0.30, 0.32), metallic=0.05, roughness=0.80) | group("turret_r0")
+turret_r0_bag_r = box(0.46, 0.58, 0.44) | move(0.48, -16.45, 4.12) | mat("canvas_dark", color=(0.28, 0.30, 0.32), metallic=0.05, roughness=0.80) | group("turret_r0")
+
+# ---------- 3. Tiered Superstructure, Bridge & Rangefinders ----------
+super_waist = box(4.50, 14.5, 2.25) | bevel("vertical", 0.35) | align_z0(2.24) | move(0.0, -3.5, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.18, roughness=0.58) | group("superstructure")
+super_fwd_0 = box(4.10, 7.6, 2.15) | bevel("vertical", 0.45) | align_z0(3.15) | move(0.0, 6.2, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.18, roughness=0.56) | group("superstructure")
+super_fwd_1 = box(3.40, 5.2, 1.85) | bevel("vertical", 0.40) | align_z0(5.20) | move(0.0, 6.4, 0.0) | mat("haze_grey", color=(0.52, 0.56, 0.60), metallic=0.18, roughness=0.56) | group("superstructure")
+bridge_tier = box(3.00, 3.6, 1.55) | bevel("vertical", 0.45) | align_z0(6.95) | move(0.0, 6.75, 0.0) | mat("haze_grey", color=(0.54, 0.58, 0.62), metallic=0.18, roughness=0.54) | group("superstructure")
+bridge_wings = box(5.80, 1.45, 0.68) | bevel("vertical", 0.20) | align_z0(7.15) | move(0.0, 6.90, 0.0) | mat("haze_grey", color=(0.52, 0.56, 0.60), metallic=0.18, roughness=0.56) | group("superstructure")
+bridge_windows = box(2.86, 2.25, 0.42) | bevel("vertical", 0.30) | align_z0(7.88) | move(0.0, 7.42, 0.0) | mat("bridge_glass", color=(0.08, 0.13, 0.18), metallic=0.45, roughness=0.18) | group("superstructure")
+pilot_roof = box(3.25, 3.85, 0.24) | bevel("vertical", 0.42) | align_z0(8.46) | move(0.0, 6.75, 0.0) | mat("deck_blue", color=(0.20, 0.25, 0.31), metallic=0.06, roughness=0.72) | group("superstructure")
+
+# Conning director & T-bar optical rangefinder (Forward)
+director_ped_f = cyl(0.92, 1.35, segs=16) | align_z0(8.62) | move(0.0, 6.85, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.22, roughness=0.54) | group("superstructure")
+director_cab_f = box(1.55, 1.45, 0.92) | bevel("vertical", 0.25) | align_z0(9.88) | move(0.0, 6.85, 0.0) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.25, roughness=0.50) | group("superstructure")
+rangefinder_f = cyl(0.19, 3.65, segs=12) | rot(0, 90, 0) | move(0.0, 6.95, 10.42) | mat("gun_metal", color=(0.25, 0.28, 0.31), metallic=0.55, roughness=0.42) | group("superstructure")
+
+# Aft Deckhouse & Secondary Director/Rangefinder
+super_aft_0 = box(3.55, 6.2, 2.05) | bevel("vertical", 0.35) | align_z0(2.24) | move(0.0, -9.8, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.18, roughness=0.58) | group("superstructure")
+super_aft_1 = box(2.45, 3.6, 1.55) | bevel("vertical", 0.30) | align_z0(4.20) | move(0.0, -9.6, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.18, roughness=0.56) | group("superstructure")
+director_cab_r = box(1.25, 1.25, 0.85) | bevel("vertical", 0.20) | align_z0(5.68) | move(0.0, -9.9, 0.0) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.25, roughness=0.50) | group("superstructure")
+rangefinder_r = cyl(0.16, 2.85, segs=12) | rot(0, 90, 0) | move(0.0, -9.9, 6.18) | mat("gun_metal", color=(0.25, 0.28, 0.31), metallic=0.55, roughness=0.42) | group("superstructure")
+
+# ---------- 4. Two Raked Cruiser Funnels ----------
+funnel_f = cyl(1.05, 5.15, segs=24) | scale(0.84, 1.65, 1.0) | deform("shear", axis="z", angle=9, dir="-y") | align_z0(4.35) | move(0.0, 0.85, 0.0) | mat("haze_grey", color=(0.46, 0.50, 0.54), metallic=0.22, roughness=0.58) | group("funnels")
+funnel_f_cap = cyl(1.12, 0.72, segs=24) | scale(0.86, 1.66, 1.0) | move(0.0, 0.02, 9.48) | mat("soot_black", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.78) | group("funnels")
+funnel_f_band = cyl(1.14, 0.36, segs=24) | scale(0.86, 1.66, 1.0) | move(0.0, 0.34, 7.65) | mat("camo_dark", color=(0.26, 0.30, 0.34), metallic=0.25, roughness=0.52) | group("funnels")
+funnel_f_pipe = cyl(0.13, 4.35, segs=10) | deform("shear", axis="z", angle=9, dir="-y") | align_z0(4.65) | move(0.0, 2.55, 0.0) | mat("gun_metal", color=(0.24, 0.26, 0.29), metallic=0.65, roughness=0.42) | group("funnels")
+
+funnel_r = cyl(0.98, 4.85, segs=24) | scale(0.82, 1.56, 1.0) | deform("shear", axis="z", angle=9, dir="-y") | align_z0(4.30) | move(0.0, -4.85, 0.0) | mat("haze_grey", color=(0.46, 0.50, 0.54), metallic=0.22, roughness=0.58) | group("funnels")
+funnel_r_cap = cyl(1.05, 0.68, segs=24) | scale(0.84, 1.58, 1.0) | move(0.0, -5.62, 9.12) | mat("soot_black", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.78) | group("funnels")
+funnel_r_band = cyl(1.07, 0.34, segs=24) | scale(0.84, 1.58, 1.0) | move(0.0, -5.32, 7.38) | mat("camo_dark", color=(0.26, 0.30, 0.34), metallic=0.25, roughness=0.52) | group("funnels")
+
+# ---------- 5. Lattice Radar Foremast & Aft Tripod Mast ----------
+mast_f_pole = cone(0.22, 0.10, 8.8, segs=10) | align_z0(8.45) | move(0.0, 4.35, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("masts")
+mast_f_leg_l = cyl(0.11, 6.2, segs=8) | rot(10, -14, 0) | move(-0.78, 3.85, 11.2) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("masts")
+mast_f_leg_r = cyl(0.11, 6.2, segs=8) | rot(10, 14, 0) | move(0.78, 3.85, 11.2) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("masts")
+mast_f_nest = cyl(0.82, 0.55, segs=16) | align_z0(11.6) | move(0.0, 4.35, 0.0) | mat("camo_dark", color=(0.35, 0.39, 0.44), metallic=0.28, roughness=0.52) | group("masts")
+mast_f_yard1 = cyl(0.075, 5.2, segs=8) | rot(0, 90, 0) | move(0.0, 4.35, 13.85) | mat("gun_metal", color=(0.28, 0.31, 0.34), metallic=0.45, roughness=0.46) | group("masts")
+mast_f_yard2 = cyl(0.06, 3.4, segs=8) | rot(0, 90, 0) | move(0.0, 4.35, 15.65) | mat("gun_metal", color=(0.28, 0.31, 0.34), metallic=0.45, roughness=0.46) | group("masts")
+
+# WWII SC/SG Lattice Radar Grid (built from thin crossed bars)
+radar_frame_top = box(2.55, 0.08, 0.08) | move(0.0, 4.55, 17.55) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("masts")
+radar_frame_mid = box(2.55, 0.08, 0.08) | move(0.0, 4.55, 16.95) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("masts")
+radar_frame_bot = box(2.55, 0.08, 0.08) | move(0.0, 4.55, 16.35) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("masts")
+radar_bars = [box(0.06, 0.08, 1.28) | move(-1.2 + i * 0.48, 4.55, 16.95) for i in range(6)]
+radar_grid = union(radar_bars) | mat("gun_metal", color=(0.32, 0.35, 0.38), metallic=0.60, roughness=0.40) | group("masts")
+
+# Aft Tripod Mast
+mast_r_pole = cone(0.18, 0.08, 6.9, segs=10) | align_z0(5.55) | move(0.0, -8.35, 0.0) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("masts")
+mast_r_leg_l = cyl(0.09, 4.8, segs=8) | rot(-10, -14, 0) | move(-0.62, -7.85, 7.6) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("masts")
+mast_r_leg_r = cyl(0.09, 4.8, segs=8) | rot(-10, 14, 0) | move(0.62, -7.85, 7.6) | mat("haze_grey", color=(0.50, 0.54, 0.58), metallic=0.35, roughness=0.48) | group("masts")
+mast_r_yard = cyl(0.065, 3.8, segs=8) | rot(0, 90, 0) | move(0.0, -8.35, 10.65) | mat("gun_metal", color=(0.28, 0.31, 0.34), metallic=0.45, roughness=0.46) | group("masts")
+
+# ---------- 6. Stern Aircraft Catapult, Crane & Scout Floatplane ----------
+catapult_ped = cyl(0.68, 0.92, segs=16) | align_z0(2.24) | move(0.0, -22.2, 0.0) | mat("camo_dark", color=(0.30, 0.34, 0.38), metallic=0.45, roughness=0.48) | group("catapult")
+catapult_rail_f = box(5.85, 0.16, 0.42) | rot(0, 0, 26) | move(0.0, -21.82, 3.28) | mat("gun_metal", color=(0.28, 0.31, 0.35), metallic=0.60, roughness=0.42) | group("catapult")
+catapult_rail_r = box(5.85, 0.16, 0.42) | rot(0, 0, 26) | move(0.0, -22.58, 3.28) | mat("gun_metal", color=(0.28, 0.31, 0.35), metallic=0.60, roughness=0.42) | group("catapult")
+catapult_ties = box(5.65, 0.92, 0.16) | rot(0, 0, 26) | move(0.0, -22.20, 3.12) | mat("camo_dark", color=(0.32, 0.36, 0.40), metallic=0.50, roughness=0.46) | group("catapult")
+
+# Miniature scout floatplane seated on catapult
+fp_body = cyl(0.24, 2.35, segs=12) | rot(0, 90, 26) | move(0.0, -22.20, 3.82) | mat("plane_blue", color=(0.22, 0.30, 0.40), metallic=0.25, roughness=0.48) | group("catapult")
+fp_wing = box(0.72, 3.25, 0.11) | rot(0, 0, 26) | move(0.18, -22.11, 3.86) | mat("plane_blue", color=(0.22, 0.30, 0.40), metallic=0.25, roughness=0.48) | group("catapult")
+fp_tail = box(0.38, 1.05, 0.08) | rot(0, 0, 26) | move(-0.92, -22.65, 3.92) | mat("plane_blue", color=(0.22, 0.30, 0.40), metallic=0.25, roughness=0.48) | group("catapult")
+fp_fin = box(0.50, 0.09, 0.56) | rot(0, 0, 26) | move(-0.92, -22.65, 4.16) | mat("plane_blue", color=(0.22, 0.30, 0.40), metallic=0.25, roughness=0.48) | group("catapult")
+fp_float = cyl(0.14, 1.75, segs=10) | rot(0, 90, 26) | move(0.0, -22.20, 3.48) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.52) | group("catapult")
+
+# Stern aircraft handling crane
+crane_ped = cyl(0.45, 2.20, segs=14) | align_z0(2.24) | move(1.75, -19.2, 0.0) | mat("haze_grey", color=(0.46, 0.50, 0.54), metallic=0.35, roughness=0.50) | group("crane")
+crane_cab = box(0.95, 1.05, 0.92) | align_z0(4.35) | move(1.75, -19.2, 0.0) | mat("camo_dark", color=(0.32, 0.36, 0.40), metallic=0.35, roughness=0.50) | group("crane")
+crane_boom = box(0.24, 5.20, 0.28) | rot(-32, 0, 28) | move(0.55, -21.05, 6.25) | mat("gun_metal", color=(0.28, 0.31, 0.35), metallic=0.62, roughness=0.40) | group("crane")
+crane_cable = cyl(0.04, 3.10, segs=6) | move(-0.62, -23.02, 5.95) | mat("soot_black", color=(0.12, 0.12, 0.13), metallic=0.50, roughness=0.55) | group("crane")
+
+# ---------- 7. Lifeboats & Waist AA Gun Tubs ----------
+def boat_pts() = [(0.42, -1.6), (0.50, 0.0), (0.36, 1.3), (0.0, 1.9), (-0.36, 1.3), (-0.50, 0.0), (-0.42, -1.6)]
+boat_l0 = loft([(0.0, [(x*0.72, y*0.92) for (x,y) in boat_pts()]), (0.58, boat_pts())]) | move(-2.65, -2.1, 4.45) | mat("boat_canvas", color=(0.70, 0.68, 0.63), metallic=0.05, roughness=0.72) | group("boats")
+boat_r0 = loft([(0.0, [(x*0.72, y*0.92) for (x,y) in boat_pts()]), (0.58, boat_pts())]) | move(2.65, -2.1, 4.45) | mat("boat_canvas", color=(0.70, 0.68, 0.63), metallic=0.05, roughness=0.72) | group("boats")
+boat_l1 = loft([(0.0, [(x*0.72, y*0.92) for (x,y) in boat_pts()]), (0.58, boat_pts())]) | move(-2.65, -6.9, 4.45) | mat("boat_canvas", color=(0.70, 0.68, 0.63), metallic=0.05, roughness=0.72) | group("boats")
+boat_r1 = loft([(0.0, [(x*0.72, y*0.92) for (x,y) in boat_pts()]), (0.58, boat_pts())]) | move(2.65, -6.9, 4.45) | mat("boat_canvas", color=(0.70, 0.68, 0.63), metallic=0.05, roughness=0.72) | group("boats")
+
+# Waist Bofors AA gun tubs (2 port, 2 starboard)
+aa_tub_fl = cyl(0.74, 0.56, segs=16) | align_z0(4.42) | move(-2.75, 2.2, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.56) | group("aa_mounts")
+aa_tub_fr = cyl(0.74, 0.56, segs=16) | align_z0(4.42) | move(2.75, 2.2, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.56) | group("aa_mounts")
+aa_tub_rl = cyl(0.74, 0.56, segs=16) | align_z0(4.42) | move(-2.75, -10.8, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.56) | group("aa_mounts")
+aa_tub_rr = cyl(0.74, 0.56, segs=16) | align_z0(4.42) | move(2.75, -10.8, 0.0) | mat("haze_grey", color=(0.48, 0.52, 0.56), metallic=0.22, roughness=0.56) | group("aa_mounts")
+aa_g_fl = cyl(0.06, 1.35, segs=8) | rot(72, -35, 0) | move(-3.05, 2.35, 5.15) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.38) | group("aa_mounts")
+aa_g_fr = cyl(0.06, 1.35, segs=8) | rot(72, 35, 0) | move(3.05, 2.35, 5.15) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.38) | group("aa_mounts")
+aa_g_rl = cyl(0.06, 1.35, segs=8) | rot(-72, -35, 0) | move(-3.05, -10.95, 5.15) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.38) | group("aa_mounts")
+aa_g_rr = cyl(0.06, 1.35, segs=8) | rot(-72, 35, 0) | move(3.05, -10.95, 5.15) | mat("gun_metal", color=(0.20, 0.22, 0.25), metallic=0.72, roughness=0.38) | group("aa_mounts")

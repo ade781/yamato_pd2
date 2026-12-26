@@ -1,0 +1,334 @@
+# IJN Zuikaku (Shokaku-class Fleet Aircraft Carrier) — WWII Imperial Japanese Navy
+# Scale: ~72.0 m long, ~9.2 m hull beam (10.6 m flight deck overhang), waterline z = 0.0, draft = -2.4 m
+# Convention: Z-up, +Y = forward bow (-> -Z in Godot Y-up)
+# Iconic silhouette: sleek closed hangar hull, sweeping cantilevered wooden flight deck with white centerline
+# & forward red Hinomaru sun disc, compact starboard island + tripod mast, iconic downward-angled starboard
+# twin trunked funnel venting over the side, AA gun galleries along deck edges, stern radio masts.
+# All parts watertight, zero non-manifold edges.
+
+units("m")
+
+# --- Material Macros (always invoke with parentheses: | m_foo()) ---
+def m_red(g)     = g | mat("HullRed",       color=(0.44, 0.14, 0.12), metallic=0.06, roughness=0.68)
+def m_boot(g)    = g | mat("BootCharcoal",  color=(0.09, 0.10, 0.12), metallic=0.12, roughness=0.62)
+def m_kure(g)    = g | mat("KureGrey",      color=(0.35, 0.38, 0.41), metallic=0.20, roughness=0.56)
+def m_dark(g)    = g | mat("KureDark",      color=(0.22, 0.25, 0.28), metallic=0.38, roughness=0.50)
+def m_wood(g)    = g | mat("FlightDeckTan", color=(0.62, 0.50, 0.34), metallic=0.04, roughness=0.78)
+def m_wood_dk(g) = g | mat("DeckPlankDark", color=(0.50, 0.39, 0.26), metallic=0.04, roughness=0.80)
+def m_white(g)   = g | mat("MarkWhite",     color=(0.88, 0.86, 0.82), metallic=0.04, roughness=0.66)
+def m_hino(g)    = g | mat("HinomaruRed",   color=(0.80, 0.13, 0.12), metallic=0.05, roughness=0.58)
+def m_soot(g)    = g | mat("SootBlack",     color=(0.08, 0.09, 0.10), metallic=0.18, roughness=0.78)
+def m_gun(g)     = g | mat("Gunmetal",      color=(0.17, 0.19, 0.22), metallic=0.68, roughness=0.38)
+def m_glass(g)   = g | mat("BridgeGlass",   color=(0.07, 0.11, 0.16), metallic=0.40, roughness=0.18)
+def m_brass(g)   = g | mat("BronzeProp",    color=(0.64, 0.49, 0.25), metallic=0.82, roughness=0.32)
+def m_canvas(g)  = g | mat("CanvasWhite",   color=(0.80, 0.77, 0.71), metallic=0.05, roughness=0.74)
+
+# --- CCW Hull Planform Helper (18 points: stern -> starboard -> bow -> port) ---
+def zk_sec(k, y_bow, y_stern) = [
+    (0.0,       y_stern),
+    (2.40 * k,  y_stern + 0.85),
+    (3.45 * k,  -28.5),
+    (4.30 * k,  -18.0),
+    (4.60 * k,   -4.0),
+    (4.56 * k,   10.0),
+    (4.02 * k,   21.5),
+    (2.68 * k,   y_bow - 8.2),
+    (1.12 * k,   y_bow - 3.0),
+    (0.0,        y_bow),
+    (-1.12 * k,  y_bow - 3.0),
+    (-2.68 * k,  y_bow - 8.2),
+    (-4.02 * k,  21.5),
+    (-4.56 * k,  10.0),
+    (-4.60 * k,  -4.0),
+    (-4.30 * k, -18.0),
+    (-3.45 * k, -28.5),
+    (-2.40 * k,  y_stern + 0.85)
+]
+
+# Sleek tapered enclosed hangar hull ring (slightly narrower than beam at upper walls)
+def zk_hangar(k, y_bow, y_stern) = [
+    (0.0,       y_stern),
+    (2.90 * k,  y_stern + 1.0),
+    (3.92 * k,  -24.0),
+    (4.42 * k,  -12.0),
+    (4.48 * k,    0.0),
+    (4.40 * k,   12.0),
+    (3.85 * k,   22.5),
+    (2.35 * k,   y_bow - 4.8),
+    (0.95 * k,   y_bow - 1.6),
+    (0.0,        y_bow),
+    (-0.95 * k,  y_bow - 1.6),
+    (-2.35 * k,  y_bow - 4.8),
+    (-3.85 * k,  22.5),
+    (-4.40 * k,  12.0),
+    (-4.48 * k,   0.0),
+    (-4.42 * k, -12.0),
+    (-3.92 * k, -24.0),
+    (-2.90 * k,  y_stern + 1.0)
+]
+
+# Flight deck outline (~70.4 m long, 10.6 m wide overhang)
+def zk_deck() = [
+    (4.15, -35.6),
+    (5.30, -31.8),
+    (5.30,  28.2),
+    (4.05,  34.6),
+    (-4.05, 34.6),
+    (-5.30, 28.2),
+    (-5.30, -31.8),
+    (-4.15, -35.6)
+]
+
+# ==============================================================================
+# 1. LOWER HULL (Red Oxide anti-fouling, draft z = -2.40 .. +0.10)
+# ==============================================================================
+hull_lower = loft([
+    (-2.40, zk_sec(0.56, 31.8, -32.2)),
+    (-1.55, zk_sec(0.84, 33.6, -33.6)),
+    (-0.62, zk_sec(0.96, 34.8, -34.4)),
+    ( 0.10, zk_sec(1.00, 35.4, -34.9))
+]) | add(
+    # Iconic IJN Shokaku/Zuikaku bulbous bow forefoot
+    sphere(0.76, segs=18, rings=10) | scale(0.72, 2.25, 0.92) | move(0.0, 33.8, -1.70)
+) | add(
+    # Stern rudder + center skeg keel
+    box(0.30, 2.65, 1.85, at=(0, -32.6, -1.38))
+) | add(
+    box(0.38, 6.20, 0.85, at=(0, -28.0, -1.92))
+) | add(
+    # 4 propeller shafts
+    [cyl(0.12, 5.60, segs=10, axis=y, at=(sx * 2.15, -27.4, -1.58)) for sx in [-1, 1]]
+) | add(
+    [cyl(0.12, 4.80, segs=10, axis=y, at=(sx * 1.18, -29.2, -1.68)) for sx in [-1, 1]]
+) | m_red()
+
+propellers = (
+    union([cyl(0.58, 0.24, segs=14, axis=y, at=(sx * 2.15, -30.1, -1.58)) for sx in [-1, 1]])
+    | add([cyl(0.58, 0.24, segs=14, axis=y, at=(sx * 1.18, -31.5, -1.68)) for sx in [-1, 1]])
+    | m_brass()
+)
+
+# ==============================================================================
+# 2. BOOT-TOPPING CHARCOAL WATERLINE STRIPE (z = -0.06 .. +0.34)
+# ==============================================================================
+boot_stripe = loft([
+    (-0.06, zk_sec(0.995, 35.3, -34.8)),
+    ( 0.34, zk_sec(1.008, 35.6, -35.0))
+]) | m_boot()
+
+# ==============================================================================
+# 3. SLEEK ENCLOSED HANGAR HULL (Kure Naval Grey, z = 0.28 .. 6.96)
+# ==============================================================================
+hull_upper = loft([
+    (0.28, zk_sec(1.005, 35.5, -34.95)),
+    (1.90, zk_sec(1.020, 35.8, -35.05)),
+    (3.78, zk_sec(1.028, 35.9, -35.10))
+]) | add(
+    # Sweeping closed upper hangar sides (hurricane bow encloses front neatly!)
+    loft([
+        (3.68, zk_hangar(1.00, 32.8, -31.8)),
+        (5.45, zk_hangar(0.99, 32.2, -31.2)),
+        (6.98, zk_hangar(0.98, 30.8, -30.0))
+    ])
+) | add(
+    # Twin bow & stern cantilevered flight-deck support pillars (distinctive Shokaku overhang!)
+    [cyl(0.20, 3.65, segs=10, at=(sx * 2.40, 32.0, 5.38), rot=(12, sx * 14, 0)) for sx in [-1, 1]]
+) | add(
+    [cyl(0.18, 3.45, segs=10, at=(sx * 1.15, 33.4, 5.38), rot=(10, sx * 8, 0)) for sx in [-1, 1]]
+) | add(
+    [cyl(0.20, 3.65, segs=10, at=(sx * 2.55, -32.2, 5.38), rot=(-14, sx * 14, 0)) for sx in [-1, 1]]
+) | add(
+    # Curved forward hurricane bow breakwater plate beneath flight deck
+    loft([
+        (3.66, [(3.20, 29.0), (2.20, 33.2), (0.0, 35.90), (-2.20, 33.2), (-3.20, 29.0)]),
+        (5.85, [(3.05, 29.2), (2.10, 32.6), (0.0, 34.40), (-2.10, 32.6), (-3.05, 29.2)])
+    ])
+) | m_kure()
+
+# Subtle dark recessed hangar ventilation louver bands & boat alcoves along both flanks
+hull_recesses = (
+    union([box(0.24, 3.80, 1.35, at=(sx * 4.46, ly, 4.72)) for sx in [-1, 1] for ly in [-21.5, -14.0, 17.5]])
+    | add([box(0.22, 4.20, 0.45, at=(sx * 4.42, ly, 6.28)) for sx in [-1, 1] for ly in [-8.0, 2.0, 12.0]])
+    | m_dark()
+)
+
+# White canvas lifeboats tucked in hull alcoves
+lifeboats = (
+    union([box(0.55, 2.50, 0.48, at=(sx * 4.28, ly, 4.42)) for sx in [-1, 1] for ly in [-21.5, -14.0, 17.5]])
+    | m_canvas()
+)
+
+# ==============================================================================
+# 4. CANTILEVERED WOODEN FLIGHT DECK, ELEVATORS & ICONIC HINOMARU MARKINGS
+# ==============================================================================
+flight_deck = loft([
+    (6.90, zk_deck()),
+    (7.38, zk_deck())
+]) | m_wood()
+
+# Darker weathered plank accent bands running fore-aft for rich surface readability
+deck_planks = (
+    union([box(0.68, 62.0, 0.04, at=(px, -1.0, 7.38)) for px in [-3.4, -1.8, 1.8, 3.4]])
+    | m_wood_dk()
+)
+
+# Crisp white painted centerline dashes, side edge stripes, bow & stern landing lines
+deck_markings_white = (
+    # Dashed centerline (leaving clean spaces for elevators & forward Hinomaru!)
+    union([box(0.38, 2.65, 0.06, at=(0.0, cy, 7.39)) for cy in [-29.0, -24.0, -19.0, -8.5, 4.0, 9.0, 14.0]])
+    # White edge safety lines along port & starboard deck edges
+    | add([box(0.22, 59.0, 0.06, at=(sx * 4.98, -1.8, 7.39)) for sx in [-1, 1]])
+    # Forward white rectangular band framing the bold red Hinomaru sun disc!
+    | add(box(6.40, 5.20, 0.05, at=(0.0, 26.8, 7.385)))
+    # Classic aft transverse landing stripes (alternating white bars)
+    | add([box(8.80, 0.56, 0.06, at=(0.0, sy, 7.39)) for sy in [-32.4, -30.6, -26.4]])
+    # Bow threshold bar
+    | add(box(7.80, 0.44, 0.06, at=(0.0, 32.8, 7.39)))
+    | m_white()
+)
+
+# Bold Iconic Forward Hinomaru Sun Disc (unmistakable Zuikaku bow marking!)
+deck_hinomaru = (
+    cyl(1.88, 0.07, segs=32, at=(0.0, 26.8, 7.395))
+    | add([box(8.80, 0.52, 0.06, at=(0.0, sy, 7.39)) for sy in [-31.5, -27.5]])
+    | m_hino()
+)
+
+# Three Rectangular Aircraft Elevators (fore, mid, aft) framed cleanly
+elevators = (
+    union([box(3.85, 3.60, 0.06, at=(0.0, ey, 7.385)) for ey in [19.4, -2.2, -13.8]])
+    | m_dark()
+)
+
+# Arrestor wires aft
+arrestor_wires = (
+    union([box(9.40, 0.11, 0.08, at=(0.0, -25.0 + i * 2.2, 7.41)) for i in range(4)])
+    | m_gun()
+)
+
+# ==============================================================================
+# 5. COMPACT STARBOARD ISLAND BRIDGE + TRIPOD MAST (x = +4.45 .. +5.85)
+# ==============================================================================
+island = (
+    # Lower island deckhouse base tucked along starboard edge
+    box(1.90, 9.20, 2.25, at=(4.78, 12.2, 8.46)) | bevel("vertical", 0.24)
+    # Compact upper faceted armored navigation house (classic slim Zuikaku island)
+    | add(loft([
+        (9.50, [(3.88, 9.0), (5.68, 9.0), (5.74, 14.0), (5.25, 15.8), (4.22, 15.8), (3.82, 14.0)]),
+        (11.15, [(3.98, 9.4), (5.58, 9.4), (5.64, 13.7), (5.18, 15.3), (4.28, 15.3), (3.92, 13.7)])
+    ]))
+    # Navigation wing overhang
+    | add(box(2.55, 2.20, 0.22, at=(4.62, 13.6, 11.18)))
+    # Top armored command/director tier
+    | add(loft([
+        (11.18, [(4.12, 10.6), (5.44, 10.6), (5.48, 13.6), (5.08, 14.8), (4.38, 14.8), (4.06, 13.6)]),
+        (12.28, [(4.20, 10.8), (5.36, 10.8), (5.40, 13.4), (5.02, 14.5), (4.44, 14.5), (4.14, 13.4)])
+    ]))
+    # Director dome & wide optical rangefinder
+    | add(cyl(0.56, 0.65, segs=16, at=(4.78, 12.9, 12.56)))
+    | add(cyl(0.14, 2.35, segs=12, axis=x, at=(4.78, 13.0, 12.92)))
+    | m_kure()
+)
+
+island_windows = (
+    loft([
+        (10.35, [(3.86, 12.4), (5.68, 12.4), (5.74, 13.9), (5.24, 15.65), (4.22, 15.65), (3.80, 13.9)]),
+        (10.68, [(3.86, 12.4), (5.68, 12.4), (5.74, 13.9), (5.24, 15.65), (4.22, 15.65), (3.80, 13.9)])
+    ]) | m_glass()
+)
+
+island_mast = (
+    # Slender tripod mast rising immediately aft of the island bridge
+    cone(0.19, 0.08, 7.60, segs=12) | align_z0(9.55) | move(4.78, 9.6, 0)
+    | add([cyl(0.10, 5.20, segs=8, at=(4.78 + sx * 0.56, 8.78, 11.90), rot=(-16, sx * -10, 0)) for sx in [-1, 1]])
+    | add(cyl(0.68, 0.18, segs=16, at=(4.78, 9.6, 14.35)))
+    | add(cyl(0.06, 4.10, segs=8, axis=x, at=(4.78, 9.6, 15.65)))
+    | add(cyl(0.048, 2.65, segs=8, axis=x, at=(4.78, 9.6, 16.55)))
+    # Open lattice Type 21 radar bedspring atop mast
+    | add([box(1.85, 0.07, 0.06, at=(4.78, 9.80, rz)) for rz in [16.65, 16.95, 17.25]])
+    | add([box(0.06, 0.10, 0.72, at=(4.78 + rx, 9.80, 16.95)) for rx in [-0.82, -0.41, 0.0, 0.41, 0.82]])
+    | m_dark()
+)
+
+# ==============================================================================
+# 6. ICONIC DOWNWARD-ANGLED STARBOARD TWIN TRUNKED FUNNEL (Venting Over Side!)
+# ==============================================================================
+# Positioned just below the starboard flight deck overhang (y = -2.2 .. +4.8, x = +4.4 -> +8.2)
+funnel_trunk = (
+    # Inner root fairing emerging horizontally from starboard hull flank
+    box(2.15, 6.20, 2.40, at=(5.05, 1.30, 5.55))
+    # Forward & aft twin side-by-side trunked ducts angling outward & DOWNWARD (-22 deg roll!)
+    | add(
+        loft([
+            (0.0, ellipse2d(1.18, 1.05, segs=24)),
+            (2.25, ellipse2d(1.06, 0.96, segs=24)),
+            (3.45, ellipse2d(0.98, 0.88, segs=24))
+        ]) | rot(0, 112, 0) | move(5.05, 2.95, 5.85)
+    )
+    | add(
+        loft([
+            (0.0, ellipse2d(1.18, 1.05, segs=24)),
+            (2.25, ellipse2d(1.06, 0.96, segs=24)),
+            (3.45, ellipse2d(0.98, 0.88, segs=24))
+        ]) | rot(0, 112, 0) | move(5.05, -0.35, 5.85)
+    )
+    # Cross-brace bridge plate connecting the two downturned funnel trunks
+    | add(box(2.60, 2.65, 1.45, at=(6.35, 1.30, 5.32), rot=(0, 22, 0)))
+    | m_kure()
+)
+
+# Blackened downward-angled exhaust caps venting out over the sea
+funnel_caps = (
+    union([
+        loft([
+            (3.38, ellipse2d(1.02, 0.92, segs=24)),
+            (4.02, ellipse2d(0.96, 0.86, segs=24))
+        ]) | cut(
+            loft([
+                (3.60, ellipse2d(0.74, 0.64, segs=20)),
+                (4.22, ellipse2d(0.74, 0.64, segs=20))
+            ])
+        ) | rot(0, 112, 0) | move(5.05, fy, 5.85)
+        for fy in [2.95, -0.35]
+    ])
+    | m_soot()
+)
+
+# ==============================================================================
+# 7. AA GUN GALLERIES & SPONSONS ALONG BOTH FLIGHT DECK EDGES
+# ==============================================================================
+aa_galleries = (
+    # Continuous gallery catwalk ledges along port & starboard flanks beneath flight deck
+    union([box(1.18, 54.0, 0.64, at=(sx * 4.88, -1.5, 6.22)) for sx in [-1, 1]])
+    # Twin 12.7 cm/40 Type 89 DP gun sponsons (2 port, 2 starboard)
+    | add([cyl(1.18, 0.86, segs=18, at=(sx * 5.65, sy, 5.88)) for sx in [-1, 1] for sy in [20.5, -18.5]])
+    # 25 mm triple AA gun tubs flanking bow & stern overhangs
+    | add([pipe(0.84, 0.68, 0.56, segs=16, at=(sx * 5.45, sy, 6.42)) for sx in [-1, 1] for sy in [28.0, 6.5, -9.5, -28.0]])
+    | add([cyl(0.70, 0.22, segs=14, at=(sx * 5.45, sy, 6.46)) for sx in [-1, 1] for sy in [28.0, 6.5, -9.5, -28.0]])
+    | m_kure()
+)
+
+aa_guns = (
+    # Twin 12.7 cm gun shields & elevated barrels in main sponsons
+    union([box(1.18, 1.15, 0.80, at=(sx * 5.65, sy, 6.66)) for sx in [-1, 1] for sy in [20.5, -18.5]])
+    | add([cyl(0.068, 1.68, segs=8, axis=x, at=(sx * 6.32, sy + dy, 6.92), rot=(0, sx * -20, 0)) for sx in [-1, 1] for sy in [20.5, -18.5] for dy in [-0.20, 0.20]])
+    # 25 mm AA barrels on secondary tubs
+    | add([cyl(0.048, 0.96, segs=8, axis=x, at=(sx * 5.95, sy + dy, 6.92), rot=(0, sx * -22, 0)) for sx in [-1, 1] for sy in [28.0, 6.5, -9.5, -28.0] for dy in [-0.14, 0.0, 0.14]])
+    | m_gun()
+)
+
+# ==============================================================================
+# 8. STERN RADIO MASTS (Classic IJN Fleet Carrier Folding/Outboard Radio Masts)
+# ==============================================================================
+stern_radio_masts = (
+    # Mounting brackets tying radio masts cleanly into deck edge (z = 6.72 .. 7.18)
+    union([box(0.70, 0.42, 0.46, at=(sx * 5.20, my, 6.95)) for sx in [-1, 1] for my in [-24.5, -31.0]])
+    # Port & starboard tall outboard radio aerial masts (rotate FIRST around local origin, THEN move!)
+    # Base seated inside bracket at (sx * 5.38, -24.5, 6.95); tilted outward 12 deg -> tip at (sx * (5.38 + 7.2*sin(12)), -24.5, 6.95 + 7.2*cos(12))
+    | add([cone(0.12, 0.05, 7.20, segs=10) | rot(0, sx * 12, 0) | move(sx * (5.38 + 3.60 * sin(rad(12))), -24.5, 6.95 + 3.60 * cos(rad(12))) for sx in [-1, 1]])
+    # Second aft pair (length 6.20, tilted outward 10 deg, slightly aft 6 deg)
+    | add([cone(0.105, 0.045, 6.20, segs=10) | rot(-6, sx * 10, 0) | move(sx * (5.20 + 3.10 * sin(rad(10))), -31.0 - 3.10 * sin(rad(6)), 6.95 + 3.10 * cos(rad(10))) for sx in [-1, 1]])
+    # Crossed horizontal wire-aerial spreaders attached directly to outer mast tips
+    | add([cyl(0.040, 1.45, segs=8, axis=y, at=(sx * (5.38 + 7.00 * sin(rad(12))), -24.5, 6.95 + 7.00 * cos(rad(12)))) for sx in [-1, 1]])
+    | m_dark()
+)

@@ -1,0 +1,108 @@
+# WWII Severed Warship Bow Half (~18.2m long, pitched nose-up as if sinking)
+# Facing +Y, severed scorched bulkhead at rear (y=0), resting cleanly at z=0.0
+
+units("m")
+
+def m_red_oxide(g) = g | mat("hull_red_oxide", color=(0.44, 0.14, 0.11), metallic=0.18, roughness=0.72)
+def m_boot(g) = g | mat("hull_boot_dark", color=(0.09, 0.10, 0.11), metallic=0.30, roughness=0.65)
+def m_hull_grey(g) = g | mat("hull_navy_grey", color=(0.28, 0.31, 0.34), metallic=0.58, roughness=0.58)
+def m_char(g) = g | mat("hull_scorched", color=(0.11, 0.10, 0.10), metallic=0.35, roughness=0.88)
+def m_rust(g) = g | mat("hull_rust", color=(0.42, 0.21, 0.12), metallic=0.36, roughness=0.82)
+def m_deck(g) = g | mat("deck_weathered", color=(0.35, 0.28, 0.20), metallic=0.06, roughness=0.86)
+def m_iron(g) = g | mat("anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.78, roughness=0.54)
+
+# Smooth warship bow half waterline polygon (stern cut at y=0, pointed stem at y=length)
+def bow_poly(hb, len, flare_exp=0.72) = (
+    [(0.0, len)]
+    + [( hb * (1.0 - (i / 10.0) * (i / 10.0)) * flare_exp, len * (i / 10.0)) for i in [9, 8, 7, 6, 5, 4, 3, 2, 1]]
+    + [(hb, 0.0), (-hb, 0.0)]
+    + [(-hb * (1.0 - (i / 10.0) * (i / 10.0)) * flare_exp, len * (i / 10.0)) for i in [1, 2, 3, 4, 5, 6, 7, 8, 9]]
+)
+
+# Pitch nose +Y upward (~9.5 deg) with subtle list roll (3.5 deg), lifted so lowest keel sits at z=0.0
+def wreck_pose(g) = g | rot(9.5, 3.5, 0) | move(0.0, -8.5, 0.20)
+
+# 1. Lower red-oxide anti-fouling hull (keel -> waterline, smooth stacked slices)
+_lo_0 = extrude2d(bow_poly(1.25, 13.50, 0.85), 0.00, 0.34)
+_lo_1 = extrude2d(bow_poly(1.75, 14.05, 0.88), 0.30, 0.64)
+_lo_2 = extrude2d(bow_poly(2.18, 14.55, 0.91), 0.60, 0.96)
+_lo_3 = extrude2d(bow_poly(2.54, 15.05, 0.93), 0.92, 1.28)
+_lo_4 = extrude2d(bow_poly(2.76, 15.50, 0.94), 1.24, 1.60)
+_lo_5 = extrude2d(bow_poly(2.90, 15.92, 0.95), 1.56, 1.88)
+_skeg = box(0.32, 9.80, 0.42, at=(0.0, 5.10, 0.21))
+lower_hull_red = wreck_pose(_lo_0 | add(_lo_1) | add(_lo_2) | add(_lo_3) | add(_lo_4) | add(_lo_5) | add(_skeg) | smooth(40)) | m_red_oxide()
+
+# 2. Dark charcoal boot-topping waterline band
+_boot_0 = extrude2d(bow_poly(2.94, 16.25, 0.96), 1.82, 2.24)
+boot_stripe = wreck_pose(_boot_0 | smooth(35)) | m_boot()
+
+# 3. Dark naval grey flared upper hull rising to smooth sheer forecastle deck
+_up_0 = extrude2d(bow_poly(2.96, 16.40, 0.96), 2.18, 2.66)
+_up_1 = extrude2d(bow_poly(3.01, 16.82, 0.97), 2.62, 3.12)
+_up_2 = extrude2d(bow_poly(3.07, 17.24, 0.97), 3.08, 3.60)
+_up_3 = extrude2d(bow_poly(3.14, 17.66, 0.98), 3.56, 4.10)
+_up_4 = extrude2d(bow_poly(3.22, 18.08, 0.98), 4.06, 4.62)
+# Smooth clipper forecastle sheer lip flush with hull beam
+_sheer_fwd = extrude2d(bow_poly(3.24, 18.42, 0.98), 4.54, 4.96)
+# Side hull armored belt cheek strips & porthole rings
+_portholes = [
+    cyl(0.18, 0.14, segs=12, axis=x, at=(sx * 2.96, py, 3.35))
+    for sx in [-1, 1] for py in [2.6, 4.4, 6.2, 8.0]
+]
+upper_hull_grey = wreck_pose(_up_0 | add(_up_1) | add(_up_2) | add(_up_3) | add(_up_4) | add(_sheer_fwd) | add(_portholes) | smooth(40)) | m_hull_grey()
+
+# 4. Weathered forecastle deck, breakwater V-coaming, capstans & deck hatches
+_deck_main = extrude2d(bow_poly(3.02, 18.12, 0.97), 4.86, 5.06)
+_breakwater_l = box(2.55, 0.22, 0.56) | rot(0, 0, -28) | move(-1.02, 10.60, 5.30)
+_breakwater_r = box(2.55, 0.22, 0.56) | rot(0, 0, 28) | move(1.02, 10.60, 5.30)
+_capstan_l = cyl(0.36, 0.72, segs=16, z0=5.02, at=(-0.95, 12.60, 0.0)) | bevel(top_rim, 0.05, segs=1)
+_capstan_r = cyl(0.36, 0.72, segs=16, z0=5.02, at=(0.95, 12.60, 0.0)) | bevel(top_rim, 0.05, segs=1)
+_bollards = [
+    cyl(0.16, 0.42, segs=12, z0=5.02, at=(sx * 1.85, 11.30, 0.0)) for sx in [-1, 1]
+] + [
+    cyl(0.16, 0.42, segs=12, z0=5.02, at=(sx * 1.25, 14.30, 0.0)) for sx in [-1, 1]
+]
+_hatch = box(1.45, 1.85, 0.36, at=(0.0, 8.20, 5.14)) | bevel(top_rim, 0.05, segs=1)
+forecastle_deck = wreck_pose(_deck_main | add(_breakwater_l) | add(_breakwater_r) | add(_capstan_l) | add(_capstan_r) | add(_bollards) | add(_hatch)) | m_deck()
+
+# 5. Torn scorched bulkhead behind (y=0) with jagged bent hull plates & exposed ribs
+_bh_core = box(5.65, 0.48, 4.42, at=(0.0, -0.08, 2.38))
+_bh_ribs = [
+    box(0.18, 0.58, 4.10, at=(rx, -0.34, 2.30)) for rx in [-2.40, -1.60, -0.80, 0.0, 0.80, 1.60, 2.40]
+]
+_bh_decks = [
+    box(5.40, 1.15, 0.18, at=(0.0, -0.58, dz)) for dz in [1.85, 3.25]
+]
+# Jagged torn steel overhang plates projecting aft (-Y)
+_tear_1 = box(1.95, 1.65, 0.22) | rot(14, -12, 8) | move(-1.85, -0.78, 4.42)
+_tear_2 = box(1.75, 1.35, 0.20) | rot(-18, 16, -12) | move(1.70, -0.62, 4.25)
+_tear_3 = box(1.40, 1.85, 0.22) | rot(22, 6, 15) | move(0.15, -0.92, 4.55)
+_tear_side_l = box(0.24, 1.75, 2.65) | rot(0, 10, -14) | move(-2.95, -0.72, 3.35)
+_tear_side_r = box(0.24, 1.45, 2.25) | rot(0, -14, 11) | move(2.92, -0.55, 3.10)
+# Blasted forward gun turret barbette ring near severed rear
+_barbette = pipe(1.95, 1.48, 1.15, segs=20) | move(0.0, 4.10, 4.98)
+_mast_stump = cyl(0.16, 2.35, segs=12, z0=0.0) | rot(16, -10, 0) | move(0.0, 1.85, 4.98)
+torn_bulkhead = wreck_pose(
+    _bh_core | add(_bh_ribs) | add(_bh_decks)
+    | add(_tear_1) | add(_tear_2) | add(_tear_3)
+    | add(_tear_side_l) | add(_tear_side_r)
+    | add(_barbette) | add(_mast_stump)
+) | m_char()
+
+# 6. Rust patches & oxidized tear plates along upper rim and hawsepipes
+_rust_1 = box(0.26, 2.40, 0.95, at=(-2.96, 1.25, 4.15))
+_rust_2 = box(0.26, 2.20, 0.85, at=(2.96, 1.10, 4.05))
+_rust_3 = box(1.45, 0.26, 0.65, at=(0.0, 10.65, 5.38))
+_rust_4 = box(2.10, 1.40, 0.16, at=(-1.10, 2.40, 5.02))
+_hawse_l = pipe(0.42, 0.24, 0.26, segs=16) | rot(0, 90, 0) | rot(0, 0, -24) | move(-1.38, 13.65, 3.92)
+_hawse_r = pipe(0.42, 0.24, 0.26, segs=16) | rot(0, 90, 0) | rot(0, 0, 24) | move(1.38, 13.65, 3.92)
+rust_streaks = wreck_pose(_rust_1 | add(_rust_2) | add(_rust_3) | add(_rust_4) | add(_hawse_l) | add(_hawse_r)) | m_rust()
+
+# 7. Port & starboard stockless bower anchors snug against bow cheeks (zero floating!)
+def make_anchor(side) = (
+    cyl(0.11, 1.22, segs=10, z0=2.85, at=(side * 1.44, 13.52, 0.0))
+    | add(box(0.28, 1.06, 0.34, at=(side * 1.44, 13.52, 2.82)))
+    | add(box(0.22, 0.28, 0.82) | rot(-18, 0, 0) | move(side * 1.44, 13.08, 3.12))
+    | add(box(0.22, 0.28, 0.82) | rot(18, 0, 0) | move(side * 1.44, 13.96, 3.12))
+)
+anchor_gear = wreck_pose(make_anchor(-1) | add(make_anchor(1))) | m_iron()

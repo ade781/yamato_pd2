@@ -1,0 +1,148 @@
+# WWII Motor Torpedo Boat (PT Boat ~18 m length, ~4.4 m beam)
+# Convention: Z-up, +Y = bow, z = 0.0 = waterline, draft to z = -0.65
+
+units("m")
+
+# ---------- Parametric Planing V-Hull profiles (CCW in XY from +Z) ----------
+def pt_ring(k, y_bow, y_stern, s_aft=1.0) = [
+    (1.75 * k * s_aft, y_stern),
+    (2.12 * k, -4.5),
+    (2.20 * k, 0.0),
+    (1.98 * k, 3.6),
+    (1.30 * k, 6.3),
+    (0.42 * k, y_bow - 0.85),
+    (0.0, y_bow),
+    (-0.42 * k, y_bow - 0.85),
+    (-1.30 * k, 6.3),
+    (-1.98 * k, 3.6),
+    (-2.20 * k, 0.0),
+    (-2.12 * k, -4.5),
+    (-1.75 * k * s_aft, y_stern)
+]
+
+def pt_fore_ring(k, y_aft, y_bow) = [
+    (2.20 * k, y_aft),
+    (2.04 * k, 3.6),
+    (1.36 * k, 6.4),
+    (0.46 * k, y_bow - 0.8),
+    (0.0, y_bow),
+    (-0.46 * k, y_bow - 0.8),
+    (-1.36 * k, 6.4),
+    (-2.04 * k, 3.6),
+    (-2.20 * k, y_aft)
+]
+
+# ---------- 1. Planing V-Hull & Transom ----------
+hull_lower = loft([
+    (-0.65, pt_ring(0.56, 7.65, -8.85, 1.04)),
+    (-0.32, pt_ring(0.84, 8.35, -8.92, 1.02)),
+    (0.08,  pt_ring(0.99, 8.75, -8.98, 1.00))
+]) | mat("antifoul_red", color=(0.38, 0.14, 0.11), metallic=0.05, roughness=0.70) | group("hull")
+
+boot_topping = loft([
+    (0.00, pt_ring(0.995, 8.72, -8.99, 1.00)),
+    (0.18, pt_ring(1.005, 8.85, -9.00, 1.00))
+]) | mat("boot_dark", color=(0.12, 0.14, 0.14), metallic=0.08, roughness=0.62) | group("hull")
+
+hull_upper = loft([
+    (0.14, pt_ring(1.00, 8.82, -9.00, 1.00)),
+    (0.68, pt_ring(1.02, 9.00, -8.96, 1.00)),
+    (1.12, pt_ring(1.03, 9.15, -8.92, 1.00))
+]) | mat("pt_olive", color=(0.30, 0.38, 0.32), metallic=0.14, roughness=0.60) | group("hull")
+
+# Raised sleek foredeck step
+fore_deck_hull = loft([
+    (1.04, pt_fore_ring(1.00, 0.4, 9.10)),
+    (1.36, pt_fore_ring(1.01, 0.4, 9.25)),
+    (1.52, pt_fore_ring(1.01, 0.4, 9.35))
+]) | mat("pt_olive", color=(0.30, 0.38, 0.32), metallic=0.14, roughness=0.60) | group("hull")
+
+# Non-skid deck tops
+aft_deck_top = loft([
+    (1.06, pt_ring(0.96, 1.0, -8.78, 0.99)),
+    (1.15, pt_ring(0.96, 1.0, -8.78, 0.99))
+]) | mat("pt_deck", color=(0.22, 0.27, 0.24), metallic=0.06, roughness=0.74) | group("hull")
+
+fore_deck_top = loft([
+    (1.46, pt_fore_ring(0.96, 0.6, 9.05)),
+    (1.56, pt_fore_ring(0.96, 0.6, 9.05))
+]) | mat("pt_deck", color=(0.22, 0.27, 0.24), metallic=0.06, roughness=0.74) | group("hull")
+
+# Side spray rub-rails hugging the parallel midbody chine (no overhang gap)
+spray_rail_l = box(0.14, 6.4, 0.11) | move(-2.19, -1.6, 0.62) | mat("pt_dark", color=(0.18, 0.23, 0.19), metallic=0.18, roughness=0.58) | group("hull")
+spray_rail_r = box(0.14, 6.4, 0.11) | move(2.19, -1.6, 0.62) | mat("pt_dark", color=(0.18, 0.23, 0.19), metallic=0.18, roughness=0.58) | group("hull")
+
+# Underwater twin rudders & propellers
+rudder_l = box(0.08, 0.62, 0.56) | move(-0.82, -8.35, -0.45) | mat("antifoul_red", color=(0.36, 0.13, 0.10), metallic=0.12, roughness=0.68) | group("hull")
+rudder_r = box(0.08, 0.62, 0.56) | move(0.82, -8.35, -0.45) | mat("antifoul_red", color=(0.36, 0.13, 0.10), metallic=0.12, roughness=0.68) | group("hull")
+prop_shaft_l = cyl(0.045, 2.2, segs=8) | rot(90, 0, 0) | move(-0.82, -6.95, -0.50) | mat("gun_metal", color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.38) | group("hull")
+prop_shaft_r = cyl(0.045, 2.2, segs=8) | rot(90, 0, 0) | move(0.82, -6.95, -0.50) | mat("gun_metal", color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.38) | group("hull")
+prop_l = cyl(0.24, 0.10, segs=10) | rot(90, 0, 0) | move(-0.82, -7.95, -0.50) | mat("brass", color=(0.68, 0.53, 0.28), metallic=0.82, roughness=0.32) | group("hull")
+prop_r = cyl(0.24, 0.10, segs=10) | rot(90, 0, 0) | move(0.82, -7.95, -0.50) | mat("brass", color=(0.68, 0.53, 0.28), metallic=0.82, roughness=0.32) | group("hull")
+
+# ---------- 2. Angled Bridge, Day Cabin & Engine Vents ----------
+cabin_main = box(2.38, 6.45, 1.05) | bevel("vertical", 0.22) | deform("shear", axis="z", angle=14, dir="-y") | align_z0(1.08) | move(0.0, -0.35, 0.0) | mat("pt_olive", color=(0.33, 0.41, 0.35), metallic=0.14, roughness=0.58) | group("bridge")
+cabin_roof = box(2.44, 6.10, 0.14) | bevel("vertical", 0.20) | align_z0(2.08) | move(0.0, -0.45, 0.0) | mat("pt_dark", color=(0.22, 0.28, 0.24), metallic=0.12, roughness=0.68) | group("bridge")
+
+# Sloped open cockpit/bridge forward
+cockpit_base = box(1.96, 2.75, 0.72) | bevel("vertical", 0.25) | deform("shear", axis="z", angle=22, dir="-y") | align_z0(2.05) | move(0.0, 1.15, 0.0) | mat("pt_olive", color=(0.35, 0.43, 0.37), metallic=0.14, roughness=0.56) | group("bridge")
+windscreen = box(1.88, 1.35, 0.34) | bevel("vertical", 0.20) | deform("shear", axis="z", angle=22, dir="-y") | align_z0(2.38) | move(0.0, 1.82, 0.0) | mat("bridge_glass", color=(0.08, 0.14, 0.18), metallic=0.48, roughness=0.16) | group("bridge")
+cockpit_brow = box(2.02, 1.15, 0.12) | bevel("vertical", 0.18) | align_z0(2.72) | move(0.0, 1.35, 0.0) | mat("pt_dark", color=(0.18, 0.22, 0.19), metallic=0.14, roughness=0.66) | group("bridge")
+
+# Engine room clamshell air scoop vents
+vent_l0 = box(0.32, 0.62, 0.30) | align_z0(1.12) | move(-1.38, -1.65, 0.0) | mat("pt_dark", color=(0.16, 0.20, 0.17), metallic=0.25, roughness=0.58) | group("bridge")
+vent_r0 = box(0.32, 0.62, 0.30) | align_z0(1.12) | move(1.38, -1.65, 0.0) | mat("pt_dark", color=(0.16, 0.20, 0.17), metallic=0.25, roughness=0.58) | group("bridge")
+vent_l1 = box(0.32, 0.62, 0.30) | align_z0(1.12) | move(-1.38, -2.75, 0.0) | mat("pt_dark", color=(0.16, 0.20, 0.17), metallic=0.25, roughness=0.58) | group("bridge")
+vent_r1 = box(0.32, 0.62, 0.30) | align_z0(1.12) | move(1.38, -2.75, 0.0) | mat("pt_dark", color=(0.16, 0.20, 0.17), metallic=0.25, roughness=0.58) | group("bridge")
+
+# ---------- 3. Four Torpedo Tubes Angled Outward ----------
+# Port forward (l0) angled +11 deg outward
+torp_l0_tube = cyl(0.24, 4.35, segs=16) | rot(91, 0, 11) | move(-1.58, 2.25, 1.56) | mat("torp_olive", color=(0.22, 0.26, 0.22), metallic=0.45, roughness=0.46) | group("torpedoes")
+torp_l0_ring = cyl(0.28, 0.26, segs=16) | rot(91, 0, 11) | move(-1.98, 4.32, 1.52) | mat("gun_metal", color=(0.20, 0.22, 0.24), metallic=0.72, roughness=0.36) | group("torpedoes")
+torp_l0_head = sphere(0.20, segs=12, rings=8) | move(-2.00, 4.44, 1.52) | mat("copper_tip", color=(0.66, 0.44, 0.24), metallic=0.78, roughness=0.32) | group("torpedoes")
+torp_l0_rack = box(0.48, 2.20, 0.34) | rot(0, 0, 11) | move(-1.55, 2.15, 1.32) | mat("gun_metal", color=(0.22, 0.24, 0.25), metallic=0.60, roughness=0.46) | group("torpedoes")
+
+# Starboard forward (r0) angled -11 deg outward
+torp_r0_tube = cyl(0.24, 4.35, segs=16) | rot(91, 0, -11) | move(1.58, 2.25, 1.56) | mat("torp_olive", color=(0.22, 0.26, 0.22), metallic=0.45, roughness=0.46) | group("torpedoes")
+torp_r0_ring = cyl(0.28, 0.26, segs=16) | rot(91, 0, -11) | move(1.98, 4.32, 1.52) | mat("gun_metal", color=(0.20, 0.22, 0.24), metallic=0.72, roughness=0.36) | group("torpedoes")
+torp_r0_head = sphere(0.20, segs=12, rings=8) | move(2.00, 4.44, 1.52) | mat("copper_tip", color=(0.66, 0.44, 0.24), metallic=0.78, roughness=0.32) | group("torpedoes")
+torp_r0_rack = box(0.48, 2.20, 0.34) | rot(0, 0, -11) | move(1.55, 2.15, 1.32) | mat("gun_metal", color=(0.22, 0.24, 0.25), metallic=0.60, roughness=0.46) | group("torpedoes")
+
+# Port aft (l1) angled +9 deg outward
+torp_l1_tube = cyl(0.24, 4.35, segs=16) | rot(91, 0, 9) | move(-1.74, -2.55, 1.44) | mat("torp_olive", color=(0.22, 0.26, 0.22), metallic=0.45, roughness=0.46) | group("torpedoes")
+torp_l1_ring = cyl(0.28, 0.26, segs=16) | rot(91, 0, 9) | move(-2.08, -0.46, 1.40) | mat("gun_metal", color=(0.20, 0.22, 0.24), metallic=0.72, roughness=0.36) | group("torpedoes")
+torp_l1_head = sphere(0.20, segs=12, rings=8) | move(-2.10, -0.34, 1.40) | mat("copper_tip", color=(0.66, 0.44, 0.24), metallic=0.78, roughness=0.32) | group("torpedoes")
+torp_l1_rack = box(0.48, 2.20, 0.36) | rot(0, 0, 9) | move(-1.70, -2.65, 1.20) | mat("gun_metal", color=(0.22, 0.24, 0.25), metallic=0.60, roughness=0.46) | group("torpedoes")
+
+# Starboard aft (r1) angled -9 deg outward
+torp_r1_tube = cyl(0.24, 4.35, segs=16) | rot(91, 0, -9) | move(1.74, -2.55, 1.44) | mat("torp_olive", color=(0.22, 0.26, 0.22), metallic=0.45, roughness=0.46) | group("torpedoes")
+torp_r1_ring = cyl(0.28, 0.26, segs=16) | rot(91, 0, -9) | move(2.08, -0.46, 1.40) | mat("gun_metal", color=(0.20, 0.22, 0.24), metallic=0.72, roughness=0.36) | group("torpedoes")
+torp_r1_head = sphere(0.20, segs=12, rings=8) | move(2.10, -0.34, 1.40) | mat("copper_tip", color=(0.66, 0.44, 0.24), metallic=0.78, roughness=0.32) | group("torpedoes")
+torp_r1_rack = box(0.48, 2.20, 0.36) | rot(0, 0, -9) | move(1.70, -2.65, 1.20) | mat("gun_metal", color=(0.22, 0.24, 0.25), metallic=0.60, roughness=0.46) | group("torpedoes")
+
+# ---------- 4. Forward & Aft Gun Tubs ----------
+# Forward twin .50-cal / 20mm gun tub
+tub_f_wall = pipe(0.84, 0.70, 0.56, segs=20) | align_z0(1.48) | move(0.0, 5.25, 0.0) | mat("pt_olive", color=(0.33, 0.41, 0.35), metallic=0.18, roughness=0.56) | group("gun_tub_f")
+tub_f_ped = cyl(0.22, 0.78, segs=12) | align_z0(1.48) | move(0.0, 5.25, 0.0) | mat("gun_metal", color=(0.22, 0.24, 0.26), metallic=0.68, roughness=0.40) | group("gun_tub_f")
+tub_f_b_l = cyl(0.055, 1.55, segs=8) | rot(80, 0, 0) | move(-0.14, 5.92, 2.38) | mat("gun_metal", color=(0.18, 0.20, 0.22), metallic=0.75, roughness=0.35) | group("gun_tub_f")
+tub_f_b_r = cyl(0.055, 1.55, segs=8) | rot(80, 0, 0) | move(0.14, 5.92, 2.38) | mat("gun_metal", color=(0.18, 0.20, 0.22), metallic=0.75, roughness=0.35) | group("gun_tub_f")
+
+# Aft Bofors 40mm / 20mm gun tub
+tub_r_wall = pipe(0.95, 0.80, 0.62, segs=20) | align_z0(1.10) | move(0.0, -6.15, 0.0) | mat("pt_olive", color=(0.33, 0.41, 0.35), metallic=0.18, roughness=0.56) | group("gun_tub_r")
+tub_r_ped = cyl(0.26, 0.88, segs=12) | align_z0(1.10) | move(0.0, -6.15, 0.0) | mat("gun_metal", color=(0.22, 0.24, 0.26), metallic=0.68, roughness=0.40) | group("gun_tub_r")
+tub_r_shield = box(0.92, 0.16, 0.66) | rot(16, 0, 0) | move(0.0, -6.48, 2.02) | mat("pt_dark", color=(0.20, 0.24, 0.21), metallic=0.38, roughness=0.50) | group("gun_tub_r")
+tub_r_barrel = cyl(0.075, 2.35, segs=10) | rot(-76, 0, 0) | move(0.0, -7.25, 2.24) | mat("gun_metal", color=(0.18, 0.20, 0.22), metallic=0.75, roughness=0.35) | group("gun_tub_r")
+
+# ---------- 5. Short Radar Mast & Transom Exhausts ----------
+mast_pole = cone(0.11, 0.06, 2.95, segs=10) | deform("shear", axis="z", angle=12, dir="-y") | align_z0(2.14) | move(0.0, 0.05, 0.0) | mat("pt_dark", color=(0.20, 0.24, 0.21), metallic=0.48, roughness=0.45) | group("mast")
+mast_yard = cyl(0.045, 1.85, segs=8) | rot(0, 90, 0) | move(0.0, -0.35, 4.18) | mat("gun_metal", color=(0.26, 0.29, 0.30), metallic=0.58, roughness=0.42) | group("mast")
+radar_bar = box(1.22, 0.18, 0.14) | move(0.0, -0.52, 5.05) | mat("gun_metal", color=(0.30, 0.34, 0.35), metallic=0.62, roughness=0.40) | group("mast")
+
+# Iconic triple stern transom exhaust mufflers
+exh_l = cyl(0.20, 0.72, segs=14) | rot(90, 0, 0) | move(-0.95, -9.18, 0.42) | mat("soot_iron", color=(0.16, 0.16, 0.17), metallic=0.58, roughness=0.56) | group("transom")
+exh_c = cyl(0.20, 0.72, segs=14) | rot(90, 0, 0) | move(0.0, -9.18, 0.42) | mat("soot_iron", color=(0.16, 0.16, 0.17), metallic=0.58, roughness=0.56) | group("transom")
+exh_r = cyl(0.20, 0.72, segs=14) | rot(90, 0, 0) | move(0.95, -9.18, 0.42) | mat("soot_iron", color=(0.16, 0.16, 0.17), metallic=0.58, roughness=0.56) | group("transom")
+
+# Aft depth charge drums flanking transom
+dc_l = cyl(0.24, 0.62, segs=12) | rot(0, 90, 0) | move(-1.38, -7.85, 1.38) | mat("gun_metal", color=(0.24, 0.27, 0.26), metallic=0.55, roughness=0.48) | group("transom")
+dc_r = cyl(0.24, 0.62, segs=12) | rot(0, 90, 0) | move(1.38, -7.85, 1.38) | mat("gun_metal", color=(0.24, 0.27, 0.26), metallic=0.55, roughness=0.48) | group("transom")

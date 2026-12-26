@@ -1,0 +1,387 @@
+# Mitsubishi A6M Zero — WWII IJN Carrier Fighter (Showcase Scale: ~4.3 m long, ~5.2 m wingspan)
+# Sculta Z-up, +Y = Nose / Forward flight direction (Godot -Z), CG centered near (0,0,0)
+# Parts: fuselage (w/ cowling, radial engine, greenhouse canopy, drop tank), wings (low elliptical w/ Hinomaru),
+#        tail, propeller (3 blades + spinner pivoted at nose axis for Godot spin animation).
+# All parts watertight, zero non-manifold edges.
+
+units("m")
+
+# --- Material Macros (always invoke with parentheses: | m_foo()) ---
+def m_green(g)   = g | mat("IJNDarkGreen", color=(0.14, 0.22, 0.16), metallic=0.22, roughness=0.40)
+def m_belly(g)   = g | mat("IJNAshGrey",   color=(0.48, 0.51, 0.44), metallic=0.18, roughness=0.46)
+def m_cowl(g)    = g | mat("CowlBlueBlk",  color=(0.07, 0.08, 0.11), metallic=0.34, roughness=0.32)
+def m_hino(g)    = g | mat("HinomaruRed",  color=(0.78, 0.12, 0.12), metallic=0.05, roughness=0.46)
+def m_white(g)   = g | mat("RoundelWhite", color=(0.90, 0.89, 0.86), metallic=0.04, roughness=0.48)
+def m_glass(g)   = g | mat("CanopyGlass",  color=(0.06, 0.13, 0.18), metallic=0.22, roughness=0.09)
+def m_metal(g)   = g | mat("AlloyMetal",   color=(0.64, 0.66, 0.68), metallic=0.82, roughness=0.26)
+def m_dark(g)    = g | mat("DarkSteel",    color=(0.12, 0.13, 0.15), metallic=0.68, roughness=0.42)
+def m_yellow(g)  = g | mat("PropTipYlw",   color=(0.92, 0.74, 0.10), metallic=0.06, roughness=0.42)
+def m_exhaust(g) = g | mat("ExhaustIron",  color=(0.24, 0.17, 0.13), metallic=0.72, roughness=0.56)
+
+# Helper: elliptical cross-section loop in XY plane (for loft along Z -> rotated -90 X to Y)
+def oval(rx, rz, segs=24, z_off=0) = [(rx * cos(i * 2 * pi / segs), -z_off + rz * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# Helper: NACA airfoil loop in (x=-thickness, y=chord) for wing loft along Z -> rotated ry=+90 to X
+def naca_foil(c, t, le_y, z_off=0, n=8) = [(-(z_off + t * 0.54 * sin(pi * i / n) * (0.72 + 0.28 * cos(pi * i / n))), le_y - c * (0.5 - 0.5 * cos(pi * i / n))) for i in range(n + 1)] + [(-(z_off - t * 0.34 * sin(pi * (n - j) / n) * (0.72 + 0.28 * cos(pi * (n - j) / n))), le_y - c * (0.5 - 0.5 * cos(pi * (n - j) / n))) for j in range(1, n)]
+
+# ==============================================================================
+# 1. FUSELAGE (y from -1.96 tail cone to +1.76 radial cowling lip)
+# ==============================================================================
+_fuse_main = (
+    loft([
+        (-1.96, oval(0.065, 0.13, 24, 0.05)),
+        (-1.55, oval(0.135, 0.20, 24, 0.04)),
+        (-1.00, oval(0.215, 0.265, 24, 0.02)),
+        (-0.45, oval(0.285, 0.315, 24, 0.00)),
+        ( 0.10, oval(0.320, 0.335, 24, 0.00)),
+        ( 0.68, oval(0.335, 0.345, 24, 0.00)),
+        ( 1.18, oval(0.340, 0.345, 24, 0.00)),
+        ( 1.56, oval(0.325, 0.325, 24, 0.00)),
+        ( 1.66, oval(0.270, 0.270, 24, 0.00)),
+    ])
+    | rot(-90, 0, 0)
+    | m_green()
+    | smooth(42)
+)
+
+# Subtle lighter IJN ash-grey underside fairing hugging fuselage belly
+_fuse_belly = (
+    loft([
+        (-1.55, oval(0.10, 0.05, 18, -0.15)),
+        (-0.95, oval(0.17, 0.065, 18, -0.22)),
+        (-0.35, oval(0.22, 0.072, 18, -0.27)),
+        ( 0.25, oval(0.25, 0.072, 18, -0.29)),
+        ( 0.90, oval(0.25, 0.068, 18, -0.30)),
+        ( 1.38, oval(0.20, 0.050, 18, -0.28)),
+    ])
+    | rot(-90, 0, 0)
+    | m_belly()
+    | smooth(42)
+)
+
+# Sleek iconic blue-black Zero radial cowling with recessed engine opening
+_cowl = (
+    revolve([
+        (0.18, 1.52),
+        (0.325, 1.52),
+        (0.348, 1.60),
+        (0.328, 1.72),
+        (0.285, 1.765),
+        (0.235, 1.760),
+        (0.215, 1.70),
+        (0.215, 1.56),
+        (0.18, 1.56),
+    ], segs=28)
+    | rot(-90, 0, 0)
+    | m_cowl()
+    | smooth(44)
+)
+
+# Dorsal cowling carburetor scoop (classic Zero nose intake lip!)
+_carb_scoop = (
+    box(0.11, 0.42, 0.075)
+    | bevel("all", 0.02, segs=2)
+    | move(0, 1.34, 0.352)
+    | m_cowl()
+)
+
+# Twin 7.7 mm cowling MG trough channels
+_mg_troughs = union([
+    cyl(0.018, 0.36, segs=8, axis=y, at=(sx * 0.11, 1.24, 0.325))
+    for sx in [-1, 1]
+]) | m_dark()
+
+# Sakae twin-row 14-cylinder radial engine face recessed behind cowling lip
+_eng_core = cyl(0.23, 0.14, segs=24, axis=y, at=(0, 1.60, 0)) | m_dark()
+_eng_cyls = union([
+    cyl(0.044, 0.11, segs=10, axis=z)
+    | move(0, 0, 0.185)
+    | rot(0, i * 40, 0)
+    | move(0, 1.63, 0)
+    for i in range(9)
+]) | m_metal()
+
+# Side exhaust collector stubs (2 per side aft of cowl lip)
+_exhaust_r = union([
+    cyl(0.024, 0.13, segs=10, axis=x) | rot(0, 0, -18) | move(0.34, 1.02 - i * 0.14, -0.06 - i * 0.02)
+    for i in range(2)
+]) | m_exhaust()
+_exhaust_l = _exhaust_r | mirror("x")
+
+# Iconic long framed Zero greenhouse bubble canopy
+_canopy_glass = (
+    loft([
+        (-0.88, oval(0.09, 0.10, 20, 0.00)),
+        (-0.56, oval(0.155, 0.175, 20, 0.02)),
+        (-0.18, oval(0.175, 0.215, 20, 0.03)),
+        ( 0.18, oval(0.165, 0.205, 20, 0.025)),
+        ( 0.44, oval(0.125, 0.140, 20, 0.00)),
+        ( 0.58, oval(0.075, 0.055, 20, -0.02)),
+    ])
+    | rot(-90, 0, 0)
+    | move(0, 0, 0.305)
+    | m_glass()
+    | smooth(48)
+)
+
+# Greenhouse multi-ribbed canopy hoops (distinctive Zero birdcage!)
+_canopy_frames = (
+    union([
+        torus(r, 0.015, segs=20, rings=8)
+        | scale(1.0, sy, 1.0)
+        | rot(90, 0, 0)
+        | move(0, fy, fz)
+        for (r, sy, fy, fz) in [
+            (0.145, 1.05,  0.34, 0.32),
+            (0.172, 1.12,  0.14, 0.34),
+            (0.176, 1.15, -0.14, 0.34),
+            (0.162, 1.10, -0.44, 0.33),
+            (0.128, 1.02, -0.68, 0.31),
+        ]
+    ])
+    # Longitudinal canopy spine rail seated flush across central hoops
+    | add(box(0.024, 0.62, 0.022, at=(0, -0.15, 0.515)))
+    | m_green()
+)
+
+# Slender tapering dorsal turtledeck behind canopy into vertical fin
+_turtledeck = (
+    loft([
+        (-1.68, [(-0.035, -0.04), (0.035, -0.04), (0.018, 0.09), (-0.018, 0.09)]),
+        (-1.18, [(-0.085, -0.04), (0.085, -0.04), (0.045, 0.16), (-0.045, 0.16)]),
+        (-0.70, [(-0.125, -0.02), (0.125, -0.02), (0.075, 0.21), (-0.075, 0.21)]),
+    ])
+    | rot(-90, 0, 0)
+    | move(0, 0, 0.21)
+    | m_green()
+    | smooth(36)
+)
+
+# Tall forward-leaning dorsal radio mast seated directly into fuselage behind canopy
+_ant_mast = box(0.020, 0.052, 0.34) | rot(-14, 0, 0) | move(0, -0.82, 0.48) | m_dark()
+
+# Streamlined ventral centerline drop tank (classic long-range A6M Zero cue!)
+_drop_tank = (
+    loft([
+        (-0.62, oval(0.028, 0.028, 18, 0)),
+        (-0.38, oval(0.115, 0.105, 18, 0)),
+        (-0.06, oval(0.155, 0.140, 18, 0)),
+        ( 0.30, oval(0.155, 0.140, 18, 0)),
+        ( 0.56, oval(0.115, 0.105, 18, 0)),
+        ( 0.72, oval(0.040, 0.040, 18, 0)),
+    ])
+    | rot(-90, 0, 0)
+    | move(0, 0.14, -0.505)
+    | add(box(0.055, 0.42, 0.15, at=(0, 0.14, -0.35)))
+    | m_belly()
+    | smooth(42)
+)
+
+# Side Fuselage Hinomaru Roundels (crisp white surround + bold red sun disc)
+_fus_ring_r = cyl(0.172, 0.028, segs=24, axis=x, at=(0.242, -0.92, 0.04)) | m_white()
+_fus_dot_r  = cyl(0.142, 0.036, segs=24, axis=x, at=(0.245, -0.92, 0.04)) | m_hino()
+_fus_insig  = _fus_ring_r | add(_fus_dot_r) | add(_fus_ring_r | mirror("x")) | add(_fus_dot_r | mirror("x"))
+
+# Tailhook strut tucked neatly beneath tail cone
+_tailhook = box(0.028, 0.34, 0.038) | rot(6, 0, 0) | move(0, -1.66, -0.11) | m_dark()
+
+fuselage = (
+    _fuse_main
+    | add(_fuse_belly)
+    | add(_cowl)
+    | add(_carb_scoop)
+    | add(_mg_troughs)
+    | add(_eng_core)
+    | add(_eng_cyls)
+    | add(_exhaust_r)
+    | add(_exhaust_l)
+    | add(_canopy_glass)
+    | add(_canopy_frames)
+    | add(_turtledeck)
+    | add(_ant_mast)
+    | add(_drop_tank)
+    | add(_fus_insig)
+    | add(_tailhook)
+    | smooth(40)
+)
+
+# ==============================================================================
+# 2. WINGS — CRISP LOW ELLIPTICAL ZERO WINGS (+5.5 deg gentle dihedral)
+# ==============================================================================
+_wing_r_body = (
+    loft([
+        # span_x, naca_foil(chord, thick, le_y, z_off)
+        (0.06, naca_foil(1.14, 0.19, 0.64, -0.20)),
+        (0.45, naca_foil(1.08, 0.17, 0.61, -0.16)),
+        (0.95, naca_foil(0.98, 0.145, 0.56, -0.11)),
+        (1.48, naca_foil(0.84, 0.115, 0.49, -0.055)),
+        (1.98, naca_foil(0.68, 0.088, 0.41, -0.005)),
+        (2.36, naca_foil(0.48, 0.060, 0.30,  0.034)),
+        (2.54, naca_foil(0.28, 0.036, 0.19,  0.052)),
+        (2.62, naca_foil(0.14, 0.020, 0.11,  0.060)),
+    ])
+    | rot(0, 90, 0)
+    | m_green()
+    | smooth(44)
+)
+
+# Lighter ash-grey wing lower skin panel (thin flush underside layer)
+_wing_r_belly = (
+    loft([
+        (0.22, naca_foil(0.98, 0.06, 0.56, -0.235)),
+        (0.95, naca_foil(0.88, 0.05, 0.51, -0.155)),
+        (1.80, naca_foil(0.66, 0.038, 0.41, -0.048)),
+        (2.38, naca_foil(0.38, 0.026, 0.25,  0.016)),
+    ])
+    | rot(0, 90, 0)
+    | m_belly()
+    | smooth(40)
+)
+
+# Prominent 20 mm Type 99 wing cannon barrels peeking from mid-wing leading edge
+_cannon_r = cyl(0.018, 0.24, segs=10, axis=y, at=(1.08, 0.61, -0.10)) | m_dark()
+
+# Subtle landing-gear wheel fairing blisters beneath inner wing roots
+_gear_blister_r = (
+    loft([
+        (-0.08, oval(0.075, 0.042, 14, 0)),
+        ( 0.20, oval(0.095, 0.055, 14, 0)),
+        ( 0.48, oval(0.065, 0.038, 14, 0)),
+    ])
+    | rot(-90, 0, 0)
+    | move(0.62, 0.18, -0.225)
+    | m_belly()
+    | smooth(36)
+)
+
+# Upper & lower wing Hinomaru roundels (seated razor-flush with +4.2 deg dihedral!)
+_hino_top_r = (
+    cyl(0.285, 0.024, segs=24, axis=z)
+    | rot(0, -4.2, 0)
+    | move(1.62, 0.08, 0.008)
+    | m_white()
+)
+_hino_top_dot_r = (
+    cyl(0.248, 0.030, segs=24, axis=z)
+    | rot(0, -4.2, 0)
+    | move(1.62, 0.08, 0.010)
+    | m_hino()
+)
+_hino_bot_dot_r = (
+    cyl(0.252, 0.026, segs=24, axis=z)
+    | rot(0, -4.2, 0)
+    | move(1.62, 0.08, -0.068)
+    | m_hino()
+)
+
+_wing_r_all = (
+    _wing_r_body
+    | add(_wing_r_belly)
+    | add(_cannon_r)
+    | add(_gear_blister_r)
+    | add(_hino_top_r)
+    | add(_hino_top_dot_r)
+    | add(_hino_bot_dot_r)
+)
+
+wings = (
+    _wing_r_all
+    | add(_wing_r_all | mirror("x"))
+    | smooth(42)
+)
+
+# ==============================================================================
+# 3. TAIL (Horizontal Stabilizers + Crisp Rounded Vertical Fin & Rudder)
+# ==============================================================================
+_hstab_r = (
+    loft([
+        (0.02, naca_foil(0.64, 0.088, -1.32, 0.06)),
+        (0.42, naca_foil(0.54, 0.072, -1.36, 0.06)),
+        (0.78, naca_foil(0.38, 0.050, -1.42, 0.06)),
+        (0.92, naca_foil(0.20, 0.028, -1.48, 0.06)),
+    ])
+    | rot(0, 90, 0)
+    | m_green()
+    | smooth(40)
+)
+
+_vfin = (
+    loft([
+        (0.06, [(-0.072, -1.20), (0.072, -1.20), (0.062, -1.56), (0.028, -1.96), (-0.028, -1.96), (-0.062, -1.56)]),
+        (0.38, [(-0.056, -1.38), (0.056, -1.38), (0.048, -1.66), (0.022, -1.94), (-0.022, -1.94), (-0.048, -1.66)]),
+        (0.68, [(-0.038, -1.54), (0.038, -1.54), (0.032, -1.74), (0.016, -1.89), (-0.016, -1.89), (-0.032, -1.74)]),
+        (0.84, [(-0.022, -1.66), (0.022, -1.66), (0.018, -1.78), (0.008, -1.85), (-0.008, -1.85), (-0.018, -1.78)]),
+    ])
+    | m_green()
+    | smooth(38)
+)
+
+# Subtle red tail identification stripe across vertical fin
+_tail_band = (
+    loft([
+        (0.46, [(-0.052, -1.44), (0.052, -1.44), (0.044, -1.72), (0.024, -1.93), (-0.024, -1.93), (-0.044, -1.72)]),
+        (0.56, [(-0.046, -1.49), (0.046, -1.49), (0.040, -1.74), (0.020, -1.91), (-0.020, -1.91), (-0.040, -1.74)]),
+    ])
+    | m_hino()
+)
+
+tail = (
+    _hstab_r
+    | add(_hstab_r | mirror("x"))
+    | add(_vfin)
+    | add(_tail_band)
+    | smooth(38)
+)
+
+# ==============================================================================
+# 4. PROPELLER — 3 Slender Tapered Blades + Spinner at Nose Axis (0, 1.80, 0)
+# ==============================================================================
+_prop_y = 1.80
+
+_spinner = (
+    revolve([
+        (0.0,   0.36),
+        (0.052, 0.29),
+        (0.102, 0.19),
+        (0.128, 0.06),
+        (0.128, -0.05),
+        (0.0,   -0.05),
+    ], segs=24)
+    | rot(-90, 0, 0)
+    | move(0, _prop_y, 0)
+    | m_metal()
+    | smooth(48)
+)
+
+_blade_base = (
+    loft([
+        (0.08, [(-0.028, -0.022), (0.028, -0.022), (0.032, 0.022), (-0.032, 0.022)]),
+        (0.24, [(-0.058, -0.016), (0.058, -0.016), (0.054, 0.016), (-0.054, 0.016)]),
+        (0.58, [(-0.072, -0.012), (0.072, -0.012), (0.066, 0.012), (-0.066, 0.012)]),
+        (0.84, [(-0.056, -0.009), (0.056, -0.009), (0.050, 0.009), (-0.050, 0.009)]),
+        (0.95, [(-0.028, -0.007), (0.028, -0.007), (0.024, 0.007), (-0.024, 0.007)]),
+    ])
+    | rot(0, 0, 22)
+    | m_dark()
+    | smooth(36)
+)
+
+_tip_base = (
+    loft([
+        (0.86, [(-0.052, -0.010), (0.052, -0.010), (0.046, 0.010), (-0.046, 0.010)]),
+        (0.96, [(-0.026, -0.008), (0.026, -0.008), (0.022, 0.008), (-0.022, 0.008)]),
+    ])
+    | rot(0, 0, 22)
+    | m_yellow()
+    | smooth(36)
+)
+
+_one_blade = _blade_base | add(_tip_base)
+_blades = [_one_blade | rot(0, i * 120, 0) | move(0, _prop_y + 0.02, 0) for i in range(3)]
+
+propeller = (
+    _spinner
+    | add(_blades)
+    | pivot((0, _prop_y, 0))
+    | smooth(40)
+)

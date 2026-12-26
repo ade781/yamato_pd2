@@ -1,0 +1,598 @@
+# Aft Seaplane Hangar Interior (Yamato Full Cutaway)
+# Coordinate system: Sculta Z-up, +Y = Bow Forward (-> -Z in Godot Y-up)
+# Exact bounding-box contract:
+#   X = -8.60 .. +8.60 (width 17.2 m)
+#   Y = -172.00 .. -140.00 (length 32.0 m, aft of Barbette #3)
+#   Z = -1.80 .. +4.50 (floor walking surface z = -1.80, slab below to -1.96)
+#   Open top (+Z) and starboard side (+X) for cutaway view.
+
+# ---------------- Materials ----------------
+def mat_deck(m) = m | mat("m_deck_steel", color=(0.20, 0.23, 0.27), metallic=0.65, roughness=0.62)
+def mat_rail(m) = m | mat("m_rail_steel", color=(0.60, 0.63, 0.68), metallic=0.88, roughness=0.28)
+def mat_yellow(m) = m | mat("m_safety_yellow", color=(0.90, 0.69, 0.14), metallic=0.12, roughness=0.50)
+def mat_wall(m) = m | mat("m_hull_wall", color=(0.36, 0.39, 0.43), metallic=0.45, roughness=0.60)
+def mat_rib(m) = m | mat("m_hull_rib", color=(0.25, 0.28, 0.32), metallic=0.62, roughness=0.48)
+def mat_hatch(m) = m | mat("m_hatch_green", color=(0.26, 0.37, 0.29), metallic=0.35, roughness=0.54)
+def mat_brass(m) = m | mat("m_brass", color=(0.78, 0.58, 0.25), metallic=0.86, roughness=0.28)
+def mat_crane(m) = m | mat("m_crane_yellow", color=(0.84, 0.54, 0.12), metallic=0.32, roughness=0.44)
+def mat_iron(m) = m | mat("m_dark_iron", color=(0.15, 0.16, 0.19), metallic=0.76, roughness=0.42)
+def mat_wood(m) = m | mat("m_wood_top", color=(0.50, 0.34, 0.20), metallic=0.05, roughness=0.76)
+def mat_wing(m) = m | mat("m_wing_alu", color=(0.45, 0.50, 0.45), metallic=0.58, roughness=0.40)
+def mat_prop(m) = m | mat("m_prop_bronze", color=(0.74, 0.54, 0.24), metallic=0.88, roughness=0.26)
+def mat_ord(m) = m | mat("m_ordnance_olive", color=(0.29, 0.35, 0.25), metallic=0.42, roughness=0.48)
+def mat_red(m) = m | mat("m_drum_red", color=(0.62, 0.19, 0.15), metallic=0.30, roughness=0.52)
+def mat_blue(m) = m | mat("m_drum_blue", color=(0.20, 0.35, 0.50), metallic=0.35, roughness=0.48)
+def mat_lamp(m) = m | mat("m_lamp_warm", color=(1.00, 0.88, 0.62), metallic=0.0, roughness=0.18, emissive=(1.00, 0.72, 0.30))
+
+# ---------------- Exact Box Helper ----------------
+def b(x0, x1, y0, y1, z0, z1) = box(x1 - x0, y1 - y0, z1 - z0, at=((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5))
+
+# Datum constants
+FLOOR_Z = -1.80
+WALL_TOP = 4.50
+CRANE_RAIL_Z = 3.85
+
+# =====================================================================
+# 1. HANGAR FLOOR & RAILS (hangar_floor_rails)
+#    Floor top walking surface sits at z = -1.80 (slab z = -1.96 .. -1.80)
+#    Track A (Port) center X = -2.20, gauge 2.20 (rails at -3.30, -1.10)
+#    Track B (Stbd) center X = +3.80, gauge 2.20 (rails at +2.70, +4.90)
+#    Turntable A center: (-2.20, -163.00, -1.80)
+#    Turntable B center: (+3.80, -149.00, -1.80)
+# =====================================================================
+floor_slab = b(-8.60, 8.60, -172.00, -140.00, -1.96, FLOOR_Z) | mat_deck()
+
+# Anti-slip deck tread ribs (subtle recessed-feel deck strips)
+floor_treads = union([
+  b(-5.20, -4.90, -171.20, -141.20, FLOOR_Z - 0.005, FLOOR_Z + 0.008),
+  b(0.55, 1.05, -171.20, -141.20, FLOOR_Z - 0.005, FLOOR_Z + 0.008),
+  b(6.50, 7.10, -171.20, -141.20, FLOOR_Z - 0.005, FLOOR_Z + 0.008)
+]) | mat_rib()
+
+# Turntable circular steel decks (low-profile flush disks, top at -1.785)
+def turntable_disk(cx, cy) = union([
+  cyl(2.25, 0.030, segs=36, at=(cx, cy, FLOOR_Z + 0.005)),
+  cyl(0.45, 0.042, segs=24, at=(cx, cy, FLOOR_Z + 0.011))
+])
+
+floor_turntables = union([
+  turntable_disk(-2.20, -163.00),
+  turntable_disk(3.80, -149.00)
+]) | mat_rib()
+
+# Yellow safety guide rings & lane markings around rails + cutaway edge
+floor_guides = union([
+  # Cutaway starboard edge hazard line
+  b(8.10, 8.32, -171.60, -140.80, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  # Track A side lines
+  b(-4.35, -4.20, -171.20, -141.20, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(-0.20, -0.05, -171.20, -141.20, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  # Track B side lines
+  b(1.65, 1.80, -171.20, -141.20, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(5.80, 5.95, -171.20, -141.20, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  # Cross transfer guide bars at y = -156.0
+  b(-4.20, 5.95, -157.85, -157.70, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(-4.20, 5.95, -154.30, -154.15, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  # Turntable rings
+  pipe(2.42, 2.26, 0.014, segs=36, at=(-2.20, -163.00, FLOOR_Z + 0.003)),
+  pipe(2.42, 2.26, 0.014, segs=36, at=(3.80, -149.00, FLOOR_Z + 0.003)),
+  # Dashed centerline arrows in walkways
+  b(-2.26, -2.14, -159.50, -158.30, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(-2.26, -2.14, -152.50, -151.30, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(-2.26, -2.14, -146.50, -145.30, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(3.74, 3.86, -167.50, -166.30, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(3.74, 3.86, -161.50, -160.30, FLOOR_Z - 0.004, FLOOR_Z + 0.010),
+  b(3.74, 3.86, -145.50, -144.30, FLOOR_Z - 0.004, FLOOR_Z + 0.010)
+]) | mat_yellow()
+
+# Longitudinal aircraft handling rails (Track A & B) + cross-transfer rails + aft bumper stops
+def twin_rail(cx) = union([
+  b(cx - 1.155, cx - 1.045, -171.00, -141.00, FLOOR_Z - 0.005, FLOOR_Z + 0.055),
+  b(cx + 1.045, cx + 1.155, -171.00, -141.00, FLOOR_Z - 0.005, FLOOR_Z + 0.055)
+])
+
+floor_rail_steel = union([
+  twin_rail(-2.20),
+  twin_rail(3.80),
+  # Cross-transfer connector rails between Track A and Track B at y = -156.0
+  b(-3.35, 4.95, -157.15, -157.04, FLOOR_Z - 0.005, FLOOR_Z + 0.050),
+  b(-3.35, 4.95, -154.96, -154.85, FLOOR_Z - 0.005, FLOOR_Z + 0.050)
+]) | mat_rail()
+
+# Heavy steel rail ties/sleepers every 3.0 m
+def sleepers_for(cx) = union([
+  b(cx - 1.32, cx + 1.32, y - 0.09, y + 0.09, FLOOR_Z - 0.005, FLOOR_Z + 0.025)
+  for y in [-170.5, -167.5, -164.5, -161.5, -158.5, -155.5, -152.5, -149.5, -146.5, -143.5, -141.3]
+])
+
+floor_ties = union([
+  sleepers_for(-2.20),
+  sleepers_for(3.80)
+]) | mat_iron()
+
+# Rail buffer stops at aft end (y = -171.25)
+def buffer_stop(cx) = union([
+  b(cx - 1.24, cx - 0.96, -171.50, -171.05, FLOOR_Z - 0.005, FLOOR_Z + 0.28),
+  b(cx + 0.96, cx + 1.24, -171.50, -171.05, FLOOR_Z - 0.005, FLOOR_Z + 0.28),
+  b(cx - 1.28, cx + 1.28, -171.48, -171.18, FLOOR_Z + 0.16, FLOOR_Z + 0.30)
+])
+
+floor_buffers = union([
+  buffer_stop(-2.20),
+  buffer_stop(3.80)
+]) | mat_crane()
+
+hangar_floor_rails = group("hangar_floor_rails", [
+  "floor_slab",
+  "floor_treads",
+  "floor_turntables",
+  "floor_guides",
+  "floor_rail_steel",
+  "floor_ties",
+  "floor_buffers"
+], pivot="origin")
+
+# =====================================================================
+# 2. HANGAR WALLS (hangar_walls)
+#    Port wall (-X): x = -8.60 .. -8.10, y = -172.00 .. -140.00
+#    Forward bulkhead (y = -140): x = -8.60 .. +8.60, y = -140.50 .. -140.00
+#    Open starboard (+X) & roof (+Z), with slim cutaway columns supporting
+#    the starboard crane runway rail at z = +3.85.
+# =====================================================================
+wall_plates = union([
+  # Port outer hull wall
+  b(-8.60, -8.10, -172.00, -140.00, FLOOR_Z, WALL_TOP),
+  # Forward bulkhead (behind Barbette #3)
+  b(-8.60, 8.60, -140.50, -140.00, FLOOR_Z, WALL_TOP),
+  # Low aft deck coaming sill (keeps cutaway completely open behind)
+  b(-8.60, 8.60, -172.00, -171.62, FLOOR_Z, FLOOR_Z + 0.26)
+]) | mat_wall()
+
+# Vertical & horizontal structural steel ribs + crane runway girders
+_port_v_ribs = [
+  b(-8.12, -7.66, y - 0.14, y + 0.14, FLOOR_Z, WALL_TOP - 0.02)
+  for y in [-171.7, -168.5, -165.3, -162.1, -158.9, -155.7, -152.5, -149.3, -146.1, -142.9, -140.6]
+]
+
+_port_h_ribs = [
+  b(-8.12, -7.80, -171.75, -140.45, z, z + 0.18)
+  for z in [-0.40, 1.35, 3.00]
+]
+
+_fwd_v_ribs = [
+  b(x - 0.14, x + 0.14, -140.82, -140.48, FLOOR_Z, WALL_TOP - 0.02)
+  for x in [-6.8, -4.8, -2.0, 0.8, 3.6, 6.2, 8.2]
+]
+
+_fwd_h_ribs = [
+  b(-8.15, 8.55, -140.76, -140.48, z, z + 0.18)
+  for z in [-0.40, 1.35, 3.00]
+]
+
+# Cutaway slim starboard stanchion columns (only aft & fwd corners so +X stays wide open)
+_stbd_columns = [
+  b(8.18, 8.56, -171.88, -171.50, FLOOR_Z, CRANE_RAIL_Z),
+  b(8.18, 8.56, -140.88, -140.48, FLOOR_Z, WALL_TOP - 0.02)
+]
+
+# Top header edge caps & crane runway I-beams (top flange base at z = 3.77, rail top at 3.85)
+_runway_girders = [
+  # Top edge trim on port wall and fwd bulkhead
+  b(-8.60, -7.60, -172.00, -140.00, WALL_TOP - 0.18, WALL_TOP),
+  b(-8.60, 8.60, -140.86, -140.00, WALL_TOP - 0.18, WALL_TOP),
+  # Port crane runway beam
+  b(-8.12, -7.32, -171.90, -140.48, 3.45, 3.77),
+  # Starboard cutaway crane runway beam
+  b(7.92, 8.58, -171.90, -140.48, 3.45, 3.77)
+]
+
+wall_ribs = union(_port_v_ribs + _port_h_ribs + _fwd_v_ribs + _fwd_h_ribs + _stbd_columns + _runway_girders) | mat_rib()
+
+# Crane runway running steel rails on top of runway girders (top exactly at CRANE_RAIL_Z = 3.85)
+wall_crane_rails = union([
+  b(-7.74, -7.56, -171.80, -140.60, 3.75, CRANE_RAIL_Z),
+  b(8.16, 8.34, -171.80, -140.60, 3.75, CRANE_RAIL_Z)
+]) | mat_rail()
+
+# Watertight bulkhead door on forward bulkhead (center x = -3.40, clearly left of Track A center & right of workbench)
+# Plus smaller watertight inspection/utility hatch at x = +4.90
+door_frame = union([
+  # Main bulkhead door coaming & frame
+  b(-4.18, -2.62, -140.92, -140.48, FLOOR_Z, FLOOR_Z + 0.22),
+  b(-4.18, -4.02, -140.92, -140.48, FLOOR_Z + 0.20, 0.56),
+  b(-2.78, -2.62, -140.92, -140.48, FLOOR_Z + 0.20, 0.56),
+  b(-4.18, -2.62, -140.92, -140.48, 0.42, 0.62),
+  # Secondary small electrical/access hatch hollow frame (4 bars so green door leaf is visible)
+  b(4.42, 5.58, -140.84, -140.48, -1.04, -0.88),
+  b(4.42, 5.58, -140.84, -140.48, 0.44, 0.60),
+  b(4.42, 4.58, -140.84, -140.48, -0.90, 0.46),
+  b(5.42, 5.58, -140.84, -140.48, -0.90, 0.46)
+]) | mat_iron()
+
+door_leaf = union([
+  b(-4.04, -2.76, -140.84, -140.50, FLOOR_Z + 0.20, 0.44),
+  # Secondary service hatch leaf (clear inside hollow frame)
+  b(4.56, 5.44, -140.80, -140.50, -0.89, 0.45)
+]) | mat_hatch()
+
+# Brass handwheel & dog clips on main watertight door
+door_fittings = union([
+  torus(0.18, 0.025, segs=20, rings=10, rot=(90, 0, 0), at=(-3.40, -140.92, -0.62)),
+  cyl(0.04, 0.14, segs=12, axis=y, at=(-3.40, -140.86, -0.62)),
+  b(-3.58, -3.22, -140.935, -140.905, -0.64, -0.60),
+  b(-3.42, -3.38, -140.935, -140.905, -0.80, -0.44),
+  # 6 dog clips around door edges
+  b(-4.12, -3.98, -140.95, -140.80, -1.25, -1.17),
+  b(-4.12, -3.98, -140.95, -140.80, -0.62, -0.54),
+  b(-4.12, -3.98, -140.95, -140.80, 0.05, 0.13),
+  b(-2.82, -2.68, -140.95, -140.80, -1.25, -1.17),
+  b(-2.82, -2.68, -140.95, -140.80, -0.62, -0.54),
+  b(-2.82, -2.68, -140.95, -140.80, 0.05, 0.13),
+  # Handle on utility hatch
+  b(4.62, 4.70, -140.84, -140.72, -0.32, -0.10)
+]) | mat_brass()
+
+# Vertical piping runs along forward bulkhead starboard side for authentic warship detail
+wall_pipes = union([
+  cyl(0.065, 5.90, segs=12, at=(7.35, -140.78, 1.25)),
+  cyl(0.045, 5.90, segs=12, at=(7.60, -140.78, 1.25)),
+  b(7.24, 7.70, -140.84, -140.50, -0.40, -0.26),
+  b(7.24, 7.70, -140.84, -140.50, 1.40, 1.54),
+  b(7.24, 7.70, -140.84, -140.50, 2.95, 3.09)
+]) | mat_iron()
+
+hangar_walls = group("hangar_walls", [
+  "wall_plates",
+  "wall_ribs",
+  "wall_crane_rails",
+  "door_frame",
+  "door_leaf",
+  "door_fittings",
+  "wall_pipes"
+], pivot="origin")
+
+# =====================================================================
+# 3. OVERHEAD BRIDGE CRANE (hangar_crane) — with pivot() at (0, -156, 3.85)
+#    Rides on runway rails at x = -7.65 and x = +8.25, z = +3.85.
+#    Bridge girders stay under z = +4.48 (contract top +4.50).
+#    In Godot, translating this node along Z slides the crane fore/aft.
+# =====================================================================
+CRANE_Y = -156.00
+
+crane_girders = union([
+  # Twin bridge box girders spanning port rail to starboard rail
+  b(-7.82, 8.42, CRANE_Y - 0.86, CRANE_Y - 0.56, 4.00, 4.44),
+  b(-7.82, 8.42, CRANE_Y + 0.56, CRANE_Y + 0.86, 4.00, 4.44),
+  # End-truck side housings
+  b(-7.90, -7.40, CRANE_Y - 1.38, CRANE_Y + 1.38, 3.92, 4.30),
+  b(8.00, 8.50, CRANE_Y - 1.38, CRANE_Y + 1.38, 3.92, 4.30),
+  # Lower pulley hook block body (yellow hazard housing)
+  b(0.48, 1.02, CRANE_Y - 0.16, CRANE_Y + 0.16, 1.98, 2.40)
+]) | mat_crane()
+
+# Steel wheels resting cleanly at z = CRANE_RAIL_Z (3.85), plus trolley, drum, cables & hook
+crane_wheels = union([
+  cyl(0.20, 0.14, segs=20, axis=x, at=(-7.65, CRANE_Y - 0.96, CRANE_RAIL_Z + 0.20)),
+  cyl(0.20, 0.14, segs=20, axis=x, at=(-7.65, CRANE_Y + 0.96, CRANE_RAIL_Z + 0.20)),
+  cyl(0.20, 0.14, segs=20, axis=x, at=(8.25, CRANE_Y - 0.96, CRANE_RAIL_Z + 0.20)),
+  cyl(0.20, 0.14, segs=20, axis=x, at=(8.25, CRANE_Y + 0.96, CRANE_RAIL_Z + 0.20))
+]) | mat_rail()
+
+# Hoist trolley shifted slightly starboard (x = +0.75) for dynamic silhouette
+crane_trolley = union([
+  # End-truck rubber bumpers
+  b(-7.84, -7.46, CRANE_Y - 1.48, CRANE_Y - 1.36, 4.02, 4.22),
+  b(-7.84, -7.46, CRANE_Y + 1.36, CRANE_Y + 1.48, 4.02, 4.22),
+  b(8.06, 8.44, CRANE_Y - 1.48, CRANE_Y - 1.36, 4.02, 4.22),
+  b(8.06, 8.44, CRANE_Y + 1.36, CRANE_Y + 1.48, 4.02, 4.22),
+  # Cross-bracing tie beams between twin bridge girders
+  b(-5.20, -4.96, CRANE_Y - 0.58, CRANE_Y + 0.58, 4.18, 4.34),
+  b(-1.80, -1.56, CRANE_Y - 0.58, CRANE_Y + 0.58, 4.18, 4.34),
+  b(3.80, 4.04, CRANE_Y - 0.58, CRANE_Y + 0.58, 4.18, 4.34),
+  b(6.20, 6.44, CRANE_Y - 0.58, CRANE_Y + 0.58, 4.18, 4.34),
+  # Trolley carriage sitting on top of twin girders (bottom at 4.40, top 4.49 max -> use 3.86..4.48)
+  b(0.05, 1.45, CRANE_Y - 0.90, CRANE_Y + 0.90, 4.38, 4.49),
+  # Underslung winch frame & drum
+  b(0.24, 1.26, CRANE_Y - 0.48, CRANE_Y + 0.48, 3.82, 4.39),
+  cyl(0.22, 0.72, segs=20, axis=x, at=(0.75, CRANE_Y, 3.88)),
+  # Side hoist drive motor
+  cyl(0.16, 0.34, segs=16, axis=x, at=(1.42, CRANE_Y, 3.96)),
+  # Twin hoist steel cables down to pulley block
+  cyl(0.025, 1.56, segs=10, at=(0.60, CRANE_Y, 3.12)),
+  cyl(0.025, 1.56, segs=10, at=(0.90, CRANE_Y, 3.12)),
+  # Swivel shank & curved lifting hook (reaches z = +1.56)
+  cyl(0.055, 0.24, segs=12, at=(0.75, CRANE_Y, 1.88)),
+  arc_tube(center=(0.75, CRANE_Y, 1.66), rx=0.14, rz=0.14, start=-180, end=35, r=0.042, segs=18)
+]) | mat_iron()
+
+hangar_crane = group("hangar_crane", [
+  "crane_girders",
+  "crane_wheels",
+  "crane_trolley"
+], pivot=(0.0, CRANE_Y, CRANE_RAIL_Z))
+
+# =====================================================================
+# 4. SPARE PARTS RACKS (spare_parts_racks)
+#    Mounted along port wall (x = -7.64 .. -5.85, y = -170.8 .. -148.4)
+#    Leaves > 2.55 m clearance to Track A port rail (x = -3.30)!
+#    Contents: spare wing spars/blades, 2x bronze propellers,
+#              2x practice bombs/torpedoes, fuel drums & oil cans.
+# =====================================================================
+# Rack 1 (Wing spars): y = -170.6 .. -161.0
+# Rack 2 (Propellers & parts bins): y = -160.2 .. -154.6
+# Rack 3 (Ordnance & drums): y = -153.8 .. -148.4
+def rack_post(x, y, h) = b(x - 0.05, x + 0.05, y - 0.05, y + 0.05, FLOOR_Z, FLOOR_Z + h)
+
+rack_frames = union([
+  # Wing spar cantilever uprights (5 bays)
+  rack_post(-7.52, -170.4, 3.20),
+  rack_post(-7.52, -168.0, 3.20),
+  rack_post(-7.52, -165.6, 3.20),
+  rack_post(-7.52, -163.2, 3.20),
+  rack_post(-7.52, -160.8, 3.20),
+  # Cantilever arms at z = -0.75, +0.25, +1.15
+  b(-7.55, -6.20, -170.46, -170.34, -0.78, -0.68),
+  b(-7.55, -6.20, -168.06, -167.94, -0.78, -0.68),
+  b(-7.55, -6.20, -165.66, -165.54, -0.78, -0.68),
+  b(-7.55, -6.20, -163.26, -163.14, -0.78, -0.68),
+  b(-7.55, -6.20, -160.86, -160.74, -0.78, -0.68),
+  b(-7.55, -6.20, -170.46, -170.34, 0.22, 0.32),
+  b(-7.55, -6.20, -168.06, -167.94, 0.22, 0.32),
+  b(-7.55, -6.20, -165.66, -165.54, 0.22, 0.32),
+  b(-7.55, -6.20, -163.26, -163.14, 0.22, 0.32),
+  b(-7.55, -6.20, -160.86, -160.74, 0.22, 0.32),
+  # Floor base runners for wing rack
+  b(-7.60, -6.15, -170.50, -170.30, FLOOR_Z, FLOOR_Z + 0.12),
+  b(-7.60, -6.15, -160.90, -160.70, FLOOR_Z, FLOOR_Z + 0.12),
+  # Rack 2 posts (propellers & spare boxes): y = -160.0 .. -154.6
+  rack_post(-7.52, -159.9, 2.75),
+  rack_post(-6.22, -159.9, 2.75),
+  rack_post(-7.52, -157.2, 2.75),
+  rack_post(-6.22, -157.2, 2.75),
+  rack_post(-7.52, -154.6, 2.75),
+  rack_post(-6.22, -154.6, 2.75),
+  # Rack 2 horizontal stringers
+  b(-7.58, -6.16, -160.00, -154.50, -0.75, -0.66),
+  b(-7.58, -6.16, -160.00, -154.50, 0.85, 0.94),
+  # Rack 3 (Ordnance cradle rack): y = -153.8 .. -149.4
+  rack_post(-7.52, -153.6, 2.50),
+  rack_post(-6.12, -153.6, 2.50),
+  rack_post(-7.52, -149.6, 2.50),
+  rack_post(-6.12, -149.6, 2.50),
+  b(-7.58, -6.06, -153.70, -149.50, -0.60, -0.50),
+  b(-7.58, -6.06, -153.70, -149.50, 0.55, 0.65),
+  # Horizontal propeller mounting crossbars + brackets anchored to Rack 2 uprights
+  b(-7.55, -6.58, -158.70, -158.50, 0.08, 0.24),
+  b(-7.55, -6.58, -156.15, -155.95, 0.08, 0.24),
+  b(-7.56, -7.40, -159.95, -154.55, 0.08, 0.24),
+  # Ordnance steel cradle saddles on Rack 3 (both lower and upper levels)
+  b(-7.18, -6.42, -152.68, -152.52, -0.52, -0.34),
+  b(-7.18, -6.42, -150.68, -150.52, -0.52, -0.34),
+  b(-7.16, -6.44, -152.58, -152.42, 0.63, 0.80),
+  b(-7.16, -6.44, -150.78, -150.62, 0.63, 0.80)
+]) | mat_rib()
+
+# Timber shelf planks on Rack 2 & Ordnance cradles
+rack_shelves = union([
+  b(-7.50, -6.24, -159.92, -154.58, -0.67, -0.61),
+  b(-7.50, -6.24, -159.92, -154.58, 0.93, 0.99),
+  # Pallet base under drums
+  b(-7.42, -5.94, -149.30, -147.80, FLOOR_Z, FLOOR_Z + 0.12)
+]) | mat_wood()
+
+# Spare wing panels / spars resting on cantilever arms (slightly tapered airfoil boxes)
+rack_wing_spars = union([
+  # Lower spare wing panel (y = -170.5 .. -161.2, z = -0.68 .. -0.44)
+  b(-7.38, -6.28, -170.35, -161.05, -0.69, -0.48),
+  b(-7.25, -6.45, -170.30, -161.10, -0.49, -0.41),
+  # Upper spare wing panel (y = -169.8 .. -161.4, z = +0.32 .. +0.54)
+  b(-7.36, -6.34, -169.65, -161.45, 0.31, 0.49),
+  b(-7.22, -6.52, -169.55, -161.55, 0.48, 0.56),
+  # Wing tip ribs & leading-edge spar tucked underneath on floor chocks
+  b(-7.30, -6.70, -169.80, -162.40, FLOOR_Z + 0.10, FLOOR_Z + 0.34),
+  b(-7.32, -6.68, -168.40, -168.18, FLOOR_Z, FLOOR_Z + 0.14),
+  b(-7.32, -6.68, -163.80, -163.58, FLOOR_Z, FLOOR_Z + 0.14)
+]) | mat_wing()
+
+# 2x 3-blade bronze aircraft propellers mounted upright facing cutaway (+X)
+def prop_blade(cx, cy, cz, r_blade, ang) = box(0.055, 0.19, r_blade, at=(0, 0, r_blade * 0.48)) | rot(ang, 0, 0) | move(cx + 0.04, cy, cz)
+
+def propeller_3blade(cx, cy, cz, r_blade=0.72) = union([
+  # Hub & spinner cone pointing toward +X
+  cyl(0.16, 0.30, segs=18, axis=x, at=(cx, cy, cz)),
+  cone(0.16, 0.03, 0.34, segs=18, rot=(0, 90, 0), at=(cx + 0.30, cy, cz)),
+  # 3 blades cleanly radiating 120 deg apart from the exact hub center
+  prop_blade(cx, cy, cz, r_blade, 0),
+  prop_blade(cx, cy, cz, r_blade, 120),
+  prop_blade(cx, cy, cz, r_blade, 240)
+])
+
+rack_propellers = union([
+  propeller_3blade(-6.52, -158.60, 0.16, 0.72),
+  propeller_3blade(-6.52, -156.05, 0.16, 0.72)
+]) | mat_prop()
+
+# 2x practice bombs / torpedoes resting horizontally on Rack 3 (olive ordnance)
+def practice_torpedo(cx, cy, cz, length=3.10, rad=0.27) = union([
+  cyl(rad, length - 0.85, segs=20, axis=y, at=(cx, cy, cz)),
+  # Rounded nose cone pointing aft (-Y)
+  sphere(rad, segs=18, rings=12, at=(cx, cy - (length - 0.85) * 0.5, cz)),
+  # Tapered tail cone pointing forward (+Y)
+  cone(rad, 0.09, 0.60, segs=18, rot=(-90, 0, 0), at=(cx, cy + (length - 0.85) * 0.5 + 0.30, cz)),
+  # Cruciform tail fins
+  b(cx - 0.36, cx + 0.36, cy + (length * 0.5) - 0.46, cy + (length * 0.5) - 0.08, cz - 0.025, cz + 0.025),
+  b(cx - 0.025, cx + 0.025, cy + (length * 0.5) - 0.46, cy + (length * 0.5) - 0.08, cz - 0.36, cz + 0.36)
+])
+
+rack_ordnance = union([
+  practice_torpedo(-6.80, -151.60, -0.22, 3.20, 0.26),
+  practice_torpedo(-6.80, -151.60, 0.92, 2.95, 0.24)
+]) | mat_ord()
+
+# Fuel drums (200L with rolling ribs) & oil cans on pallet and aft-port corner
+def fuel_drum(cx, cy, z_base) = union([
+  cyl(0.29, 0.88, segs=20, at=(cx, cy, z_base + 0.44)),
+  torus(0.295, 0.022, segs=20, rings=8, at=(cx, cy, z_base + 0.28)),
+  torus(0.295, 0.022, segs=20, rings=8, at=(cx, cy, z_base + 0.60))
+])
+
+rack_drums_red = union([
+  fuel_drum(-7.05, -148.92, FLOOR_Z + 0.11),
+  fuel_drum(-6.34, -148.92, FLOOR_Z + 0.11),
+  fuel_drum(-5.30, -170.85, FLOOR_Z),
+  # Small red tool/oil jerrycans on Rack 2 lower deck
+  b(-7.10, -6.78, -159.40, -159.10, FLOOR_Z, FLOOR_Z + 0.42),
+  b(-7.10, -6.78, -158.95, -158.65, FLOOR_Z, FLOOR_Z + 0.42)
+]) | mat_red()
+
+rack_drums_blue = union([
+  fuel_drum(-7.05, -148.20, FLOOR_Z + 0.11),
+  fuel_drum(-6.34, -148.20, FLOOR_Z + 0.11),
+  fuel_drum(-4.58, -170.85, FLOOR_Z),
+  # Oil drums/cans on Rack 2 mid shelf
+  cyl(0.14, 0.34, segs=16, at=(-6.90, -157.80, -0.45)),
+  cyl(0.14, 0.34, segs=16, at=(-6.56, -157.80, -0.45)),
+  cyl(0.12, 0.28, segs=16, at=(-6.75, -155.35, -0.48))
+]) | mat_blue()
+
+spare_parts_racks = group("spare_parts_racks", [
+  "rack_frames",
+  "rack_shelves",
+  "rack_wing_spars",
+  "rack_propellers",
+  "rack_ordnance",
+  "rack_drums_red",
+  "rack_drums_blue"
+], pivot="origin")
+
+# =====================================================================
+# 5. MECHANIC WORKBENCH, TOOL CABINET & AIR COMPRESSOR (workbench)
+#    Placed in forward-port corner (x = -7.62 .. -5.25, y = -147.2 .. -141.1)
+#    Clear of watertight bulkhead door (centered at x = -3.40, frame at -4.18).
+# =====================================================================
+# Workbench main steel frame, legs & pegboard backboard
+wb_frame = union([
+  # 4 sturdy steel legs
+  b(-7.50, -7.38, -146.50, -146.38, FLOOR_Z, -0.90),
+  b(-6.02, -5.90, -146.50, -146.38, FLOOR_Z, -0.90),
+  b(-7.50, -7.38, -143.12, -143.00, FLOOR_Z, -0.90),
+  b(-6.02, -5.90, -143.12, -143.00, FLOOR_Z, -0.90),
+  # Lower shelf frame
+  b(-7.48, -5.92, -146.48, -143.02, -1.52, -1.44),
+  # Back pegboard panel against port wall
+  b(-7.58, -7.44, -146.54, -142.96, -0.82, 0.35),
+  # Bench vise on starboard front edge
+  b(-6.12, -5.80, -144.20, -143.92, -0.83, -0.62),
+  cyl(0.025, 0.24, segs=10, axis=y, at=(-5.84, -144.06, -0.68)),
+  # Workshop stool frame (in front of bench at x = -5.42, y = -145.10)
+  cyl(0.04, 0.62, segs=12, at=(-5.42, -145.10, FLOOR_Z + 0.31)),
+  b(-5.66, -5.18, -145.14, -145.06, FLOOR_Z, FLOOR_Z + 0.06),
+  b(-5.46, -5.38, -145.34, -144.86, FLOOR_Z, FLOOR_Z + 0.06)
+]) | mat_iron()
+
+# Wooden benchtop & stool seat
+wb_wood = union([
+  b(-7.56, -5.84, -146.60, -142.90, -0.92, -0.82),
+  cyl(0.22, 0.06, segs=20, at=(-5.42, -145.10, FLOOR_Z + 0.64))
+]) | mat_wood()
+
+# Tool cabinet (forward of bench: x = -7.56 .. -6.58, y = -142.60 .. -141.25)
+wb_cabinet = union([
+  b(-7.56, -6.58, -142.60, -141.25, FLOOR_Z, -0.35),
+  # Small portable red toolbox resting on benchtop
+  b(-7.18, -6.78, -145.95, -145.20, -0.83, -0.58)
+]) | mat_red()
+
+# Cabinet drawer fronts (green-grey IJN steel contrast) + steel handles
+wb_drawers = union([
+  b(-6.60, -6.52, -142.50, -141.35, -1.68, -1.44),
+  b(-6.60, -6.52, -142.50, -141.35, -1.39, -1.15),
+  b(-6.60, -6.52, -142.50, -141.35, -1.10, -0.86),
+  b(-6.60, -6.52, -142.50, -141.35, -0.81, -0.45)
+]) | mat_hatch()
+
+wb_drawer_handles = union([
+  b(-6.54, -6.48, -142.16, -141.68, -1.58, -1.52),
+  b(-6.54, -6.48, -142.16, -141.68, -1.29, -1.23),
+  b(-6.54, -6.48, -142.16, -141.68, -1.00, -0.94),
+  b(-6.54, -6.48, -142.16, -141.68, -0.66, -0.60)
+]) | mat_rail()
+
+# Industrial horizontal air compressor (at x = -6.92, y = -147.20 .. -146.72, tucked beside bench?
+# Place along forward bulkhead between cabinet and door: x = -6.30 .. -4.85, y = -141.68 .. -141.00!)
+wb_compressor = union([
+  # Horizontal pressure tank with chamfered cone caps (zero tangent pinch on GLB import)
+  cyl(0.32, 1.24, segs=20, axis=x, at=(-5.56, -141.32, FLOOR_Z + 0.48)),
+  cone(0.32, 0.18, 0.18, segs=20, rot=(0, -90, 0), at=(-6.27, -141.32, FLOOR_Z + 0.48)),
+  cone(0.32, 0.18, 0.18, segs=20, rot=(0, 90, 0), at=(-4.85, -141.32, FLOOR_Z + 0.48)),
+  # Support saddles resting on floor and deeply seated into tank
+  b(-5.98, -5.82, -141.58, -141.06, FLOOR_Z, FLOOR_Z + 0.36),
+  b(-5.30, -5.14, -141.58, -141.06, FLOOR_Z, FLOOR_Z + 0.36),
+  # Top mounting plate deeply seated into tank, motor pedestal + motor & pump head
+  b(-6.02, -5.10, -141.50, -141.14, FLOOR_Z + 0.68, FLOOR_Z + 0.86),
+  b(-5.94, -5.70, -141.42, -141.22, FLOOR_Z + 0.82, FLOOR_Z + 0.94),
+  cyl(0.15, 0.36, segs=16, axis=x, at=(-5.82, -141.32, FLOOR_Z + 1.03)),
+  b(-5.46, -5.16, -141.44, -141.20, FLOOR_Z + 0.82, FLOOR_Z + 1.18)
+]) | mat_blue()
+
+wb_comp_gauge = union([
+  cyl(0.08, 0.06, segs=16, axis=y, at=(-5.54, -141.16, FLOOR_Z + 1.12)),
+  cyl(0.025, 0.28, segs=10, at=(-5.54, -141.24, FLOOR_Z + 0.96))
+]) | mat_brass()
+
+workbench = group("workbench", [
+  "wb_frame",
+  "wb_wood",
+  "wb_cabinet",
+  "wb_drawers",
+  "wb_drawer_handles",
+  "wb_compressor",
+  "wb_comp_gauge"
+], pivot="origin")
+
+# =====================================================================
+# 6. INDUSTRIAL HANGING LAMPS (hangar_lamps)
+#    Mounted just below the upper girders (z = 3.45 -> bottom ~2.96)
+#    so they hang cleanly along the upper girders WITH ZERO COLLISION
+#    against the traveling overhead crane (runs on rails at z = 3.85).
+#    5 lamps along port upper girder + 3 lamps along forward bulkhead girder.
+# =====================================================================
+def lamp_shade_port(y) = union([
+  # Bracket arm out from port runway girder
+  b(-8.08, -7.08, y - 0.06, y + 0.06, 3.40, 3.52),
+  # Short hanging stem
+  cyl(0.032, 0.24, segs=10, at=(-7.16, y, 3.30)),
+  # Conical industrial reflector shade
+  cone(0.32, 0.09, 0.22, segs=20, at=(-7.16, y, 3.12))
+])
+
+def lamp_bulb_port(y) = sphere(0.125, segs=14, rings=10, at=(-7.16, y, 2.95))
+
+def lamp_shade_fwd(x) = union([
+  # Bracket arm out from forward bulkhead girder
+  b(x - 0.06, x + 0.06, -141.32, -140.50, 3.40, 3.52),
+  # Short hanging stem
+  cyl(0.032, 0.24, segs=10, at=(x, -141.22, 3.30)),
+  # Conical industrial reflector shade
+  cone(0.32, 0.09, 0.22, segs=20, at=(x, -141.22, 3.12))
+])
+
+def lamp_bulb_fwd(x) = sphere(0.125, segs=14, rings=10, at=(x, -141.22, 2.95))
+
+_port_lamp_ys = [-168.0, -162.0, -156.0, -150.0, -144.0]
+_fwd_lamp_xs = [-4.2, 0.6, 5.4]
+
+lamp_fixtures = union(
+  [lamp_shade_port(y) for y in _port_lamp_ys] +
+  [lamp_shade_fwd(x) for x in _fwd_lamp_xs]
+) | mat_iron()
+
+lamp_bulbs = union(
+  [lamp_bulb_port(y) for y in _port_lamp_ys] +
+  [lamp_bulb_fwd(x) for x in _fwd_lamp_xs]
+) | mat_lamp()
+
+hangar_lamps = group("hangar_lamps", [
+  "lamp_fixtures",
+  "lamp_bulbs"
+], pivot="origin")

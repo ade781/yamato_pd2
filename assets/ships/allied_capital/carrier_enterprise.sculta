@@ -1,0 +1,403 @@
+# ==============================================================================
+# USS Enterprise (CV-6, Yorktown-class) — Allied Boss Aircraft Carrier
+# Coordinates: Sculta Z-up, +Y = bow (Godot -Z), waterline z = 0.0, draft = -2.4 m
+# Dimensions: ~74.0 m length (y: -36.5..+37.5), ~9.4 m beam, ~11.2 m flight deck
+# Parts/Groups: hull, hangar, flight_deck, island, aa_batteries, lifeboats
+# ==============================================================================
+
+units("m")
+
+# --- Materials (WWII US Navy Measure 21 Navy Blue / Haze Grey) ---
+def m_red(g)       = g | mat("antifoul_red", color=(0.45, 0.14, 0.11), metallic=0.05, roughness=0.68)
+def m_boot(g)      = g | mat("boot_top",     color=(0.08, 0.09, 0.11), metallic=0.10, roughness=0.58)
+def m_hull(g)      = g | mat("navy_hull",    color=(0.24, 0.30, 0.39), metallic=0.22, roughness=0.52)
+def m_super(g)     = g | mat("haze_trim",    color=(0.30, 0.36, 0.45), metallic=0.20, roughness=0.50)
+def m_deck(g)      = g | mat("teak_deck",    color=(0.21, 0.26, 0.33), metallic=0.06, roughness=0.78)
+def m_elev(g)      = g | mat("elev_plate",   color=(0.29, 0.34, 0.41), metallic=0.18, roughness=0.62)
+def m_white(g)     = g | mat("mark_white",   color=(0.88, 0.89, 0.87), metallic=0.04, roughness=0.66)
+def m_yellow(g)    = g | mat("mark_yellow",  color=(0.80, 0.66, 0.22), metallic=0.05, roughness=0.64)
+def m_dark(g)      = g | mat("gunmetal",     color=(0.15, 0.17, 0.20), metallic=0.70, roughness=0.36)
+def m_radar(g)     = g | mat("radar_grey",   color=(0.44, 0.49, 0.56), metallic=0.52, roughness=0.42)
+def m_soot(g)      = g | mat("soot_black",   color=(0.08, 0.09, 0.10), metallic=0.12, roughness=0.78)
+def m_glass(g)     = g | mat("bridge_glass", color=(0.06, 0.12, 0.19), metallic=0.42, roughness=0.14)
+def m_boat(g)      = g | mat("lifeboat",     color=(0.76, 0.78, 0.77), metallic=0.08, roughness=0.56)
+def m_canvas(g)    = g | mat("canvas_cover", color=(0.48, 0.49, 0.46), metallic=0.04, roughness=0.84)
+def m_brass(g)     = g | mat("prop_bronze",  color=(0.66, 0.50, 0.24), metallic=0.84, roughness=0.30)
+def m_hangar_d(g)  = g | mat("hangar_bay",   color=(0.09, 0.11, 0.14), metallic=0.16, roughness=0.76)
+
+# --- Parametric Yorktown Hull Ring (strictly CCW from +Z) ---
+# Max beam = 9.4 m (half-beam 4.70), length y = -36.5..+37.5 (~74 m)
+def cv6_ring(sx, sy, bx=0.0) = [
+    (0.0,                  -36.2 * sy),
+    (2.15 * sx + bx,       -35.3 * sy),
+    (3.35 * sx + bx,       -31.0 * sy),
+    (4.20 * sx + bx,       -24.0 * sy),
+    (4.62 * sx + bx,       -14.0 * sy),
+    (4.70 * sx + bx,        -2.0 * sy),
+    (4.68 * sx + bx,        10.0 * sy),
+    (4.25 * sx + bx,        19.5 * sy),
+    (3.25 * sx + bx,        26.5 * sy),
+    (1.92 * sx + bx,        31.8 * sy),
+    (0.82 * sx + bx,        35.4 * sy),
+    (0.22 * sx + bx,        37.1 * sy),
+    (0.0,                   37.5 * sy),
+    (-(0.22 * sx + bx),     37.1 * sy),
+    (-(0.82 * sx + bx),     35.4 * sy),
+    (-(1.92 * sx + bx),     31.8 * sy),
+    (-(3.25 * sx + bx),     26.5 * sy),
+    (-(4.25 * sx + bx),     19.5 * sy),
+    (-(4.68 * sx + bx),     10.0 * sy),
+    (-(4.70 * sx + bx),     -2.0 * sy),
+    (-(4.62 * sx + bx),    -14.0 * sy),
+    (-(4.20 * sx + bx),    -24.0 * sy),
+    (-(3.35 * sx + bx),    -31.0 * sy),
+    (-(2.15 * sx + bx),    -35.3 * sy),
+]
+
+# ==============================================================================
+# 1. HULL (Underwater draft -2.4m, boot-top, Measure 21 steel sides, propulsion)
+# ==============================================================================
+_hull_lower = loft([
+    (-2.40, cv6_ring(0.54, 0.88)),
+    (-1.85, cv6_ring(0.78, 0.94)),
+    (-1.10, cv6_ring(0.93, 0.98)),
+    (-0.32, cv6_ring(0.99, 1.00)),
+    ( 0.08, cv6_ring(1.00, 1.00)),
+]) | m_red()
+
+_boot_top = loft([
+    (-0.18, cv6_ring(1.00, 1.00, 0.045)),
+    ( 0.34, cv6_ring(1.00, 1.00, 0.045)),
+]) | m_boot()
+
+_hull_upper = loft([
+    (0.28, cv6_ring(1.00, 1.00)),
+    (1.45, cv6_ring(1.01, 1.002)),
+    (2.65, cv6_ring(1.02, 1.005)),
+    (3.68, cv6_ring(1.03, 1.008)),
+]) | m_hull()
+
+# Slight forecastle sheer deck cap visible under cantilevered bow flight deck
+_fcastle_deck = loft([
+    (3.60, cv6_ring(1.015, 1.002)),
+    (3.84, cv6_ring(1.015, 1.002)),
+]) | m_deck()
+
+# Anchor hawse pipes & stockless anchors at bow flanks
+_anchors = add([
+    box(0.42, 0.72, 1.05) | rot(0, 18, 0) | move(1.75, 32.0, 2.55) | m_dark(),
+    box(0.42, 0.72, 1.05) | rot(0, -18, 0) | move(-1.75, 32.0, 2.55) | m_dark(),
+    cyl(0.28, 0.44, segs=12) | move(0.0, 33.8, 4.02) | m_dark(),
+    cyl(0.22, 0.38, segs=10) | move(-1.25, 30.8, 3.98) | m_dark(),
+    cyl(0.22, 0.38, segs=10) | move(1.25, 30.8, 3.98) | m_dark(),
+])
+
+# Bilge keel strips & underwater propulsion (4 shafts, 4 bronze screws, rudder)
+_rudder = extrude2d([(-0.20, -33.2), (0.20, -33.2), (0.14, -30.0), (-0.14, -30.0)], -2.25, -0.35) | m_red()
+_skegs = add([
+    box(0.46, 7.2, 1.15) | move(-1.65, -26.5, -1.55) | m_red(),
+    box(0.46, 7.2, 1.15) | move( 1.65, -26.5, -1.55) | m_red(),
+])
+
+def make_ship_prop(px, py, pz, r) = add([
+    cyl(0.14, 0.48, segs=12, axis="y") | move(px, py, pz) | m_brass(),
+    box(0.08, 0.22, r * 2.0) | rot(26, 0, 0) | move(px, py, pz) | m_brass(),
+    box(r * 2.0, 0.22, 0.08) | rot(0, 26, 0) | move(px, py, pz) | m_brass(),
+])
+
+_props = add([
+    make_ship_prop(-2.70, -28.0, -1.58, 0.56),
+    make_ship_prop( 2.70, -28.0, -1.58, 0.56),
+    make_ship_prop(-1.25, -30.6, -1.72, 0.60),
+    make_ship_prop( 1.25, -30.6, -1.72, 0.60),
+])
+
+_shafts = add([
+    cyl(0.10, 5.6, segs=10, axis="y") | move(-2.70, -25.2, -1.58) | m_dark(),
+    cyl(0.10, 5.6, segs=10, axis="y") | move( 2.70, -25.2, -1.58) | m_dark(),
+    cyl(0.11, 5.8, segs=10, axis="y") | move(-1.25, -27.8, -1.72) | m_dark(),
+    cyl(0.11, 5.8, segs=10, axis="y") | move( 1.25, -27.8, -1.72) | m_dark(),
+])
+
+# Hull casemate armor belt band subtle step along midship waterline-to-hangar
+_belt_l = box(0.16, 35.0, 1.35) | bevel("vertical", 0.07, 2) | move(-4.72, -1.5, 2.35) | m_super()
+_belt_r = box(0.16, 35.0, 1.35) | bevel("vertical", 0.07, 2) | move( 4.72, -1.5, 2.35) | m_super()
+
+hull = add([_hull_lower, _boot_top, _hull_upper, _fcastle_deck, _anchors, _rudder, _skegs, _props, _shafts, _belt_l, _belt_r])
+
+# ==============================================================================
+# 2. HANGAR BOX, OPEN SIDE BAYS, GALLERY WALKWAYS & CANTILEVER STANCHIONS
+# ==============================================================================
+_hangar_core = box(8.30, 51.0, 2.95) | align_z0(3.72) | move(0.0, -1.0, 0.0) | m_hull()
+
+# Forward & aft recessed dark hangar ends
+_hdoor_f = box(5.40, 0.42, 2.15) | align_z0(3.86) | move(0.0, 24.38, 0.0) | m_hangar_d()
+_hdoor_r = box(5.40, 0.42, 2.15) | align_z0(3.86) | move(0.0, -26.38, 0.0) | m_hangar_d()
+
+# Classic Yorktown side roller-shutter hangar bay recesses (port & starboard)
+_bay_ys = [-18.5, -11.5, -4.5, 2.5, 9.5, 16.5]
+_bays_l = [box(0.32, 4.4, 1.85) | align_z0(4.02) | move(-4.08, by, 0.0) | m_hangar_d() for by in _bay_ys]
+_bays_r = [box(0.32, 4.4, 1.85) | align_z0(4.02) | move( 4.08, by, 0.0) | m_hangar_d() for by in _bay_ys]
+
+# Structural vertical hull ribs framing the hangar bays
+_rib_ys = [-22.0, -15.0, -8.0, -1.0, 6.0, 13.0, 20.0]
+_ribs = [box(8.64, 0.46, 2.86) | align_z0(3.74) | move(0.0, ry, 0.0) | m_super() for ry in _rib_ys]
+
+# Continuous narrow gallery deck ledges tucked under flight deck overhangs
+_gal_l = box(1.38, 53.0, 0.96) | align_z0(5.58) | move(-4.85, -0.5, 0.0) | m_super()
+_gal_r = box(1.38, 53.0, 0.96) | align_z0(5.58) | move( 4.85, -0.5, 0.0) | m_super()
+
+# Cantilevered bow & stern flight-deck steel support girders/stanchions
+_strut_coords = [
+    (-2.90, 27.6, 14, -14), ( 2.90, 27.6, 14,  14),
+    (-1.95, 31.4, 18, -10), ( 1.95, 31.4, 18,  10),
+    (-3.00, -29.2, -14, -14), ( 3.00, -29.2, -14,  14),
+    (-2.10, -32.6, -16, -10), ( 2.10, -32.6, -16,  10),
+]
+_deck_struts = [
+    cyl(0.20, 3.35, segs=10) | rot(rx, ry, 0) | move(sx, sy, 5.15) | m_super()
+    for (sx, sy, rx, ry) in _strut_coords
+]
+
+hangar = add([_hangar_core, _hdoor_f, _hdoor_r, _gal_l, _gal_r] + _bays_l + _bays_r + _ribs + _deck_struts)
+
+# ==============================================================================
+# 3. FLIGHT DECK (~11.2 m wide, ~73.5 m long), ELEVATORS & BOW "6" MARKINGS
+# ==============================================================================
+_deck_pts = [
+    ( 4.65, -36.4),
+    ( 5.60, -33.2),
+    ( 5.60,  31.6),
+    ( 4.25,  36.8),
+    (-4.25,  36.8),
+    (-5.60,  31.6),
+    (-5.60, -33.2),
+    (-4.65, -36.4),
+]
+_flight_plate = loft([
+    (6.48, _deck_pts),
+    (7.02, _deck_pts),
+]) | m_deck()
+
+# Deck side coaming trim strips
+_edge_l = box(0.24, 63.0, 0.08) | move(-5.26, -0.8, 7.04) | m_white()
+_edge_r = box(0.24, 63.0, 0.08) | move( 5.26, -0.8, 7.04) | m_white()
+
+# Fore & aft transverse threshold stripes
+_thresh_aft = box(9.4, 0.56, 0.06) | move(0.0, -33.8, 7.035) | m_white()
+_thresh_bow = box(7.8, 0.54, 0.06) | move(0.0,  34.6, 7.035) | m_white()
+
+# Dashed centerline (cleanly skipping elevators & bow "6" so zero Z-fight)
+_dash_ys = [-30.0, -25.4, -13.2, -8.8, -4.4, 4.6, 9.0, 13.4]
+_centerline = [box(0.34, 2.55, 0.055) | move(0.0, dy, 7.035) | m_white() for dy in _dash_ys]
+
+# Arrestor wires (8 transverse steel cables aft)
+_wires = [box(9.8, 0.10, 0.075) | move(0.0, -29.0 + i * 2.15, 7.045) | m_dark() for i in range(8)]
+
+# 3 Iconic Yorktown-class Aircraft Elevators (forward, midship, aft)
+def make_elevator(cy, w, l) = add([
+    box(w, l, 0.06) | move(-0.20, cy, 7.025) | m_elev(),
+    box(0.18, l + 0.36, 0.068) | move(-0.20 - w * 0.5 - 0.09, cy, 7.032) | m_yellow(),
+    box(0.18, l + 0.36, 0.068) | move(-0.20 + w * 0.5 + 0.09, cy, 7.032) | m_yellow(),
+    box(w + 0.36, 0.18, 0.068) | move(-0.20, cy + l * 0.5 + 0.09, 7.032) | m_yellow(),
+    box(w + 0.36, 0.18, 0.068) | move(-0.20, cy - l * 0.5 - 0.09, 7.032) | m_yellow(),
+])
+
+_elev_fwd = make_elevator( 19.6, 4.50, 4.20)
+_elev_mid = make_elevator(  0.0, 4.50, 4.20)
+_elev_aft = make_elevator(-19.2, 4.50, 4.20)
+
+# Bold painted bow hull number "6" (readable from above, centered near y = 29.0)
+def make_deck_six(cy) = add([
+    # Left vertical spine
+    box(0.58, 5.20, 0.065) | move(-1.35, cy, 7.038) | m_white(),
+    # Top bar
+    box(2.70, 0.58, 0.065) | move( 0.00, cy + 2.31, 7.038) | m_white(),
+    # Middle bar
+    box(2.70, 0.56, 0.065) | move( 0.00, cy + 0.02, 7.038) | m_white(),
+    # Bottom bar
+    box(2.70, 0.58, 0.065) | move( 0.00, cy - 2.31, 7.038) | m_white(),
+    # Right lower vertical bar
+    box(0.58, 2.32, 0.065) | move( 1.06, cy - 1.15, 7.038) | m_white(),
+])
+
+_bow_six = make_deck_six(29.0)
+
+flight_deck = add([
+    _flight_plate, _edge_l, _edge_r, _thresh_aft, _thresh_bow,
+    _elev_fwd, _elev_mid, _elev_aft, _bow_six
+] + _centerline + _wires)
+
+# ==============================================================================
+# 4. STARBOARD ISLAND SUPERSTRUCTURE, WIDE SINGLE FUNNEL & RADAR LATTICE MAST
+# ==============================================================================
+# Signature narrow tall Yorktown island perched on starboard edge (+X)
+_isl_plinth = box(2.15, 16.5, 2.80) | bevel("vertical", 0.34, 2) | align_z0(6.98) | move(4.92, 6.2, 0.0) | m_hull()
+
+# Outboard support sponson bracket anchoring island firmly to hull/gallery
+_isl_bracket = box(1.35, 14.8, 1.45) | align_z0(5.65) | move(5.48, 6.2, 0.0) | m_super()
+
+# Multi-tier bridge tower forward of funnel
+_br_lower = box(2.35, 6.40, 2.25) | bevel("vertical", 0.38, 2) | align_z0(9.72) | move(4.82, 10.6, 0.0) | m_hull()
+_br_mid   = box(2.55, 4.95, 1.95) | bevel("vertical", 0.42, 2) | align_z0(11.90) | move(4.78, 11.1, 0.0) | m_super()
+_br_wing  = box(3.65, 1.95, 0.56) | bevel("vertical", 0.20, 2) | align_z0(12.15) | move(4.65, 11.8, 0.0) | m_super()
+_br_glass = box(2.42, 3.60, 0.42) | bevel("vertical", 0.26, 2) | align_z0(12.92) | move(4.78, 11.45, 0.0) | m_glass()
+_br_roof  = box(2.68, 5.15, 0.26) | bevel("vertical", 0.36, 2) | align_z0(13.78) | move(4.78, 11.1, 0.0) | m_deck()
+
+# Pilot house upper director tub + Mk 37 rangefinders fore & aft of island
+_dir_fwd = add([
+    cyl(0.76, 1.05, segs=16) | align_z0(14.00) | move(4.80, 11.6, 0.0) | m_super(),
+    box(1.90, 0.32, 0.32) | move(4.80, 11.6, 14.72) | m_radar(),
+])
+_dir_aft = add([
+    box(1.70, 2.95, 1.85) | bevel("vertical", 0.28, 2) | align_z0(9.72) | move(4.95, -0.5, 0.0) | m_hull(),
+    cyl(0.72, 1.02, segs=16) | align_z0(11.52) | move(4.95, -0.5, 0.0) | m_super(),
+    box(1.78, 0.28, 0.28) | move(4.95, -0.5, 12.18) | m_radar(),
+])
+
+# Iconic Wide Single Vertical Funnel (elliptical Yorktown profile!)
+_funnel_body = cyl(1.22, 6.25, segs=28) | scale(0.76, 1.98, 1.0) | align_z0(9.68) | move(4.96, 4.40, 0.0) | m_hull()
+_funnel_band = cyl(1.26, 0.38, segs=28) | scale(0.77, 2.00, 1.0) | align_z0(14.20) | move(4.96, 4.40, 0.0) | m_super()
+_funnel_cap  = cyl(1.28, 0.92, segs=28) | scale(0.78, 2.02, 1.0) | align_z0(15.65) | move(4.96, 4.40, 0.0) | m_soot()
+_funnel_rim  = cyl(1.06, 0.35, segs=24) | scale(0.76, 1.98, 1.0) | align_z0(16.32) | move(4.96, 4.40, 0.0) | m_dark()
+_steam_pipe_f = cyl(0.11, 5.4, segs=10) | align_z0(9.90) | move(4.96, 6.98, 0.0) | m_dark()
+_steam_pipe_r = cyl(0.11, 5.4, segs=10) | align_z0(9.90) | move(4.96, 1.82, 0.0) | m_dark()
+
+# Tall Radar Lattice Mast behind bridge & forward of funnel
+_mast_legs = [
+    tube([(4.35, 9.05, 13.75), (4.55, 8.65, 20.6)], r=0.095, segs=8) | m_super(),
+    tube([(5.25, 9.05, 13.75), (5.05, 8.65, 20.6)], r=0.095, segs=8) | m_super(),
+    tube([(4.35, 7.65, 13.75), (4.55, 8.05, 20.6)], r=0.095, segs=8) | m_super(),
+    tube([(5.25, 7.65, 13.75), (5.05, 8.05, 20.6)], r=0.095, segs=8) | m_super(),
+]
+_mast_braces = [
+    box(0.86, 1.22, 0.14) | move(4.80, 8.35, 15.2) | m_super(),
+    box(0.76, 1.06, 0.14) | move(4.80, 8.35, 17.0) | m_super(),
+    box(0.68, 0.90, 0.14) | move(4.80, 8.35, 18.8) | m_super(),
+    box(0.72, 0.88, 0.24) | move(4.80, 8.35, 20.5) | m_radar(),
+]
+# Cross lattice diagonal struts (front + side truss faces)
+_mast_diags = [
+    tube([(4.35, 9.05, 13.8), (5.25, 9.05, 15.2)], r=0.045, segs=6) | m_radar(),
+    tube([(5.25, 9.05, 13.8), (4.35, 9.05, 15.2)], r=0.045, segs=6) | m_radar(),
+    tube([(4.40, 8.95, 15.2), (5.20, 8.95, 17.0)], r=0.045, segs=6) | m_radar(),
+    tube([(5.20, 8.95, 15.2), (4.40, 8.95, 17.0)], r=0.045, segs=6) | m_radar(),
+    tube([(4.46, 8.85, 17.0), (5.14, 8.85, 18.8)], r=0.045, segs=6) | m_radar(),
+    tube([(5.14, 8.85, 17.0), (4.46, 8.85, 18.8)], r=0.045, segs=6) | m_radar(),
+    tube([(5.25, 9.05, 13.8), (5.20, 7.75, 15.2)], r=0.042, segs=6) | m_radar(),
+    tube([(5.25, 7.65, 13.8), (5.20, 8.95, 15.2)], r=0.042, segs=6) | m_radar(),
+    tube([(5.20, 8.95, 15.2), (5.14, 7.85, 17.0)], r=0.042, segs=6) | m_radar(),
+    tube([(5.20, 7.75, 15.2), (5.14, 8.85, 17.0)], r=0.042, segs=6) | m_radar(),
+    tube([(4.35, 9.05, 13.8), (4.40, 7.75, 15.2)], r=0.042, segs=6) | m_radar(),
+    tube([(4.35, 7.65, 13.8), (4.40, 8.95, 15.2)], r=0.042, segs=6) | m_radar(),
+    tube([(4.40, 8.95, 15.2), (4.46, 7.85, 17.0)], r=0.042, segs=6) | m_radar(),
+    tube([(4.40, 7.75, 15.2), (4.46, 8.85, 17.0)], r=0.042, segs=6) | m_radar(),
+]
+# Signal yardarm & top spike
+_yardarm = cyl(0.065, 5.1, segs=8) | rot(0, 90, 0) | move(4.80, 8.35, 19.35) | m_radar()
+_top_pole = cone(0.11, 0.04, 3.2, segs=8) | align_z0(20.55) | move(4.80, 8.35, 0.0) | m_radar()
+
+# CXAM/SK-2 bedspring radar grid facing forward at mast top
+_radar_frame = add([
+    box(3.20, 0.10, 0.10) | move(4.80, 8.58, 22.10) | m_radar(),
+    box(3.20, 0.10, 0.10) | move(4.80, 8.58, 20.90) | m_radar(),
+    box(0.10, 0.10, 1.30) | move(3.25, 8.58, 21.50) | m_radar(),
+    box(0.10, 0.10, 1.30) | move(6.35, 8.58, 21.50) | m_radar(),
+])
+_radar_bars = [box(0.065, 0.08, 1.24) | move(3.60 + i * 0.48, 8.58, 21.50) | m_radar() for i in range(6)]
+_radar_cross = box(3.15, 0.07, 0.07) | move(4.80, 8.58, 21.50) | m_radar()
+
+# Starboard deck-edge aircraft crane tucked aft of island
+_crane_ped = cyl(0.42, 1.45, segs=12) | align_z0(6.98) | move(5.38, -5.8, 0.0) | m_super()
+_crane_boom = box(0.28, 5.20, 0.28) | rot(36, 0, 0) | move(5.38, -7.8, 9.85) | m_radar()
+
+island = add([
+    _isl_plinth, _isl_bracket, _br_lower, _br_mid, _br_wing, _br_glass, _br_roof,
+    _dir_fwd, _dir_aft, _funnel_body, _funnel_band, _funnel_cap, _funnel_rim,
+    _steam_pipe_f, _steam_pipe_r, _yardarm, _top_pole, _radar_frame, _radar_cross,
+    _crane_ped, _crane_boom
+] + _mast_legs + _mast_braces + _mast_diags + _radar_bars)
+
+# ==============================================================================
+# 5. PROMINENT PORT & STARBOARD AA GALLERIES WITH TWIN 5"/38 & BOFORS MOUNTS
+# ==============================================================================
+def make_twin_5in(gx, gy, gz, yaw) = add([
+    # Circular armored sponson tub
+    cyl(1.42, 0.92, segs=18) | align_z0(gz - 0.85) | move(gx, gy, 0.0) | m_hull(),
+    # Enclosed turret house
+    box(1.52, 1.65, 1.12) | bevel("vertical", 0.26, 2) | rot(0, 0, yaw) | align_z0(gz + 0.05) | move(gx, gy, 0.0) | m_super(),
+    # Twin elevated 5"/38 barrels
+    cyl(0.085, 2.25, segs=10, axis="y") | rot(24, 0, 0) | move(-0.34, 1.25, 0.62) | rot(0, 0, yaw) | move(gx, gy, gz) | m_dark(),
+    cyl(0.085, 2.25, segs=10, axis="y") | rot(24, 0, 0) | move( 0.34, 1.25, 0.62) | rot(0, 0, yaw) | move(gx, gy, gz) | m_dark(),
+])
+
+# 4 Starboard twin mounts (2 fore, 2 aft of island — classic CV-6) + 4 Port twin mounts
+_twin_mounts = [
+    make_twin_5in( 5.85,  16.8, 6.25, -45),
+    make_twin_5in( 5.85,  20.6, 6.25, -35),
+    make_twin_5in( 5.85,  -4.0, 6.25, -135),
+    make_twin_5in( 5.85,  -8.0, 6.25, -145),
+    make_twin_5in(-5.85,  16.8, 6.25,  45),
+    make_twin_5in(-5.85,  20.6, 6.25,  35),
+    make_twin_5in(-5.85,  -4.0, 6.25,  135),
+    make_twin_5in(-5.85,  -8.0, 6.25,  145),
+]
+
+# Secondary twin 40mm Bofors AA sponsons jutting boldly along midship & stern galleries
+def make_bofors_sponson(gx, gy, gz, yaw) = add([
+    cyl(0.95, 0.72, segs=14) | align_z0(gz - 0.66) | move(gx, gy, 0.0) | m_super(),
+    box(0.86, 0.78, 0.62) | rot(0, 0, yaw) | align_z0(gz + 0.02) | move(gx, gy, 0.0) | m_dark(),
+    cyl(0.048, 1.48, segs=8, axis="y") | rot(32, 0, 0) | move(-0.20, 0.66, 0.44) | rot(0, 0, yaw) | move(gx, gy, gz) | m_dark(),
+    cyl(0.048, 1.48, segs=8, axis="y") | rot(32, 0, 0) | move( 0.20, 0.66, 0.44) | rot(0, 0, yaw) | move(gx, gy, gz) | m_dark(),
+])
+
+_bofors_sponsons = [
+    make_bofors_sponson(-6.12, -24.8, 6.32,  110),
+    make_bofors_sponson(-6.12, -16.5, 6.32,   90),
+    make_bofors_sponson(-6.12,   4.2, 6.32,   90),
+    make_bofors_sponson(-6.12,  25.8, 6.32,   60),
+    make_bofors_sponson( 6.12, -24.8, 6.32, -110),
+    make_bofors_sponson( 6.12, -16.5, 6.32,  -90),
+    make_bofors_sponson( 6.12,  25.8, 6.32,  -60),
+]
+
+# Bow & stern twin AA platform galleries under flight deck overhang
+_bow_aa = add([
+    box(5.6, 2.3, 0.68) | align_z0(4.25) | move(0.0, 34.4, 0.0) | m_hull(),
+    make_bofors_sponson(-1.85, 34.6, 4.95, 25),
+    make_bofors_sponson( 1.85, 34.6, 4.95, -25),
+])
+_stern_aa = add([
+    box(6.2, 2.3, 0.68) | align_z0(4.25) | move(0.0, -34.2, 0.0) | m_hull(),
+    make_bofors_sponson(-2.05, -34.4, 4.95, 160),
+    make_bofors_sponson( 2.05, -34.4, 4.95, -160),
+])
+
+aa_batteries = add(_twin_mounts + _bofors_sponsons + [_bow_aa, _stern_aa])
+
+# ==============================================================================
+# 6. LIFEBOATS (Stowed port & starboard whaleboats with canvas covers)
+# ==============================================================================
+def make_lifeboat(bx, by, bz) = add([
+    loft([
+        (-1.45, [(0.0, -0.05), (0.22, -0.05), (0.14, 0.28), (-0.14, 0.28), (-0.22, -0.05)]),
+        (-0.55, [(0.0, -0.10), (0.44, -0.10), (0.34, 0.36), (-0.34, 0.36), (-0.44, -0.10)]),
+        ( 0.55, [(0.0, -0.10), (0.44, -0.10), (0.34, 0.36), (-0.34, 0.36), (-0.44, -0.10)]),
+        ( 1.45, [(0.0, -0.05), (0.22, -0.05), (0.14, 0.28), (-0.14, 0.28), (-0.22, -0.05)]),
+    ]) | rot(-90, 0, 0) | move(bx, by, bz) | m_boat(),
+    box(0.68, 2.15, 0.14) | move(bx, by, bz + 0.08) | m_canvas(),
+    # Davit cradle posts
+    box(0.42, 0.18, 0.55) | move(bx, by - 0.90, bz - 0.32) | m_super(),
+    box(0.42, 0.18, 0.55) | move(bx, by + 0.90, bz - 0.32) | m_super(),
+])
+
+lifeboats = add([
+    make_lifeboat(-4.85, -20.8, 5.20),
+    make_lifeboat(-4.85, -13.0, 5.20),
+    make_lifeboat(-4.85,   8.2, 5.20),
+    make_lifeboat(-4.85,  13.2, 5.20),
+    make_lifeboat( 4.85, -20.8, 5.20),
+    make_lifeboat( 4.85, -13.0, 5.20),
+    make_lifeboat( 4.85,  13.2, 5.20),
+    make_lifeboat( 4.85,  23.4, 5.20),
+])

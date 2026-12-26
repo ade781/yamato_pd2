@@ -1,0 +1,154 @@
+# WWII Reinforced Concrete Coastal Casemate Bunker (~14.2m W x 10.6m D x 6.45m H)
+# Facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("bunker_concrete", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_conc_dark(g) = g | mat("bunker_conc_dark", color=(0.36, 0.35, 0.33), metallic=0.02, roughness=0.94)
+def m_earth(g) = g | mat("berm_earth", color=(0.31, 0.27, 0.20), metallic=0.0, roughness=0.98)
+def m_gun_steel(g) = g | mat("gun_steel", color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.46)
+def m_iron_dark(g) = g | mat("iron_dark", color=(0.14, 0.15, 0.16), metallic=0.76, roughness=0.52)
+def m_void(g) = g | mat("embrasure_dark", color=(0.04, 0.045, 0.05), metallic=0.10, roughness=0.95)
+def m_rust(g) = g | mat("bunker_rust", color=(0.36, 0.20, 0.13), metallic=0.35, roughness=0.80)
+
+# 1. Grounded foundation apron, front blast terrace, and flanking wing walls
+_base_slab = extrude2d([
+    (-7.10, -4.40), (-5.80, -5.20), (5.80, -5.20), (7.10, -4.40),
+    (7.10, 3.20), (5.40, 5.10), (-5.40, 5.10), (-7.10, 3.20)
+], 0.0, 0.42)
+_step_1 = box(4.80, 1.30, 0.22, at=(0.0, -5.15, 0.11))
+_wing_l = extrude2d([
+    (-6.80, -4.20), (-4.70, -4.20), (-4.30, 3.40), (-5.90, 4.40), (-6.80, 2.90)
+], 0.40, 2.20) | bevel(top_rim, 0.14, segs=1)
+_wing_r = extrude2d([
+    (4.70, -4.20), (6.80, -4.20), (6.80, 2.90), (5.90, 4.40), (4.30, 3.40)
+], 0.40, 2.20) | bevel(top_rim, 0.14, segs=1)
+# Front sloped blast apron beneath embrasure
+_apron_slope = extrude2d([
+    (0.00, 3.40), (0.00, 5.05), (1.38, 3.60), (1.38, 3.40)
+], -3.80, 3.80) | rot(0, -90, 0)
+foundation_apron = _base_slab | add(_step_1) | add(_wing_l) | add(_wing_r) | add(_apron_slope) | m_conc_dark()
+
+# 2. Earth-berm embankment shoulders hugging outer lower flanks & rear corners
+_berm_l = extrude2d([
+    (-7.15, -3.60), (-6.50, -3.60), (-6.40, 2.60), (-5.50, 4.10),
+    (-6.10, 4.25), (-7.15, 2.90)
+], 0.0, 1.55) | bevel(top_rim, 0.25, segs=2)
+_berm_r = extrude2d([
+    (6.50, -3.60), (7.15, -3.60), (7.15, 2.90), (6.10, 4.25),
+    (5.50, 4.10), (6.40, 2.60)
+], 0.0, 1.55) | bevel(top_rim, 0.25, segs=2)
+_berm_bl = box(2.40, 0.95, 1.25, at=(-4.40, -4.75, 0.625)) | bevel(top_rim, 0.22, segs=2)
+_berm_br = box(2.40, 0.95, 1.25, at=(4.40, -4.75, 0.625)) | bevel(top_rim, 0.22, segs=2)
+earth_berm = _berm_l | add(_berm_r) | add(_berm_bl) | add(_berm_br) | m_earth()
+
+# 3. Main heavy reinforced concrete casemate walls with recessed embrasure slot facing +Y
+# Lower main body up to embrasure sill (z=0.38 -> 1.62)
+_lower_body = extrude2d([
+    (-5.70, -4.15), (5.70, -4.15), (5.70, 2.40), (4.20, 4.00), (-4.20, 4.00), (-5.70, 2.40)
+], 0.38, 1.62) | bevel(sharp, 0.08, segs=1)
+# Mid section left & right cheek blocks flanking deep firing embrasure (z=1.58 -> 3.22)
+_cheek_l = extrude2d([
+    (-5.45, -4.05), (-2.65, -4.05), (-2.65, 2.75), (-3.85, 4.05), (-5.45, 2.35)
+], 1.58, 3.22) | bevel(sharp, 0.08, segs=1)
+_cheek_r = extrude2d([
+    (2.65, -4.05), (5.45, -4.05), (5.45, 2.35), (3.85, 4.05), (2.65, 2.75)
+], 1.58, 3.22) | bevel(sharp, 0.08, segs=1)
+# Solid rear wall connecting left & right cheeks behind embrasure cavity
+_rear_core = box(5.50, 4.80, 1.64, at=(0.0, -1.65, 2.40))
+# Stepped concrete side buttresses
+_butt_l = [box(0.55, 0.72, 3.10, at=(-5.55, by, 1.92)) | bevel(top_rim, 0.08, segs=1) for by in [-2.6, -0.5, 1.6]]
+_butt_r = [box(0.55, 0.72, 3.10, at=(5.55, by, 1.92)) | bevel(top_rim, 0.08, segs=1) for by in [-2.6, -0.5, 1.6]]
+# Thick overhanging front blast-visor roof brow & main concrete ceiling slab (z=3.18 -> 4.60)
+_roof_main = extrude2d([
+    (-5.65, -4.25), (5.65, -4.25), (5.65, 2.45), (4.25, 4.35), (-4.25, 4.35), (-5.65, 2.45)
+], 3.18, 4.38) | bevel(top_rim, 0.22, segs=1)
+_visor_brow = extrude2d([
+    (-4.20, 3.40), (4.20, 3.40), (3.65, 4.78), (-3.65, 4.78)
+], 3.16, 4.18) | bevel(sharp, 0.12, segs=1)
+_roof_cap = extrude2d([
+    (-4.85, -3.75), (4.85, -3.75), (4.85, 2.25), (3.60, 3.80), (-3.60, 3.80), (-4.85, 2.25)
+], 4.30, 4.62) | bevel(top_rim, 0.14, segs=1)
+# Stepped anti-ricochet concrete lintel ribs framing embrasure
+_sill_lip = box(5.40, 0.65, 0.22, at=(0.0, 3.55, 1.66))
+_top_baffle = box(5.40, 0.70, 0.20, at=(0.0, 3.52, 3.08))
+_parapet_l = box(0.45, 4.40, 0.38, at=(-4.62, -1.05, 4.74))
+_parapet_r = box(0.45, 4.40, 0.38, at=(4.62, -1.05, 4.74))
+casemate_walls = _lower_body | add(_cheek_l) | add(_cheek_r) | add(_rear_core) | add(_butt_l) | add(_butt_r) | add(_roof_main) | add(_visor_brow) | add(_roof_cap) | add(_sill_lip) | add(_top_baffle) | add(_parapet_l) | add(_parapet_r) | m_concrete()
+
+# 4. Dark recessed armored embrasure interior backing cavity & baffles
+_cav_back = box(5.26, 0.35, 1.56, at=(0.0, 0.85, 2.40))
+_cav_side_l = box(0.28, 2.60, 1.56, at=(-2.58, 2.10, 2.40))
+_cav_side_r = box(0.28, 2.60, 1.56, at=(2.58, 2.10, 2.40))
+_cav_floor = box(5.26, 2.65, 0.18, at=(0.0, 2.12, 1.66))
+_cav_ceil = box(5.26, 2.65, 0.18, at=(0.0, 2.12, 3.12))
+embrasure_interior = _cav_back | add(_cav_side_l) | add(_cav_side_r) | add(_cav_floor) | add(_cav_ceil) | m_void()
+
+# 5. Heavy twin coastal defense artillery barrels protruding +Y through embrasure
+def make_barrel(x_off) = (
+    # Heavy rear breech block & cradle jacket
+    box(0.56, 1.65, 0.62, at=(x_off, 1.85, 2.38)) | bevel(sharp, 0.04, segs=1)
+    | add(cyl(0.235, 1.75, segs=24, axis=y, at=(x_off, 2.55, 2.38)))
+    # Tapered barrel tube extending out to y=+6.60
+    | add(revolve([
+        (0.0, 2.40), (0.21, 2.40), (0.195, 3.85), (0.210, 3.88),
+        (0.210, 4.10), (0.165, 4.14), (0.140, 6.28), (0.175, 6.32),
+        (0.175, 6.62), (0.125, 6.64), (0.092, 6.64), (0.092, 6.18), (0.0, 6.18)
+    ], segs=24) | rot(-90, 0, 0) | move(x_off, 0.0, 2.38))
+    # Upper & lower hydro-pneumatic recoil recuperator cylinders
+    | add(cyl(0.105, 1.55, segs=18, axis=y, at=(x_off, 2.55, 2.71)))
+    | add(cyl(0.095, 1.40, segs=18, axis=y, at=(x_off, 2.48, 2.04)))
+)
+_mantlet_plate = box(3.55, 0.36, 1.18, at=(0.0, 2.15, 2.38)) | bevel(sharp, 0.06, segs=1)
+_barrel_l = make_barrel(-0.78)
+_barrel_r = make_barrel(0.78)
+_turret_pedestal = cyl(1.25, 0.65, segs=20, z0=1.62, at=(0.0, 1.65, 0.0))
+_sight_port = box(0.42, 0.50, 0.28, at=(0.0, 2.40, 2.66))
+coastal_guns = _mantlet_plate | add(_barrel_l) | add(_barrel_r) | add(_turret_pedestal) | add(_sight_port) | m_gun_steel()
+
+# 6. Armored observation cupola on roof (z=4.55 -> 6.45)
+_cup_base = cyl(2.05, 0.52, segs=8, z0=4.52) | rot(0, 0, 22.5) | move(0.0, -0.35, 0.0) | bevel(top_rim, 0.08, segs=1)
+_cup_mid = cyl(1.78, 0.62, segs=8, z0=5.00) | rot(0, 0, 22.5) | move(0.0, -0.35, 0.0)
+_cup_slit_band = cyl(1.52, 0.28, segs=12, z0=5.58, at=(0.0, -0.35, 0.0))
+_cup_cap = revolve([
+    (0.0, 6.38), (0.65, 6.36), (1.35, 6.20), (1.88, 5.95),
+    (1.94, 5.82), (1.50, 5.82), (0.0, 5.82)
+], segs=8) | rot(0, 0, 22.5) | move(0.0, -0.35, 0.0)
+_periscope_hood = box(0.42, 0.52, 0.28, at=(0.0, 0.30, 6.36)) | bevel(top_rim, 0.05, segs=1)
+obs_cupola = _cup_base | add(_cup_mid) | add(_cup_slit_band) | add(_cup_cap) | add(_periscope_hood) | m_concrete()
+
+_cup_slit_dark = cyl(1.66, 0.22, segs=12, z0=5.61, at=(0.0, -0.35, 0.0))
+cupola_slit = _cup_slit_dark | m_void()
+
+# 7. Roof parapet details, armored vent pipes, and rear access ladder
+_vent_1 = cyl(0.20, 0.88, segs=16, z0=4.55, at=(-3.35, -2.45, 0.0)) | add(
+    cone(0.32, 0.06, 0.22, segs=16, z0=5.42, at=(-3.35, -2.45, 0.0))
+)
+_vent_2 = cyl(0.18, 0.72, segs=16, z0=4.55, at=(3.35, -2.45, 0.0)) | add(
+    cone(0.29, 0.06, 0.20, segs=16, z0=5.26, at=(3.35, -2.45, 0.0))
+)
+_ladder_rails = [
+    cyl(0.032, 4.15, segs=10, z0=0.42, at=(lx, -4.32, 0.0)) for lx in [2.62, 3.12]
+]
+_ladder_rungs = [
+    cyl(0.020, 0.52, segs=8, axis=x, at=(2.87, -4.32, rz))
+    for rz in [0.85, 1.30, 1.75, 2.20, 2.65, 3.10, 3.55, 4.00, 4.45]
+]
+roof_details = _vent_1 | add(_vent_2) | add(_ladder_rails) | add(_ladder_rungs) | m_iron_dark()
+
+# 8. Rear armored steel ammo entry blast door (-Y side) & protective concrete hood
+_door_hood = box(2.85, 0.78, 0.36, at=(0.0, -4.42, 2.86)) | bevel(sharp, 0.05, segs=1)
+_door_jamb_l = box(0.32, 0.62, 2.52, at=(-1.18, -4.34, 1.62))
+_door_jamb_r = box(0.32, 0.62, 2.52, at=(1.18, -4.34, 1.62))
+door_hood = _door_hood | add(_door_jamb_l) | add(_door_jamb_r) | m_conc_dark()
+
+_door_frame = box(2.04, 0.16, 2.38, at=(0.0, -4.18, 1.56))
+_door_leaf = box(1.76, 0.18, 2.20, at=(0.0, -4.28, 1.54)) | bevel(sharp, 0.03, segs=1)
+_door_ribs = [box(1.52, 0.06, 0.08, at=(0.0, -4.38, rz)) for rz in [0.82, 1.54, 2.26]]
+_door_wheel = torus(0.22, 0.032, segs=18, rings=10) | rot(90, 0, 0) | move(0.38, -4.46, 1.54)
+_door_hinges = [cyl(0.055, 0.24, segs=12, z0=hz, at=(-0.90, -4.34, 0.0)) for hz in [0.78, 1.52, 2.18]]
+_ammo_hatch = box(1.10, 0.14, 0.96, at=(-3.35, -4.18, 1.65)) | bevel(sharp, 0.025, segs=1)
+blast_door = _door_frame | add(_door_leaf) | add(_door_ribs) | add(_door_wheel) | add(_door_hinges) | add(_ammo_hatch) | m_iron_dark()
+
+assert grounded(foundation_apron, z=0.0), "bunker foundation must rest at z=0.0"
+assert grounded(earth_berm, z=0.0), "earth berm must rest at z=0.0"

@@ -1,0 +1,110 @@
+# WWII IJN Stereo Optical Rangefinder Stand (~1.82m tall, 1.92m wide optical bar)
+# Grounded at z=0.0, operator side +Y, target/objective side -Y
+
+naval_gray = (0.28, 0.32, 0.35)
+dark_steel = (0.14, 0.16, 0.19)
+brass_col  = (0.72, 0.56, 0.25)
+optic_blue = (0.16, 0.38, 0.58)
+rubber_col = (0.09, 0.09, 0.10)
+
+# Helper: bolted circular flange base (grounded at z=0.0)
+_base_disk = cyl(0.43, 0.065, segs=32, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_base_step = cyl(0.32, 0.055, segs=32, z0=0.055) | bevel(top_rim, 0.010, segs=2)
+_base_bolts = [
+    cyl(0.022, 0.030, segs=6, z0=0.055, at=(0.375 * cos(i * pi / 4), 0.375 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_base_gussets = [
+    box(0.14, 0.030, 0.18, at=(0.24, 0.0, 0.13)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("kure_gray_base", color=naval_gray, metallic=0.55, roughness=0.58)
+
+# Armored pedestal column with mid collar, hatch door, and upper bearing ring
+_ped_body = revolve([
+    (0.0, 0.09), (0.22, 0.09), (0.20, 0.24), (0.175, 0.34),
+    (0.175, 0.58), (0.205, 0.60), (0.205, 0.66), (0.175, 0.68),
+    (0.160, 0.96), (0.215, 0.99), (0.235, 1.04), (0.235, 1.11),
+    (0.0, 1.11)
+], segs=32)
+_hatch = box(0.16, 0.045, 0.24, at=(0.0, 0.172, 0.45)) | bevel(sharp, 0.006, segs=1)
+_hatch_hinges = [
+    cyl(0.012, 0.045, segs=10, z0=0.37, at=(-0.082, 0.192, 0.0)),
+    cyl(0.012, 0.045, segs=10, z0=0.49, at=(-0.082, 0.192, 0.0)),
+]
+_control_box = box(0.14, 0.14, 0.14, at=(0.18, 0.08, 0.84)) | bevel(sharp, 0.008, segs=1)
+_ped_bolts = [
+    cyl(0.012, 0.020, segs=6, z0=1.10, at=(0.205 * cos(i * pi / 6), 0.205 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+pedestal = _ped_body | add(_hatch) | add(_hatch_hinges) | add(_control_box) | add(_ped_bolts) | mat("kure_gray_ped", color=naval_gray, metallic=0.58, roughness=0.52)
+
+# Rotating U-shaped yoke fork & trunnion bearing blocks
+_yoke_hub = cyl(0.19, 0.10, segs=28, z0=1.10) | bevel(top_rim, 0.010, segs=1)
+_yoke_cross = box(0.68, 0.17, 0.09, at=(0.0, 0.0, 1.18)) | bevel(sharp, 0.012, segs=2)
+_yoke_arm_l = box(0.09, 0.15, 0.36, at=(-0.31, 0.0, 1.35)) | bevel(sharp, 0.010, segs=1)
+_yoke_arm_r = box(0.09, 0.15, 0.36, at=(0.31, 0.0, 1.35)) | bevel(sharp, 0.010, segs=1)
+_trunnion_l = cyl(0.078, 0.13, segs=20, axis=x, at=(-0.31, 0.0, 1.50))
+_trunnion_r = cyl(0.078, 0.13, segs=20, axis=x, at=(0.31, 0.0, 1.50))
+_trun_cap_l = cyl(0.050, 0.04, segs=16, axis=x, at=(-0.375, 0.0, 1.50))
+_trun_cap_r = cyl(0.050, 0.04, segs=16, axis=x, at=(0.375, 0.0, 1.50))
+_diag_l = box(0.16, 0.11, 0.08) | rot(0, -35, 0) | move(-0.22, 0.0, 1.24)
+_diag_r = box(0.16, 0.11, 0.08) | rot(0, 35, 0) | move(0.22, 0.0, 1.24)
+yoke = _yoke_hub | add(_yoke_cross) | add(_yoke_arm_l) | add(_yoke_arm_r) | add(_trunnion_l) | add(_trunnion_r) | add(_trun_cap_l) | add(_trun_cap_r) | add(_diag_l) | add(_diag_r) | mat("yoke_steel", color=dark_steel, metallic=0.68, roughness=0.46)
+
+# Stereo optical bar (1.92m wide along X, centered at z=1.50)
+_main_tube = cyl(0.095, 1.84, segs=28, axis=x, at=(0.0, 0.0, 1.50))
+_center_drum = box(0.42, 0.23, 0.25, at=(0.0, 0.0, 1.51)) | bevel(sharp, 0.016, segs=2)
+_top_hood = box(0.28, 0.19, 0.09, at=(0.0, -0.01, 1.65)) | bevel(top_rim, 0.012, segs=1)
+_rings_x = [-0.80, -0.56, -0.26, 0.26, 0.56, 0.80]
+_tube_rings = [cyl(0.112, 0.040, segs=28, axis=x, at=(rx, 0.0, 1.50)) for rx in _rings_x]
+# Outer prism housings with forward-facing (-Y) objective hoods/visors
+_prism_l = box(0.19, 0.26, 0.22, at=(-0.87, -0.04, 1.50)) | bevel(sharp, 0.012, segs=1)
+_prism_r = box(0.19, 0.26, 0.22, at=(0.87, -0.04, 1.50)) | bevel(sharp, 0.012, segs=1)
+_hood_l = cyl(0.088, 0.12, segs=24, axis=y, at=(-0.87, -0.19, 1.50))
+_hood_r = cyl(0.088, 0.12, segs=24, axis=y, at=(0.87, -0.19, 1.50))
+_cut_l = cyl(0.072, 0.09, segs=20, axis=y, at=(-0.87, -0.225, 1.50))
+_cut_r = cyl(0.072, 0.09, segs=20, axis=y, at=(0.87, -0.225, 1.50))
+_hood_l_hollow = _hood_l | cut(_cut_l)
+_hood_r_hollow = _hood_r | cut(_cut_r)
+# Rear operator binocular eyepiece tubes (+Y)
+_eye_bar = box(0.24, 0.09, 0.09, at=(0.0, 0.12, 1.51)) | bevel(sharp, 0.008, segs=1)
+_eye_l = cyl(0.036, 0.12, segs=18, axis=y, at=(-0.055, 0.18, 1.51))
+_eye_r = cyl(0.036, 0.12, segs=18, axis=y, at=(0.055, 0.18, 1.51))
+# Top collimating trainer sight tube
+_sight_mount = box(0.06, 0.06, 0.09, at=(0.24, 0.0, 1.62))
+_sight_tube = cyl(0.028, 0.30, segs=16, axis=y, at=(0.24, 0.0, 1.67))
+rangefinder_tube = _main_tube | add(_center_drum) | add(_top_hood) | add(_tube_rings) | add(_prism_l) | add(_prism_r) | add(_hood_l_hollow) | add(_hood_r_hollow) | add(_eye_bar) | add(_eye_l) | add(_eye_r) | add(_sight_mount) | add(_sight_tube) | mat("rangefinder_gray", color=(0.31, 0.35, 0.38), metallic=0.60, roughness=0.44)
+
+# Brass handwheels, degree scale collar, and optic rings
+_az_ring = cyl(0.222, 0.028, segs=32, z0=1.065)
+_wheel_r_boss = cyl(0.028, 0.075, segs=14, axis=x, at=(0.372, -0.02, 1.33))
+_wheel_r_rim = torus(0.105, 0.014, segs=24, rings=10) | rot(0, 90, 0) | move(0.412, -0.02, 1.33)
+_wheel_r_spokes = [
+    cyl(0.010, 0.20, segs=8, axis=z, at=(0.0, 0.0, -0.10)) | rot(i * 60, 0, 0) | move(0.412, -0.02, 1.33)
+    for i in range(3)
+]
+_wheel_az_rim = torus(0.095, 0.013, segs=22, rings=10) | rot(90, 0, 0) | move(0.18, 0.19, 0.84)
+_wheel_az_shaft = cyl(0.016, 0.085, segs=12, axis=y, at=(0.18, 0.155, 0.84))
+_wheel_az_spokes = [
+    cyl(0.009, 0.18, segs=8, axis=z, at=(0.0, 0.0, -0.09)) | rot(0, i * 60, 0) | move(0.18, 0.19, 0.84)
+    for i in range(3)
+]
+_collar_l = cyl(0.092, 0.024, segs=24, axis=y, at=(-0.87, -0.165, 1.50))
+_collar_r = cyl(0.092, 0.024, segs=24, axis=y, at=(0.87, -0.165, 1.50))
+_dial_cap = cyl(0.042, 0.032, segs=20, z0=1.685, at=(0.0, 0.0, 0.0))
+brass_fittings = _az_ring | add(_wheel_r_boss) | add(_wheel_r_rim) | add(_wheel_r_spokes) | add(_wheel_az_rim) | add(_wheel_az_shaft) | add(_wheel_az_spokes) | add(_collar_l) | add(_collar_r) | add(_dial_cap) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Optical glass lenses (objective ends & rear eyepieces)
+_lens_l = cyl(0.073, 0.022, segs=24, axis=y, at=(-0.87, -0.195, 1.50))
+_lens_r = cyl(0.073, 0.022, segs=24, axis=y, at=(0.87, -0.195, 1.50))
+_eye_lens_l = cyl(0.026, 0.018, segs=16, axis=y, at=(-0.055, 0.242, 1.51))
+_eye_lens_r = cyl(0.026, 0.018, segs=16, axis=y, at=(0.055, 0.242, 1.51))
+optics_glass = _lens_l | add(_lens_r) | add(_eye_lens_l) | add(_eye_lens_r) | mat("optic_glass", color=optic_blue, metallic=0.25, roughness=0.06)
+
+# Eyepiece rubber brow pads
+_pad_l = torus(0.033, 0.012, segs=18, rings=8) | rot(90, 0, 0) | move(-0.055, 0.245, 1.51)
+_pad_r = torus(0.033, 0.012, segs=18, rings=8) | rot(90, 0, 0) | move(0.055, 0.245, 1.51)
+eyepiece_pads = _pad_l | add(_pad_r) | mat("bakelite_rubber", color=rubber_col, metallic=0.0, roughness=0.82)
+
+assert grounded(base_flange, z=0.0), "rangefinder base must sit on z=0"

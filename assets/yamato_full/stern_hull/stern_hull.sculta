@@ -1,0 +1,870 @@
+# ==============================================================================
+# IJN Yamato - Stern Hull & Propulsion Section (ULTRA-DETAIL, 1:1, Z-up, +Y Bow)
+# Single source of truth for yamato_pd2 Godot 4.8 integration.
+#   y = -205.0 .. -114.0  (91.0 m cruiser stern length)
+#   x = -17.50 .. +17.50  (35.0 m max beam FLUSH at y = -114.0)
+#   z = -4.20  .. +6.00   (waterline z=0.0, quarterdeck steps down 6.00 -> 4.80)
+#   Interior hangar void reserved: x=-8.6..+8.6, y=-172..-140, z=-1.80..+4.50
+#
+# Preserved Exact Scene Nodes (16):
+#   stern_hull_port, cutaway_stern_stbd, stern_deck, cutaway_hangar_roof,
+#   barbette_seat_3, aft_hangar_doors,
+#   prop_0, prop_1, prop_2, prop_3, rudder_main, rudder_aux,
+#   catapult_port, catapult_stbd, stern_crane_yaw, stern_crane_boom
+# ==============================================================================
+
+units("m")
+
+# ---- Exact Analytic Ship Curves (flush with midship_hull at y=-114) ----
+def stern_hb_wl(y)   = 0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65)))
+def stern_hb_deck(y) = 0.25 if y <= -204.5 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.85)))
+def keel_factor(z)   = 0.28 + 0.72 * sqrt(0.0 if z <= -4.2 else (z + 4.2) / 4.2)
+def stern_deck_z(y)  = 6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))
+
+def stern_hb_at_z(y, z) = (
+    stern_hb_wl(y) * keel_factor(z) if z <= 0.0 else (
+        stern_hb_wl(y) + (stern_hb_deck(y) - stern_hb_wl(y)) * (
+            0.22 * min(1.0, z / stern_deck_z(y)) +
+            0.78 * min(1.0, z / stern_deck_z(y)) * min(1.0, z / stern_deck_z(y))
+        )
+    )
+)
+
+# Precomputed single-level tables (avoids nested macro calls inside vertex loops!)
+_ys = [
+    -205.0, -204.45, -204.1, -203.4, -202.2, -200.5, -198.0, -195.0,
+    -191.0, -186.0, -180.0, -174.0, -168.0, -162.0, -156.0, -150.0,
+    -144.0, -138.0, -132.0, -126.0, -120.0, -114.0
+]
+_ys_rev = [
+    -114.0, -120.0, -126.0, -132.0, -138.0, -144.0, -150.0, -156.0,
+    -162.0, -168.0, -174.0, -180.0, -186.0, -191.0, -195.0, -198.0,
+    -200.5, -202.2, -203.4, -204.1, -204.45, -205.0
+]
+
+def stern_lower_loop(z, inset=0.0) = (
+    [(-(v if v > 0.08 else 0.08), y) for (v, y) in [
+        (
+            (0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65))))
+            * (0.28 + 0.72 * sqrt(min(1.0, 0.0 if z <= -4.2 else (z + 4.2) / 4.2)))
+            - inset,
+            y
+        ) for y in _ys
+    ]] +
+    [((v if v > 0.08 else 0.08), y) for (v, y) in [
+        (
+            (0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65))))
+            * (0.28 + 0.72 * sqrt(min(1.0, 0.0 if z <= -4.2 else (z + 4.2) / 4.2)))
+            - inset,
+            y
+        ) for y in _ys_rev
+    ]]
+)
+
+def stern_upper_loop(z, inset=0.0) = (
+    [(-(v if v > 0.08 else 0.08), y) for (v, y) in [
+        (
+            (0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65))))
+            + (
+                (0.25 if y <= -204.5 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.85))))
+                - (0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65))))
+            ) * (
+                0.22 * min(1.0, z / (6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))))
+                + 0.78 * min(1.0, z / (6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))))
+                       * min(1.0, z / (6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))))
+            )
+            - inset,
+            y
+        ) for y in _ys
+    ]] +
+    [((v if v > 0.08 else 0.08), y) for (v, y) in [
+        (
+            (0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65))))
+            + (
+                (0.25 if y <= -204.5 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.85))))
+                - (0.12 if y <= -204.2 else 17.50 * sqrt(max(0.0, 1.0 - pow(max(0.0, (-114.0 - y) / 91.0), 1.65))))
+            ) * (
+                0.22 * min(1.0, z / (6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))))
+                + 0.78 * min(1.0, z / (6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))))
+                       * min(1.0, z / (6.00 if y >= -148.0 else (4.80 if y <= -168.0 else 6.00 - 1.20 * ((-148.0 - y) / 20.0))))
+            )
+            - inset,
+            y
+        ) for y in _ys_rev
+    ]]
+)
+
+def make_yz_prism(pts, x_half) = (
+    extrude2d(pts, -x_half, x_half) | rot(90, 0, 0) | rot(0, 0, 90)
+)
+
+_deck_top_pts = [
+    (-208.0, 4.80), (-168.0, 4.80), (-148.0, 6.00), (-112.0, 6.00),
+    (-112.0, 9.50), (-208.0, 9.50)
+]
+_deck_cutter = make_yz_prism(_deck_top_pts, 22.0)
+
+def stern_slab_profile(y0, y1, z_bot, z_off=0.0) = (
+    [(y0, z_bot), (y1, z_bot), (y1, stern_deck_z(y1) + z_off)] +
+    [(y1 - (y1 - y0) * (i / 14.0), stern_deck_z(y1 - (y1 - y0) * (i / 14.0)) + z_off) for i in range(1, 14)] +
+    [(y0, stern_deck_z(y0) + z_off)]
+)
+
+_hangar_void = box(17.60, 32.00, 6.38, at=(0.0, -156.0, 1.34))
+_roof_void   = box(18.04, 32.04, 3.60, at=(0.0, -156.0, 6.26))
+
+# Underwater stern cut-up tunnel + crisp central deadwood skeg
+_cutup_pts = [
+    (-207.5, -4.80), (-166.0, -4.80), (-170.5, -3.50), (-174.5, -2.00),
+    (-178.5, -0.92), (-182.5, -0.52), (-207.5, -0.45)
+]
+_cutup_raw = make_yz_prism(_cutup_pts, 20.0)
+_skeg_keep = make_yz_prism([
+    (-193.6, -4.12), (-166.0, -4.12), (-166.0, -0.35),
+    (-186.5, -0.35), (-193.6, -0.82)
+], 0.68)
+_cutup_cav = _cutup_raw | cut(_skeg_keep)
+
+_mask_port     = box(24.0, 96.0, 14.0, at=(-12.0, -159.5, 1.0))
+_mask_stbd     = box(24.0, 96.0, 14.0, at=(+12.0, -159.5, 1.0))
+_mask_above_wl = box(44.0, 96.0, 10.0, at=(0.0, -159.5, 5.0))
+_mask_transom  = box(16.0, 4.0, 9.0, at=(0.0, -203.9, 2.5))
+
+# Streamlined A-frame propeller shaft bossings & brackets
+def make_shaft_assy(px, py, pz, r_shaft, side) = (
+    # Inclined propeller drive shaft
+    cyl(r_shaft, sqrt((py + 166.5)*(py + 166.5) + (pz + 1.55)*(pz + 1.55)), segs=16, axis="y")
+    | rot(-atan2(pz + 1.55, abs(py + 166.5)) * 180.0 / pi, 0, 0)
+    | move(px, (py - 166.5) * 0.5, (pz - 1.55) * 0.5)
+    # Faired teardrop bossing cone emerging smoothly from hull bottom
+    | add(cone(r_shaft * 2.25, r_shaft * 1.45, 5.6, segs=16) | rot(-93.0, 0, 0) | move(px, -169.0, -1.66))
+    # Flanged bearing barrel ahead of propeller hub with reinforcement bands
+    | add(cyl(r_shaft * 1.85, 1.68, segs=18, axis="y") | move(px, py + 1.38, pz + 0.04))
+    | add(cyl(r_shaft * 2.12, 0.18, segs=18, axis="y") | move(px, py + 0.72, pz + 0.02))
+    | add(cyl(r_shaft * 2.12, 0.18, segs=18, axis="y") | move(px, py + 2.02, pz + 0.06))
+    # Hydrofoil A-bracket dual struts anchoring bearing barrel up into stern hull
+    | add(
+        (box(0.22, 0.96, 2.65, at=(0.0, 0.0, 0.0)) | add(cyl(0.14, 2.65, segs=8) | move(0.0, 0.44, 0.0)))
+        | rot(0, 26 * side, 0)
+        | move(px + 0.55 * side, py + 1.38, pz + 1.18)
+    )
+    | add(
+        (box(0.22, 0.96, 2.85, at=(0.0, 0.0, 0.0)) | add(cyl(0.14, 2.85, segs=8) | move(0.0, 0.44, 0.0)))
+        | rot(0, -34 * side, 0)
+        | move(px - 0.78 * side, py + 1.38, pz + 1.28)
+    )
+    # Hull pad mounting flanges where A-struts meet hull bottom
+    | add(box(0.85, 1.35, 0.14, at=(px + 1.05 * side, py + 1.38, -0.52)))
+    | add(box(0.85, 1.35, 0.14, at=(px - 1.38 * side, py + 1.38, -0.52)))
+)
+
+# ---- PBR Materials (EXACT palette!) ----
+def m_red(p)       = p | mat("hull_oxide_red",     color=(0.45, 0.14, 0.11), metallic=0.10, roughness=0.58)
+def m_boot(p)      = p | mat("boot_topping_dark",  color=(0.08, 0.09, 0.10), metallic=0.15, roughness=0.52)
+def m_grey(p)      = p | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.22, roughness=0.48)
+def m_grey_dk(p)   = p | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.30, roughness=0.44)
+def m_teak(p)      = p | mat("teak_deck_wood",     color=(0.50, 0.36, 0.22), metallic=0.02, roughness=0.72)
+def m_fcastle(p)   = p | mat("forecastle_steel",   color=(0.20, 0.22, 0.25), metallic=0.38, roughness=0.52)
+def m_iron(p)      = p | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.68, roughness=0.40)
+def m_brass(p)     = p | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.28)
+def m_bronze(p)    = p | mat("propeller_bronze",   color=(0.72, 0.50, 0.22), metallic=0.92, roughness=0.22)
+
+# ==============================================================================
+# 1. BASE HULL SOLIDS
+# ==============================================================================
+_red_zs = [-4.20, -3.70, -3.00, -2.10, -1.20, -0.45, 0.00, 0.38]
+_red_hull_full = (
+    loft([(z, stern_lower_loop(z)) for z in _red_zs])
+    | cut(_cutup_cav)
+    | cut(_hangar_void)
+)
+
+# Short aft bilge keel tails hugging curved lower bilge turn (matching midship @ y=-114)
+_bkeel_r = (
+    (box(0.75, 22.0, 0.22) | rot(0, 38, 0) | rot(0, 0, -2.2) | move(11.35, -125.0, -2.92))
+    | add(box(0.14, 22.0, 0.10) | rot(0, 38, 0) | rot(0, 0, -2.2) | move(11.65, -125.0, -3.14))
+    | add([box(0.55, 0.16, 0.36) | rot(0, 38, 0) | move(11.20 + (y + 125.0) * 0.038, y, -2.84) for y in [-117.0, -122.0, -127.0, -132.0]])
+)
+_bkeel_l = _bkeel_r | mirror("x")
+
+# 4 propeller shafts + bossings + A-brackets
+_shafts_all = (
+    make_shaft_assy(-7.20, -184.50, -2.35, 0.28, -1.0)
+    | add(make_shaft_assy(-3.50, -190.00, -2.50, 0.28, -1.0))
+    | add(make_shaft_assy( 3.50, -190.00, -2.50, 0.28,  1.0))
+    | add(make_shaft_assy( 7.20, -184.50, -2.35, 0.28,  1.0))
+)
+
+# Upper shell (z = 0.00 .. stern_deck_z(y))
+_up_zs = [0.00, 0.45, 1.25, 2.25, 3.40, 4.50, 5.25, 6.20]
+_upper_full = (
+    loft([(z, stern_upper_loop(z)) for z in _up_zs])
+    | cut(_deck_cutter)
+    | cut(_hangar_void)
+    | cut(_roof_void)
+)
+
+# Waterline boot-topping band
+_boot_zs = [-0.12, 0.16, 0.44]
+_boot_band_full = (
+    loft([(z, stern_upper_loop(z, inset=-0.06)) for z in _boot_zs])
+    | cut(loft([(z, stern_upper_loop(z, inset=0.45)) for z in _boot_zs]))
+)
+
+# Aft main armor belt strake continuation (y = -114 .. -142) w/ horizontal plate bands
+_belt_full = (
+    (
+        loft([(z, stern_upper_loop(z, inset=-0.22)) for z in [0.45, 2.40, 4.35]])
+        | cut(loft([(z, stern_upper_loop(z, inset=0.50)) for z in [0.42, 2.40, 4.38]]))
+    )
+    | add(
+        loft([(z, stern_upper_loop(z, inset=-0.265)) for z in [1.62, 1.72]])
+        | cut(loft([(z, stern_upper_loop(z, inset=0.10)) for z in [1.60, 1.74]]))
+    )
+    | add(
+        loft([(z, stern_upper_loop(z, inset=-0.265)) for z in [2.82, 2.92]])
+        | cut(loft([(z, stern_upper_loop(z, inset=0.10)) for z in [2.80, 2.94]]))
+    )
+    | add(
+        loft([(z, stern_upper_loop(z, inset=-0.265)) for z in [3.92, 4.02]])
+        | cut(loft([(z, stern_upper_loop(z, inset=0.10)) for z in [3.90, 4.04]]))
+    )
+    | intersect(box(42.0, 28.2, 4.4, at=(0.0, -128.0, 2.40)))
+)
+
+_belt_seams_r = [box(0.11, 0.16, 3.60) | move(stern_hb_at_z(y, 2.40) + 0.23, y, 2.38) for y in [-118.0, -126.0, -134.0]]
+_belt_seams_l = [s | mirror("x") for s in _belt_seams_r]
+
+# Raised sheer rub-rail & degaussing cable strip following stern_deck_z(y)
+_rub_outer = loft([(z, stern_upper_loop(z, inset=-0.15)) for z in [4.35, 4.85, 5.45, 6.15]])
+_rub_inner = loft([(z, stern_upper_loop(z, inset=0.38)) for z in [4.30, 4.85, 5.45, 6.20]])
+_rub_top   = make_yz_prism([(y, z + 0.02) for (y, z) in _deck_top_pts], 22.5)
+_rub_bot   = make_yz_prism([(y, z - 0.32) for (y, z) in _deck_top_pts], 22.5)
+_rub_full  = _rub_outer | cut(_rub_inner) | cut(_rub_top) | intersect(_rub_bot)
+
+_dg_outer = loft([(z, stern_upper_loop(z, inset=-0.10)) for z in [4.18, 4.85, 5.45, 5.85]])
+_dg_inner = loft([(z, stern_upper_loop(z, inset=0.20)) for z in [4.15, 4.85, 5.45, 5.88]])
+_dg_top   = make_yz_prism([(y, z - 0.35) for (y, z) in _deck_top_pts], 22.5)
+_dg_bot   = make_yz_prism([(y, z - 0.44) for (y, z) in _deck_top_pts], 22.5)
+_dg_full  = _dg_outer | cut(_dg_inner) | cut(_dg_top) | intersect(_dg_bot)
+
+# Recessed portholes with forged iron scuttle rims + curved eyebrow hoods
+_ph_ys     = [-118, -122, -126, -130, -134, -138, -142, -146, -150, -154, -158, -162, -166]
+_ph_low_ys = [-120, -124, -128, -132, -136, -140, -144]
+
+def make_stern_eyebrow(y, z, r, side) = (
+    extrude2d([
+        (-(r + 0.10), 0.02), (-(r + 0.07), r * 0.62), (-(r * 0.55), r * 0.96),
+        (0.0, r + 0.08),
+        (r * 0.55, r * 0.96), (r + 0.07, r * 0.62), (r + 0.10, 0.02),
+        (r + 0.03, 0.02), (r * 0.48, r * 0.80), (0.0, r + 0.01),
+        (-(r * 0.48), r * 0.80), (-(r + 0.03), 0.02)
+    ], 0.0, 0.12)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90 if side > 0 else -90)
+    | move(side * (stern_hb_at_z(y, z) - 0.01), y, z + 0.02)
+)
+
+_portholes_r = (
+    [cyl(0.21, 0.85, segs=12, axis="x") | move(stern_hb_at_z(y, stern_deck_z(y) - 0.92) - 0.08, y, stern_deck_z(y) - 0.92) for y in _ph_ys]
+    + [cyl(0.13, 0.85, segs=10, axis="x") | move(stern_hb_at_z(y, stern_deck_z(y) - 1.44) - 0.08, y, stern_deck_z(y) - 1.44) for y in _ph_low_ys]
+)
+_portholes_l = [p | mirror("x") for p in _portholes_r]
+
+_ph_rims_r = (
+    [pipe(0.27, 0.19, 0.11, segs=12) | rot(0, 90, 0) | move(stern_hb_at_z(y, stern_deck_z(y) - 0.92) + 0.01, y, stern_deck_z(y) - 0.92) for y in _ph_ys]
+    + [pipe(0.18, 0.12, 0.10, segs=10) | rot(0, 90, 0) | move(stern_hb_at_z(y, stern_deck_z(y) - 1.44) + 0.01, y, stern_deck_z(y) - 1.44) for y in _ph_low_ys]
+    + [make_stern_eyebrow(y, stern_deck_z(y) - 0.92, 0.21, 1.0) for y in _ph_ys]
+    + [make_stern_eyebrow(y, stern_deck_z(y) - 1.44, 0.13, 1.0) for y in _ph_low_ys]
+)
+_ph_rims_l = [p | mirror("x") for p in _ph_rims_r]
+
+# Forward bulkhead framing ribs flush at y = -114.0
+_fwd_ribs_l = [box(0.30, 0.32, 6.0, at=(x, -114.02, 2.9)) for x in [-14, -10, -6, -2]]
+_fwd_ribs_r = [box(0.30, 0.32, 6.0, at=(x, -114.02, 2.9)) for x in [2, 6, 10, 14]]
+
+# ==============================================================================
+# NODE 1: stern_hull_port (Port upper hull + FULL lower red hull + shafts + transom)
+# ==============================================================================
+_port_upper_grey = (
+    (_upper_full | intersect(_mask_port) | intersect(_mask_above_wl))
+    | add(_upper_full | intersect(_mask_transom) | intersect(_mask_above_wl))
+    | cut(_portholes_l)
+    | add(_rub_full | intersect(_mask_port))
+    | add(_rub_full | intersect(_mask_transom))
+    | add(_fwd_ribs_l)
+)
+_port_belt = (_belt_full | intersect(_mask_port)) | add(_belt_seams_l)
+_port_dg   = (_dg_full | intersect(_mask_port)) | add(_dg_full | intersect(_mask_transom))
+_port_boot = _boot_band_full | intersect(_mask_port) | add(_boot_band_full | intersect(_mask_transom))
+
+stern_hull_port = (
+    m_grey(_port_upper_grey | smooth(36))
+    | add(m_grey_dk(_port_belt | add(_port_dg) | smooth(32)))
+    | add(m_boot(_port_boot | smooth(36)))
+    | add(m_red(_red_hull_full | add([_bkeel_r, _bkeel_l]) | smooth(38)))
+    | add(m_iron(_shafts_all | add(_ph_rims_l) | smooth(24)))
+    | pivot("origin")
+)
+
+# ==============================================================================
+# NODE 2: cutaway_stern_stbd (Starboard upper hull x>=0, z=0..deck; hidden on [F])
+# ==============================================================================
+_stbd_upper_grey = (
+    (_upper_full | intersect(_mask_stbd) | intersect(_mask_above_wl) | cut(_mask_transom))
+    | cut(_portholes_r)
+    | add(_rub_full | intersect(_mask_stbd) | cut(_mask_transom))
+    | add(_fwd_ribs_r)
+)
+_stbd_belt = (_belt_full | intersect(_mask_stbd)) | add(_belt_seams_r)
+_stbd_dg   = _dg_full | intersect(_mask_stbd) | cut(_mask_transom)
+_stbd_boot = _boot_band_full | intersect(_mask_stbd) | cut(_mask_transom)
+
+cutaway_stern_stbd = (
+    m_grey(_stbd_upper_grey | smooth(36))
+    | add(m_grey_dk(_stbd_belt | add(_stbd_dg) | smooth(32)))
+    | add(m_boot(_stbd_boot | smooth(36)))
+    | add(m_iron(_ph_rims_r | smooth(24)))
+    | pivot("origin")
+)
+
+# ==============================================================================
+# NODE 3: stern_deck (Quarterdeck rails, 2 gridded turntables, capstan, life rafts)
+# ==============================================================================
+_deck_vol = (
+    loft([(z, stern_upper_loop(z, inset=0.16)) for z in [4.35, 4.95, 5.65, 6.25]])
+    | cut(_roof_void)
+)
+
+_teak_slab   = make_yz_prism(stern_slab_profile(-148.0, -114.02, 4.45, 0.03), 19.0)
+_teak_main   = _deck_vol | intersect(_teak_slab)
+_qdeck_slab  = make_yz_prism(stern_slab_profile(-204.85, -148.0, 4.40, 0.03), 19.0)
+_qdeck_main  = _deck_vol | intersect(_qdeck_slab)
+
+_toe_outer = loft([(z, stern_upper_loop(z, inset=0.04)) for z in [4.65, 5.20, 6.00, 6.30]])
+_toe_inner = loft([(z, stern_upper_loop(z, inset=0.25)) for z in [4.60, 5.20, 6.00, 6.35]])
+_toe_top   = make_yz_prism([(y, z + 0.22) for (y, z) in _deck_top_pts], 22.0)
+_toe_bot   = make_yz_prism([(y, z - 0.12) for (y, z) in _deck_top_pts], 22.0)
+_toe_rail  = _toe_outer | cut(_toe_inner) | cut(_toe_top) | intersect(_toe_bot)
+
+# Blast apron ring at y=-124 for Barbette Seat 3 & transition strip at y=-148
+_apron_b3   = pipe(6.65, 5.75, 0.14, segs=40, z0=5.97) | move(0.0, -124.0, 0.0)
+_trans_band = box(31.8, 0.75, 0.12, at=(0.0, -148.0, 6.03))
+
+# Ramp edge safety curbs & handrail stanchions flanking quarterdeck transition (-168..-148)
+_ramp_deg = atan2(1.20, 20.0) * 180.0 / pi
+_ramp_curbs = (
+    [box(0.28, 20.2, 0.16) | rot(_ramp_deg, 0, 0) | move(sx * 10.6, -158.0, 5.46) for sx in [-1.0, 1.0]]
+    + [cyl(0.04, 0.90, segs=6, z0=0.0) | move(sx * 10.6, y, stern_deck_z(y)) for sx in [-1.0, 1.0] for y in [-167.0, -162.5, -158.0, -153.5, -149.0]]
+    + [box(0.055, 20.1, 0.055) | rot(_ramp_deg, 0, 0) | move(sx * 10.6, -158.0, 6.32) for sx in [-1.0, 1.0]]
+)
+
+# Steel aircraft handling rails fanning from hangar doors (-172) to turntables, catapults & crane
+def make_rail_track(x0, y0, x1, y1, gauge=1.44) = (
+    (
+        box(0.14, sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0)), 0.09, at=(-gauge*0.5, 0.0, 0.045))
+        | add(box(0.14, sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0)), 0.09, at=( gauge*0.5, 0.0, 0.045)))
+        | add([
+            box(gauge + 0.18, 0.12, 0.05, at=(0.0, -0.45 * sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0)) + i * (0.90 * sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0)) / 4.0), 0.025))
+            for i in range(5)
+        ])
+    )
+    | rot(0, 0, -atan2(x1 - x0, y1 - y0) * 180.0 / pi)
+    | move((x0 + x1) * 0.5, (y0 + y1) * 0.5, 4.82)
+)
+
+_handling_rails = (
+    # Main straight port & starboard tracks into catapult zones
+    make_rail_track(-6.20, -172.0, -6.20, -193.0, 1.44)
+    | add(make_rail_track( 6.20, -172.0,  6.20, -193.0, 1.44))
+    # Fanning diagonal turnout spurs from hangar exit center to BOTH turntables
+    | add(make_rail_track(-1.85, -172.0, -5.80, -176.2, 1.44))
+    | add(make_rail_track( 1.85, -172.0,  5.80, -176.2, 1.44))
+    # Centerline handling track from hangar exit straight to stern recovery crane apron
+    | add(make_rail_track(0.0, -172.0, 0.0, -192.0, 1.60))
+    # Cross-transfer tracks linking both turntables across deck centerline
+    | add(make_rail_track(-5.80, -176.2, 5.80, -176.2, 1.32))
+)
+
+# 2 DETAILED GRIDDED AIRCRAFT TURNTABLES at (-5.80, -176.20) & (+5.80, -176.20)
+def make_gridded_turntable(cx, cy, r_tt=2.25) = (
+    # Recessed outer steel curb ring & inner rotating plate rim
+    pipe(r_tt + 0.14, r_tt - 0.14, 0.11, segs=36, z0=4.81)
+    | add(pipe(r_tt - 0.16, r_tt - 0.30, 0.08, segs=32, z0=4.81))
+    # Orthogonal steel grating bars crossing turntable disc
+    | add([box(0.08, 2.0 * sqrt(max(0.0, (r_tt - 0.24)*(r_tt - 0.24) - dx*dx)), 0.065, at=(dx, 0.0, 4.845)) for dx in [-1.6, -1.05, -0.52, 0.0, 0.52, 1.05, 1.6]])
+    | add([box(2.0 * sqrt(max(0.0, (r_tt - 0.24)*(r_tt - 0.24) - dy*dy)), 0.08, 0.065, at=(0.0, dy, 4.845)) for dy in [-1.6, -1.05, -0.52, 0.0, 0.52, 1.05, 1.6]])
+    # Dual crossing aircraft carriage rail tracks seated flush across turntable
+    | add(box(0.14, (r_tt - 0.20) * 2.0, 0.09, at=(-0.72, 0.0, 4.865)))
+    | add(box(0.14, (r_tt - 0.20) * 2.0, 0.09, at=( 0.72, 0.0, 4.865)))
+    | add(box((r_tt - 0.20) * 2.0, 0.14, 0.09, at=(0.0, -0.66, 4.865)))
+    | add(box((r_tt - 0.20) * 2.0, 0.14, 0.09, at=(0.0,  0.66, 4.865)))
+    # 8 perimeter locking pawl lugs around outer curb ring
+    | add([box(0.24, 0.18, 0.12) | rot(0, 0, k * 45.0) | move((r_tt + 0.08) * cos(k * 45.0 * pi / 180.0), (r_tt + 0.08) * sin(k * 45.0 * pi / 180.0), 4.85) for k in range(8)])
+    | move(cx, cy, 0.0)
+)
+
+_tt_port_grid = make_gridded_turntable(-5.80, -176.20, 2.25)
+_tt_stbd_grid = make_gridded_turntable( 5.80, -176.20, 2.25)
+_tt_hubs_brass = (
+    (cyl(0.32, 0.12, segs=16, z0=4.81) | move(-5.80, -176.20, 0.0))
+    | add(cyl(0.32, 0.12, segs=16, z0=4.81) | move( 5.80, -176.20, 0.0))
+)
+
+# Circular pedestal apron rings beneath catapults & stern recovery crane
+_tt_cat_p = pipe(2.28, 1.90, 0.11, segs=32, z0=4.81) | move(-6.20, -187.50, 0.0)
+_tt_cat_s = pipe(2.28, 1.90, 0.11, segs=32, z0=4.81) | move( 6.20, -187.50, 0.0)
+_tt_crn   = pipe(3.45, 2.86, 0.14, segs=36, z0=4.80) | move( 0.00, -195.00, 0.0)
+
+# Twin naval bollards + Panama fairlead chocks along stern edges
+_bol_ys = [-119.0, -131.0, -143.0, -155.0, -168.0, -180.0, -192.0, -198.5]
+def make_stern_bitt(y, side) = (
+    box(0.58, 1.56, 0.14, at=(0.0, 0.0, 0.07))
+    | add(cyl(0.18, 0.56, segs=12, z0=0.12) | move(0.0, -0.44, 0.0))
+    | add(cyl(0.24, 0.08, segs=12, z0=0.64) | move(0.0, -0.44, 0.0))
+    | add(cyl(0.18, 0.56, segs=12, z0=0.12) | move(0.0,  0.44, 0.0))
+    | add(cyl(0.24, 0.08, segs=12, z0=0.64) | move(0.0,  0.44, 0.0))
+    | add(cyl(0.06, 1.20, segs=8, axis="y") | move(0.0, 0.0, 0.40))
+    | move(side * (stern_hb_deck(y) - 1.18), y, stern_deck_z(y))
+)
+_bitts_all = [make_stern_bitt(y, 1.0) for y in _bol_ys] + [make_stern_bitt(y, -1.0) for y in _bol_ys]
+
+def make_stern_fairlead(y, side) = (
+    (box(0.32, 0.90, 0.34, at=(0.0, 0.0, 0.17)) | cut(cyl(0.16, 0.52, segs=12, axis="x") | move(0.0, 0.0, 0.22)))
+    | move(side * (stern_hb_deck(y) - 0.26), y, stern_deck_z(y) + 0.08)
+)
+_fairleads_all = [make_stern_fairlead(y, 1.0) for y in [-125.0, -149.0, -174.0, -195.0]] + [make_stern_fairlead(y, -1.0) for y in [-125.0, -149.0, -174.0, -195.0]]
+
+# Mushroom ventilators
+def make_vent(x, y) = (
+    revolve([
+        (0.0, -0.06), (0.40, -0.06), (0.40, 0.08), (0.30, 0.14),
+        (0.30, 0.52), (0.35, 0.56), (0.30, 0.60), (0.30, 0.78),
+        (0.64, 0.80), (0.62, 0.96), (0.42, 1.10), (0.0, 1.16)
+    ], segs=16)
+    | move(x, y, stern_deck_z(y) + 0.02)
+)
+_vents = [
+    make_vent(11.4, -134.0), make_vent(-11.4, -134.0),
+    make_vent(11.6, -146.0), make_vent(-11.6, -146.0),
+    make_vent(11.4, -162.0), make_vent(-11.4, -162.0),
+    make_vent(10.0, -174.0), make_vent(-10.0, -174.0),
+    make_vent( 3.2, -198.2), make_vent( -3.2, -198.2),
+]
+
+# Ammo & fuel deck hatches with raised coaming, lid & brass dog wheels (clear of turntables!)
+def make_hatch_steel(x, y, w=1.40, l=1.70) = (
+    box(w, l, 0.24, at=(0.0, 0.0, 0.10))
+    | add(box(w - 0.18, l - 0.18, 0.10, at=(0.0, 0.0, 0.25)))
+    | add(box(0.16, 0.22, 0.11, at=(-w * 0.42, -l * 0.28, 0.28)))
+    | add(box(0.16, 0.22, 0.11, at=(-w * 0.42,  l * 0.28, 0.28)))
+    | move(x, y, stern_deck_z(y) + 0.02)
+)
+def make_hatch_wheel(x, y) = (
+    torus(0.20, 0.036, segs=14, rings=8)
+    | add(cyl(0.03, 0.38, segs=6, axis="x"))
+    | add(cyl(0.03, 0.38, segs=6, axis="y"))
+    | move(x, y, stern_deck_z(y) + 0.39)
+)
+_hatch_coords = [
+    (8.6, -124.0), (-8.6, -124.0),
+    (8.8, -137.5), (-8.8, -137.5),
+    (9.4, -181.5), (-9.4, -181.5),
+    (2.5, -185.5), (-2.5, -185.5),
+]
+_hatches_steel  = [make_hatch_steel(x, y) for (x, y) in _hatch_coords]
+_hatches_wheels = [make_hatch_wheel(x, y) for (x, y) in _hatch_coords]
+
+# Life-raft racks (slatted carley-float oval rafts on angled iron cradles)
+def make_liferaft_rack(y, side) = (
+    # Iron angled cradle stanchions
+    (box(0.14, 0.14, 1.35) | rot(0, -14 * side, 0) | move(0.0, -0.78, 0.65))
+    | add(box(0.14, 0.14, 1.35) | rot(0, -14 * side, 0) | move(0.0,  0.78, 0.65))
+    | add(box(0.18, 1.95, 0.10, at=(0.0, 0.0, 0.12)))
+    # Oval carley-float pontoon rim tilted against rack
+    | add((torus(0.68, 0.18, segs=16, rings=8) | scale(0.75, 1.25, 1.0) | rot(0, 76 * side, 0)) | move(0.18 * side, 0.0, 0.78))
+    # Internal wooden slat floor bars inside life-raft frame
+    | add([box(0.07, 0.96, 0.10) | rot(0, -14 * side, 0) | move(0.18 * side, dy, 0.78) for dy in [-0.36, 0.0, 0.36]])
+    | move(side * (stern_hb_deck(y) - 0.85), y, stern_deck_z(y) + 0.02)
+)
+_liferafts = (
+    [make_liferaft_rack(y,  1.0) for y in [-138.0, -152.0, -165.0]]
+    + [make_liferaft_rack(y, -1.0) for y in [-138.0, -152.0, -165.0]]
+)
+
+# Stern capstan at (0.0, -200.35, 4.80) (clear of crane pedestal & flagstaff!)
+_capstan_iron = (
+    cyl(0.86, 0.14, segs=20, z0=4.80)
+    | add(revolve([
+        (0.0, 4.94), (0.64, 4.94), (0.56, 5.18), (0.44, 5.48),
+        (0.46, 5.76), (0.66, 6.02), (0.66, 6.18), (0.0, 6.18)
+    ], segs=20))
+    | add([box(0.10, 0.18, 0.42) | rot(0, 0, k * 60.0) | move(0.50 * cos(k * 60.0 * pi / 180.0), 0.50 * sin(k * 60.0 * pi / 180.0), 5.46) for k in range(6)])
+    | move(0.0, -200.35, 0.0)
+)
+_capstan_cap = cyl(0.56, 0.09, segs=16, z0=6.18) | move(0.0, -200.35, 0.0)
+
+# Dense perimeter steel handrail stanchions (base collars + 3 horizontal rails) all around stern curve
+_rail_ys = [
+    -114.5, -117.5, -120.5, -123.5, -126.5, -129.5, -132.5, -135.5, -138.5, -141.5, -144.5, -147.5,
+    -150.5, -153.5, -156.5, -159.5, -162.5, -165.5, -168.5, -171.5, -174.5, -177.5, -180.5, -183.5,
+    -186.5, -189.5, -192.5, -195.2, -197.6, -199.8, -201.6, -203.0, -203.9, -204.4
+]
+_stanch_r = [(cyl(0.085, 0.06, segs=8, z0=0.0) | add(cyl(0.048, 1.00, segs=6, z0=0.0))) | move( stern_hb_deck(y) - 0.22, y, stern_deck_z(y)) for y in _rail_ys]
+_stanch_l = [(cyl(0.085, 0.06, segs=8, z0=0.0) | add(cyl(0.048, 1.00, segs=6, z0=0.0))) | move(-(stern_hb_deck(y) - 0.22), y, stern_deck_z(y)) for y in _rail_ys]
+_rail_pts_r = [( stern_hb_deck(y) - 0.22, y, stern_deck_z(y) + 0.96) for y in _rail_ys] + [(0.0, -204.58, 4.80 + 0.96)]
+_rail_pts_l = [(-(stern_hb_deck(y) - 0.22), y, stern_deck_z(y) + 0.96) for y in _rail_ys] + [(0.0, -204.58, 4.80 + 0.96)]
+_mid_pts_r  = [( stern_hb_deck(y) - 0.22, y, stern_deck_z(y) + 0.62) for y in _rail_ys] + [(0.0, -204.58, 4.80 + 0.62)]
+_mid_pts_l  = [(-(stern_hb_deck(y) - 0.22), y, stern_deck_z(y) + 0.62) for y in _rail_ys] + [(0.0, -204.58, 4.80 + 0.62)]
+_low_pts_r  = [( stern_hb_deck(y) - 0.22, y, stern_deck_z(y) + 0.28) for y in _rail_ys] + [(0.0, -204.58, 4.80 + 0.28)]
+_low_pts_l  = [(-(stern_hb_deck(y) - 0.22), y, stern_deck_z(y) + 0.28) for y in _rail_ys] + [(0.0, -204.58, 4.80 + 0.28)]
+_rails_tube = (
+    tube(_rail_pts_r, r=0.044, segs=6)
+    | add(tube(_rail_pts_l, r=0.044, segs=6))
+    | add(tube(_mid_pts_r,  r=0.030, segs=6))
+    | add(tube(_mid_pts_l,  r=0.030, segs=6))
+    | add(tube(_low_pts_r,  r=0.026, segs=6))
+    | add(tube(_low_pts_l,  r=0.026, segs=6))
+)
+
+# Stern flagstaff w/ tripod stay braces, cross-yardarm & brass spherical finial
+_flag_base   = cyl(0.32, 0.34, segs=16, z0=0.0) | move(0.0, -203.10, 4.78)
+_flag_pole   = cone(0.12, 0.055, 5.55, segs=14, z0=0.0) | rot(12, 0, 0) | move(0.0, -203.10, 4.80)
+_flag_stay_l = cyl(0.032, 2.28, segs=6, z0=0.0) | rot(11, -18, 0) | move( 0.66, -203.10, 4.82)
+_flag_stay_r = cyl(0.032, 2.28, segs=6, z0=0.0) | rot(11,  18, 0) | move(-0.66, -203.10, 4.82)
+_flag_yard   = cyl(0.038, 1.95, segs=8, axis="x") | move(0.0, -203.10 - 3.95 * sin(12.0 * pi / 180.0), 4.80 + 3.95 * cos(12.0 * pi / 180.0))
+_flag_finial = sphere(0.17, segs=16, rings=10) | move(0.0, -203.10 - 5.55 * sin(12.0 * pi / 180.0), 4.80 + 5.55 * cos(12.0 * pi / 180.0))
+
+stern_deck = (
+    m_teak(_teak_main | smooth(24))
+    | add(m_fcastle(_qdeck_main | smooth(24)))
+    | add(m_grey_dk(
+        _toe_rail | add([_apron_b3, _trans_band, _tt_cat_p, _tt_cat_s, _tt_crn, _flag_base, _flag_pole, _flag_stay_l, _flag_stay_r, _flag_yard])
+        | add(_ramp_curbs) | add(_handling_rails) | add([_tt_port_grid, _tt_stbd_grid])
+        | add(_bitts_all) | add(_fairleads_all) | add(_vents) | add(_hatches_steel) | add(_liferafts)
+        | add(_stanch_r) | add(_stanch_l) | add(_rails_tube)
+        | smooth(24)
+    ))
+    | add(m_iron(_capstan_iron | smooth(24)))
+    | add(m_brass(_flag_finial | add(_tt_hubs_brass) | add(_hatches_wheels) | add(_capstan_cap) | smooth(28)))
+    | pivot("origin")
+)
+
+# ==============================================================================
+# NODE 4: cutaway_hangar_roof (y=-172..-140, x=-9.0..+9.0, z=4.50..stern_deck_z)
+# ==============================================================================
+_hr_teak_slab  = make_yz_prism(stern_slab_profile(-148.0, -140.0, 4.50, 0.03), 9.00)
+_hr_steel_slab = make_yz_prism(stern_slab_profile(-172.0, -148.0, 4.50, 0.03), 9.00)
+_hr_slope_deg  = atan2(1.20, 20.0) * 180.0 / pi
+_hr_hatch_rim  = (
+    (box(10.8, 12.2, 0.08) | cut(box(10.0, 11.4, 0.16)))
+    | rot(_hr_slope_deg, 0, 0)
+    | move(0.0, -158.0, 5.43)
+)
+_hr_rails = (
+    [box(0.14, 20.0, 0.09) | rot(_hr_slope_deg, 0, 0) | move(dx, -158.0, 5.45) for dx in [-1.85, 1.85]]
+    + [box(0.14, 4.0, 0.09, at=(dx, -170.0, 4.86)) for dx in [-1.85, 1.85]]
+)
+_hr_beams = [box(17.90, 0.34, 0.22, at=(0.0, y, 4.59)) for y in [-142, -148, -154, -160, -166, -170]]
+
+cutaway_hangar_roof = (
+    m_teak(_hr_teak_slab | smooth(16))
+    | add(m_fcastle(_hr_steel_slab | smooth(16)))
+    | add(m_grey_dk(_hr_beams | add(_hr_hatch_rim) | add(_hr_rails) | smooth(18)))
+    | pivot("origin")
+)
+
+# ==============================================================================
+# NODE 5: barbette_seat_3 (No.3 Aft Turret Seat at (0.0, -124.0, top_z=6.20))
+# ==============================================================================
+_b3_body = revolve([
+    (0.0, 5.30), (6.35, 5.30), (6.35, 5.95), (6.05, 6.18),
+    (5.90, 6.20), (0.0, 6.20)
+], segs=48)
+_b3_ring_groove = pipe(5.48, 4.72, 0.16, segs=48, z0=6.11)
+_b3_lugs = [cyl(0.08, 0.08, segs=8, z0=6.19) | move(5.72 * cos(k * 15.0 * pi / 180.0), 5.72 * sin(k * 15.0 * pi / 180.0), 0.0) for k in range(24)]
+
+barbette_seat_3 = m_grey_dk(
+    _b3_body | cut(_b3_ring_groove) | add(_b3_lugs)
+    | move(0.0, -124.0, 0.0)
+    | smooth(32)
+    | pivot("origin")
+)
+
+# ==============================================================================
+# NODE 6: aft_hangar_doors (Large aft-facing aircraft hangar sliding doors @ -169)
+# ==============================================================================
+_door_frame = (
+    box(13.20, 0.72, 6.10, at=(0.0, -169.0, 1.35))
+    | cut(box(11.60, 1.20, 5.65, at=(0.0, -169.0, 1.15)))
+)
+_leaf_l = (
+    box(5.72, 0.36, 5.58, at=(-2.90, -169.08, 1.16))
+    | add([box(0.22, 0.52, 5.52, at=(-5.30 + i * 1.18, -169.08, 1.16)) for i in range(5)])
+    | add([box(5.68, 0.48, 0.24, at=(-2.90, -169.08, z)) for z in [-1.0, 0.4, 1.8, 3.2]])
+)
+_leaf_r = _leaf_l | mirror("x")
+_door_track_top = box(15.20, 0.58, 0.36, at=(0.0, -169.25, 4.18))
+_door_track_bot = box(15.20, 0.76, 0.22, at=(0.0, -169.12, -1.68))
+_door_hangers = [box(0.32, 0.46, 0.52, at=(x, -169.26, 4.02)) for x in [-5.2, -3.0, -0.8, 0.8, 3.0, 5.2]]
+_latch_l = torus(0.32, 0.06, segs=16, rings=8) | rot(90, 0, 0) | move(-0.65, -169.36, 0.85)
+_latch_r = _latch_l | mirror("x")
+
+aft_hangar_doors = (
+    m_grey_dk(_door_frame | add([_door_track_top, _door_track_bot]) | add(_door_hangers) | smooth(20))
+    | add(m_fcastle(_leaf_l | add(_leaf_r) | smooth(20)))
+    | add(m_brass(_latch_l | add(_latch_r) | smooth(28)))
+    | pivot("origin")
+)
+
+# ==============================================================================
+# NODES 7-10: 4x 4-BLADE Bronze Propellers (prop_0..3, EXACT hub pivots!)
+# ==============================================================================
+def make_propeller(px, py, pz, radius, pitch_deg, name_rot=0.0) = (
+    # Tapered streamlined torpedo hub cone + bolted forward flange ring
+    revolve([
+        (0.0, -1.16), (0.14, -0.96), (0.30, -0.62), (0.44, -0.22),
+        (0.50,  0.12), (0.49,  0.46), (0.55,  0.52), (0.55,  0.66),
+        (0.38,  0.68), (0.0,  0.68)
+    ], segs=24)
+    | rot(90, 0, 0)
+    # 4 sculpted wide-paddle hydrofoil blades pitched for thrust
+    | add(
+        extrude2d([
+            (-0.16, 0.36), (0.16, 0.36),
+            (0.38, radius * 0.48), (0.42, radius * 0.78),
+            (0.24, radius * 0.96), (0.0, radius),
+            (-0.22, radius * 0.94), (-0.36, radius * 0.74), (-0.28, radius * 0.44)
+        ], -0.055, 0.055)
+        | rot(90, 0, 0)
+        | rot(0, 0, pitch_deg)
+        | radial(4, axis="y")
+        | rot(0, name_rot, 0)
+    )
+    | move(px, py, pz)
+    | smooth(36)
+)
+
+prop_0 = m_bronze(make_propeller(-7.20, -184.50, -2.35, 1.78,  28.0,   0.0)) | pivot((-7.20, -184.50, -2.35))
+prop_1 = m_bronze(make_propeller(-3.50, -190.00, -2.50, 1.68,  28.0,  22.5)) | pivot((-3.50, -190.00, -2.50))
+prop_2 = m_bronze(make_propeller( 3.50, -190.00, -2.50, 1.68, -28.0,  45.0)) | pivot(( 3.50, -190.00, -2.50))
+prop_3 = m_bronze(make_propeller( 7.20, -184.50, -2.35, 1.78, -28.0,  67.5)) | pivot(( 7.20, -184.50, -2.35))
+
+# ==============================================================================
+# NODES 11-12: Streamlined Airfoil Rudders (EXACT leading stock pivots!)
+# ==============================================================================
+_rm_blade = extrude2d([
+    (0.0,   0.26), (-0.35, 0.40), (-1.40, 0.44), (-3.20, 0.31),
+    (-4.95, 0.12), (-5.25, 0.00), (-4.95, -0.12), (-3.20, -0.31),
+    (-1.40, -0.44), (-0.35, -0.40), (0.0, -0.26)
+], -4.15, -0.58) | rot(0, 0, 90)
+_rm_stock = (
+    cyl(0.32, 4.05, segs=18, z0=-4.18)
+    | add(cyl(0.44, 0.24, segs=18, z0=-0.62))
+    | add([cyl(0.39, 0.18, segs=16, z0=z) for z in [-3.48, -2.42, -1.36]])
+)
+_rm_ribs  = [box(0.78, 4.45, 0.11, at=(0.0, -2.48, z)) for z in [-3.40, -2.35, -1.30]]
+
+rudder_main = (
+    m_red(_rm_blade | add(_rm_ribs) | smooth(32))
+    | add(m_iron(_rm_stock | smooth(24)))
+    | move(0.0, -194.20, 0.0)
+    | pivot((0.0, -194.20, -2.40))
+)
+
+_ra_blade = extrude2d([
+    (0.0,   0.21), (-0.28, 0.31), (-0.95, 0.34), (-2.15, 0.24),
+    (-3.22, 0.10), (-3.45, 0.00), (-3.22, -0.10), (-2.15, -0.24),
+    (-0.95, -0.34), (-0.28, -0.31), (0.0, -0.21)
+], -4.02, -0.82) | rot(0, 0, 90)
+_ra_stock = (
+    cyl(0.26, 3.85, segs=16, z0=-4.05)
+    | add(cyl(0.36, 0.22, segs=16, z0=-0.84))
+    | add([cyl(0.32, 0.16, segs=16, z0=z) for z in [-3.28, -2.18]])
+)
+_ra_ribs  = [box(0.62, 2.88, 0.10, at=(0.0, -1.58, z)) for z in [-3.20, -2.10]]
+
+rudder_aux = (
+    m_red(_ra_blade | add(_ra_ribs) | smooth(32))
+    | add(m_iron(_ra_stock | smooth(24)))
+    | move(0.0, -178.50, 0.0)
+    | pivot((0.0, -178.50, -2.40))
+)
+
+# ==============================================================================
+# NODES 13-14: Twin Open-Truss Lattice Aircraft Catapults (EXACT pivots!)
+# ==============================================================================
+def make_catapult(cx, cy) = (
+    m_grey(
+        # Elevated turntable pedestal ring + radial gussets
+        cyl(1.78, 0.28, segs=32, z0=4.80)
+        | add(cyl(1.06, 0.56, segs=24, z0=5.04))
+        | add([
+            extrude2d([(0.0, 0.0), (0.72, 0.0), (0.0, 0.44)], -0.07, 0.07)
+            | rot(90, 0, 0)
+            | rot(0, 0, k * 45.0)
+            | move(0.95 * cos(k * 45.0 * pi / 180.0), 0.95 * sin(k * 45.0 * pi / 180.0), 5.06)
+            for k in range(8)
+        ])
+        # Open-truss side chords (NO solid bottom slab!)
+        | add(box(0.18, 16.40, 0.22, at=(-0.66, 0.0, 5.78)))
+        | add(box(0.18, 16.40, 0.22, at=( 0.66, 0.0, 5.78)))
+        | add(box(0.15, 16.10, 0.16, at=(-0.60, 0.0, 5.20)))
+        | add(box(0.15, 16.10, 0.16, at=( 0.60, 0.0, 5.20)))
+        # Vertical truss uprights along both sides
+        | add([box(0.11, 0.13, 0.58, at=(-0.62, -7.2 + i * 1.80, 5.49)) for i in range(9)])
+        | add([box(0.11, 0.13, 0.58, at=( 0.62, -7.2 + i * 1.80, 5.49)) for i in range(9)])
+        # Diagonal X-brace crossbars on BOTH vertical sides
+        | add([box(0.08, 1.88, 0.08) | rot( 17, 0, 0) | move(-0.62, -6.3 + i * 1.80, 5.49) for i in range(8)])
+        | add([box(0.08, 1.88, 0.08) | rot(-17, 0, 0) | move(-0.62, -6.3 + i * 1.80, 5.49) for i in range(8)])
+        | add([box(0.08, 1.88, 0.08) | rot( 17, 0, 0) | move( 0.62, -6.3 + i * 1.80, 5.49) for i in range(8)])
+        | add([box(0.08, 1.88, 0.08) | rot(-17, 0, 0) | move( 0.62, -6.3 + i * 1.80, 5.49) for i in range(8)])
+        # Transverse cross-ties top & bottom + plan-view X-diagonals
+        | add([box(1.34, 0.16, 0.12, at=(0.0, -7.2 + i * 1.80, 5.66)) for i in range(9)])
+        | add([box(1.24, 0.14, 0.10, at=(0.0, -7.2 + i * 1.80, 5.20)) for i in range(9)])
+        | add([box(0.07, 2.15, 0.07) | rot(0, 0,  34) | move(0.0, -6.3 + i * 1.80, 5.20) for i in range(8)])
+        | add([box(0.07, 2.15, 0.07) | rot(0, 0, -34) | move(0.0, -6.3 + i * 1.80, 5.20) for i in range(8)])
+        # Side catwalk walkways + aft boarding steps
+        | add(box(0.36, 9.60, 0.07, at=(-0.98, -2.6, 5.22)))
+        | add(box(0.36, 9.60, 0.07, at=( 0.98, -2.6, 5.22)))
+        | add([box(0.34, 0.24, 0.06, at=(0.98, -7.55, 4.92 + i * 0.15)) for i in range(3)])
+        | add([cyl(0.03, 0.62, segs=6, z0=5.24) | move(1.12, -7.2 + i * 2.4, 0.0) for i in range(5)])
+        | add(cyl(0.025, 9.60, segs=6, axis="y") | move(1.12, -2.6, 5.84))
+        | smooth(20)
+    )
+    | add(m_iron(
+        # Hydraulic/compressed-air launch cylinder + dual feed manifold pipes
+        cyl(0.28, 12.20, segs=16, axis="y") | move(0.0, 0.30, 5.46)
+        | add(cyl(0.065, 9.20, segs=8, axis="y") | move(-0.34, -1.60, 5.38))
+        | add(cyl(0.065, 9.20, segs=8, axis="y") | move( 0.34, -1.60, 5.38))
+        # Forward hydraulic buffer stops
+        | add(box(1.36, 0.56, 0.42, at=(0.0, 8.05, 5.82)))
+        # Detailed launch shuttle trolley & seaplane cradle arms
+        | add(box(1.18, 1.55, 0.32, at=(0.0, -5.80, 5.88)))
+        | add(box(0.22, 1.10, 0.36, at=(-0.48, -5.80, 6.18)))
+        | add(box(0.22, 1.10, 0.36, at=( 0.48, -5.80, 6.18)))
+        | add(box(1.24, 0.24, 0.16, at=(0.0, -6.28, 6.26)))
+        # Perimeter pedestal flange bolts
+        | add([cyl(0.05, 0.08, segs=6, z0=5.06) | move(1.62 * cos(k * 30.0 * pi / 180.0), 1.62 * sin(k * 30.0 * pi / 180.0), 0.0) for k in range(12)])
+        | smooth(20)
+    ))
+    | move(cx, cy, 0.0)
+)
+
+catapult_port = make_catapult(-6.20, -187.50) | pivot((-6.20, -187.50, 4.80))
+catapult_stbd = make_catapult( 6.20, -187.50) | pivot(( 6.20, -187.50, 4.80))
+
+# ==============================================================================
+# NODES 15-16: Stern Recovery Crane (open lattice jib + cab + hoist block!)
+#   Base yaw pivot: (0.0, -195.0, 4.80) · Boom hinge pivot: (0.0, -193.90, 6.20)
+# ==============================================================================
+_cr_pedestal = (
+    revolve([
+        (0.0, 4.80), (2.78, 4.80), (2.78, 5.20), (2.25, 5.55),
+        (2.15, 5.95), (2.42, 6.10), (1.98, 6.32), (0.0, 6.32)
+    ], segs=32)
+    | add([
+        extrude2d([(0.0, 0.0), (0.65, 0.0), (0.0, 0.72)], -0.09, 0.09)
+        | rot(90, 0, 0)
+        | rot(0, 0, k * 45.0)
+        | move(2.12 * cos(k * 45.0 * pi / 180.0), 2.12 * sin(k * 45.0 * pi / 180.0), 5.18)
+        for k in range(8)
+    ])
+)
+
+_cr_house = (
+    # Main winch drum house with louvered side vents
+    box(3.45, 4.30, 2.38, at=(0.0, -0.55, 7.22))
+    | add(box(3.56, 4.40, 0.14, at=(0.0, -0.55, 8.42)))
+    | add([box(0.08, 0.85, 0.12, at=(-1.74, -0.60, 7.10 + i * 0.24)) for i in range(4)])
+    # Forward-stbd operator cab w/ sun visor & recessed window frames
+    | add(box(1.55, 2.05, 1.56, at=(1.42, 0.90, 7.36)) | cut(box(1.05, 0.85, 0.76, at=(1.42, 1.65, 7.62))))
+    | add(box(1.68, 2.28, 0.12, at=(1.42, 1.00, 8.16)))
+    | add(box(0.09, 0.10, 0.80, at=(1.42, 1.92, 7.62)))
+    # Stepped heavy aft counterweight box
+    | add(box(3.68, 1.42, 2.02, at=(0.0, -2.62, 7.08)))
+    | add(box(3.46, 0.22, 1.64, at=(0.0, -3.38, 7.08)))
+    # Open diagonal-braced A-frame rear gantry
+    | add(box(0.36, 0.42, 5.65) | rot(10,  8, 0) | move(-1.12, -0.78, 9.28))
+    | add(box(0.36, 0.42, 5.65) | rot(10, -8, 0) | move( 1.12, -0.78, 9.28))
+    | add(box(0.14, 0.14, 2.55) | rot(0, 0, 90) | move(0.0, -0.95, 9.80))
+    | add(box(0.12, 2.95, 0.12) | rot(0,  42, 0) | move(0.0, -0.92, 10.72))
+    | add(box(0.12, 2.95, 0.12) | rot(0, -42, 0) | move(0.0, -0.92, 10.72))
+    | add(box(2.04, 0.60, 0.58, at=(0.0, -1.24, 11.82)))
+    # Boom hinge ear clevises right at local (0.0, +1.10, 6.20)
+    | add(box(0.32, 0.96, 1.08, at=(-0.92, 1.10, 6.20)))
+    | add(box(0.32, 0.96, 1.08, at=( 0.92, 1.10, 6.20)))
+)
+
+_cr_iron = (
+    (cyl(0.46, 0.36, segs=18, axis="x") | move(0.0, -1.18, 11.96))
+    | add(cyl(0.24, 2.40, segs=16, axis="x") | move(0.0, 1.10, 6.20))
+    # Winch drum peeking at front deck seam
+    | add(cyl(0.44, 1.35, segs=16, axis="x") | move(-0.20, 0.85, 6.92))
+    | add([cyl(0.055, 0.10, segs=6, z0=5.18) | move(2.55 * cos(k * 22.5 * pi / 180.0), 2.55 * sin(k * 22.5 * pi / 180.0), 0.0) for k in range(16)])
+)
+
+stern_crane_yaw = (
+    m_grey(_cr_pedestal | add(_cr_house) | move(0.0, -195.00, 0.0) | smooth(24))
+    | add(m_iron(_cr_iron | move(0.0, -195.00, 0.0) | smooth(24)))
+    | pivot((0.0, -195.00, 4.80))
+)
+
+# Open 4-sided diagonal lattice truss jib boom elevated +32 deg around hinge (0.0, -193.90, 6.20)
+_boom_len = 18.4
+_boom_local = (
+    # 4 main truss corner chords
+    box(0.17, _boom_len, 0.17, at=(-0.68, _boom_len * 0.5,  0.56))
+    | add(box(0.17, _boom_len, 0.17, at=( 0.68, _boom_len * 0.5,  0.56)))
+    | add(box(0.17, _boom_len, 0.17, at=(-0.68, _boom_len * 0.5, -0.46)))
+    | add(box(0.17, _boom_len, 0.17, at=( 0.68, _boom_len * 0.5, -0.46)))
+    # Vertical side posts & top/bottom horizontal cross ties every 1.8 m
+    | add([box(0.10, 0.10, 1.08, at=(-0.68, 0.9 + i * 1.8, 0.05)) for i in range(10)])
+    | add([box(0.10, 0.10, 1.08, at=( 0.68, 0.9 + i * 1.8, 0.05)) for i in range(10)])
+    | add([box(1.42, 0.10, 0.10, at=(0.0, 0.9 + i * 1.8,  0.56)) for i in range(10)])
+    | add([box(1.42, 0.10, 0.10, at=(0.0, 0.9 + i * 1.8, -0.46)) for i in range(10)])
+    # Diagonal X-webbing along BOTH vertical sides
+    | add([box(0.075, 2.02, 0.075) | rot( 29, 0, 0) | move(-0.68, 1.8 + i * 1.8, 0.05) for i in range(9)])
+    | add([box(0.075, 2.02, 0.075) | rot(-29, 0, 0) | move(-0.68, 1.8 + i * 1.8, 0.05) for i in range(9)])
+    | add([box(0.075, 2.02, 0.075) | rot( 29, 0, 0) | move( 0.68, 1.8 + i * 1.8, 0.05) for i in range(9)])
+    | add([box(0.075, 2.02, 0.075) | rot(-29, 0, 0) | move( 0.68, 1.8 + i * 1.8, 0.05) for i in range(9)])
+    # Diagonal X-webbing along TOP AND BOTTOM faces (true 4-sided open truss!)
+    | add([box(0.07, 2.18, 0.07) | rot(0, 0,  36) | move(0.0, 1.8 + i * 1.8,  0.56) for i in range(9)])
+    | add([box(0.07, 2.18, 0.07) | rot(0, 0, -36) | move(0.0, 1.8 + i * 1.8,  0.56) for i in range(9)])
+    | add([box(0.07, 2.18, 0.07) | rot(0, 0,  36) | move(0.0, 1.8 + i * 1.8, -0.46) for i in range(9)])
+    | add([box(0.07, 2.18, 0.07) | rot(0, 0, -36) | move(0.0, 1.8 + i * 1.8, -0.46) for i in range(9)])
+    # Hinge knuckle yoke & tip multi-sheave head block
+    | add(box(1.62, 1.12, 1.16, at=(0.0, 0.35, 0.05)))
+    | add(box(1.56, 1.42, 1.28, at=(0.0, _boom_len + 0.16, 0.05)))
+    | add(cyl(0.46, 0.38, segs=18, axis="x") | move(-0.24, _boom_len + 0.58, -0.22))
+    | add(cyl(0.46, 0.38, segs=18, axis="x") | move( 0.24, _boom_len + 0.58, -0.22))
+    | rot(32.0, 0, 0)
+    | move(0.0, -193.90, 6.20)
+)
+
+# Twin parallel wire hoist cables dangling straight down (-Z) to multi-sheave hoist block + hook
+_tip_y = -193.90 + (_boom_len + 0.58) * cos(32.0 * pi / 180.0)
+_tip_z =   6.20 + (_boom_len + 0.58) * sin(32.0 * pi / 180.0)
+_boom_cables = (
+    (cyl(0.048, 6.30, segs=10, z0=-6.30) | move(-0.22, _tip_y, _tip_z - 0.15))
+    | add(cyl(0.048, 6.30, segs=10, z0=-6.30) | move( 0.22, _tip_y, _tip_z - 0.15))
+)
+_hoist_block = (
+    box(0.72, 0.56, 0.96, at=(0.0, 0.0, -0.42))
+    | add(box(0.84, 0.20, 0.18, at=(0.0, 0.0, -0.42)))
+    | add(cyl(0.28, 0.18, segs=14, axis="x") | move(-0.18, 0.0, -0.22))
+    | add(cyl(0.28, 0.18, segs=14, axis="x") | move( 0.18, 0.0, -0.22))
+    | move(0.0, _tip_y, _tip_z - 6.32)
+)
+_boom_hook = (
+    cyl(0.11, 0.26, segs=12, z0=-0.26)
+    | add(torus(0.36, 0.095, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 0.0, -0.58))
+    | move(0.0, _tip_y, _tip_z - 7.12)
+)
+
+stern_crane_boom = (
+    m_grey(_boom_local | smooth(18))
+    | add(m_iron(_boom_cables | add(_hoist_block) | smooth(18)))
+    | add(m_brass(_boom_hook | smooth(24)))
+    | pivot((0.0, -193.90, 6.20))
+)

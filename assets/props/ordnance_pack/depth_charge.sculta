@@ -1,0 +1,52 @@
+# WWII Cylindrical Depth Charge Drum (Mk 6 / Mk IX ashcan style)
+# Length ~0.95 m along +Y (fuse dial on +Y), diameter ~0.60 m, origin at center (0, 0, 0)
+units("m")
+
+# 1. Main steel drum cylinder with recessed end caps (y = -0.435 to +0.435)
+drum_body = cyl(0.285, 0.870, segs=40, z0=-0.435) | rot(-90, 0, 0) | smooth(40) | mat("drum_dark", color=(0.18, 0.21, 0.24), metallic=0.78, roughness=0.46)
+
+# 2. Rolled end flanges + 2 mid-body stiffener hoops + end rim rivets
+end_flanges = add([
+    pipe(0.312, 0.258, 0.056, segs=40) | move(0, 0,  0.437) | rot(-90, 0, 0),
+    pipe(0.312, 0.258, 0.056, segs=40) | move(0, 0, -0.437) | rot(-90, 0, 0),
+    pipe(0.302, 0.278, 0.036, segs=40) | move(0, 0,  0.163) | rot(-90, 0, 0),
+    pipe(0.302, 0.278, 0.036, segs=40) | move(0, 0, -0.163) | rot(-90, 0, 0),
+]) | add(
+    [cyl(0.011, 0.018, segs=8, axis=x) | move(0.308, 0,  0.437) | rot(0, 0, i * 30) | rot(-90, 0, 0) for i in range(12)]
+) | add(
+    [cyl(0.011, 0.018, segs=8, axis=x) | move(0.308, 0, -0.437) | rot(0, 0, i * 30) | rot(-90, 0, 0) for i in range(12)]
+) | smooth(30) | mat("flange_steel", color=(0.30, 0.33, 0.36), metallic=0.86, roughness=0.36)
+
+# 3. Painted yellow & red hazard bands
+yellow_band = pipe(0.289, 0.272, 0.120, segs=40) | move(0, 0,  0.275) | rot(-90, 0, 0) | smooth(40) | mat("band_yellow", color=(0.86, 0.68, 0.14), metallic=0.12, roughness=0.50)
+red_band = pipe(0.289, 0.272, 0.120, segs=40) | move(0, 0, -0.275) | rot(-90, 0, 0) | smooth(40) | mat("band_red", color=(0.68, 0.16, 0.13), metallic=0.16, roughness=0.48)
+
+# 4. Side forged grab handles (+X and -X) + top lifting bails
+_side_handle = arc_tube(center=(0.285, 0, 0), rx=0.068, rz=0.115, start=-90, end=90, r=0.016, segs=20) | rot(90, 0, 0)
+handles = add([
+    _side_handle,
+    _side_handle | rot(0, 180, 0),
+    box(0.022, 0.056, 0.056, at=( 0.285,  0.115, 0)),
+    box(0.022, 0.056, 0.056, at=( 0.285, -0.115, 0)),
+    box(0.022, 0.056, 0.056, at=(-0.285,  0.115, 0)),
+    box(0.022, 0.056, 0.056, at=(-0.285, -0.115, 0)),
+    arc_tube(center=(0, 0.34, 0.282), rx=0.058, rz=0.050, start=0, end=180, r=0.013, segs=18),
+    arc_tube(center=(0, -0.34, 0.282), rx=0.058, rz=0.050, start=0, end=180, r=0.013, segs=18),
+]) | smooth(30) | mat("flange_steel", color=(0.30, 0.33, 0.36), metallic=0.86, roughness=0.36)
+
+# 5. Front hydrostatic fuse housing flange (+Y end cap)
+fuse_housing = cyl(0.145, 0.036, segs=28, z0=0.422) | rot(-90, 0, 0) | add(
+    [cyl(0.011, 0.020, segs=8) | move(0.120, 0, 0.448) | rot(0, 0, i * 45) | rot(-90, 0, 0) for i in range(8)]
+) | smooth(30) | mat("flange_steel", color=(0.30, 0.33, 0.36), metallic=0.86, roughness=0.36)
+
+# 6. Graduated brass depth-setting fuse dial + pointer bar + safety pin (+Y face)
+fuse_dial = cyl(0.092, 0.028, segs=28, z0=0.448) | rot(-90, 0, 0) | add([
+    box(0.148, 0.018, 0.022, at=(0, 0.478, 0)) | rot(0, 28, 0),
+    cyl(0.028, 0.036, segs=16, z0=0.464) | rot(-90, 0, 0),
+    torus(0.026, 0.005, segs=18, rings=10) | rot(90, 0, 0) | move(0.052, 0.470, 0.052),
+]) | smooth(30) | mat("fuse_brass", color=(0.76, 0.56, 0.24), metallic=0.90, roughness=0.30)
+
+# 7. Rear filler/booster plug (-Y end cap)
+drain_plug = cyl(0.088, 0.032, segs=24, z0=-0.462) | rot(-90, 0, 0) | add(
+    [cyl(0.010, 0.014, segs=8) | move(0.064, 0, -0.464) | rot(0, 0, i * 90) | rot(-90, 0, 0) for i in range(4)]
+) | smooth(30) | mat("fuse_brass", color=(0.76, 0.56, 0.24), metallic=0.90, roughness=0.30)

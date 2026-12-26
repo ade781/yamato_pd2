@@ -1,0 +1,159 @@
+# WWII Shore Radar Tower (Freya/SCR-270 bedspring style)
+# ~6m x 6m concrete pad, ~14.2m total height, separate top part `radar_dish` pivoted at (0, 0, 11.85)
+# Grounded cleanly at z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("radar_concrete", color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("tower_steel", color=(0.30, 0.33, 0.36), metallic=0.68, roughness=0.52)
+def m_dark_steel(g) = g | mat("tower_dark", color=(0.17, 0.19, 0.22), metallic=0.72, roughness=0.48)
+def m_shack(g) = g | mat("shack_hull", color=(0.40, 0.42, 0.41), metallic=0.22, roughness=0.78)
+def m_dish(g) = g | mat("dish_metal", color=(0.56, 0.58, 0.60), metallic=0.78, roughness=0.38)
+def m_rust(g) = g | mat("tower_rust", color=(0.42, 0.22, 0.14), metallic=0.38, roughness=0.78)
+def m_beacon(g) = g | mat("beacon_red", color=(0.95, 0.18, 0.12), metallic=0.10, roughness=0.20, emissive=(0.95, 0.18, 0.12))
+
+# 1. 6m x 6m chamfered concrete foundation pad + 4 raised anchor pedestal piers
+_pad_main = box(6.00, 6.00, 0.42, at=(0.0, 0.0, 0.21)) | bevel(top_rim, 0.08, segs=1)
+_piers = [
+    box(0.86, 0.86, 0.58, at=(sx * 2.20, sy * 2.20, 0.54)) | bevel(top_rim, 0.05, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_stoop = box(1.90, 0.90, 0.24, at=(0.0, -3.22, 0.12))
+concrete_pad = _pad_main | add(_piers) | add(_stoop) | m_concrete()
+
+# 2. Grounded radio shack equipment cabin inside base footprint (z=0.42 -> 3.05)
+_shack_box = box(3.00, 3.00, 2.48, at=(0.0, 0.0, 1.66)) | bevel(sharp, 0.04, segs=1)
+_shack_roof = box(3.38, 3.38, 0.22, at=(0.0, 0.0, 2.98)) | bevel(top_rim, 0.04, segs=1)
+_shack_door = box(0.92, 0.10, 1.98, at=(0.0, -1.52, 1.42)) | bevel(sharp, 0.02, segs=1)
+_shack_vent = box(0.95, 0.10, 0.62, at=(1.52, 0.0, 2.02))
+_shack_jbox = box(0.60, 0.24, 0.85, at=(-1.58, -0.35, 1.55))
+_conduit = cyl(0.065, 8.20, segs=12, z0=2.55, at=(-1.28, -0.65, 0.0))
+radio_shack = _shack_box | add(_shack_roof) | add(_shack_door) | add(_shack_vent) | add(_shack_jbox) | add(_conduit) | m_shack()
+
+# 3. Four-legged tapered steel lattice tower (z=0.80 -> 10.65)
+# Taper function from half-width 2.20 at z=0.80 to 0.88 at z=10.65
+def tw(z) = 2.20 - (2.20 - 0.88) * ((z - 0.80) / (10.65 - 0.80))
+
+_z_levels = [0.80, 2.77, 4.74, 6.71, 8.68, 10.65]
+_base_plates = [
+    box(0.54, 0.54, 0.08, at=(sx * 2.20, sy * 2.20, 0.84))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# 4 heavy main corner legs
+_legs = [
+    tube([(sx * 2.20, sy * 2.20, 0.80), (sx * 0.88, sy * 0.88, 10.65)], r=0.095, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Horizontal girt frames at every tier
+_girts_x = [
+    tube([(-tw(z), sy * tw(z), z), (tw(z), sy * tw(z), z)], r=0.056, segs=8)
+    for z in _z_levels[1:] for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * tw(z), -tw(z), z), (sx * tw(z), tw(z), z)], r=0.056, segs=8)
+    for z in _z_levels[1:] for sx in [-1, 1]
+]
+# X-brace diagonals on all 4 sides for tiers 1..5 (start X above shack roof on tier 0, use angled corner knees on tier 0)
+_diag_t0 = [
+    tube([(sx * tw(0.80), sy * tw(0.80), 0.80), (sx * tw(2.77), sy * 0.35, 2.77)], r=0.044, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    tube([(sx * tw(0.80), sy * tw(0.80), 0.80), (sx * 0.35, sy * tw(2.77), 2.77)], r=0.044, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_diag_upper_a = [
+    tube([(-tw(_z_levels[i]), sy * tw(_z_levels[i]), _z_levels[i]), (tw(_z_levels[i + 1]), sy * tw(_z_levels[i + 1]), _z_levels[i + 1])], r=0.042, segs=8)
+    for i in [1, 2, 3, 4] for sy in [-1, 1]
+]
+_diag_upper_b = [
+    tube([(tw(_z_levels[i]), sy * tw(_z_levels[i]), _z_levels[i]), (-tw(_z_levels[i + 1]), sy * tw(_z_levels[i + 1]), _z_levels[i + 1])], r=0.042, segs=8)
+    for i in [1, 2, 3, 4] for sy in [-1, 1]
+]
+_diag_upper_c = [
+    tube([(sx * tw(_z_levels[i]), -tw(_z_levels[i]), _z_levels[i]), (sx * tw(_z_levels[i + 1]), tw(_z_levels[i + 1]), _z_levels[i + 1])], r=0.042, segs=8)
+    for i in [1, 2, 3, 4] for sx in [-1, 1]
+]
+_diag_upper_d = [
+    tube([(sx * tw(_z_levels[i]), tw(_z_levels[i]), _z_levels[i]), (sx * tw(_z_levels[i + 1]), -tw(_z_levels[i + 1]), _z_levels[i + 1])], r=0.042, segs=8)
+    for i in [1, 2, 3, 4] for sx in [-1, 1]
+]
+# Central vertical climbing ladder inside tower from shack roof (z=3.08) to platform (z=10.65)
+_ladder_rails = [
+    cyl(0.028, 7.62, segs=8, z0=3.05, at=(lx, -0.45, 0.0)) for lx in [-0.24, 0.24]
+]
+_ladder_rungs = [
+    cyl(0.018, 0.50, segs=8, axis=x, at=(0.0, -0.45, 3.35 + i * 0.45)) for i in range(16)
+]
+lattice_tower = add(_base_plates) | add(_legs) | add(_girts_x) | add(_girts_y) | add(_diag_t0) | add(_diag_upper_a) | add(_diag_upper_b) | add(_diag_upper_c) | add(_diag_upper_d) | add(_ladder_rails) | add(_ladder_rungs) | m_steel()
+
+# 4. Upper catwalk platform, guardrails, central rotary drive pedestal & slip-ring collar
+_deck = box(2.85, 2.85, 0.18, at=(0.0, 0.0, 10.68)) | bevel(top_rim, 0.03, segs=1)
+_rail_posts = [
+    cyl(0.032, 1.02, segs=8, z0=10.75, at=(px, py, 0.0))
+    for px in [-1.34, 0.0, 1.34] for py in [-1.34, 1.34]
+] + [
+    cyl(0.032, 1.02, segs=8, z0=10.75, at=(px, 0.0, 0.0))
+    for px in [-1.34, 1.34]
+]
+_rail_top = [
+    tube([(-1.34, sy * 1.34, 11.75), (1.34, sy * 1.34, 11.75)], r=0.028, segs=8) for sy in [-1, 1]
+] + [
+    tube([(sx * 1.34, -1.34, 11.75), (sx * 1.34, 1.34, 11.75)], r=0.028, segs=8) for sx in [-1, 1]
+]
+_rail_mid = [
+    tube([(-1.34, sy * 1.34, 11.26), (1.34, sy * 1.34, 11.26)], r=0.022, segs=8) for sy in [-1, 1]
+] + [
+    tube([(sx * 1.34, -1.34, 11.26), (sx * 1.34, 1.34, 11.26)], r=0.022, segs=8) for sx in [-1, 1]
+]
+_pedestal = cyl(0.56, 0.88, segs=20, z0=10.75) | bevel(top_rim, 0.04, segs=1)
+_slew_collar = cyl(0.68, 0.24, segs=24, z0=11.61) | bevel(top_rim, 0.03, segs=1)
+top_platform = _deck | add(_rail_posts) | add(_rail_top) | add(_rail_mid) | add(_pedestal) | add(_slew_collar) | m_dark_steel()
+
+# 5. Red obstruction beacon on corner post
+_beacon_post = cyl(0.028, 0.55, segs=8, z0=11.72, at=(1.34, 1.34, 0.0))
+_beacon_lamp = sphere(0.095, segs=16, rings=10) | move(1.34, 1.34, 12.32)
+warning_beacon = _beacon_post | add(_beacon_lamp) | m_beacon()
+
+# 6. SEPARATE NAMED TOP PART `radar_dish` (bedspring mattress array) pivoted at (0, 0, 11.85) for Godot spin!
+# Central vertical mast & rear rotating gear yoke
+_dish_mast = cyl(0.18, 1.92, segs=16, z0=11.85) | bevel(top_rim, 0.03, segs=1)
+_dish_box = box(1.10, 0.72, 0.78, at=(0.0, -0.35, 13.02)) | bevel(sharp, 0.04, segs=1)
+# Main horizontal truss booms extending across width X in [-2.75, 2.75]
+_main_bars_z = [12.15, 13.05, 13.95]
+_frame_h = [
+    tube([(-2.75, 0.42, bz), (2.75, 0.42, bz)], r=0.046, segs=10) for bz in _main_bars_z
+]
+_frame_v = [
+    tube([(bx, 0.42, 12.15), (bx, 0.42, 13.95)], r=0.042, segs=10) for bx in [-2.75, -1.65, -0.55, 0.55, 1.65, 2.75]
+]
+# Rear A-frame diagonal struts tying array back to drive mast
+_braces_l = [
+    tube([(0.0, -0.18, 13.02), (-2.15, 0.42, bz)], r=0.036, segs=8) for bz in [12.15, 13.95]
+]
+_braces_r = [
+    tube([(0.0, -0.18, 13.02), (2.15, 0.42, bz)], r=0.036, segs=8) for bz in [12.15, 13.95]
+]
+# Forward bedspring dipole grid cross-elements (4 rows x 6 cols) projecting to y=0.78
+_dipole_h = [
+    tube([(-2.55, 0.74, dz), (2.55, 0.74, dz)], r=0.018, segs=8) for dz in [12.25, 12.78, 13.32, 13.85]
+]
+_dipole_v = [
+    tube([(dx, 0.74, 12.25), (dx, 0.74, 13.85)], r=0.018, segs=8) for dx in [-2.55, -1.53, -0.51, 0.51, 1.53, 2.55]
+]
+_dipole_standoffs = [
+    tube([(dx, 0.42, dz), (dx, 0.74, dz)], r=0.016, segs=8)
+    for dx in [-2.55, -0.51, 0.51, 2.55] for dz in [12.25, 13.85]
+]
+# Top lightning rod needle tip
+_rod = cyl(0.025, 0.65, segs=8, z0=13.75, at=(0.0, 0.0, 0.0))
+radar_dish = (
+    _dish_mast | add(_dish_box)
+    | add(_frame_h) | add(_frame_v)
+    | add(_braces_l) | add(_braces_r)
+    | add(_dipole_h) | add(_dipole_v) | add(_dipole_standoffs)
+    | add(_rod)
+    | m_dish()
+    | pivot((0.0, 0.0, 11.85))
+)
+
+assert grounded(concrete_pad, z=0.0), "radar tower pad must rest at z=0.0"

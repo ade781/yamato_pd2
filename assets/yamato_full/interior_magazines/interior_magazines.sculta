@@ -1,0 +1,458 @@
+# ==============================================================================
+# IJN Yamato - 46cm Magazines & Ammo Hoists (Interior Cutaway, Scale 1:1)
+# Sculta Z-up, +Y = Bow Forward (-> -Z in Godot)
+#   3 armored cylindrical magazines directly beneath Barbette #1, #2, #3:
+#     Mag #1: center (0.0,   +14.0)  y in [+8.0  .. +20.0]
+#     Mag #2: center (0.0,    -3.0)  y in [-9.0  ..  +3.0]
+#     Mag #3: center (0.0,  -124.0)  y in [-130.0 .. -118.0]
+#   Height: z = -3.65 .. +5.75 (9.40 m total), outer radius <= 6.00 m (<= 6.4 m)
+#   Cutaway: 120 deg open on starboard (+X: -60 deg .. +60 deg)
+#   Solid armored wall: +60 deg .. +300 deg (240 deg)
+#
+#   Exact Node Names (scene=true, pivot="origin", all WT=ok NM=0 B=0):
+#     mag_shell_{1,2,3}, shell_racks_{1,2,3}, powder_bags_{1,2,3},
+#     mag_lights_{1,2,3}, hoist_car_{1,2,3}
+#   In Godot, hoist_car_{k} translates position.y by 0.0 .. +5.5 m
+# ==============================================================================
+
+units("m")
+
+# ---- PBR Palette (matched to yamato_bow.sculta & shell_stack_46cm.sculta) ----
+def m_grey_dk(p)      = p | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.30, roughness=0.44)
+def m_iron(p)         = p | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.68, roughness=0.40)
+def m_int_cream(p)    = p | mat("interior_cream",     color=(0.68, 0.66, 0.58), metallic=0.04, roughness=0.72)
+def m_int_floor(p)    = p | mat("interior_floor",     color=(0.18, 0.20, 0.22), metallic=0.38, roughness=0.62)
+def m_brass(p)        = p | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.28)
+def m_powder(p)       = p | mat("silk_powder_bag",    color=(0.82, 0.76, 0.62), metallic=0.02, roughness=0.86)
+def m_powder_strap(p) = p | mat("powder_cord_band",   color=(0.50, 0.22, 0.15), metallic=0.06, roughness=0.74)
+def m_lamp_warm(p)    = p | mat("lamp_warm_glow",     color=(1.00, 0.86, 0.58), metallic=0.00, roughness=0.18, emissive=(1.0, 0.77, 0.43), emissive_strength=2.2)
+def m_shell_body(p)   = p | mat("type91_body",        color=(0.14, 0.17, 0.20), metallic=0.78, roughness=0.36)
+def m_shell_copper(p) = p | mat("type91_copper",      color=(0.76, 0.42, 0.23), metallic=0.92, roughness=0.26)
+def m_shell_blue(p)   = p | mat("type91_blue_cap",    color=(0.13, 0.31, 0.62), metallic=0.22, roughness=0.38)
+def m_shell_white(p)  = p | mat("type91_white_nose",  color=(0.90, 0.90, 0.86), metallic=0.10, roughness=0.42)
+def m_hoist_yellow(p) = p | mat("hoist_cage_yellow",  color=(0.84, 0.64, 0.14), metallic=0.48, roughness=0.38)
+def m_cut_edge(p)     = p | mat("cutaway_steel_lip",  color=(0.48, 0.34, 0.18), metallic=0.58, roughness=0.38)
+
+# ---- Geometry Helpers (exact analytic arcs, zero cutaway booleans!) ----
+def arc_wall(r_out, r_in, z0, z1, a0_deg, a1_deg, n=28) = extrude2d(
+    [(r_out * cos((a0_deg + (a1_deg - a0_deg) * (i / n)) * pi / 180.0),
+      r_out * sin((a0_deg + (a1_deg - a0_deg) * (i / n)) * pi / 180.0)) for i in range(n + 1)] +
+    [(r_in * cos((a1_deg - (a1_deg - a0_deg) * (i / n)) * pi / 180.0),
+      r_in * sin((a1_deg - (a1_deg - a0_deg) * (i / n)) * pi / 180.0)) for i in range(n + 1)],
+    z0, z1
+)
+
+# Radial edge cap plate sealing the 5mm gap between armor & interior liner
+def cut_cap(r_in, r_out, z0, z1, ang_deg, th=0.07) = (
+    box(r_out - r_in, th, z1 - z0, at=((r_in + r_out) * 0.5, 0.0, (z0 + z1) * 0.5))
+    | rot(0, 0, ang_deg)
+)
+
+# ---- Reusable Prototypes (centered at local (0,0,0)) ----
+# Type 91 46 cm AP Shell (d=0.46 m, z=0.00 .. 1.94 m)
+_sh_body_prof = [
+    (0.0, 0.00), (0.205, 0.00), (0.228, 0.09), (0.230, 0.92),
+    (0.232, 0.98), (0.228, 1.04), (0.0, 1.04)
+]
+_sh_copper_prof = [
+    (0.0, 0.14), (0.238, 0.14), (0.238, 0.195), (0.228, 0.200),
+    (0.228, 0.220), (0.238, 0.225), (0.238, 0.280), (0.0, 0.280)
+]
+_sh_blue_prof = [
+    (0.0, 1.03), (0.228, 1.03), (0.222, 1.15), (0.208, 1.27),
+    (0.184, 1.38), (0.154, 1.48), (0.0, 1.48)
+]
+_sh_white_prof = [
+    (0.0, 1.475), (0.154, 1.475), (0.124, 1.60), (0.092, 1.72),
+    (0.056, 1.83), (0.020, 1.91), (0.0, 1.94)
+]
+
+_sh_body_m   = m_shell_body(revolve(_sh_body_prof, segs=18) | smooth(45))
+_sh_copper_m = m_shell_copper(revolve(_sh_copper_prof, segs=18) | smooth(40))
+_sh_blue_m   = m_shell_blue(revolve(_sh_blue_prof, segs=18) | smooth(45))
+_sh_white_m  = m_shell_white(revolve(_sh_white_prof, segs=18) | smooth(45))
+
+# Separate material meshes for fast disjoint placement in shell racks
+def shell_at_body(x, y, z)   = _sh_body_m   | move(x, y, z)
+def shell_at_copper(x, y, z) = _sh_copper_m | move(x, y, z)
+def shell_at_blue(x, y, z)   = _sh_blue_m   | move(x, y, z)
+def shell_at_white(x, y, z)  = _sh_white_m  | move(x, y, z)
+
+# Silk Powder Bag prototype (length 1.04 m along local +X, radius 0.235 m)
+_bag_prof = [
+    (0.0, -0.52), (0.158, -0.51), (0.216, -0.45), (0.235, -0.35),
+    (0.235, 0.35), (0.216, 0.45), (0.158, 0.51), (0.0, 0.52)
+]
+_bag_silk_m = m_powder(revolve(_bag_prof, segs=16) | rot(0, 90, 0) | smooth(45))
+_bag_strap_m = m_powder_strap(union([
+    pipe(0.242, 0.226, 0.044, segs=16) | rot(0, 90, 0) | move(-0.28, 0, 0),
+    pipe(0.242, 0.226, 0.044, segs=16) | rot(0, 90, 0) | move(0.0, 0, 0),
+    pipe(0.242, 0.226, 0.044, segs=16) | rot(0, 90, 0) | move(0.28, 0, 0),
+]))
+
+# Vertical Silk Powder Bag prototype (for hoist car, height 0.92 m, r=0.20 m)
+_vbag_prof = [
+    (0.0, 0.0), (0.140, 0.01), (0.188, 0.06), (0.200, 0.14),
+    (0.200, 0.78), (0.188, 0.86), (0.140, 0.91), (0.0, 0.92)
+]
+_vbag_silk_m = m_powder(revolve(_vbag_prof, segs=16) | smooth(45))
+_vbag_strap_m = m_powder_strap(union([
+    pipe(0.207, 0.192, 0.038, segs=16) | move(0, 0, 0.22),
+    pipe(0.207, 0.192, 0.038, segs=16) | move(0, 0, 0.46),
+    pipe(0.207, 0.192, 0.038, segs=16) | move(0, 0, 0.70),
+]))
+
+# Warm Industrial Cage Lamp prototype (hanging downward from local z=0.0)
+_lamp_hood_m = m_iron(union([
+    cone(0.20, 0.08, 0.12, segs=12) | move(0, 0, -0.06),
+    cyl(0.04, 0.08, segs=10) | move(0, 0, -0.02),
+    pipe(0.14, 0.12, 0.03, segs=12) | move(0, 0, -0.22),
+]))
+_lamp_bulb_m = m_lamp_warm(sphere(0.115, segs=12, rings=8) | move(0, 0, -0.18))
+
+# ==============================================================================
+# MAGAZINE #1 — Barbette #1 at (0.0, +14.0)
+# ==============================================================================
+_cy1 = 14.0
+_ang_outer_sh = [88.0 + i * 12.25 for i in range(17)]    # 17 outer shells: 88..284 deg
+_ang_inner_sh = [94.0 + i * 18.40 for i in range(11)]    # 11 inner shells: 94..278 deg
+_ang_pow_bays = [90.0 + i * 16.00 for i in range(13)]    # 13 powder rack bays: 90..282 deg
+_ang_lamps_hi = [78.0 + i * 25.50 for i in range(9)]     # 9 ceiling lamps
+_ang_lamps_lo = [84.0 + i * 32.00 for i in range(7)]     # 7 lower hold lamps
+_ang_ribs     = [90.0, 120.0, 150.0, 180.0, 210.0, 240.0, 270.0]
+
+# --- Shared geometry builders parameterized by center Y ---
+def build_mag_shell(cy) = (
+    # Armored exterior cylinder (z = -3.65 .. +3.25) + upper barbette trunk (z = +3.25 .. +5.75)
+    m_grey_dk(union([
+        # Full 360 hold floor outer armored base (z = -3.65 .. -3.49)
+        cyl(5.96, 0.16, segs=40) | bevel(bottom_rim, 0.04, segs=1) | move(0, cy, -3.57),
+        # Main magazine outer armor wall (240 deg solid: 60..300 deg)
+        arc_wall(5.88, 5.52, -3.51, 3.18, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        # Exterior horizontal armor belt stiffener rings (max r = 6.00 m!)
+        arc_wall(6.00, 5.85, -2.10, -1.90, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        arc_wall(6.00, 5.85, -0.72, -0.48, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        arc_wall(6.00, 5.85,  1.20,  1.38, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        arc_wall(6.00, 5.85,  2.96,  3.22, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        # Exterior vertical seam ribs on port/back side
+        union([box(0.16, 0.18, 6.60, at=(5.90, 0.0, -0.18)) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_ribs]),
+        # Upper step roof deck slab (z = +3.16 .. +3.38)
+        arc_wall(5.94, 1.56, 3.14, 3.39, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        # Upper barbette armored trunk (r=4.68..5.08, z=+3.36..+5.44)
+        arc_wall(5.08, 4.68, 3.36, 5.44, 60.0, 300.0, n=28) | move(0, cy, 0.0),
+        # Upper barbette stiffener ring
+        arc_wall(5.20, 5.05, 4.30, 4.48, 60.0, 300.0, n=28) | move(0, cy, 0.0),
+    ]))
+    | add(m_int_cream(union([
+        # Main inner painted cream bulkhead liner (clean 1cm inset from outer armor)
+        arc_wall(5.51, 5.40, -3.44, 3.12, 60.6, 299.4, n=32) | move(0, cy, 0.0),
+        # Underside ceiling of handling room deck (z = -0.74 .. -0.68)
+        arc_wall(5.43, 1.60, -0.74, -0.68, 60.6, 299.4, n=32) | move(0, cy, 0.0),
+        # Underside ceiling of upper transfer gallery (z = +3.10 .. +3.15)
+        arc_wall(5.43, 1.60, 3.09, 3.135, 60.6, 299.4, n=32) | move(0, cy, 0.0),
+        # Upper barbette trunk inner cream liner
+        arc_wall(4.67, 4.56, 3.40, 5.42, 60.6, 299.4, n=28) | move(0, cy, 0.0),
+        # Curved blast-partition collar ribs inside shell room
+        union([box(0.24, 0.14, 3.60, at=(5.29, 0.0, 1.30)) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_ribs]),
+        # Armored interior vertical gusset ribs inside upper barbette trunk
+        union([box(0.24, 0.14, 1.98, at=(4.46, 0.0, 4.40)) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_ribs]),
+    ])))
+    | add(m_int_floor(union([
+        # Full 360 hold deck steel floor plate (z = -3.485 .. -3.44)
+        cyl(5.38, 0.045, segs=36) | move(0, cy, -3.4625),
+        # Handling room deck top plate (z = -0.675 .. -0.50, overlaps liner cleanly!)
+        arc_wall(5.45, 1.56, -0.675, -0.50, 60.0, 300.0, n=32) | move(0, cy, 0.0),
+        # Raised floor rim lip around central hoist well on handling deck
+        arc_wall(1.70, 1.56, -0.51, -0.36, 60.0, 300.0, n=24) | move(0, cy, 0.0),
+        # Floor deck tread ribs radiating subtly on lower hold (bow & stern visual grounding)
+        box(2.20, 10.40, 0.015, at=(0.0, cy, -3.435)),
+    ])))
+    | add(m_cut_edge(union([
+        # Clean bronze/oxide cross-section cap strips sealing both cutaway slices (60 deg & 300 deg)
+        cut_cap(5.37, 5.91, -3.49, 3.16, 60.0, 0.07)  | move(0, cy, 0.0),
+        cut_cap(5.37, 5.91, -3.49, 3.16, 300.0, 0.07) | move(0, cy, 0.0),
+        cut_cap(4.53, 5.11,  3.38, 5.44, 60.0, 0.07)  | move(0, cy, 0.0),
+        cut_cap(4.53, 5.11,  3.38, 5.44, 300.0, 0.07) | move(0, cy, 0.0),
+        cut_cap(1.54, 5.42, -0.75, -0.49, 60.0, 0.07) | move(0, cy, 0.0),
+        cut_cap(1.54, 5.42, -0.75, -0.49, 300.0, 0.07)| move(0, cy, 0.0),
+        cut_cap(1.54, 5.96,  3.08, 3.40, 60.0, 0.07)  | move(0, cy, 0.0),
+        cut_cap(1.54, 5.96,  3.08, 3.40, 300.0, 0.07) | move(0, cy, 0.0),
+    ])))
+    | add(m_iron(union([
+        # Heavy bolted barbette top flange collar (z = +5.43 .. +5.67, bolts flush to +5.75!)
+        arc_wall(5.22, 4.46, 5.43, 5.67, 60.0, 300.0, n=28) | move(0, cy, 0.0),
+        # Central hoist tower guide columns (placed at Y = ±1.06 so +X side is wide open!)
+        box(0.24, 0.22, 8.92, at=(-0.18, cy + 1.06, 1.04)),
+        box(0.24, 0.22, 8.92, at=(-0.18, cy - 1.06, 1.04)),
+        # Slim rear stabilizer spine column on port side (-X) so shells shine behind cage
+        box(0.14, 0.16, 8.92, at=(-1.12, cy, 1.04)),
+        # Back-side steel guide rail I-channels inside columns
+        box(0.08, 0.08, 8.88, at=(0.02, cy + 0.94, 1.04)),
+        box(0.08, 0.08, 8.88, at=(0.02, cy - 0.94, 1.04)),
+        # Port-side C-frame hoist ring braces wrapping behind car (never blocks +X!)
+        arc_wall(1.38, 1.16, -2.05, -1.91, 92.0, 268.0, n=18) | move(0, cy, 0.0),
+        arc_wall(1.38, 1.16, -0.60, -0.44, 92.0, 268.0, n=18) | move(0, cy, 0.0),
+        arc_wall(1.38, 1.16,  1.25,  1.39, 92.0, 268.0, n=18) | move(0, cy, 0.0),
+        arc_wall(1.38, 1.16,  3.18,  3.34, 92.0, 268.0, n=18) | move(0, cy, 0.0),
+        arc_wall(1.38, 1.16,  5.28,  5.44, 92.0, 268.0, n=18) | move(0, cy, 0.0),
+        # Hoist pit bumper base ring at floor center (z = -3.435 .. -3.315)
+        pipe(1.24, 0.98, 0.12, segs=24) | move(0, cy, -3.375),
+        # Overhead hoist winch drum crossbar at top (z = +5.26 .. +5.62)
+        cyl(0.18, 2.00, segs=16, axis=y, at=(-0.22, cy, 5.44)),
+        # Vertical steel access ladder at bow cutaway edge (theta = 73 deg, r = 4.92 m)
+        (union([
+            cyl(0.035, 6.72, segs=8, at=(0.0, -0.26, -0.02)),
+            cyl(0.035, 6.72, segs=8, at=(0.0,  0.26, -0.02)),
+        ] + [
+            cyl(0.020, 0.52, segs=8, axis=y, at=(0.0, 0.0, -3.15 + i * 0.36)) for i in range(18)
+        ]) | rot(0, 0, 73.0) | move(4.92 * cos(73.0 * pi / 180.0), cy + 4.92 * sin(73.0 * pi / 180.0), 0.0)),
+        # Safety guard rail along bow-side opening of handling deck
+        arc_wall(1.76, 1.71, -0.49, 0.42, 62.0, 68.0, n=4) | move(0, cy, 0.0),
+    ])))
+    | add(m_brass(union([
+        # Brass barbette flange bolts flush at z_max = +5.75 exact!
+        union([cyl(0.065, 0.08, segs=6) | move(4.92 * cos(a * pi / 180.0), cy + 4.92 * sin(a * pi / 180.0), 5.71)
+               for a in [70.0 + i * 18.0 for i in range(13)]]),
+        # Upper barbette interior brass transfer gantry handrail ring
+        arc_wall(4.36, 4.30, 4.18, 4.24, 66.0, 294.0, n=26) | move(0, cy, 0.0),
+        union([cyl(0.030, 0.80, segs=8, at=(4.33 * cos(a * pi / 180.0), cy + 4.33 * sin(a * pi / 180.0), 3.79))
+               for a in [70.0 + i * 36.0 for i in range(7)]]),
+        # Twin vertical brass voice-pipes / hydraulic lines at aft cutaway edge (theta=290, 294 deg)
+        cyl(0.065, 6.32, segs=10, at=(5.12 * cos(290.0 * pi / 180.0), cy + 5.12 * sin(290.0 * pi / 180.0), -0.15)),
+        cyl(0.048, 6.32, segs=10, at=(5.12 * cos(294.0 * pi / 180.0), cy + 5.12 * sin(294.0 * pi / 180.0), -0.15)),
+        # Brass hoist pit ring trim + safety handrail on handling well rim
+        arc_wall(1.70, 1.62, 0.36, 0.42, 65.0, 295.0, n=24) | move(0, cy, 0.0),
+        # Stanchion posts supporting brass handrail around central well
+        union([cyl(0.032, 0.72, segs=8, at=(1.66 * cos(a * pi / 180.0), cy + 1.66 * sin(a * pi / 180.0), 0.0))
+               for a in [66.0 + i * 38.0 for i in range(7)]]),
+        # Brass pressure valve wheels on voice-pipe manifold
+        cyl(0.16, 0.04, segs=12, axis=x, at=(5.02 * cos(290.0 * pi / 180.0), cy + 5.02 * sin(290.0 * pi / 180.0), 0.65)),
+    ])))
+    | smooth(32)
+    | pivot("origin")
+)
+
+def build_shell_racks(cy) = (
+    # Circular steel retention frames & base cradles (outer r=4.72, inner r=3.60)
+    m_iron(union([
+        # Outer & inner base ring tracks sitting on handling room deck (z=-0.50)
+        arc_wall(5.00, 4.44, -0.495, -0.40, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(3.88, 3.32, -0.495, -0.40, 88.0, 284.0, n=24) | move(0, cy, 0.0),
+        # Waist-height circular clamp rings holding all 28 shells (clean clearance around r=0.23!)
+        arc_wall(5.03, 4.96,  0.34,  0.46, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(4.48, 4.41,  0.34,  0.46, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(3.91, 3.84,  0.34,  0.46, 88.0, 284.0, n=24) | move(0, cy, 0.0),
+        arc_wall(3.36, 3.29,  0.34,  0.46, 88.0, 284.0, n=24) | move(0, cy, 0.0),
+        # Vertical rack stanchions for outer ring
+        union([
+            box(0.08, 0.08, 0.96, at=(4.99 * cos(a * pi / 180.0), cy + 4.99 * sin(a * pi / 180.0), -0.02))
+            for a in [82.0, 120.0, 158.0, 196.0, 234.0, 272.0, 290.0]
+        ]),
+        union([
+            box(0.08, 0.08, 0.96, at=(4.44 * cos(a * pi / 180.0), cy + 4.44 * sin(a * pi / 180.0), -0.02))
+            for a in [82.0, 120.0, 158.0, 196.0, 234.0, 272.0, 290.0]
+        ]),
+        # Vertical rack stanchions for inner ring
+        union([
+            box(0.08, 0.08, 0.96, at=(3.88 * cos(a * pi / 180.0), cy + 3.88 * sin(a * pi / 180.0), -0.02))
+            for a in [88.0, 137.0, 186.0, 235.0, 284.0]
+        ]),
+        union([
+            box(0.08, 0.08, 0.96, at=(3.32 * cos(a * pi / 180.0), cy + 3.32 * sin(a * pi / 180.0), -0.02))
+            for a in [88.0, 137.0, 186.0, 235.0, 284.0]
+        ]),
+    ]))
+    # Brass locking turnbuckle clamps on outer & inner ring frames
+    | add(m_brass(union([
+        box(0.11, 0.11, 0.12, at=(4.38 * cos(a * pi / 180.0), cy + 4.38 * sin(a * pi / 180.0), 0.40))
+        for a in _ang_outer_sh
+    ] + [
+        box(0.11, 0.11, 0.12, at=(3.26 * cos(a * pi / 180.0), cy + 3.26 * sin(a * pi / 180.0), 0.40))
+        for a in _ang_inner_sh
+    ])))
+    # 28 x Type 91 46 cm AP Shells (17 outer + 11 inner), sitting at z = -0.395 .. +1.545
+    | add(union([
+        shell_at_body(4.72 * cos(a * pi / 180.0), cy + 4.72 * sin(a * pi / 180.0), -0.395) for a in _ang_outer_sh
+    ] + [
+        shell_at_body(3.60 * cos(a * pi / 180.0), cy + 3.60 * sin(a * pi / 180.0), -0.395) for a in _ang_inner_sh
+    ]))
+    | add(union([
+        shell_at_copper(4.72 * cos(a * pi / 180.0), cy + 4.72 * sin(a * pi / 180.0), -0.395) for a in _ang_outer_sh
+    ] + [
+        shell_at_copper(3.60 * cos(a * pi / 180.0), cy + 3.60 * sin(a * pi / 180.0), -0.395) for a in _ang_inner_sh
+    ]))
+    | add(union([
+        shell_at_blue(4.72 * cos(a * pi / 180.0), cy + 4.72 * sin(a * pi / 180.0), -0.395) for a in _ang_outer_sh
+    ] + [
+        shell_at_blue(3.60 * cos(a * pi / 180.0), cy + 3.60 * sin(a * pi / 180.0), -0.395) for a in _ang_inner_sh
+    ]))
+    | add(union([
+        shell_at_white(4.72 * cos(a * pi / 180.0), cy + 4.72 * sin(a * pi / 180.0), -0.395) for a in _ang_outer_sh
+    ] + [
+        shell_at_white(3.60 * cos(a * pi / 180.0), cy + 3.60 * sin(a * pi / 180.0), -0.395) for a in _ang_inner_sh
+    ]))
+    | pivot("origin")
+)
+
+def build_powder_bags(cy) = (
+    # Curved 3-tier steel powder rack shelving on lower hold deck (z = -3.44 .. -1.25)
+    m_grey_dk(union([
+        # 3 horizontal curved rack shelves
+        arc_wall(5.04, 3.86, -3.43, -3.35, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(5.04, 3.86, -2.62, -2.55, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(5.04, 3.86, -1.82, -1.75, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        # Upper retainer rail capping the 3rd tier
+        arc_wall(3.93, 3.86, -1.24, -1.16, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        # Open-frame vertical stanchion posts (front & back, clear sightlines into racks!)
+        union([
+            box(0.09, 0.07, 2.28, at=(3.91, 0.0, -2.29)) | rot(0, 0, a - 8.0) | move(0, cy, 0.0)
+            for a in _ang_pow_bays
+        ]),
+        union([
+            box(0.09, 0.07, 2.28, at=(4.99, 0.0, -2.29)) | rot(0, 0, a - 8.0) | move(0, cy, 0.0)
+            for a in _ang_pow_bays
+        ]),
+        box(0.09, 0.07, 2.28, at=(3.91, 0.0, -2.29)) | rot(0, 0, 290.0) | move(0, cy, 0.0),
+        box(0.09, 0.07, 2.28, at=(4.99, 0.0, -2.29)) | rot(0, 0, 290.0) | move(0, cy, 0.0),
+    ]))
+    # Brass front safety bars holding bags in place across each tier
+    | add(m_brass(union([
+        arc_wall(3.84, 3.80, -3.14, -3.09, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(3.84, 3.80, -2.34, -2.29, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+        arc_wall(3.84, 3.80, -1.54, -1.49, 82.0, 290.0, n=28) | move(0, cy, 0.0),
+    ])))
+    # 39 x Silk Powder Bags (13 radial bays x 3 vertical tiers), brought forward to r=4.34 for lush silhouette!
+    | add(union([
+        _bag_silk_m | move(4.34, 0.0, -3.105) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_pow_bays
+    ] + [
+        _bag_silk_m | move(4.34, 0.0, -2.305) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_pow_bays
+    ] + [
+        _bag_silk_m | move(4.34, 0.0, -1.505) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_pow_bays
+    ]))
+    | add(union([
+        _bag_strap_m | move(4.34, 0.0, -3.105) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_pow_bays
+    ] + [
+        _bag_strap_m | move(4.34, 0.0, -2.305) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_pow_bays
+    ] + [
+        _bag_strap_m | move(4.34, 0.0, -1.505) | rot(0, 0, a) | move(0, cy, 0.0) for a in _ang_pow_bays
+    ]))
+    # 4 extra ready-use vertical silk powder bags staged on a steel pallet near the hoist (visible through cutaway!)
+    | add(m_iron(box(1.18, 0.62, 0.08, at=(1.85, cy - 1.55, -3.40))))
+    | add(union([
+        _vbag_silk_m  | move(1.56, cy - 1.55, -3.355),
+        _vbag_silk_m  | move(2.14, cy - 1.55, -3.355),
+        _vbag_strap_m | move(1.56, cy - 1.55, -3.355),
+        _vbag_strap_m | move(2.14, cy - 1.55, -3.355),
+    ]))
+    | pivot("origin")
+)
+
+def build_mag_lights(cy) = (
+    # Fixture hoods & mounts
+    union([
+        _lamp_hood_m | move(4.10 * cos(a * pi / 180.0), cy + 4.10 * sin(a * pi / 180.0), 3.095)
+        for a in _ang_lamps_hi
+    ] + [
+        _lamp_hood_m | move(3.20 * cos(a * pi / 180.0), cy + 3.20 * sin(a * pi / 180.0), -0.745)
+        for a in _ang_lamps_lo
+    ] + [
+        # 2 upper barbette shaft work lights
+        _lamp_hood_m | move(3.30 * cos(125.0 * pi / 180.0), cy + 3.30 * sin(125.0 * pi / 180.0), 5.40),
+        _lamp_hood_m | move(3.30 * cos(235.0 * pi / 180.0), cy + 3.30 * sin(235.0 * pi / 180.0), 5.40),
+    ])
+    # Warm emissive glowing bulbs
+    | add(union([
+        _lamp_bulb_m | move(4.10 * cos(a * pi / 180.0), cy + 4.10 * sin(a * pi / 180.0), 3.095)
+        for a in _ang_lamps_hi
+    ] + [
+        _lamp_bulb_m | move(3.20 * cos(a * pi / 180.0), cy + 3.20 * sin(a * pi / 180.0), -0.745)
+        for a in _ang_lamps_lo
+    ] + [
+        _lamp_bulb_m | move(3.30 * cos(125.0 * pi / 180.0), cy + 3.30 * sin(125.0 * pi / 180.0), 5.40),
+        _lamp_bulb_m | move(3.30 * cos(235.0 * pi / 180.0), cy + 3.30 * sin(235.0 * pi / 180.0), 5.40),
+    ]))
+    | pivot("origin")
+)
+
+# Moving Ammo Hoist Car (rest z = -3.15 .. -0.35, +5.5 m lift -> +2.35 .. +5.15, clears roof 5.75!)
+def build_hoist_car(cy) = (
+    # Open yellow-steel hoist cage frame (4 stanchions, base deck, mid band, top crosshead)
+    m_hoist_yellow(union([
+        # Base platform plate (z = -3.15 .. -3.01)
+        box(1.18, 1.56, 0.14, at=(0.0, cy, -3.08)) | bevel(sharp, 0.02, segs=1),
+        # Top crosshead cap frame (z = -0.51 .. -0.39)
+        box(1.18, 0.14, 0.12, at=(0.0, cy - 0.71, -0.45)),
+        box(1.18, 0.14, 0.12, at=(0.0, cy + 0.71, -0.45)),
+        box(0.14, 1.56, 0.12, at=(-0.52, cy, -0.45)),
+        box(0.14, 1.56, 0.12, at=( 0.52, cy, -0.45)),
+        box(0.28, 1.56, 0.14, at=( 0.0, cy, -0.44)),
+        # 4 corner vertical cage stanchions
+        box(0.10, 0.10, 2.50, at=(-0.52, cy - 0.71, -1.76)),
+        box(0.10, 0.10, 2.50, at=(-0.52, cy + 0.71, -1.76)),
+        box(0.10, 0.10, 2.50, at=( 0.52, cy - 0.71, -1.76)),
+        box(0.10, 0.10, 2.50, at=( 0.52, cy + 0.71, -1.76)),
+        # Waist-level side & back guard rails (keep +X front open so cargo pops!)
+        box(1.14, 0.06, 0.10, at=(0.0, cy - 0.71, -1.96)),
+        box(1.14, 0.06, 0.10, at=(0.0, cy + 0.71, -1.96)),
+        box(0.06, 1.48, 0.10, at=(-0.52, cy, -1.96)),
+        box(0.06, 1.48, 0.10, at=(-0.52, cy, -1.16)),
+        # Internal divider cradle between shell (bow +Y) and powder bags (aft -Y)
+        box(0.92, 0.06, 0.90, at=(0.0, cy - 0.04, -2.55)),
+    ]))
+    # Iron guide shoes riding rear hoist rails + overhead lifting shackle/pulley
+    | add(m_iron(union([
+        box(0.22, 0.24, 0.30, at=(-0.18, cy + 0.86, -0.52)),
+        box(0.22, 0.24, 0.30, at=(-0.18, cy - 0.86, -0.52)),
+        box(0.22, 0.24, 0.30, at=(-0.18, cy + 0.86, -2.92)),
+        box(0.22, 0.24, 0.30, at=(-0.18, cy - 0.86, -2.92)),
+        # Lifting cable yoke at very top center
+        cyl(0.09, 0.16, segs=12, axis=y, at=(0.0, cy, -0.34)),
+        box(0.24, 0.08, 0.18, at=(0.0, cy, -0.31)),
+    ])))
+    # Brass retention clamp rings holding shell & powder bags inside car
+    | add(m_brass(union([
+        pipe(0.262, 0.236, 0.065, segs=18) | move(0.0, cy + 0.34, -2.18),
+        pipe(0.236, 0.210, 0.065, segs=16) | move(0.0, cy - 0.36, -2.35),
+        pipe(0.236, 0.210, 0.065, segs=16) | move(0.0, cy - 0.36, -1.45),
+    ])))
+    # Cargo: 1 x Type 91 46 cm AP Shell (on +Y side of cage, z = -3.005 .. -1.065)
+    | add(shell_at_body(0.0, cy + 0.34, -3.005))
+    | add(shell_at_copper(0.0, cy + 0.34, -3.005))
+    | add(shell_at_blue(0.0, cy + 0.34, -3.005))
+    | add(shell_at_white(0.0, cy + 0.34, -3.005))
+    # Cargo: 2 x Silk Powder Bags stacked upright (on -Y side of cage)
+    | add(_vbag_silk_m  | move(0.0, cy - 0.36, -3.005))
+    | add(_vbag_strap_m | move(0.0, cy - 0.36, -3.005))
+    | add(_vbag_silk_m  | move(0.0, cy - 0.36, -2.075))
+    | add(_vbag_strap_m | move(0.0, cy - 0.36, -2.075))
+    | pivot("origin")
+)
+
+# ==============================================================================
+# INSTANTIATE ALL 3 MAGAZINES WITH EXACT CONTRACT NODE NAMES
+# ==============================================================================
+# Magazine #1: center (0.0, +14.0)
+mag_shell_1   = build_mag_shell(14.0)
+shell_racks_1 = build_shell_racks(14.0)
+powder_bags_1 = build_powder_bags(14.0)
+mag_lights_1  = build_mag_lights(14.0)
+hoist_car_1   = build_hoist_car(14.0)
+
+# Magazine #2: center (0.0, -3.0)
+mag_shell_2   = build_mag_shell(-3.0)
+shell_racks_2 = build_shell_racks(-3.0)
+powder_bags_2 = build_powder_bags(-3.0)
+mag_lights_2  = build_mag_lights(-3.0)
+hoist_car_2   = build_hoist_car(-3.0)
+
+# Magazine #3: center (0.0, -124.0)
+mag_shell_3   = build_mag_shell(-124.0)
+shell_racks_3 = build_shell_racks(-124.0)
+powder_bags_3 = build_powder_bags(-124.0)
+mag_lights_3  = build_mag_lights(-124.0)
+hoist_car_3   = build_hoist_car(-124.0)
+
+# ---- Spatial Contract Assertions ----
+assert grounded(mag_shell_1, z=-3.65, tol=0.01), "Mag #1 bottom must sit at z=-3.65"
+assert grounded(mag_shell_2, z=-3.65, tol=0.01), "Mag #2 bottom must sit at z=-3.65"
+assert grounded(mag_shell_3, z=-3.65, tol=0.01), "Mag #3 bottom must sit at z=-3.65"
