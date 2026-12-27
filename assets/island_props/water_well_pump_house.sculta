@@ -1,0 +1,107 @@
+# ==============================================================================
+# Concrete & Timber Water Well Pump House (water_well_pump_house)
+# ~4.1m x 3.2m x 3.2m tall | Z-up, +Y front doorway/open bay, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",         color=(0.44, 0.36, 0.25), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.30, 0.23, 0.16), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("hut_tin_roof",        color=(0.34, 0.35, 0.33), metallic=0.55, roughness=0.58)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.18, 0.19, 0.20), metallic=0.86, roughness=0.42)
+def m_pipe(g)   = g | mat("kure_naval_grey",     color=(0.40, 0.43, 0.44), metallic=0.76, roughness=0.44)
+def m_tank(g)   = g | mat("olive_drab",          color=(0.32, 0.36, 0.26), metallic=0.35, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+
+# 1. Grounded concrete slab foundation & dwarf walls (z=0.0)
+_slab = box(2.85, 2.80, 0.18, at=(-0.60, 0.0, 0.09))
+_step = box(1.25, 0.46, 0.12, at=(-0.60, 1.54, 0.06))
+_dw_back = box(2.58, 0.20, 0.90, at=(-0.60, -1.16, 0.62))
+_dw_left = box(0.20, 2.48, 0.90, at=(-1.79, 0.0, 0.62))
+_dw_right = box(0.20, 2.48, 0.90, at=( 0.59, 0.0, 0.62))
+_dw_fl = box(0.76, 0.20, 0.90, at=(-1.51, 1.16, 0.62))
+_dw_fr = box(0.76, 0.20, 0.90, at=( 0.31, 1.16, 0.62))
+# Raised circular concrete wellhead collar inside bay
+_well_collar = cyl(0.54, 0.32, segs=20, z0=0.18, at=(-0.60, -0.05, 0.0))
+concrete_base = (
+    _slab | add(_step) | add(_dw_back) | add(_dw_left) | add(_dw_right)
+    | add(_dw_fl) | add(_dw_fr) | add(_well_collar) | m_conc()
+)
+
+# 2. Timber framed upper walls, corner posts & doorway header
+_posts = [
+    box(0.18, 0.18, 1.48, at=(px, py, 1.80)) | m_dark()
+    for px in [-1.79, 0.59] for py in [-1.16, 1.16]
+]
+_up_back = box(2.52, 0.14, 1.42, at=(-0.60, -1.16, 1.78)) | m_timber()
+_up_left = box(0.14, 2.42, 1.42, at=(-1.79, 0.0, 1.78)) | m_timber()
+_up_right = box(0.14, 2.42, 1.42, at=( 0.59, 0.0, 1.78)) | m_timber()
+_up_fl = box(0.72, 0.14, 1.42, at=(-1.51, 1.16, 1.78)) | m_timber()
+_up_fr = box(0.72, 0.14, 1.42, at=( 0.31, 1.16, 1.78)) | m_timber()
+_up_hdr = box(1.22, 0.18, 0.42, at=(-0.60, 1.16, 2.28)) | m_timber()
+_door_frame_l = box(0.10, 0.22, 1.94, at=(-1.12, 1.16, 1.15)) | m_dark()
+_door_frame_r = box(0.10, 0.22, 1.94, at=(-0.08, 1.16, 1.15)) | m_dark()
+# Side shuttered opening trim on left wall
+_shutter_l = box(0.08, 0.90, 0.62, at=(-1.90, 0.0, 1.78)) | m_dark()
+timber_walls = (
+    add(_posts) | add(_up_back) | add(_up_left) | add(_up_right)
+    | add(_up_fl) | add(_up_fr) | add(_up_hdr)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_shutter_l)
+)
+
+# 3. Corrugated pitched roof with standing seam ribs & exhaust vent
+_roof_poly = [(-1.68, 2.38), (0.0, 3.12), (1.68, 2.38), (1.68, 2.49), (0.0, 3.23), (-1.68, 2.49)]
+_roof_main = extrude2d(_roof_poly, -1.62, 1.62) | rot(90, 0, 90) | move(-0.60, 0.0, 0.0) | m_roof()
+_seam_poly = [(-1.64, 2.48), (0.0, 3.21), (1.64, 2.48), (1.64, 2.54), (0.0, 3.27), (-1.64, 2.54)]
+_seam_one = extrude2d(_seam_poly, -0.04, 0.04) | rot(90, 0, 90)
+_seams = [_seam_one | move(-1.90 + i * 0.65, 0.0, 0.0) | m_iron() for i in range(5)]
+_vent_pipe = cyl(0.10, 0.56, segs=12, z0=2.86, at=(-1.25, -0.60, 0.0)) | m_iron()
+_vent_cap = cone(0.19, 0.03, 0.12, segs=12, z0=3.42, at=(-1.25, -0.60, 0.0)) | m_iron()
+corrugated_roof = _roof_main | add(_seams) | add(_vent_pipe) | add(_vent_cap)
+
+# 4. Iron flywheel pump & rising well pipe (visible inside front bay & protruding pipe)
+_pump_base = box(0.56, 0.56, 0.14, at=(-0.60, -0.05, 0.56)) | m_iron()
+_well_pipe = cyl(0.11, 1.18, segs=14, z0=0.50, at=(-0.60, -0.05, 0.0)) | m_pipe()
+_pump_head = box(0.32, 0.34, 0.36, at=(-0.60, -0.05, 1.38)) | m_iron()
+_shaft = cyl(0.045, 0.68, segs=12) | rot(90, 0, 0) | move(-0.60, 0.36, 1.38) | m_iron()
+_fly_rim = torus(0.42, 0.042, segs=22, rings=10) | rot(90, 0, 0) | move(-0.60, 0.52, 1.38) | m_iron()
+_fly_hub = cyl(0.09, 0.12, segs=14) | rot(90, 0, 0) | move(-0.60, 0.58, 1.38) | m_brass()
+_spokes = [
+    box(0.80, 0.038, 0.042) | rot(0, ang, 0) | move(-0.60, 0.52, 1.38) | m_iron()
+    for ang in [0, 60, 120]
+]
+# Delivery pipe leading out right wall (+X) into side water tank
+_feed_pipe = tube([(-0.48, -0.05, 1.48), (1.18, -0.05, 1.48), (1.42, -0.05, 1.98), (1.54, -0.05, 1.98)], r=0.055, segs=10) | m_pipe()
+pump_mechanism = (
+    _pump_base | add(_well_pipe) | add(_pump_head) | add(_shaft)
+    | add(_fly_rim) | add(_fly_hub) | add(_spokes) | add(_feed_pipe)
+)
+
+# 5. Side elevated water tank on grounded timber crib frame (+X side, z=0.0)
+_tlegs = [
+    box(0.14, 0.14, 0.88, at=(tx, ty, 0.44)) | m_dark()
+    for tx in [1.06, 1.98] for ty in [-0.46, 0.46]
+]
+_tbraces_x = [
+    box(1.06, 0.12, 0.12, at=(1.52, ty, 0.88)) | m_dark()
+    for ty in [-0.46, 0.46]
+]
+_tbraces_y = [
+    box(0.12, 1.06, 0.12, at=(tx, 0.0, 0.88)) | m_dark()
+    for tx in [1.06, 1.98]
+]
+_tdeck = box(1.22, 1.22, 0.09, at=(1.52, 0.0, 0.96)) | m_timber()
+_tank_body = cyl(0.56, 1.26, segs=22, z0=1.00, at=(1.52, 0.0, 0.0)) | m_tank()
+_tank_hoop1 = torus(0.57, 0.020, segs=22, rings=8) | move(1.52, 0.0, 1.28) | m_iron()
+_tank_hoop2 = torus(0.57, 0.020, segs=22, rings=8) | move(1.52, 0.0, 1.92) | m_iron()
+_tank_lid = cone(0.62, 0.08, 0.24, segs=22, z0=2.26, at=(1.52, 0.0, 0.0)) | m_roof()
+_spigot = cyl(0.032, 0.22, segs=10) | rot(90, 0, 0) | move(1.52, 0.72, 1.18) | m_brass()
+side_water_tank = (
+    add(_tlegs) | add(_tbraces_x) | add(_tbraces_y) | add(_tdeck)
+    | add(_tank_body) | add(_tank_hoop1) | add(_tank_hoop2) | add(_tank_lid) | add(_spigot)
+)
+
+assert grounded(concrete_base, z=0.0), "water_well_pump_house concrete_base must rest at z=0.0"
+assert grounded(side_water_tank, z=0.0), "water_well_pump_house side_water_tank must rest at z=0.0"

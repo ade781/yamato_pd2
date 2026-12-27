@@ -1,0 +1,71 @@
+# ==============================================================================
+# Sloped Concrete Seaplane Beaching Ramp Apron (seaplane_ramp_apron)
+# ~12.4m wide x 14.0m deep x 1.85m high | Z-up, +Y seaward slope, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.53, 0.52, 0.48), metallic=0.02, roughness=0.92)
+def m_wet(g)    = g | mat("wet_concrete",       color=(0.36, 0.37, 0.35), metallic=0.06, roughness=0.72)
+def m_curb(g)   = g | mat("curb_concrete",      color=(0.45, 0.44, 0.41), metallic=0.04, roughness=0.88)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.22), metallic=0.80, roughness=0.46)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.56, 0.14), metallic=0.10, roughness=0.62)
+
+# Slope angle: drops from z=1.50m at y=-7.0 (landward) to z=0.18m at y=+7.0 (seaward)
+# dz/dy = -1.32 / 14.0 = -0.094286 => angle ~ 5.38 deg around X
+_slope_deg = 5.38
+
+# 1. Main sloped concrete ramp sub-base (flat bottom grounded strictly at z=0.0)
+_base_poly = [(-7.0, 0.0), (7.0, 0.0), (7.0, 0.18), (-7.0, 1.50)]
+_sub_base = extrude2d(_base_poly, -6.10, 6.10) | rot(90, 0, 90) | m_wet()
+# Rear landward apron transition lip (flat z=1.50..1.52)
+_top_lip = box(12.2, 0.85, 1.52, at=(0.0, -6.58, 0.76)) | m_conc()
+ramp_base = _sub_base | add(_top_lip)
+
+# 2. Raised longitudinal traction ribs forming crisp recessed drain grooves across ramp
+# Each rib sits on top of the sloped sub-base, leaving 0.14m drain grooves between them
+_rib_xs = [-5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+_ribs = [
+    box(0.84, 13.6, 0.09) | rot(-_slope_deg, 0, 0) | move(rx, 0.10, 0.87) | m_conc()
+    for rx in _rib_xs
+]
+# Transverse concrete expansion joints / water bars along slope
+_cross_bars = [
+    box(11.1, 0.20, 0.04) | rot(-_slope_deg, 0, 0) | move(0.0, by, 0.86 - by * 0.0943) | m_curb()
+    for by in [-4.5, -1.5, 1.5, 4.5]
+]
+traction_deck = add(_ribs) | add(_cross_bars)
+
+# 3. Heavy left & right side curb guides running along the full slope
+_curb_poly = [(-7.0, 0.0), (7.0, 0.0), (7.0, 0.56), (-7.0, 1.88)]
+_curb_l = extrude2d(_curb_poly, -0.45, 0.45) | rot(90, 0, 90) | move(-5.90, 0.0, 0.0) | m_curb()
+_curb_r = extrude2d(_curb_poly, -0.45, 0.45) | rot(90, 0, 90) | move( 5.90, 0.0, 0.0) | m_curb()
+# Hazard stripe guide caps along curbs
+_caps_l = [
+    box(0.92, 0.65, 0.06) | rot(-_slope_deg, 0, 0) | move(-5.90, cy, 1.24 - cy * 0.0943) | m_hazard()
+    for cy in [-5.2, -1.8, 1.6, 5.0]
+]
+_caps_r = [
+    box(0.92, 0.65, 0.06) | rot(-_slope_deg, 0, 0) | move( 5.90, cy, 1.24 - cy * 0.0943) | m_hazard()
+    for cy in [-5.2, -1.8, 1.6, 5.0]
+]
+side_curbs = _curb_l | add(_curb_r) | add(_caps_l) | add(_caps_r)
+
+# 4. Iron winch mooring rings / padeyes anchored near the upper landward edge & curbs
+def _winch_ring(wx, wy, wz) = (
+    box(0.36, 0.36, 0.06, at=(wx, wy, wz + 0.03))
+    | add(box(0.08, 0.14, 0.14, at=(wx - 0.09, wy, wz + 0.10)))
+    | add(box(0.08, 0.14, 0.14, at=(wx + 0.09, wy, wz + 0.10)))
+    | add(torus(0.11, 0.026, segs=16, rings=8) | rot(90, 0, 0) | move(wx, wy, wz + 0.16))
+    | m_iron()
+)
+_ring_center = _winch_ring(0.0, -6.55, 1.52)
+_ring_l = _winch_ring(-5.90, -5.85, 1.77)
+_ring_r = _winch_ring( 5.90, -5.85, 1.77)
+_ring_mid_l = _winch_ring(-5.90, 0.25, 1.20)
+_ring_mid_r = _winch_ring( 5.90, 0.25, 1.20)
+winch_rings = _ring_center | add(_ring_l) | add(_ring_r) | add(_ring_mid_l) | add(_ring_mid_r)
+
+assert grounded(ramp_base, z=0.0), "seaplane ramp base must rest at z=0.0"
+assert grounded(side_curbs, z=0.0), "seaplane ramp side curbs must rest at z=0.0"

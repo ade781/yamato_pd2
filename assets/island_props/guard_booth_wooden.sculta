@@ -1,0 +1,104 @@
+# ==============================================================================
+# Wooden Military Sentry Guard Booth (guard_booth_wooden)
+# ~1.9m wide x 2.2m deep x 2.95m tall | Z-up, +Y front door, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",  color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wood(g)   = g | mat("wood_timber",    color=(0.48, 0.39, 0.27), metallic=0.04, roughness=0.84)
+def m_trim(g)   = g | mat("booth_trim",     color=(0.30, 0.24, 0.17), metallic=0.05, roughness=0.82)
+def m_roof(g)   = g | mat("booth_tin_roof", color=(0.33, 0.35, 0.32), metallic=0.58, roughness=0.56)
+def m_brass(g)  = g | mat("naval_brass",    color=(0.76, 0.60, 0.26), metallic=0.85, roughness=0.32)
+def m_olive(g)  = g | mat("olive_drab",     color=(0.32, 0.35, 0.24), metallic=0.14, roughness=0.78)
+def m_glass(g)  = g | mat("lantern_glass",  color=(0.86, 0.78, 0.50), metallic=0.10, roughness=0.22)
+
+# 1. Concrete foundation pad (grounded z=0.0) & front wooden step
+_pad  = box(1.88, 1.88, 0.16, at=(0.0, 0.0, 0.08)) | bevel(top_rim, 0.025, segs=1) | m_conc()
+_step = box(0.96, 0.36, 0.12, at=(0.0, 1.12, 0.06)) | bevel(top_rim, 0.015, segs=1) | m_wood()
+foundation = _pad | add(_step)
+
+# 2. Corner posts, lower wainscot walls, upper lintels & open window sills
+_posts = [
+    box(0.14, 0.14, 2.16, at=(sx * 0.72, sy * 0.72, 1.24))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Floorboard deck inside booth
+_floor = box(1.48, 1.48, 0.06, at=(0.0, 0.0, 0.19))
+
+# Rear (-Y), left (-X), right (+X) lower wainscot walls (open window above z=1.08..1.98)
+_wall_b_low = box(1.46, 0.10, 0.88, at=(0.0, -0.72, 0.64))
+_wall_l_low = box(0.10, 1.46, 0.88, at=(-0.72, 0.0, 0.64))
+_wall_r_low = box(0.10, 1.46, 0.88, at=( 0.72, 0.0, 0.64))
+
+# Front (+Y) flanking doorway jamb panels (doorway opening x in [-0.42, +0.42])
+_wall_fl = box(0.32, 0.10, 2.08, at=(-0.56, 0.72, 1.20))
+_wall_fr = box(0.32, 0.10, 2.08, at=( 0.56, 0.72, 1.20))
+
+# Upper header lintel band around all 4 sides (z=1.96..2.26)
+_head_f = box(1.56, 0.12, 0.30, at=(0.0,  0.72, 2.11))
+_head_b = box(1.56, 0.12, 0.30, at=(0.0, -0.72, 2.11))
+_head_l = box(0.12, 1.56, 0.30, at=(-0.72, 0.0, 2.11))
+_head_r = box(0.12, 1.56, 0.30, at=( 0.72, 0.0, 2.11))
+
+# Window sill ledges protruding slightly on 3 open sides
+_sill_b = box(1.44, 0.22, 0.06, at=(0.0, -0.74, 1.08))
+_sill_l = box(0.22, 1.44, 0.06, at=(-0.74, 0.0, 1.08))
+_sill_r = box(0.22, 1.44, 0.06, at=( 0.74, 0.0, 1.08))
+
+# Interior sentry writing desk ledge (visible through windows)
+_desk = box(1.30, 0.36, 0.05, at=(0.0, -0.46, 1.02))
+
+booth_walls = (
+    add(_posts) | add(_floor)
+    | add(_wall_b_low) | add(_wall_l_low) | add(_wall_r_low)
+    | add(_wall_fl) | add(_wall_fr)
+    | add(_head_f) | add(_head_b) | add(_head_l) | add(_head_r)
+    | add(_desk) | m_wood()
+)
+
+# Dark timber trim strips (sills, corner mullions, window crossbars, fascia)
+_mull_l = box(0.05, 0.05, 0.88, at=(-0.72, 0.0, 1.52))
+_mull_r = box(0.05, 0.05, 0.88, at=( 0.72, 0.0, 1.52))
+_mull_b = box(0.05, 0.05, 0.88, at=(0.0, -0.72, 1.52))
+_base_trim_f = box(0.36, 0.14, 0.08, at=(-0.56, 0.72, 0.20))
+_base_trim_r = box(0.36, 0.14, 0.08, at=( 0.56, 0.72, 0.20))
+wood_trim = (
+    _sill_b | add(_sill_l) | add(_sill_r)
+    | add(_mull_l) | add(_mull_r) | add(_mull_b)
+    | add(_base_trim_f) | add(_base_trim_r)
+    | m_trim()
+)
+
+# 3. Half door (animated node: door_hinge, hinged on left jamb x=-0.40, y=+0.72)
+_door_panel = box(0.78, 0.07, 0.96, at=(0.0, 0.72, 0.68)) | m_olive()
+_door_top   = box(0.80, 0.09, 0.06, at=(0.0, 0.72, 1.15)) | m_trim()
+_door_mid   = box(0.76, 0.09, 0.07, at=(0.0, 0.72, 0.68)) | m_trim()
+_door_brace = box(0.88, 0.08, 0.06) | rot(0, 38, 0) | move(0.0, 0.72, 0.68) | m_trim()
+_hinge_u    = cyl(0.022, 0.10, segs=8, z0=0.92, at=(-0.39, 0.76, 0.0)) | m_brass()
+_hinge_d    = cyl(0.022, 0.10, segs=8, z0=0.34, at=(-0.39, 0.76, 0.0)) | m_brass()
+_latch      = box(0.06, 0.06, 0.06, at=(0.30, 0.78, 0.98)) | m_brass()
+
+door_hinge = (
+    _door_panel | add(_door_top) | add(_door_mid) | add(_door_brace)
+    | add(_hinge_u) | add(_hinge_d) | add(_latch)
+)
+
+# 4. Hipped corrugated tin roof with overhanging eaves + vent finial
+_roof_eave = box(2.14, 2.14, 0.08, at=(0.0, 0.0, 2.28)) | bevel(top_rim, 0.015, segs=1) | m_trim()
+_roof_hip  = cone(1.54, 0.18, 0.56, segs=4, z0=2.30) | rot(0, 0, 45) | m_roof()
+_vent_stem = cyl(0.11, 0.12, segs=10, z0=2.82) | m_roof()
+_vent_cap  = cone(0.20, 0.04, 0.11, segs=10, z0=2.92) | m_trim()
+
+hipped_roof = _roof_eave | add(_roof_hip) | add(_vent_stem) | add(_vent_cap)
+
+# 5. Exterior wall brass sentry lantern bracket (+Y front right corner)
+_lamp_arm   = box(0.05, 0.22, 0.05, at=(0.56, 0.85, 1.98)) | m_trim()
+_lamp_top   = cone(0.09, 0.02, 0.07, segs=8, z0=1.88, at=(0.56, 0.93, 0.0)) | m_brass()
+_lamp_globe = cyl(0.055, 0.11, segs=8, z0=1.78, at=(0.56, 0.93, 0.0)) | m_glass()
+_lamp_bot   = cyl(0.065, 0.03, segs=8, z0=1.75, at=(0.56, 0.93, 0.0)) | m_brass()
+sentry_lantern = _lamp_arm | add(_lamp_top) | add(_lamp_globe) | add(_lamp_bot)
+
+assert grounded(foundation, z=0.0, tol=0.02)

@@ -1,0 +1,72 @@
+# ==============================================================================
+# Seaplane Ramp Haul-Out Winch House (seaplane_winch_house)
+# ~4.6m wide x 4.4m deep x 3.2m tall | Z-up, +Y front drum, grounded z=0.0
+# Animation node: winch_drum
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",        color=(0.48, 0.38, 0.26), metallic=0.03, roughness=0.85)
+def m_trim(g)   = g | mat("timber_dark",        color=(0.30, 0.24, 0.17), metallic=0.05, roughness=0.82)
+def m_roof(g)   = g | mat("corrugated_roof",    color=(0.35, 0.37, 0.34), metallic=0.56, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.34), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.80, roughness=0.48)
+def m_cable(g)  = g | mat("steel_cable",        color=(0.24, 0.25, 0.27), metallic=0.84, roughness=0.42)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.15, 0.18), metallic=0.25, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.86, roughness=0.34)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.56, 0.14), metallic=0.10, roughness=0.62)
+
+# 1. Concrete foundation pad & bolted steel winch bedplate (grounded z=0.0)
+_pad = box(4.6, 4.4, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_bedplate = box(2.45, 1.35, 0.12, at=(0.0, 1.35, 0.34)) | m_iron()
+_bolts = [
+    cyl(0.055, 0.06, segs=6, z0=0.40, at=(bx, by, 0.0)) | m_brass()
+    for bx in [-1.08, 1.08] for by in [0.80, 1.90]
+]
+foundation = _pad | add(_bedplate) | add(_bolts)
+
+# 2. Timber/steel shed housing behind the exposed drum (y=-1.95..0.55)
+_walls = box(3.6, 2.50, 2.25, at=(0.0, -0.70, 1.405)) | bevel(sharp, 0.03, segs=1) | m_timber()
+_battens = [
+    box(0.16, 0.16, 2.28, at=(sx * 1.82, sy, 1.405)) | m_trim()
+    for sx in [-1, 1] for sy in [-1.95, 0.55]
+]
+# Front corner awning support posts flanking the winch drum
+_posts = [box(0.16, 0.16, 2.66, at=(sx * 1.72, 1.95, 1.61)) | m_steel() for sx in [-1, 1]]
+# Rear access door & side observation windows
+_door = box(0.95, 0.12, 1.88, at=(0.0, -1.97, 1.22)) | m_trim()
+_win_l = box(0.12, 0.95, 0.72, at=(-1.82, -0.65, 1.72)) | m_glass()
+_win_r = box(0.12, 0.95, 0.72, at=( 1.82, -0.65, 1.72)) | m_glass()
+_win_f = box(1.25, 0.12, 0.68, at=(0.0, 0.57, 1.82)) | m_glass()
+shed_body = _walls | add(_battens) | add(_posts) | add(_door) | add(_win_l) | add(_win_r) | add(_win_f)
+
+# 3. Slanted mono-pitch corrugated tin roof (higher in front +Y, slopes down to -Y)
+_roof_poly = [(-2.35, 2.48), (2.35, 3.06), (2.35, 3.22), (-2.35, 2.64)]
+_roof_slab = extrude2d(_roof_poly, -2.25, 2.25) | rot(90, 0, 90) | m_roof()
+_seam_poly = [(-2.30, 2.62), (2.30, 3.20), (2.30, 3.27), (-2.30, 2.69)]
+_seam_one = extrude2d(_seam_poly, -0.05, 0.05) | rot(90, 0, 90)
+_seams = [_seam_one | move(-1.92 + i * 0.64, 0.0, 0.0) | m_steel() for i in range(7)]
+_vent = cyl(0.18, 0.30, segs=12, z0=2.82, at=(0.95, -0.85, 0.0)) | add(cone(0.28, 0.08, 0.16, segs=12, z0=3.10, at=(0.95, -0.85, 0.0))) | m_steel()
+slanted_roof = _roof_slab | add(_seams) | add(_vent)
+
+# 4. Fixed winch A-frame bearing pedestals, gearbox & brake lever
+_ped_l = box(0.22, 0.68, 0.82, at=(-0.92, 1.35, 0.81)) | bevel(top_rim, 0.03, segs=1) | m_iron()
+_ped_r = box(0.22, 0.68, 0.82, at=( 0.92, 1.35, 0.81)) | bevel(top_rim, 0.03, segs=1) | m_iron()
+_gearbox = box(0.42, 0.88, 0.72, at=(1.32, 1.15, 0.76)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_lever = box(0.06, 0.06, 0.92) | rot(18, 0, 0) | move(-1.26, 1.48, 0.82) | m_hazard()
+winch_frame = _ped_l | add(_ped_r) | add(_gearbox) | add(_lever)
+
+# 5. Exposed front cable drum animation node (winch_drum)
+_axle = cyl(0.10, 2.28, segs=16, z0=-1.14) | rot(0, 90, 0) | move(0.0, 1.35, 0.96) | m_steel()
+_drum_core = cyl(0.32, 1.44, segs=22, z0=-0.72) | rot(0, 90, 0) | move(0.0, 1.35, 0.96) | m_iron()
+_flange_l = cyl(0.56, 0.10, segs=24, z0=-0.05) | rot(0, 90, 0) | move(-0.73, 1.35, 0.96) | m_steel()
+_flange_r = cyl(0.56, 0.10, segs=24, z0=-0.05) | rot(0, 90, 0) | move( 0.73, 1.35, 0.96) | m_steel()
+_coils = [
+    torus(0.38, 0.042, segs=22, rings=8) | rot(0, 90, 0) | move(-0.57 + i * 0.095, 1.35, 0.96) | m_cable()
+    for i in range(13)
+]
+winch_drum = _axle | add(_drum_core) | add(_flange_l) | add(_flange_r) | add(_coils)
+
+assert grounded(foundation, z=0.0), "winch house foundation must rest at z=0.0"

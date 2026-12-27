@@ -1,0 +1,132 @@
+# L-Shaped Corner Junction Wooden Pier Module (6.2m x 6.2m footprint, 2.55m H)
+# Connects -Y arm and +X arm around hub [-2.0..2.0, -2.0..2.0], grounded z=0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber", color=(0.35, 0.26, 0.17), metallic=0.02, roughness=0.88)
+def m_deck(g) = g | mat("teak_deck_wood", color=(0.45, 0.35, 0.24), metallic=0.02, roughness=0.84)
+def m_piling_wet(g) = g | mat("timber_wet_dark", color=(0.18, 0.15, 0.11), metallic=0.04, roughness=0.78)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.48)
+def m_rope(g) = g | mat("hemp_rope", color=(0.58, 0.49, 0.34), metallic=0.0, roughness=0.95)
+
+# 1. Pilings under main hub, -Y arm, +X arm, and outer corner fender cluster
+_pile_coords = [
+    (-1.72, -3.50), (1.72, -3.50),
+    (-1.72, -1.72), (1.72, -1.72),
+    (-1.72, 0.00),  (1.72, 0.00),
+    (-1.72, 1.72),  (0.00, 1.72), (1.72, 1.72),
+    (3.50, -1.72),  (3.50, 0.00), (3.50, 1.72),
+]
+_piles_main = [
+    cyl(0.19, 1.88, segs=16, z0=0.0, at=(px, py, 0.0))
+    for (px, py) in _pile_coords
+]
+# Heavy corner fender pilings at outer NW corner & inner SE elbow
+_fender_coords = [
+    (-2.06, 2.06), (-2.08, 1.48), (-1.48, 2.08),
+    (2.06, -2.06),
+]
+_fender_piles = [
+    cyl(0.21, 2.55, segs=16, z0=0.0, at=(px, py, 0.0))
+    for (px, py) in _fender_coords
+]
+pilings = _piles_main | add(_fender_piles) | m_timber()
+
+_wet_main = [
+    cyl(0.204, 0.72, segs=16, z0=0.0, at=(px, py, 0.0))
+    for (px, py) in _pile_coords
+]
+_wet_fender = [
+    cyl(0.222, 0.72, segs=16, z0=0.0, at=(px, py, 0.0))
+    for (px, py) in _fender_coords
+]
+piling_wet_base = _wet_main | add(_wet_fender) | m_piling_wet()
+
+# 2. Substructure cap beams, stringers & diagonal braces
+_caps = [
+    box(3.96, 0.26, 0.24, at=(0.0, -3.50, 1.66)),
+    box(3.96, 0.26, 0.24, at=(0.0, -1.72, 1.66)),
+    box(3.96, 0.26, 0.24, at=(0.0, 1.72, 1.66)),
+    box(0.26, 3.96, 0.24, at=(1.72, 0.0, 1.66)),
+    box(0.26, 3.96, 0.24, at=(3.50, 0.0, 1.66)),
+]
+_stringers = [
+    box(0.20, 5.90, 0.22, at=(-1.72, -1.00, 1.82)),
+    box(0.20, 5.90, 0.22, at=(-0.58, -1.00, 1.82)),
+    box(0.20, 5.90, 0.22, at=(0.58, -1.00, 1.82)),
+    box(0.20, 5.90, 0.22, at=(1.72, -1.00, 1.82)),
+    box(5.90, 0.20, 0.22, at=(1.00, 1.72, 1.82)),
+    box(5.90, 0.20, 0.22, at=(1.00, 0.58, 1.82)),
+    box(5.90, 0.20, 0.22, at=(1.00, -0.58, 1.82)),
+    box(5.90, 0.20, 0.22, at=(1.00, -1.72, 1.82)),
+]
+_diag_braces = [
+    box(3.55, 0.12, 0.16) | rot(0, 22, 0) | move(0.0, -3.50, 0.94),
+    box(3.55, 0.12, 0.16) | rot(0, -22, 0) | move(0.0, -3.28, 0.94),
+    box(0.12, 3.55, 0.16) | rot(22, 0, 0) | move(3.50, 0.0, 0.94),
+    box(0.12, 3.55, 0.16) | rot(-22, 0, 0) | move(3.28, 0.0, 0.94),
+    box(3.55, 0.12, 0.16) | rot(0, 22, 0) | move(0.0, 1.90, 0.94),
+    box(0.12, 3.55, 0.16) | rot(22, 0, 0) | move(-1.90, 0.0, 0.94),
+]
+substructure = _caps | add(_stringers) | add(_diag_braces) | m_timber()
+
+# 3. Planked L-shaped deck & outer/inner curb bull rails
+_planks_south = [
+    box(4.10, 0.275, 0.075, at=(0.0, -3.85 + i * 0.30, 1.965)) | bevel(top_rim, 0.009, segs=1)
+    for i in range(20)
+]
+_planks_east = [
+    box(0.275, 4.10, 0.075, at=(2.12 + i * 0.30, 0.0, 1.965)) | bevel(top_rim, 0.009, segs=1)
+    for i in range(7)
+]
+_curbs = [
+    box(0.20, 6.02, 0.14, at=(-1.94, -0.98, 2.15)) | bevel(top_rim, 0.015, segs=1),
+    box(6.02, 0.20, 0.14, at=(0.98, 1.94, 2.15)) | bevel(top_rim, 0.015, segs=1),
+    box(0.20, 2.10, 0.14, at=(1.94, -2.96, 2.15)) | bevel(top_rim, 0.015, segs=1),
+    box(2.10, 0.20, 0.14, at=(2.96, -1.94, 2.15)) | bevel(top_rim, 0.015, segs=1),
+]
+_curb_risers = [
+    box(0.18, 0.30, 0.09, at=(-1.94, py, 2.045)) for py in [-3.4, -1.6, 0.2, 1.7]
+] + [
+    box(0.30, 0.18, 0.09, at=(px, 1.94, 2.045)) for px in [-1.4, 0.2, 1.8, 3.4]
+]
+deck_timber = _planks_south | add(_planks_east) | add(_curbs) | add(_curb_risers) | m_deck()
+
+# 4. Iron bollards & fender steel collar bands
+def make_bollard(bx, by, rot_z=0.0) = (
+    box(0.46, 0.72, 0.06) | bevel(top_rim, 0.008, segs=1)
+    | add(cyl(0.115, 0.34, segs=16, z0=0.03, at=(0.0, -0.17, 0.0)))
+    | add(cyl(0.155, 0.075, segs=16, z0=0.33, at=(0.0, -0.17, 0.0)))
+    | add(cyl(0.115, 0.34, segs=16, z0=0.03, at=(0.0, 0.17, 0.0)))
+    | add(cyl(0.155, 0.075, segs=16, z0=0.33, at=(0.0, 0.17, 0.0)))
+    | add(box(0.14, 0.34, 0.10, at=(0.0, 0.0, 0.07)))
+    | rot(0, 0, rot_z) | move(bx, by, 2.03)
+)
+_fender_bands = [
+    torus(0.218, 0.022, segs=20, rings=8, at=(px, py, 2.28))
+    for (px, py) in _fender_coords
+]
+_fender_caps = [
+    cyl(0.225, 0.08, segs=16, z0=2.51, at=(px, py, 0.0))
+    for (px, py) in _fender_coords
+]
+iron_hardware = (
+    make_bollard(-1.32, 1.32, 45.0)
+    | add(make_bollard(1.48, -1.48, -45.0))
+    | add(_fender_bands)
+    | add(_fender_caps)
+    | m_iron()
+)
+
+# 5. Coiled hemp mooring rope prop on deck hub
+_rope_coils = [
+    torus(0.26 + i * 0.045, 0.032, segs=22, rings=8, at=(0.25, 0.35, 2.034 + (i % 2) * 0.02))
+    for i in range(4)
+] + [
+    torus(0.30, 0.032, segs=22, rings=8, at=(0.25, 0.35, 2.088)),
+    torus(0.35, 0.032, segs=22, rings=8, at=(0.25, 0.35, 2.088)),
+]
+rope_coil = _rope_coils | m_rope()
+
+assert grounded(pilings, z=0.0), "corner pier pilings must be grounded at z=0"
+assert grounded(piling_wet_base, z=0.0), "corner pier wet bases must be grounded at z=0"

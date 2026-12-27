@@ -1,0 +1,119 @@
+# ==============================================================================
+# Airfield Rotating Runway Beacon Light (runway_beacon_light)
+# Short lattice steel mast on bolted concrete pad, service platform, separate
+# rotating `drum_yaw` beacon lamp housing with brass bezel.
+# Z-up, +Y forward, grounded cleanly at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.50), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.70, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.78, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.66, 0.26), metallic=0.88, roughness=0.28)
+def m_white(g)  = g | mat("beacon_white_glow",  color=(0.98, 0.94, 0.78), metallic=0.05, roughness=0.14, emissive=(0.98, 0.90, 0.60))
+def m_green(g)  = g | mat("beacon_green_glow",  color=(0.18, 0.92, 0.42), metallic=0.05, roughness=0.16, emissive=(0.16, 0.88, 0.38))
+
+# 1. Bolted concrete pad + 4 corner piers (grounded at z=0.0)
+_pad = box(2.20, 2.20, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.04, segs=1)
+_piers = [
+    box(0.40, 0.40, 0.16, at=(sx * 0.80, sy * 0.80, 0.34)) | bevel(top_rim, 0.025, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+concrete_pad = _pad | add(_piers) | m_conc()
+
+_anchor_plates = [
+    box(0.28, 0.28, 0.04, at=(sx * 0.80, sy * 0.80, 0.44))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_anchor_bolts = [
+    cyl(0.020, 0.05, segs=6, z0=0.46, at=(sx * 0.80 + bx * 0.095, sy * 0.80 + by * 0.095, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1] for bx in [-1, 1] for by in [-1, 1]
+]
+anchor_hardware = add(_anchor_plates) | add(_anchor_bolts) | m_iron()
+
+# 2. Short lattice steel tower (z=0.42 -> 3.80)
+def _bw(z) = 0.80 - 0.42 * ((z - 0.42) / 3.38)
+_z_lv = [0.42, 1.55, 2.68, 3.80]
+
+_legs = [
+    tube([(sx * 0.80, sy * 0.80, 0.42), (sx * 0.38, sy * 0.38, 3.80)], r=0.048, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_girts_x = [
+    tube([(-_bw(z), sy * _bw(z), z), (_bw(z), sy * _bw(z), z)], r=0.030, segs=8)
+    for z in _z_lv[1:] for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * _bw(z), -_bw(z), z), (sx * _bw(z), _bw(z), z)], r=0.030, segs=8)
+    for z in _z_lv[1:] for sx in [-1, 1]
+]
+_diag_x = [
+    tube([(-_bw(_z_lv[i]), sy * _bw(_z_lv[i]), _z_lv[i]), (_bw(_z_lv[i + 1]), sy * _bw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.022, segs=8)
+    for i in range(3) for sy in [-1, 1]
+] + [
+    tube([(_bw(_z_lv[i]), sy * _bw(_z_lv[i]), _z_lv[i]), (-_bw(_z_lv[i + 1]), sy * _bw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.022, segs=8)
+    for i in range(3) for sy in [-1, 1]
+]
+_diag_y = [
+    tube([(sx * _bw(_z_lv[i]), -_bw(_z_lv[i]), _z_lv[i]), (sx * _bw(_z_lv[i + 1]), _bw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.022, segs=8)
+    for i in range(3) for sx in [-1, 1]
+] + [
+    tube([(sx * _bw(_z_lv[i]), _bw(_z_lv[i]), _z_lv[i]), (sx * _bw(_z_lv[i + 1]), -_bw(_z_lv[i + 1]), _z_lv[i + 1])], r=0.022, segs=8)
+    for i in range(3) for sx in [-1, 1]
+]
+_conduit = cyl(0.044, 3.60, segs=10, z0=0.28)
+_jbox    = box(0.24, 0.16, 0.34, at=(0.0, 0.0, 1.15)) | bevel(sharp, 0.015, segs=1)
+
+# 3. Top service platform & guardrail + center pedestal
+_plat = box(1.22, 1.22, 0.10, at=(0.0, 0.0, 3.85)) | bevel(top_rim, 0.02, segs=1)
+_rail_posts = [
+    tube([(sx * 0.56, sy * 0.56, 3.88), (sx * 0.56, sy * 0.56, 4.72)], r=0.024, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rail_bars = [
+    tube([(-0.56, sy * 0.56, rz), (0.56, sy * 0.56, rz)], r=0.020, segs=8)
+    for rz in [4.30, 4.70] for sy in [-1, 1]
+] + [
+    tube([(sx * 0.56, -0.56, rz), (sx * 0.56, 0.56, rz)], r=0.020, segs=8)
+    for rz in [4.30, 4.70] for sx in [-1, 1]
+]
+_ped_col = cyl(0.18, 0.48, segs=16, z0=3.90)
+_ped_brs = cyl(0.22, 0.09, segs=16, z0=4.34)
+lattice_mast = (
+    add(_legs) | add(_girts_x) | add(_girts_y) | add(_diag_x) | add(_diag_y)
+    | add(_conduit) | add(_jbox) | add(_plat) | add(_rail_posts) | add(_rail_bars)
+    | add(_ped_col) | m_steel() | add(_ped_brs | m_brass())
+)
+
+# 4. Separate animated node: `drum_yaw` rotating beacon housing
+_yoke_base = box(0.60, 0.22, 0.08, at=(0.0, 0.0, 4.46))
+_yoke_arms = [
+    box(0.08, 0.14, 0.56, at=(sx * 0.26, 0.0, 4.74)) | bevel(top_rim, 0.015, segs=1)
+    for sx in [-1, 1]
+]
+_drum_body = cyl(0.28, 0.62, segs=20, z0=-0.31) | rot(90, 0, 0) | move(0.0, 0.0, 4.96)
+_drum_ribs = [
+    torus(0.285, 0.016, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, ry, 4.96)
+    for ry in [-0.14, 0.14]
+]
+_vent_cap  = cyl(0.08, 0.12, segs=12, z0=5.22)
+_bezel_f   = torus(0.275, 0.036, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.31, 4.96)
+_bezel_r   = torus(0.275, 0.036, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, -0.31, 4.96)
+_trunnions = [
+    cyl(0.055, 0.12, segs=12, z0=-0.06) | rot(0, 90, 0) | move(sx * 0.28, 0.0, 4.96)
+    for sx in [-1, 1]
+]
+# Dual-end beacon lenses (+Y white clear, -Y emerald green)
+_lens_f = sphere(0.24, segs=16, rings=10) | scale(1.0, 0.42, 1.0) | move(0.0, 0.30, 4.96)
+_lens_r = sphere(0.24, segs=16, rings=10) | scale(1.0, 0.42, 1.0) | move(0.0, -0.30, 4.96)
+
+drum_yaw = (
+    _yoke_base | add(_yoke_arms) | add(_drum_body) | add(_drum_ribs)
+    | add(_vent_cap) | add(_trunnions) | m_steel()
+    | add(_bezel_f | m_brass()) | add(_bezel_r | m_brass())
+    | add(_lens_f | m_white()) | add(_lens_r | m_green())
+)
+
+assert grounded(concrete_pad, z=0.0)

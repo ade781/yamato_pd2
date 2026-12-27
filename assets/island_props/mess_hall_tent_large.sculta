@@ -1,0 +1,102 @@
+# ==============================================================================
+# Large WWII Olive Canvas Mess Hall Ridge Tent (mess_hall_tent_large)
+# ~7.2m x 8.8m x 3.65m tall (incl. guy ropes & stakes) | Z-up, +Y front entry, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_canvas(g) = g | mat("olive_drab",          color=(0.33, 0.36, 0.25), metallic=0.02, roughness=0.94)
+def m_trim(g)   = g | mat("blast_bag_canvas",    color=(0.46, 0.43, 0.33), metallic=0.02, roughness=0.95)
+def m_timber(g) = g | mat("wood_timber",         color=(0.46, 0.36, 0.24), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.28, 0.21, 0.14), metallic=0.04, roughness=0.86)
+def m_rope(g)   = g | mat("hemp_rope",           color=(0.64, 0.56, 0.40), metallic=0.02, roughness=0.96)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_shadow(g) = g | mat("interior_shadow",     color=(0.09, 0.10, 0.08), metallic=0.02, roughness=0.98)
+
+# 1. Grounded wooden duckboard threshold & interior floor frame (z=0.0)
+_duck_slats = [
+    box(1.65, 0.16, 0.05, at=(0.0, 4.10 + i * 0.22, 0.045))
+    for i in range(4)
+]
+_duck_run_l = box(0.10, 0.88, 0.025, at=(-0.60, 4.43, 0.0125))
+_duck_run_r = box(0.10, 0.88, 0.025, at=( 0.60, 4.43, 0.0125))
+_floor_sill = box(4.96, 8.06, 0.04, at=(0.0, 0.0, 0.02))
+floor_base = add(_duck_slats) | add(_duck_run_l) | add(_duck_run_r) | add(_floor_sill) | m_dark()
+
+# 2. Wooden center poles, ridge pole & perimeter eave poles (grounded z=0.0)
+_center_poles = [
+    cyl(0.065, 3.55, segs=12, z0=0.0, at=(0.0, py, 0.0)) | m_timber()
+    for py in [-3.92, 0.0, 3.92]
+]
+_finials = [
+    cone(0.075, 0.02, 0.16, segs=12, z0=3.54, at=(0.0, py, 0.0)) | m_brass()
+    for py in [-3.92, 0.0, 3.92]
+]
+_ridge_pole = cyl(0.058, 8.04, segs=12, z0=-4.02) | rot(90, 0, 0) | move(0.0, 0.0, 3.44) | m_timber()
+_eave_poles = [
+    cyl(0.042, 1.72, segs=10, z0=0.0, at=(sx * 2.58, py, 0.0)) | m_timber()
+    for sx in [-1, 1] for py in [-3.92, -1.30, 1.30, 3.92]
+]
+tent_poles = add(_center_poles) | add(_finials) | add(_ridge_pole) | add(_eave_poles)
+
+# 3. Main olive canvas ridge roof, side eaves, vertical walls & end gables
+_roof_poly = [
+    (-2.90, 1.56), (0.0, 3.48), (2.90, 1.56),
+    (2.84, 1.66), (0.0, 3.56), (-2.84, 1.66)
+]
+_roof_canopy = extrude2d(_roof_poly, -4.18, 4.18) | rot(90, 0, 0) | m_canvas()
+# Reinforced canvas ridge seam strip
+_ridge_band = extrude2d([(-0.34, 3.32), (0.0, 3.58), (0.34, 3.32), (0.34, 3.39), (0.0, 3.63), (-0.34, 3.39)], -4.20, 4.20) | rot(90, 0, 0) | m_trim()
+# Hanging side eave valances
+_val_l = box(0.05, 8.36, 0.22, at=(-2.88, 0.0, 1.50)) | m_trim()
+_val_r = box(0.05, 8.36, 0.22, at=( 2.88, 0.0, 1.50)) | m_trim()
+# Vertical canvas side walls (x = +-2.52) down to ground z=0.0 + sod cloth skirt
+_wall_l = box(0.08, 7.98, 1.72, at=(-2.52, 0.0, 0.86)) | m_canvas()
+_wall_r = box(0.08, 7.98, 1.72, at=( 2.52, 0.0, 0.86)) | m_canvas()
+_skirt_l = box(0.18, 8.06, 0.14, at=(-2.56, 0.0, 0.07)) | m_trim()
+_skirt_r = box(0.18, 8.06, 0.14, at=( 2.56, 0.0, 0.07)) | m_trim()
+# Rear closed gable wall (-Y)
+_gable_b_poly = [(-2.54, 1.70), (2.54, 1.70), (0.0, 3.48)]
+_gable_b = extrude2d(_gable_b_poly, -0.05, 0.05) | rot(90, 0, 0) | move(0.0, -3.96, 0.0) | m_canvas()
+_wall_b = box(5.06, 0.08, 1.72, at=(0.0, -3.96, 0.86)) | m_canvas()
+# Front gable (+Y) with dark recessed entrance interior & parted canvas flaps
+_gable_f = extrude2d(_gable_b_poly, -0.05, 0.05) | rot(90, 0, 0) | move(0.0, 3.96, 0.0) | m_canvas()
+_front_l = box(1.62, 0.08, 1.72, at=(-1.72, 3.96, 0.86)) | m_canvas()
+_front_r = box(1.62, 0.08, 1.72, at=( 1.72, 3.96, 0.86)) | m_canvas()
+_door_dark = box(1.86, 0.12, 1.70, at=(0.0, 3.84, 0.85)) | m_shadow()
+# Tie-back triangular doorway flaps leaning against front side walls
+_flap_l = extrude2d([(-0.92, 0.04), (-0.92, 1.70), (-0.28, 1.70)], -0.04, 0.04) | rot(90, 0, 0) | move(0.0, 4.02, 0.0) | m_trim()
+_flap_r = extrude2d([( 0.92, 0.04), ( 0.92, 1.70), ( 0.28, 1.70)], -0.04, 0.04) | rot(90, 0, 0) | move(0.0, 4.02, 0.0) | m_trim()
+canvas_body = (
+    _roof_canopy | add(_ridge_band) | add(_val_l) | add(_val_r)
+    | add(_wall_l) | add(_wall_r) | add(_skirt_l) | add(_skirt_r)
+    | add(_gable_b) | add(_wall_b) | add(_gable_f)
+    | add(_front_l) | add(_front_r) | add(_door_dark)
+    | add(_flap_l) | add(_flap_r)
+)
+
+# 4. Guy ropes & angled wooden tent stakes driven into ground (z=0.0)
+_rope_ys = [-3.92, -1.30, 1.30, 3.92]
+_ropes = [
+    tube([(sx * 2.86, py, 1.58), (sx * 3.72, py, 0.18)], r=0.014, segs=6) | m_rope()
+    for sx in [-1, 1] for py in _rope_ys
+]
+_stakes = [
+    box(0.055, 0.055, 0.34) | rot(0, sx * -20, 0) | move(sx * 3.74, py, 0.16) | align_z0(0.0) | m_timber()
+    for sx in [-1, 1] for py in _rope_ys
+]
+# End guy ropes from front/rear center peaks down to ground stakes
+_end_ropes = [
+    tube([(0.0, sy * 3.96, 3.38), (0.0, sy * 5.05, 0.18)], r=0.016, segs=6) | m_rope()
+    for sy in [-1, 1]
+]
+_end_stakes = [
+    box(0.06, 0.06, 0.36) | rot(sy * 20, 0, 0) | move(0.0, sy * 5.08, 0.17) | align_z0(0.0) | m_timber()
+    for sy in [-1, 1]
+]
+guy_ropes_stakes = add(_ropes) | add(_stakes) | add(_end_ropes) | add(_end_stakes)
+
+assert grounded(floor_base, z=0.0), "mess_hall_tent_large floor_base must rest at z=0.0"
+assert grounded(tent_poles, z=0.0), "mess_hall_tent_large tent_poles must rest at z=0.0"
+assert grounded(guy_ropes_stakes, z=0.0), "mess_hall_tent_large stakes must rest at z=0.0"

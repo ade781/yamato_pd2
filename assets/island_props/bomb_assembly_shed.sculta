@@ -1,0 +1,114 @@
+# ==============================================================================
+# Open-Sided Timber Airfield Bomb Assembly Shed (bomb_assembly_shed)
+# ~7.2m wide x 4.4m deep x 4.3m tall | Z-up, +Y open side, grounded z=0.0
+# Animation nodes: crane_hook
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.53, 0.52, 0.48), metallic=0.02, roughness=0.92)
+def m_timber(g)   = g | mat("wood_timber",        color=(0.42, 0.30, 0.19), metallic=0.00, roughness=0.88)
+def m_timber_dk(g)= g | mat("timber_dark",        color=(0.28, 0.20, 0.13), metallic=0.00, roughness=0.90)
+def m_tin(g)      = g | mat("corrugated_tin",     color=(0.46, 0.48, 0.45), metallic=0.60, roughness=0.54)
+def m_tin_dk(g)   = g | mat("tin_rib_dark",       color=(0.33, 0.35, 0.33), metallic=0.66, roughness=0.48)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.23), metallic=0.78, roughness=0.44)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.58)
+def m_olive(g)    = g | mat("olive_drab",         color=(0.30, 0.35, 0.22), metallic=0.28, roughness=0.66)
+
+# 1. Grounded floor pad & concrete pier footings (z=0.0)
+_pad = box(7.40, 4.60, 0.16, at=(0.0, 0.0, 0.08)) | bevel(top_rim, 0.03, segs=1) | m_concrete()
+_piers = [
+    box(0.40, 0.40, 0.36, at=(px, py, 0.18)) | bevel(top_rim, 0.03, segs=1) | m_concrete()
+    for px in [-3.20, 0.0, 3.20] for py in [-1.85, 1.85]
+]
+shed_pad = _pad | add(_piers)
+
+# 2. Timber posts, eaves beams, knee braces, and A-frame trusses
+_posts = [
+    box(0.20, 0.20, 2.95, at=(px, py, 1.82)) | m_timber()
+    for px in [-3.20, 0.0, 3.20] for py in [-1.85, 1.85]
+]
+_eave_f = box(6.85, 0.18, 0.22, at=(0.0,  1.85, 3.24)) | m_timber()
+_eave_b = box(6.85, 0.18, 0.22, at=(0.0, -1.85, 3.24)) | m_timber()
+_tie_beams = [
+    box(0.18, 3.92, 0.20, at=(px, 0.0, 3.16)) | m_timber()
+    for px in [-3.20, 0.0, 3.20]
+]
+_king_posts = [
+    box(0.16, 0.16, 0.96, at=(px, 0.0, 3.70)) | m_timber()
+    for px in [-3.20, 0.0, 3.20]
+]
+_knee_x = [
+    box(0.12, 0.12, 0.80) | rot(0, sx * 45, 0) | move(px + sx * 0.30, py, 2.90) | m_timber_dk()
+    for (px, sx) in [(-3.20, 1), (3.20, -1)] for py in [-1.85, 1.85]
+]
+_ridge_beam = box(7.30, 0.18, 0.22, at=(0.0, 0.0, 4.12)) | m_timber_dk()
+timber_frame = add(_posts) | add(_eave_f) | add(_eave_b) | add(_tie_beams) | add(_king_posts) | add(_knee_x) | add(_ridge_beam)
+
+# 3. Corrugated-tin pitched gable roof with ridge cap & ribs
+_roof_f = box(7.70, 2.75, 0.09) | rot(-24, 0, 0) | move(0.0,  1.15, 3.72) | m_tin()
+_roof_b = box(7.70, 2.75, 0.09) | rot( 24, 0, 0) | move(0.0, -1.15, 3.72) | m_tin()
+_ribs_f = [
+    box(0.07, 2.78, 0.13) | rot(-24, 0, 0) | move(-3.50 + i * 0.70,  1.15, 3.75) | m_tin_dk()
+    for i in range(11)
+]
+_ribs_b = [
+    box(0.07, 2.78, 0.13) | rot( 24, 0, 0) | move(-3.50 + i * 0.70, -1.15, 3.75) | m_tin_dk()
+    for i in range(11)
+]
+_ridge_cap = box(7.78, 0.42, 0.12, at=(0.0, 0.0, 4.26)) | bevel(top_rim, 0.03, segs=1) | m_tin_dk()
+shed_roof = _roof_f | add(_roof_b) | add(_ribs_f) | add(_ribs_b) | add(_ridge_cap)
+
+# 4. Overhead steel hoist I-beam running centerline beneath tie beams
+_i_web = box(6.60, 0.08, 0.28, at=(0.0, 0.0, 2.94)) | m_hazard()
+_i_top = box(6.60, 0.24, 0.06, at=(0.0, 0.0, 3.09)) | m_iron()
+_i_bot = box(6.60, 0.24, 0.06, at=(0.0, 0.0, 2.79)) | m_iron()
+_end_l = box(0.28, 0.30, 0.36, at=(-3.20, 0.0, 2.94)) | m_iron()
+_end_r = box(0.28, 0.30, 0.36, at=( 3.20, 0.0, 2.94)) | m_iron()
+hoist_ibeam = _i_web | add(_i_top) | add(_i_bot) | add(_end_l) | add(_end_r)
+
+# Animated trolley & chain hook (crane_hook)
+_trolley = box(0.46, 0.36, 0.26, at=(-0.95, 0.0, 2.72)) | m_iron()
+_pulley = cyl(0.14, 0.16, segs=14) | rot(90, 0, 0) | move(-0.95, 0.0, 2.52) | m_iron()
+_chain = cyl(0.025, 0.88, segs=8, z0=1.64, at=(-0.95, 0.0, 0.0)) | m_iron()
+_hook_eye = torus(0.10, 0.026, segs=14, rings=8) | rot(90, 0, 0) | move(-0.95, 0.0, 1.56) | m_hazard()
+crane_hook = _trolley | add(_pulley) | add(_chain) | add(_hook_eye)
+
+# 5. Heavy timber workbench with lower shelf & fuze crate
+_wb_top = box(2.40, 0.85, 0.09, at=(1.85, -1.05, 1.02)) | m_timber()
+_wb_shelf = box(2.26, 0.72, 0.06, at=(1.85, -1.05, 0.42)) | m_timber_dk()
+_wb_legs = [
+    box(0.10, 0.10, 0.86, at=(lx, ly, 0.59)) | m_timber_dk()
+    for lx in [0.78, 2.92] for ly in [-1.40, -0.70]
+]
+_vise = box(0.22, 0.26, 0.18, at=(0.95, -0.72, 1.15)) | m_iron()
+_crate = box(0.62, 0.44, 0.34, at=(2.35, -1.02, 1.24)) | m_olive()
+workbench = _wb_top | add(_wb_shelf) | add(_wb_legs) | add(_vise) | add(_crate)
+
+# 6. Two dummy aerial bombs resting on a twin saw-horse timber trestle
+def _make_trestle(tx) = (
+    (box(0.18, 1.56, 0.14, at=(tx, 0.35, 0.76)) | m_timber())
+    | add(box(0.12, 0.12, 0.72) | rot( 16, 0, 0) | move(tx, -0.25, 0.46) | m_timber_dk())
+    | add(box(0.12, 0.12, 0.72) | rot(-16, 0, 0) | move(tx,  0.95, 0.46) | m_timber_dk())
+    | add(box(0.20, 0.52, 0.09, at=(tx, -0.05, 0.86)) | m_timber_dk())
+    | add(box(0.20, 0.52, 0.09, at=(tx,  0.75, 0.86)) | m_timber_dk())
+)
+
+def _make_bomb(by) = (
+    (cyl(0.20, 1.38, segs=18) | rot(0, 90, 0) | move(-0.95, by, 1.09) | m_olive())
+    | add(cone(0.20, 0.04, 0.48, segs=18) | rot(0, 90, 0) | move(-0.26, by, 1.09) | m_olive())
+    | add(cyl(0.208, 0.10, segs=18) | rot(0, 90, 0) | move(-0.36, by, 1.09) | m_hazard())
+    | add(cone(0.20, 0.08, 0.42, segs=16) | rot(0, -90, 0) | move(-1.64, by, 1.09) | m_olive())
+    | add(box(0.42, 0.46, 0.04, at=(-1.88, by, 1.09)) | m_iron())
+    | add(box(0.42, 0.04, 0.46, at=(-1.88, by, 1.09)) | m_iron())
+)
+
+bomb_trestle_load = (
+    _make_trestle(-1.65)
+    | add(_make_trestle(-0.55))
+    | add(_make_bomb(-0.05))
+    | add(_make_bomb( 0.75))
+)
+
+assert grounded(shed_pad, z=0.0), "bomb assembly shed pad must rest at z=0.0"

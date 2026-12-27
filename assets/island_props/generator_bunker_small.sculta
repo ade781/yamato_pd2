@@ -1,0 +1,93 @@
+# ==============================================================================
+# Small Reinforced Concrete Generator Bunker (generator_bunker_small)
+# ~5.8m wide x 4.8m deep x 4.6m tall (incl. exhaust) | Z-up, +Y door, z=0.0
+# Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_door(g)     = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.33), metallic=0.70, roughness=0.46)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Thick reinforced concrete foundation plinth & front stoop (grounded z=0.0)
+_base = box(5.80, 4.80, 0.34, at=(0.0, 0.0, 0.17)) | bevel(top_rim, 0.04, segs=1)
+_stoop = box(2.10, 0.90, 0.22, at=(-0.90, 2.75, 0.11)) | bevel(top_rim, 0.03, segs=1)
+_step = box(1.90, 0.45, 0.12, at=(-0.90, 3.30, 0.06))
+foundation_slab = _base | add(_stoop) | add(_step) | m_concrete()
+
+# 2. Heavy reinforced bunker walls & chamfered corner pilasters
+_walls = box(5.20, 4.20, 2.52, at=(0.0, 0.0, 1.60)) | bevel(sharp, 0.08, segs=1)
+_pil_fl = box(0.42, 0.42, 2.56, at=(-2.50,  2.00, 1.62)) | m_curb()
+_pil_fr = box(0.42, 0.42, 2.56, at=( 2.50,  2.00, 1.62)) | m_curb()
+_pil_bl = box(0.42, 0.42, 2.56, at=(-2.50, -2.00, 1.62)) | m_curb()
+_pil_br = box(0.42, 0.42, 2.56, at=( 2.50, -2.00, 1.62)) | m_curb()
+_jamb_l = box(0.22, 0.32, 2.18, at=(-1.58, 2.12, 1.43)) | m_curb()
+_jamb_r = box(0.22, 0.32, 2.18, at=(-0.22, 2.12, 1.43)) | m_curb()
+_lintel = box(1.72, 0.38, 0.24, at=(-0.90, 2.16, 2.54)) | m_curb()
+_warning = box(0.68, 0.06, 0.22, at=(-0.90, 2.34, 2.54)) | m_hazard()
+bunker_walls = _walls | add(_pil_fl) | add(_pil_fr) | add(_pil_bl) | add(_pil_br) | add(_jamb_l) | add(_jamb_r) | add(_lintel) | add(_warning) | m_concrete()
+
+# 3. Thick overhanging blast roof slab with drip edge & lifting eyes
+_roof = box(5.76, 4.76, 0.36, at=(0.0, 0.0, 3.04)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+_cap = box(5.26, 4.26, 0.14, at=(0.0, 0.0, 3.26)) | bevel(top_rim, 0.03, segs=1) | m_concrete()
+_lugs = [
+    torus(0.11, 0.028, segs=12, rings=8) | rot(90, 0, 0) | move(sx * 2.15, sy * 1.65, 3.30) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+roof_slab = _roof | add(_cap) | add(_lugs)
+
+# 4. Steel door (separate animated node: door_hinge)
+_door_panel = box(1.16, 0.14, 2.08, at=(-0.90, 2.18, 1.38)) | bevel(sharp, 0.02, segs=1) | m_door()
+_door_bars = [
+    box(1.06, 0.08, 0.10, at=(-0.90, 2.26, 0.68 + i * 0.70)) | m_iron()
+    for i in range(3)
+]
+_hinges = [
+    cyl(0.045, 0.18, segs=10, z0=0.58 + i * 0.78, at=(-1.46, 2.26, 0.0)) | m_iron()
+    for i in range(3)
+]
+_latch = box(0.18, 0.09, 0.06, at=(-0.44, 2.28, 1.36)) | m_brass()
+door_hinge = _door_panel | add(_door_bars) | add(_hinges) | add(_latch)
+
+# 5. Armored louver vents (front right, left side, right side, rear)
+def _make_louver_y(lx, ly, lz, w, h, sign_y) = (
+    (box(w, 0.24, h, at=(lx, ly, lz)) | m_iron())
+    | add(box(w + 0.14, 0.34, 0.12) | rot(sign_y * -18, 0, 0) | move(lx, ly + sign_y * 0.10, lz + h * 0.50) | m_curb())
+    | add([box(w - 0.12, 0.28, 0.06) | rot(sign_y * 28, 0, 0) | move(lx, ly + sign_y * 0.06, lz - h * 0.32 + i * (h * 0.21)) | m_door() for i in range(4)])
+)
+
+def _make_louver_x(lx, ly, lz, d, h, sign_x) = (
+    (box(0.24, d, h, at=(lx, ly, lz)) | m_iron())
+    | add(box(0.34, d + 0.14, 0.12) | rot(0, sign_x * 18, 0) | move(lx + sign_x * 0.10, ly, lz + h * 0.50) | m_curb())
+    | add([box(0.28, d - 0.12, 0.06) | rot(0, sign_x * -28, 0) | move(lx + sign_x * 0.06, ly, lz - h * 0.32 + i * (h * 0.21)) | m_door() for i in range(4)])
+)
+
+louver_vents = (
+    _make_louver_y( 1.25,  2.14, 1.72, 1.48, 0.96,  1)
+    | add(_make_louver_y( 0.00, -2.14, 1.78, 2.20, 1.04, -1))
+    | add(_make_louver_x(-2.64,  0.00, 1.78, 2.00, 1.00, -1))
+    | add(_make_louver_x( 2.64, -0.45, 1.78, 1.60, 0.96,  1))
+)
+
+# 6. Tall exhaust pipe with muffler drum & rain flapper cap
+_ex_base = cyl(0.24, 0.18, segs=14, z0=3.22, at=(1.35, -1.05, 0.0)) | m_iron()
+_ex_lower = cyl(0.11, 0.65, segs=14, z0=3.32, at=(1.35, -1.05, 0.0)) | m_iron()
+_muffler = cyl(0.22, 0.95, segs=16, z0=3.72, at=(1.35, -1.05, 0.0)) | m_door()
+_ex_upper = cyl(0.10, 0.85, segs=14, z0=4.62, at=(1.35, -1.05, 0.0)) | m_iron()
+_rain_cap = cone(0.18, 0.04, 0.12, segs=14, z0=5.52, at=(1.35, -1.05, 0.0)) | m_iron()
+_stay_bar = box(0.06, 0.72, 0.06) | rot(38, 0, 0) | move(1.35, -1.35, 3.68) | m_iron()
+exhaust_pipe = _ex_base | add(_ex_lower) | add(_muffler) | add(_ex_upper) | add(_rain_cap) | add(_stay_bar)
+
+# 7. Exterior armored cable conduit box & twin pipes entering slab
+_jbox = box(0.28, 0.72, 0.86, at=(2.70, 1.15, 1.48)) | bevel(sharp, 0.02, segs=1) | m_door()
+_c_pipe_1 = cyl(0.048, 1.22, segs=10, z0=0.0, at=(2.72, 0.98, 0.0)) | m_iron()
+_c_pipe_2 = cyl(0.048, 1.22, segs=10, z0=0.0, at=(2.72, 1.32, 0.0)) | m_iron()
+_c_stub = box(0.32, 0.62, 0.18, at=(2.82, 1.15, 0.09)) | m_curb()
+cable_conduit = _jbox | add(_c_pipe_1) | add(_c_pipe_2) | add(_c_stub)
+
+assert grounded(foundation_slab, z=0.0), "generator bunker foundation slab must rest at z=0.0"

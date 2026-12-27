@@ -1,0 +1,64 @@
+# ==============================================================================
+# Barbed Wire Knife Rest Obstacle (barbed_wire_knife_rest)
+# ~3.0m wide x 1.12m deep x 1.08m tall | Z-up, +Y faces oncoming road, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)  = g | mat("wood_timber",         color=(0.39, 0.28, 0.17), metallic=0.02, roughness=0.88)
+def m_iron(g)  = g | mat("forged_anchor_iron",  color=(0.20, 0.21, 0.23), metallic=0.84, roughness=0.40)
+def m_wire(g)  = g | mat("barbed_steel_wire",   color=(0.34, 0.35, 0.36), metallic=0.88, roughness=0.38)
+
+# 1. Three sturdy wooden X-frames (left x=-1.18, center x=0.0, right x=+1.18)
+def _x_frame(x, r) = (
+    (cyl(r, 1.30, segs=10, z0=-0.65) | rot(38, 0, 0) | move(x, 0.0, 0.56) | m_wood())
+    | add(cyl(r, 1.30, segs=10, z0=-0.65) | rot(-38, 0, 0) | move(x, 0.0, 0.56) | m_wood())
+    | add(box(0.14, 0.14, 0.14, at=(x, 0.0, 0.56)) | bevel(sharp, 0.015, segs=1) | m_iron())
+)
+_frames = _x_frame(-1.18, 0.056) | add(_x_frame(0.0, 0.046)) | add(_x_frame(1.18, 0.056))
+
+# Foot skids under each leg pair to seat cleanly on ground z=0.0
+_feet = [
+    box(0.13, 0.18, 0.045, at=(fx, sy * 0.40, 0.0225)) | m_wood()
+    for fx in [-1.18, 0.0, 1.18] for sy in [-1, 1]
+]
+
+# 2. Horizontal spine & upper/lower crossbars spanning the obstacle
+_spine = cyl(0.048, 2.86, segs=10) | rot(0, 90, 0) | move(0.0, 0.0, 0.56) | m_wood()
+_rail_f = cyl(0.032, 2.68, segs=8) | rot(0, 90, 0) | move(0.0, 0.31, 0.90) | m_wood()
+_rail_b = cyl(0.032, 2.68, segs=8) | rot(0, 90, 0) | move(0.0, -0.31, 0.90) | m_wood()
+_rail_low_f = cyl(0.030, 2.68, segs=8) | rot(0, 90, 0) | move(0.0, 0.29, 0.22) | m_wood()
+_rail_low_b = cyl(0.030, 2.68, segs=8) | rot(0, 90, 0) | move(0.0, -0.29, 0.22) | m_wood()
+
+# 3. Coiled steel barbed-wire concertina loops wrapped along the X-frame
+_coils = [
+    torus(0.36 + (k % 3) * 0.05, 0.015, segs=22, rings=8)
+    | rot(0, 90, 0)
+    | rot((k % 3 - 1) * 14, 0, (k % 2 * 2 - 1) * 18)
+    | move(-1.02 + k * 0.255, ((k % 2) - 0.5) * 0.06, 0.56 + (k % 3 - 1) * 0.05)
+    | m_wire()
+    for k in range(9)
+]
+_outer_coils = [
+    torus(0.46, 0.014, segs=22, rings=8)
+    | rot(0, 90, 0)
+    | rot(10 if sx > 0 else -10, 0, 12 if sx > 0 else -12)
+    | move(sx * 0.62, 0.0, 0.55)
+    | m_wire()
+    for sx in [-1, 1]
+]
+
+# Diagonal taut wire strands pinned cleanly to the timber X-frame arms
+_strands = [
+    cyl(0.012, 2.60, segs=6) | rot(0, 90, 0) | move(0.0, sy * wy, sz) | m_wire()
+    for sy in [-1, 1] for (wy, sz) in [(0.24, 0.30), (0.14, 0.72), (0.31, 0.96)]
+]
+
+barbed_wire_knife_rest = (
+    _frames | add(_feet)
+    | add(_spine) | add(_rail_f) | add(_rail_b) | add(_rail_low_f) | add(_rail_low_b)
+    | add(_coils) | add(_outer_coils) | add(_strands)
+)
+
+assert grounded(barbed_wire_knife_rest, z=0.0), "Barbed wire knife rest must rest cleanly at z=0.0"

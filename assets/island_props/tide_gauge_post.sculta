@@ -1,0 +1,55 @@
+# ==============================================================================
+# Striped Vertical Timber Harbor Tide Gauge Post (tide_gauge_post)
+# ~0.9m wide x 0.9m deep x 4.55m tall | Z-up, +Y gauge face, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.20, 0.21), metallic=0.80, roughness=0.46)
+def m_timber(g) = g | mat("wood_timber",        color=(0.48, 0.37, 0.24), metallic=0.03, roughness=0.85)
+def m_white(g)  = g | mat("gauge_white",        color=(0.88, 0.86, 0.80), metallic=0.04, roughness=0.68)
+def m_red(g)    = g | mat("gauge_red",          color=(0.74, 0.16, 0.14), metallic=0.04, roughness=0.66)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.34)
+
+# 1. Bolted iron base plate, corner anchor bolts & gusset collar (grounded z=0.0)
+_base_plate = box(0.86, 0.86, 0.08, at=(0.0, 0.0, 0.04)) | bevel(top_rim, 0.02, segs=1) | m_iron()
+_collar = box(0.46, 0.46, 0.32, at=(0.0, -0.02, 0.24)) | m_iron()
+_bolts = [
+    cyl(0.042, 0.06, segs=6, z0=0.08, at=(sx * 0.34, sy * 0.34, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+iron_base = _base_plate | add(_collar) | add(_bolts)
+
+# 2. Vertical timber support piling & front graduated gauge staff
+_piling = box(0.28, 0.26, 4.30, at=(0.0, -0.06, 2.23)) | bevel(sharp, 0.02, segs=1) | m_timber()
+_staff_back = box(0.38, 0.10, 4.18, at=(0.0, 0.12, 2.31)) | m_timber()
+_cap_board = box(0.44, 0.42, 0.10, at=(0.0, 0.02, 4.43)) | bevel(top_rim, 0.02, segs=1) | m_iron()
+_finial = sphere(0.09, segs=14, rings=10) | move(0.0, 0.02, 4.54) | m_brass()
+timber_post = _piling | add(_staff_back) | add(_cap_board) | add(_finial)
+
+# 3. Red/white alternating horizontal measurement bands & dark tick markers (+Y face)
+_bands_white = [
+    box(0.34, 0.036, 0.24, at=(0.0, 0.185, 0.42 + i * 0.48)) | m_white()
+    for i in range(8)
+]
+_bands_red = [
+    box(0.34, 0.036, 0.24, at=(0.0, 0.185, 0.66 + i * 0.48)) | m_red()
+    for i in range(8)
+]
+# Raised fine measurement tick marks along left & right edges of each band
+_ticks = [
+    box(0.07, 0.022, 0.025, at=(sx * 0.135, 0.205, 0.42 + i * 0.24)) | m_iron()
+    for i in range(16) for sx in [-1, 1]
+]
+gauge_bands = add(_bands_white) | add(_bands_red) | add(_ticks)
+
+# 4. Diagonal steel cross-brace struts bolted between base plate & timber piling
+_strut_l = box(0.06, 0.06, 0.98) | rot(0,  26, 0) | move(-0.24, -0.06, 0.50) | m_iron()
+_strut_r = box(0.06, 0.06, 0.98) | rot(0, -26, 0) | move( 0.24, -0.06, 0.50) | m_iron()
+_strut_b = box(0.06, 0.06, 0.98) | rot(-26, 0, 0) | move(0.0, -0.24, 0.50) | m_iron()
+_strap_low  = box(0.42, 0.34, 0.06, at=(0.0, 0.0, 0.96)) | m_iron()
+_strap_high = box(0.42, 0.34, 0.06, at=(0.0, 0.0, 3.85)) | m_iron()
+cross_braces = _strut_l | add(_strut_r) | add(_strut_b) | add(_strap_low) | add(_strap_high)
+
+assert grounded(iron_base, z=0.0), "tide gauge iron base must rest at z=0.0"

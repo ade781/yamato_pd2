@@ -1,0 +1,59 @@
+# ==============================================================================
+# 5m Modular Military Base Perimeter Wire-Mesh Fence Section
+# (perimeter_fence_section_5m)
+# 5.0m span along X, ~2.65m tall | Z-up, +Y outward barbed arms, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.38, 0.40, 0.42), metallic=0.68, roughness=0.48)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.23), metallic=0.75, roughness=0.45)
+def m_mesh(g)  = g | mat("fence_mesh_steel",   color=(0.46, 0.48, 0.49), metallic=0.72, roughness=0.46)
+
+_post_xs = [-2.42, 0.0, 2.42]
+
+# 1. Three concrete post base footings (grounded z=0.0..0.30)
+_bases = [
+    box(0.32, 0.32, 0.26, at=(px, 0.0, 0.13)) | bevel(sharp, 0.025, segs=1) | m_conc()
+    for px in _post_xs
+]
+_base_caps = [
+    box(0.24, 0.24, 0.06, at=(px, 0.0, 0.28)) | m_conc()
+    for px in _post_xs
+]
+concrete_bases = add(_bases) | add(_base_caps)
+
+# 2. Three vertical tubular steel posts + collars + horizontal tension rails
+_posts = [cyl(0.048, 1.94, segs=10, z0=0.26, at=(px, 0.0, 0.0)) | m_steel() for px in _post_xs]
+_post_caps = [cyl(0.056, 0.06, segs=10, z0=2.16, at=(px, 0.0, 0.0)) | m_dark() for px in _post_xs]
+_rail_top = cyl(0.028, 4.96, segs=8, z0=-2.48) | rot(0, 90, 0) | move(0.0, 0.0, 2.08) | m_steel()
+_rail_mid = cyl(0.022, 4.96, segs=8, z0=-2.48) | rot(0, 90, 0) | move(0.0, 0.0, 1.22) | m_steel()
+_rail_bot = cyl(0.026, 4.96, segs=8, z0=-2.48) | rot(0, 90, 0) | move(0.0, 0.0, 0.36) | m_steel()
+steel_posts_and_rails = (
+    add(_posts) | add(_post_caps) | add(_rail_top) | add(_rail_mid) | add(_rail_bot)
+)
+
+# 3. Wire-mesh infill grid (vertical & horizontal slender steel bars across 5m span)
+_mesh_h = [
+    box(4.84, 0.016, 0.016, at=(0.0, 0.0, 0.54 + i * 0.26))
+    for i in range(6)
+]
+_mesh_v = [
+    box(0.016, 0.016, 1.72, at=(-2.26 + i * 0.282, 0.0, 1.22))
+    for i in range(17)
+]
+wire_mesh = add(_mesh_h) | add(_mesh_v) | m_mesh()
+
+# 4. Angled outward (+Y) barbed-wire extension arms + 3 parallel wire strands
+_arms = [
+    tube([(px, 0.0, 2.14), (px, 0.44, 2.58)], r=0.026, segs=6) | m_dark()
+    for px in _post_xs
+]
+_bw_1 = tube([(-2.48, 0.14, 2.28), (2.48, 0.14, 2.28)], r=0.012, segs=6) | m_dark()
+_bw_2 = tube([(-2.48, 0.28, 2.42), (2.48, 0.28, 2.42)], r=0.012, segs=6) | m_dark()
+_bw_3 = tube([(-2.48, 0.42, 2.56), (2.48, 0.42, 2.56)], r=0.012, segs=6) | m_dark()
+barbed_wire_top = add(_arms) | add(_bw_1) | add(_bw_2) | add(_bw_3)
+
+assert grounded(concrete_bases, z=0.0), "concrete_bases must rest at z=0.0"

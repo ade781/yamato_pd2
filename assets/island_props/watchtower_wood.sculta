@@ -1,0 +1,195 @@
+# ==============================================================================
+# 10m Wooden Coastal Watchtower (watchtower_wood)
+# ~4.2m x 4.2m base x 10.1m tall | Z-up, +Y seaward front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g)   = g | mat("wood_timber",      color=(0.36, 0.26, 0.16), metallic=0.02, roughness=0.88)
+def m_darkwood(g) = g | mat("wood_dark_brace",  color=(0.24, 0.17, 0.10), metallic=0.02, roughness=0.90)
+def m_deck(g)     = g | mat("teak_deck_wood",   color=(0.44, 0.34, 0.21), metallic=0.02, roughness=0.84)
+def m_concrete(g) = g | mat("concrete_grey",    color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_roof(g)     = g | mat("roof_corrugated",  color=(0.34, 0.36, 0.34), metallic=0.52, roughness=0.60)
+def m_steel(g)    = g | mat("forged_anchor_iron", color=(0.22, 0.24, 0.26), metallic=0.72, roughness=0.46)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.12, 0.19, 0.24), metallic=0.28, roughness=0.16)
+def m_brass(g)    = g | mat("naval_brass",      color=(0.74, 0.58, 0.28), metallic=0.84, roughness=0.30)
+
+# Helper: build a tapered square leg via loft from (x0,y0,z0) to (x1,y1,z1)
+def _taper_leg(x0, y0, z0, x1, y1, z1, r0=0.11, r1=0.095) = (
+    loft([
+        (z0, [(x0 - r0, y0 - r0), (x0 + r0, y0 - r0), (x0 + r0, y0 + r0), (x0 - r0, y0 + r0)]),
+        (z1, [(x1 - r1, y1 - r1), (x1 + r1, y1 - r1), (x1 + r1, y1 + r1), (x1 - r1, y1 + r1)]),
+    ])
+)
+
+# 1. Concrete corner footing pads (grounded cleanly at z=0.0)
+_pads = [
+    box(0.58, 0.58, 0.34, at=(sx * 1.75, sy * 1.75, 0.17)) | bevel(top_rim, 0.04, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_pad_plates = [
+    box(0.34, 0.34, 0.05, at=(sx * 1.75, sy * 1.75, 0.355)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+footings = add(_pads) | m_concrete() | add(_pad_plates)
+
+# 2. Four tapered timber main legs (z=0.34..6.22)
+_legs = [
+    _taper_leg(sx * 1.75, sy * 1.75, 0.34, sx * 1.24, sy * 1.24, 6.22, 0.115, 0.095)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Horizontal timber girts (mid z=3.26, upper z=6.04)
+_girt_mid_x = [
+    box(3.02, 0.14, 0.16, at=(0.0, sy * 1.50, 3.26))
+    for sy in [-1, 1]
+]
+_girt_mid_y = [
+    box(0.14, 3.02, 0.16, at=(sx * 1.50, 0.0, 3.26))
+    for sx in [-1, 1]
+]
+_girt_top_x = [
+    box(2.60, 0.16, 0.18, at=(0.0, sy * 1.26, 6.04))
+    for sy in [-1, 1]
+]
+_girt_top_y = [
+    box(0.16, 2.60, 0.18, at=(sx * 1.26, 0.0, 6.04))
+    for sx in [-1, 1]
+]
+
+# X-bracing on all 4 faces (lower tier z=0.45..3.26, upper tier z=3.26..6.04)
+_brace_low_x = [
+    box(0.10, 0.06, 4.18) | rot(0, s * 46, 0) | move(0.0, sy * 1.62, 1.85)
+    for sy in [-1, 1] for s in [-1, 1]
+]
+_brace_low_y = [
+    box(0.06, 0.10, 4.18) | rot(s * 46, 0, 0) | move(sx * 1.62, 0.0, 1.85)
+    for sx in [-1, 1] for s in [-1, 1]
+]
+_brace_hi_x = [
+    box(0.10, 0.06, 3.74) | rot(0, s * 43, 0) | move(0.0, sy * 1.38, 4.65)
+    for sy in [-1, 1] for s in [-1, 1]
+]
+_brace_hi_y = [
+    box(0.06, 0.10, 3.74) | rot(s * 43, 0, 0) | move(sx * 1.38, 0.0, 4.65)
+    for sx in [-1, 1] for s in [-1, 1]
+]
+
+tower_frame = (
+    add(_legs) | m_timber()
+    | add(_girt_mid_x) | add(_girt_mid_y) | add(_girt_top_x) | add(_girt_top_y) | m_timber()
+    | add(_brace_low_x) | add(_brace_low_y) | add(_brace_hi_x) | add(_brace_hi_y) | m_darkwood()
+)
+
+# 3. Angled wooden access ladder on -Y face (y=-2.80, z=0.0 up to y=-1.52, z=6.28)
+_lad_len = 6.42
+_lad_ang = 11.5
+_lad_rails = [
+    box(0.07, 0.12, _lad_len) | rot(-_lad_ang, 0, 0) | move(sx * 0.28, -2.16, 3.14)
+    for sx in [-1, 1]
+]
+_lad_rungs = [
+    box(0.62, 0.06, 0.05) | rot(-_lad_ang, 0, 0) | move(0.0, -2.74 + i * 0.076, 0.32 + i * 0.37)
+    for i in range(16)
+]
+_lad_feet = [
+    box(0.24, 0.26, 0.08, at=(sx * 0.28, -2.80, 0.04)) | m_concrete()
+    for sx in [-1, 1]
+]
+access_ladder = add(_lad_rails) | add(_lad_rungs) | m_darkwood() | add(_lad_feet)
+
+# 4. Balcony deck (3.9m x 3.9m at z=6.18..6.40) + under-joists + corner knee braces
+_deck_slab = box(3.92, 3.92, 0.18, at=(0.0, 0.0, 6.28)) | bevel(top_rim, 0.02, segs=1) | m_deck()
+_deck_rim = box(4.02, 4.02, 0.12, at=(0.0, 0.0, 6.18)) | m_darkwood()
+_joists = [
+    box(0.12, 3.74, 0.16, at=(-1.20 + i * 0.80, 0.0, 6.08)) | m_darkwood()
+    for i in range(4)
+]
+_knee_x = [
+    box(0.10, 0.12, 0.88) | rot(0, sx * 42, 0) | move(sx * 1.48, sy * 1.24, 5.84) | m_darkwood()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_knee_y = [
+    box(0.12, 0.10, 0.88) | rot(-sy * 42, 0, 0) | move(sx * 1.24, sy * 1.48, 5.84) | m_darkwood()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Railing posts & horizontal rails (leave ladder entry gap on -Y center)
+_rail_posts_corners = [
+    box(0.11, 0.11, 1.12, at=(sx * 1.86, sy * 1.86, 6.92))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rail_posts_mid = [
+    box(0.09, 0.09, 1.10, at=(0.0, 1.86, 6.91)),
+    box(0.09, 0.09, 1.10, at=(-1.86, 0.0, 6.91)),
+    box(0.09, 0.09, 1.10, at=( 1.86, 0.0, 6.91)),
+    box(0.09, 0.09, 1.10, at=(-0.56, -1.86, 6.91)),
+    box(0.09, 0.09, 1.10, at=( 0.56, -1.86, 6.91)),
+]
+_rail_top = [
+    box(3.84, 0.11, 0.08, at=(0.0, 1.86, 7.46)),
+    box(0.11, 3.84, 0.08, at=(-1.86, 0.0, 7.46)),
+    box(0.11, 3.84, 0.08, at=( 1.86, 0.0, 7.46)),
+    box(1.36, 0.11, 0.08, at=(-1.22, -1.86, 7.46)),
+    box(1.36, 0.11, 0.08, at=( 1.22, -1.86, 7.46)),
+]
+_rail_mid = [
+    box(3.74, 0.07, 0.07, at=(0.0, 1.86, 6.92)),
+    box(0.07, 3.74, 0.07, at=(-1.86, 0.0, 6.92)),
+    box(0.07, 3.74, 0.07, at=( 1.86, 0.0, 6.92)),
+    box(1.30, 0.07, 0.07, at=(-1.22, -1.86, 6.92)),
+    box(1.30, 0.07, 0.07, at=( 1.22, -1.86, 6.92)),
+]
+
+balcony = (
+    _deck_slab | add(_deck_rim) | add(_joists) | add(_knee_x) | add(_knee_y)
+    | add(_rail_posts_corners) | add(_rail_posts_mid) | add(_rail_top) | add(_rail_mid) | m_timber()
+)
+
+# 5. Observation cab (2.28m x 2.28m, z=6.36..8.72)
+_cab_base = box(2.26, 2.26, 1.08, at=(0.0, 0.0, 6.90)) | m_timber()
+_cab_sill = box(2.38, 2.38, 0.09, at=(0.0, 0.0, 7.46)) | m_darkwood()
+_cab_posts = [
+    box(0.14, 0.14, 2.36, at=(sx * 1.07, sy * 1.07, 7.54)) | m_darkwood()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cab_glass = box(2.04, 2.04, 0.88, at=(0.0, 0.0, 7.93)) | m_glass()
+_cab_mull_x = [
+    box(0.08, 2.12, 0.90, at=(0.0, 0.0, 7.93)),
+]
+_cab_mull_y = [
+    box(2.12, 0.08, 0.90, at=(0.0, 0.0, 7.93)),
+]
+_cab_header = box(2.34, 2.34, 0.34, at=(0.0, 0.0, 8.54)) | m_timber()
+_cab_door = box(0.76, 0.10, 1.82, at=(0.0, -1.14, 7.28)) | m_darkwood()
+_cab_knob = sphere(0.04, segs=10, at=(0.24, -1.21, 7.22)) | m_brass()
+
+# Small spotting telescope on +Y railing
+_scope_post = cyl(0.045, 0.42, segs=12, z0=7.46, at=(0.75, 1.86, 0.0)) | m_steel()
+_scope_body = cyl(0.065, 0.44, segs=14) | rot(-90, 0, 0) | move(0.75, 1.98, 7.94) | m_brass()
+
+observation_cab = (
+    _cab_base | add(_cab_sill) | add(_cab_posts) | add(_cab_glass)
+    | add(_cab_mull_x) | add(_cab_mull_y) | add(_cab_header)
+    | add(_cab_door) | add(_cab_knob) | add(_scope_post) | add(_scope_body)
+)
+
+# 6. Corrugated hip roof (z=8.66..10.02, 3.6m overhang)
+_eave_fascia = box(3.62, 3.62, 0.14, at=(0.0, 0.0, 8.70)) | m_darkwood()
+_hip_body = cone(2.58, 0.28, 1.24, segs=4, z0=8.74) | rot(0, 0, 45) | m_roof()
+# 4 corner hip ridge caps running diagonally from corners to peak
+_hip_ridges = [
+    box(0.10, 2.40, 0.08) | rot(-33, 0, 0) | rot(0, 0, i * 90 - 45) | move(
+        1.00 * cos((45 + i * 90) * pi / 180.0),
+        1.00 * sin((45 + i * 90) * pi / 180.0),
+        9.34
+    ) | m_steel()
+    for i in range(4)
+]
+_peak_cap = box(0.46, 0.46, 0.10, at=(0.0, 0.0, 9.96)) | m_steel()
+_finial = cyl(0.04, 0.36, segs=10, z0=10.00) | m_steel()
+
+hip_roof = _eave_fascia | add(_hip_body) | add(_hip_ridges) | add(_peak_cap) | add(_finial)
+
+assert grounded(footings, z=0.0), "watchtower_wood footings must rest at z=0.0"

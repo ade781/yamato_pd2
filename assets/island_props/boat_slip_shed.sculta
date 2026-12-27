@@ -1,0 +1,79 @@
+# ==============================================================================
+# Open-Front Wooden Coastal Boat Slipway Boathouse (boat_slip_shed)
+# ~7.6m wide x 10.6m deep x 5.2m tall | Z-up, +Y open front slip, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",   color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",     color=(0.49, 0.38, 0.25), metallic=0.02, roughness=0.86)
+def m_dark(g)   = g | mat("timber_dark",     color=(0.30, 0.23, 0.16), metallic=0.04, roughness=0.84)
+def m_roof(g)   = g | mat("corrugated_roof", color=(0.36, 0.37, 0.34), metallic=0.54, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",color=(0.28, 0.31, 0.34), metallic=0.72, roughness=0.46)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.10, 0.15, 0.18), metallic=0.25, roughness=0.18)
+def m_vent(g)   = g | mat("galv_vent",       color=(0.54, 0.56, 0.58), metallic=0.74, roughness=0.42)
+
+# 1. Grounded concrete foundation piers & timber sill beams (z=0.0)
+_piers = [
+    box(0.58, 0.58, 0.36, at=(sx * 3.35, py, 0.18)) | m_conc()
+    for sx in [-1, 1] for py in [-4.8, -2.4, 0.0, 2.4, 4.8]
+]
+_sill_l = box(0.32, 10.2, 0.24, at=(-3.35, 0.0, 0.48)) | m_dark()
+_sill_r = box(0.32, 10.2, 0.24, at=( 3.35, 0.0, 0.48)) | m_dark()
+_sill_b = box(7.02, 0.32, 0.24, at=(0.0, -4.95, 0.48)) | m_dark()
+foundation = add(_piers) | add(_sill_l) | add(_sill_r) | add(_sill_b)
+
+# 2. Interior slipway timber cross-ties & twin steel-capped keel rails (grounded z=0.0)
+_ties = [
+    box(5.80, 0.28, 0.18, at=(0.0, ty, 0.09)) | m_dark()
+    for ty in [-4.6, -3.4, -2.2, -1.0, 0.2, 1.4, 2.6, 3.8, 5.0]
+]
+_rail_wood_l = box(0.26, 10.4, 0.20, at=(-0.95, 0.15, 0.28)) | m_timber()
+_rail_wood_r = box(0.26, 10.4, 0.20, at=( 0.95, 0.15, 0.28)) | m_timber()
+_rail_cap_l  = box(0.14, 10.4, 0.08, at=(-0.95, 0.15, 0.42)) | m_steel()
+_rail_cap_r  = box(0.14, 10.4, 0.08, at=( 0.95, 0.15, 0.42)) | m_steel()
+keel_rails = add(_ties) | add(_rail_wood_l) | add(_rail_wood_r) | add(_rail_cap_l) | add(_rail_cap_r)
+
+# 3. Twin wooden side walls, closed rear gable wall & open-front heavy framing
+_wall_l = box(0.28, 10.0, 3.10, at=(-3.35, 0.0, 2.03)) | m_timber()
+_wall_r = box(0.28, 10.0, 3.10, at=( 3.35, 0.0, 2.03)) | m_timber()
+_wall_b = box(6.98, 0.28, 3.10, at=(0.0, -4.95, 2.03)) | m_timber()
+# Rear gable triangle
+_gable_poly = [(-3.48, 3.55), (3.48, 3.55), (0.0, 5.02)]
+_gable_b = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 0) | move(0.0, -4.95, 0.0) | m_timber()
+# Exterior vertical batten strips along twin side walls
+_bat_l = [box(0.08, 0.10, 3.06, at=(-3.51, by, 2.03)) | m_dark() for by in [-4.4, -3.2, -2.0, -0.8, 0.4, 1.6, 2.8, 4.0]]
+_bat_r = [box(0.08, 0.10, 3.06, at=( 3.51, by, 2.03)) | m_dark() for by in [-4.4, -3.2, -2.0, -0.8, 0.4, 1.6, 2.8, 4.0]]
+# Side multi-pane windows
+_win_l = [box(0.10, 1.25, 0.92, at=(-3.50, wy, 2.35)) | m_glass() for wy in [-2.6, 0.2, 3.0]]
+_win_r = [box(0.10, 1.25, 0.92, at=( 3.50, wy, 2.35)) | m_glass() for wy in [-2.6, 0.2, 3.0]]
+# Rear small door & louver
+_rear_door = box(1.15, 0.12, 2.05, at=(0.0, -5.11, 1.50)) | m_dark()
+_rear_louver = box(1.35, 0.12, 0.65, at=(0.0, -5.11, 4.25)) | m_vent()
+# Open-front heavy corner posts, header tie-beam & diagonal knee braces
+_front_post_l = box(0.34, 0.34, 3.30, at=(-3.35, 4.92, 2.05)) | m_dark()
+_front_post_r = box(0.34, 0.34, 3.30, at=( 3.35, 4.92, 2.05)) | m_dark()
+_front_beam   = box(7.05, 0.34, 0.34, at=(0.0, 4.92, 3.56)) | m_dark()
+_brace_l = box(0.18, 0.18, 1.35) | rot(0, -45, 0) | move(-2.82, 4.92, 3.04) | m_dark()
+_brace_r = box(0.18, 0.18, 1.35) | rot(0,  45, 0) | move( 2.82, 4.92, 3.04) | m_dark()
+timber_structure = (
+    _wall_l | add(_wall_r) | add(_wall_b) | add(_gable_b)
+    | add(_bat_l) | add(_bat_r) | add(_win_l) | add(_win_r)
+    | add(_rear_door) | add(_rear_louver)
+    | add(_front_post_l) | add(_front_post_r) | add(_front_beam)
+    | add(_brace_l) | add(_brace_r)
+)
+
+# 4. Pitched corrugated tin roof with overhanging eaves, seam ribs & ridge vents
+_roof_poly = [(-4.05, 3.32), (0.0, 5.08), (4.05, 3.32), (4.05, 3.52), (0.0, 5.28), (-4.05, 3.52)]
+_roof_main = extrude2d(_roof_poly, -5.55, 5.55) | rot(90, 0, 0) | m_roof()
+_seam_poly = [(-4.00, 3.50), (0.0, 5.26), (4.00, 3.50), (4.00, 3.58), (0.0, 5.34), (-4.00, 3.58)]
+_seam_one = extrude2d(_seam_poly, -0.06, 0.06) | rot(90, 0, 0)
+_seams = [_seam_one | move(0.0, -5.0 + i * 1.25, 0.0) | m_dark() for i in range(9)]
+_v1 = cyl(0.24, 0.34, segs=14, z0=5.06, at=(0.0, -2.1, 0.0)) | add(cone(0.38, 0.12, 0.20, segs=14, z0=5.36, at=(0.0, -2.1, 0.0))) | m_vent()
+_v2 = cyl(0.24, 0.34, segs=14, z0=5.06, at=(0.0,  2.1, 0.0)) | add(cone(0.38, 0.12, 0.20, segs=14, z0=5.36, at=(0.0,  2.1, 0.0))) | m_vent()
+pitched_roof = _roof_main | add(_seams) | add(_v1) | add(_v2)
+
+assert grounded(foundation, z=0.0), "boat slip shed foundation must rest at z=0.0"
+assert grounded(keel_rails, z=0.0), "boat slip shed keel rails must rest at z=0.0"

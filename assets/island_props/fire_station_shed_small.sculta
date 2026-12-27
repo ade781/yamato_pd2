@@ -1,0 +1,132 @@
+# ==============================================================================
+# Airbase Fire Station Shed Small (fire_station_shed_small)
+# ~5.6m x 4.8m x 3.9m tall | Z-up, +Y front wide double doors, grounded z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wall(g)   = g | mat("kure_naval_grey",     color=(0.56, 0.58, 0.56), metallic=0.06, roughness=0.80)
+def m_red(g)    = g | mat("fire_station_red",    color=(0.66, 0.14, 0.12), metallic=0.08, roughness=0.58)
+def m_timber(g) = g | mat("wood_timber",         color=(0.42, 0.34, 0.24), metallic=0.04, roughness=0.84)
+def m_roof(g)   = g | mat("hut_tin_roof",        color=(0.34, 0.35, 0.33), metallic=0.55, roughness=0.58)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_vent(g)   = g | mat("hut_vent",            color=(0.52, 0.54, 0.55), metallic=0.72, roughness=0.42)
+def m_hose(g)   = g | mat("blast_bag_canvas",    color=(0.62, 0.56, 0.44), metallic=0.02, roughness=0.92)
+def m_glass(g)  = g | mat("bridge_glass_dark",   color=(0.10, 0.14, 0.16), metallic=0.20, roughness=0.20)
+
+# 1. Concrete apron & foundation slab (grounded z=0.0)
+_slab_main = box(5.20, 4.10, 0.16, at=(0.0, -0.35, 0.08))
+_apron_front = box(5.60, 1.55, 0.10, at=(0.0, 2.38, 0.05))
+_apron_lip = box(5.60, 0.18, 0.06, at=(0.0, 3.22, 0.03))
+concrete_apron = _slab_main | add(_apron_front) | add(_apron_lip) | m_conc()
+
+# 2. Shed walls, red base stripe, corner trim & framing
+_back_wall = box(4.90, 0.18, 2.65, at=(0.0, -2.20, 1.48)) | m_wall()
+_side_l = box(0.18, 3.85, 2.65, at=(-2.36, -0.36, 1.48)) | m_wall()
+_side_r = box(0.18, 3.85, 2.65, at=( 2.36, -0.36, 1.48)) | m_wall()
+# Front wall piers around wide double doorway (doorway x in [-1.45, +1.45], z in [0.16, 2.36])
+_front_l = box(1.00, 0.18, 2.65, at=(-1.95, 1.48, 1.48)) | m_wall()
+_front_r = box(1.00, 0.18, 2.65, at=( 1.95, 1.48, 1.48)) | m_wall()
+_front_hdr = box(2.92, 0.20, 0.45, at=(0.0, 1.48, 2.58)) | m_wall()
+# Red lower protective band & doorway frame trim
+_red_back = box(4.96, 0.22, 0.34, at=(0.0, -2.20, 0.33)) | m_red()
+_red_l = box(0.22, 3.90, 0.34, at=(-2.36, -0.36, 0.33)) | m_red()
+_red_r = box(0.22, 3.90, 0.34, at=( 2.36, -0.36, 0.33)) | m_red()
+_red_fl = box(1.02, 0.22, 0.34, at=(-1.95, 1.48, 0.33)) | m_red()
+_red_fr = box(1.02, 0.22, 0.34, at=( 1.95, 1.48, 0.33)) | m_red()
+_frame_l = box(0.14, 0.24, 2.26, at=(-1.46, 1.50, 1.29)) | m_red()
+_frame_r = box(0.14, 0.24, 2.26, at=( 1.46, 1.50, 1.29)) | m_red()
+_frame_t = box(3.06, 0.24, 0.16, at=(0.0, 1.50, 2.40)) | m_red()
+# Corner red battens
+_corners = [
+    box(0.18, 0.18, 2.72, at=(sx * 2.42, sy, 1.50)) | m_red()
+    for sx in [-1, 1] for sy in [-2.26, 1.54]
+]
+# Gable triangles front & rear
+_gable_poly = [(-2.45, 2.76), (2.45, 2.76), (0.0, 3.74)]
+_gable_f = extrude2d(_gable_poly, -0.10, 0.10) | rot(90, 0, 0) | move(0.0, 1.48, 0.0) | m_wall()
+_gable_b = extrude2d(_gable_poly, -0.10, 0.10) | rot(90, 0, 0) | move(0.0, -2.20, 0.0) | m_wall()
+# Small sign plaque above doorway
+_sign = box(1.80, 0.08, 0.26, at=(0.0, 1.62, 2.66)) | m_red()
+_sign_trim = box(1.88, 0.05, 0.30, at=(0.0, 1.60, 2.66)) | m_brass()
+# Side inspection window on left wall
+_win_l = box(0.10, 0.96, 0.72, at=(-2.46, -0.45, 1.72)) | m_glass()
+_win_frame = box(0.14, 1.08, 0.82, at=(-2.44, -0.45, 1.72)) | m_red()
+_win_sill = box(0.20, 1.14, 0.08, at=(-2.48, -0.45, 1.30)) | m_timber()
+
+shed_body = (
+    _back_wall | add(_side_l) | add(_side_r) | add(_front_l) | add(_front_r) | add(_front_hdr)
+    | add(_red_back) | add(_red_l) | add(_red_r) | add(_red_fl) | add(_red_fr)
+    | add(_frame_l) | add(_frame_r) | add(_frame_t) | add(_corners)
+    | add(_gable_f) | add(_gable_b) | add(_sign) | add(_sign_trim)
+    | add(_win_frame) | add(_win_l) | add(_win_sill)
+)
+
+# 3. Wide double doors (SEPARATE animation nodes: door_hinge_l, door_hinge_r)
+def _make_door(sign) = (
+    box(1.36, 0.09, 2.14, at=(sign * 0.70, 0.0, 1.24)) | m_red()
+    | add(box(1.38, 0.13, 0.14, at=(sign * 0.70, 0.02, 2.24)) | m_timber())
+    | add(box(1.38, 0.13, 0.14, at=(sign * 0.70, 0.02, 1.24)) | m_timber())
+    | add(box(1.38, 0.13, 0.16, at=(sign * 0.70, 0.02, 0.25)) | m_timber())
+    | add(box(0.12, 0.13, 2.14, at=(sign * 0.06, 0.02, 1.24)) | m_timber())
+    | add(box(0.12, 0.13, 2.14, at=(sign * 1.34, 0.02, 1.24)) | m_timber())
+    | add(box(1.42, 0.06, 0.11) | rot(0, sign * 35, 0) | move(sign * 0.70, 0.06, 1.72) | m_timber())
+    | add(box(0.46, 0.12, 0.36, at=(sign * 0.78, 0.03, 1.80)) | m_glass())
+    | add(box(0.48, 0.05, 0.07, at=(sign * 0.26, 0.08, 1.98)) | m_iron())
+    | add(box(0.48, 0.05, 0.07, at=(sign * 0.26, 0.08, 0.50)) | m_iron())
+    | add(cyl(0.028, 0.24, segs=10) | move(sign * 1.24, 0.11, 1.06) | m_brass())
+)
+
+door_hinge_l = _make_door(1.0) | move(-1.40, 1.54, 0.0)
+door_hinge_r = _make_door(-1.0) | move(1.40, 1.54, 0.0)
+
+# 4. Corrugated gable roof, red fascia trim & galvanized ridge roof vent
+_roof_poly = [(-2.85, 2.60), (0.0, 3.82), (2.85, 2.60), (2.85, 2.74), (0.0, 3.96), (-2.85, 2.74)]
+_roof_main = extrude2d(_roof_poly, -2.35, 2.35) | rot(90, 0, 0) | move(0.0, -0.36, 0.0) | m_roof()
+_rib_one = box(0.06, 4.72, 0.05) | rot(0, 23, 0)
+_ribs_l = [_rib_one | move(-1.42 + i * 0.0, -0.36, 3.27) | m_iron() for i in range(1)]
+_fascia_f = box(5.76, 0.10, 0.18, at=(0.0, 1.98, 2.66)) | m_red()
+_fascia_b = box(5.76, 0.10, 0.18, at=(0.0, -2.70, 2.66)) | m_red()
+# Standing seam ribs along slope (left & right)
+_seam_poly = [(-2.80, 2.72), (0.0, 3.94), (2.80, 2.72), (2.80, 2.80), (0.0, 4.02), (-2.80, 2.80)]
+_seam_one = extrude2d(_seam_poly, -0.04, 0.04) | rot(90, 0, 0)
+_seams = [_seam_one | move(0.0, -2.50 + i * 0.86, 0.0) | m_iron() for i in range(6)]
+# Ridge roof vent stack + conical cap
+_rv_base = box(0.56, 0.56, 0.18, at=(0.0, -0.60, 3.88)) | m_vent()
+_rv_pipe = cyl(0.20, 0.42, segs=16, z0=3.92, at=(0.0, -0.60, 0.0)) | m_vent()
+_rv_cap = cone(0.36, 0.04, 0.18, segs=16, z0=4.34, at=(0.0, -0.60, 0.0)) | m_red()
+roof_assembly = _roof_main | add(_seams) | add(_rv_base) | add(_rv_pipe) | add(_rv_cap)
+
+# 5. Front-right fire alarm bell bracket & brass bell
+_brk_plate = box(0.18, 0.06, 0.36, at=(1.96, 1.60, 2.28)) | m_iron()
+_brk_arm = tube([(1.96, 1.62, 2.38), (1.96, 1.98, 2.38), (1.96, 1.98, 2.24)], r=0.025, segs=8) | m_iron()
+_brk_brace = tube([(1.96, 1.62, 2.16), (1.96, 1.90, 2.38)], r=0.018, segs=8) | m_iron()
+_bell_body = cone(0.16, 0.07, 0.22, segs=16, z0=2.04, at=(1.96, 1.98, 0.0)) | m_brass()
+_bell_rim = torus(0.16, 0.022, segs=16, rings=8) | move(1.96, 1.98, 2.04) | m_brass()
+_bell_clapper = sphere(0.036, segs=10, rings=8) | move(1.96, 1.98, 2.00) | m_iron()
+bell_bracket = (
+    _brk_plate | add(_brk_arm) | add(_brk_brace)
+    | add(_bell_body) | add(_bell_rim) | add(_bell_clapper)
+)
+
+# 6. Right-side hose reel rack & pair of red fire buckets (grounded z=0.0 on apron)
+_reel_stand_l = box(0.10, 0.10, 0.72, at=(2.68, -0.10, 0.36)) | m_timber()
+_reel_stand_r = box(0.10, 0.10, 0.72, at=(2.68,  0.50, 0.36)) | m_timber()
+_hose_coil1 = torus(0.32, 0.06, segs=20, rings=10) | rot(0, 90, 0) | move(2.68, 0.20, 0.68) | m_hose()
+_hose_coil2 = torus(0.24, 0.05, segs=18, rings=10) | rot(0, 90, 0) | move(2.68, 0.20, 0.68) | m_hose()
+_reel_hub = cyl(0.07, 0.56, segs=12) | rot(90, 0, 0) | move(2.68, 0.48, 0.68) | m_red()
+_bucket1 = cone(0.15, 0.12, 0.34, segs=14, z0=0.0, at=(2.68, -0.78, 0.0)) | m_red()
+_bucket2 = cone(0.15, 0.12, 0.34, segs=14, z0=0.0, at=(2.68, -1.22, 0.0)) | m_red()
+_b1_rim = torus(0.15, 0.014, segs=14, rings=8) | move(2.68, -0.78, 0.34) | m_iron()
+_b2_rim = torus(0.15, 0.014, segs=14, rings=8) | move(2.68, -1.22, 0.34) | m_iron()
+fire_equipment = (
+    _reel_stand_l | add(_reel_stand_r) | add(_hose_coil1) | add(_hose_coil2) | add(_reel_hub)
+    | add(_bucket1) | add(_bucket2) | add(_b1_rim) | add(_b2_rim)
+)
+
+assert grounded(concrete_apron, z=0.0), "fire_station_shed_small apron must rest at z=0.0"
+assert grounded(fire_equipment, z=0.0), "fire_station_shed_small equipment must rest at z=0.0"

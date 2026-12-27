@@ -1,0 +1,103 @@
+# ==============================================================================
+# Reinforced Timber/Concrete Torpedo Storage House (torpedo_storage_house)
+# ~8.4m wide x 20.4m long x 5.6m tall | Z-up, +Y double doors, grounded z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_dark(g)   = g | mat("concrete_dark",    color=(0.40, 0.40, 0.37), metallic=0.03, roughness=0.93)
+def m_timber(g) = g | mat("wood_timber",      color=(0.46, 0.37, 0.25), metallic=0.04, roughness=0.85)
+def m_trim(g)   = g | mat("timber_dark",      color=(0.30, 0.24, 0.17), metallic=0.05, roughness=0.84)
+def m_roof(g)   = g | mat("corrugated_roof",  color=(0.35, 0.37, 0.34), metallic=0.52, roughness=0.60)
+def m_steel(g)  = g | mat("hangar_steel",     color=(0.23, 0.25, 0.27), metallic=0.74, roughness=0.46)
+def m_vent(g)   = g | mat("galv_vent",        color=(0.52, 0.54, 0.55), metallic=0.74, roughness=0.42)
+def m_hazard(g) = g | mat("hazard_stripe",    color=(0.82, 0.54, 0.14), metallic=0.10, roughness=0.62)
+def m_drum(g)   = g | mat("fuel_drum",        color=(0.44, 0.22, 0.16), metallic=0.45, roughness=0.62)
+
+# 1. Heavy concrete foundation plinth & +Y loading apron (grounded z=0.0)
+_plinth = box(8.20, 19.60, 0.32, at=(0.0, -0.20, 0.16)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_ramp = box(6.80, 1.40, 0.18, at=(0.0, 10.25, 0.09)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+concrete_foundation = _plinth | add(_ramp)
+
+# 2. Blast-resistant lower concrete dado walls & exterior pilasters
+_dado_l = box(0.46, 18.80, 1.24, at=(-3.72, -0.20, 0.94)) | m_conc()
+_dado_r = box(0.46, 18.80, 1.24, at=(3.72, -0.20, 0.94)) | m_conc()
+_dado_b = box(7.90, 0.46, 1.24, at=(0.0, -9.37, 0.94)) | m_conc()
+_pil_l = [box(0.58, 0.38, 1.32, at=(-3.82, -8.4 + i * 3.2, 0.98)) | m_dark() for i in range(6)]
+_pil_r = [box(0.58, 0.38, 1.32, at=(3.82, -8.4 + i * 3.2, 0.98)) | m_dark() for i in range(6)]
+_cap_l = box(0.54, 18.90, 0.12, at=(-3.72, -0.20, 1.58)) | m_dark()
+_cap_r = box(0.54, 18.90, 0.12, at=(3.72, -0.20, 1.58)) | m_dark()
+lower_concrete_walls = _dado_l | add(_dado_r) | add(_dado_b) | add(_pil_l) | add(_pil_r) | add(_cap_l) | add(_cap_r)
+
+# 3. Upper reinforced timber walls, framing posts, gables & high louver vents
+_wall_l = box(0.32, 18.70, 2.00, at=(-3.68, -0.20, 2.58)) | m_timber()
+_wall_r = box(0.32, 18.70, 2.00, at=(3.68, -0.20, 2.58)) | m_timber()
+_wall_b = box(7.68, 0.32, 2.00, at=(0.0, -9.35, 2.58)) | m_timber()
+# Front wall flanking wide central torpedo doorway (x in [-2.35, 2.35])
+_front_l = box(1.50, 0.34, 3.26, at=(-3.10, 9.04, 1.95)) | m_timber()
+_front_r = box(1.50, 0.34, 3.26, at=(3.10, 9.04, 1.95)) | m_timber()
+_front_hdr = box(4.90, 0.42, 0.34, at=(0.0, 9.06, 3.44)) | m_hazard()
+# Heavy timber framing posts along both long walls
+_posts_l = [box(0.22, 0.24, 2.06, at=(-3.84, -8.4 + i * 3.2, 2.60)) | m_trim() for i in range(6)]
+_posts_r = [box(0.22, 0.24, 2.06, at=(3.84, -8.4 + i * 3.2, 2.60)) | m_trim() for i in range(6)]
+# Gable ends closing roof pitch
+_gable_poly = [(-3.84, 3.55), (3.84, 3.55), (0.0, 5.18)]
+_gable_f = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 0) | move(0.0, 9.04, 0.0) | m_timber()
+_gable_b = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 0) | move(0.0, -9.35, 0.0) | m_timber()
+# High side louvered ventilation panels
+_louv_l = [box(0.14, 1.45, 0.56, at=(-3.86, ly, 2.95)) | m_vent() for ly in [-5.2, 0.0, 5.2]]
+_louv_r = [box(0.14, 1.45, 0.56, at=(3.86, ly, 2.95)) | m_vent() for ly in [-5.2, 0.0, 5.2]]
+_rear_door = box(1.05, 0.16, 2.15, at=(0.0, -9.58, 1.40)) | m_trim()
+upper_timber_walls = (
+    _wall_l | add(_wall_r) | add(_wall_b)
+    | add(_front_l) | add(_front_r) | add(_front_hdr)
+    | add(_posts_l) | add(_posts_r) | add(_gable_f) | add(_gable_b)
+    | add(_louv_l) | add(_louv_r) | add(_rear_door)
+)
+
+# 4. Pitched corrugated roof with standing seam ribs & 3 galvanized ridge vents
+_roof_poly = [(-4.48, 3.28), (0.0, 5.18), (4.48, 3.28), (4.48, 3.48), (0.0, 5.38), (-4.48, 3.48)]
+_roof_shell = extrude2d(_roof_poly, -10.05, 10.05) | rot(90, 0, 0) | move(0.0, -0.15, 0.0) | m_roof()
+_seam_poly = [(-4.42, 3.46), (0.0, 5.35), (4.42, 3.46), (4.42, 3.55), (0.0, 5.44), (-4.42, 3.55)]
+_seam_one = extrude2d(_seam_poly, -0.06, 0.06) | rot(90, 0, 0)
+_seams = [_seam_one | move(0.0, -9.1 + i * 2.0, 0.0) | m_trim() for i in range(10)]
+_rv_bases = [cyl(0.32, 0.42, segs=14, z0=5.14, at=(0.0, vy, 0.0)) for vy in [-5.8, 0.0, 5.8]]
+_rv_caps = [cone(0.50, 0.14, 0.28, segs=14, z0=5.52, at=(0.0, vy, 0.0)) for vy in [-5.8, 0.0, 5.8]]
+_ridge_vents = add(_rv_bases) | add(_rv_caps) | m_vent()
+pitched_roof = _roof_shell | add(_seams) | add(_ridge_vents)
+
+# 5. Animation nodes: double wide end doors (door_hinge_l / door_hinge_r) at +Y
+_dl_panel = box(2.26, 0.14, 2.94, at=(-1.16, 9.10, 1.80)) | bevel(sharp, 0.02, segs=1) | m_trim()
+_dl_batten_t = box(2.14, 0.20, 0.14, at=(-1.16, 9.14, 3.04)) | m_timber()
+_dl_batten_m = box(2.14, 0.20, 0.14, at=(-1.16, 9.14, 1.80)) | m_timber()
+_dl_batten_b = box(2.14, 0.20, 0.14, at=(-1.16, 9.14, 0.56)) | m_timber()
+_dl_hinges = [cyl(0.048, 0.22, segs=10, z0=hz, at=(-2.26, 9.18, 0.0)) | m_steel() for hz in [0.70, 1.72, 2.74]]
+_dl_strap = [box(0.88, 0.06, 0.10, at=(-1.84, 9.21, hz + 0.11)) | m_steel() for hz in [0.70, 1.72, 2.74]]
+door_hinge_l = _dl_panel | add(_dl_batten_t) | add(_dl_batten_m) | add(_dl_batten_b) | add(_dl_hinges) | add(_dl_strap)
+
+_dr_panel = box(2.26, 0.14, 2.94, at=(1.16, 9.10, 1.80)) | bevel(sharp, 0.02, segs=1) | m_trim()
+_dr_batten_t = box(2.14, 0.20, 0.14, at=(1.16, 9.14, 3.04)) | m_timber()
+_dr_batten_m = box(2.14, 0.20, 0.14, at=(1.16, 9.14, 1.80)) | m_timber()
+_dr_batten_b = box(2.14, 0.20, 0.14, at=(1.16, 9.14, 0.56)) | m_timber()
+_dr_hinges = [cyl(0.048, 0.22, segs=10, z0=hz, at=(2.26, 9.18, 0.0)) | m_steel() for hz in [0.70, 1.72, 2.74]]
+_dr_strap = [box(0.88, 0.06, 0.10, at=(1.84, 9.21, hz + 0.11)) | m_steel() for hz in [0.70, 1.72, 2.74]]
+door_hinge_r = _dr_panel | add(_dr_batten_t) | add(_dr_batten_m) | add(_dr_batten_b) | add(_dr_hinges) | add(_dr_strap)
+
+# 6. Overhead steel I-beam hoist rail stub protruding from +Y gable & knee braces
+_rail_beam = box(0.24, 3.10, 0.30, at=(0.0, 10.15, 3.92)) | m_steel()
+_rail_flange = box(0.42, 3.14, 0.06, at=(0.0, 10.15, 3.77)) | m_steel()
+_brace_l = tube([(-1.05, 9.12, 3.45), (0.0, 10.95, 3.86)], r=0.055, segs=8) | m_steel()
+_brace_r = tube([(1.05, 9.12, 3.45), (0.0, 10.95, 3.86)], r=0.055, segs=8) | m_steel()
+_trolley = box(0.46, 0.52, 0.28, at=(0.0, 10.75, 3.68)) | m_hazard()
+_hook_ring = torus(0.11, 0.025, segs=14, rings=8) | rot(90, 0, 0) | move(0.0, 10.75, 3.42) | m_steel()
+overhead_rail = _rail_beam | add(_rail_flange) | add(_brace_l) | add(_brace_r) | add(_trolley) | add(_hook_ring)
+
+# 7. Side torpedo chock timbers & fuel drums
+_chocks = [box(0.32, 1.65, 0.24, at=(4.32, -3.2 + i * 0.9, 0.12)) | m_timber() for i in range(2)]
+_drums = [cyl(0.30, 0.90, segs=16, z0=0.0, at=(-4.48, 3.2 + i * 0.72, 0.0)) | m_drum() for i in range(2)]
+side_props = add(_chocks) | add(_drums)
+
+assert grounded(concrete_foundation, z=0.0), "torpedo_storage_house foundation must rest at z=0.0"

@@ -1,0 +1,85 @@
+# ==============================================================================
+# Coastal Searchlight Emplacement Pit (coastal_searchlight_pit)
+# ~6.4m x 6.4m x 3.1m tall | Z-up, +Y forward beam axis, grounded z=0.0
+# Separate rotating node:
+#   - `drum_yaw` pivoted at (0.0, 0.0, 1.10)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_bag(g)    = g | mat("sandbag_burlap",   color=(0.59, 0.50, 0.35), metallic=0.02, roughness=0.95)
+def m_steel(g)  = g | mat("kure_naval_grey",  color=(0.30, 0.33, 0.35), metallic=0.62, roughness=0.44)
+def m_dark(g)   = g | mat("boot_topping_dark",color=(0.16, 0.18, 0.20), metallic=0.78, roughness=0.36)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.78, 0.60, 0.24), metallic=0.86, roughness=0.26)
+def m_wood(g)   = g | mat("wood_timber",      color=(0.40, 0.30, 0.19), metallic=0.02, roughness=0.86)
+def m_lens(g)   = g | mat("searchlight_lens", color=(0.98, 0.95, 0.78), metallic=0.05, roughness=0.10, emissive=(0.96, 0.91, 0.62))
+
+# 1. Circular concrete floor pad, outer curb lip & battery/gear crates (grounded z=0.0)
+_floor = cyl(3.12, 0.24, segs=36, z0=0.0) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_crate_l = box(0.76, 0.48, 0.46) | bevel(sharp, 0.025, segs=1) | rot(0, 0, 28) | move(-1.72, 1.05, 0.47) | m_wood()
+_crate_r = box(0.68, 0.44, 0.42) | bevel(sharp, 0.025, segs=1) | rot(0, 0, -32) | move(1.75, 0.98, 0.45) | m_wood()
+_jbox = box(0.42, 0.30, 0.34) | bevel(sharp, 0.02, segs=1) | move(1.25, -0.95, 0.41) | m_dark()
+_cable = cyl(0.036, 1.25, segs=10) | rot(0, 90, -40) | move(0.75, -0.52, 0.25) | m_dark()
+pit_floor = _floor | add(_crate_l) | add(_crate_r) | add(_jbox) | add(_cable)
+
+# 2. Stacked circular ring of burlap sandbags (4 staggered courses, rear gap at -Y)
+def _sbag(r, ang, z) = (
+    sphere(0.32, segs=10, rings=7)
+    | scale(1.52, 0.88, 0.50)
+    | rot(0, 0, ang + 90)
+    | move(r * cos(ang * pi / 180.0), r * sin(ang * pi / 180.0), z)
+)
+_bags = [
+    _sbag(2.74 + (row % 2) * 0.05, -66.0 + k * 15.6 + (row % 2) * 7.2, 0.36 + row * 0.25)
+    for row in range(4) for k in range(21)
+]
+_cheek_l = [_sbag(2.38, 246, 0.36 + row * 0.25) for row in range(4)]
+_cheek_r = [_sbag(2.38, 294, 0.36 + row * 0.25) for row in range(4)]
+sandbag_ring = add(_bags) | add(_cheek_l) | add(_cheek_r) | m_bag()
+
+# 3. Central octagonal concrete pedestal & circular steel traverse base
+_ped = cyl(0.98, 0.58, segs=8, z0=0.22) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_base_ring = cyl(0.84, 0.30, segs=28, z0=0.80) | bevel(top_rim, 0.035, segs=1) | m_steel()
+_bolt_ring = [
+    cyl(0.032, 0.08, segs=8, z0=1.02, at=(0.74 * cos(k * pi / 6.0), 0.74 * sin(k * pi / 6.0), 0.0)) | m_dark()
+    for k in range(12)
+]
+mount_pedestal = _ped | add(_base_ring) | add(_bolt_ring)
+
+# 4. SEPARATE ROTATING NODE `drum_yaw` pivoted at (0.0, 0.0, 1.10)
+_turntable = cyl(0.80, 0.14, segs=28, z0=1.10) | bevel(top_rim, 0.025, segs=1) | m_steel()
+_yoke_base = box(1.94, 0.34, 0.18, at=(0.0, 0.0, 1.30)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_yoke_arms = [
+    box(0.16, 0.26, 0.92, at=(sx * 0.90, 0.0, 1.76)) | bevel(sharp, 0.025, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+_trunnions = [
+    cyl(0.11, 0.24, segs=16) | rot(0, 90, 0) | move(sx * 0.88, 0.0, 2.12) | m_dark()
+    for sx in [-1, 1]
+]
+_hw_l = torus(0.19, 0.024, segs=16, rings=8) | rot(0, 90, 0) | move(-1.05, 0.0, 2.12) | m_brass()
+_ctrl_box = box(0.24, 0.34, 0.30, at=(1.04, -0.06, 1.72)) | bevel(sharp, 0.02, segs=1) | m_brass()
+
+# 150cm diameter searchlight drum (radius 0.75m, length 1.12m, facing +Y)
+_drum_body = cyl(0.75, 1.12, segs=32, axis=y, at=(0.0, 0.0, 2.12)) | m_steel()
+_drum_ribs = [
+    torus(0.755, 0.028, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, ry, 2.12) | m_dark()
+    for ry in [-0.36, 0.0, 0.36]
+]
+_bezel = torus(0.75, 0.062, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, 0.56, 2.12) | m_brass()
+_lens = cyl(0.71, 0.08, segs=32, axis=y, at=(0.0, 0.54, 2.12)) | m_lens()
+_rear_cap = sphere(0.74, segs=24, rings=12) | scale(1.0, 0.38, 1.0) | move(0.0, -0.56, 2.12) | m_dark()
+_top_vent = box(0.32, 0.42, 0.14, at=(0.0, -0.08, 2.90)) | bevel(sharp, 0.02, segs=1) | m_dark()
+_sight_pipe = cyl(0.038, 0.52, segs=12, axis=y, at=(0.0, 0.08, 3.01)) | m_brass()
+
+drum_yaw = (
+    _turntable | add(_yoke_base) | add(_yoke_arms) | add(_trunnions)
+    | add(_hw_l) | add(_ctrl_box)
+    | add(_drum_body) | add(_drum_ribs) | add(_bezel) | add(_lens)
+    | add(_rear_cap) | add(_top_vent) | add(_sight_pipe)
+    | pivot((0.0, 0.0, 1.10))
+)
+
+assert grounded(pit_floor, z=0.0), "Searchlight pit floor must rest cleanly at z=0.0"

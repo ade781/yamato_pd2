@@ -1,0 +1,95 @@
+# ==============================================================================
+# U-Shaped Earthen Aircraft Revetment (revetment_aircraft_earth)
+# ~20.4m wide x 16.4m deep x 3.2m tall | Z-up, +Y open bay, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_earth(g)   = g | mat("revetment_earth",   color=(0.38, 0.30, 0.21), metallic=0.02, roughness=0.96)
+def m_grass(g)   = g | mat("revetment_grass",   color=(0.24, 0.34, 0.17), metallic=0.02, roughness=0.94)
+def m_apron(g)   = g | mat("coral_apron",       color=(0.50, 0.45, 0.36), metallic=0.02, roughness=0.93)
+def m_timber(g)  = g | mat("wood_timber",       color=(0.44, 0.34, 0.22), metallic=0.04, roughness=0.86)
+def m_beam(g)    = g | mat("timber_dark",       color=(0.29, 0.22, 0.15), metallic=0.05, roughness=0.85)
+def m_bag(g)     = g | mat("sandbag_burlap",    color=(0.58, 0.50, 0.36), metallic=0.02, roughness=0.95)
+def m_drum(g)    = g | mat("fuel_drum",         color=(0.44, 0.21, 0.15), metallic=0.45, roughness=0.62)
+
+# 1. Compacted coral-earth bay apron floor & center guide strips (grounded z=0.0)
+_bay_pad = box(14.8, 13.8, 0.14, at=(0.0, 0.80, 0.07)) | bevel(top_rim, 0.04, segs=1) | m_apron()
+_entry_lip = box(13.6, 1.4, 0.10, at=(0.0, 8.15, 0.05)) | bevel(top_rim, 0.03, segs=1) | m_apron()
+_berm_base = box(20.4, 15.6, 0.12, at=(0.0, -0.40, 0.06)) | m_earth()
+ground_pad = _berm_base | add(_bay_pad) | add(_entry_lip)
+
+# 2. U-shaped earthen berm walls (trapezoidal cross-section: steep inner wall, sloped outer bank)
+# Cross-section in local XY where X=thickness outward from inner face, Y=height (rotated so X runs outward)
+_side_prof = [(0.0, 0.0), (0.35, 2.85), (1.35, 2.95), (3.85, 0.0)]
+_berm_l = extrude2d(_side_prof, -6.95, 6.95) | rot(90, 0, 180) | move(-6.35, 0.15, 0.0) | m_earth()
+_berm_r = extrude2d(_side_prof, -6.95, 6.95) | rot(90, 0, 0) | move(6.35, 0.15, 0.0) | m_earth()
+# Rear cross-berm closing -Y end (steep inner face at y=-4.35, outer slope toward -Y)
+_rear_prof = [(0.0, 0.0), (0.35, 2.85), (1.35, 2.95), (3.85, 0.0)]
+_berm_b = extrude2d(_rear_prof, -7.20, 7.20) | rot(90, 0, 270) | move(0.0, -4.35, 0.0) | m_earth()
+# Wing-tip sloped earth ramps at open +Y mouth
+_tip_prof = [(0.0, 0.0), (0.30, 2.35), (1.15, 2.35), (3.00, 0.0)]
+_tip_l = extrude2d(_tip_prof, -0.75, 0.75) | rot(90, 0, 180) | move(-6.35, 7.35, 0.0) | m_earth()
+_tip_r = extrude2d(_tip_prof, -0.75, 0.75) | rot(90, 0, 0) | move(6.35, 7.35, 0.0) | m_earth()
+# Rounded earth corner fills tucked behind the outer rear corners (no intrusion into inner bay)
+_corner_l = cone(3.65, 1.15, 2.92, segs=16, z0=0.0, at=(-7.35, -5.35, 0.0)) | m_earth()
+_corner_r = cone(3.65, 1.15, 2.92, segs=16, z0=0.0, at=(7.35, -5.35, 0.0)) | m_earth()
+earth_berms = _berm_l | add(_berm_r) | add(_berm_b) | add(_tip_l) | add(_tip_r) | add(_corner_l) | add(_corner_r)
+
+# 3. Grass-topped turf crowns & outer upper slope blankets
+_grass_side_prof = [(0.26, 2.45), (0.34, 2.92), (1.38, 3.04), (3.55, 0.45), (3.30, 0.45), (1.30, 2.86), (0.42, 2.76)]
+_grass_l = extrude2d(_grass_side_prof, -6.90, 6.90) | rot(90, 0, 180) | move(-6.35, 0.15, 0.0) | m_grass()
+_grass_r = extrude2d(_grass_side_prof, -6.90, 6.90) | rot(90, 0, 0) | move(6.35, 0.15, 0.0) | m_grass()
+_grass_rear_prof = [(0.26, 2.45), (0.34, 2.92), (1.38, 3.04), (3.55, 0.45), (3.30, 0.45), (1.30, 2.86), (0.42, 2.76)]
+_grass_b = extrude2d(_grass_rear_prof, -7.15, 7.15) | rot(90, 0, 270) | move(0.0, -4.35, 0.0) | m_grass()
+_gcap_l = cone(1.38, 1.05, 0.24, segs=16, z0=2.76, at=(-7.35, -5.35, 0.0)) | m_grass()
+_gcap_r = cone(1.38, 1.05, 0.24, segs=16, z0=2.76, at=(7.35, -5.35, 0.0)) | m_grass()
+_gtip_prof = [(0.24, 2.05), (0.30, 2.40), (1.18, 2.42), (2.82, 0.36), (2.62, 0.36), (1.10, 2.30), (0.38, 2.28)]
+_gtip_l = extrude2d(_gtip_prof, -0.72, 0.72) | rot(90, 0, 180) | move(-6.35, 7.35, 0.0) | m_grass()
+_gtip_r = extrude2d(_gtip_prof, -0.72, 0.72) | rot(90, 0, 0) | move(6.35, 7.35, 0.0) | m_grass()
+grass_caps = _grass_l | add(_grass_r) | add(_grass_b) | add(_gcap_l) | add(_gcap_r) | add(_gtip_l) | add(_gtip_r)
+
+# 4. Inner timber retaining planks, vertical posts, horizontal wale beams & end cribbing
+_plank_l = [box(0.14, 11.4, 0.34, at=(-6.28, 1.25, 0.26 + k * 0.37)) | m_timber() for k in range(7)]
+_plank_r = [box(0.14, 11.4, 0.34, at=(6.28, 1.25, 0.26 + k * 0.37)) | m_timber() for k in range(7)]
+_plank_b = [box(12.6, 0.14, 0.34, at=(0.0, -4.30, 0.26 + k * 0.37)) | m_timber() for k in range(7)]
+_post_l = [box(0.22, 0.22, 2.88, at=(-6.18, -3.9 + i * 1.9, 1.44)) | m_beam() for i in range(7)]
+_post_r = [box(0.22, 0.22, 2.88, at=(6.18, -3.9 + i * 1.9, 1.44)) | m_beam() for i in range(7)]
+_post_b = [box(0.22, 0.22, 2.94, at=(-5.4 + i * 1.8, -4.20, 1.47)) | m_beam() for i in range(7)]
+# Horizontal heavy retaining tie-beams (top and mid-height)
+_wale_l1 = box(0.24, 11.7, 0.18, at=(-6.16, 1.25, 1.42)) | m_beam()
+_wale_l2 = box(0.26, 11.7, 0.20, at=(-6.16, 1.25, 2.66)) | m_beam()
+_wale_r1 = box(0.24, 11.7, 0.18, at=(6.16, 1.25, 1.42)) | m_beam()
+_wale_r2 = box(0.26, 11.7, 0.20, at=(6.16, 1.25, 2.66)) | m_beam()
+_wale_b1 = box(12.7, 0.24, 0.18, at=(0.0, -4.18, 1.42)) | m_beam()
+_wale_b2 = box(12.7, 0.26, 0.20, at=(0.0, -4.18, 2.74)) | m_beam()
+# Front wing-tip timber cribbing stops at +Y opening
+_crib_l = box(1.20, 0.24, 2.40, at=(-6.85, 7.05, 1.20)) | m_beam()
+_crib_r = box(1.20, 0.24, 2.40, at=(6.85, 7.05, 1.20)) | m_beam()
+timber_retaining = (
+    add(_plank_l) | add(_plank_r) | add(_plank_b)
+    | add(_post_l) | add(_post_r) | add(_post_b)
+    | add(_wale_l1) | add(_wale_l2) | add(_wale_r1) | add(_wale_r2)
+    | add(_wale_b1) | add(_wale_b2) | add(_crib_l) | add(_crib_r)
+)
+
+# 5. Corner sandbag curbs, wheel chocks & fuel drums on inner bay edge
+def _bag(bx, by, bz, yaw=0) = (
+    sphere(0.30, segs=10, rings=8) | scale(1.42, 0.85, 0.48) | rot(0, 0, yaw) | move(bx, by, bz)
+)
+_bags = [
+    _bag(-5.55 + (i % 3) * 0.62, -3.72, 0.27 + row * 0.23, (i * 9 + row * 7) % 12 - 6)
+    for row in range(3) for i in range(3)
+]
+_drums = [
+    cyl(0.30, 0.88, segs=16, z0=0.14, at=(5.55, -3.45 + i * 0.72, 0.0)) | m_drum()
+    for i in range(2)
+]
+_chock_l = box(0.28, 0.62, 0.22, at=(-2.10, 4.30, 0.25)) | m_timber()
+_chock_r = box(0.28, 0.62, 0.22, at=(2.10, 4.30, 0.25)) | m_timber()
+bay_props = (add(_bags) | m_bag()) | add(_drums) | add(_chock_l) | add(_chock_r)
+
+assert grounded(ground_pad, z=0.0), "revetment_aircraft_earth ground_pad must rest at z=0.0"
+assert grounded(earth_berms, z=0.0), "revetment_aircraft_earth earth_berms must rest at z=0.0"
+assert grounded(timber_retaining, z=0.0), "revetment_aircraft_earth timber_retaining must rest at z=0.0"

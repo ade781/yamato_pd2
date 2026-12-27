@@ -1,0 +1,69 @@
+# ==============================================================================
+# Airfield Floodlight Utility Pole (floodlight_pole_airfield)
+# Tall timber/steel utility pole on concrete footing with cross-arm, 3 angled
+# hooded lamps, switch box & climbing pegs.
+# Z-up, +Y forward, grounded cleanly at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_wood(g)  = g | mat("wood_timber",        color=(0.36, 0.27, 0.18), metallic=0.04, roughness=0.86)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.32, 0.35, 0.38), metallic=0.68, roughness=0.46)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.78, roughness=0.52)
+def m_glow(g)  = g | mat("floodlight_glow",    color=(1.00, 0.92, 0.72), metallic=0.05, roughness=0.14, emissive=(1.00, 0.88, 0.55))
+
+# 1. Concrete collar footing (grounded at z=0.0)
+_foot_base = cyl(0.46, 0.42, segs=12, z0=0.0) | bevel(top_rim, 0.04, segs=1)
+_foot_neck = cyl(0.32, 0.18, segs=12, z0=0.42) | bevel(top_rim, 0.03, segs=1)
+concrete_foot = _foot_base | add(_foot_neck) | m_conc()
+
+# 2. Tall tapered timber pole (z=0.48 -> 9.00)
+_pole_body = cone(0.185, 0.115, 8.52, segs=14, z0=0.48)
+_pole_cap  = cone(0.125, 0.06, 0.14, segs=12, z0=8.98)
+pole_timber = _pole_body | m_wood() | add(_pole_cap | m_iron())
+
+# 3. Steel reinforcement bands, climbing pegs, conduit & switch box
+_bands = [
+    cyl(0.188 - 0.008 * z, 0.09, segs=14, z0=z)
+    for z in [1.10, 3.60, 6.20, 8.48]
+]
+_pegs = [
+    box(0.18, 0.036, 0.032, at=((1 if i % 2 == 0 else -1) * 0.22, 0.0, 1.85 + i * 0.46))
+    for i in range(12)
+]
+_peg_tips = [
+    box(0.032, 0.038, 0.075, at=((1 if i % 2 == 0 else -1) * 0.30, 0.0, 1.88 + i * 0.46))
+    for i in range(12)
+]
+_sw_box  = box(0.34, 0.20, 0.48, at=(0.0, 0.24, 1.48)) | bevel(sharp, 0.02, segs=1)
+_conduit = tube([(0.0, 0.20, 1.70), (0.0, 0.15, 8.50)], r=0.024, segs=8)
+
+# Cross-arm + diagonal knee braces (z=8.55)
+_xarm    = box(2.60, 0.15, 0.17, at=(0.0, 0.18, 8.55)) | bevel(sharp, 0.015, segs=1)
+_brace_l = tube([(-0.92, 0.16, 8.50), (-0.12, 0.12, 7.72)], r=0.028, segs=8)
+_brace_r = tube([( 0.92, 0.16, 8.50), ( 0.12, 0.12, 7.72)], r=0.028, segs=8)
+hardware = (
+    add(_bands) | add(_pegs) | add(_peg_tips) | add(_sw_box)
+    | add(_conduit) | add(_xarm) | add(_brace_l) | add(_brace_r) | m_steel()
+)
+
+# 4. Three angled hooded airfield floodlight lamps along cross-arm (facing +Y, pitched down 26 deg)
+def make_lamp(x_pos) = (
+    (
+        box(0.06, 0.08, 0.26, at=(0.0, 0.0, 0.14))
+        | add(box(0.42, 0.34, 0.28, at=(0.0, 0.12, 0.26)) | bevel(sharp, 0.02, segs=1))
+        | add(box(0.48, 0.22, 0.04, at=(0.0, 0.34, 0.40)))
+        | add(box(0.04, 0.18, 0.30, at=(-0.22, 0.32, 0.27)))
+        | add(box(0.04, 0.18, 0.30, at=( 0.22, 0.32, 0.27)))
+        | m_iron()
+        | add(box(0.36, 0.05, 0.22, at=(0.0, 0.29, 0.26)) | m_glow())
+    )
+    | rot(-26, 0, 0)
+    | move(x_pos, 0.24, 8.62)
+)
+
+lamps = make_lamp(-0.96) | add(make_lamp(0.0)) | add(make_lamp(0.96))
+
+assert grounded(concrete_foot, z=0.0)

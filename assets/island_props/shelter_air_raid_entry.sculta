@@ -1,0 +1,91 @@
+# ==============================================================================
+# Concrete Air-Raid Shelter Entrance Portal (shelter_air_raid_entry)
+# ~7.6m wide x 9.6m deep x 3.6m tall | Z-up, +Y entrance, grounded z=0.0
+# Animation node: door_hinge (hinged steel blast door at left jamb)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_dark(g)   = g | mat("concrete_dark",    color=(0.39, 0.39, 0.36), metallic=0.03, roughness=0.93)
+def m_earth(g)  = g | mat("shelter_earth",    color=(0.36, 0.30, 0.21), metallic=0.02, roughness=0.96)
+def m_steel(g)  = g | mat("shelter_steel",    color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.46)
+def m_rail(g)   = g | mat("pipe_galv",        color=(0.52, 0.54, 0.55), metallic=0.74, roughness=0.42)
+def m_hazard(g) = g | mat("hazard_stripe",    color=(0.82, 0.54, 0.14), metallic=0.10, roughness=0.62)
+
+# 1. Grounded concrete entry apron & side wing-wall footings (z=0.0)
+_entry_pad = box(7.40, 8.80, 0.20, at=(0.0, 0.10, 0.10)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_walk_apron = box(5.40, 1.80, 0.14, at=(0.0, 4.90, 0.07)) | bevel(top_rim, 0.03, segs=1) | m_dark()
+concrete_base = _entry_pad | add(_walk_apron)
+
+# 2. Sloped concrete shelter entrance portal shell with angled headwall & flared wing walls
+# Outer tunnel body extending into the ground mound toward -Y (rot(90,0,0) maps +Z -> -Y)
+_body_prof = [(-2.60, 0.0), (2.60, 0.0), (2.60, 2.35), (0.0, 3.05), (-2.60, 2.35)]
+_portal_body = extrude2d(_body_prof, -0.25, 4.10) | rot(90, 0, 0) | move(0.0, 0.10, 0.0) | m_conc()
+# Earth mound overcoat sloping along rear/top of bunker shell (y in [-4.25, -0.55])
+_mound_prof = [(-3.55, 0.0), (3.55, 0.0), (2.40, 2.55), (0.0, 3.18), (-2.40, 2.55)]
+_mound = extrude2d(_mound_prof, 0.55, 4.25) | rot(90, 0, 0) | move(0.0, 0.05, 0.0) | m_earth()
+# Heavy portal headwall fascia framing the recessed doorway
+_head_l = box(1.35, 0.65, 2.95, at=(-1.92, 0.20, 1.475)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_head_r = box(1.35, 0.65, 2.95, at=(1.92, 0.20, 1.475)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_head_top = box(5.40, 0.78, 0.85, at=(0.0, 0.22, 2.86)) | bevel(top_rim, 0.05, segs=1) | m_dark()
+_head_lintel = box(2.55, 0.74, 0.28, at=(0.0, 0.24, 2.34)) | m_hazard()
+# Flared angled wing walls cradling the descended stairwell
+_wing_prof = [(0.0, 0.0), (2.65, 0.0), (2.65, 0.95), (0.0, 2.65)]
+_wing_l = extrude2d(_wing_prof, -0.28, 0.28) | rot(90, 0, 90) | move(-2.05, 0.45, 0.0) | m_conc()
+_wing_r = extrude2d(_wing_prof, -0.28, 0.28) | rot(90, 0, 90) | move(2.05, 0.45, 0.0) | m_conc()
+# Inner doorway jambs & threshold curb
+_jamb_l = box(0.24, 0.44, 2.24, at=(-1.14, 0.08, 1.24)) | m_steel()
+_jamb_r = box(0.24, 0.44, 2.24, at=(1.14, 0.08, 1.24)) | m_steel()
+_sill = box(2.52, 0.56, 0.22, at=(0.0, 0.14, 0.21)) | m_dark()
+portal_shell = (
+    _portal_body | add(_mound) | add(_head_l) | add(_head_r)
+    | add(_head_top) | add(_head_lintel) | add(_wing_l) | add(_wing_r)
+    | add(_jamb_l) | add(_jamb_r) | add(_sill)
+)
+
+# 3. Freestanding concrete blast baffle wall in front of entrance (+Y)
+_baffle_wall = box(3.65, 0.62, 2.35, at=(0.0, 3.65, 1.175)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_baffle_cap = box(3.85, 0.78, 0.20, at=(0.0, 3.65, 2.38)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+_baf_foot_l = box(0.45, 1.25, 0.85, at=(-1.45, 3.65, 0.425)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+_baf_foot_r = box(0.45, 1.25, 0.85, at=(1.45, 3.65, 0.425)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+_baf_haz = box(3.40, 0.06, 0.22, at=(0.0, 3.97, 1.98)) | m_hazard()
+blast_baffle = _baffle_wall | add(_baffle_cap) | add(_baf_foot_l) | add(_baf_foot_r) | add(_baf_haz)
+
+# 4. Descended step frame landing risers + steel pipe handrails
+_steps = [
+    box(3.30, 0.48, 0.16 + i * 0.10, at=(0.0, 2.65 - i * 0.42, 0.20 + (0.16 + i * 0.10) * 0.5)) | m_dark()
+    for i in range(4)
+]
+_hr_posts_l = [cyl(0.038, 0.92, segs=10, z0=0.20, at=(-1.62, py, 0.0)) for py in [0.95, 1.85, 2.75]]
+_hr_posts_r = [cyl(0.038, 0.92, segs=10, z0=0.20, at=(1.62, py, 0.0)) for py in [0.95, 1.85, 2.75]]
+_hr_bar_l = tube([(-1.62, 0.95, 1.12), (-1.62, 2.75, 1.02)], r=0.042, segs=10)
+_hr_bar_r = tube([(1.62, 0.95, 1.12), (1.62, 2.75, 1.02)], r=0.042, segs=10)
+_handrails = add(_hr_posts_l) | add(_hr_posts_r) | add(_hr_bar_l) | add(_hr_bar_r) | m_rail()
+step_frame = add(_steps) | add(_handrails)
+
+# 5. Animation node: door_hinge (pivots at left jamb x=-1.02, y=0.22)
+_door_leaf = box(2.02, 0.14, 2.06, at=(0.0, 0.22, 1.32)) | bevel(sharp, 0.025, segs=1) | m_steel()
+_door_rib_t = box(1.94, 0.20, 0.12, at=(0.0, 0.24, 2.05)) | m_rail()
+_door_rib_m = box(1.94, 0.20, 0.12, at=(0.0, 0.24, 1.32)) | m_rail()
+_door_rib_b = box(1.94, 0.20, 0.12, at=(0.0, 0.24, 0.58)) | m_rail()
+_door_wheel = torus(0.18, 0.028, segs=16, rings=8) | rot(90, 0, 0) | move(0.62, 0.36, 1.32) | m_hazard()
+_door_hub = cyl(0.06, 0.14, segs=12) | rot(90, 0, 0) | move(0.62, 0.30, 1.32) | m_rail()
+_door_hinges = [
+    cyl(0.048, 0.22, segs=10, z0=hz, at=(-0.98, 0.28, 0.0)) | m_rail()
+    for hz in [0.62, 1.24, 1.86]
+]
+door_hinge = _door_leaf | add(_door_rib_t) | add(_door_rib_m) | add(_door_rib_b) | add(_door_wheel) | add(_door_hub) | add(_door_hinges)
+
+# 6. Rear gooseneck concrete-collared ventilation stack & intake pipe
+_collar = cyl(0.46, 0.42, segs=16, z0=2.55, at=(0.95, -2.55, 0.0)) | m_dark()
+_pipe_main = tube([(0.95, -2.55, 2.85), (0.95, -2.55, 4.05)], r=0.20, segs=14) | m_rail()
+_pipe_cap = cone(0.36, 0.10, 0.22, segs=14, z0=4.02, at=(0.95, -2.55, 0.0)) | m_rail()
+_intake_collar = cyl(0.34, 0.34, segs=14, z0=2.55, at=(-1.15, -1.85, 0.0)) | m_dark()
+_intake_pipe = tube([(-1.15, -1.85, 2.80), (-1.15, -1.85, 3.65)], r=0.14, segs=12) | m_rail()
+_intake_cap = cone(0.26, 0.08, 0.18, segs=12, z0=3.62, at=(-1.15, -1.85, 0.0)) | m_rail()
+vent_pipes = _collar | add(_pipe_main) | add(_pipe_cap) | add(_intake_collar) | add(_intake_pipe) | add(_intake_cap)
+
+assert grounded(concrete_base, z=0.0), "shelter_air_raid_entry concrete_base must rest at z=0.0"
+assert grounded(blast_baffle, z=0.0), "shelter_air_raid_entry blast_baffle must rest at z=0.0"

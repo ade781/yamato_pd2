@@ -1,0 +1,80 @@
+# ==============================================================================
+# 5m Modular Coastal Trench Timber Revetment (trench_revetment_timber)
+# 5.0m wide x 2.35m deep x 1.56m tall | Z-up, +Y trench face, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)  = g | mat("wood_timber",     color=(0.47, 0.38, 0.26), metallic=0.04, roughness=0.86)
+def m_plank(g) = g | mat("revetment_plank", color=(0.40, 0.32, 0.22), metallic=0.04, roughness=0.88)
+def m_earth(g) = g | mat("coastal_earth",   color=(0.44, 0.37, 0.25), metallic=0.02, roughness=0.96)
+def m_bag(g)   = g | mat("blast_bag_canvas", color=(0.58, 0.50, 0.35), metallic=0.02, roughness=0.95)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.24, 0.23, 0.22), metallic=0.72, roughness=0.60)
+
+# 1. Sloped compacted earth berm backing behind timber wall (-Y side, grounded z=0.0)
+_berm_poly = [(-1.35, 0.0), (-0.06, 0.0), (-0.06, 1.24), (-0.52, 1.26), (-1.02, 0.58)]
+earth_berm = (
+    extrude2d(_berm_poly, -2.50, 2.50)
+    | rot(90, 0, 90)
+    | m_earth()
+)
+
+# 2. Horizontal timber plank sheeting along vertical trench face (y=-0.06, 7 courses)
+_planks = [
+    box(4.98, 0.08, 0.165, at=(0.0, -0.06 + (0.008 if i % 2 == 0 else -0.006), 0.088 + i * 0.176))
+    | bevel(sharp, 0.01, segs=1)
+    for i in range(7)
+]
+plank_sheeting = add(_planks) | m_plank()
+
+# 3. Vertical heavy timber support posts + top cap rail + tieback anchor wedges
+_post_xs = [-2.28, -1.36, -0.45, 0.45, 1.36, 2.28]
+_posts = [
+    box(0.14, 0.14, 1.34, at=(px, 0.04, 0.67)) | bevel(sharp, 0.015, segs=1)
+    for px in _post_xs
+]
+_cap_rail = box(5.00, 0.22, 0.08, at=(0.0, -0.02, 1.26)) | bevel(top_rim, 0.012, segs=1)
+_braces = [
+    box(0.10, 0.10, 0.92) | rot(-38, 0, 0) | move(px, -0.34, 0.42)
+    for px in _post_xs
+]
+# Iron spike bolts on posts
+_bolts = [
+    box(0.04, 0.04, 0.04, at=(px, 0.12, bz))
+    for px in _post_xs for bz in [0.35, 0.95]
+]
+support_posts = add(_posts) | add(_cap_rail) | add(_braces) | m_wood()
+iron_bolts = add(_bolts) | m_iron()
+
+# 4. Wooden duckboard floor walkway (+Y front of revetment, grounded z=0.0)
+_runners = [
+    box(4.96, 0.08, 0.055, at=(0.0, ry, 0.0275))
+    for ry in [0.20, 0.56, 0.92]
+]
+_slats = [
+    box(0.16, 0.92, 0.036, at=(-2.34 + i * 0.26, 0.56, 0.072))
+    for i in range(19)
+]
+duckboard_floor = add(_runners) | add(_slats) | m_wood()
+
+# 5. Staggered double-row sandbag parapet lip crowning the revetment wall
+def _bag(bx, by, bz, yaw=0) = (
+    sphere(0.24, segs=10, rings=7)
+    | scale(1.55, 0.92, 0.48)
+    | rot(0, 0, yaw)
+    | move(bx, by, bz)
+)
+
+_bags_r1 = [
+    _bag(-2.22 + i * 0.635, -0.15 + (0.04 if i % 2 == 0 else -0.04), 1.33, (i * 9) % 10 - 5)
+    for i in range(8)
+]
+_bags_r2 = [
+    _bag(-1.90 + i * 0.635, -0.18 + (-0.03 if i % 2 == 0 else 0.04), 1.49, (i * 11) % 10 - 5)
+    for i in range(7)
+]
+sandbag_lip = add(_bags_r1) | add(_bags_r2) | m_bag()
+
+assert grounded(earth_berm, z=0.0, tol=0.02)
+assert grounded(duckboard_floor, z=0.0, tol=0.02)

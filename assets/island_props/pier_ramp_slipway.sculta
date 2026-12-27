@@ -1,0 +1,70 @@
+# Inclined Timber & Concrete Pier Boat Slipway Ramp (4.2m W x 8.0m L x 2.08m H)
+# High end at -Y (z~1.82m), slopes down to +Y waterline toe (z=0.0), grounded z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_conc_wet(g) = g | mat("concrete_wet_dark", color=(0.30, 0.31, 0.29), metallic=0.04, roughness=0.76)
+def m_timber(g) = g | mat("wood_timber", color=(0.36, 0.27, 0.18), metallic=0.02, roughness=0.88)
+def m_cleat(g) = g | mat("teak_deck_wood", color=(0.46, 0.36, 0.25), metallic=0.02, roughness=0.84)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.48)
+
+# 1. Grounded inclined concrete slipway slab & rear abutment wall
+# Profile in XY -> X'=Z, Y'=Y, Z'=X via rot(0, -90, 0):
+# x in XY = height (z), y in XY = longitudinal (y), extrude along width (x)
+_ramp_slab = extrude2d([
+    (0.0, -4.0), (1.78, -4.0), (0.14, 4.0), (0.0, 4.0)
+], -1.86, 1.86) | rot(0, -90, 0)
+_abutment_wall = box(4.16, 0.60, 1.78, at=(0.0, -3.70, 0.89)) | bevel(top_rim, 0.03, segs=1)
+_toe_apron = box(4.12, 0.72, 0.16, at=(0.0, 3.66, 0.08)) | bevel(top_rim, 0.03, segs=1)
+concrete_ramp = _ramp_slab | add(_abutment_wall) | add(_toe_apron) | m_concrete()
+
+# Lower submerged wet concrete shoulder band
+_wet_toe = extrude2d([
+    (0.0, 1.2), (0.68, 1.2), (0.16, 3.98), (0.0, 3.98)
+], -1.92, 1.92) | rot(0, -90, 0)
+concrete_wet = _wet_toe | m_conc_wet()
+
+# 2. Timber side pilings grounded at z=0.0 (graduated heights following slope)
+_pile_specs = [
+    (-3.30, 2.08), (-1.10, 1.62), (1.10, 1.18), (3.30, 0.72),
+]
+_side_piles = [
+    cyl(0.165, ph, segs=14, z0=0.0, at=(sx * 1.98, py, 0.0))
+    for sx in [-1, 1] for (py, ph) in _pile_specs
+]
+# Sloped longitudinal side stringer curb beams (slope angle ~11.58 deg: atan(1.64 / 8.0))
+_curb_profile = extrude2d([
+    (1.74, -4.0), (1.98, -4.0), (0.34, 4.0), (0.12, 4.0)
+], -0.14, 0.14) | rot(0, -90, 0)
+_curb_l = _curb_profile | move(-1.92, 0.0, 0.0)
+_curb_r = _curb_profile | move(1.92, 0.0, 0.0)
+timber_frame = _side_piles | add(_curb_l) | add(_curb_r) | m_timber()
+
+# 3. Transverse timber traction cleats marching down the 11.58-deg slope
+def slope_z(y_val) = 1.78 - (y_val + 4.0) * (1.64 / 8.0)
+
+_cleat_ys = [-3.30 + i * 0.58 for i in range(13)]
+_cleats = [
+    box(3.52, 0.12, 0.065) | bevel(top_rim, 0.010, segs=1) | rot(-11.58, 0, 0) | move(0.0, cy, slope_z(cy) + 0.032)
+    for cy in _cleat_ys
+]
+traction_cleats = _cleats | m_cleat()
+
+# 4. Iron piling cap bands & upper landing twin mooring cleats
+_pile_caps = [
+    cyl(0.175, 0.06, segs=14, z0=ph - 0.04, at=(sx * 1.98, py, 0.0))
+    for sx in [-1, 1] for (py, ph) in _pile_specs
+]
+_ring_bolts = [
+    torus(0.095, 0.022, segs=16, rings=8) | rot(90, 0, 0) | move(sx * 1.42, -3.38, 1.84)
+    for sx in [-1, 1]
+]
+_ring_plates = [
+    box(0.24, 0.24, 0.04, at=(sx * 1.42, -3.52, 1.80))
+    for sx in [-1, 1]
+]
+iron_hardware = _pile_caps | add(_ring_bolts) | add(_ring_plates) | m_iron()
+
+assert grounded(concrete_ramp, z=0.0), "slipway concrete ramp must be grounded at z=0"
+assert grounded(timber_frame, z=0.0), "slipway side pilings must be grounded at z=0"

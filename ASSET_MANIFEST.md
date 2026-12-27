@@ -248,3 +248,53 @@
 | Fase 6 | `assets/island_vehicles/oil_barrel_pallet_4.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Palet kayu 4 drum minyak 200 L, grounding `z=0.0` |
 | Fase 6 | `assets/island_vehicles/cargo_crate_pallet_mix.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Palet 5 peti suplai militer campuran, grounding `z=0.0` |
 | Fase 6 | `assets/island_vehicles/wooden_ramp_loading.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Ramp kayu miring bongkar-muat kendaraan, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/ammo_magazine_igloo.sculta` | `WT=ok NM=0 B=0` | 8 | `door_hinge_l`, `door_hinge_r` | Gudang amunisi igloo beton bertanah, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/fuel_pump_shed.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Gudang pompa BBM seng pangkalan, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/generator_bunker_small.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Bunker genset beton kecil + knalpot, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/bomb_assembly_shed.sculta` | `WT=ok NM=0 B=0` | 7 | `crane_hook` | Hanggar kecil perakitan bom + hoist, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/storage_warehouse_tin.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Gudang suplai baja bergelombang, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/revetment_aircraft_earth.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tanggul pelindung pesawat U dari tanah, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/revetment_aircraft_concrete.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tanggul pelindung pesawat U dari beton, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/shelter_air_raid_entry.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pintu masuk bunker perlindungan udara, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/torpedo_storage_house.sculta` | `WT=ok NM=0 B=0` | 8 | `door_hinge_l`, `door_hinge_r` | Gudang penyimpanan torpedo + rel hoist, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/repair_shop_timber.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Bengkel perbaikan kayu pangkalan, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/watchtower_wood.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Menara jaga pantai kayu 10.4 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/watchtower_concrete_tall.sculta` | `WT=ok NM=0 B=0` | 8 | `radar_dish` | Menara observasi beton oktagonal 14.6 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/observation_post_cliff.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Pos pengamatan artileri tebing beton, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/windsock_mast_animated.sculta` | `WT=ok NM=0 B=0` | 3 | `windsock_pivot` | Tiang windsock landasan pacu 6.9 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/weather_station_box.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Stasiun cuaca Stevenson screen putih, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/flagpole_base_plinth.sculta` | `WT=ok NM=0 B=0` | 6 | `flag_cloth` | Tiang bendera plinth beton oktagonal, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/runway_beacon_light.sculta` | `WT=ok NM=0 B=0` | 4 | `drum_yaw` | Suar putar landasan pacu kisi baja, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/floodlight_pole_airfield.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tiang lampu sorot 3-kepala landasan, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/megaphone_siren_pole.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tiang sirine serangan udara & megafon, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/range_marker_board.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Papan penanda jarak tembak pantai, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/pier_dock_module.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Modul dermaga kayu 8 m + peti & drum, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/pier_corner_l_module.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Modul sudut L dermaga kayu, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/pier_ramp_slipway.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Ramp slipway sekoci dermaga, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/mooring_dolphin_timber.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tiang tambat dolphin 5-pancang berikat, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/dock_bollard_concrete.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Bollard besi ganda di plinth beton dermaga, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/cargo_shed_pier_edge.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Gudang transfer kargo tepi dermaga, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/seaplane_ramp_apron.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Apron ramp pendaratan pesawat amfibi, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/seaplane_winch_house.sculta` | `WT=ok NM=0 B=0` | 5 | `winch_drum` | Rumah derek penarik pesawat amfibi, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/boat_slip_shed.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Hanggar sekoci slipway kayu terbuka, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/tide_gauge_post.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tiang pengukur pasang surut merah-putih, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/coastal_searchlight_pit.sculta` | `WT=ok NM=0 B=0` | 4 | `drum_yaw` | Lubang karung pasir lampu sorot 150 cm, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/sandbag_wall_straight.sculta` | `WT=ok NM=0 B=0` | 1 | *(statis)* | Dinding karung pasir lurus 4 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/sandbag_wall_corner.sculta` | `WT=ok NM=0 B=0` | 1 | *(statis)* | Sudut L dinding karung pasir 90°, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/sandbag_ring_small.sculta` | `WT=ok NM=0 B=0` | 1 | *(statis)* | Cincin sarang MG karung pasir 3 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/barbed_wire_knife_rest.sculta` | `WT=ok NM=0 B=0` | 1 | *(statis)* | Rintangan kawat berduri knife-rest kayu, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/barbed_wire_concertina_5m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Kawat berduri gulung concertina 5 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/checkpoint_gate_barrier.sculta` | `WT=ok NM=0 B=0` | 5 | `boom_pivot` | Palang gerbang pos pemeriksaan merah-putih, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/guard_booth_wooden.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pos jaga kayu beratap seng, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/trench_revetment_timber.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Modul dinding parit pantai kayu 5 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/camouflage_net_canopy.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Kanopi jaring kamuflase 4 tiang, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/fire_station_shed_small.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge_l`, `door_hinge_r` | Pos pemadam kebakaran pangkalan merah, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/airfield_map_kiosk.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Kios papan peta briefing landasan, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/water_well_pump_house.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rumah pompa sumur air + tangki samping, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/latrine_hut_timber.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Gubuk utilitas latrine kayu militer, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/mess_hall_tent_large.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tenda makan kanvas besar regu PD2, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/supply_tent_canvas_a.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tenda suplai piramidal kanvas olive, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/supply_tent_canvas_b.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tenda gudang A-frame kanvas khaki + peti, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/guard_tower_steel_lattice.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Menara jaga kisi baja 4-kaki 8.6 m, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/runway_number_marker_box.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Panel penanda chevron tepi landasan, grounding `z=0.0` |
+| Fase 7 | `assets/island_props/perimeter_fence_section_5m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul pagar kawat berduri perimeter 5 m, grounding `z=0.0` |

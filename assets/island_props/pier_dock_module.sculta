@@ -1,0 +1,128 @@
+# Modular 8m Timber Naval Pier Section (4.2m W x 8.0m L x 2.45m H)
+# Facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber", color=(0.36, 0.27, 0.18), metallic=0.02, roughness=0.88)
+def m_deck(g) = g | mat("teak_deck_wood", color=(0.45, 0.35, 0.24), metallic=0.02, roughness=0.84)
+def m_piling_wet(g) = g | mat("timber_wet_dark", color=(0.19, 0.16, 0.12), metallic=0.04, roughness=0.76)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.48)
+def m_crate(g) = g | mat("crate_pine", color=(0.56, 0.44, 0.28), metallic=0.0, roughness=0.88)
+def m_olive(g) = g | mat("olive_drab", color=(0.28, 0.32, 0.22), metallic=0.22, roughness=0.68)
+
+def make_brace(p_len, p_w, p_h, ang_x, ang_y, ang_z, tx, ty, tz) = (
+    box(p_w, p_len, p_h)
+    | rot(ang_x, ang_y, ang_z)
+    | move(tx, ty, tz)
+)
+
+# 1. Heavy timber pilings grounded at z=0.0 (2 rows x 4 bents)
+_bent_ys = [-3.0, -1.0, 1.0, 3.0]
+_piles_main = [
+    cyl(0.19, 1.88, segs=16, z0=0.0, at=(sx * 1.72, py, 0.0))
+    for sx in [-1, 1] for py in _bent_ys
+]
+_fender_piles = [
+    cyl(0.20, 2.48, segs=16, z0=0.0, at=(2.02, py, 0.0))
+    for py in [-3.4, 3.4]
+]
+pilings = _piles_main | add(_fender_piles) | m_timber()
+
+# Wet/marine-stained lower piling collars grounded at z=0.0
+_wet_main = [
+    cyl(0.202, 0.72, segs=16, z0=0.0, at=(sx * 1.72, py, 0.0))
+    for sx in [-1, 1] for py in _bent_ys
+]
+_wet_fender = [
+    cyl(0.212, 0.72, segs=16, z0=0.0, at=(2.02, py, 0.0))
+    for py in [-3.4, 3.4]
+]
+piling_wet_base = _wet_main | add(_wet_fender) | m_piling_wet()
+
+# 2. Sub-deck bent caps, longitudinal stringers & diagonal X-bracing
+_cap_beams = [
+    box(3.96, 0.26, 0.24, at=(0.0, py, 1.66)) | bevel(sharp, 0.015, segs=1)
+    for py in _bent_ys
+]
+_stringers = [
+    box(0.20, 7.92, 0.22, at=(sx, 0.0, 1.82))
+    for sx in [-1.72, -0.86, 0.0, 0.86, 1.72]
+]
+# Transverse X-bracing across each bent
+_x_braces_t = [
+    box(3.56, 0.12, 0.16) | rot(0, 22, 0) | move(0.0, py + 0.22, 0.94)
+    for py in _bent_ys
+] + [
+    box(3.56, 0.12, 0.16) | rot(0, -22, 0) | move(0.0, py - 0.22, 0.94)
+    for py in _bent_ys
+]
+# Longitudinal side braces along outer bays (x = +-1.72)
+_l_braces = [
+    box(0.11, 2.28, 0.15) | rot(31, 0, 0) | move(sx * 1.90, ly, 0.96)
+    for sx in [-1, 1] for ly in [-2.0, 0.0, 2.0]
+]
+substructure = _cap_beams | add(_stringers) | add(_x_braces_t) | add(_l_braces) | m_timber()
+
+# 3. Planked timber deck (26 transverse planks) & raised side bull-rail curbs
+_plank_ys = [-3.75 + i * 0.30 for i in range(26)]
+_planks = [
+    box(4.12, 0.275, 0.075, at=(0.0, py, 1.965)) | bevel(top_rim, 0.009, segs=1)
+    for py in _plank_ys
+]
+# Curb riser blocks & side bull rails
+_curb_blocks = [
+    box(0.18, 0.34, 0.10, at=(sx * 1.93, by, 2.05))
+    for sx in [-1, 1] for by in [-3.4, -1.7, 0.0, 1.7, 3.4]
+]
+_curb_rails = [
+    box(0.20, 7.92, 0.14, at=(sx * 1.93, 0.0, 2.16)) | bevel(top_rim, 0.015, segs=1)
+    for sx in [-1, 1]
+]
+deck_timber = _planks | add(_curb_blocks) | add(_curb_rails) | m_deck()
+
+# 4. Iron piling cap straps, bolt collars, & 2 mooring bollards along +X edge
+def make_bollard(bx, by) = (
+    box(0.46, 0.72, 0.06, at=(bx, by, 2.03)) | bevel(top_rim, 0.008, segs=1)
+    | add(cyl(0.115, 0.34, segs=16, z0=2.06, at=(bx, by - 0.17, 0.0)))
+    | add(cyl(0.155, 0.075, segs=16, z0=2.36, at=(bx, by - 0.17, 0.0)))
+    | add(cyl(0.115, 0.34, segs=16, z0=2.06, at=(bx, by + 0.17, 0.0)))
+    | add(cyl(0.155, 0.075, segs=16, z0=2.36, at=(bx, by + 0.17, 0.0)))
+    | add(box(0.14, 0.34, 0.10, at=(bx, by, 2.10)))
+)
+_fender_caps = [
+    cyl(0.215, 0.08, segs=16, z0=2.45, at=(2.02, py, 0.0))
+    for py in [-3.4, 3.4]
+]
+_fender_bands = [
+    torus(0.206, 0.022, segs=20, rings=8, at=(2.02, py, 2.22))
+    for py in [-3.4, 3.4]
+]
+_pile_bands = [
+    torus(0.194, 0.018, segs=18, rings=8, at=(sx * 1.72, py, 1.56))
+    for sx in [-1, 1] for py in _bent_ys
+]
+iron_hardware = make_bollard(1.56, -2.1) | add(make_bollard(1.56, 2.1)) | add(_fender_caps) | add(_fender_bands) | add(_pile_bands) | m_iron()
+
+# 5. Deck cargo props: 2 wooden supply crates + 1 olive steel fuel drum
+_crate_1 = (
+    box(0.84, 0.84, 0.72) | bevel(sharp, 0.012, segs=1)
+    | add(box(0.88, 0.10, 0.76, at=(0.0, -0.32, 0.0)))
+    | add(box(0.88, 0.10, 0.76, at=(0.0, 0.32, 0.0)))
+    | rot(0, 0, 12) | move(-1.05, -2.65, 2.36)
+)
+_crate_2 = (
+    box(0.62, 0.62, 0.56) | bevel(sharp, 0.010, segs=1)
+    | add(box(0.66, 0.08, 0.60, at=(0.0, 0.0, 0.0)))
+    | rot(0, 0, -18) | move(-0.98, -1.78, 2.28)
+)
+cargo_crates = _crate_1 | add(_crate_2) | m_crate()
+
+_drum_body = cyl(0.29, 0.88, segs=20, z0=2.00, at=(-1.12, 2.55, 0.0))
+_drum_ribs = [
+    torus(0.296, 0.016, segs=20, rings=8, at=(-1.12, 2.55, rz))
+    for rz in [2.04, 2.30, 2.58, 2.84]
+]
+cargo_drum = _drum_body | add(_drum_ribs) | m_olive()
+
+assert grounded(pilings, z=0.0), "pier pilings must be grounded at z=0"
+assert grounded(piling_wet_base, z=0.0), "wet piling bases must be grounded at z=0"

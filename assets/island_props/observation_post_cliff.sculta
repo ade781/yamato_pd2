@@ -1,0 +1,92 @@
+# ==============================================================================
+# Cliffside Artillery Observation Bunker (observation_post_cliff)
+# ~6.8m wide x 5.2m deep x 2.95m tall | Z-up, +Y seaward visor, grounded z=0.0
+# Animation node: hatch_lid (steel rear access hatch)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_darkconc(g) = g | mat("concrete_weathered", color=(0.40, 0.39, 0.36), metallic=0.03, roughness=0.94)
+def m_steel(g)    = g | mat("forged_anchor_iron", color=(0.22, 0.24, 0.26), metallic=0.72, roughness=0.45)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.34, 0.36, 0.38), metallic=0.60, roughness=0.52)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.20), metallic=0.30, roughness=0.14)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.58, 0.28), metallic=0.84, roughness=0.30)
+
+# 1. Stepped heavy concrete foundation apron (grounded z=0.0)
+_apron = box(6.90, 5.40, 0.32, at=(0.0, 0.0, 0.16)) | bevel(top_rim, 0.06, segs=1)
+_skirt_f = box(6.50, 0.65, 0.95, at=(0.0, 2.25, 0.48)) | bevel(top_rim, 0.14, segs=1)
+_rear_pad = box(2.40, 0.95, 0.18, at=(0.0, -2.75, 0.09)) | bevel(top_rim, 0.04, segs=1)
+foundation = _apron | add(_skirt_f) | add(_rear_pad) | m_darkconc()
+
+# 2. Main battered reinforced concrete casemate body (lower apron + sloped sides)
+_lower_wall = box(6.20, 4.40, 1.15, at=(0.0, -0.05, 0.88)) | bevel(top_rim, 0.10, segs=1) | m_concrete()
+# Thick rear & side armored cheeks framing the panoramic front slit
+_rear_block = box(5.85, 2.20, 1.05, at=(0.0, -1.15, 1.88)) | bevel(sharp, 0.08, segs=1) | m_concrete()
+_cheek_l = box(0.95, 2.20, 0.95, at=(-2.45, 0.95, 1.88)) | bevel(sharp, 0.08, segs=1) | m_concrete()
+_cheek_r = box(0.95, 2.20, 0.95, at=( 2.45, 0.95, 1.88)) | bevel(sharp, 0.08, segs=1) | m_concrete()
+
+# Side concrete buttress ribs
+_buttresses = [
+    box(0.38, 0.56, 2.15, at=(sx * 3.12, by, 1.25)) | bevel(top_rim, 0.06, segs=1) | m_darkconc()
+    for sx in [-1, 1] for by in [-1.45, 0.15, 1.45]
+]
+
+# Rear entry wing walls framing hatch recess on -Y face
+_wing_l = box(0.34, 0.85, 1.85, at=(-0.92, -2.42, 1.20)) | bevel(top_rim, 0.04, segs=1) | m_darkconc()
+_wing_r = box(0.34, 0.85, 1.85, at=( 0.92, -2.42, 1.20)) | bevel(top_rim, 0.04, segs=1) | m_darkconc()
+_wing_top = box(2.18, 0.92, 0.24, at=(0.0, -2.42, 2.12)) | bevel(top_rim, 0.04, segs=1) | m_darkconc()
+_door_frame = box(1.22, 0.22, 1.66, at=(0.0, -2.28, 1.16)) | m_steel()
+
+bunker_body = (
+    _lower_wall | add(_rear_block) | add(_cheek_l) | add(_cheek_r)
+    | add(_buttresses) | add(_wing_l) | add(_wing_r) | add(_wing_top) | add(_door_frame)
+)
+
+# 3. Wide panoramic slit visor (+Y front), interior dark cavity, mullions & glass
+_visor_cavity = box(4.10, 1.35, 0.68, at=(0.0, 1.28, 1.80)) | m_glass()
+_visor_sill = box(4.65, 0.52, 0.14, at=(0.0, 1.98, 1.42)) | bevel(top_rim, 0.03, segs=1) | m_darkconc()
+_mullions = [
+    box(0.14, 0.24, 0.72, at=(mx, 1.84, 1.80)) | m_armor()
+    for mx in [-1.25, 0.0, 1.25]
+]
+# Steel armored slit shutter lip
+_slit_lip = box(4.24, 0.28, 0.08, at=(0.0, 2.02, 2.09)) | m_steel()
+visor_assembly = _visor_cavity | add(_visor_sill) | add(_mullions) | add(_slit_lip)
+
+# 4. Heavy overhanging armored brow / roof slab
+_roof_main = box(6.50, 4.95, 0.44, at=(0.0, 0.05, 2.40)) | bevel(top_rim, 0.09, segs=1) | m_concrete()
+_brow_overhang = box(6.68, 1.15, 0.34, at=(0.0, 2.38, 2.32)) | bevel(sharp, 0.06, segs=1) | m_darkconc()
+_roof_parapet_b = box(6.10, 0.36, 0.20, at=(0.0, -2.18, 2.68)) | m_darkconc()
+_roof_parapet_l = box(0.36, 4.20, 0.20, at=(-2.88, -0.10, 2.68)) | m_darkconc()
+_roof_parapet_r = box(0.36, 4.20, 0.20, at=( 2.88, -0.10, 2.68)) | m_darkconc()
+
+# Top rangefinder cupola dome & ventilator stack
+_cupola_base = cyl(0.76, 0.28, segs=18, z0=2.58, at=(-0.65, 0.35, 0.0)) | m_darkconc()
+_cupola_dome = sphere(0.68, segs=18, at=(-0.65, 0.35, 2.74)) | m_armor()
+_cupola_slit = box(0.84, 0.34, 0.14, at=(-0.65, 0.86, 2.98)) | m_glass()
+_vent_pipe = cyl(0.18, 0.44, segs=14, z0=2.58, at=(1.65, -0.85, 0.0)) | m_steel()
+_vent_cap = cone(0.34, 0.08, 0.18, segs=14, z0=2.98, at=(1.65, -0.85, 0.0)) | m_armor()
+
+roof_and_brow = (
+    _roof_main | add(_brow_overhang)
+    | add(_roof_parapet_b) | add(_roof_parapet_l) | add(_roof_parapet_r)
+    | add(_cupola_base) | add(_cupola_dome) | add(_cupola_slit)
+    | add(_vent_pipe) | add(_vent_cap)
+)
+
+# 5. Separate animated node: hatch_lid (steel rear bunker door on -Y)
+_hatch_panel = box(0.98, 0.12, 1.48, at=(0.0, -2.36, 1.14)) | bevel(sharp, 0.02, segs=1) | m_armor()
+_hatch_ribs = [
+    box(0.88, 0.06, 0.08, at=(0.0, -2.43, 0.68 + i * 0.46)) | m_steel()
+    for i in range(3)
+]
+_hatch_hinges = [
+    cyl(0.045, 0.18, segs=10, z0=0.62 + i * 0.46, at=(-0.50, -2.40, 0.0)) | m_steel()
+    for i in range(3)
+]
+_hatch_wheel = torus(0.14, 0.024, segs=12, rings=12) | rot(90, 0, 0) | move(0.18, -2.46, 1.14) | m_brass()
+hatch_lid = _hatch_panel | add(_hatch_ribs) | add(_hatch_hinges) | add(_hatch_wheel)
+
+assert grounded(foundation, z=0.0), "observation_post_cliff foundation must rest at z=0.0"

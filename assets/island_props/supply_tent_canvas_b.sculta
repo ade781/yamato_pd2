@@ -1,0 +1,101 @@
+# ==============================================================================
+# A-Frame Khaki Canvas Storage Tent with Front Crates (supply_tent_canvas_b)
+# ~3.8m x 5.4m footprint, ~3.0m tall | Z-up, +Y front entrance, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_khaki(g)    = g | mat("khaki_canvas",       color=(0.58, 0.52, 0.37), metallic=0.02, roughness=0.92)
+def m_khaki_d(g)  = g | mat("khaki_canvas_dark",  color=(0.45, 0.39, 0.27), metallic=0.02, roughness=0.94)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.42, 0.31, 0.19), metallic=0.04, roughness=0.84)
+def m_crate(g)    = g | mat("crate_plank_light",  color=(0.56, 0.44, 0.28), metallic=0.03, roughness=0.86)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.21, 0.22, 0.23), metallic=0.70, roughness=0.50)
+def m_rope(g)     = g | mat("hemp_rope",          color=(0.64, 0.56, 0.40), metallic=0.02, roughness=0.95)
+def m_dark(g)     = g | mat("tent_interior_dark", color=(0.07, 0.07, 0.05), metallic=0.02, roughness=0.98)
+
+# 1. Grounded floor cloth & wooden end sills (z=0.0)
+_floor = box(3.72, 5.28, 0.08, at=(0.0, 0.0, 0.04)) | m_khaki_d()
+_sill_f = box(3.78, 0.14, 0.10, at=(0.0, 2.60, 0.05)) | m_wood()
+_sill_b = box(3.78, 0.14, 0.10, at=(0.0, -2.60, 0.05)) | m_wood()
+tent_floor = _floor | add(_sill_f) | add(_sill_b)
+
+# 2. A-Frame khaki canvas body & ridge roof (extruded along Y)
+_aframe_poly = [
+    (-1.82, 0.06), ( 1.82, 0.06),
+    ( 1.82, 1.04), ( 0.0,  2.88),
+    (-1.82, 1.04)
+]
+_tent_shell = extrude2d(_aframe_poly, -2.60, 2.60) | rot(90, 0, 0) | m_khaki()
+
+# Overhanging eave roof cap
+_roof_poly = [
+    (-1.98, 0.96), ( 0.0,  2.96), ( 1.98, 0.96),
+    ( 1.98, 1.08), ( 0.0,  3.06), (-1.98, 1.08)
+]
+_roof_cap = extrude2d(_roof_poly, -2.74, 2.74) | rot(90, 0, 0) | m_khaki_d()
+
+# Ribbed seam bands across roof length
+_rib_poly = [
+    (-1.96, 1.04), ( 0.0,  3.02), ( 1.96, 1.04),
+    ( 1.96, 1.11), ( 0.0,  3.09), (-1.96, 1.11)
+]
+_rib_one = extrude2d(_rib_poly, -0.05, 0.05) | rot(90, 0, 0)
+_ribs = [_rib_one | move(0.0, -2.10 + i * 1.40, 0.0) | m_khaki_d() for i in range(4)]
+
+tent_body = _tent_shell | add(_roof_cap) | add(_ribs)
+
+# 3. Timber ridge beam, end poles & front entrance dark opening with parted flaps (+Y)
+_ridge_beam = cyl(0.055, 5.82, segs=10, z0=-2.91) | rot(90, 0, 0) | move(0.0, 0.0, 2.86) | m_wood()
+_end_pole_f = cyl(0.05, 2.94, segs=10, z0=0.0, at=(0.0, 2.66, 0.0)) | m_wood()
+_end_pole_b = cyl(0.05, 2.94, segs=10, z0=0.0, at=(0.0, -2.66, 0.0)) | m_wood()
+_dark_open = box(1.96, 0.14, 1.56, at=(0.0, 2.58, 0.84)) | m_dark()
+_flap_l = box(0.92, 0.06, 1.62) | rot(0, 0, -28) | move(-1.22, 2.74, 0.86) | m_khaki_d()
+_flap_r = box(0.92, 0.06, 1.62) | rot(0, 0,  28) | move( 1.22, 2.74, 0.86) | m_khaki_d()
+_flap_tie_l = cyl(0.02, 0.18, segs=6, z0=-0.09) | rot(0, 90, 0) | move(-1.42, 2.82, 0.90) | m_rope()
+_flap_tie_r = cyl(0.02, 0.18, segs=6, z0=-0.09) | rot(0, 90, 0) | move( 1.42, 2.82, 0.90) | m_rope()
+tent_frame_and_flaps = (
+    _ridge_beam | add(_end_pole_f) | add(_end_pole_b)
+    | add(_dark_open) | add(_flap_l) | add(_flap_r)
+    | add(_flap_tie_l) | add(_flap_tie_r)
+)
+
+# 4. Stacked wooden supply crates peeking out front entrance (grounded z=0.0)
+def _crate(cw, cd, ch, cx, cy, cz, yaw=0) = (
+    (box(cw, cd, ch) | bevel(sharp, 0.015, segs=1) | m_crate())
+    | add(box(cw + 0.03, 0.06, ch + 0.02, at=(0.0, cd * 0.34, 0.0)) | m_wood())
+    | add(box(cw + 0.03, 0.06, ch + 0.02, at=(0.0, -cd * 0.34, 0.0)) | m_wood())
+    | add(box(cw + 0.04, cd + 0.04, 0.045, at=(0.0, 0.0, ch * 0.32)) | m_iron())
+    | rot(0, 0, yaw) | move(cx, cy, cz)
+)
+_c1 = _crate(0.76, 0.56, 0.50, -0.44, 2.86, 0.25,  6)
+_c2 = _crate(0.68, 0.52, 0.44,  0.42, 2.78, 0.22, -8)
+_c3 = _crate(0.60, 0.48, 0.40, -0.38, 2.80, 0.70, -4)
+_c4 = _crate(0.46, 0.42, 0.34,  0.48, 3.24, 0.17, 14)
+supply_crates = _c1 | add(_c2) | add(_c3) | add(_c4) | align_z0(0.0)
+
+# 5. Guy ropes & wooden side/end stakes (grounded z=0.0)
+_rope_pairs = [
+    ((-1.90, -2.00, 1.00), (-2.68, -2.00, 0.20)),
+    ((-1.90,  0.00, 1.00), (-2.68,  0.00, 0.20)),
+    ((-1.90,  2.00, 1.00), (-2.68,  2.00, 0.20)),
+    (( 1.90, -2.00, 1.00), ( 2.68, -2.00, 0.20)),
+    (( 1.90,  0.00, 1.00), ( 2.68,  0.00, 0.20)),
+    (( 1.90,  2.00, 1.00), ( 2.68,  2.00, 0.20)),
+    (( 0.00, -2.84, 2.82), ( 0.00, -3.72, 0.22)),
+]
+guy_ropes = add([tube([p0, p1], r=0.016, segs=6) for (p0, p1) in _rope_pairs]) | m_rope()
+
+_stake_defs = [
+    (-2.68, -2.00, 0, -20), (-2.68, 0.00, 0, -20), (-2.68, 2.00, 0, -20),
+    ( 2.68, -2.00, 0,  20), ( 2.68, 0.00, 0,  20), ( 2.68, 2.00, 0,  20),
+    ( 0.00, -3.72, 22, 0),
+]
+stakes = add([
+    cyl(0.038, 0.38, segs=8, z0=0.0) | rot(rx, ry, 0) | move(sx, sy, 0.0)
+    for (sx, sy, rx, ry) in _stake_defs
+]) | m_wood() | align_z0(0.0)
+
+assert grounded(tent_floor, z=0.0), "tent_floor must rest at z=0.0"
+assert grounded(supply_crates, z=0.0), "supply_crates must rest at z=0.0"
+assert grounded(stakes, z=0.0), "stakes must rest at z=0.0"

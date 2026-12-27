@@ -1,0 +1,85 @@
+# ==============================================================================
+# Airfield Windsock Mast (windsock_mast_animated)
+# ~1.1m x 1.1m plinth x 6.9m tall | Z-up, +Y windward, grounded z=0.0
+# Animation node: windsock_pivot (rotates around Z with wind direction)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("galv_steel_mast",    color=(0.56, 0.58, 0.60), metallic=0.78, roughness=0.38)
+def m_dark(g)     = g | mat("forged_anchor_iron", color=(0.24, 0.26, 0.28), metallic=0.74, roughness=0.44)
+def m_orange(g)   = g | mat("windsock_orange",    color=(0.88, 0.30, 0.06), metallic=0.04, roughness=0.72)
+def m_white(g)    = g | mat("windsock_white",     color=(0.90, 0.89, 0.85), metallic=0.04, roughness=0.76)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.84, 0.62, 0.12), metallic=0.08, roughness=0.64)
+
+# 1. Bolted concrete plinth (grounded z=0.0)
+_plinth_base = box(1.12, 1.12, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.04, segs=1) | m_concrete()
+_plinth_cap = cyl(0.46, 0.18, segs=8, z0=0.26) | rot(0, 0, 22.5) | m_hazard()
+_flange_plate = cyl(0.32, 0.05, segs=16, z0=0.43) | m_dark()
+_bolts = [
+    cyl(0.028, 0.07, segs=6, z0=0.47, at=(
+        0.24 * cos(i * pi / 4.0),
+        0.24 * sin(i * pi / 4.0),
+        0.0
+    )) | m_dark()
+    for i in range(8)
+]
+_gussets = [
+    box(0.03, 0.18, 0.34) | rot(0, 0, i * 90) | move(
+        0.16 * cos(i * pi / 2.0),
+        0.16 * sin(i * pi / 2.0),
+        0.64
+    ) | m_dark()
+    for i in range(4)
+]
+plinth = _plinth_base | add(_plinth_cap) | add(_flange_plate) | add(_bolts) | add(_gussets)
+
+# 2. Telescoping galvanized steel mast (z=0.46..6.72)
+_sec1 = cyl(0.095, 2.95, segs=16, z0=0.46) | m_steel()
+_col1 = cyl(0.125, 0.12, segs=16, z0=3.36) | m_dark()
+_sec2 = cyl(0.072, 2.05, segs=16, z0=3.44) | m_steel()
+_col2 = cyl(0.098, 0.10, segs=16, z0=5.44) | m_dark()
+_sec3 = cyl(0.052, 1.24, segs=16, z0=5.50) | m_steel()
+_swivel_cap = cyl(0.078, 0.16, segs=14, z0=6.68) | m_dark()
+
+# Side electrical junction box & conduit at lower mast
+_jbox = box(0.16, 0.22, 0.28, at=(0.17, 0.0, 1.38)) | bevel(sharp, 0.02, segs=1) | m_dark()
+_conduit = cyl(0.018, 0.96, segs=8, z0=0.44, at=(0.13, 0.0, 0.0)) | m_dark()
+
+mast = _sec1 | add(_col1) | add(_sec2) | add(_col2) | add(_sec3) | add(_swivel_cap) | add(_jbox) | add(_conduit)
+
+# 3. Separate animated node: windsock_pivot (rotates around Z at z=6.78)
+_pin = cyl(0.028, 0.26, segs=12, z0=6.80) | m_dark()
+_hub = cyl(0.068, 0.12, segs=14, z0=6.86) | m_dark()
+
+# Wire mouth hoop positioned at y=-0.42, z=6.88 (opening facing +Y windward)
+_hoop = torus(0.30, 0.018, segs=14, rings=20) | rot(90, 0, 0) | move(0.0, -0.44, 6.82) | m_dark()
+
+# 4 bridle arms connecting swivel hub to wire mouth hoop
+_bridle = [
+    cyl(0.012, 0.52) | rot(-90, 0, 0) | move(
+        0.26 * cos(i * pi / 2.0),
+        -0.20,
+        6.84 + 0.20 * sin(i * pi / 2.0)
+    ) | m_dark()
+    for i in range(4)
+]
+
+# 5-band alternating orange-white tapered fabric windsock streaming toward -Y with slight droop
+_b1 = cone(0.30, 0.265, 0.45, segs=18) | rot(96, 0, 0) | move(0.0, -0.44, 6.82) | m_orange()
+_b2 = cone(0.265, 0.23, 0.45, segs=18) | rot(98, 0, 0) | move(0.0, -0.86, 6.76) | m_white()
+_b3 = cone(0.23, 0.195, 0.45, segs=18) | rot(100, 0, 0) | move(0.0, -1.28, 6.68) | m_orange()
+_b4 = cone(0.195, 0.16, 0.45, segs=18) | rot(102, 0, 0) | move(0.0, -1.70, 6.59) | m_white()
+_b5 = cone(0.16, 0.125, 0.44, segs=18) | rot(104, 0, 0) | move(0.0, -2.11, 6.49) | m_orange()
+
+# Tail hem ring accent seated flush on end of band 5
+_tail_ring = torus(0.128, 0.016, segs=10, rings=16) | rot(104, 0, 0) | move(0.0, -2.31, 6.44) | m_dark()
+
+windsock_pivot = (
+    _pin | add(_hub) | add(_hoop) | add(_bridle)
+    | add(_b1) | add(_b2) | add(_b3) | add(_b4) | add(_b5) | add(_tail_ring)
+)
+
+assert grounded(plinth, z=0.0), "windsock_mast_animated plinth must rest at z=0.0"

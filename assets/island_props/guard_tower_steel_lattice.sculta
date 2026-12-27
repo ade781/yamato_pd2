@@ -1,0 +1,113 @@
+# ==============================================================================
+# Tall 4-Leg X-Braced Steel Lattice Airbase Guard Tower
+# (guard_tower_steel_lattice)
+# ~3.4m x 3.4m base, ~8.5m tall | Z-up, +Y front spotlight, grounded z=0.0
+# Animation node: yaw_pivot (spotlight swivel mount)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.39), metallic=0.62, roughness=0.52)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.72, roughness=0.46)
+def m_roof(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.33), metallic=0.58, roughness=0.56)
+def m_glass(g) = g | mat("bridge_glass_dark",  color=(0.12, 0.16, 0.19), metallic=0.25, roughness=0.18)
+def m_brass(g) = g | mat("naval_brass",        color=(0.74, 0.58, 0.26), metallic=0.85, roughness=0.34)
+
+# Helper to compute tapered tower leg half-width at height z (0.34..5.60)
+def _hw(z) = 1.50 - (z - 0.34) * ((1.50 - 1.02) / (5.60 - 0.34))
+
+# 1. Concrete corner footing pads & steel anchor plates (grounded z=0.0)
+_pads = [
+    box(0.58, 0.58, 0.36, at=(sx * 1.50, sy * 1.50, 0.18)) | m_conc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_plates = [
+    box(0.32, 0.32, 0.06, at=(sx * 1.50, sy * 1.50, 0.39)) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+footings = add(_pads) | add(_plates)
+
+# 2. 4 corner sloped legs, 3 horizontal girt tiers & X-bracing on all 4 faces
+_legs = [
+    tube([(sx * _hw(0.34), sy * _hw(0.34), 0.36), (sx * _hw(5.60), sy * _hw(5.60), 5.60)], r=0.075, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_zs = [0.38, 2.12, 3.86, 5.56]
+_girts_x = [
+    tube([(-_hw(z), sy * _hw(z), z), (_hw(z), sy * _hw(z), z)], r=0.045, segs=6)
+    for z in _zs[1:] for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * _hw(z), -_hw(z), z), (sx * _hw(z), _hw(z), z)], r=0.045, segs=6)
+    for z in _zs[1:] for sx in [-1, 1]
+]
+_xbr_front_back = [
+    tube([(-_hw(z0), sy * _hw(z0), z0), ( _hw(z1), sy * _hw(z1), z1)], r=0.032, segs=6)
+    for (z0, z1) in [(0.38, 2.12), (2.12, 3.86), (3.86, 5.56)] for sy in [-1, 1]
+] + [
+    tube([( _hw(z0), sy * _hw(z0), z0), (-_hw(z1), sy * _hw(z1), z1)], r=0.032, segs=6)
+    for (z0, z1) in [(0.38, 2.12), (2.12, 3.86), (3.86, 5.56)] for sy in [-1, 1]
+]
+_xbr_left_right = [
+    tube([(sx * _hw(z0), -_hw(z0), z0), (sx * _hw(z1),  _hw(z1), z1)], r=0.032, segs=6)
+    for (z0, z1) in [(0.38, 2.12), (2.12, 3.86), (3.86, 5.56)] for sx in [-1, 1]
+] + [
+    tube([(sx * _hw(z0),  _hw(z0), z0), (sx * _hw(z1), -_hw(z1), z1)], r=0.032, segs=6)
+    for (z0, z1) in [(0.38, 2.12), (2.12, 3.86), (3.86, 5.56)] for sx in [-1, 1]
+]
+lattice_frame = add(_legs) | add(_girts_x) | add(_girts_y) | add(_xbr_front_back) | add(_xbr_left_right) | m_steel()
+
+# 3. External steel ladder on +X face (grounded z=0.0 up to platform z=5.65)
+_lad_rail_a = tube([(_hw(0.34) + 0.24, -0.24, 0.0), (_hw(5.60) + 0.20, -0.24, 6.25)], r=0.028, segs=6)
+_lad_rail_b = tube([(_hw(0.34) + 0.24,  0.24, 0.0), (_hw(5.60) + 0.20,  0.24, 6.25)], r=0.028, segs=6)
+_lad_rungs = [
+    tube([(1.74 - i * 0.031, -0.24, 0.34 + i * 0.36), (1.74 - i * 0.031, 0.24, 0.34 + i * 0.36)], r=0.020, segs=6)
+    for i in range(16)
+]
+_lad_brackets = [
+    tube([(_hw(z), sy * 0.24, z), (_hw(z) + 0.22, sy * 0.24, z)], r=0.022, segs=6)
+    for z in [1.4, 2.9, 4.4, 5.56] for sy in [-1, 1]
+]
+ladder = _lad_rail_a | add(_lad_rail_b) | add(_lad_rungs) | add(_lad_brackets) | m_dark() | align_z0(0.0)
+
+# 4. Enclosed railing platform deck (z=5.60) + kickplates + roof posts
+_deck = box(2.38, 2.38, 0.16, at=(0.0, 0.0, 5.64)) | m_dark()
+_kick_f = box(2.34, 0.06, 0.96, at=(0.0,  1.16, 6.18)) | m_steel()
+_kick_b = box(2.34, 0.06, 0.96, at=(0.0, -1.16, 6.18)) | m_steel()
+_kick_l = box(0.06, 2.34, 0.96, at=(-1.16, 0.0, 6.18)) | m_steel()
+_kick_r_a = box(0.06, 0.80, 0.96, at=(1.16, -0.77, 6.18)) | m_steel()
+_kick_r_b = box(0.06, 0.80, 0.96, at=(1.16,  0.77, 6.18)) | m_steel()
+# Handrail bars above kickplates
+_rail_f = tube([(-1.16,  1.16, 6.72), ( 1.16,  1.16, 6.72)], r=0.032, segs=6) | m_dark()
+_rail_b = tube([(-1.16, -1.16, 6.72), ( 1.16, -1.16, 6.72)], r=0.032, segs=6) | m_dark()
+_rail_l = tube([(-1.16, -1.16, 6.72), (-1.16,  1.16, 6.72)], r=0.032, segs=6) | m_dark()
+_corner_posts = [
+    box(0.11, 0.11, 2.22, at=(sx * 1.10, sy * 1.10, 6.80)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+platform_box = (
+    _deck | add(_kick_f) | add(_kick_b) | add(_kick_l)
+    | add(_kick_r_a) | add(_kick_r_b)
+    | add(_rail_f) | add(_rail_b) | add(_rail_l)
+    | add(_corner_posts)
+)
+
+# 5. Low-pitched hip steel roof (z=7.84..8.56)
+_roof_eave = box(2.86, 2.86, 0.10, at=(0.0, 0.0, 7.88)) | m_roof()
+_roof_hip = cone(2.04, 0.24, 0.62, segs=4, z0=7.92) | rot(0, 0, 45) | m_roof()
+_roof_cap = cyl(0.14, 0.14, segs=8, z0=8.48) | m_dark()
+tower_roof = _roof_eave | add(_roof_hip) | add(_roof_cap)
+
+# 6. Mounted spotlight stub on front rail (yaw_pivot animation node)
+_spot_base = cyl(0.09, 0.18, segs=10, z0=6.68, at=(0.0, 1.16, 0.0)) | m_dark()
+_spot_yoke_l = box(0.04, 0.08, 0.24, at=(-0.18, 1.16, 6.96)) | m_dark()
+_spot_yoke_r = box(0.04, 0.08, 0.24, at=( 0.18, 1.16, 6.96)) | m_dark()
+_spot_drum = cyl(0.16, 0.34, segs=14, z0=-0.16) | rot(90, 0, 0) | move(0.0, 1.22, 7.04) | m_dark()
+_spot_bezel = torus(0.16, 0.022, segs=14, rings=8) | rot(90, 0, 0) | move(0.0, 1.38, 7.04) | m_brass()
+_spot_lens = cyl(0.14, 0.04, segs=14, z0=-0.02) | rot(90, 0, 0) | move(0.0, 1.37, 7.04) | m_glass()
+yaw_pivot = _spot_base | add(_spot_yoke_l) | add(_spot_yoke_r) | add(_spot_drum) | add(_spot_bezel) | add(_spot_lens)
+
+assert grounded(footings, z=0.0), "footings must rest at z=0.0"
+assert grounded(ladder, z=0.0), "ladder must rest at z=0.0"

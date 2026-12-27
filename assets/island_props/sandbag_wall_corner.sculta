@@ -1,0 +1,71 @@
+# ==============================================================================
+# 90-Degree Corner Sandbag Wall Module (sandbag_wall_corner)
+# ~2.6m x 2.6m L-shape x 1.16m tall | Z-up, corner apex at (0,0), grounded z=0.0
+# Arms extend along +X and -Y for clean modular snapping.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bag(g)  = g | mat("sandbag_burlap", color=(0.59, 0.50, 0.35), metallic=0.02, roughness=0.95)
+def m_bag2(g) = g | mat("sandbag_tan",    color=(0.53, 0.45, 0.31), metallic=0.02, roughness=0.96)
+def m_wood(g) = g | mat("wood_timber",    color=(0.40, 0.29, 0.18), metallic=0.02, roughness=0.86)
+
+# Interlocking L-shaped timber mudsill base flush at z=0.0
+_sill_x = box(2.58, 0.68, 0.05, at=(0.95, 0.0, 0.025)) | bevel(sharp, 0.01, segs=1) | m_wood()
+_sill_y = box(0.68, 2.58, 0.05, at=(0.0, -0.95, 0.025)) | bevel(sharp, 0.01, segs=1) | m_wood()
+
+def _bag_x(x, y, z) = (
+    sphere(0.24, segs=10, rings=7)
+    | scale(1.38, 0.88, 0.58)
+    | move(x, y, z)
+)
+def _bag_y(x, y, z) = (
+    sphere(0.24, segs=10, rings=7)
+    | scale(0.88, 1.38, 0.58)
+    | move(x, y, z)
+)
+
+# 4 staggered courses with interlocking corner headers on alternating rows
+_x_c0 = add([_bag_x(0.18 + k * 0.54, sy * 0.16, 0.16) for k in range(4) for sy in [-1, 1]]) | m_bag()
+_y_c0 = add([_bag_y(sx * 0.16, -0.56 - k * 0.54, 0.16) for k in range(3) for sx in [-1, 1]]) | m_bag()
+
+_x_c1 = add([_bag_x(0.56 + k * 0.54, sy * 0.14, 0.40) for k in range(3) for sy in [-1, 1]]) | m_bag2()
+_y_c1 = add([_bag_y(sx * 0.14, -0.18 - k * 0.54, 0.40) for k in range(4) for sx in [-1, 1]]) | m_bag2()
+
+_x_c2 = add([_bag_x(0.18 + k * 0.54, sy * 0.12, 0.64) for k in range(4) for sy in [-1, 1]]) | m_bag()
+_y_c2 = add([_bag_y(sx * 0.12, -0.56 - k * 0.54, 0.64) for k in range(3) for sx in [-1, 1]]) | m_bag()
+
+_x_c3 = add([_bag_x(0.56 + k * 0.54, sy * 0.10, 0.88) for k in range(3) for sy in [-1, 1]]) | m_bag2()
+_y_c3 = add([_bag_y(sx * 0.10, -0.18 - k * 0.54, 0.88) for k in range(4) for sx in [-1, 1]]) | m_bag2()
+
+# Wing end-cap bags
+_caps_x = add([_bag_y(2.04, 0.0, 0.16 + r * 0.24) for r in range(4)]) | m_bag()
+_caps_y = add([_bag_x(0.0, -2.04, 0.16 + r * 0.24) for r in range(4)]) | m_bag2()
+
+# Timber top cap reinforcement planks joining cleanly at corner
+_cap_x = box(2.54, 0.56, 0.075, at=(0.98, 0.0, 1.005)) | bevel(sharp, 0.015, segs=1) | m_wood()
+_cap_y = box(0.56, 2.54, 0.075, at=(0.0, -0.98, 1.005)) | bevel(sharp, 0.015, segs=1) | m_wood()
+
+# Corner & wing vertical reinforcement timber stakes (grounded z=0.0)
+_stakes = [
+    cyl(0.044, 1.16, segs=8, z0=0.0, at=(-0.36, 0.36, 0.0)) | m_wood(),
+    cyl(0.042, 1.16, segs=8, z0=0.0, at=(0.36, -0.36, 0.0)) | m_wood(),
+    cyl(0.042, 1.16, segs=8, z0=0.0, at=(1.55, 0.35, 0.0)) | m_wood(),
+    cyl(0.042, 1.16, segs=8, z0=0.0, at=(1.55, -0.35, 0.0)) | m_wood(),
+    cyl(0.042, 1.16, segs=8, z0=0.0, at=(0.35, -1.55, 0.0)) | m_wood(),
+    cyl(0.042, 1.16, segs=8, z0=0.0, at=(-0.35, -1.55, 0.0)) | m_wood()
+]
+
+sandbag_wall_corner = (
+    _sill_x | add(_sill_y)
+    | add(_x_c0) | add(_y_c0)
+    | add(_x_c1) | add(_y_c1)
+    | add(_x_c2) | add(_y_c2)
+    | add(_x_c3) | add(_y_c3)
+    | add(_caps_x) | add(_caps_y)
+    | add(_cap_x) | add(_cap_y)
+    | add(_stakes)
+)
+
+assert grounded(sandbag_wall_corner, z=0.0), "Corner sandbag wall must rest cleanly at z=0.0"

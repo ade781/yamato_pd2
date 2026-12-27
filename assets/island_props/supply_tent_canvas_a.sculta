@@ -1,0 +1,93 @@
+# ==============================================================================
+# Medium Olive Canvas Pyramidal Military Supply Tent (supply_tent_canvas_a)
+# ~4.8m x 4.8m footprint, ~3.6m tall | Z-up, +Y front entrance, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_canvas(g)   = g | mat("olive_drab",         color=(0.34, 0.37, 0.24), metallic=0.02, roughness=0.92)
+def m_canvas_d(g) = g | mat("olive_canvas_dark",  color=(0.24, 0.27, 0.17), metallic=0.02, roughness=0.94)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.44, 0.33, 0.21), metallic=0.04, roughness=0.84)
+def m_rope(g)     = g | mat("hemp_rope",          color=(0.62, 0.54, 0.38), metallic=0.02, roughness=0.95)
+def m_dark(g)     = g | mat("tent_interior_dark", color=(0.08, 0.08, 0.06), metallic=0.02, roughness=0.98)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.22, 0.23, 0.24), metallic=0.68, roughness=0.52)
+
+# 1. Ground cloth skirt & base trim (grounded z=0.0)
+_base_pad = box(4.62, 4.62, 0.08, at=(0.0, 0.0, 0.04)) | m_canvas_d()
+_sill = box(1.36, 0.18, 0.12, at=(0.0, 2.34, 0.06)) | m_wood()
+tent_base = _base_pad | add(_sill)
+
+# 2. Lower vertical canvas walls (z=0.06..1.68) with subtle corner & mid seam trims
+_walls_core = box(4.46, 4.46, 1.62, at=(0.0, 0.0, 0.87)) | bevel(sharp, 0.03, segs=1) | m_canvas()
+_corner_seams = [
+    box(0.10, 0.10, 1.64, at=(sx * 2.24, sy * 2.24, 0.88)) | m_canvas_d()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Subtle side canvas flap seams on left/right/rear
+_side_flaps = [
+    box(0.06, 1.12, 1.38, at=(sx * 2.25, 0.0, 0.86)) | m_canvas_d()
+    for sx in [-1, 1]
+]
+_rear_flap = box(1.12, 0.06, 1.38, at=(0.0, -2.25, 0.86)) | m_canvas_d()
+tent_walls = _walls_core | add(_corner_seams) | add(_side_flaps) | add(_rear_flap)
+
+# 3. Pyramidal canvas roof (eaves z=1.62..3.48) + valance skirt + center finial cap
+_pyr_pts = [
+    (-2.48, -2.48, 1.62), ( 2.48, -2.48, 1.62),
+    ( 2.48,  2.48, 1.62), (-2.48,  2.48, 1.62),
+    ( 0.0,   0.0,  3.48)
+]
+_roof_body = cone(3.48, 0.16, 1.88, segs=4, z0=1.62) | rot(0, 0, 45) | m_canvas()
+_eave_skirt = cone(3.52, 3.44, 0.20, segs=4, z0=1.48) | rot(0, 0, 45) | m_canvas_d()
+_cap_cone = cone(0.26, 0.06, 0.24, segs=8, z0=3.40) | m_canvas_d()
+_pole_tip = cyl(0.045, 0.28, segs=10, z0=3.48) | m_wood()
+_finial = sphere(0.065, segs=10, rings=8) | move(0.0, 0.0, 3.76) | m_iron()
+tent_roof = _roof_body | add(_eave_skirt) | add(_cap_cone) | add(_pole_tip) | add(_finial)
+
+# 4. Wooden entrance frame, recessed dark doorway & parted front flaps (+Y)
+_door_recess = box(1.10, 0.14, 1.56, at=(0.0, 2.24, 0.84)) | m_dark()
+_post_l = box(0.11, 0.13, 1.72, at=(-0.60, 2.31, 0.86)) | m_wood()
+_post_r = box(0.11, 0.13, 1.72, at=( 0.60, 2.31, 0.86)) | m_wood()
+_lintel = box(1.42, 0.15, 0.12, at=(0.0, 2.31, 1.69)) | m_wood()
+_flap_l = box(0.58, 0.06, 1.52) | rot(0, 0, -28) | move(-0.76, 2.40, 0.84) | m_canvas_d()
+_flap_r = box(0.58, 0.06, 1.52) | rot(0, 0,  28) | move( 0.76, 2.40, 0.84) | m_canvas_d()
+_aw_flap = box(1.46, 0.56, 0.05) | rot(-18, 0, 0) | move(0.0, 2.58, 1.70) | m_canvas_d()
+_aw_post_l = cyl(0.035, 1.64, segs=8, z0=0.0, at=(-0.64, 2.82, 0.0)) | m_wood()
+_aw_post_r = cyl(0.035, 1.64, segs=8, z0=0.0, at=( 0.64, 2.82, 0.0)) | m_wood()
+entrance_frame = (
+    _door_recess | add(_post_l) | add(_post_r) | add(_lintel)
+    | add(_flap_l) | add(_flap_r) | add(_aw_flap)
+    | add(_aw_post_l) | add(_aw_post_r)
+)
+
+# 5. Corner & mid-side guy ropes + angled wooden stakes (grounded z=0.0)
+_rope_pairs = [
+    ((-2.38, -2.38, 1.56), (-3.28, -3.28, 0.24)),
+    (( 2.38, -2.38, 1.56), ( 3.28, -3.28, 0.24)),
+    (( 2.38,  2.38, 1.56), ( 3.28,  3.28, 0.24)),
+    ((-2.38,  2.38, 1.56), (-3.28,  3.28, 0.24)),
+    ((-2.40,  0.00, 1.56), (-3.45,  0.00, 0.24)),
+    (( 2.40,  0.00, 1.56), ( 3.45,  0.00, 0.24)),
+    (( 0.00, -2.40, 1.56), ( 0.00, -3.45, 0.24)),
+]
+_ropes = [tube([p0, p1], r=0.018, segs=6) for (p0, p1) in _rope_pairs]
+guy_ropes = add(_ropes) | m_rope()
+
+_stake_defs = [
+    (-3.28, -3.28,  18, -18),
+    ( 3.28, -3.28,  18,  18),
+    ( 3.28,  3.28, -18,  18),
+    (-3.28,  3.28, -18, -18),
+    (-3.45,  0.00,   0, -22),
+    ( 3.45,  0.00,   0,  22),
+    ( 0.00, -3.45,  22,   0),
+]
+_stakes = [
+    cyl(0.042, 0.42, segs=8, z0=0.0) | rot(rx, ry, 0) | move(sx, sy, 0.0)
+    for (sx, sy, rx, ry) in _stake_defs
+]
+corner_stakes = add(_stakes) | m_wood() | align_z0(0.0)
+
+assert grounded(tent_base, z=0.0), "tent_base must rest at z=0.0"
+assert grounded(corner_stakes, z=0.0), "corner_stakes must rest at z=0.0"

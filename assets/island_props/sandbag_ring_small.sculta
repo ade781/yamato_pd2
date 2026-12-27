@@ -1,0 +1,53 @@
+# ==============================================================================
+# Small Circular Sandbag Nest Ring (sandbag_ring_small)
+# ~3.0m outer diameter x 1.12m tall | Z-up, +Y front arc, rear gap at -Y
+# Includes slatted wooden duckboard floor & ready ammo crates, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bag(g)  = g | mat("sandbag_burlap", color=(0.59, 0.50, 0.35), metallic=0.02, roughness=0.95)
+def m_bag2(g) = g | mat("sandbag_tan",    color=(0.53, 0.45, 0.31), metallic=0.02, roughness=0.96)
+def m_wood(g) = g | mat("wood_timber",    color=(0.40, 0.29, 0.18), metallic=0.02, roughness=0.86)
+def m_dark(g) = g | mat("wood_dark",      color=(0.28, 0.20, 0.13), metallic=0.02, roughness=0.90)
+
+# 1. Grounded slatted wooden duckboard floor (sleepers at z=0.0, slats above)
+_sleepers = [
+    box(0.08, 1.88, 0.06, at=(sx * 0.52, 0.0, 0.03)) | m_dark()
+    for sx in [-1, 0, 1]
+]
+def _slat_w(y) = 2.0 * sqrt(max(0.04, 1.04 * 1.04 - y * y))
+_slats = [
+    box(_slat_w(sy * 0.21), 0.15, 0.035, at=(0.0, sy * 0.21, 0.075)) | bevel(sharp, 0.008, segs=1) | m_wood()
+    for sy in [-4, -3, -2, -1, 0, 1, 2, 3, 4]
+]
+# Ready ammo crates resting on duckboard floor inside front-right quadrant
+_ammo_a = box(0.46, 0.28, 0.26) | bevel(sharp, 0.015, segs=1) | rot(0, 0, -24) | move(0.48, 0.44, 0.22) | m_dark()
+_ammo_b = box(0.40, 0.24, 0.22) | bevel(sharp, 0.015, segs=1) | rot(0, 0, 18) | move(-0.52, 0.42, 0.20) | m_dark()
+_duckboard_floor = add(_sleepers) | add(_slats) | add(_ammo_a) | add(_ammo_b)
+
+# 2. Compact 3.0m outer diameter sandbag ring (center radius 1.24m, rear gap at -Y 242..298 deg)
+def _sbag(r, ang, z) = (
+    sphere(0.24, segs=10, rings=7)
+    | scale(1.42, 0.88, 0.56)
+    | rot(0, 0, ang + 90)
+    | move(r * cos(ang * pi / 180.0), r * sin(ang * pi / 180.0), z)
+)
+_ring_c0 = add([_sbag(1.24, -56.0 + k * 22.8, 0.14) for k in range(13)]) | m_bag()
+_ring_c1 = add([_sbag(1.25, -56.0 + k * 22.8 + 10.5, 0.38) for k in range(13)]) | m_bag2()
+_ring_c2 = add([_sbag(1.20, -56.0 + k * 22.8, 0.62) for k in range(13)]) | m_bag()
+_ring_c3 = add([_sbag(1.21, -56.0 + k * 22.8 + 10.5, 0.86) for k in range(13)]) | m_bag2()
+_cheek_l = add([_sbag(1.18, 240, 0.14 + row * 0.24) for row in range(4)]) | m_bag2()
+_cheek_r = add([_sbag(1.18, 300, 0.14 + row * 0.24) for row in range(4)]) | m_bag()
+# Front timber firing-rest shelf across +Y rim
+_rest_shelf = box(0.92, 0.34, 0.06, at=(0.0, 1.20, 0.985)) | bevel(sharp, 0.012, segs=1) | m_wood()
+
+sandbag_ring_small = (
+    _duckboard_floor
+    | add(_ring_c0) | add(_ring_c1) | add(_ring_c2) | add(_ring_c3)
+    | add(_cheek_l) | add(_cheek_r)
+    | add(_rest_shelf)
+)
+
+assert grounded(sandbag_ring_small, z=0.0), "Small sandbag ring must rest cleanly at z=0.0"

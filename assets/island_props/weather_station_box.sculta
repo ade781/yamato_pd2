@@ -1,0 +1,112 @@
+# ==============================================================================
+# Stevenson Screen Meteorological Shelter Box (weather_station_box)
+# ~1.05m wide x 0.90m deep x 2.02m tall | Z-up, +Y door front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_white(g)    = g | mat("stevenson_white",   color=(0.90, 0.89, 0.86), metallic=0.02, roughness=0.72)
+def m_trim(g)     = g | mat("stevenson_trim",    color=(0.78, 0.77, 0.74), metallic=0.04, roughness=0.76)
+def m_concrete(g) = g | mat("concrete_grey",     color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_brass(g)    = g | mat("naval_brass",       color=(0.74, 0.58, 0.28), metallic=0.84, roughness=0.28)
+def m_dark(g)     = g | mat("interior_recess",   color=(0.14, 0.15, 0.16), metallic=0.10, roughness=0.85)
+def m_copper(g)   = g | mat("rain_gauge_copper", color=(0.64, 0.36, 0.22), metallic=0.78, roughness=0.38)
+
+# 1. Four concrete corner footing pads (grounded cleanly at z=0.0)
+_pads = [
+    box(0.24, 0.24, 0.10, at=(sx * 0.42, sy * 0.34, 0.05)) | bevel(top_rim, 0.02, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+footings = add(_pads) | m_concrete()
+
+# 2. Braced white timber stand legs (z=0.10..1.14)
+_legs = [
+    box(0.068, 0.068, 1.06, at=(sx * 0.38, sy * 0.30, 0.62)) | m_white()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Lower & upper horizontal cross-rails
+_rails_x = [
+    box(0.76, 0.048, 0.06, at=(0.0, sy * 0.30, rz)) | m_trim()
+    for sy in [-1, 1] for rz in [0.34, 1.02]
+]
+_rails_y = [
+    box(0.048, 0.60, 0.06, at=(sx * 0.38, 0.0, rz)) | m_trim()
+    for sx in [-1, 1] for rz in [0.34, 1.02]
+]
+# Diagonal X-bracing on left & right sides
+_xbrace_y = [
+    box(0.032, 0.042, 0.90) | rot(s * 42, 0, 0) | move(sx * 0.38, 0.0, 0.68) | m_trim()
+    for sx in [-1, 1] for s in [-1, 1]
+]
+# Support shelf platform under the screen box
+_shelf = box(0.92, 0.74, 0.06, at=(0.0, 0.0, 1.12)) | bevel(top_rim, 0.015, segs=1) | m_white()
+
+stand_frame = add(_legs) | add(_rails_x) | add(_rails_y) | add(_xbrace_y) | add(_shelf)
+
+# 3. Louvered white Stevenson screen box (z=1.15..1.80)
+# Dark recessed interior core so louver gaps show deep realistic shadow contrast
+_core = box(0.74, 0.56, 0.58, at=(0.0, 0.0, 1.47)) | m_dark()
+# Thick corner vertical stiles
+_stiles = [
+    box(0.085, 0.085, 0.66, at=(sx * 0.39, sy * 0.30, 1.48)) | m_white()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_box_bot = box(0.86, 0.68, 0.06, at=(0.0, 0.0, 1.18)) | m_white()
+_box_top = box(0.86, 0.68, 0.06, at=(0.0, 0.0, 1.78)) | m_white()
+
+# Louver slats (8 angled slats per side)
+_louvers_f = [
+    box(0.72, 0.075, 0.026) | rot(-26, 0, 0) | move(0.0, 0.31, 1.24 + i * 0.068) | m_white()
+    for i in range(8)
+]
+_louvers_b = [
+    box(0.72, 0.075, 0.026) | rot(26, 0, 0) | move(0.0, -0.31, 1.24 + i * 0.068) | m_white()
+    for i in range(8)
+]
+_louvers_l = [
+    box(0.075, 0.54, 0.026) | rot(0, -26, 0) | move(-0.39, 0.0, 1.24 + i * 0.068) | m_white()
+    for i in range(8)
+]
+_louvers_r = [
+    box(0.075, 0.54, 0.026) | rot(0, 26, 0) | move( 0.39, 0.0, 1.24 + i * 0.068) | m_white()
+    for i in range(8)
+]
+
+# Front instrument door frame border + brass latch & hinges on +Y face
+_door_frame_l = box(0.05, 0.04, 0.56, at=(-0.34, 0.35, 1.48)) | m_trim()
+_door_frame_r = box(0.05, 0.04, 0.56, at=( 0.34, 0.35, 1.48)) | m_trim()
+_latch = box(0.055, 0.035, 0.09, at=(0.33, 0.37, 1.48)) | m_brass()
+_hinges = [
+    box(0.06, 0.03, 0.05, at=(-0.35, 0.365, hz)) | m_brass()
+    for hz in [1.32, 1.64]
+]
+# Instrument slit accent at upper front door
+_inst_slit = box(0.32, 0.045, 0.065, at=(0.0, 0.345, 1.60)) | m_dark()
+_inst_dial = cyl(0.022, 0.025, segs=12) | rot(90, 0, 0) | move(0.0, 0.345, 1.60) | m_brass()
+
+screen_box = (
+    _core | add(_stiles) | add(_box_bot) | add(_box_top)
+    | add(_louvers_f) | add(_louvers_b) | add(_louvers_l) | add(_louvers_r)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_latch) | add(_hinges)
+    | add(_inst_slit) | add(_inst_dial)
+)
+
+# 4. Double-pitched vented roof cap (inner roof + spacer blocks + outer overhanging gable)
+_roof_inner = box(0.92, 0.74, 0.04, at=(0.0, 0.0, 1.82)) | m_trim()
+_spacers = [
+    box(0.08, 0.08, 0.06, at=(sx * 0.34, sy * 0.24, 1.86)) | m_trim()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_roof_slope_l = box(0.58, 0.90, 0.048) | rot(0, -14, 0) | move(-0.27, 0.0, 1.94) | m_white()
+_roof_slope_r = box(0.58, 0.90, 0.048) | rot(0,  14, 0) | move( 0.27, 0.0, 1.94) | m_white()
+_roof_ridge = box(0.11, 0.92, 0.055, at=(0.0, 0.0, 2.02)) | m_trim()
+roof_cap = _roof_inner | add(_spacers) | add(_roof_slope_l) | add(_roof_slope_r) | add(_roof_ridge)
+
+# 5. Side-mounted copper rain gauge cylinder on right leg
+_rg_bracket = box(0.14, 0.05, 0.04, at=(0.45, 0.30, 0.88)) | m_trim()
+_rg_body = cyl(0.055, 0.28, segs=14, z0=0.78, at=(0.51, 0.30, 0.0)) | m_copper()
+_rg_funnel = cone(0.055, 0.072, 0.06, segs=14, z0=1.05, at=(0.51, 0.30, 0.0)) | m_brass()
+rain_gauge = _rg_bracket | add(_rg_body) | add(_rg_funnel)
+
+assert grounded(footings, z=0.0), "weather_station_box footings must rest at z=0.0"

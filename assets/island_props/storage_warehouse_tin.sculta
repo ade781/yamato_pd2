@@ -1,0 +1,128 @@
+# ==============================================================================
+# Corrugated Steel Naval Supply Warehouse (storage_warehouse_tin)
+# ~11.2m wide x 7.8m deep x 5.8m tall | Z-up, +Y sliding bay door, grounded z=0.0
+# Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.06, roughness=0.88)
+def m_tin(g)      = g | mat("corrugated_tin",     color=(0.45, 0.48, 0.46), metallic=0.60, roughness=0.52)
+def m_tin_dk(g)   = g | mat("tin_rib_dark",       color=(0.31, 0.34, 0.33), metallic=0.66, roughness=0.46)
+def m_door(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.68, roughness=0.48)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.42)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.58)
+
+# 1. Concrete foundation floor slab & loading stoop platform (grounded z=0.0)
+_slab = box(11.20, 7.60, 0.36, at=(0.0, -0.20, 0.18)) | bevel(top_rim, 0.04, segs=1)
+_stoop = box(5.40, 1.50, 0.34, at=(0.0, 4.30, 0.17)) | bevel(top_rim, 0.04, segs=1)
+_step_l = box(1.20, 0.48, 0.18, at=(-3.30, 4.10, 0.09))
+_step_r = box(1.20, 0.48, 0.18, at=( 3.30, 4.10, 0.09))
+_bumper_l = box(0.28, 0.32, 0.20, at=(-2.10, 5.02, 0.22)) | m_hazard()
+_bumper_r = box(0.28, 0.32, 0.20, at=( 2.10, 5.02, 0.22)) | m_hazard()
+foundation_slab = _slab | add(_stoop) | add(_step_l) | add(_step_r) | add(_bumper_l) | add(_bumper_r) | m_concrete()
+
+# 2. Rectangular corrugated steel warehouse shell & corner pilasters
+_body = box(10.60, 7.00, 3.80, at=(0.0, -0.20, 2.26)) | m_tin()
+_pilasters = [
+    box(0.26, 0.26, 3.88, at=(sx * 5.26, -0.20 + sy * 3.46, 2.26)) | m_tin_dk()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Vertical external corrugation ribs along long front/back & short side walls
+_ribs_f = [
+    box(0.08, 0.12, 3.74, at=(-4.60 + i * 0.92, 3.31, 2.26)) | m_tin_dk()
+    for i in range(11)
+]
+_ribs_b = [
+    box(0.08, 0.12, 3.74, at=(-4.60 + i * 0.92, -3.71, 2.26)) | m_tin_dk()
+    for i in range(11)
+]
+_ribs_l = [
+    box(0.12, 0.08, 3.74, at=(-5.31, -3.00 + i * 1.00, 2.26)) | m_tin_dk()
+    for i in range(7)
+]
+_ribs_r = [
+    box(0.12, 0.08, 3.74, at=( 5.31, -3.00 + i * 1.00, 2.26)) | m_tin_dk()
+    for i in range(7)
+]
+warehouse_body = _body | add(_pilasters) | add(_ribs_f) | add(_ribs_b) | add(_ribs_l) | add(_ribs_r)
+
+# 3. Gable end triangle infill walls + pitched corrugated steel roof + ridge vents
+_gable_poly = [(-3.55, 4.10), (3.55, 4.10), (0.0, 5.55)]
+_gable_l = extrude2d(_gable_poly, -0.14, 0.14) | rot(90, 0, 90) | move(-5.24, -0.20, 0.0) | m_tin()
+_gable_r = extrude2d(_gable_poly, -0.14, 0.14) | rot(90, 0, 90) | move( 5.24, -0.20, 0.0) | m_tin()
+_roof_f = box(11.30, 4.30, 0.12) | rot(-22, 0, 0) | move(0.0,  1.65, 4.82) | m_tin()
+_roof_b = box(11.30, 4.30, 0.12) | rot( 22, 0, 0) | move(0.0, -2.05, 4.82) | m_tin()
+_r_ribs_f = [
+    box(0.09, 4.34, 0.16) | rot(-22, 0, 0) | move(-5.10 + i * 1.02,  1.65, 4.85) | m_tin_dk()
+    for i in range(11)
+]
+_r_ribs_b = [
+    box(0.09, 4.34, 0.16) | rot( 22, 0, 0) | move(-5.10 + i * 1.02, -2.05, 4.85) | m_tin_dk()
+    for i in range(11)
+]
+_ridge_cap = box(11.38, 0.48, 0.14, at=(0.0, -0.20, 5.62)) | bevel(top_rim, 0.03, segs=1) | m_tin_dk()
+_vents = [
+    cyl(0.32, 0.36, segs=16, z0=5.62, at=(vx, -0.20, 0.0)) | m_iron()
+    for vx in [-2.80, 2.80]
+]
+_vent_caps = [
+    cone(0.50, 0.10, 0.24, segs=16, z0=5.96, at=(vx, -0.20, 0.0)) | m_tin_dk()
+    for vx in [-2.80, 2.80]
+]
+warehouse_roof = _gable_l | add(_gable_r) | add(_roof_f) | add(_roof_b) | add(_r_ribs_f) | add(_r_ribs_b) | add(_ridge_cap) | add(_vents) | add(_vent_caps)
+
+# 4. Sliding bay door frame + hazard jambs + animated door panel (door_hinge)
+_track = box(6.80, 0.24, 0.18, at=(0.0, 3.44, 3.58)) | m_iron()
+_jamb_l = box(0.22, 0.24, 3.12, at=(-1.88, 3.36, 1.92)) | m_hazard()
+_jamb_r = box(0.22, 0.24, 3.12, at=( 1.88, 3.36, 1.92)) | m_hazard()
+_hood = box(4.20, 0.56, 0.14) | rot(-14, 0, 0) | move(0.0, 3.58, 3.74) | m_tin_dk()
+door_frame = _track | add(_jamb_l) | add(_jamb_r) | add(_hood)
+
+_d_panel = box(3.56, 0.14, 3.06, at=(0.0, 3.42, 1.90)) | bevel(sharp, 0.02, segs=1) | m_door()
+_d_stiles = [
+    box(0.14, 0.18, 3.00, at=(-1.62 + i * 1.08, 3.44, 1.90)) | m_iron()
+    for i in range(4)
+]
+_d_rails = [
+    box(3.50, 0.18, 0.14, at=(0.0, 3.44, 0.52 + i * 1.38)) | m_iron()
+    for i in range(3)
+]
+_d_rollers = [
+    cyl(0.10, 0.12, segs=12) | rot(90, 0, 0) | move(rx, 3.44, 3.50) | m_iron()
+    for rx in [-1.25, 1.25]
+]
+door_hinge = _d_panel | add(_d_stiles) | add(_d_rails) | add(_d_rollers)
+
+# 5. Side louver windows (front flanks + rear) & personnel door
+def _make_louver_y(lx, ly, lz, w, h, sign_y) = (
+    (box(w, 0.16, h, at=(lx, ly, lz)) | m_iron())
+    | add(box(w + 0.12, 0.24, 0.09) | rot(sign_y * -16, 0, 0) | move(lx, ly + sign_y * 0.08, lz + h * 0.50) | m_tin_dk())
+    | add([box(w - 0.12, 0.20, 0.05) | rot(sign_y * 26, 0, 0) | move(lx, ly + sign_y * 0.04, lz - h * 0.30 + i * (h * 0.20)) | m_door() for i in range(4)])
+)
+
+def _make_louver_x(lx, ly, lz, d, h, sign_x) = (
+    (box(0.16, d, h, at=(lx, ly, lz)) | m_iron())
+    | add(box(0.24, d + 0.12, 0.09) | rot(0, sign_x * 16, 0) | move(lx + sign_x * 0.08, ly, lz + h * 0.50) | m_tin_dk())
+    | add([box(0.20, d - 0.12, 0.05) | rot(0, sign_x * -26, 0) | move(lx + sign_x * 0.04, ly, lz - h * 0.30 + i * (h * 0.20)) | m_door() for i in range(4)])
+)
+
+_side_door = box(0.14, 1.02, 2.12, at=(5.34, 1.35, 1.42)) | m_door()
+_side_hood = box(0.46, 1.24, 0.10) | rot(0, 14, 0) | move(5.52, 1.35, 2.58) | m_tin_dk()
+
+side_louvers = (
+    _make_louver_y(-3.55,  3.34, 2.55, 1.42, 0.92,  1)
+    | add(_make_louver_y( 3.55,  3.34, 2.55, 1.42, 0.92,  1))
+    | add(_make_louver_y(-3.10, -3.74, 2.55, 1.42, 0.92, -1))
+    | add(_make_louver_y( 0.00, -3.74, 2.55, 1.42, 0.92, -1))
+    | add(_make_louver_y( 3.10, -3.74, 2.55, 1.42, 0.92, -1))
+    | add(_make_louver_x(-5.34, -1.65, 2.55, 1.38, 0.92, -1))
+    | add(_make_louver_x(-5.34,  1.25, 2.55, 1.38, 0.92, -1))
+    | add(_make_louver_x( 5.34, -1.40, 2.55, 1.38, 0.92,  1))
+    | add(_side_door)
+    | add(_side_hood)
+)
+
+assert grounded(foundation_slab, z=0.0), "warehouse foundation slab must rest at z=0.0"

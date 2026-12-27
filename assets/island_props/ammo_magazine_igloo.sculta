@@ -1,0 +1,102 @@
+# ==============================================================================
+# Earth-Covered Arched Concrete Ammo Magazine Igloo (ammo_magazine_igloo)
+# ~10.4m wide x 12.2m deep x 4.8m tall | Z-up, +Y front blast doors, z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",  color=(0.40, 0.41, 0.39), metallic=0.06, roughness=0.88)
+def m_berm(g)     = g | mat("olive_drab",       color=(0.24, 0.32, 0.18), metallic=0.00, roughness=0.96)
+def m_berm_dk(g)  = g | mat("earth_dark",       color=(0.20, 0.25, 0.14), metallic=0.00, roughness=0.97)
+def m_door(g)     = g | mat("kure_naval_grey",  color=(0.30, 0.33, 0.34), metallic=0.68, roughness=0.48)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)    = g | mat("naval_brass",      color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g)   = g | mat("hazard_yellow",    color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# Helper: arch outer profile in XY plane (rotated to run along Y)
+def _arch_pts(n=24, rx=3.6, rz=3.4, z0=0.18) = [
+    (rx * cos(pi * i / n), z0 + rz * sin(pi * i / n))
+    for i in range(n + 1)
+]
+
+# 1. Concrete foundation pad & front loading apron (grounded cleanly at z=0.0)
+_main_pad = box(10.6, 11.4, 0.22, at=(0.0, -0.50, 0.11)) | bevel(top_rim, 0.04, segs=1)
+_apron = box(5.6, 2.2, 0.18, at=(0.0, 5.20, 0.09)) | bevel(top_rim, 0.04, segs=1)
+_sill = box(3.4, 0.55, 0.24, at=(0.0, 4.10, 0.12))
+concrete_pad = _main_pad | add(_apron) | add(_sill) | m_concrete()
+
+# 2. Earth-covered grass berm enclosing the barrel vault (tapers to z=0.0)
+_berm_outer = _arch_pts(24, 5.05, 4.15, 0.0) + [(-5.05, 0.0), (5.05, 0.0)]
+_berm_body = extrude2d(_berm_outer, -4.60, 4.00) | rot(90, 0, 0) | move(0.0, -0.35, 0.0) | m_berm()
+# Rear sloping earth mound sealing -Y face cleanly to ground (overlapping seamlessly)
+_berm_rear_l = extrude2d(_arch_pts(16, 4.65, 3.70, 0.0) + [(-4.65, 0.0), (4.65, 0.0)], -0.65, 0.65) | rot(90, 0, 0) | move(0.0, -4.75, 0.0) | m_berm_dk()
+_berm_rear_r = extrude2d(_arch_pts(16, 4.00, 2.95, 0.0) + [(-4.00, 0.0), (4.00, 0.0)], -0.60, 0.60) | rot(90, 0, 0) | move(0.0, -5.30, 0.0) | m_berm_dk()
+_berm_rear_c = extrude2d(_arch_pts(16, 3.20, 2.05, 0.0) + [(-3.20, 0.0), (3.20, 0.0)], -0.55, 0.55) | rot(90, 0, 0) | move(0.0, -5.80, 0.0) | m_berm_dk()
+# Side turf shoulder ribs grounding the flank slope at z=0.0
+_flank_l = box(1.2, 8.6, 0.55) | bevel(top_rim, 0.18, segs=2) | move(-4.65, -0.55, 0.275) | m_berm_dk()
+_flank_r = box(1.2, 8.6, 0.55) | bevel(top_rim, 0.18, segs=2) | move( 4.65, -0.55, 0.275) | m_berm_dk()
+earth_berm = _berm_body | add(_berm_rear_l) | add(_berm_rear_r) | add(_berm_rear_c) | add(_flank_l) | add(_flank_r) | m_berm()
+
+# 3. Reinforced concrete front headwall, wing walls, & arched eyebrow lintel
+_hw_core = box(6.6, 0.90, 3.65, at=(0.0, 3.92, 2.00)) | bevel(top_rim, 0.06, segs=1)
+_hw_arch = extrude2d(_arch_pts(20, 3.45, 3.65, 0.20) + [(-3.45, 0.20), (3.45, 0.20)], -0.45, 0.45) | rot(90, 0, 0) | move(0.0, 3.92, 0.0)
+_wing_l = box(1.75, 1.50, 2.40, at=(-3.95, 4.25, 1.32)) | bevel(top_rim, 0.05, segs=1)
+_wing_r = box(1.75, 1.50, 2.40, at=( 3.95, 4.25, 1.32)) | bevel(top_rim, 0.05, segs=1)
+_eyebrow = box(3.60, 0.72, 0.34, at=(0.0, 4.52, 2.78)) | bevel(sharp, 0.04, segs=1)
+_jamb_l = box(0.32, 0.62, 2.52, at=(-1.48, 4.36, 1.44))
+_jamb_r = box(0.32, 0.62, 2.52, at=( 1.48, 4.36, 1.44))
+_recess = box(2.68, 0.22, 2.40, at=(0.0, 4.32, 1.38)) | m_iron()
+_hazard_l = box(0.14, 0.66, 1.20, at=(-1.56, 4.38, 0.90)) | m_hazard()
+_hazard_r = box(0.14, 0.66, 1.20, at=( 1.56, 4.38, 0.90)) | m_hazard()
+headwall = _hw_core | add(_hw_arch) | add(_wing_l) | add(_wing_r) | add(_eyebrow) | add(_jamb_l) | add(_jamb_r) | add(_recess) | add(_hazard_l) | add(_hazard_r) | m_concrete()
+
+# Parapet coping cap along top of concrete headwall
+_cap = box(6.8, 1.02, 0.22, at=(0.0, 3.92, 3.88)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+_warning_plate = box(1.20, 0.08, 0.34, at=(0.0, 4.44, 3.30)) | m_hazard()
+headwall_trim = _cap | add(_warning_plate)
+
+# 4. Twin steel blast doors (separate animated nodes: door_hinge_l, door_hinge_r)
+_leaf_l = box(1.26, 0.16, 2.34, at=(-0.65, 4.46, 1.38)) | bevel(sharp, 0.02, segs=1) | m_door()
+_ribs_l = [
+    box(1.18, 0.08, 0.12, at=(-0.65, 4.55, 0.50 + i * 0.56)) | m_iron()
+    for i in range(4)
+]
+_hinges_l = [
+    cyl(0.05, 0.22, segs=12, z0=0.42 + i * 0.84, at=(-1.28, 4.54, 0.0)) | m_iron()
+    for i in range(3)
+]
+_handle_l = cyl(0.04, 0.28, segs=10, z0=1.24, at=(-0.18, 4.62, 0.0)) | m_brass()
+_wheel_l = torus(0.11, 0.022, segs=14, rings=10) | rot(90, 0, 0) | move(-0.36, 4.62, 1.38) | m_brass()
+door_hinge_l = _leaf_l | add(_ribs_l) | add(_hinges_l) | add(_handle_l) | add(_wheel_l)
+
+_leaf_r = box(1.26, 0.16, 2.34, at=(0.65, 4.46, 1.38)) | bevel(sharp, 0.02, segs=1) | m_door()
+_ribs_r = [
+    box(1.18, 0.08, 0.12, at=(0.65, 4.55, 0.50 + i * 0.56)) | m_iron()
+    for i in range(4)
+]
+_hinges_r = [
+    cyl(0.05, 0.22, segs=12, z0=0.42 + i * 0.84, at=(1.28, 4.54, 0.0)) | m_iron()
+    for i in range(3)
+]
+_handle_r = cyl(0.04, 0.28, segs=10, z0=1.24, at=(0.18, 4.62, 0.0)) | m_brass()
+_wheel_r = torus(0.11, 0.022, segs=14, rings=10) | rot(90, 0, 0) | move(0.36, 4.62, 1.38) | m_brass()
+door_hinge_r = _leaf_r | add(_ribs_r) | add(_hinges_r) | add(_handle_r) | add(_wheel_r)
+
+# 5. Roof vent stack emerging through crown of earth berm
+_v_collar = cyl(0.46, 0.30, segs=16, z0=3.92, at=(0.0, -1.35, 0.0)) | m_curb()
+_v_pipe = cyl(0.28, 0.92, segs=16, z0=4.05, at=(0.0, -1.35, 0.0)) | m_iron()
+_v_ring = torus(0.30, 0.03, segs=16, rings=10) | move(0.0, -1.35, 4.86) | m_iron()
+_v_cap = cone(0.48, 0.10, 0.26, segs=16, z0=4.95, at=(0.0, -1.35, 0.0)) | m_door()
+vent_stack = _v_collar | add(_v_pipe) | add(_v_ring) | add(_v_cap)
+
+# 6. Lightning arrestor rod & side drainage curb
+_rod_base = box(0.22, 0.22, 0.22, at=(0.0, 3.92, 4.02)) | m_iron()
+_rod = cyl(0.028, 0.85, segs=10, z0=4.10, at=(0.0, 3.92, 0.0)) | m_brass()
+_tip = cone(0.05, 0.005, 0.14, segs=10, z0=4.95, at=(0.0, 3.92, 0.0)) | m_brass()
+lightning_rod = _rod_base | add(_rod) | add(_tip)
+
+assert grounded(concrete_pad, z=0.0), "ammo magazine concrete pad must rest at z=0.0"
+assert grounded(earth_berm, z=0.0), "ammo magazine earth berm must rest at z=0.0"

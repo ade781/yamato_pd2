@@ -1,0 +1,91 @@
+# ==============================================================================
+# Coastal Gunnery Calibration Range Marker Board (range_marker_board)
+# Tall black-and-white checkered wood signboard on braced timber A-frame with
+# concrete footing blocks.
+# Z-up, +Y forward, grounded cleanly at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_wood(g)  = g | mat("wood_timber",        color=(0.40, 0.30, 0.20), metallic=0.03, roughness=0.86)
+def m_white(g) = g | mat("marker_white",       color=(0.93, 0.92, 0.88), metallic=0.02, roughness=0.72)
+def m_black(g) = g | mat("marker_black",       color=(0.11, 0.12, 0.13), metallic=0.05, roughness=0.74)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.23), metallic=0.78, roughness=0.52)
+
+# 1. Four concrete footing blocks (grounded at z=0.0)
+_f_pads = [
+    box(0.52, 0.52, 0.28, at=(sx * 1.12, 0.0, 0.14)) | bevel(top_rim, 0.03, segs=1)
+    for sx in [-1, 1]
+] + [
+    box(0.52, 0.52, 0.28, at=(sx * 1.12, -1.85, 0.14)) | bevel(top_rim, 0.03, segs=1)
+    for sx in [-1, 1]
+]
+concrete_pads = add(_f_pads) | m_conc()
+
+# 2. Braced timber A-frame structure
+_front_posts = [
+    box(0.18, 0.18, 4.78, at=(sx * 1.12, 0.0, 2.65))
+    for sx in [-1, 1]
+]
+_raker_legs = [
+    tube([(sx * 1.12, -1.85, 0.22), (sx * 1.12, -0.04, 4.18)], r=0.095, segs=8)
+    for sx in [-1, 1]
+]
+_tie_beams = [
+    box(0.14, 1.92, 0.16, at=(sx * 1.12, -0.92, 0.56))
+    for sx in [-1, 1]
+]
+_mid_bar = box(2.48, 0.14, 0.16, at=(0.0, -0.92, 2.15))
+_xbrace_a = tube([(-1.12, -1.70, 0.56), (1.12, -0.18, 3.85)], r=0.062, segs=8)
+_xbrace_b = tube([( 1.12, -1.70, 0.56), (-1.12, -0.18, 3.85)], r=0.062, segs=8)
+_ledger_lo = box(2.76, 0.12, 0.16, at=(0.0, 0.00, 1.85))
+_ledger_hi = box(2.76, 0.12, 0.16, at=(0.0, 0.00, 4.55))
+
+timber_frame = (
+    add(_front_posts) | add(_raker_legs) | add(_tie_beams)
+    | add(_mid_bar) | add(_xbrace_a) | add(_xbrace_b)
+    | add(_ledger_lo) | add(_ledger_hi) | m_wood()
+)
+
+# Steel joint brackets & bolts
+_brackets = [
+    box(0.24, 0.24, 0.08, at=(sx * 1.12, 0.0, 0.30))
+    for sx in [-1, 1]
+] + [
+    box(0.24, 0.24, 0.08, at=(sx * 1.12, -1.85, 0.30))
+    for sx in [-1, 1]
+] + [
+    box(0.24, 0.26, 0.26, at=(sx * 1.12, -0.02, 4.18))
+    for sx in [-1, 1]
+]
+joint_hardware = add(_brackets) | m_iron()
+
+# 3. Checkered black-and-white calibration signboard (2.88m wide x 3.36m tall)
+_board_back = box(3.04, 0.14, 3.52, at=(0.0, 0.14, 3.22)) | bevel(sharp, 0.02, segs=1)
+_board_cap  = box(3.18, 0.24, 0.10, at=(0.0, 0.15, 5.01)) | bevel(top_rim, 0.02, segs=1)
+
+# 4x4 grid of alternating black and white calibration squares on front (+Y) & back (-Y)
+_tiles_w = [
+    box(0.71, 0.04, 0.83, at=(-1.08 + ix * 0.72, 0.22, 1.96 + iz * 0.84))
+    for ix in range(4) for iz in range(4) if (ix + iz) % 2 == 0
+] + [
+    box(0.71, 0.04, 0.83, at=(-1.08 + ix * 0.72, 0.06, 1.96 + iz * 0.84))
+    for ix in range(4) for iz in range(4) if (ix + iz) % 2 == 0
+]
+_tiles_b = [
+    box(0.71, 0.04, 0.83, at=(-1.08 + ix * 0.72, 0.22, 1.96 + iz * 0.84))
+    for ix in range(4) for iz in range(4) if (ix + iz) % 2 == 1
+] + [
+    box(0.71, 0.04, 0.83, at=(-1.08 + ix * 0.72, 0.06, 1.96 + iz * 0.84))
+    for ix in range(4) for iz in range(4) if (ix + iz) % 2 == 1
+]
+
+signboard = (
+    _board_back | add(_board_cap) | m_wood()
+    | add(_tiles_w | m_white())
+    | add(_tiles_b | m_black())
+)
+
+assert grounded(concrete_pads, z=0.0)

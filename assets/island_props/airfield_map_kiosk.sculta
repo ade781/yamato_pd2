@@ -1,0 +1,97 @@
+# ==============================================================================
+# Airfield Briefing / Map Display Kiosk (airfield_map_kiosk)
+# ~3.4m x 2.0m x 2.9m tall | Z-up, +Y front map board & bench step, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",         color=(0.45, 0.36, 0.25), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.30, 0.23, 0.16), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("hut_tin_roof",        color=(0.33, 0.35, 0.33), metallic=0.52, roughness=0.60)
+def m_map(g)    = g | mat("blast_bag_canvas",    color=(0.76, 0.72, 0.60), metallic=0.02, roughness=0.88)
+def m_ink(g)    = g | mat("olive_drab",          color=(0.28, 0.34, 0.24), metallic=0.04, roughness=0.82)
+def m_pin(g)    = g | mat("marker_red",          color=(0.72, 0.16, 0.14), metallic=0.10, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_lamp(g)   = g | mat("lantern_glass",       color=(0.94, 0.84, 0.58), metallic=0.05, roughness=0.18)
+
+# 1. Grounded concrete footing pads & low platform deck (z=0.0)
+_pad_fl = box(0.46, 0.46, 0.18, at=(-1.32,  0.10, 0.09))
+_pad_fr = box(0.46, 0.46, 0.18, at=( 1.32,  0.10, 0.09))
+_pad_bl = box(0.46, 0.46, 0.18, at=(-1.32, -0.50, 0.09))
+_pad_br = box(0.46, 0.46, 0.18, at=( 1.32, -0.50, 0.09))
+_step_conc = box(2.90, 0.90, 0.10, at=(0.0, 0.58, 0.05))
+footings = _pad_fl | add(_pad_fr) | add(_pad_bl) | add(_pad_br) | add(_step_conc) | m_conc()
+
+# 2. Timber posts, sill beams & diagonal knee braces
+_post_l = box(0.18, 0.18, 2.38, at=(-1.32, -0.18, 1.36)) | m_timber()
+_post_r = box(0.18, 0.18, 2.38, at=( 1.32, -0.18, 1.36)) | m_timber()
+_base_beam = box(2.86, 0.28, 0.16, at=(0.0, -0.18, 0.26)) | m_dark()
+_top_beam = box(3.10, 0.24, 0.18, at=(0.0, -0.18, 2.48)) | m_dark()
+_cross_l = box(0.16, 1.15, 0.16, at=(-1.32, -0.18, 2.44)) | m_dark()
+_cross_r = box(0.16, 1.15, 0.16, at=( 1.32, -0.18, 2.44)) | m_dark()
+_brace_fl = box(0.10, 0.58, 0.10) | rot(45, 0, 0) | move(-1.32, 0.08, 2.24) | m_timber()
+_brace_bl = box(0.10, 0.58, 0.10) | rot(-45, 0, 0) | move(-1.32, -0.44, 2.24) | m_timber()
+_brace_fr = box(0.10, 0.58, 0.10) | rot(45, 0, 0) | move( 1.32, 0.08, 2.24) | m_timber()
+_brace_br = box(0.10, 0.58, 0.10) | rot(-45, 0, 0) | move( 1.32, -0.44, 2.24) | m_timber()
+timber_frame = (
+    _post_l | add(_post_r) | add(_base_beam) | add(_top_beam)
+    | add(_cross_l) | add(_cross_r)
+    | add(_brace_fl) | add(_brace_bl) | add(_brace_fr) | add(_brace_br)
+)
+
+# 3. Framed briefing/map board with parchment map, runway markings & red pins
+_board_back = box(2.50, 0.12, 1.44, at=(0.0, -0.18, 1.48)) | m_dark()
+_frame_t = box(2.56, 0.18, 0.10, at=(0.0, -0.16, 2.16)) | m_timber()
+_frame_b = box(2.56, 0.22, 0.12, at=(0.0, -0.14, 0.80)) | m_timber()
+_frame_l = box(0.10, 0.18, 1.46, at=(-1.23, -0.16, 1.48)) | m_timber()
+_frame_r = box(0.10, 0.18, 1.46, at=( 1.23, -0.16, 1.48)) | m_timber()
+_map_sheet = box(2.26, 0.04, 1.20, at=(0.0, -0.11, 1.48)) | m_map()
+# Stylized airfield terrain & runway relief on map face
+_island_blob1 = box(0.95, 0.02, 0.56) | rot(0, 12, 0) | move(-0.36, -0.085, 1.46) | m_ink()
+_island_blob2 = box(0.62, 0.02, 0.34) | rot(0, -18, 0) | move( 0.42, -0.085, 1.62) | m_ink()
+_runway_strip = box(1.12, 0.025, 0.09) | rot(0, -8, 0) | move(-0.08, -0.08, 1.44) | m_conc()
+_pin1 = cyl(0.032, 0.04, segs=10) | rot(90, 0, 0) | move(-0.56, -0.065, 1.56) | m_pin()
+_pin2 = cyl(0.032, 0.04, segs=10) | rot(90, 0, 0) | move( 0.42, -0.065, 1.60) | m_pin()
+_pin3 = cyl(0.032, 0.04, segs=10) | rot(90, 0, 0) | move( 0.10, -0.065, 1.28) | m_pin()
+# Rear plank stiffening battens on -Y face so back side reads finished
+_rear_b1 = box(2.38, 0.04, 0.10, at=(0.0, -0.25, 1.12)) | m_timber()
+_rear_b2 = box(2.38, 0.04, 0.10, at=(0.0, -0.25, 1.84)) | m_timber()
+# Header nameplate bar above map
+_header = box(1.10, 0.06, 0.16, at=(0.0, -0.08, 2.28)) | m_dark()
+_header_trim = box(1.16, 0.04, 0.20, at=(0.0, -0.09, 2.28)) | m_brass()
+map_board = (
+    _board_back | add(_frame_t) | add(_frame_b) | add(_frame_l) | add(_frame_r)
+    | add(_map_sheet) | add(_island_blob1) | add(_island_blob2) | add(_runway_strip)
+    | add(_pin1) | add(_pin2) | add(_pin3) | add(_rear_b1) | add(_rear_b2)
+    | add(_header) | add(_header_trim)
+)
+
+# 4. Pitched wooden/corrugated gable roof overhanging map board
+_roof_poly = [(-1.05, 2.38), (0.0, 2.94), (1.05, 2.38), (1.05, 2.48), (0.0, 3.04), (-1.05, 2.48)]
+_roof_shell = extrude2d(_roof_poly, -1.78, 1.78) | rot(90, 0, 90) | move(0.0, -0.18, 0.0) | m_roof()
+_ridge_cap = box(3.60, 0.16, 0.08, at=(0.0, -0.18, 3.04)) | m_iron()
+_barge_l = extrude2d(_roof_poly, -0.05, 0.05) | rot(90, 0, 90) | move(-1.76, -0.18, 0.0) | m_dark()
+_barge_r = extrude2d(_roof_poly, -0.05, 0.05) | rot(90, 0, 90) | move( 1.76, -0.18, 0.0) | m_dark()
+kiosk_roof = _roof_shell | add(_ridge_cap) | add(_barge_l) | add(_barge_r)
+
+# 5. Front bench step (grounded z=0.0, +Y)
+_leg_l = box(0.14, 0.38, 0.42, at=(-1.05, 0.58, 0.21)) | m_dark()
+_leg_r = box(0.14, 0.38, 0.42, at=( 1.05, 0.58, 0.21)) | m_dark()
+_leg_m = box(0.12, 0.36, 0.42, at=( 0.00, 0.58, 0.21)) | m_dark()
+_plank1 = box(2.46, 0.20, 0.06, at=(0.0, 0.46, 0.45)) | m_timber()
+_plank2 = box(2.46, 0.20, 0.06, at=(0.0, 0.69, 0.45)) | m_timber()
+bench_step = _leg_l | add(_leg_r) | add(_leg_m) | add(_plank1) | add(_plank2)
+
+# 6. Side lantern mounted on right post iron bracket
+_brk = tube([(1.40, -0.18, 1.98), (1.66, -0.18, 1.98), (1.66, -0.18, 1.84)], r=0.022, segs=8) | m_iron()
+_brk_s = tube([(1.40, -0.18, 1.76), (1.60, -0.18, 1.98)], r=0.016, segs=8) | m_iron()
+_l_cap = cone(0.12, 0.03, 0.09, segs=12, z0=1.74, at=(1.66, -0.18, 0.0)) | m_brass()
+_l_glass = cyl(0.085, 0.20, segs=12, z0=1.54, at=(1.66, -0.18, 0.0)) | m_lamp()
+_l_base = cyl(0.11, 0.06, segs=12, z0=1.48, at=(1.66, -0.18, 0.0)) | m_brass()
+side_lantern = _brk | add(_brk_s) | add(_l_cap) | add(_l_glass) | add(_l_base)
+
+assert grounded(footings, z=0.0), "airfield_map_kiosk footings must rest at z=0.0"
+assert grounded(bench_step, z=0.0), "airfield_map_kiosk bench_step must rest at z=0.0"

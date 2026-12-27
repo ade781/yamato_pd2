@@ -1,0 +1,99 @@
+# ==============================================================================
+# Airfield Timber Repair Workshop Hut (repair_shop_timber)
+# ~12.4m wide x 11.4m deep x 5.8m tall | Z-up, +Y wide open bay, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_dark(g)   = g | mat("concrete_dark",    color=(0.40, 0.40, 0.37), metallic=0.03, roughness=0.93)
+def m_timber(g) = g | mat("wood_timber",      color=(0.47, 0.38, 0.26), metallic=0.04, roughness=0.85)
+def m_trim(g)   = g | mat("timber_dark",      color=(0.30, 0.24, 0.17), metallic=0.05, roughness=0.84)
+def m_roof(g)   = g | mat("corrugated_roof",  color=(0.36, 0.38, 0.34), metallic=0.52, roughness=0.60)
+def m_brick(g)  = g | mat("chimney_brick",    color=(0.46, 0.25, 0.19), metallic=0.04, roughness=0.92)
+def m_steel(g)  = g | mat("hangar_steel",     color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.46)
+def m_glass(g)  = g | mat("hut_window",       color=(0.12, 0.18, 0.22), metallic=0.22, roughness=0.20)
+def m_vent(g)   = g | mat("galv_vent",        color=(0.52, 0.54, 0.55), metallic=0.74, roughness=0.42)
+def m_hazard(g) = g | mat("hazard_stripe",    color=(0.82, 0.54, 0.14), metallic=0.10, roughness=0.62)
+def m_drum(g)   = g | mat("fuel_drum",        color=(0.44, 0.22, 0.16), metallic=0.45, roughness=0.62)
+
+# 1. Concrete workshop foundation slab, front apron & side lean-to pad (grounded z=0.0)
+_main_slab = box(9.40, 10.60, 0.24, at=(-1.10, 0.0, 0.12)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_front_ramp = box(6.40, 1.30, 0.14, at=(-1.10, 5.85, 0.07)) | bevel(top_rim, 0.03, segs=1) | m_dark()
+_leanto_pad = box(3.20, 8.60, 0.20, at=(4.85, -0.30, 0.10)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+foundation_slab = _main_slab | add(_front_ramp) | add(_leanto_pad)
+
+# 2. Main timber-framed workshop walls, corner posts, gables & shuttered windows
+_wall_l = box(0.28, 10.10, 3.16, at=(-5.56, 0.0, 1.82)) | m_timber()
+_wall_r = box(0.28, 10.10, 3.16, at=(3.36, 0.0, 1.82)) | m_timber()
+_wall_b = box(9.20, 0.28, 3.16, at=(-1.10, -4.96, 1.82)) | m_timber()
+# Corner & mid timber framing posts
+_posts_l = [box(0.24, 0.24, 3.24, at=(-5.68, py, 1.84)) | m_trim() for py in [-5.0, -1.6, 1.8, 5.0]]
+_posts_r = [box(0.24, 0.24, 3.24, at=(3.48, py, 1.84)) | m_trim() for py in [-5.0, -1.6, 1.8, 5.0]]
+# Gable ends closing pitched roof
+_gable_poly = [(-4.60, 3.38), (4.60, 3.38), (0.0, 5.32)]
+_gable_f = extrude2d(_gable_poly, -0.15, 0.15) | rot(90, 0, 0) | move(-1.10, 5.02, 0.0) | m_timber()
+_gable_b = extrude2d(_gable_poly, -0.15, 0.15) | rot(90, 0, 0) | move(-1.10, -4.96, 0.0) | m_timber()
+# Shuttered windows along left and rear walls
+_win_l = [box(0.14, 1.38, 1.04, at=(-5.72, wy, 2.04)) | m_glass() for wy in [-2.8, 2.6]]
+_win_b = [box(1.38, 0.14, 1.04, at=(wx, -5.12, 2.04)) | m_glass() for wx in [-3.4, 1.2]]
+_side_door = box(0.16, 1.04, 2.15, at=(3.52, -3.10, 1.32)) | m_trim()
+timber_walls = (
+    _wall_l | add(_wall_r) | add(_wall_b)
+    | add(_posts_l) | add(_posts_r) | add(_gable_f) | add(_gable_b)
+    | add(_win_l) | add(_win_b) | add(_side_door)
+)
+
+# 3. Wide open +Y repair bay opening framed by jambs, header beam & pocketed wing doors
+_front_wing_l = box(1.85, 0.30, 3.16, at=(-4.78, 5.02, 1.82)) | m_timber()
+_front_wing_r = box(1.85, 0.30, 3.16, at=(2.58, 5.02, 1.82)) | m_timber()
+_jamb_l = box(0.28, 0.38, 2.94, at=(-3.78, 5.02, 1.71)) | m_hazard()
+_jamb_r = box(0.28, 0.38, 2.94, at=(1.58, 5.02, 1.71)) | m_hazard()
+_header = box(5.68, 0.42, 0.36, at=(-1.10, 5.04, 3.24)) | m_steel()
+# Open folded-back door leaves on left and right flanking bay opening
+_door_wing_l = box(1.65, 0.12, 2.86, at=(-4.82, 5.20, 1.67)) | m_trim()
+_door_wing_r = box(1.65, 0.12, 2.86, at=(2.62, 5.20, 1.67)) | m_trim()
+# Interior dark workbench visible through open bay
+_bench_in = box(3.60, 0.90, 0.92, at=(-1.10, -3.95, 0.70)) | m_trim()
+bay_frame = (
+    _front_wing_l | add(_front_wing_r) | add(_jamb_l) | add(_jamb_r)
+    | add(_header) | add(_door_wing_l) | add(_door_wing_r) | add(_bench_in)
+)
+
+# 4. Pitched corrugated roof with standing seam ribs & twin ridge vents
+_roof_poly = [(-5.15, 3.08), (0.0, 5.34), (5.15, 3.08), (5.15, 3.28), (0.0, 5.54), (-5.15, 3.28)]
+_roof_main = extrude2d(_roof_poly, -5.65, 5.65) | rot(90, 0, 0) | move(-1.10, 0.0, 0.0) | m_roof()
+_seam_poly = [(-5.08, 3.26), (0.0, 5.52), (5.08, 3.26), (5.08, 3.35), (0.0, 5.61), (-5.08, 3.35)]
+_seam_one = extrude2d(_seam_poly, -0.06, 0.06) | rot(90, 0, 0)
+_seams = [_seam_one | move(-1.10, -4.8 + i * 1.92, 0.0) | m_trim() for i in range(6)]
+_rv1 = cyl(0.28, 0.38, segs=14, z0=5.32, at=(-1.10, -2.4, 0.0)) | m_vent()
+_rv2 = cyl(0.28, 0.38, segs=14, z0=5.32, at=(-1.10, 2.4, 0.0)) | m_vent()
+_rc1 = cone(0.44, 0.14, 0.24, segs=14, z0=5.66, at=(-1.10, -2.4, 0.0)) | m_vent()
+_rc2 = cone(0.44, 0.14, 0.24, segs=14, z0=5.66, at=(-1.10, 2.4, 0.0)) | m_vent()
+pitched_roof = _roof_main | add(_seams) | add(_rv1) | add(_rv2) | add(_rc1) | add(_rc2)
+
+# 5. Brick forge chimney stack on outer left wall (grounded z=0.0)
+_chim_base = box(1.12, 1.18, 2.40, at=(-6.18, -0.15, 1.20)) | m_brick()
+_chim_mid = box(0.86, 0.90, 2.35, at=(-6.12, -0.15, 3.55)) | m_brick()
+_chim_top = box(0.72, 0.76, 1.25, at=(-6.08, -0.15, 5.25)) | m_brick()
+_chim_collar = box(0.92, 0.96, 0.18, at=(-6.08, -0.15, 5.88)) | m_dark()
+_chim_flue = cyl(0.22, 0.34, segs=12, z0=5.96, at=(-6.08, -0.15, 0.0)) | m_steel()
+chimney_stack = _chim_base | add(_chim_mid) | add(_chim_top) | add(_chim_collar) | add(_chim_flue)
+
+# 6. Side tool & parts storage lean-to attached to +X wall
+_lt_roof = box(3.45, 8.90, 0.18) | rot(0, 12, 0) | move(5.00, -0.30, 2.66) | m_roof()
+_lt_posts = [box(0.20, 0.20, 2.18, at=(6.18, py, 1.29)) | m_trim() for py in [-4.2, -1.6, 1.0, 3.6]]
+_lt_beam = box(0.20, 8.30, 0.22, at=(6.18, -0.30, 2.36)) | m_trim()
+_lt_back = box(2.85, 0.20, 2.24, at=(4.85, -4.35, 1.32)) | m_timber()
+_lt_bench = box(1.20, 3.80, 0.90, at=(4.22, 1.25, 0.65)) | m_trim()
+_lt_crates = [
+    box(0.86, 0.72, 0.56, at=(4.45, -2.55, 0.48)) | m_timber(),
+    box(0.82, 0.68, 0.50, at=(5.38, -2.62, 0.45)) | m_timber(),
+    box(0.70, 0.58, 0.44, at=(4.52, -2.52, 0.98)) | m_timber(),
+]
+_lt_drums = [cyl(0.30, 0.88, segs=16, z0=0.20, at=(5.55, 2.55 + i * 0.72, 0.0)) | m_drum() for i in range(2)]
+side_leanto = _lt_roof | add(_lt_posts) | add(_lt_beam) | add(_lt_back) | add(_lt_bench) | add(_lt_crates) | add(_lt_drums)
+
+assert grounded(foundation_slab, z=0.0), "repair_shop_timber foundation_slab must rest at z=0.0"
+assert grounded(chimney_stack, z=0.0), "repair_shop_timber chimney_stack must rest at z=0.0"

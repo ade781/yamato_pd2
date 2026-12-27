@@ -1,0 +1,157 @@
+# ==============================================================================
+# Tall Concrete Airfield Observation Tower (watchtower_concrete_tall)
+# ~5.4m x 5.4m base x 14.6m tall | Z-up, +Y forward, grounded z=0.0
+# Animation node: radar_dish (rotates around Z at roof mast)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_darkconc(g) = g | mat("concrete_weathered", color=(0.42, 0.41, 0.38), metallic=0.03, roughness=0.94)
+def m_steel(g)    = g | mat("forged_anchor_iron", color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.46)
+def m_grey(g)     = g | mat("kure_naval_grey",    color=(0.38, 0.40, 0.42), metallic=0.45, roughness=0.58)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.11, 0.18, 0.23), metallic=0.30, roughness=0.14)
+def m_beacon(g)   = g | mat("beacon_red",         color=(0.78, 0.16, 0.12), metallic=0.18, roughness=0.32)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.72, 0.56, 0.26), metallic=0.82, roughness=0.32)
+
+# Helper: chamfered octagonal prism layer centered at (0,0)
+def _oct_ring(r, z0, z1) = cyl(r, z1 - z0, segs=8, z0=z0) | rot(0, 0, 22.5)
+
+# 1. Stepped concrete foundation plinth & entry pad (grounded z=0.0)
+_plinth_bot = box(5.40, 5.40, 0.42, at=(0.0, 0.0, 0.21)) | bevel(top_rim, 0.08, segs=1)
+_plinth_top = box(4.65, 4.65, 0.30, at=(0.0, 0.0, 0.54)) | bevel(top_rim, 0.05, segs=1)
+_entry_step = box(2.10, 0.85, 0.22, at=(0.0, -2.92, 0.11)) | bevel(top_rim, 0.03, segs=1)
+foundation = _plinth_bot | add(_plinth_top) | add(_entry_step) | m_darkconc()
+
+# 2. Tapered reinforced concrete shaft (z=0.66..9.35)
+_shaft = cone(2.26, 1.84, 8.70, segs=8, z0=0.66) | rot(0, 0, 22.5) | m_concrete()
+
+# Horizontal formwork drip bands wrapping shaft
+_bands = [
+    _oct_ring(2.26 - (i * 0.11), 2.55 + i * 2.15, 2.75 + i * 2.15) | m_darkconc()
+    for i in range(3)
+]
+
+# Corner vertical pilaster ribs for architectural crispness
+_pilasters = [
+    box(0.28, 0.28, 8.65, at=(sx * 1.48, sy * 1.48, 4.98)) | m_darkconc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Ground entry door & concrete canopy on -Y side
+_door_frame = box(1.24, 0.28, 2.28, at=(0.0, -2.02, 1.80)) | m_darkconc()
+_door_leaf = box(0.96, 0.14, 2.08, at=(0.0, -2.14, 1.72)) | m_steel()
+_door_canopy = box(1.88, 0.92, 0.18, at=(0.0, -2.42, 3.04)) | bevel(top_rim, 0.03, segs=1) | m_darkconc()
+
+# Recessed vertical slit windows on shaft faces (front +Y, left -X, right +X)
+_slits_front = [
+    box(0.68, 0.18, 0.96, at=(0.0, 1.94 - i * 0.11, 3.65 + i * 2.15)) | m_glass()
+    for i in range(3)
+]
+_slit_sills_f = [
+    box(0.84, 0.28, 0.10, at=(0.0, 1.98 - i * 0.11, 3.14 + i * 2.15)) | m_darkconc()
+    for i in range(3)
+]
+_slits_l = [
+    box(0.18, 0.68, 0.96, at=(-1.94 + i * 0.11, 0.0, 3.65 + i * 2.15)) | m_glass()
+    for i in range(3)
+]
+_slits_r = [
+    box(0.18, 0.68, 0.96, at=( 1.94 - i * 0.11, 0.0, 3.65 + i * 2.15)) | m_glass()
+    for i in range(3)
+]
+
+tower_shaft = (
+    _shaft | add(_bands) | add(_pilasters)
+    | add(_door_frame) | add(_door_leaf) | add(_door_canopy)
+    | add(_slits_front) | add(_slit_sills_f) | add(_slits_l) | add(_slits_r)
+)
+
+# 3. Corbeled cantilevered observation deck collar (z=9.30..10.22)
+_corbel_flare = cone(1.88, 2.74, 0.62, segs=8, z0=9.28) | rot(0, 0, 22.5) | m_darkconc()
+_deck_collar = _oct_ring(2.78, 9.88, 10.22) | m_concrete()
+_corbel_ribs = [
+    box(0.24, 0.72, 0.72) | rot(-32, 0, 0) | rot(0, 0, i * 45) | move(
+        2.06 * cos((i * 45 + 90) * pi / 180.0),
+        2.06 * sin((i * 45 + 90) * pi / 180.0),
+        9.54
+    ) | m_darkconc()
+    for i in range(8)
+]
+deck_collar = _corbel_flare | add(_deck_collar) | add(_corbel_ribs)
+
+# 4. Glassed-in observation cab (z=10.22..12.68)
+_cab_parapet = _oct_ring(2.48, 10.22, 11.12) | m_concrete()
+_cab_sill = _oct_ring(2.58, 11.08, 11.20) | m_darkconc()
+_cab_glass = _oct_ring(2.28, 11.20, 12.14) | m_glass()
+# 8 corner concrete mullions around observation window band
+_cab_mullions = [
+    box(0.22, 0.22, 0.98) | rot(0, 0, 22.5 + i * 45) | move(
+        2.28 * cos((22.5 + i * 45) * pi / 180.0),
+        2.28 * sin((22.5 + i * 45) * pi / 180.0),
+        11.67
+    ) | m_concrete()
+    for i in range(8)
+]
+# Heavy overhanging concrete eyebrow brow & roof slab
+_brow_flare = cone(2.38, 2.86, 0.26, segs=8, z0=12.12) | rot(0, 0, 22.5) | m_darkconc()
+_roof_slab = _oct_ring(2.88, 12.36, 12.70) | m_concrete()
+observation_cab = (
+    _cab_parapet | add(_cab_sill) | add(_cab_glass)
+    | add(_cab_mullions) | add(_brow_flare) | add(_roof_slab)
+)
+
+# 5. Roof safety railing (z=12.70..13.68)
+_rail_posts = [
+    cyl(0.032, 0.98, segs=8, z0=12.70, at=(
+        2.62 * cos((22.5 + i * 45) * pi / 180.0),
+        2.62 * sin((22.5 + i * 45) * pi / 180.0),
+        0.0
+    ))
+    for i in range(8)
+]
+_rail_top_ring = torus(2.62, 0.032, segs=16, rings=8) | rot(0, 0, 22.5) | move(0.0, 0.0, 13.65)
+_rail_mid_ring = torus(2.62, 0.024, segs=16, rings=8) | rot(0, 0, 22.5) | move(0.0, 0.0, 13.18)
+roof_railing = add(_rail_posts) | add(_rail_top_ring) | add(_rail_mid_ring) | m_steel()
+
+# 6. External steel caged ladder on -Y/+X side (mounted at angle x=2.22 -> 1.82? Keep vertical off x=-2.28 for crisp silhouette)
+_lad_rails = [
+    box(0.05, 0.08, 9.75, at=(-2.34, sy * 0.24, 5.52))
+    for sy in [-1, 1]
+]
+_lad_rungs = [
+    box(0.04, 0.50, 0.04, at=(-2.34, 0.0, 0.85 + i * 0.36))
+    for i in range(26)
+]
+_lad_hoops = [
+    torus(0.36, 0.024, segs=12, rings=12) | move(-2.66, 0.0, 3.05 + i * 1.45)
+    for i in range(5)
+]
+_lad_brackets = [
+    box(0.46, 0.06, 0.06, at=(-2.12, sy * 0.24, 2.20 + i * 2.20))
+    for i in range(4) for sy in [-1, 1]
+]
+external_ladder = add(_lad_rails) | add(_lad_rungs) | add(_lad_hoops) | add(_lad_brackets) | m_steel()
+
+# 7. Roof radar stub pedestal & mast + beacon dome
+_pedestal = cyl(0.42, 0.58, segs=12, z0=12.70) | m_darkconc()
+_mast_pipe = cyl(0.11, 1.05, segs=12, z0=13.26) | m_grey()
+_antenna_base = cyl(0.05, 0.14, segs=10, z0=12.70, at=(1.55, 1.10, 0.0)) | m_steel()
+_antenna_rod = cyl(0.022, 1.65, segs=8, z0=12.82, at=(1.55, 1.10, 0.0)) | m_steel()
+_beacon_base = cyl(0.14, 0.12, segs=12, z0=12.70, at=(-1.55, 1.10, 0.0)) | m_steel()
+_beacon_dome = sphere(0.12, segs=12, at=(-1.55, 1.10, 12.88)) | m_beacon()
+roof_mast = _pedestal | add(_mast_pipe) | add(_antenna_base) | add(_antenna_rod) | add(_beacon_base) | add(_beacon_dome)
+
+# 8. Separate animated node: radar_dish (rotates around Z above mast)
+_rad_hub = cyl(0.16, 0.24, segs=12, z0=14.28) | m_grey()
+_rad_arm = box(0.14, 0.24, 0.22, at=(0.0, 0.12, 14.42)) | m_steel()
+_rad_bar = box(1.85, 0.12, 0.34, at=(0.0, 0.26, 14.44)) | bevel(sharp, 0.02, segs=1) | m_grey()
+_rad_ribs = [
+    box(0.04, 0.18, 0.36, at=(-0.78 + i * 0.26, 0.28, 14.44)) | m_steel()
+    for i in range(7)
+]
+_rad_horn = box(0.12, 0.18, 0.12, at=(0.0, 0.42, 14.44)) | m_brass()
+radar_dish = _rad_hub | add(_rad_arm) | add(_rad_bar) | add(_rad_ribs) | add(_rad_horn)
+
+assert grounded(foundation, z=0.0), "watchtower_concrete_tall foundation must rest at z=0.0"

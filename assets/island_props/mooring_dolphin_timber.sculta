@@ -1,0 +1,70 @@
+# Clustered 5-Pile Lashed Timber Harbor Mooring Dolphin (2.3m diam x 5.25m H)
+# Grounded cleanly at z=0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber", color=(0.35, 0.26, 0.17), metallic=0.02, roughness=0.88)
+def m_wet(g) = g | mat("timber_wet_dark", color=(0.18, 0.15, 0.11), metallic=0.04, roughness=0.76)
+def m_steel(g) = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.78, roughness=0.46)
+def m_wire(g) = g | mat("steel_wire_rope", color=(0.28, 0.30, 0.32), metallic=0.72, roughness=0.52)
+
+# 1. Central vertical king-pile & 4 battered outer piles (tilted inward ~9 deg)
+# Extend outer piles slightly below 0 and trim cleanly with ground cut box
+_king = cyl(0.245, 5.10, segs=18, z0=0.0)
+_cut_floor = box(4.0, 4.0, 1.0, at=(0.0, 0.0, -0.50))
+
+def make_battered_pile(ang_deg) = (
+    cyl(0.215, 4.82, segs=16, z0=-0.15)
+    | rot(-9.0, 0.0, 0.0)
+    | move(0.0, -0.96, 0.0)
+    | rot(0.0, 0.0, ang_deg)
+    | sub(_cut_floor)
+)
+_outer_piles = [make_battered_pile(a) for a in [0.0, 90.0, 180.0, 270.0]]
+timber_piles = _king | add(_outer_piles) | m_timber()
+
+# Wet/marine-stained lower dark sleeve around base (z=0.0..0.92)
+_wet_king = cyl(0.252, 0.92, segs=18, z0=0.0)
+_cut_top = box(4.0, 4.0, 1.0, at=(0.0, 0.0, 1.42))
+def make_wet_sleeve(ang_deg) = (
+    cyl(0.223, 1.15, segs=16, z0=-0.15)
+    | rot(-9.0, 0.0, 0.0)
+    | move(0.0, -0.96, 0.0)
+    | rot(0.0, 0.0, ang_deg)
+    | sub(_cut_floor)
+    | sub(_cut_top)
+)
+_wet_outer = [make_wet_sleeve(a) for a in [0.0, 90.0, 180.0, 270.0]]
+piling_wet_base = _wet_king | add(_wet_outer) | m_wet()
+
+# 2. Multi-turn steel wire rope lashing bands wrapping the converging waist
+# Non-overlapping spaced coils keep CSG fast & watertight
+def make_wire_wrap(z_base, turns) = [
+    torus(0.96 - (z_base + i * 0.068) * 0.158 + 0.215, 0.025, segs=22, rings=8, at=(0.0, 0.0, z_base + i * 0.068))
+    for i in range(turns)
+]
+_wrap_low = make_wire_wrap(1.55, 3)
+_wrap_mid = make_wire_wrap(3.15, 4)
+_wrap_top = make_wire_wrap(3.98, 4)
+wire_lashings = _wrap_low | add(_wrap_mid) | add(_wrap_top) | m_wire()
+
+# 3. Heavy forged iron conical cap plate, central hex bolt, & spacer collar clamps
+_cap_dome = revolve([
+    (0.0, 5.26), (0.06, 5.26), (0.08, 5.20), (0.285, 5.10),
+    (0.285, 5.02), (0.245, 5.02), (0.0, 5.02)
+], segs=20)
+_cap_bolt = cyl(0.055, 0.09, segs=6, z0=5.19)
+_outer_caps = [
+    cyl(0.222, 0.09, segs=16, z0=4.56)
+    | rot(-9.0, 0.0, 0.0)
+    | move(0.0, -0.96, 0.0)
+    | rot(0.0, 0.0, a)
+    for a in [0.0, 90.0, 180.0, 270.0]
+]
+# Cross clamping steel strap plates linking opposite piles
+_clamp_bar_x = box(1.16, 0.16, 0.09, at=(0.0, 0.0, 3.66))
+_clamp_bar_y = box(0.16, 1.16, 0.09, at=(0.0, 0.0, 3.66))
+iron_cap_hardware = _cap_dome | add(_cap_bolt) | add(_outer_caps) | add(_clamp_bar_x) | add(_clamp_bar_y) | m_steel()
+
+assert grounded(timber_piles, z=0.0), "mooring dolphin piles must be grounded at z=0"
+assert grounded(piling_wet_base, z=0.0), "mooring dolphin wet base must be grounded at z=0"

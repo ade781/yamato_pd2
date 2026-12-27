@@ -1,0 +1,98 @@
+# ==============================================================================
+# Military Timber Latrine Utility Hut (latrine_hut_timber)
+# ~2.8m x 2.4m x 2.9m tall | Z-up, +Y front wood door, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",         color=(0.46, 0.37, 0.26), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.30, 0.23, 0.16), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("hut_tin_roof",        color=(0.35, 0.36, 0.34), metallic=0.55, roughness=0.58)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.44)
+def m_vent(g)   = g | mat("hut_vent",            color=(0.52, 0.54, 0.55), metallic=0.72, roughness=0.42)
+
+# 1. Grounded concrete pier blocks & front entry step slab (z=0.0)
+_piers = [
+    box(0.42, 0.42, 0.22, at=(px, py, 0.11))
+    for px in [-1.05, 1.05] for py in [-0.78, 0.78]
+]
+_step = box(1.26, 0.56, 0.14, at=(0.0, 1.24, 0.07))
+footings = add(_piers) | add(_step) | m_conc()
+
+# 2. Timber plank hut body, sill deck, corner battens & door frame
+_floor = box(2.50, 2.00, 0.14, at=(0.0, 0.0, 0.29)) | m_dark()
+_back = box(2.40, 0.14, 1.96, at=(0.0, -0.92, 1.34)) | m_timber()
+_side_l = box(0.14, 1.88, 1.96, at=(-1.14, 0.0, 1.34)) | m_timber()
+_side_r = box(0.14, 1.88, 1.96, at=( 1.14, 0.0, 1.34)) | m_timber()
+# Triangular wall wedge under sloped roof on both sides so nothing pokes through roof
+_wedge_poly = [(-0.99, 2.30), (0.99, 2.30), (0.99, 2.74)]
+_wedge_l = extrude2d(_wedge_poly, -0.07, 0.07) | rot(90, 0, 90) | move(-1.14, 0.0, 0.0) | m_timber()
+_wedge_r = extrude2d(_wedge_poly, -0.07, 0.07) | rot(90, 0, 90) | move( 1.14, 0.0, 0.0) | m_timber()
+# Front wall split around doorway (x in [-0.46, +0.46], z in [0.36, 2.18])
+_front_l = box(0.76, 0.14, 2.36, at=(-0.82, 0.92, 1.54)) | m_timber()
+_front_r = box(0.76, 0.14, 2.36, at=( 0.82, 0.92, 1.54)) | m_timber()
+_front_hdr = box(0.96, 0.14, 0.54, at=(0.0, 0.92, 2.45)) | m_timber()
+# Corner battens & dark base skirt
+_battens = [
+    box(0.16, 0.16, 2.34 if sy > 0 else 1.98, at=(sx * 1.18, sy, 1.53 if sy > 0 else 1.35)) | m_dark()
+    for sx in [-1, 1] for sy in [-0.96, 0.96]
+]
+_dframe_l = box(0.10, 0.18, 1.86, at=(-0.46, 0.94, 1.29)) | m_dark()
+_dframe_r = box(0.10, 0.18, 1.86, at=( 0.46, 0.94, 1.29)) | m_dark()
+_dframe_t = box(1.04, 0.18, 0.10, at=(0.0, 0.94, 2.20)) | m_dark()
+timber_body = (
+    _floor | add(_back) | add(_side_l) | add(_side_r) | add(_wedge_l) | add(_wedge_r)
+    | add(_front_l) | add(_front_r) | add(_front_hdr)
+    | add(_battens) | add(_dframe_l) | add(_dframe_r) | add(_dframe_t)
+)
+
+# 3. Louvered privacy vents on upper side walls & rear wall
+_louver_slats_l = [
+    box(0.08, 0.86, 0.04) | rot(0, -32, 0) | move(-1.22, 0.0, 1.98 + i * 0.10) | m_dark()
+    for i in range(4)
+]
+_louver_slats_r = [
+    box(0.08, 0.86, 0.04) | rot(0, 32, 0) | move( 1.22, 0.0, 1.98 + i * 0.10) | m_dark()
+    for i in range(4)
+]
+_louver_frame_l = box(0.10, 0.94, 0.46, at=(-1.19, 0.0, 2.13)) | m_dark()
+_louver_frame_r = box(0.10, 0.94, 0.46, at=( 1.19, 0.0, 2.13)) | m_dark()
+_louver_slats_b = [
+    box(0.86, 0.08, 0.04) | rot(-32, 0, 0) | move(0.0, -1.00, 1.96 + i * 0.09) | m_dark()
+    for i in range(3)
+]
+louver_vents = (
+    _louver_frame_l | add(_louver_frame_r)
+    | add(_louver_slats_l) | add(_louver_slats_r) | add(_louver_slats_b)
+)
+
+# 4. Single-pitch sloped corrugated tin roof & rear vent stink pipe
+_roof_poly = [(-1.32, 2.30), (1.32, 2.82), (1.32, 2.91), (-1.32, 2.39)]
+_roof_slab = extrude2d(_roof_poly, -1.48, 1.48) | rot(90, 0, 90) | m_roof()
+_rib_one = box(0.05, 2.66, 0.05) | rot(11.1, 0, 0)
+_ribs = [_rib_one | move(-1.18 + i * 0.59, 0.0, 2.67) | m_iron() for i in range(5)]
+_stink_pipe = cyl(0.085, 1.68, segs=12, z0=1.60, at=(0.82, -1.08, 0.0)) | m_vent()
+_stink_elbow = cyl(0.085, 0.24, segs=12) | rot(90, 0, 0) | move(0.82, -0.92, 1.64) | m_vent()
+_stink_cap = cone(0.16, 0.02, 0.11, segs=12, z0=3.28, at=(0.82, -1.08, 0.0)) | m_vent()
+_pipe_strap = torus(0.092, 0.016, segs=12, rings=8) | move(0.82, -1.08, 2.02) | m_iron()
+sloped_roof = _roof_slab | add(_ribs) | add(_stink_pipe) | add(_stink_elbow) | add(_stink_cap) | add(_pipe_strap)
+
+# 5. Hinged wood plank door (SEPARATE animation node: door_hinge)
+_d_panel = box(0.80, 0.07, 1.76, at=(0.41, 0.0, 1.25)) | m_timber()
+_d_top = box(0.82, 0.10, 0.12, at=(0.41, 0.02, 2.06)) | m_dark()
+_d_mid = box(0.82, 0.10, 0.12, at=(0.41, 0.02, 1.25)) | m_dark()
+_d_bot = box(0.82, 0.10, 0.12, at=(0.41, 0.02, 0.44)) | m_dark()
+_d_zbrace = box(0.96, 0.05, 0.09) | rot(0, 42, 0) | move(0.41, 0.05, 0.85) | m_dark()
+_d_vent = box(0.30, 0.09, 0.18, at=(0.41, 0.02, 1.78)) | m_iron()
+_d_ht = box(0.36, 0.04, 0.055, at=(0.20, 0.06, 1.88)) | m_iron()
+_d_hb = box(0.36, 0.04, 0.055, at=(0.20, 0.06, 0.62)) | m_iron()
+_d_latch = box(0.08, 0.07, 0.16, at=(0.72, 0.06, 1.18)) | m_iron()
+door_hinge = (
+    _d_panel | add(_d_top) | add(_d_mid) | add(_d_bot)
+    | add(_d_zbrace) | add(_d_vent) | add(_d_ht) | add(_d_hb) | add(_d_latch)
+) | move(-0.41, 0.96, 0.0)
+
+assert grounded(footings, z=0.0), "latrine_hut_timber footings must rest at z=0.0"

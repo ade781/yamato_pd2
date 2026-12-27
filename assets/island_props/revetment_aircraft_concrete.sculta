@@ -1,0 +1,89 @@
+# ==============================================================================
+# U-Shaped Reinforced Concrete Aircraft Revetment (revetment_aircraft_concrete)
+# ~19.8m wide x 16.0m deep x 3.6m tall | Z-up, +Y open bay, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.91)
+def m_dark(g)   = g | mat("concrete_dark",    color=(0.40, 0.40, 0.37), metallic=0.03, roughness=0.93)
+def m_steel(g)  = g | mat("forged_iron",      color=(0.24, 0.25, 0.27), metallic=0.76, roughness=0.48)
+def m_hazard(g) = g | mat("hazard_stripe",    color=(0.82, 0.56, 0.14), metallic=0.10, roughness=0.62)
+def m_crate(g)  = g | mat("wood_timber",      color=(0.48, 0.38, 0.25), metallic=0.04, roughness=0.84)
+def m_bag(g)    = g | mat("sandbag_burlap",   color=(0.58, 0.50, 0.36), metallic=0.02, roughness=0.95)
+def m_drum(g)   = g | mat("fuel_drum",        color=(0.45, 0.22, 0.16), metallic=0.45, roughness=0.62)
+
+# 1. Reinforced concrete tie-down apron & entry ramp (grounded z=0.0)
+_slab = box(18.6, 14.8, 0.22, at=(0.0, 0.0, 0.11)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_ramp = box(15.2, 1.40, 0.14, at=(0.0, 7.95, 0.07)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+# Subtle recessed expansion joints / guide curbs
+_guide_l = box(0.28, 11.8, 0.04, at=(-2.45, 0.80, 0.22)) | m_dark()
+_guide_r = box(0.28, 11.8, 0.04, at=(2.45, 0.80, 0.22)) | m_dark()
+# Recessed steel tie-down anchors with forged rings
+_tie_pts = [(-3.6, 4.2), (3.6, 4.2), (-4.2, -0.4), (4.2, -0.4), (0.0, -3.2)]
+_tie_plates = [box(0.44, 0.44, 0.05, at=(px, py, 0.22)) | m_steel() for px, py in _tie_pts]
+_tie_rings = [torus(0.11, 0.024, segs=14, rings=8) | move(px, py, 0.26) | m_steel() for px, py in _tie_pts]
+apron_slab = _slab | add(_ramp) | add(_guide_l) | add(_guide_r) | add(_tie_plates) | add(_tie_rings)
+
+# 2. Thick U-shaped reinforced concrete blast walls with chamfered coping ledges
+_wall_l = box(0.85, 13.4, 3.45, at=(-7.25, 0.35, 1.725)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_wall_r = box(0.85, 13.4, 3.45, at=(7.25, 0.35, 1.725)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_wall_b = box(15.35, 0.90, 3.55, at=(0.0, -6.10, 1.775)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+# Coping caps along top rim
+_cope_l = box(1.06, 13.5, 0.22, at=(-7.25, 0.35, 3.46)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+_cope_r = box(1.06, 13.5, 0.22, at=(7.25, 0.35, 3.46)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+_cope_b = box(15.56, 1.12, 0.22, at=(0.0, -6.10, 3.56)) | bevel(top_rim, 0.04, segs=1) | m_dark()
+# Front wing end bumper piers with hazard clearance bands
+_end_l = box(1.02, 0.85, 2.95, at=(-7.25, 7.10, 1.475)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_end_r = box(1.02, 0.85, 2.95, at=(7.25, 7.10, 1.475)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_haz_l = box(1.08, 0.30, 1.65, at=(-7.25, 7.42, 1.15)) | m_hazard()
+_haz_r = box(1.08, 0.30, 1.65, at=(7.25, 7.42, 1.15)) | m_hazard()
+blast_walls = (
+    _wall_l | add(_wall_r) | add(_wall_b)
+    | add(_cope_l) | add(_cope_r) | add(_cope_b)
+    | add(_end_l) | add(_end_r) | add(_haz_l) | add(_haz_r)
+)
+
+# 3. Angled exterior counterfort buttresses around left, right, and rear outer faces
+_but_prof = [(0.0, 0.0), (1.85, 0.0), (0.35, 3.20), (0.0, 3.20)]
+_but_one = extrude2d(_but_prof, -0.32, 0.32) | rot(90, 0, 0)
+_but_r = [_but_one | move(7.62, -4.6 + i * 2.75, 0.0) | m_dark() for i in range(5)]
+_but_l = [_but_one | rot(0, 0, 180) | move(-7.62, -4.6 + i * 2.75, 0.0) | m_dark() for i in range(5)]
+_but_b = [_but_one | rot(0, 0, -90) | move(-5.4 + i * 2.70, -6.50, 0.0) | m_dark() for i in range(5)]
+buttresses = add(_but_r) | add(_but_l) | add(_but_b)
+
+# 4. Recessed concrete ammunition/service niche on inner rear-left wall
+_niche_back = box(3.60, 0.42, 2.25, at=(-4.10, -5.50, 1.125)) | m_dark()
+_niche_l = box(0.36, 1.35, 2.25, at=(-5.74, -4.95, 1.125)) | m_conc()
+_niche_r = box(0.36, 1.35, 2.25, at=(-2.46, -4.95, 1.125)) | m_conc()
+_niche_hood = box(3.85, 1.52, 0.30, at=(-4.10, -4.92, 2.34)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_niche_shelf = box(3.25, 1.10, 0.14, at=(-4.10, -4.98, 1.02)) | m_dark()
+_crates = [
+    box(0.85, 0.56, 0.44, at=(-4.95, -4.95, 0.44)) | m_crate(),
+    box(0.85, 0.56, 0.44, at=(-3.95, -4.95, 0.44)) | m_crate(),
+    box(0.76, 0.52, 0.40, at=(-4.45, -4.95, 0.86)) | m_crate(),
+    box(0.82, 0.52, 0.42, at=(-4.90, -4.98, 1.30)) | m_crate(),
+]
+ammo_niche = _niche_back | add(_niche_l) | add(_niche_r) | add(_niche_hood) | add(_niche_shelf) | add(_crates)
+
+# 5. Bay utility props: drainage grates, fuel drum rack, sandbag corner stack
+_grate_l = box(0.55, 10.6, 0.05, at=(-6.45, 0.60, 0.22)) | m_steel()
+_grate_r = box(0.55, 10.6, 0.05, at=(6.45, 0.60, 0.22)) | m_steel()
+_drums = [
+    cyl(0.30, 0.90, segs=16, z0=0.22, at=(6.25, -4.85 + i * 0.72, 0.0)) | m_drum()
+    for i in range(3)
+]
+def _bag(bx, by, bz, yaw=0) = (
+    sphere(0.28, segs=10, rings=8) | scale(1.40, 0.85, 0.48) | rot(0, 0, yaw) | move(bx, by, bz)
+)
+_bags = [
+    _bag(4.25 + (i % 3) * 0.58, -5.28, 0.34 + row * 0.22, (i * 7 + row * 9) % 10 - 5)
+    for row in range(3) for i in range(3)
+]
+_bags_grp = add(_bags) | m_bag()
+bay_fixtures = _grate_l | add(_grate_r) | add(_drums) | add(_bags_grp)
+
+assert grounded(apron_slab, z=0.0), "revetment_aircraft_concrete apron_slab must rest at z=0.0"
+assert grounded(blast_walls, z=0.0), "revetment_aircraft_concrete blast_walls must rest at z=0.0"
+assert grounded(buttresses, z=0.0), "revetment_aircraft_concrete buttresses must rest at z=0.0"

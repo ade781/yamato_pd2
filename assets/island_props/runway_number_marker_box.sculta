@@ -1,0 +1,55 @@
+# ==============================================================================
+# Airfield Runway Edge Number / Chevron Marker Panel Box
+# (runway_number_marker_box)
+# ~2.4m x 0.9m x 1.05m tall | Z-up, +Y front sign face, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.64, roughness=0.50)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.72, roughness=0.48)
+def m_blk(g)   = g | mat("marker_black",       color=(0.07, 0.07, 0.08), metallic=0.08, roughness=0.68)
+def m_wht(g)   = g | mat("marker_white",       color=(0.90, 0.89, 0.85), metallic=0.05, roughness=0.62)
+
+# 1. Beveled low concrete plinth base (grounded z=0.0..0.24)
+_plinth = box(2.42, 0.88, 0.24, at=(0.0, 0.0, 0.12)) | bevel(sharp, 0.03, segs=1) | m_conc()
+_curb_l = box(0.28, 0.62, 0.08, at=(-0.92, 0.0, 0.28)) | m_iron()
+_curb_r = box(0.28, 0.62, 0.08, at=( 0.92, 0.0, 0.28)) | m_iron()
+concrete_base = _plinth | add(_curb_l) | add(_curb_r)
+
+# 2. Steel support A-struts & rear cross-bar (mathematically flush with panel back)
+_strut_l_f = tube([(-0.92,  0.08, 0.28), (-0.92,  0.02, 0.62)], r=0.042, segs=6)
+_strut_l_b = tube([(-0.92, -0.26, 0.28), (-0.92, -0.07, 0.95)], r=0.038, segs=6)
+_strut_r_f = tube([( 0.92,  0.08, 0.28), ( 0.92,  0.02, 0.62)], r=0.042, segs=6)
+_strut_r_b = tube([( 0.92, -0.26, 0.28), ( 0.92, -0.07, 0.95)], r=0.038, segs=6)
+_cross_bar = tube([(-0.92, -0.16, 0.62), ( 0.92, -0.16, 0.62)], r=0.034, segs=6)
+steel_frame = _strut_l_f | add(_strut_l_b) | add(_strut_r_f) | add(_strut_r_b) | add(_cross_bar) | m_steel()
+
+# 3. Tilted marker sign panel box + high-contrast black face & white border + angled chevron
+_housing = box(2.26, 0.14, 0.72) | m_steel()
+_visor = box(2.30, 0.24, 0.04, at=(0.0, 0.09, 0.37)) | m_iron()
+_face_blk = box(2.12, 0.04, 0.58, at=(0.0, 0.075, 0.0)) | m_blk()
+# Outer white border strips
+_b_top = box(2.12, 0.03, 0.055, at=(0.0, 0.095,  0.265)) | m_wht()
+_b_bot = box(2.12, 0.03, 0.055, at=(0.0, 0.095, -0.265)) | m_wht()
+_b_lft = box(0.055, 0.03, 0.58, at=(-1.032, 0.095, 0.0)) | m_wht()
+_b_rgt = box(0.055, 0.03, 0.58, at=( 1.032, 0.095, 0.0)) | m_wht()
+# Bold white angled triple-chevron arrows pointing right (+X)
+def _chevron(cx) = (
+    (box(0.11, 0.035, 0.32) | rot(0, -38, 0) | move(cx, 0.098,  0.10) | m_wht())
+    | add(box(0.11, 0.035, 0.32) | rot(0,  38, 0) | move(cx, 0.098, -0.10) | m_wht())
+)
+_chev_1 = _chevron(-0.56)
+_chev_2 = _chevron( 0.00)
+_chev_3 = _chevron( 0.56)
+
+# Tilt whole sign assembly backward by +14 deg around X (top leans -Y, +Y face angles upward)
+marker_panel = (
+    _housing | add(_visor) | add(_face_blk)
+    | add(_b_top) | add(_b_bot) | add(_b_lft) | add(_b_rgt)
+    | add(_chev_1) | add(_chev_2) | add(_chev_3)
+) | rot(14, 0, 0) | move(0.0, 0.06, 0.68)
+
+assert grounded(concrete_base, z=0.0), "concrete_base must rest at z=0.0"
