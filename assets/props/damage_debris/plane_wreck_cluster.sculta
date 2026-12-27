@@ -1,0 +1,106 @@
+# Aircraft Crash Wreck Cluster — Fase 12 Damage & Debris
+# Sculta Z-up, compact pile of torn wing skin, bent spar & ribs, crushed cowling, wheel, and broken prop blade
+# Grounded precisely at z = 0.0
+
+units("m")
+
+# --- Material Macros (Yamato PD2 palette, always invoked with ()) ---
+def m_grey(g)     = g | mat("kure_naval_grey",   color=(0.31, 0.34, 0.37), metallic=0.28, roughness=0.56)
+def m_armor(g)    = g | mat("armor_belt_grey",   color=(0.24, 0.26, 0.28), metallic=0.38, roughness=0.54)
+def m_steel(g)    = g | mat("forecastle_steel",  color=(0.48, 0.50, 0.52), metallic=0.72, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron",color=(0.14, 0.14, 0.15), metallic=0.72, roughness=0.50)
+def m_oxide(g)    = g | mat("hull_oxide_red",    color=(0.46, 0.14, 0.11), metallic=0.14, roughness=0.66)
+def m_soot(g)     = g | mat("boot_topping_dark", color=(0.08, 0.08, 0.09), metallic=0.14, roughness=0.80)
+def m_olive(g)    = g | mat("olive_drab",        color=(0.21, 0.25, 0.17), metallic=0.18, roughness=0.62)
+def m_brass(g)    = g | mat("naval_brass",       color=(0.66, 0.52, 0.22), metallic=0.76, roughness=0.34)
+
+# 1. Torn crumpled wing skin panel propped diagonally in the center-back
+_wing_skin_a = (
+    box(1.55, 0.88, 0.028)
+    | rot(18, -10, 14)
+    | move(-0.10, 0.22, 0.22)
+    | m_olive()
+)
+# Torn outer wing tip section folded downward
+_wing_skin_b = (
+    box(0.68, 0.62, 0.026)
+    | rot(-12, 22, -16)
+    | move(0.68, 0.08, 0.15)
+    | m_grey()
+)
+# Faded Hinomaru / red identification marking disc flush on wing panel
+_wing_marking = (
+    cyl(0.24, 0.036, segs=22)
+    | rot(18, -10, 14)
+    | move(-0.34, 0.24, 0.27)
+    | m_oxide()
+)
+
+# 2. Exposed bent wing spar I-beam & 3 airfoil ribs poking out of the torn root
+_spar_web   = box(1.38, 0.024, 0.18) | rot(6, -8, 12) | move(-0.22, -0.02, 0.16) | m_steel()
+_spar_top   = box(1.38, 0.085, 0.022) | rot(6, -8, 12) | move(-0.22, -0.02, 0.25) | m_steel()
+_spar_bot   = box(1.38, 0.085, 0.022) | rot(6, -8, 12) | move(-0.22, -0.02, 0.07) | m_armor()
+
+_rib_1 = box(0.022, 0.72, 0.16) | rot(10, 0, 12) | move(-0.62, 0.08, 0.18) | m_steel()
+_rib_2 = box(0.022, 0.64, 0.14) | rot(12, 4, 16) | move(-0.18, 0.04, 0.16) | m_armor()
+_rib_3 = box(0.022, 0.56, 0.12) | rot( 8,-6, 10) | move( 0.26,-0.02, 0.12) | m_steel()
+
+# 3. Crushed & scorched radial cowling ring resting tilted on the right-front
+_cowl_ring = (
+    torus(0.38, 0.095, segs=22, rings=10)
+    | scale(1.06, 0.84, 1.0)
+    | rot(14, 10, -28)
+    | move(0.68, -0.44, 0.14)
+    | m_soot()
+    | smooth(32)
+)
+_cowl_chunk = (
+    cyl(0.28, 0.14, segs=14)
+    | rot(14, 10, -28)
+    | move(0.68, -0.44, 0.08)
+    | m_iron()
+)
+
+# 4. Detached rubber landing wheel leaning against the left-front wing edge
+_wheel_tire = (
+    torus(0.21, 0.09, segs=24, rings=10)
+    | rot(54, 18, -22)
+    | move(-0.66, -0.42, 0.21)
+    | m_soot()
+    | smooth(36)
+)
+_wheel_hub = (
+    cyl(0.125, 0.10, segs=14)
+    | rot(54, 18, -22)
+    | move(-0.66, -0.42, 0.21)
+    | m_iron()
+)
+
+# 5. Broken bent propeller blade lying across the foreground
+_prop_blade = (
+    box(0.11, 0.92, 0.024)
+    | bevel("all", 0.008, segs=1)
+    | rot(6, 14, 42)
+    | move(0.06, -0.58, 0.06)
+    | m_soot()
+)
+_prop_tip = (
+    box(0.10, 0.18, 0.026)
+    | rot(6, 14, 42)
+    | move(-0.20, -0.84, 0.028)
+    | m_brass()
+)
+
+# 6. Small scattered wreckage chunks (sheared cylinder, twisted panel, scorched base)
+_cyl_chunk = cyl(0.062, 0.24, segs=10) | rot(78, 0, -52) | move(0.24, -0.34, 0.062) | m_iron()
+_panel_s1  = box(0.42, 0.28, 0.022) | rot(0, 0, -34) | move(0.02, -0.36, 0.011) | m_grey()
+_panel_s2  = box(0.32, 0.22, 0.020) | rot(0, 0,  22) | move(-0.88, 0.02, 0.010) | m_oxide()
+_scorch_pad = cyl(1.05, 0.012, segs=24) | scale(1.15, 0.85, 1.0) | move(0.02, -0.06, 0.006) | m_soot()
+
+wreck_wing_skin = union([_wing_skin_a, _wing_skin_b, _wing_marking])
+wreck_wing_spar_ribs = union([_spar_web, _spar_top, _spar_bot, _rib_1, _rib_2, _rib_3])
+wreck_cowl_crushed = union([_cowl_ring, _cowl_chunk])
+wreck_wheel_detached = union([_wheel_tire, _wheel_hub])
+wreck_prop_broken = union([_prop_blade, _prop_tip])
+wreck_small_debris = union([_cyl_chunk, _panel_s1, _panel_s2])
+wreck_scorch_base = _scorch_pad

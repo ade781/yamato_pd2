@@ -1,0 +1,74 @@
+# Capsized & Breached WWII IJN Wooden Cutter Hull (~5.0m L x 1.95m W x 1.12m H)
+# Upside-down hull canted slightly, stove-in starboard breach exposing timber ribs, broken rudder & scattered planks
+# Grounded at z=0.0, Z-up, +Y forward
+
+units("m")
+
+def m_oxide_red(g) = g | mat("hull_oxide_red", color=(0.42, 0.16, 0.12), metallic=0.05, roughness=0.78)
+def m_boot_dark(g) = g | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.08, roughness=0.72)
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.34, 0.37, 0.39), metallic=0.14, roughness=0.68)
+def m_wood(g) = g | mat("wood_timber", color=(0.46, 0.33, 0.20), metallic=0.0, roughness=0.86)
+def m_char_wood(g) = g | mat("charred_wood", color=(0.19, 0.14, 0.10), metallic=0.0, roughness=0.94)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.28), metallic=0.86, roughness=0.38)
+
+def cutter_pts(hb, hl, n=36) = [
+    (
+        hb * sin(2 * pi * i / n) * (1.0 - 0.15 * cos(2 * pi * i / n) * cos(2 * pi * i / n)),
+        hl * cos(2 * pi * i / n)
+    )
+    for i in range(n)
+]
+
+# Build inverted hull rings upright first (gunwale at z=0.0, keel rising to z=0.88), then apply cant
+# Breach cavity positioned on starboard side (+X ~ 0.65, Y ~ -0.15..0.85, Z ~ 0.15..0.72)
+_breach_cut = box(1.05, 1.15, 0.72) | rot(8, -12, 16) | move(0.86, 0.25, 0.38)
+
+# 1. Gunwale & upper grey topside rings (inverted: resting at z=0.0)
+_top_ring_0 = extrude2d(cutter_pts(0.92, 2.42), 0.00, 0.16, holes=[cutter_pts(0.79, 2.22)])
+_top_ring_1 = extrude2d(cutter_pts(0.90, 2.38), 0.14, 0.32, holes=[cutter_pts(0.76, 2.16)])
+hull_top_grey = (_top_ring_0 | add(_top_ring_1) | cut(_breach_cut) | smooth(28)) | m_grey()
+
+# 2. Boot-topping dark waterline stripe
+_boot_ring = extrude2d(cutter_pts(0.85, 2.29), 0.30, 0.44, holes=[cutter_pts(0.70, 2.06)])
+hull_boot = (_boot_ring | cut(_breach_cut) | smooth(28)) | m_boot_dark()
+
+# 3. Oxide red lower hull bottom (facing UP when capsized)
+_red_ring_1 = extrude2d(cutter_pts(0.76, 2.14), 0.42, 0.58, holes=[cutter_pts(0.58, 1.88)])
+_red_ring_2 = extrude2d(cutter_pts(0.62, 1.92), 0.56, 0.72, holes=[cutter_pts(0.42, 1.62)])
+_red_cap = extrude2d(cutter_pts(0.46, 1.68), 0.68, 0.80)
+hull_bottom_red = (_red_ring_1 | add(_red_ring_2) | add(_red_cap) | cut(_breach_cut) | smooth(30)) | m_oxide_red()
+
+# 4. External oak keel spine, curved stem/sternpost & snapped rudder
+_keel = box(0.12, 3.38, 0.11, at=(0.0, 0.0, 0.84)) | bevel(sharp, 0.015, segs=1)
+_stem_fwd = box(0.11, 0.16, 0.88) | rot(40, 0, 0) | move(0.0, 2.05, 0.44)
+_stem_aft = box(0.11, 0.16, 0.86) | rot(-38, 0, 0) | move(0.0, -2.02, 0.44)
+# Partially torn/hanging rudder blade leaning off sternpost
+_rudder_broken = box(0.065, 0.42, 0.52) | rot(-18, 22, 14) | move(0.12, -2.42, 0.34)
+keel_and_stem = (_keel | add(_stem_fwd) | add(_stem_aft) | add(_rudder_broken)) | m_char_wood()
+
+# 5. Exposed interior timber ribs visible inside the starboard breach
+_ribs = [
+    box(0.06, 0.065, 0.58) | rot(0, -18, 0) | move(0.64, ry, 0.32)
+    for ry in [-0.15, 0.08, 0.32, 0.56]
+]
+# Splintered plank ends jutting from breach rim
+_splinter_1 = box(0.42, 0.11, 0.04) | rot(10, 24, -18) | move(0.76, -0.34, 0.42)
+_splinter_2 = box(0.36, 0.10, 0.04) | rot(-8, -16, 22) | move(0.78, 0.80, 0.32)
+exposed_ribs = (add(_ribs) | add(_splinter_1) | add(_splinter_2)) | m_wood()
+
+# 6. Detached wreckage planks & broken oar resting cleanly on z=0.0 next to breach
+_debris_p1 = extrude2d([(-0.72, -0.09), (0.64, -0.09), (0.82, 0.02), (0.58, 0.09), (-0.68, 0.09)], 0.0, 0.048) | rot(0, 0, 28) | move(1.36, 0.32, 0.0)
+_debris_p2 = extrude2d([(-0.56, -0.08), (0.48, -0.08), (0.62, 0.01), (0.42, 0.08), (-0.52, 0.08)], 0.0, 0.045) | rot(0, 0, -42) | move(1.18, -0.58, 0.0)
+_debris_p3 = box(0.08, 0.78, 0.036) | rot(0, 0, 64) | move(1.48, -0.18, 0.018)
+_broken_oar_shaft = cyl(0.024, 1.55, segs=10, axis=y) | rot(0, 0, -18) | move(1.22, 1.15, 0.024)
+_broken_oar_blade = box(0.14, 0.46, 0.024) | rot(0, 0, -18) | move(1.48, 1.88, 0.012)
+scattered_wood = (_debris_p1 | add(_debris_p2) | add(_debris_p3) | add(_broken_oar_shaft) | add(_broken_oar_blade)) | m_wood()
+
+# 7. Brass rudder pintle straps & propeller/drain plug ring
+_pintle_1 = box(0.09, 0.14, 0.045, at=(0.0, -2.20, 0.44))
+_pintle_2 = box(0.09, 0.14, 0.045, at=(0.0, -2.14, 0.24))
+_drain_boss = cyl(0.055, 0.04, segs=14, z0=0.79, at=(0.0, -0.85, 0.0))
+brass_fittings = (_pintle_1 | add(_pintle_2) | add(_drain_boss)) | m_brass()
+
+assert grounded(hull_top_grey, z=0.0), "capsized cutter rim must sit at z=0.0"
+assert grounded(scattered_wood, z=0.0), "scattered planks must sit at z=0.0"

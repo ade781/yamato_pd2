@@ -1,0 +1,81 @@
+# Exploded & Scorched Gun Turret Barbette Ring with Broken Bolts
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.25, 0.26), metallic=0.68, roughness=0.58)
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.11, 0.11, 0.11), metallic=0.45, roughness=0.84)
+def m_burnt(g)  = g | mat("hull_oxide_red",     color=(0.30, 0.14, 0.09), metallic=0.52, roughness=0.76)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.62, 0.46, 0.20), metallic=0.80, roughness=0.42)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.40, 0.39, 0.36), metallic=0.02, roughness=0.94)
+
+# 1. Grounded blast-cracked deck apron / base foundation (z=0.0 -> 0.16)
+_base_ring = cyl(1.92, 0.16, segs=24, at=(0.0, 0.0, 0.08))
+_base_hole = cyl(1.18, 0.28, segs=20, at=(0.0, 0.0, 0.08))
+_base_gap  = box(1.25, 1.10, 0.30) | rot(0, 0, -28) | move(1.42, 0.88, 0.08)
+_slab_chunks = [
+    box(0.56, 0.44, 0.12) | rot(4, -6, 22) | move(1.52, 0.96, 0.06),
+    box(0.42, 0.34, 0.10) | rot(-5, 8, -18) | move(1.16, 1.48, 0.05),
+    box(0.38, 0.28, 0.09) | rot(6, 4, 48) | move(1.88, 0.34, 0.045)
+]
+barbette_base = _base_ring | sub(_base_hole) | sub(_base_gap) | add(_slab_chunks) | m_conc()
+
+# 2. Inner scorched pit floor so it reads solid from above (z=0.0 -> 0.06)
+_pit_floor = cyl(1.22, 0.06, segs=20, at=(0.0, 0.0, 0.03))
+pit_char = _pit_floor | m_char()
+
+# 3. Heavy armored barbette cylinder ring with jagged blast breach on +X/+Y arc
+_wall_outer = cyl(1.66, 0.92, segs=24, at=(0.0, 0.0, 0.56))
+_wall_inner = cyl(1.36, 1.06, segs=24, at=(0.0, 0.0, 0.56))
+_breach_1   = box(1.15, 0.98, 1.20) | rot(0, 0, 26) | move(1.18, 0.92, 0.72)
+_breach_2   = box(0.76, 0.72, 0.68) | rot(14, -12, -14) | move(0.78, 1.38, 0.88)
+_wall_main  = _wall_outer | sub(_wall_inner) | sub(_breach_1) | sub(_breach_2)
+
+# Top mounting flange collar
+_flange_o = cyl(1.78, 0.12, segs=24, at=(0.0, 0.0, 1.00))
+_flange_i = cyl(1.34, 0.24, segs=24, at=(0.0, 0.0, 1.00))
+_flange_m = _flange_o | sub(_flange_i) | sub(_breach_1) | sub(_breach_2)
+
+# Outward-petalled blast flaps torn open along breach edges
+_flap_1 = box(0.58, 0.22, 0.76) | rot(-24, 18, -32) | move(1.48, 0.24, 0.64)
+_flap_2 = box(0.54, 0.20, 0.68) | rot(26, -16, 48) | move(0.32, 1.56, 0.68)
+_flap_3 = box(0.46, 0.22, 0.42) | rot(-18, -28, 12) | move(1.22, 1.18, 0.28)
+armor_ring = _wall_main | add(_flange_m) | add(_flap_1) | add(_flap_2) | add(_flap_3) | m_armor()
+
+# 4. Exposed lower machined roller-bearing race ring (torus with rings=)
+_race_lower = torus(1.28, 0.065, segs=24, rings=10, at=(0.0, 0.0, 0.22))
+_race_upper = torus(1.28, 0.055, segs=24, rings=10, at=(0.0, 0.0, 0.88)) | sub(_breach_1) | sub(_breach_2)
+_race_broken_arc = box(0.72, 0.12, 0.11) | rot(10, -14, 38) | move(0.84, 0.66, 0.16)
+bearing_race = _race_lower | add(_race_upper) | add(_race_broken_arc) | m_iron()
+
+# 5. Scorched oxide-red blast scars & torn interior stiffener ribs
+_ribs = [
+    box(0.14, 0.26, 0.78) | rot(0, 0, i * 30) | move(cos(rad(i * 30)) * 1.24, sin(rad(i * 30)) * 1.24, 0.50)
+    for i in [3, 4, 5, 6, 7, 8, 9, 10]
+]
+_blast_scar = cyl(1.70, 0.24, segs=18, at=(0.0, 0.0, 0.28)) | sub(cyl(1.62, 0.36, segs=18, at=(0.0, 0.0, 0.28)))
+_thrown_plate = box(0.82, 0.64, 0.14) | rot(12, -8, 34) | move(1.56, 1.38, 0.16)
+burnt_scars = _ribs | add(_blast_scar) | add(_thrown_plate) | m_burnt()
+
+# 6. Sheared, tall, and bent mounting bolts around the upper flange
+_bolts_intact = [
+    cyl(0.038, 0.18, segs=6, at=(cos(rad(a)) * 1.62, sin(rad(a)) * 1.62, 1.13))
+    for a in [105, 130, 155, 180, 205, 230, 255, 280, 305]
+]
+_bolts_bent = [
+    cyl(0.038, 0.16, segs=6) | rot(26, -18, 12) | move(cos(rad(90)) * 1.62, sin(rad(90)) * 1.62, 1.10),
+    cyl(0.038, 0.14, segs=6) | rot(-32, 22, 0) | move(cos(rad(330)) * 1.62, sin(rad(330)) * 1.62, 1.09),
+    cyl(0.038, 0.08, segs=6, at=(cos(rad(348)) * 1.62, sin(rad(348)) * 1.62, 1.08)),
+    cyl(0.038, 0.07, segs=6, at=(cos(rad(78)) * 1.62, sin(rad(78)) * 1.62, 1.08))
+]
+_rollers = [
+    cyl(0.075, 0.16, segs=10, axis=x) | rot(0, 0, a) | move(cos(rad(a)) * 1.26, sin(rad(a)) * 1.26, 0.14)
+    for a in [120, 145, 170, 195, 220, 245, 270, 295, 320]
+] + [
+    cyl(0.075, 0.16, segs=10, axis=x) | rot(0, 0, 42) | move(0.68, 0.56, 0.13),
+    cyl(0.075, 0.16, segs=10, axis=y) | rot(0, 0, -18) | move(1.22, 0.88, 0.075),
+    cyl(0.075, 0.16, segs=10, axis=x) | rot(0, 0, 16) | move(1.48, 0.62, 0.075)
+]
+sheared_bolts = _bolts_intact | add(_bolts_bent) | m_brass()
+roller_bearings = _rollers | m_iron()

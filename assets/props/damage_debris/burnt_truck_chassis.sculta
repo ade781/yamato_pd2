@@ -1,0 +1,92 @@
+# Burnt Truck Chassis — charred military cargo truck frame without bed, bent axles
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.08, 0.08, 0.09), metallic=0.22, roughness=0.68)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.35, 0.14, 0.09), metallic=0.35, roughness=0.75)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.78, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.25, 0.26), metallic=0.56, roughness=0.62)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.22, 0.24, 0.16), metallic=0.22, roughness=0.80)
+
+# 1. Grounded scorch/ash mound under burned engine & cab (z = 0.0 .. 0.04)
+_ash = extrude2d([
+    (-0.92, -0.60), (-0.75, -1.65), (0.0, -1.95), (0.82, -1.52),
+    (1.05, 0.12), (0.88, 1.85), (0.05, 2.15), (-0.85, 1.75)
+], 0.0, 0.025)
+ash_bed = _ash | m_char()
+
+# 2. Ladder chassis frame rails (slightly sagged near mid-span, NO cargo bed)
+_rail_l = box(0.11, 4.65, 0.18, at=(-0.44, 0.0, 0.62)) | rot(-1.8, 0, 0)
+_rail_r = box(0.11, 4.65, 0.18, at=( 0.44, 0.0, 0.62)) | rot(-1.2, 0, 0)
+_xm_1 = box(0.98, 0.12, 0.14, at=(0.0,  2.10, 0.69))
+_xm_2 = box(0.98, 0.14, 0.15, at=(0.0,  1.25, 0.66))
+_xm_3 = box(0.98, 0.12, 0.14, at=(0.0,  0.25, 0.62))
+_xm_4 = box(0.98, 0.12, 0.14, at=(0.0, -0.85, 0.59))
+_xm_5 = box(0.98, 0.14, 0.16, at=(0.0, -1.95, 0.56))
+_bumper = box(1.78, 0.16, 0.22) | rot(0, 4, -5) | move(0.0, 2.38, 0.64)
+_hitch = torus(0.08, 0.025, segs=8, rings=12, at=(0.0, -2.38, 0.56))
+chassis_frame = (
+    _rail_l | add(_rail_r)
+    | add(_xm_1) | add(_xm_2) | add(_xm_3) | add(_xm_4) | add(_xm_5)
+    | add(_bumper) | add(_hitch)
+    | m_armor()
+)
+
+# 3. Bent front & rear axles + leaf springs + exposed driveshaft
+_axle_f = cyl(0.055, 1.72, segs=10, axis=x) | rot(0, 7, -4) | move(0.0, 1.62, 0.42)
+_axle_r = cyl(0.068, 1.78, segs=10, axis=x) | rot(0, -5, 3) | move(0.0, -1.32, 0.44)
+_diff_r = sphere(0.16, segs=12, rings=10, at=(0.0, -1.32, 0.44))
+_driveshaft = cyl(0.042, 2.40, segs=10, axis=y) | rot(-5, 0, 0) | move(0.0, 0.0, 0.48)
+_spring_fl = box(0.08, 0.96, 0.08, at=(-0.48, 1.62, 0.51))
+_spring_fr = box(0.08, 0.96, 0.08, at=( 0.48, 1.62, 0.51))
+_spring_rl = box(0.09, 1.15, 0.10, at=(-0.50, -1.32, 0.50))
+_spring_rr = box(0.09, 1.15, 0.10, at=( 0.50, -1.32, 0.50))
+axles_iron = (
+    _axle_f | add(_axle_r) | add(_diff_r) | add(_driveshaft)
+    | add(_spring_fl) | add(_spring_fr) | add(_spring_rl) | add(_spring_rr)
+    | m_iron()
+)
+
+# 4. Wheels & bare bent rims (all grounded cleanly at z = 0.0!)
+# Front-left: intact charred tire (radius 0.44)
+_whl_fl_t = cyl(0.44, 0.24, segs=20, axis=x, at=(-0.82, 1.64, 0.44))
+_whl_fl_r = cyl(0.24, 0.26, segs=14, axis=x, at=(-0.82, 1.64, 0.44))
+# Front-right: bare burnt steel rim (rubber burned off), canted slightly
+_whl_fr_r = cyl(0.27, 0.22, segs=16, axis=x) | rot(0, 10, -4) | move(0.82, 1.56, 0.27)
+# Rear-left: dual charred rear tires
+_whl_rl_t = cyl(0.44, 0.42, segs=20, axis=x, at=(-0.84, -1.34, 0.44))
+# Rear-right: dual bare/charred tires, slightly skewed
+_whl_rr_t = cyl(0.42, 0.38, segs=18, axis=x) | rot(0, -6, 4) | move(0.84, -1.28, 0.42)
+wheels_char = _whl_fl_t | add(_whl_rl_t) | add(_whl_rr_t) | m_char()
+wheels_rims = _whl_fl_r | add(_whl_fr_r) | m_rust()
+
+# 5. Burned engine block, radiator frame, steering column & stripped cab skeleton
+_eng_block = box(0.54, 0.88, 0.56, at=(0.0, 1.52, 0.88))
+_eng_head  = box(0.38, 0.80, 0.18, at=(0.0, 1.52, 1.24))
+_exhaust   = cyl(0.036, 2.25, segs=8, axis=y) | rot(0, 0, -4) | move(0.32, 0.15, 0.52)
+engine_iron = _eng_block | add(_eng_head) | add(_exhaust) | m_iron()
+
+# Skewed radiator shell & cowl firewall
+_rad_frame = box(0.76, 0.12, 0.68) | rot(8, -4, 3) | move(0.0, 2.12, 1.00)
+_cowl = box(1.38, 0.34, 0.56, at=(0.0, 0.90, 0.98))
+_steer_col = cyl(0.028, 0.85, segs=8) | rot(-52, 0, 0) | move(-0.34, 0.56, 1.18)
+_steer_whl = torus(0.18, 0.020, segs=8, rings=16) | rot(-52, 0, 0) | move(-0.34, 0.24, 1.44)
+# Stripped cab A-pillars & bent roof bow
+_pillar_l = box(0.06, 0.06, 0.72) | rot(-14, 4, 0) | move(-0.62, 0.76, 1.54)
+_pillar_r = box(0.06, 0.06, 0.68) | rot(-20, -10, 0) | move( 0.60, 0.78, 1.50)
+_header   = box(1.28, 0.06, 0.06) | rot(0, 4, 0) | move(-0.01, 0.68, 1.86)
+# Bare seat frame
+_seat_base = box(1.16, 0.44, 0.10, at=(0.0, 0.18, 0.82))
+_seat_back = box(1.16, 0.08, 0.56) | rot(-12, 0, 0) | move(0.0, -0.02, 1.10)
+cab_rust = (
+    _rad_frame | add(_steer_col) | add(_steer_whl)
+    | add(_pillar_l) | add(_pillar_r) | add(_header)
+    | add(_seat_base) | add(_seat_back)
+    | m_rust()
+)
+cab_cowl_olive = _cowl | m_olive()
+
+# Punctured cylindrical fuel tank hanging tilted off left rail
+_fuel_tank = cyl(0.18, 0.72, segs=14, axis=y) | rot(10, 8, -5) | move(-0.68, -0.18, 0.46)
+fuel_tank_rust = _fuel_tank | m_rust()

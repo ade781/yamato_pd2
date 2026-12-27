@@ -1,0 +1,106 @@
+# Crater Runway Small — Small Explosion Crater on Concrete Runway (~3.4 m diameter)
+# Sculta Z-up, +Y forward, grounded cleanly at z=0.0 (no negative z, sits flush on runway)
+
+units("m")
+
+def m_concrete(g)      = g | mat("concrete_grey", color=(0.54, 0.53, 0.50), metallic=0.0, roughness=0.90)
+def m_concrete_dark(g) = g | mat("concrete_broken_dark", color=(0.36, 0.35, 0.33), metallic=0.0, roughness=0.94)
+def m_asphalt(g)       = g | mat("boot_topping_dark", color=(0.18, 0.18, 0.19), metallic=0.0, roughness=0.92)
+def m_scorch(g)        = g | mat("blast_scorch_char", color=(0.11, 0.10, 0.09), metallic=0.0, roughness=0.97)
+def m_rebar(g)         = g | mat("forged_anchor_iron", color=(0.28, 0.19, 0.15), metallic=0.72, roughness=0.68)
+
+# 1. Outer cracked concrete apron ring resting flush at z=0.0
+_apron_pts = [
+    (1.62, 0.0), (1.48, 0.68), (1.12, 1.18), (0.58, 1.48),
+    (0.0, 1.56), (-0.62, 1.42), (-1.16, 1.12), (-1.52, 0.58),
+    (-1.60, -0.08), (-1.44, -0.68), (-1.08, -1.20), (-0.52, -1.50),
+    (0.12, -1.56), (0.72, -1.42), (1.22, -1.04), (1.56, -0.52),
+]
+apron_base = extrude2d(_apron_pts, 0.0, 0.055) | m_concrete()
+
+# 2. Scorched dark asphalt/soot center floor (sits cleanly on top of base)
+_scorch_pts = [
+    (1.08, 0.02), (0.94, 0.52), (0.64, 0.88), (0.20, 1.04),
+    (-0.34, 0.96), (-0.78, 0.72), (-1.02, 0.28), (-0.98, -0.26),
+    (-0.74, -0.74), (-0.28, -0.98), (0.26, -0.96), (0.74, -0.72), (0.98, -0.34),
+]
+scorch_floor = extrude2d(_scorch_pts, 0.0, 0.068) | m_scorch()
+
+# 3. Inner soot crater bowl ring (gives sunken illusion while z>=0)
+_bowl_ring = (
+    revolve([
+        (0.48, 0.065), (0.78, 0.065), (1.02, 0.19),
+        (1.06, 0.14), (0.86, 0.08), (0.52, 0.08)
+    ], segs=20)
+    | m_asphalt()
+)
+
+# 4. Upturned broken concrete rim slabs arranged irregularly around the crater lip
+def make_slab(w, d, h, tilt_x, yaw, dist) = (
+    extrude2d([
+        (-w*0.50, -d*0.42), (w*0.38, -d*0.48), (w*0.52, 0.04),
+        (w*0.36, d*0.46), (-w*0.44, d*0.44), (-w*0.54, -0.05)
+    ], 0.0, h)
+    | rot(tilt_x, 0, 0)
+    | move(0, dist, 0.02)
+    | rot(0, 0, yaw)
+)
+
+_rim_slabs = [
+    make_slab(0.72, 0.46, 0.11, -18, 15, 0.96),
+    make_slab(0.68, 0.44, 0.12, -22, 62, 0.98),
+    make_slab(0.74, 0.48, 0.10, -16, 112, 0.95),
+    make_slab(0.62, 0.42, 0.13, -24, 158, 0.94),
+    make_slab(0.76, 0.46, 0.11, -19, 208, 0.97),
+    make_slab(0.66, 0.45, 0.12, -21, 256, 0.95),
+    make_slab(0.70, 0.42, 0.10, -17, 304, 0.96),
+    make_slab(0.58, 0.40, 0.11, -20, 344, 0.94),
+]
+rim_slabs = add(_rim_slabs) | m_concrete()
+
+# 5. Dark fractured inner lip wedges tucked between upturned slabs
+_inner_wedges = [
+    box(0.42, 0.28, 0.14) | rot(-26, 0, 0) | move(0, 0.84, 0.07) | rot(0, 0, ang)
+    for ang in [38, 86, 134, 184, 232, 280, 326]
+]
+inner_wedges = add(_inner_wedges) | m_concrete_dark()
+
+# 6. Radial fracture cracks radiating outward across the apron
+_cracks = [
+    box(0.055, 0.68, 0.025) | move(0, 1.28, 0.055) | rot(0, 0, 22),
+    box(0.048, 0.56, 0.025) | move(0, 1.22, 0.055) | rot(0, 0, 92),
+    box(0.052, 0.64, 0.025) | move(0, 1.25, 0.055) | rot(0, 0, 168),
+    box(0.046, 0.60, 0.025) | move(0, 1.24, 0.055) | rot(0, 0, 238),
+    box(0.050, 0.58, 0.025) | move(0, 1.22, 0.055) | rot(0, 0, 314),
+]
+fracture_cracks = add(_cracks) | m_scorch()
+
+# 7. Scattered small concrete chunks around crater rim (resting at z=0.0)
+def chunk(sx, sy, sz, yaw, tx, ty) = (
+    box(sx, sy, sz, at=(0, 0, sz*0.5)) | rot(0, 0, yaw) | move(tx, ty, 0.0)
+)
+_chunks = [
+    chunk(0.24, 0.18, 0.09, 25,  1.24,  0.54),
+    chunk(0.20, 0.16, 0.08, 72, -1.18,  0.68),
+    chunk(0.28, 0.20, 0.10, 118, -0.92, -1.04),
+    chunk(0.22, 0.14, 0.07, 44,  0.96, -1.12),
+    chunk(0.16, 0.14, 0.06, 155,  0.22,  1.34),
+    chunk(0.18, 0.12, 0.07, 14, -0.44,  1.28),
+    chunk(0.15, 0.11, 0.06, 88,  1.38, -0.24),
+    chunk(0.17, 0.13, 0.08, 60, -1.36, -0.18),
+    chunk(0.14, 0.11, 0.05, 32,  0.34,  0.32),
+    chunk(0.16, 0.12, 0.06, 110, -0.28, -0.36),
+]
+scattered_chunks = add(_chunks) | m_concrete_dark()
+
+# 8. Small bent rebar stubs peeking from upturned slabs
+_rebar = [
+    cyl(0.012, 0.26, segs=6, axis=y) | rot(-12, 0, 0) | move(0.18, 0.88, 0.16) | rot(0, 0, 62),
+    cyl(0.011, 0.24, segs=6, axis=y) | rot(-16, 0, 0) | move(-0.14, 0.86, 0.15) | rot(0, 0, 158),
+    cyl(0.012, 0.28, segs=6, axis=y) | rot(-10, 0, 0) | move(0.08, 0.90, 0.17) | rot(0, 0, 256),
+]
+rebar_stubs = add(_rebar) | m_rebar()
+
+assert grounded(apron_base, z=0.0), "apron_base must rest at z=0.0"
+assert grounded(scorch_floor, z=0.0), "scorch_floor must rest at z=0.0"
+assert grounded(scattered_chunks, z=0.0), "scattered_chunks must rest at z=0.0"

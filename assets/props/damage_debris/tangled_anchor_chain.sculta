@@ -1,0 +1,81 @@
+# Tangled Anchor Chain — heavy battleship stud-link anchor chain pile
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.36, 0.15, 0.10), metallic=0.40, roughness=0.72)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.25, 0.27), metallic=0.68, roughness=0.56)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.54, 0.22), metallic=0.86, roughness=0.30)
+
+# Heavy stud-link chain link: elongated torus + central forged cross-stud
+# Overall ~0.46m long x 0.28m wide x 0.11m thick
+def make_link(rx, ry, rz, px, py, pz) = (
+    torus(0.13, 0.048, segs=10, rings=16)
+    | scale(1.42, 0.88, 1.0)
+    | add(cyl(0.036, 0.18, segs=8, axis=y))
+    | rot(rx, ry, rz)
+    | move(px, py, pz)
+)
+
+# 1. Base grounded ring / coil of links lying flat at z = 0.05..0.10
+_base_iron = (
+    make_link(0, 0, 12,   -0.55, -0.32, 0.052)
+    | add(make_link(0, 8, 54,   -0.25, -0.56, 0.055))
+    | add(make_link(6, 0, 102,   0.18, -0.58, 0.056))
+    | add(make_link(0, -10, 148, 0.54, -0.34, 0.058))
+    | add(make_link(8, 6, 15,    0.66,  0.04, 0.056))
+    | add(make_link(-6, 0, 68,   0.46,  0.42, 0.058))
+    | add(make_link(0, 5, 118,   0.04,  0.54, 0.056))
+    | add(make_link(4, -6, 165, -0.38,  0.42, 0.054))
+    | add(make_link(0, 4, 24,   -0.68,  0.06, 0.054))
+    | add(make_link(5, 0, 82,   -0.16, -0.14, 0.060))
+    | add(make_link(-4, 6, 136,  0.22, -0.12, 0.062))
+    | add(make_link(0, -4, 42,   0.02,  0.18, 0.062))
+)
+
+# Trailing front tail snaking forward toward +Y (links grounded on deck z=0.05..0.09)
+_tail_links = (
+    make_link(0, 0, 92,   0.14, 0.80, 0.052)
+    | add(make_link(68, 0, 82,  0.18, 1.04, 0.095))
+    | add(make_link(0, 0, 74,   0.26, 1.28, 0.052))
+    | add(make_link(72, 0, 62,  0.38, 1.50, 0.092))
+    | add(make_link(0, 0, 48,   0.54, 1.70, 0.052))
+)
+
+chain_base_iron = _base_iron | add(_tail_links) | m_iron()
+
+# 2. Mid-layer tangled crisscross links draped over base mound (z = 0.14..0.28)
+_mid_links = (
+    make_link(28, 14, 25,   -0.36, -0.18, 0.165)
+    | add(make_link(-32, 18, 72,  0.08, -0.34, 0.178))
+    | add(make_link(24, -22, 118, 0.36, -0.06, 0.182))
+    | add(make_link(-20, 12, 162, 0.18,  0.28, 0.172))
+    | add(make_link(36, -15, 48, -0.22,  0.22, 0.170))
+    | add(make_link(16, 28, 95,  -0.46,  0.04, 0.152))
+    | add(make_link(-26, -18, 12, 0.02, -0.04, 0.215))
+)
+chain_mid_armor = _mid_links | m_armor()
+
+# 3. Rust-oxidized upper knot links & scattered oxidized links on flanks
+_rust_links = (
+    make_link(44, -24, 34,  -0.14, -0.06, 0.315)
+    | add(make_link(-48, 22, 108, 0.16,  0.06, 0.325))
+    | add(make_link(62, 12, 74,   0.00,  0.02, 0.415))
+    | add(make_link(18, -32, 142,-0.32,  0.08, 0.265))
+    | add(make_link(-14, 28, 52,  0.32, -0.18, 0.245))
+    | add(make_link(22, 8, 16,    0.60,  0.24, 0.125))
+    | add(make_link(-18, -8, 128,-0.58, -0.16, 0.118))
+)
+chain_rust_crest = _rust_links | m_rust()
+
+# 4. Heavy forged D-shackle at front tip of trailing chain (+Y)
+_shackle_bow = torus(0.11, 0.038, segs=10, rings=14) | scale(1.25, 1.0, 1.0) | rot(0, 0, 48) | move(0.72, 1.88, 0.055)
+_shackle_lug1 = cyl(0.052, 0.08, segs=10) | rot(90, 0, 48) | move(0.58, 1.82, 0.055)
+_shackle_lug2 = cyl(0.052, 0.08, segs=10) | rot(90, 0, 48) | move(0.70, 1.70, 0.055)
+end_shackle = _shackle_bow | add(_shackle_lug1) | add(_shackle_lug2) | m_iron()
+
+# Heavy brass locking pin across the D-shackle
+_shackle_pin = cyl(0.028, 0.28, segs=10) | rot(90, 0, -42) | move(0.64, 1.76, 0.055)
+_pin_head = cyl(0.044, 0.045, segs=6) | rot(90, 0, -42) | move(0.54, 1.86, 0.055)
+shackle_pin = _shackle_pin | add(_pin_head) | m_brass()

@@ -1,0 +1,89 @@
+# 6m Bomb-Lifted & Twisted Railway / Dock Crane Track Section
+# Grounded cleanly at z=0.0, facing +Y (length 6.0m: y=-3.0..+3.0)
+
+units("m")
+
+def m_rail(g)   = g | mat("forged_anchor_iron", color=(0.24, 0.22, 0.20), metallic=0.80, roughness=0.46)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.32, 0.15, 0.10), metallic=0.52, roughness=0.72)
+def m_timber(g) = g | mat("wood_timber",        color=(0.30, 0.21, 0.14), metallic=0.0,  roughness=0.90)
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.13, 0.12, 0.11), metallic=0.10, roughness=0.92)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.43, 0.42, 0.39), metallic=0.02, roughness=0.94)
+
+# 1. Low ballast / concrete roadbed strip (6.0m along Y) with crater depression under lifted tip
+_bed_rear = box(2.15, 3.20, 0.14, at=(0.0, -1.40, 0.07)) | bevel(top_rim, 0.04, segs=1)
+_bed_mid  = box(2.05, 1.35, 0.11) | rot(0, 0, -4) | move(0.06, 0.80, 0.055)
+_berm_l   = box(0.74, 1.55, 0.22) | rot(6, -10, 12) | move(-0.92, 1.86, 0.11)
+_berm_r   = box(0.78, 1.48, 0.20) | rot(-4, 12, -16) | move(0.96, 2.02, 0.10)
+_rubble   = [
+    box(0.32, 0.26, 0.12) | rot(6, -5, 22) | move(-0.56, 2.48, 0.06),
+    box(0.28, 0.22, 0.10) | rot(-5, 8, -34) | move(0.52, 2.66, 0.05),
+    box(0.24, 0.20, 0.11) | rot(4, 6, 44) | move(1.18, 1.24, 0.055),
+    box(0.26, 0.18, 0.09) | rot(-4, -6, 14) | move(-1.14, 0.96, 0.045)
+]
+ballast_bed = _bed_rear | add(_bed_mid) | add(_berm_l) | add(_berm_r) | add(_rubble) | m_conc()
+
+# 2. Timber sleepers (rear flat on bed, forward lifted/twisted with rails, 2 scattered loose)
+_sl_flat = [
+    box(1.92, 0.20, 0.14, at=(0.0, -2.72 + i * 0.56, 0.21))
+    for i in range(5)
+]
+# Lifted sleepers pitching upward & rolling slightly left-to-right
+_sl_lift = [
+    box(1.90, 0.20, 0.14) | rot(6, 2, -2) | move(0.02, 0.08, 0.23),
+    box(1.90, 0.20, 0.14) | rot(15, 6, -5) | move(0.05, 0.64, 0.34),
+    box(1.88, 0.20, 0.14) | rot(22, 11, -9) | move(0.10, 1.18, 0.54),
+    box(1.86, 0.20, 0.14) | rot(26, 16, -14) | move(0.18, 1.72, 0.78),
+    box(1.80, 0.20, 0.14) | rot(18, 22, -22) | move(0.28, 2.24, 0.98)
+]
+# Loose snapped sleeper fragments resting on ground z=0.0
+_sl_loose = [
+    box(1.12, 0.19, 0.13) | rot(0, 0, 28) | move(-0.62, 2.18, 0.065),
+    box(0.94, 0.19, 0.13) | rot(0, 0, -42) | move(0.68, 2.52, 0.065)
+]
+sleepers_wood = _sl_flat | add(_sl_lift) | add(_sl_loose) | m_timber()
+
+# 3. Charred scorch marks on the lifted blast-zone sleepers
+_char_s = [
+    box(0.72, 0.21, 0.06) | rot(22, 11, -9) | move(0.10, 1.18, 0.60),
+    box(0.64, 0.21, 0.06) | rot(26, 16, -14) | move(0.18, 1.72, 0.84)
+]
+charred_ties = _char_s | m_char()
+
+# 4. Dual heavy steel I-rails (gauge 1.12m: x=±0.56) curving up and splaying apart at +Y tip
+# Left rail segments (x=-0.56)
+_rl_1 = box(0.10, 3.00, 0.15, at=(-0.56, -1.50, 0.35))
+_rl_2 = box(0.10, 1.24, 0.15) | rot(14, 0, -4) | move(-0.58, 0.56, 0.49)
+_rl_3 = box(0.10, 1.22, 0.15) | rot(24, 8, -10) | move(-0.52, 1.66, 0.88)
+_rl_4 = box(0.10, 1.06, 0.15) | rot(16, 16, -24) | move(-0.34, 2.58, 1.24)
+# Right rail segments (x=+0.56, rises higher & splays outward)
+_rr_1 = box(0.10, 2.95, 0.15, at=(0.56, -1.52, 0.35))
+_rr_2 = box(0.10, 1.26, 0.15) | rot(18, 4, 2) | move(0.58, 0.54, 0.54)
+_rr_3 = box(0.10, 1.28, 0.15) | rot(28, 14, -8) | move(0.68, 1.64, 1.04)
+_rr_4 = box(0.10, 0.96, 0.15) | rot(12, 24, 14) | move(0.86, 2.54, 1.38)
+# Top railhead flanges for crisp I-profile silhouette
+_rl_h1 = box(0.14, 3.00, 0.04, at=(-0.56, -1.50, 0.42))
+_rr_h1 = box(0.14, 2.95, 0.04, at=( 0.56, -1.52, 0.42))
+_rl_h2 = box(0.14, 1.24, 0.04) | rot(14, 0, -4) | move(-0.58, 0.56, 0.56)
+_rr_h2 = box(0.14, 1.26, 0.04) | rot(18, 4, 2) | move(0.58, 0.54, 0.61)
+_rl_h3 = box(0.14, 1.22, 0.04) | rot(24, 8, -10) | move(-0.52, 1.66, 0.95)
+_rr_h3 = box(0.14, 1.28, 0.04) | rot(28, 14, -8) | move(0.68, 1.64, 1.11)
+
+rails_steel = (
+    _rl_1 | add(_rl_2) | add(_rl_3) | add(_rl_4)
+    | add(_rr_1) | add(_rr_2) | add(_rr_3) | add(_rr_4)
+    | add(_rl_h1) | add(_rr_h1) | add(_rl_h2) | add(_rr_h2) | add(_rl_h3) | add(_rr_h3)
+    | m_rail()
+)
+
+# 5. Rusted tie plates & bolted fishplate splice bars
+_plates_flat = [
+    box(0.24, 0.22, 0.03, at=(sx * 0.56, -2.72 + i * 0.56, 0.285))
+    for sx in [-1, 1] for i in range(5)
+]
+_fishplates = [
+    box(0.15, 0.52, 0.08, at=(-0.56, -0.02, 0.35)),
+    box(0.15, 0.52, 0.08, at=( 0.56, -0.02, 0.35)),
+    box(0.15, 0.44, 0.08) | rot(22, 8, -8) | move(-0.54, 1.16, 0.68),
+    box(0.15, 0.44, 0.08) | rot(26, 12, -6) | move(0.62, 1.16, 0.80)
+]
+rail_hardware = _plates_flat | add(_fishplates) | m_rust()

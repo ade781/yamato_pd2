@@ -1,0 +1,62 @@
+# Bent 3-Blade IJN Zero Propeller Wreck (impact-curled blades + separate skew spinner)
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_prop_metal(g)  = g | mat("armor_belt_grey",    color=(0.20, 0.21, 0.22), metallic=0.78, roughness=0.44)
+def m_hub_iron(g)    = g | mat("forged_anchor_iron", color=(0.14, 0.14, 0.15), metallic=0.72, roughness=0.58)
+def m_tip_yellow(g)  = g | mat("imperial_gold",      color=(0.68, 0.52, 0.14), metallic=0.18, roughness=0.68)
+def m_spinner_red(g) = g | mat("hull_oxide_red",     color=(0.44, 0.15, 0.13), metallic=0.32, roughness=0.58)
+def m_steel_raw(g)   = g | mat("forecastle_steel",   color=(0.56, 0.57, 0.58), metallic=0.84, roughness=0.34)
+
+# Heavy central hub lying slightly face-up / resting on ground at z=0.0
+_hub_body   = cyl(0.22, 0.34, segs=16, axis=z, at=(0.0, 0.0, 0.17))
+_hub_flange = cyl(0.27, 0.07, segs=16, axis=z, at=(0.0, 0.0, 0.08))
+_collar_1   = cyl(0.09, 0.16, segs=12, axis=y) | rot(0, 0, 0) | move(0.0, 0.24, 0.17)
+_collar_2   = cyl(0.09, 0.16, segs=12, axis=y) | rot(0, 0, 120) | move(-0.21, -0.12, 0.17)
+_collar_3   = cyl(0.09, 0.16, segs=12, axis=y) | rot(0, 0, -120) | move(0.21, -0.12, 0.17)
+# Perimeter bolts on hub flange
+_bolts = cyl(0.018, 0.06, segs=6, axis=z, at=(0.22, 0.0, 0.13)) | add(cyl(0.018, 0.06, segs=6, axis=z, at=(-0.22, 0.0, 0.13))) | add(cyl(0.018, 0.06, segs=6, axis=z, at=(0.0, 0.22, 0.13))) | add(cyl(0.018, 0.06, segs=6, axis=z, at=(0.0, -0.22, 0.13)))
+prop_hub = (
+    _hub_body | add(_hub_flange)
+    | add(_collar_1) | add(_collar_2) | add(_collar_3)
+    | add(_bolts)
+    | m_hub_iron()
+)
+
+# Blade 1 (+Y): curled sharply upward/backward from crash impact
+_b1_root = box(0.14, 0.42, 0.035) | rot(8, 12, 0) | move(0.0, 0.48, 0.18)
+_b1_mid  = box(0.16, 0.48, 0.028) | rot(38, 18, 4) | move(0.02, 0.86, 0.36)
+_b1_tip  = box(0.13, 0.26, 0.022) | rot(62, 22, 8) | move(0.04, 1.08, 0.62)
+
+# Blade 2 (-X, -Y): bent sideways & twisted flat near ground
+_b2_root = box(0.14, 0.46, 0.035) | rot(0, -10, 120) | move(-0.42, -0.24, 0.15)
+_b2_mid  = box(0.16, 0.48, 0.028) | rot(0, -4, 138) | move(-0.82, -0.44, 0.09)
+_b2_tip  = box(0.12, 0.24, 0.022) | rot(0, 8, 152) | move(-1.12, -0.60, 0.05)
+
+# Blade 3 (+X, -Y): snapped shorter & sharply bowed downward onto z=0.0
+_b3_root = box(0.14, 0.42, 0.035) | rot(0, 10, -120) | move(0.40, -0.23, 0.15)
+_b3_mid  = box(0.16, 0.36, 0.028) | rot(-18, 14, -106) | move(0.72, -0.34, 0.08)
+
+propeller = (
+    _b1_root | add(_b1_mid)
+    | add(_b2_root) | add(_b2_mid)
+    | add(_b3_root) | add(_b3_mid)
+    | m_prop_metal()
+)
+
+# Weathered yellow warning tip bands on the two fuller blades
+_tip_1 = _b1_tip
+_tip_2 = _b2_tip
+prop_tip_stripes = _tip_1 | add(_tip_2) | m_tip_yellow()
+
+# Separate dented conical spinner resting slightly askew on top of the hub
+_sp_base = cyl(0.24, 0.10, segs=16) | rot(6, -8, 0) | move(0.02, 0.02, 0.34)
+_sp_cone = cyl(0.16, 0.22, segs=16) | scale(1.0, 0.94, 1.0) | rot(6, -8, 0) | move(0.03, 0.03, 0.46)
+_sp_nose = sphere(0.12, segs=12) | scale(1.0, 1.0, 0.65) | rot(6, -8, 0) | move(0.04, 0.04, 0.56)
+prop_spinner = _sp_base | add(_sp_cone) | add(_sp_nose) | m_spinner_red()
+
+# Sheared drive shaft stub tucked flush underneath/rear of hub
+_shaft = cyl(0.08, 0.14, segs=12, axis=z, at=(0.0, 0.0, 0.04))
+_splines = box(0.18, 0.04, 0.04, at=(0.0, 0.0, 0.03))
+prop_shaft_stub = _shaft | add(_splines) | m_steel_raw()

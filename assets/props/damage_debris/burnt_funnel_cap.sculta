@@ -1,0 +1,110 @@
+# Burnt & Tilted Ship Funnel Cap / Exhaust Grille (~3.35m x 2.55m, ~1.48m tall)
+# Scorched oval armored funnel cowling with warped steel exhaust bars & blast gap
+# Z-up, +Y forward, grounded flush at z=0.0
+
+units("m")
+
+def m_soot(g) = g | mat("soot_char", color=(0.09, 0.085, 0.08), metallic=0.25, roughness=0.88)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.46)
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_rust(g) = g | mat("rust_scorch", color=(0.34, 0.14, 0.08), metallic=0.30, roughness=0.82)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.42, 0.16, 0.11), metallic=0.35, roughness=0.68)
+def m_dark(g) = g | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.40, roughness=0.74)
+
+# Funnel cap tilt transform: tilted 17 deg around X so rear -Y edge touches z=0.0
+def cap_pose(g) = g | rot(17, 0, -10) | move(0.0, -0.04, 0.44)
+
+# Hollow oval coaming ring via extrude2d minus inner cavity
+_outer_ring = extrude2d([
+    (-0.98, -1.32), (-0.52, -1.56), (0.52, -1.56), (0.98, -1.32),
+    (1.14, -0.78),  (1.14, 0.78),   (0.98, 1.32),  (0.52, 1.56),
+    (-0.52, 1.56),  (-0.98, 1.32),  (-1.14, 0.78), (-1.14, -0.78)
+], 0.0, 0.56)
+
+_inner_hole = extrude2d([
+    (-0.80, -1.12), (-0.42, -1.34), (0.42, -1.34), (0.80, -1.12),
+    (0.94, -0.66),  (0.94, 0.66),   (0.80, 1.12),  (0.42, 1.34),
+    (-0.42, 1.34),  (-0.80, 1.12),  (-0.94, 0.66), (-0.94, -0.66)
+], -0.05, 0.62)
+
+# Blast notch cut out of the front-right rim
+_blast_cut = box(0.74, 0.78, 0.68) | rot(0, 0, 28) | move(0.86, 0.92, 0.34)
+
+funnel_cowling = (
+    (_outer_ring | sub(_inner_hole) | sub(_blast_cut))
+    | cap_pose()
+) | m_soot()
+
+# Stepped outer armor lip & stiffening flange around the bottom of the cap
+_lip_outer = extrude2d([
+    (-1.08, -1.42), (-0.56, -1.68), (0.56, -1.68), (1.08, -1.42),
+    (1.26, -0.82),  (1.26, 0.82),   (1.08, 1.42),  (0.56, 1.68),
+    (-0.56, 1.68),  (-1.08, 1.42),  (-1.26, 0.82), (-1.26, -0.82)
+], 0.0, 0.09)
+_lip_inner = extrude2d([
+    (-0.94, -1.28), (-0.50, -1.52), (0.50, -1.52), (0.94, -1.28),
+    (1.10, -0.74),  (1.10, 0.74),   (0.94, 1.28),  (0.50, 1.52),
+    (-0.50, 1.52),  (-0.94, 1.28),  (-1.10, 0.74), (-1.10, -0.74)
+], -0.04, 0.14)
+funnel_flange = ((_lip_outer | sub(_lip_inner) | sub(_blast_cut)) | cap_pose()) | m_armor()
+
+# Heavy armored exhaust grille bars (crosswise along X) — several intact, 2 bent/warped at blast gap
+_bars_intact = [
+    box(1.92, 0.065, 0.22, at=(0.0, sy, 0.34))
+    for sy in [-1.08, -0.80, -0.52, -0.24, 0.04, 0.32]
+]
+# Warped/bent grille bars near the +Y blast opening
+_bar_bent1 = box(1.88, 0.065, 0.22) | rot(16, 10, -8) | move(-0.04, 0.62, 0.28)
+_bar_bent2 = box(1.22, 0.065, 0.22) | rot(-12, -16, 14) | move(-0.26, 0.90, 0.26)
+# Longitudinal spine splitter bar along Y
+_spine_bar = box(0.085, 2.48, 0.26, at=(0.0, -0.06, 0.34))
+_side_ribs = [
+    box(0.06, 2.24, 0.20, at=(sx, -0.06, 0.32))
+    for sx in [-0.46, 0.46]
+]
+
+exhaust_grille = (
+    add(_bars_intact)
+    | add(_bar_bent1)
+    | add(_bar_bent2)
+    | add(_spine_bar)
+    | add(_side_ribs)
+    | cap_pose()
+) | m_iron()
+
+# Inner baffle louver strips & scorched deck skirt
+_baffles = [
+    box(1.82, 0.04, 0.16) | rot(28, 0, 0) | move(0.0, sy, 0.14)
+    for sy in [-0.94, -0.38, 0.18]
+]
+baffle_vanes = add(_baffles) | cap_pose() | m_dark()
+
+# Exterior rust/oxide patches & broken steam-whistle bracket stub on -X side
+_whistle_brkt = box(0.26, 0.22, 0.36, at=(-1.22, -0.36, 0.26))
+_whistle_stub = cyl(0.075, 0.42, segs=12, axis=z, at=(-1.28, -0.36, 0.46))
+_patch_bars = [
+    box(0.18, 0.46, 0.30, at=(-1.16, 0.48, 0.32)),
+    box(0.46, 0.16, 0.28, at=(-0.18, -1.58, 0.30))
+]
+exterior_fittings = (
+    _whistle_brkt | add(_whistle_stub) | add(_patch_bars) | cap_pose()
+) | m_grey()
+
+# Fallen snapped grille louver resting on deck at z=0.0 near blast gap
+fallen_bar = (
+    box(1.18, 0.065, 0.18) | rot(0, 0, 34) | move(1.06, 1.18, 0.09)
+) | m_rust()
+
+# Torn primer-red outer plate fragment lying flat on z=0.0
+torn_plate = (
+    extrude2d([(-0.32, -0.22), (0.28, -0.24), (0.36, 0.16), (-0.18, 0.26)], 0.0, 0.036)
+    | rot(0, 0, -28)
+    | move(1.18, 0.56, 0.0)
+) | m_oxide()
+
+# Grounding wedge pads under lowest rear edge to keep exact contact at z=0.0
+deck_pads = (
+    box(0.44, 0.22, 0.04, at=(-0.48, -1.46, 0.02))
+    | add(box(0.44, 0.22, 0.04, at=(0.48, -1.46, 0.02)))
+) | m_iron()

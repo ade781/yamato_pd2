@@ -1,0 +1,133 @@
+# Wrecked Light Tank Hull (Burnt Out, Detached Track Wheels)
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.11, 0.11, 0.11), metallic=0.45, roughness=0.82)
+def m_burnt(g)  = g | mat("hull_oxide_red",     color=(0.30, 0.14, 0.09), metallic=0.48, roughness=0.78)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.24, 0.22), metallic=0.60, roughness=0.70)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.16, 0.17), metallic=0.75, roughness=0.58)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.24, 0.25, 0.18), metallic=0.22, roughness=0.86)
+def m_rubber(g) = g | mat("rubber_char",        color=(0.08, 0.08, 0.08), metallic=0.05, roughness=0.92)
+def m_ash(g)    = g | mat("concrete_grey",      color=(0.30, 0.29, 0.27), metallic=0.02, roughness=0.96)
+
+# 1. Charred lower & upper hull shell resting slightly canted onto left side (min z >= 0.0)
+_belly = box(1.22, 3.10, 0.42, at=(0.0, -0.05, 0.44))
+_upper = box(1.58, 2.75, 0.44, at=(0.0, -0.10, 0.78)) | bevel(top_rim, 0.04, segs=1)
+_glacis = box(1.54, 0.78, 0.34) | rot(32, 0, 0) | move(0.0, 1.38, 0.68)
+_lower_nose = box(1.24, 0.56, 0.32) | rot(-36, 0, 0) | move(0.0, 1.56, 0.46)
+_rear_slope = box(1.52, 0.64, 0.40) | rot(-20, 0, 0) | move(0.0, -1.52, 0.74)
+_rear_deck = box(1.48, 0.92, 0.16, at=(0.0, -1.04, 1.00))
+
+# Fenders (left bent inward, right peeled upward from blast)
+_fender_l = box(0.28, 3.30, 0.05, at=(-0.92, 0.00, 0.88))
+_fender_lf = box(0.28, 0.52, 0.05) | rot(26, -8, 0) | move(-0.92, 1.66, 0.78)
+_fender_r1 = box(0.28, 1.95, 0.05, at=(0.92, -0.64, 0.88))
+_fender_r2 = box(0.30, 1.15, 0.05) | rot(-14, 22, -6) | move(0.98, 0.92, 1.04)
+
+# Open blown-out turret ring coaming
+_ring_outer = cyl(0.58, 0.18, segs=18, at=(0.0, 0.24, 1.06))
+_ring_hole  = cyl(0.45, 0.26, segs=18, at=(0.0, 0.24, 1.06))
+_turret_ring = _ring_outer | sub(_ring_hole)
+_turret_notch = box(0.34, 0.28, 0.28) | rot(0, 0, 28) | move(0.42, 0.52, 1.10)
+_turret_ring_dmg = _turret_ring | sub(_turret_notch)
+
+hull_charred = (
+    _belly | add(_upper) | add(_glacis) | add(_lower_nose)
+    | add(_rear_slope) | add(_rear_deck)
+    | add(_fender_l) | add(_fender_lf) | add(_fender_r1) | add(_fender_r2)
+    | add(_turret_ring_dmg)
+    | m_char()
+)
+
+# 2. Scorched interior cavity, driver visor slit, engine louvres & exhaust
+_cavity = cyl(0.44, 0.08, segs=16, at=(0.0, 0.24, 0.98))
+_visor = box(0.36, 0.12, 0.10) | rot(32, 0, 0) | move(-0.26, 1.48, 0.84)
+_louvres = [
+    box(0.52, 0.07, 0.05, at=(sx * 0.34, -0.78 - i * 0.14, 1.09))
+    for sx in [-1, 1] for i in range(4)
+]
+_muffler = cyl(0.085, 0.78, segs=10, axis=y, at=(-0.72, -1.06, 1.08))
+_exhaust_tip = cyl(0.045, 0.26, segs=8, axis=y) | rot(12, 0, -18) | move(-0.76, -1.52, 1.06)
+scorched_details = _cavity | add(_visor) | add(_louvres) | add(_muffler) | add(_exhaust_tip) | m_iron()
+
+# 3. Burnt oxide-red armor patches & popped engine hatch
+_patch_1 = box(0.56, 0.62, 0.04) | rot(0, 6, 10) | move(0.36, 0.92, 1.01)
+_patch_2 = box(0.05, 0.94, 0.34, at=(0.81, -0.35, 0.76))
+_patch_3 = box(0.48, 0.54, 0.05) | rot(18, -14, 24) | move(-0.18, -1.24, 1.16)
+_hatch_bent = box(0.46, 0.42, 0.04) | rot(-32, 18, -15) | move(0.48, 0.16, 1.24)
+_glacis_plate = box(0.68, 0.48, 0.04) | rot(32, 0, 0) | move(0.28, 1.38, 0.72)
+burnt_armor = _patch_1 | add(_patch_2) | add(_patch_3) | add(_hatch_bent) | add(_glacis_plate) | m_burnt()
+
+# 4. Olive drab surviving paint remnants on rear cheek & turret stub
+_surv_l = box(0.05, 0.88, 0.30, at=(-0.80, -0.58, 0.78))
+_surv_r = box(0.44, 0.44, 0.04, at=(-0.44, -0.32, 1.01))
+_ring_lip = cyl(0.52, 0.06, segs=16, at=(-0.10, 0.18, 1.17)) | sub(cyl(0.43, 0.14, segs=16, at=(-0.10, 0.18, 1.17)))
+paint_remnants = _surv_l | add(_surv_r) | add(_ring_lip) | m_olive()
+
+# 5. Left side suspension (4 intact roadwheels + drive sprocket + rear idler + draped track)
+_l_wheels = [
+    cyl(0.24, 0.16, segs=14, axis=x, at=(-0.84, -0.96 + i * 0.64, 0.24))
+    for i in range(4)
+]
+_l_arms = [
+    box(0.18, 0.10, 0.20, at=(-0.70, -0.96 + i * 0.64, 0.34))
+    for i in range(4)
+]
+_l_sprocket = cyl(0.26, 0.18, segs=12, axis=x, at=(-0.84, 1.46, 0.50))
+_l_idler    = cyl(0.21, 0.16, segs=12, axis=x, at=(-0.84, -1.46, 0.46))
+
+# Right side suspension (rear 2 wheels intact, front 2 missing — axle stubs exposed)
+_r_wheels = [
+    cyl(0.24, 0.16, segs=14, axis=x, at=(0.84, -0.96, 0.24)),
+    cyl(0.24, 0.16, segs=14, axis=x, at=(0.84, -0.32, 0.24))
+]
+_r_arms = [
+    box(0.20, 0.10, 0.20, at=(0.70, -0.96 + i * 0.64, 0.34))
+    for i in range(4)
+]
+_r_stubs = [
+    cyl(0.055, 0.28, segs=8, axis=x, at=(0.78, 0.32, 0.28)),
+    cyl(0.055, 0.28, segs=8, axis=x, at=(0.78, 0.96, 0.30))
+]
+_r_sprocket = cyl(0.26, 0.18, segs=12, axis=x, at=(0.84, 1.46, 0.50))
+_r_idler    = cyl(0.21, 0.16, segs=12, axis=x, at=(0.84, -1.46, 0.46))
+
+suspension_metal = (
+    _l_arms | add(_r_arms) | add(_r_stubs)
+    | add(_l_sprocket) | add(_l_idler) | add(_r_sprocket) | add(_r_idler)
+    | m_armor()
+)
+attached_wheels = _l_wheels | add(_r_wheels) | m_rubber()
+
+# 6. Track strips (left draped over wheels & resting on z=0, right snapped & curled forward)
+_trk_l_bot = box(0.24, 2.55, 0.04, at=(-0.84, -0.02, 0.02))
+_trk_l_top = box(0.24, 2.86, 0.04, at=(-0.84, 0.00, 0.72))
+_trk_l_fr  = box(0.24, 0.82, 0.04) | rot(38, 0, 0) | move(-0.84, 1.38, 0.28)
+_trk_l_rr  = box(0.24, 0.72, 0.04) | rot(-36, 0, 0) | move(-0.84, -1.36, 0.25)
+
+_trk_r_bot = box(0.24, 1.75, 0.04, at=(0.84, -0.68, 0.02))
+_trk_r_curl1 = box(0.24, 0.76, 0.04) | rot(-10, 0, 14) | move(0.92, 0.52, 0.04)
+_trk_r_curl2 = box(0.24, 0.78, 0.04) | rot(18, 8, 28) | move(1.16, 1.16, 0.14)
+tracks = (
+    _trk_l_bot | add(_trk_l_top) | add(_trk_l_fr) | add(_trk_l_rr)
+    | add(_trk_r_bot) | add(_trk_r_curl1) | add(_trk_r_curl2)
+    | m_char()
+)
+
+# 7. Detached roadwheels lying on ground beside right hull (grounded at z=0.0)
+_dw_1 = cyl(0.24, 0.16, segs=14, at=(1.36, 0.42, 0.08))
+_dw_2 = cyl(0.24, 0.16, segs=14, axis=x) | rot(0, 22, 34) | move(1.22, -0.18, 0.24)
+_dw_hub1 = cyl(0.08, 0.18, segs=10, at=(1.36, 0.42, 0.09))
+_dw_hub2 = cyl(0.08, 0.18, segs=10, axis=x) | rot(0, 22, 34) | move(1.22, -0.18, 0.24)
+detached_wheels = _dw_1 | add(_dw_2) | m_rubber()
+detached_hubs = _dw_hub1 | add(_dw_hub2) | m_burnt()
+
+# 8. Ground ash / charred rubble mound around hull base (grounded at z=0.0)
+_rubble = [
+    box(0.26, 0.20, 0.10) | rot(6, -4, 18) | move(1.12, 0.92, 0.05),
+    box(0.22, 0.18, 0.08) | rot(-5, 8, -32) | move(-1.14, 0.36, 0.04),
+    box(0.30, 0.22, 0.11) | rot(4, 5, 42) | move(0.62, -1.72, 0.055),
+    box(0.18, 0.16, 0.09) | rot(-8, 6, 12) | move(-0.42, 1.88, 0.045)
+]
+ash_rubble = _rubble | m_ash()

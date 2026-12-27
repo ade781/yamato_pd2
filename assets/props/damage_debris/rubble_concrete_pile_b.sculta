@@ -1,0 +1,119 @@
+# Rubble Concrete Pile B — Wide Low Collapsed Concrete Debris (~4.8 m x 3.8 m x 1.05 m)
+# Sculta Z-up, +Y forward, grounded cleanly at z=0.0 with broad fallen slabs & rebar
+
+units("m")
+
+def m_concrete(g)      = g | mat("concrete_grey", color=(0.55, 0.54, 0.51), metallic=0.0, roughness=0.90)
+def m_concrete_dark(g) = g | mat("concrete_broken_dark", color=(0.36, 0.35, 0.33), metallic=0.0, roughness=0.94)
+def m_gravel(g)        = g | mat("rubble_gravel_dust", color=(0.46, 0.44, 0.40), metallic=0.0, roughness=0.96)
+def m_rebar(g)         = g | mat("forged_anchor_iron", color=(0.28, 0.19, 0.14), metallic=0.74, roughness=0.66)
+def m_wood(g)          = g | mat("wood_timber", color=(0.39, 0.27, 0.17), metallic=0.0, roughness=0.88)
+def m_steel(g)         = g | mat("forecastle_steel", color=(0.31, 0.33, 0.35), metallic=0.66, roughness=0.58)
+
+# 1. Wide low crushed gravel & mortar dust bed resting flush at z=0.0
+_bed_pts = [
+    (2.38, 0.08), (2.12, 0.96), (1.54, 1.56), (0.64, 1.86),
+    (-0.28, 1.88), (-1.22, 1.64), (-1.94, 1.12), (-2.34, 0.34),
+    (-2.28, -0.58), (-1.82, -1.32), (-1.04, -1.78), (-0.08, -1.86),
+    (0.96, -1.72), (1.76, -1.24), (2.26, -0.58),
+]
+gravel_bed = extrude2d(_bed_pts, 0.0, 0.14) | m_gravel()
+
+# 2. Low wide central concrete mound (keeps slabs anchored without floating gaps)
+_mound_1 = box(2.84, 1.96, 0.42, at=(0.0, 0.0, 0.21)) | rot(0, 0, -10) | move(-0.14, 0.06, 0.0)
+_mound_2 = box(1.96, 1.48, 0.56, at=(0.0, 0.0, 0.28)) | rot(0, 0, 22)  | move(0.32, -0.10, 0.0)
+rubble_mound = (add([_mound_1, _mound_2])) | m_concrete_dark()
+
+# 3. Broad flat fallen concrete ceiling/wall slabs (wide & low profile ~1.05 m max)
+_slab_w1 = (
+    extrude2d([
+        (-1.18, -0.68), (1.02, -0.74), (1.22, -0.08),
+        (0.86, 0.68), (-0.82, 0.72), (-1.22, 0.12)
+    ], 0.0, 0.22)
+    | rot(14, -8, -14)
+    | move(-0.56, 0.24, 0.46)
+)
+_slab_w2 = (
+    extrude2d([
+        (-1.04, -0.62), (0.94, -0.66), (1.12, 0.06),
+        (0.76, 0.64), (-0.88, 0.60), (-1.08, -0.06)
+    ], 0.0, 0.20)
+    | rot(-12, 14, 24)
+    | move(0.78, -0.18, 0.44)
+)
+_slab_w3 = (
+    extrude2d([
+        (-0.82, -0.48), (0.76, -0.52), (0.88, 0.04),
+        (0.58, 0.48), (-0.72, 0.46)
+    ], 0.0, 0.18)
+    | rot(18, 12, 42)
+    | move(0.18, 0.56, 0.62)
+)
+_slab_low = (
+    extrude2d([
+        (-0.92, -0.56), (0.84, -0.52), (0.96, 0.08),
+        (0.62, 0.54), (-0.78, 0.50)
+    ], 0.0, 0.16)
+    | rot(6, -4, 6)
+    | move(-0.24, -0.92, 0.16)
+)
+fallen_slabs = (add([_slab_w1, _slab_w2, _slab_w3, _slab_low])) | m_concrete()
+
+# 4. Fractured low concrete beam resting across front-left edge
+_beam_pts = [(-1.42, -0.16), (1.36, -0.16), (1.48, 0.02), (1.28, 0.16), (-1.34, 0.16)]
+fallen_beam = (
+    extrude2d(_beam_pts, 0.0, 0.24)
+    | rot(0, 8, 18)
+    | move(-0.92, -0.44, 0.12)
+    | m_concrete_dark()
+)
+
+# 5. Scattered crushed concrete blocks around perimeter (grounded at z=0.0)
+def blk(sx, sy, sz, yaw, px, py) = (
+    box(sx, sy, sz, at=(0, 0, sz*0.5)) | rot(0, 0, yaw) | move(px, py, 0.0)
+)
+_blocks = [
+    blk(0.58, 0.42, 0.26,  18,  1.68,  0.54),
+    blk(0.52, 0.36, 0.22,  64,  1.82, -0.42),
+    blk(0.46, 0.34, 0.20, 112,  1.24, -1.26),
+    blk(0.60, 0.44, 0.28,  32, -1.74,  0.66),
+    blk(0.48, 0.38, 0.24,  88, -1.92, -0.28),
+    blk(0.54, 0.40, 0.22, 146, -1.32, -1.22),
+    blk(0.44, 0.32, 0.18,  54,  0.66,  1.42),
+    blk(0.50, 0.34, 0.20,  14, -0.62,  1.48),
+    blk(0.38, 0.28, 0.16,  72,  0.14,  1.56),
+    blk(0.42, 0.30, 0.18,  26,  0.28, -1.52),
+    blk(0.34, 0.24, 0.14,  96,  2.04,  0.08),
+    blk(0.36, 0.26, 0.15,  44, -2.06,  0.18),
+]
+perimeter_blocks = add(_blocks) | m_concrete()
+
+# 6. Fallen twisted steel I-beam scrap peeking from right side
+_girder_web = box(0.06, 1.56, 0.18, at=(0, 0, 0.09))
+_girder_top = box(0.18, 1.56, 0.03, at=(0, 0, 0.18))
+_girder_bot = box(0.18, 1.56, 0.03, at=(0, 0, 0.015))
+steel_girder = (
+    (_girder_web | add(_girder_top) | add(_girder_bot))
+    | rot(0, -10, -48)
+    | move(1.18, 0.64, 0.18)
+    | m_steel()
+)
+
+# 7. Splintered wood plank resting across front apron
+_plank = extrude2d([(-0.94, -0.10), (0.86, -0.09), (1.02, 0.02), (0.78, 0.10), (-0.88, 0.09)], 0.0, 0.055)
+wood_plank = (_plank | rot(0, 0, -24) | move(-1.12, -1.04, 0.14)) | m_wood()
+
+# 8. Low protruding bent rebar rods from broad fallen slabs
+_rebar = [
+    cyl(0.016, 0.88, segs=6, axis=y) | rot(18, 0, -18)  | move(-0.78,  0.74, 0.68),
+    cyl(0.015, 0.78, segs=6, axis=y) | rot(12, 0,  16)  | move(-0.24,  0.82, 0.76),
+    cyl(0.016, 0.82, segs=6, axis=y) | rot(22, 0,  38)  | move( 0.42,  0.64, 0.74),
+    cyl(0.016, 0.86, segs=6, axis=y) | rot(-16, 0, 48)  | move( 1.24, -0.34, 0.56),
+    cyl(0.015, 0.74, segs=6, axis=y) | rot(-22, 0, -32) | move(-1.38, -0.18, 0.58),
+    cyl(0.016, 0.80, segs=6, axis=y) | rot(14, 0, -64)  | move( 0.92, -0.78, 0.46),
+]
+rebar_rods = add(_rebar) | m_rebar()
+
+assert grounded(gravel_bed, z=0.0), "gravel_bed must rest at z=0.0"
+assert grounded(rubble_mound, z=0.0), "rubble_mound must rest at z=0.0"
+assert grounded(perimeter_blocks, z=0.0), "perimeter_blocks must rest at z=0.0"

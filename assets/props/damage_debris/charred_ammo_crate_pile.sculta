@@ -1,0 +1,93 @@
+# Charred & Open Wooden Ammunition Crate Pile (~2.4m W x 2.0m L x 1.05m H)
+# Stacked/broken scorched crates, pried-open lids, spilled brass artillery shells, olive ammo tin & charred slats
+# Grounded at z=0.0, Z-up, +Y forward
+
+units("m")
+
+def m_wood(g) = g | mat("wood_timber", color=(0.47, 0.34, 0.20), metallic=0.0, roughness=0.88)
+def m_char(g) = g | mat("charred_wood", color=(0.15, 0.12, 0.09), metallic=0.0, roughness=0.96)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.76, roughness=0.54)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.26), metallic=0.86, roughness=0.34)
+def m_olive(g) = g | mat("olive_drab", color=(0.28, 0.30, 0.20), metallic=0.22, roughness=0.72)
+def m_rope(g) = g | mat("manila_rope", color=(0.64, 0.52, 0.34), metallic=0.0, roughness=0.95)
+
+# Helper for a hollow open-top framed wooden ammo crate (width W, depth D, height H, wall T)
+def make_open_crate(w, d, h, t) = (
+    box(w, d, h, at=(0.0, 0.0, h * 0.5))
+    | cut(box(w - 2 * t, d - 2 * t, h, at=(0.0, 0.0, h * 0.5 + t)))
+    | add(box(w + 0.04, 0.06, 0.06, at=(0.0, -d * 0.5 + 0.01, h - 0.03)))
+    | add(box(w + 0.04, 0.06, 0.06, at=(0.0,  d * 0.5 - 0.01, h - 0.03)))
+    | add(box(w + 0.04, 0.06, 0.06, at=(0.0, -d * 0.5 + 0.01, 0.03)))
+    | add(box(w + 0.04, 0.06, 0.06, at=(0.0,  d * 0.5 - 0.01, 0.03)))
+)
+
+# 1. Main lower wooden crate (partially intact, slightly angled) resting at z=0.0
+_crate_a = make_open_crate(0.96, 0.62, 0.46, 0.048) | rot(0, 0, -14) | move(-0.34, 0.12, 0.0)
+# Corner iron bands on Crate A
+_crate_a_iron = (
+    add([
+        box(0.08, 0.08, 0.47, at=(sx * 0.46, sy * 0.29, 0.235))
+        for sx in [-1, 1] for sy in [-1, 1]
+    ])
+    | rot(0, 0, -14) | move(-0.34, 0.12, 0.0)
+)
+# Rope handles on ends of Crate A
+_crate_a_rope = (
+    (torus(0.075, 0.014, segs=14, rings=8) | rot(0, 90, 0) | move(-0.50, 0.0, 0.28))
+    | add(torus(0.075, 0.014, segs=14, rings=8) | rot(0, 90, 0) | move(0.50, 0.0, 0.28))
+    | rot(0, 0, -14) | move(-0.34, 0.12, 0.0)
+)
+
+# 2. Second crate stacked askew on top, open lid tilted off to the side
+_crate_b = make_open_crate(0.84, 0.54, 0.40, 0.044) | rot(0, 0, 22) | move(-0.26, 0.08, 0.46)
+# Pried-open charred lid leaning against front-left side of the stack
+_lid_b = box(0.86, 0.56, 0.042) | rot(46, -12, -26) | move(-0.78, -0.34, 0.21)
+
+# 3. Third crate shattered/charred on ground to the right, cracked open
+_crate_c = make_open_crate(0.76, 0.52, 0.38, 0.042) | cut(box(0.45, 0.42, 0.42, at=(0.28, -0.22, 0.26))) | rot(0, 0, 34) | move(0.58, -0.18, 0.0)
+_lid_c = box(0.76, 0.48, 0.04) | rot(0, 0, -48) | move(0.68, 0.56, 0.02)
+
+# Scattered charred slats & broken planks on z=0.0
+_slat_1 = extrude2d([(-0.42, -0.06), (0.36, -0.06), (0.48, 0.01), (0.32, 0.06), (-0.38, 0.06)], 0.0, 0.032) | rot(0, 0, 18) | move(0.18, -0.68, 0.0)
+_slat_2 = extrude2d([(-0.36, -0.055), (0.28, -0.055), (0.38, 0.02), (0.26, 0.055), (-0.32, 0.055)], 0.0, 0.030) | rot(0, 0, -64) | move(-0.98, 0.34, 0.0)
+_slat_3 = box(0.64, 0.09, 0.032) | rot(0, 0, 42) | move(0.08, 0.72, 0.016)
+
+# Split wood & charred materials for rich contrast
+crates_timber = _crate_a | m_wood()
+crates_charred = (_crate_b | add(_lid_b) | add(_crate_c) | add(_lid_c) | add(_slat_1) | add(_slat_2) | add(_slat_3)) | m_char()
+crate_iron = _crate_a_iron | m_iron()
+crate_rope = _crate_a_rope | m_rope()
+
+# 4. Spilled brass artillery shells / cartridges (standing inside crates & rolled on ground)
+def make_shell(r, h) = (
+    cyl(r, h * 0.68, segs=12, z0=0.0)
+    | add(cone(r, r * 0.35, h * 0.32, segs=12, z0=h * 0.68))
+)
+
+# Upright shells nestled inside open crate B (floor z = 0.504)
+_shells_in_b = [
+    make_shell(0.036, 0.38) | move(sx, sy, 0.504)
+    for (sx, sy) in [(-0.38, 0.04), (-0.28, 0.08), (-0.18, 0.14), (-0.32, 0.16)]
+]
+# Spilled/rolled shells resting flat on z=0.0 around front & right
+_shells_ground = [
+    (make_shell(0.038, 0.40) | rot(90, 0, ang) | move(px, py, 0.038))
+    for (px, py, ang) in [
+        (0.14, -0.44, 24),
+        (0.28, -0.52, -18),
+        (0.42, -0.42, 62),
+        (0.84, -0.08, 12),
+        (-0.56, -0.58, -42),
+        (0.18, 0.46, 78)
+    ]
+]
+spilled_shells = (add(_shells_in_b) | add(_shells_ground)) | m_brass()
+
+# 5. Overturned olive-drab metal ammo canister resting cleanly on z=0.0
+_tin_body = box(0.32, 0.19, 0.24) | bevel(sharp, 0.015, segs=1) | rot(0, 90, -28) | move(-0.08, -0.56, 0.12)
+_tin_latch = box(0.06, 0.14, 0.04) | rot(0, 90, -28) | move(0.03, -0.60, 0.24)
+ammo_tin = (_tin_body | add(_tin_latch)) | m_olive()
+
+assert grounded(crates_timber, z=0.0), "bottom ammo crate must sit at z=0.0"
+assert grounded(spilled_shells, z=0.0), "spilled shells must sit at z=0.0"
+

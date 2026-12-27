@@ -1,0 +1,75 @@
+# Broken IJN Zero Wingtip B — bent outer elliptical tip with detached askew aileron
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_wing_grey(g)   = g | mat("kure_naval_grey",   color=(0.37, 0.39, 0.36), metallic=0.35, roughness=0.68)
+def m_wing_dark(g)   = g | mat("armor_belt_grey",   color=(0.24, 0.26, 0.25), metallic=0.48, roughness=0.72)
+def m_alu_raw(g)     = g | mat("forecastle_steel",  color=(0.56, 0.58, 0.56), metallic=0.78, roughness=0.40)
+def m_iron_char(g)   = g | mat("forged_anchor_iron",color=(0.11, 0.11, 0.12), metallic=0.52, roughness=0.84)
+def m_hinomaru(g)    = g | mat("hull_oxide_red",    color=(0.48, 0.14, 0.12), metallic=0.08, roughness=0.86)
+def m_primer(g)      = g | mat("olive_drab",        color=(0.28, 0.33, 0.21), metallic=0.22, roughness=0.74)
+def m_nav_glass(g)   = g | mat("bridge_glass_dark", color=(0.48, 0.12, 0.10), metallic=0.18, roughness=0.22)
+
+# Inboard torn wing section grounded flat at z=0.0
+_in_core  = box(1.38, 1.18, 0.16, at=(-0.48, 0.08, 0.08)) | bevel(top_rim, 0.03, segs=2)
+_in_lead  = cyl(0.08, 1.38, segs=12, axis=x, at=(-0.48, 0.66, 0.08))
+_in_trail = box(1.32, 0.24, 0.06, at=(-0.48, -0.58, 0.05))
+_in_skid  = box(1.24, 1.00, 0.04, at=(-0.46, 0.08, 0.02))
+
+# Outer bent wingtip section buckled upward ~13 degrees along Y axis
+_out_core = box(1.12, 0.96, 0.12) | bevel(top_rim, 0.025, segs=2) | rot(0, -13, -4) | move(0.62, 0.06, 0.22)
+_out_lead = cyl(0.06, 1.08, segs=12, axis=x) | rot(0, -13, -4) | move(0.62, 0.52, 0.22)
+# Rounded elliptical tip cap
+_tip_cap  = cyl(0.46, 0.10, segs=16) | scale(0.85, 1.05, 1.0) | rot(0, -13, -4) | move(1.12, 0.06, 0.33)
+# Connecting buckle knuckle at the bend crease
+_crease   = box(0.28, 1.04, 0.15) | rot(0, -6, 0) | move(0.14, 0.08, 0.11)
+
+wingtip_skin = (
+    _in_core | add(_in_lead) | add(_in_trail) | add(_in_skid)
+    | add(_out_core) | add(_out_lead) | add(_tip_cap) | add(_crease)
+    | m_wing_grey()
+)
+
+# Torn inboard spar stubs & bent stringers protruding from -X
+_spar_f = box(0.95, 0.06, 0.12, at=(-1.28, 0.34, 0.08))
+_spar_r = box(0.82, 0.05, 0.10, at=(-1.22, -0.22, 0.07))
+_str_a  = box(0.62, 0.03, 0.03) | rot(0, 8, -14) | move(-1.32, 0.06, 0.09)
+_str_b  = box(0.55, 0.03, 0.03) | rot(0, -10, 12) | move(-1.26, -0.06, 0.06)
+# Torn skin lip curling upward at fracture edge
+_curl   = box(0.32, 0.44, 0.024) | rot(10, 26, -12) | move(-1.12, 0.14, 0.18)
+
+wingtip_spars = (
+    _spar_f | add(_spar_r) | add(_str_a) | add(_str_b) | add(_curl)
+    | m_alu_raw()
+)
+
+# Exposed green-grey primer rib at the inboard fracture
+_rib_end = box(0.035, 1.04, 0.14, at=(-1.16, 0.08, 0.08))
+_rib_mid = box(0.035, 0.96, 0.13, at=(-1.34, 0.08, 0.07))
+wingtip_ribs = _rib_end | add(_rib_mid) | m_primer()
+
+# Partial faded Hinomaru slice near the inboard edge
+_red_arc = cyl(0.30, 0.02, segs=20, at=(-0.82, 0.08, 0.162))
+wingtip_marking = _red_arc | m_hinomaru()
+
+# Scorched crease band where the outer tip buckled upward
+_scorch_crease = box(0.34, 1.12, 0.03) | rot(0, -7, 8) | move(0.14, 0.08, 0.185)
+_scorch_tip    = cyl(0.18, 0.025, segs=12) | rot(0, -13, 0) | move(0.84, -0.18, 0.31)
+wingtip_scorch = _scorch_crease | add(_scorch_tip) | m_iron_char()
+
+# Detached aileron lying askew behind the trailing edge, resting firmly at z=0.0
+_ail_main  = box(1.52, 0.36, 0.07) | rot(0, 0, -16) | move(-0.08, -0.96, 0.035)
+_ail_edge  = box(1.48, 0.08, 0.04) | rot(0, 0, -16) | move(-0.12, -1.12, 0.025)
+_ail_hinge1 = box(0.06, 0.16, 0.06) | rot(0, 0, -16) | move(-0.56, -0.69, 0.04)
+_ail_hinge2 = box(0.06, 0.16, 0.06) | rot(0, 0, -16) | move(0.28, -0.92, 0.04)
+aileron_detached = (
+    _ail_main | add(_ail_edge) | add(_ail_hinge1) | add(_ail_hinge2)
+    | m_wing_dark()
+)
+
+# Cracked red port wingtip navigation light housing + dark lens
+_nav_base = box(0.14, 0.18, 0.07) | rot(0, -13, -4) | move(1.42, 0.22, 0.39)
+_nav_lens = sphere(0.055, segs=10) | rot(0, -13, -4) | move(1.46, 0.24, 0.40)
+wingtip_nav_base = _nav_base | m_wing_dark()
+wingtip_nav_lens = _nav_lens | m_nav_glass()

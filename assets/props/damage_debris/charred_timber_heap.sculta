@@ -1,0 +1,70 @@
+# Charred Dock & Building Timber Beam Heap with Ash Mound & Iron Fasteners
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_timber(g)   = g | mat("wood_timber",        color=(0.30, 0.21, 0.13), metallic=0.0,  roughness=0.90)
+def m_char(g)     = g | mat("charred_wood",       color=(0.10, 0.09, 0.08), metallic=0.02, roughness=0.97)
+def m_ash(g)      = g | mat("ash_soot_bed",       color=(0.18, 0.17, 0.16), metallic=0.0,  roughness=0.99)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.20, 0.15, 0.13), metallic=0.76, roughness=0.64)
+def m_ember(g)    = g | mat("scorched_bark",      color=(0.22, 0.12, 0.08), metallic=0.02, roughness=0.95)
+
+# 1. Low flat ash & soot mound grounding the heap at z=0.0
+_ash_main = cyl(1.22, 0.14, segs=18, at=(0.0, 0.0, 0.07)) | scale(1.12, 0.86, 1.0)
+_ash_l    = cyl(0.68, 0.10, segs=14, at=(-0.72,  0.22, 0.05))
+_ash_r    = cyl(0.62, 0.09, segs=14, at=( 0.68, -0.18, 0.045))
+ash_bed = _ash_main | add(_ash_l) | add(_ash_r) | m_ash()
+
+# 2. Heavily charred structural timber beams (bottom and top crisscrossed layers)
+_cb1 = box(2.48, 0.24, 0.22) | rot(0,  0,  14) | move(-0.08, -0.26, 0.14)
+_cb2 = box(2.26, 0.22, 0.20) | rot(0,  0, -18) | move( 0.06,  0.24, 0.13)
+_cb3 = box(1.94, 0.20, 0.20) | rot(0, -14, 34) | move(-0.22,  0.04, 0.34)
+_cb4 = box(2.12, 0.22, 0.20) | rot(0,  16, -28) | move( 0.18, -0.02, 0.44)
+_cb5 = box(1.56, 0.18, 0.16) | rot(0, -22,  6) | move(-0.12,  0.14, 0.56)
+_cb6 = box(1.38, 0.16, 0.16) | rot(0,  26, -52) | move( 0.28,  0.18, 0.54)
+# Smaller broken charred fragments resting at z=0.0
+_cf1 = box(0.56, 0.16, 0.12) | rot(0,  6,  42) | move(-0.98,  0.58, 0.06)
+_cf2 = box(0.48, 0.14, 0.10) | rot(0, -8, -36) | move( 0.94,  0.52, 0.05)
+_cf3 = box(0.42, 0.14, 0.10) | rot(0,  4,  18) | move( 0.86, -0.64, 0.05)
+_cf4 = box(0.38, 0.12, 0.09) | rot(0, -5, -24) | move(-0.84, -0.58, 0.045)
+
+charred_beams = (
+    _cb1 | add(_cb2) | add(_cb3) | add(_cb4) | add(_cb5) | add(_cb6)
+    | add(_cf1) | add(_cf2) | add(_cf3) | add(_cf4)
+    | m_char()
+)
+
+# 3. Partially unburnt heavy dock timbers & leaning planks for tonal contrast
+_tb1 = box(2.16, 0.22, 0.18) | rot(0,  10, -8)  | move(-0.04, -0.44, 0.22)
+_tb2 = box(1.82, 0.18, 0.14) | rot(0, -18, 22)  | move( 0.24,  0.32, 0.36)
+_tb3 = box(1.64, 0.24, 0.07) | rot(18,  8, -14) | move(-0.34,  0.36, 0.32)
+_tb4 = box(1.42, 0.22, 0.06) | rot(-20, -12, 32) | move( 0.42, -0.26, 0.30)
+_tb5 = box(1.26, 0.18, 0.06) | rot(12,  24,  48) | move(-0.06, -0.02, 0.62)
+_tb6 = box(0.84, 0.20, 0.07) | rot(8,  -16, -26) | move(-0.62, -0.18, 0.26)
+
+unburnt_timbers = (
+    _tb1 | add(_tb2) | add(_tb3) | add(_tb4) | add(_tb5) | add(_tb6)
+    | m_timber()
+)
+
+# 4. Scorched brown-reddish exposed splinter ends & cracked stubs
+_sp1 = box(0.34, 0.16, 0.14) | rot(0, -14, 34)  | move(-1.04, -0.48, 0.16)
+_sp2 = box(0.32, 0.16, 0.14) | rot(0,  16, -28) | move( 1.06, -0.48, 0.18)
+_sp3 = box(0.28, 0.14, 0.12) | rot(0, -22,  6)  | move(-0.82,  0.08, 0.28)
+_sp4 = box(0.26, 0.14, 0.12) | rot(0,  26, -52) | move(-0.12,  0.66, 0.26)
+_sp5 = box(0.30, 0.12, 0.10) | rot(0,  10, -8)  | move( 0.96, -0.58, 0.09)
+scorched_ends = _sp1 | add(_sp2) | add(_sp3) | add(_sp4) | add(_sp5) | m_ember()
+
+# 5. Rusted iron dock tie-straps, bolts & bent spike plate
+_st1 = box(0.10, 0.26, 0.24) | rot(0,  0,  14)  | move( 0.56, -0.10, 0.14)
+_st2 = box(0.10, 0.24, 0.22) | rot(0,  0, -18)  | move(-0.62,  0.46, 0.13)
+_st3 = box(0.10, 0.24, 0.22) | rot(0,  16, -28) | move(-0.22,  0.20, 0.54)
+_b1  = cyl(0.024, 0.28, segs=6, axis=y) | rot(0, 0,  14) | move( 0.56, -0.10, 0.18)
+_b2  = cyl(0.024, 0.26, segs=6, axis=y) | rot(0, 0, -18) | move(-0.62,  0.46, 0.16)
+_b3  = cyl(0.022, 0.24, segs=6) | rot(0, -14, 34) | move(-0.56, -0.18, 0.24)
+_spk = cyl(0.016, 0.28, segs=6) | rot(38, -22, 12) | move( 0.34,  0.38, 0.42)
+iron_straps = (
+    _st1 | add(_st2) | add(_st3)
+    | add(_b1) | add(_b2) | add(_b3) | add(_spk)
+    | m_iron()
+)

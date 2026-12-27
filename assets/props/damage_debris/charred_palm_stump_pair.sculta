@@ -1,0 +1,67 @@
+# Charred Palm Stump Pair (~2.6m x 1.6m x 1.72m)
+# Pair of snapped, burned Pacific palm tree stumps with ringed trunks, jagged splintered tops, fallen charred log
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+
+units("m")
+
+def m_char_bark(g) = g | mat("boot_topping_dark", color=(0.12, 0.11, 0.10), metallic=0.0, roughness=0.94)
+def m_scorched_wood(g) = g | mat("wood_timber", color=(0.24, 0.17, 0.12), metallic=0.0, roughness=0.90)
+def m_ash_soil(g) = g | mat("concrete_grey", color=(0.30, 0.28, 0.26), metallic=0.0, roughness=0.96)
+def m_frond_char(g) = g | mat("olive_drab", color=(0.19, 0.18, 0.12), metallic=0.0, roughness=0.92)
+
+# Helper to build a segmented ringed palm stump trunk
+# 1. Taller charred palm stump on the left (-0.68, -0.10) — ~1.72m tall
+_s1_base = cone(0.36, 0.24, 0.28, segs=14, z0=0.0)
+_s1_rings = [
+    cone(0.24 - i * 0.011, 0.205 - i * 0.010, 0.20, segs=14, z0=0.24 + i * 0.18) | move(i * 0.018, i * 0.010, 0.0)
+    for i in range(7)
+]
+_s1_roots = [
+    box(0.28, 0.11, 0.16, at=(0.26, 0.0, 0.08)) | rot(0, 22, a)
+    for a in [0, 62, 128, 195, 258, 312]
+]
+stump_tall_bark = ((_s1_base | add(_s1_rings) | add(_s1_roots)) | smooth(32) | move(-0.68, -0.10, 0.0)) | align_z0() | m_char_bark()
+
+# Splintered snapped top shards of tall stump (exposed scorched inner wood)
+_s1_spl1 = cone(0.10, 0.015, 0.36, segs=6) | rot(6, 12, 18) | move(-0.56, 0.04, 1.56)
+_s1_spl2 = cone(0.08, 0.012, 0.28, segs=6) | rot(-10, -8, 140) | move(-0.62, -0.10, 1.52)
+_s1_spl3 = cone(0.07, 0.012, 0.24, segs=6) | rot(12, -6, 250) | move(-0.48, -0.06, 1.48)
+stump_tall_splinters = (_s1_spl1 | add(_s1_spl2) | add(_s1_spl3)) | m_scorched_wood()
+
+# 2. Shorter leaning charred palm stump on the right (0.72, 0.20) — ~1.18m tall
+_s2_base = cone(0.32, 0.21, 0.24, segs=14, z0=0.0)
+_s2_rings = [
+    cone(0.21 - i * 0.012, 0.18 - i * 0.011, 0.19, segs=14, z0=0.21 + i * 0.17) | move(-i * 0.022, i * 0.014, 0.0)
+    for i in range(5)
+]
+_s2_roots = [
+    box(0.24, 0.10, 0.14, at=(0.22, 0.0, 0.07)) | rot(0, 20, a)
+    for a in [18, 92, 168, 240, 305]
+]
+stump_short_bark = ((_s2_base | add(_s2_rings) | add(_s2_roots)) | smooth(32) | move(0.72, 0.20, 0.0)) | align_z0() | m_char_bark()
+
+_s2_spl1 = cone(0.085, 0.014, 0.30, segs=6) | rot(-8, -14, 24) | move(0.58, 0.24, 1.08)
+_s2_spl2 = cone(0.070, 0.012, 0.22, segs=6) | rot(10, 6, 185) | move(0.68, 0.30, 1.04)
+stump_short_splinters = (_s2_spl1 | add(_s2_spl2)) | m_scorched_wood()
+
+# 3. Fallen snapped charred palm log segment lying at z = 0.0 between stumps
+_log_body = cyl(0.145, 1.48, segs=12, axis=y, at=(0.0, 0.0, 0.155))
+_log_collar1 = cyl(0.158, 0.09, segs=12, axis=y, at=(0.0, -0.45, 0.155))
+_log_collar2 = cyl(0.155, 0.09, segs=12, axis=y, at=(0.0, 0.05, 0.155))
+_log_collar3 = cyl(0.150, 0.09, segs=12, axis=y, at=(0.0, 0.50, 0.155))
+fallen_palm_log = ((_log_body | add(_log_collar1) | add(_log_collar2) | add(_log_collar3)) | rot(0, 0, -56) | move(0.08, -0.42, 0.0)) | align_z0() | m_char_bark()
+
+# 4. Ground ash / scorched crater patches beneath both stumps
+_ash_l = extrude2d([(-1.26, -0.62), (-0.18, -0.66), (-0.02, 0.24), (-0.42, 0.58), (-1.22, 0.38)], 0.0, 0.032)
+_ash_r = extrude2d([(0.16, -0.34), (1.28, -0.26), (1.36, 0.68), (0.64, 0.84), (0.14, 0.42)], 0.0, 0.030)
+ash_patches = (_ash_l | add(_ash_r)) | m_ash_soil()
+
+# 5. Singed broken palm frond ribs lying flat on ground
+_frond_1 = extrude2d([(-0.48, -0.05), (0.42, -0.03), (0.58, 0.02), (0.36, 0.09), (-0.42, 0.07)], 0.0, 0.036) | rot(0, 0, 28) | move(-0.18, 0.48, 0.0)
+_frond_2 = extrude2d([(-0.42, -0.04), (0.38, -0.04), (0.52, 0.03), (0.30, 0.08), (-0.38, 0.06)], 0.0, 0.034) | rot(0, 0, -24) | move(0.84, -0.42, 0.0)
+charred_fronds = (_frond_1 | add(_frond_2)) | m_frond_char()
+
+assert grounded(stump_tall_bark, z=0.0), "stump_tall_bark must rest on z=0.0"
+assert grounded(stump_short_bark, z=0.0), "stump_short_bark must rest on z=0.0"
+assert grounded(fallen_palm_log, z=0.0), "fallen_palm_log must rest on z=0.0"
+assert grounded(ash_patches, z=0.0), "ash_patches must rest on z=0.0"

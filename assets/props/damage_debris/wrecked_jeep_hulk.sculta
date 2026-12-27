@@ -1,0 +1,120 @@
+# Wrecked Jeep Hulk — burnt light military jeep, open dented hood & shattered windshield
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.08, 0.08, 0.09), metallic=0.22, roughness=0.66)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.24, 0.27, 0.17), metallic=0.20, roughness=0.78)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.38, 0.15, 0.10), metallic=0.38, roughness=0.72)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.78, roughness=0.48)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.16, 0.22, 0.26), metallic=0.65, roughness=0.14)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.28, 0.24, 0.19), metallic=0.0,  roughness=0.92)
+
+# 1. Grounded scorch/ash patch underneath wreck
+_ash = extrude2d([
+    (-0.88, -1.55), (0.88, -1.48), (1.02, 0.45), (0.82, 1.72),
+    (-0.15, 1.85), (-0.95, 1.48), (-0.98, -0.20)
+], 0.0, 0.020)
+ash_pad = _ash | m_char()
+
+# 2. Chassis frame & bent axles (low to ground)
+_frame_l = box(0.08, 3.12, 0.11, at=(-0.42, 0.0, 0.36))
+_frame_r = box(0.08, 3.12, 0.11, at=( 0.42, 0.0, 0.36))
+_bumper_f = box(1.38, 0.10, 0.12) | rot(0, -3, 5) | move(0.0, 1.62, 0.38)
+_bumper_r = box(1.34, 0.08, 0.10, at=(0.0, -1.58, 0.38))
+_axle_f = cyl(0.042, 1.38, segs=10, axis=x, at=(0.0, 1.12, 0.32))
+_axle_r = cyl(0.044, 1.38, segs=10, axis=x, at=(0.0, -0.96, 0.32))
+chassis_iron = (
+    _frame_l | add(_frame_r) | add(_bumper_f) | add(_bumper_r)
+    | add(_axle_f) | add(_axle_r)
+    | m_iron()
+)
+
+# 3. Four wheels grounded at z = 0.0 (rear-right collapsed to bare steel rim!)
+_whl_fl = cyl(0.35, 0.20, segs=18, axis=x, at=(-0.69,  1.12, 0.35))
+_whl_fr = cyl(0.34, 0.20, segs=18, axis=x) | rot(0, 6, -4) | move(0.69, 1.10, 0.34)
+_whl_rl = cyl(0.35, 0.20, segs=18, axis=x, at=(-0.69, -0.96, 0.35))
+wheels_char = _whl_fl | add(_whl_fr) | add(_whl_rl) | m_char()
+
+_rim_fl = cyl(0.18, 0.22, segs=12, axis=x, at=(-0.69,  1.12, 0.35))
+_rim_fr = cyl(0.18, 0.22, segs=12, axis=x) | rot(0, 6, -4) | move(0.69, 1.10, 0.34)
+_rim_rl = cyl(0.18, 0.22, segs=12, axis=x, at=(-0.69, -0.96, 0.35))
+_rim_rr = cyl(0.21, 0.19, segs=14, axis=x) | rot(0, -10, 6) | move(0.68, -0.96, 0.21)
+wheel_rims = _rim_fl | add(_rim_fr) | add(_rim_rl) | add(_rim_rr) | m_rust()
+
+# 4. Jeep tub body (surviving charred olive lower panels)
+_tub_floor = box(1.28, 2.15, 0.08, at=(0.0, -0.44, 0.44))
+_side_l = box(0.10, 2.10, 0.48, at=(-0.62, -0.44, 0.70))
+_side_r = box(0.10, 2.10, 0.46, at=( 0.62, -0.44, 0.69))
+_rear_wall = box(1.34, 0.10, 0.50, at=(0.0, -1.48, 0.70))
+_cowl = box(1.26, 0.36, 0.48, at=(0.0, 0.54, 0.72))
+# Side fenders (front-right fender dented/crushed downward)
+_fender_fl = box(0.32, 0.86, 0.10, at=(-0.64, 1.12, 0.82))
+_fender_fr = box(0.32, 0.86, 0.10) | rot(-14, 16, -6) | move(0.64, 1.08, 0.72)
+tub_olive = (
+    _tub_floor | add(_side_l) | add(_side_r) | add(_rear_wall)
+    | add(_cowl) | add(_fender_fl) | add(_fender_fr)
+    | m_olive()
+)
+
+# 5. Open, dented hood angled up + slatted front grille
+# Hood hinged at cowl (y=0.66, z=0.96), raised ~42 deg and slightly askew
+_hood = box(0.98, 0.86, 0.06) | rot(42, -5, 4) | move(-0.02, 0.96, 1.26)
+_hood_dent = box(0.42, 0.34, 0.07) | rot(48, 6, -8) | move(0.18, 1.04, 1.32)
+# Slatted front grille bars
+_grille_top = box(1.04, 0.08, 0.08, at=(0.0, 1.50, 0.92))
+_grille_bot = box(1.04, 0.08, 0.08, at=(0.0, 1.50, 0.46))
+_grille_l   = box(0.14, 0.08, 0.48, at=(-0.46, 1.50, 0.69))
+_grille_r   = box(0.14, 0.08, 0.48, at=( 0.46, 1.50, 0.69))
+_slats = [box(0.04, 0.07, 0.44, at=(sx, 1.50, 0.69)) for sx in [-0.28, -0.14, 0.0, 0.14, 0.28]]
+hood_and_grille = (
+    _hood | add(_hood_dent)
+    | add(_grille_top) | add(_grille_bot) | add(_grille_l) | add(_grille_r)
+    | add(_slats)
+    | m_rust()
+)
+
+# Exposed burnt engine inside open bay
+_eng_blk = box(0.44, 0.66, 0.42, at=(0.0, 1.06, 0.64))
+_eng_rad = box(0.62, 0.10, 0.38, at=(0.0, 1.40, 0.68))
+_air_flt = cyl(0.09, 0.20, segs=12, at=(-0.24, 1.02, 0.90))
+_steer_col = cyl(0.025, 0.68, segs=8) | rot(-50, 0, 0) | move(-0.30, 0.30, 0.92)
+_steer_whl = torus(0.15, 0.018, segs=8, rings=14) | rot(-50, 0, 0) | move(-0.30, 0.04, 1.12)
+engine_and_steer = (
+    _eng_blk | add(_eng_rad) | add(_air_flt)
+    | add(_steer_col) | add(_steer_whl)
+    | m_iron()
+)
+
+# 6. Bent windshield frame + shattered glass shards
+_ws_l = box(0.05, 0.05, 0.56) | rot(-16, 4, 0) | move(-0.56, 0.42, 1.24)
+_ws_r = box(0.05, 0.05, 0.54) | rot(-22, -8, 0) | move( 0.56, 0.40, 1.22)
+_ws_t = box(1.16, 0.05, 0.05) | rot(0, 3, -3) | move(0.0, 0.34, 1.50)
+_ws_b = box(1.18, 0.06, 0.06, at=(0.0, 0.48, 0.98))
+# Bent rear canvas bow hoop
+_bow_l = cyl(0.022, 0.68, segs=8) | rot(-32, 0, 0) | move(-0.58, -1.04, 1.16)
+_bow_r = cyl(0.022, 0.68, segs=8) | rot(-32, -8, 0) | move( 0.58, -1.04, 1.14)
+_bow_t = cyl(0.022, 1.18, segs=8, axis=x) | rot(0, -4, 0) | move(0.0, -1.24, 1.44)
+frames_rust = (
+    _ws_l | add(_ws_r) | add(_ws_t) | add(_ws_b)
+    | add(_bow_l) | add(_bow_r) | add(_bow_t)
+    | m_rust()
+)
+
+# Jagged shattered windshield glass shards stuck in frame corners
+_shard_1 = extrude2d([(-0.52, 0.0), (-0.18, 0.0), (-0.34, 0.19), (-0.52, 0.28)], -0.012, 0.012) | rot(72, 0, 0) | move(0.0, 0.46, 1.00)
+_shard_2 = extrude2d([(0.52, 0.0), (0.24, 0.0), (0.42, 0.22), (0.52, 0.34)], -0.012, 0.012) | rot(72, 0, 0) | move(0.0, 0.46, 1.00)
+_shard_3 = extrude2d([(-0.50, 0.44), (-0.28, 0.44), (-0.42, 0.30)], -0.012, 0.012) | rot(72, 0, 0) | move(0.0, 0.46, 1.00)
+glass_shards = _shard_1 | add(_shard_2) | add(_shard_3) | m_glass()
+
+# Stripped front bucket seats with torn charred canvas rag
+_seat_l = box(0.42, 0.42, 0.08, at=(-0.30, -0.14, 0.56))
+_seat_r = box(0.42, 0.42, 0.08, at=( 0.30, -0.14, 0.56))
+_sback_l = box(0.40, 0.07, 0.42) | rot(-14, 0, 0) | move(-0.30, -0.34, 0.78)
+_sback_r = box(0.40, 0.07, 0.42) | rot(-18, 8, 0) | move( 0.30, -0.34, 0.76)
+seats_canvas = _seat_l | add(_seat_r) | add(_sback_l) | add(_sback_r) | m_canvas()
+
+# Fallen blown-off headlight & spare wheel carrier bracket on ground/transom
+_headlight = cyl(0.085, 0.09, segs=12, axis=y) | rot(18, 22, -32) | move(0.88, 1.48, 0.08)
+_spare_brk = box(0.28, 0.14, 0.28, at=(0.0, -1.58, 0.74))
+debris_iron = _headlight | add(_spare_brk) | m_iron()

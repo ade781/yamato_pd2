@@ -1,0 +1,71 @@
+# Severed IJN Zero Vertical Tail Fin, Rudder & Horizontal Stabilizer Wreck
+# Lying mostly flat/canted on the deck at z=0.0, facing +Y
+
+units("m")
+
+def m_tail_grey(g)   = g | mat("kure_naval_grey",   color=(0.38, 0.40, 0.36), metallic=0.34, roughness=0.68)
+def m_tail_dark(g)   = g | mat("armor_belt_grey",   color=(0.24, 0.26, 0.25), metallic=0.46, roughness=0.72)
+def m_alu_raw(g)     = g | mat("forecastle_steel",  color=(0.56, 0.58, 0.56), metallic=0.76, roughness=0.42)
+def m_iron_char(g)   = g | mat("forged_anchor_iron",color=(0.11, 0.11, 0.12), metallic=0.50, roughness=0.84)
+def m_red_band(g)    = g | mat("hull_oxide_red",    color=(0.48, 0.14, 0.12), metallic=0.08, roughness=0.85)
+def m_primer(g)      = g | mat("olive_drab",        color=(0.28, 0.33, 0.21), metallic=0.22, roughness=0.74)
+
+# Rear fuselage tail cone stub lying horizontally along +Y, resting at z=0.0
+_cone_body = cyl(0.32, 1.35, segs=14, axis=y) | scale(1.0, 1.0, 0.88) | move(0.0, -0.35, 0.28)
+_cone_rear = cyl(0.21, 0.56, segs=12, axis=y) | scale(1.0, 1.0, 0.88) | move(0.0, -1.08, 0.23)
+_cone_cap  = cyl(0.16, 0.14, segs=10, axis=y, at=(0.0, -1.36, 0.22))
+# Underside flattened crush pad on z=0.0
+_crush_pad = box(0.56, 1.32, 0.08, at=(0.0, -0.45, 0.04))
+
+# Vertical tail fin leaning heavily to the left (-X) at 68 degrees (canted wreck)
+_fin_main  = box(0.11, 0.82, 1.18) | bevel(top_rim, 0.025, segs=1) | rot(0, -68, 6) | move(-0.56, -0.68, 0.52)
+_fin_lead  = cyl(0.055, 1.16, segs=10) | rot(10, -68, 6) | move(-0.56, -0.28, 0.54)
+_fin_tip   = cyl(0.34, 0.10, segs=14) | rot(0, -68, 6) | move(-1.08, -0.64, 0.72)
+
+# Intact horizontal stabilizer resting low on the +X side
+_hstab_r   = box(1.24, 0.68, 0.10) | bevel(top_rim, 0.02, segs=1) | rot(0, 6, -6) | move(0.76, -0.62, 0.20)
+_hstab_r_lead = cyl(0.05, 1.22, segs=10, axis=x) | rot(0, 6, -6) | move(0.76, -0.30, 0.20)
+# Snapped horizontal stabilizer stub on the -X side (tucked under fin)
+_hstab_l   = box(0.46, 0.62, 0.10) | rot(0, -6, 6) | move(-0.42, -0.58, 0.20)
+
+tail_structure = (
+    _cone_body | add(_cone_rear) | add(_cone_cap) | add(_crush_pad)
+    | add(_fin_main) | add(_fin_lead) | add(_fin_tip)
+    | add(_hstab_r) | add(_hstab_r_lead) | add(_hstab_l)
+    | m_tail_grey()
+)
+
+# Buckled rudder control surface trailing behind the canted vertical fin
+_rudder = box(0.08, 0.42, 1.12) | rot(0, -62, -12) | move(-0.52, -1.24, 0.48)
+_elev_r = box(1.10, 0.24, 0.06) | rot(-14, 6, -6) | move(0.74, -1.04, 0.14)
+tail_control_surfaces = _rudder | add(_elev_r) | m_tail_dark()
+
+# Faded red IJN tail identification band wrapped on the tilted fin
+_band = box(0.125, 0.86, 0.20) | rot(0, -68, 6) | move(-0.62, -0.68, 0.54)
+tail_marking = _band | m_red_band()
+
+# Exposed fuselage bulkhead frame & protruding torn stringers at the +Y fracture
+_bulkhead_ring = torus(0.30, 0.032, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 0.33, 0.28)
+_str_1 = box(0.035, 0.48, 0.035) | rot(8, 0, 10) | move(0.22, 0.48, 0.34)
+_str_2 = box(0.035, 0.42, 0.035) | rot(-6, 0, -14) | move(-0.20, 0.45, 0.26)
+_str_3 = box(0.035, 0.52, 0.035) | rot(12, 0, 4) | move(0.04, 0.50, 0.52)
+# Protruding spar from snapped -X horizontal stabilizer stub
+_hstab_spar = box(0.42, 0.05, 0.06, at=(-0.74, -0.58, 0.18))
+tail_internals = (
+    _bulkhead_ring | add(_str_1) | add(_str_2) | add(_str_3) | add(_hstab_spar)
+    | m_alu_raw()
+)
+
+# Interior primer disc inside severed fuselage tail cone opening
+_inner_disc = cyl(0.29, 0.03, segs=14, axis=y, at=(0.0, 0.31, 0.28))
+tail_primer = _inner_disc | m_primer()
+
+# Tail wheel fork bracket stub & scorched soot patches
+_wheel_fork = box(0.08, 0.16, 0.18, at=(0.0, -0.96, 0.09))
+_wheel_stub = cyl(0.08, 0.06, segs=12, axis=x, at=(0.0, -1.04, 0.08))
+_scorch_1   = box(0.32, 0.42, 0.05) | rot(0, -68, 6) | move(-0.34, -0.54, 0.44)
+_scorch_2   = cyl(0.18, 0.04, segs=10) | rot(0, 6, -6) | move(0.36, -0.62, 0.25)
+tail_scorch = (
+    _wheel_fork | add(_wheel_stub) | add(_scorch_1) | add(_scorch_2)
+    | m_iron_char()
+)

@@ -151,7 +151,7 @@
 ---
 
 ## Fase 12 — Damage States, Puing, Asap & Rongsokan *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/damage_debris/`
 - **Node Animasi Wajib:** *(umumnya statis atau `sway_pivot` untuk pelat menggantung)* — grounding `z=0.0`.
 - **Aset (10 grup × 5):**
@@ -337,4 +337,5 @@
 | `2026-12-27T05:47Z` | Fase 8 | `50/50 OK` | 50 aset `island_heavy/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `837c5f8` |
 | `2026-12-27T06:14Z` | Fase 9 | `50/50 OK` | 3 *upgrade* `coastal_pack/` + 47 baru `coastal_ext/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `9aa87b1` |
 | `2026-12-27T06:46Z` | Fase 10 | `50/50 OK` | 3 *upgrade* kapal (`pt_boat`, `landing_craft`, `supply_tanker`) + 47 baru `fleet_ext/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `287c2ba` |
-| `2026-12-27T07:22Z` | Fase 11 | `50/50 OK` | 50 figur karakter kru/pelaut/pilot `assets/characters/ijn_crew/` berartikulasi 6-node (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview; catatan minor bahu `sentry_guard_crouch` agak kotak) | `phase-11` |
+| `2026-12-27T07:22Z` | Fase 11 | `50/50 OK` | 50 figur karakter kru/pelaut/pilot `assets/characters/ijn_crew/` berartikulasi 6-node (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview; catatan minor bahu `sentry_guard_crouch` agak kotak) | `66b1310` |
+| `2026-12-27T11:15Z` | Fase 12 | `50/50 OK` | 50 aset puing, kawah & rongsokan `assets/props/damage_debris/` (7 file syntax/assert `ground->align_z0` & `bevel` diperbaiki koordinator; `WT=ok NM=0 B=0`, spot-check 8 preview) | `phase-12` |

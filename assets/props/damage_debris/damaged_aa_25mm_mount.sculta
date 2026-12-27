@@ -1,0 +1,93 @@
+# Damaged WWII IJN Type 96 25mm Triple AA Gun Mount (~2.5m L x 1.9m W x 1.72m H)
+# Tilted pedestal on torn deck plate, buckled armored shield, 3 bent/snapped barrels, detached ammo drum
+# Grounded at z=0.0, Z-up, +Y forward
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.34, 0.37, 0.39), metallic=0.62, roughness=0.58)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.29), metallic=0.68, roughness=0.54)
+def m_steel(g) = g | mat("forecastle_steel", color=(0.20, 0.22, 0.24), metallic=0.74, roughness=0.60)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.52)
+def m_soot(g) = g | mat("scorch_soot_steel", color=(0.09, 0.09, 0.10), metallic=0.45, roughness=0.86)
+def m_brass(g) = g | mat("naval_brass", color=(0.72, 0.56, 0.26), metallic=0.86, roughness=0.38)
+
+# 1. Fractured octagonal steel deck baseplate sitting cleanly on z=0.0
+_deck_plate = extrude2d([
+    (-0.98, -0.78), (-0.42, -1.02), (0.68, -0.88), (1.04, -0.22),
+    (0.86, 0.68), (0.28, 0.96), (-0.64, 0.84), (-1.02, 0.18)
+], 0.0, 0.065)
+_barbette_ring = cyl(0.68, 0.12, segs=24, z0=0.065)
+_bolts = [
+    cyl(0.032, 0.04, segs=6, z0=0.185, at=(0.58 * cos(2 * pi * i / 10), 0.58 * sin(2 * pi * i / 10), 0.0))
+    for i in range(10)
+]
+base_plate = (_deck_plate | add(_barbette_ring) | add(_bolts)) | m_steel()
+
+# 2. Tilted central pedestal column & turntable carriage
+_pedestal = cyl(0.32, 0.72, segs=20, z0=0.0) | rot(6, -10, 0) | move(0.0, 0.0, 0.14)
+_ped_collar = cyl(0.42, 0.09, segs=20, z0=0.0) | rot(6, -10, 0) | move(-0.08, -0.05, 0.56)
+_turntable = box(0.96, 1.12, 0.12) | rot(6, -10, -14) | move(-0.12, -0.06, 0.84)
+_trunnion_l = box(0.11, 0.34, 0.42) | rot(6, -10, -14) | move(-0.46, 0.04, 1.08)
+_trunnion_r = box(0.11, 0.34, 0.42) | rot(6, -10, -14) | move(0.24, -0.14, 1.02)
+pedestal_carriage = (_pedestal | add(_ped_collar) | add(_turntable) | add(_trunnion_l) | add(_trunnion_r)) | m_grey()
+
+# 3. Buckled / dented curved armored gun shield (split wing plates bent outward)
+_shield_center = box(0.76, 0.055, 0.78) | rot(-16, -10, -14) | move(-0.04, 0.38, 1.18)
+_shield_left = box(0.48, 0.052, 0.74) | rot(-14, -18, 22) | move(-0.56, 0.24, 1.18)
+_shield_right = box(0.46, 0.052, 0.68) | rot(-24, 8, -48) | move(0.44, 0.14, 1.08)
+_shield_cut_notch = box(0.26, 0.30, 0.24) | rot(10, 15, 25) | move(0.56, 0.10, 1.38)
+damaged_shield = (_shield_center | add(_shield_left) | add(_shield_right) | cut(_shield_cut_notch)) | m_armor()
+
+# 4. Breech block cradle & 3 bent/broken 25mm barrels
+_cradle = box(0.64, 0.74, 0.26) | rot(-8, -10, -14) | move(-0.10, 0.02, 1.18)
+
+# Left barrel: sagging sharply downward and slightly left
+_barrel_l = tube([
+    (-0.34, 0.30, 1.24),
+    (-0.38, 0.85, 1.14),
+    (-0.46, 1.38, 0.90),
+    (-0.50, 1.66, 0.72)
+], r=0.044, segs=12)
+_flash_l = cyl(0.060, 0.16, segs=12, axis=y) | rot(-34, 0, -12) | move(-0.51, 1.72, 0.68)
+
+# Center barrel: bent sharply sideways (+X) and kinked down
+_barrel_c = tube([
+    (-0.10, 0.32, 1.22),
+    (-0.08, 0.78, 1.18),
+    ( 0.16, 1.24, 1.04),
+    ( 0.42, 1.56, 0.88)
+], r=0.046, segs=12)
+_flash_c = cyl(0.062, 0.16, segs=12, axis=y) | rot(-24, 0, -34) | move(0.46, 1.62, 0.84)
+
+# Right barrel: snapped short mid-length
+_barrel_r = tube([
+    (0.14, 0.26, 1.18),
+    (0.20, 0.68, 1.10),
+    (0.26, 0.98, 1.00)
+], r=0.044, segs=12)
+
+gun_barrels_and_breech = (_cradle | add(_barrel_l) | add(_flash_l) | add(_barrel_c) | add(_flash_c) | add(_barrel_r)) | m_iron()
+
+# 5. Scorched cooling jackets & blast-soot ring around damaged breech/muzzle
+_soot_breech = box(0.68, 0.34, 0.30) | rot(-8, -10, -14) | move(-0.12, 0.30, 1.19)
+_soot_mid = cyl(0.062, 0.22, segs=12, axis=y) | rot(-10, 0, -14) | move(-0.36, 0.60, 1.19)
+_soot_break = cyl(0.056, 0.12, segs=12, axis=y) | rot(-14, 0, -16) | move(0.26, 0.96, 1.01)
+soot_areas = (_soot_breech | add(_soot_mid) | add(_soot_break)) | m_soot()
+
+# 6. Tilted gunner seats, bent elevation handwheel & detached box magazine on deck
+_seat_post = cyl(0.032, 0.42, segs=10, z0=0.0) | rot(10, -14, 0) | move(-0.44, -0.46, 0.64)
+_seat_pan = box(0.26, 0.24, 0.045) | rot(14, -18, 12) | move(-0.48, -0.48, 1.04)
+_wheel = torus(0.14, 0.018, segs=18, rings=8) | rot(0, 82, -16) | move(0.32, -0.34, 1.06)
+_mag_attached = box(0.11, 0.22, 0.34) | rot(-12, -10, -14) | move(-0.34, 0.04, 1.44)
+# Fallen detached 25mm magazine box resting flat on ground near baseplate
+_mag_fallen = box(0.12, 0.26, 0.32) | rot(0, 90, 38) | move(0.86, 0.64, 0.06)
+accessories = (_seat_post | add(_seat_pan) | add(_wheel) | add(_mag_attached) | add(_mag_fallen)) | m_grey()
+
+# 7. Brass spent shell casings & azimuth ring gear accent
+_ring_gear = torus(0.50, 0.032, segs=24, rings=10) | rot(6, -10, 0) | move(-0.02, -0.02, 0.20)
+_shell_1 = cyl(0.022, 0.16, segs=10, axis=y) | rot(0, 0, 52) | move(0.76, -0.48, 0.022)
+_shell_2 = cyl(0.022, 0.16, segs=10, axis=y) | rot(0, 0, -24) | move(-0.74, 0.56, 0.022)
+brass_details = (_ring_gear | add(_shell_1) | add(_shell_2)) | m_brass()
+
+assert grounded(base_plate, z=0.0), "AA mount base plate must sit at z=0.0"
+assert grounded(accessories, z=0.0), "fallen ammo magazine must sit at z=0.0"

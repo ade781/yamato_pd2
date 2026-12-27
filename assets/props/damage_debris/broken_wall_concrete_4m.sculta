@@ -1,0 +1,117 @@
+# Broken 4m Reinforced Concrete Blast Wall with Jagged Center Breach & Exposed Rebar
+# Grounded at z=0.0, facing +Y (width along X: -2.0m to +2.0m)
+
+units("m")
+
+def m_concrete(g)   = g | mat("concrete_grey",      color=(0.49, 0.48, 0.45), metallic=0.02, roughness=0.92)
+def m_conc_dark(g)  = g | mat("concrete_core_dark", color=(0.30, 0.29, 0.27), metallic=0.02, roughness=0.96)
+def m_scorch(g)     = g | mat("blast_scorch",       color=(0.14, 0.13, 0.12), metallic=0.04, roughness=0.98)
+def m_rebar(g)      = g | mat("forged_anchor_iron", color=(0.24, 0.14, 0.10), metallic=0.72, roughness=0.68)
+def m_steel(g)      = g | mat("armor_belt_grey",    color=(0.28, 0.26, 0.25), metallic=0.62, roughness=0.60)
+def m_trim(g)       = g | mat("kure_naval_grey",    color=(0.36, 0.37, 0.38), metallic=0.18, roughness=0.82)
+
+# 1. Grounded foundation footing beam (4.0m W x 0.68m D x 0.20m H)
+_foot_l = box(1.52, 0.68, 0.20, at=(-1.24, 0.0, 0.10)) | bevel(top_rim, 0.025, segs=1)
+_foot_c = box(1.06, 0.60, 0.16, at=( 0.00, 0.0, 0.08)) | bevel(top_rim, 0.02, segs=1)
+_foot_r = box(1.52, 0.68, 0.20, at=( 1.24, 0.0, 0.10)) | bevel(top_rim, 0.025, segs=1)
+
+# 2. Left intact/jagged concrete wall section (x=-2.00 to ~-0.36)
+_wl_base = box(1.52, 0.40, 0.66, at=(-1.24, 0.0, 0.53))
+_wl_mid  = box(1.26, 0.40, 0.68, at=(-1.37, 0.0, 1.18))
+_wl_top  = box(1.02, 0.40, 0.56, at=(-1.49, 0.0, 1.78))
+_wl_cap  = box(1.08, 0.46, 0.14, at=(-1.46, 0.0, 2.11)) | bevel(top_rim, 0.025, segs=1)
+_wl_pil  = box(0.32, 0.52, 1.98, at=(-1.84, 0.0, 1.19)) | bevel(top_rim, 0.02, segs=1)
+# Stepped fracture teeth on left breach edge
+_wl_t1   = box(0.34, 0.36, 0.44) | rot(0, -14, 4) | move(-0.66, -0.02, 0.88)
+_wl_t2   = box(0.30, 0.34, 0.42) | rot(0, -22, -5) | move(-0.84,  0.02, 1.44)
+_wl_t3   = box(0.26, 0.32, 0.34) | rot(0, -16, 6) | move(-1.02, -0.01, 1.88)
+
+# 3. Right intact/jagged concrete wall section (x=~+0.42 to +2.00)
+_wr_base = box(1.48, 0.40, 0.58, at=( 1.26, 0.0, 0.49))
+_wr_mid  = box(1.18, 0.40, 0.64, at=( 1.41, 0.0, 1.08))
+_wr_top  = box(0.92, 0.40, 0.58, at=( 1.54, 0.0, 1.67))
+_wr_cap  = box(0.98, 0.46, 0.14, at=( 1.51, 0.0, 2.01)) | bevel(top_rim, 0.025, segs=1)
+_wr_pil  = box(0.32, 0.52, 1.90, at=( 1.84, 0.0, 1.15)) | bevel(top_rim, 0.02, segs=1)
+# Stepped fracture teeth on right breach edge
+_wr_t1   = box(0.34, 0.36, 0.42) | rot(0, 18, -4) | move( 0.68,  0.02, 0.82)
+_wr_t2   = box(0.28, 0.34, 0.38) | rot(0, 24,  5) | move( 0.86, -0.02, 1.38)
+_wr_t3   = box(0.26, 0.32, 0.32) | rot(0, 12, -6) | move( 1.08,  0.01, 1.82)
+
+# 4. Low jagged center sill connecting both sides
+_sill_1 = box(0.92, 0.38, 0.26, at=( 0.02, 0.0, 0.29))
+_sill_2 = box(0.42, 0.32, 0.20) | rot(0,  10,  4) | move(-0.34, 0.02, 0.42)
+_sill_3 = box(0.38, 0.30, 0.18) | rot(0, -14, -3) | move( 0.36,-0.02, 0.38)
+
+concrete_wall = (
+    _foot_l | add(_foot_c) | add(_foot_r)
+    | add(_wl_base) | add(_wl_mid) | add(_wl_top) | add(_wl_cap) | add(_wl_pil)
+    | add(_wl_t1) | add(_wl_t2) | add(_wl_t3)
+    | add(_wr_base) | add(_wr_mid) | add(_wr_top) | add(_wr_cap) | add(_wr_pil)
+    | add(_wr_t1) | add(_wr_t2) | add(_wr_t3)
+    | add(_sill_1) | add(_sill_2) | add(_sill_3)
+    | m_concrete()
+)
+
+# 5. Darker spalled concrete inner faces & fallen concrete rubble chunks (grounded z=0.0)
+_rubble_l1 = box(0.46, 0.36, 0.22) | rot(8, -12, 22)  | move(-0.46,  0.44, 0.11)
+_rubble_l2 = box(0.32, 0.28, 0.18) | rot(-6, 14, -18) | move(-0.14,  0.56, 0.09)
+_rubble_c1 = box(0.54, 0.40, 0.26) | rot(5, 8, -12)   | move( 0.12,  0.34, 0.13)
+_rubble_r1 = box(0.42, 0.34, 0.20) | rot(-9, -10, 28) | move( 0.54,  0.46, 0.10)
+_rubble_b1 = box(0.48, 0.38, 0.24) | rot(7, -8, 16)   | move(-0.22, -0.44, 0.12)
+_rubble_b2 = box(0.40, 0.30, 0.18) | rot(-5, 11, -24) | move( 0.32, -0.46, 0.09)
+_rubble_b3 = box(0.28, 0.24, 0.14) | rot(4, 16, 35)   | move( 0.02, -0.64, 0.07)
+_rubble_f1 = box(0.26, 0.22, 0.12) | rot(-4, -9, 42)  | move(-0.78,  0.50, 0.06)
+_rubble_f2 = box(0.24, 0.20, 0.12) | rot(6, 12, -32)  | move( 0.86,  0.44, 0.06)
+# Exposed aggregate inner fracture cores
+_core_l = box(0.14, 0.32, 0.90) | rot(0, -18, 0) | move(-0.72, 0.0, 1.04)
+_core_r = box(0.14, 0.32, 0.84) | rot(0,  18, 0) | move( 0.74, 0.0, 0.98)
+
+rubble_core = (
+    _rubble_l1 | add(_rubble_l2) | add(_rubble_c1) | add(_rubble_r1)
+    | add(_rubble_b1) | add(_rubble_b2) | add(_rubble_b3)
+    | add(_rubble_f1) | add(_rubble_f2)
+    | add(_core_l) | add(_core_r)
+    | m_conc_dark()
+)
+
+# 6. Blast scorch marks around breach edges
+_sc_l1 = box(0.32, 0.42, 0.46) | rot(0, -10, 0) | move(-0.62, 0.0, 0.74)
+_sc_r1 = box(0.30, 0.42, 0.44) | rot(0,  12, 0) | move( 0.64, 0.0, 0.68)
+_sc_s  = box(0.56, 0.41, 0.12, at=(0.0, 0.0, 0.26))
+scorch_patches = _sc_l1 | add(_sc_r1) | add(_sc_s) | m_scorch()
+
+# 7. Bent exposed rusted rebar rods jutting into the breach
+_rebar_hl = [
+    cyl(0.014, 0.56, segs=8, axis=x) | rot(0, 12,  8) | move(-0.34, -0.09, 0.68),
+    cyl(0.014, 0.62, segs=8, axis=x) | rot(0, -18, -6) | move(-0.42,  0.09, 0.96),
+    cyl(0.013, 0.54, segs=8, axis=x) | rot(0, 26,  12) | move(-0.56, -0.08, 1.32),
+    cyl(0.013, 0.50, segs=8, axis=x) | rot(0, -12, -10) | move(-0.68,  0.08, 1.66),
+    cyl(0.012, 0.44, segs=8, axis=x) | rot(0, 20,   4) | move(-0.82, -0.02, 1.90),
+]
+_rebar_hr = [
+    cyl(0.014, 0.58, segs=8, axis=x) | rot(0, -16, -8) | move( 0.36,  0.09, 0.62),
+    cyl(0.014, 0.60, segs=8, axis=x) | rot(0, 22,  10) | move( 0.46, -0.09, 0.94),
+    cyl(0.013, 0.52, segs=8, axis=x) | rot(0, -24, -5) | move( 0.62,  0.08, 1.28),
+    cyl(0.013, 0.46, segs=8, axis=x) | rot(0, 14,   9) | move( 0.76, -0.08, 1.60),
+    cyl(0.012, 0.40, segs=8, axis=x) | rot(0, -18, -6) | move( 0.88,  0.02, 1.82),
+]
+_rebar_v = [
+    cyl(0.014, 0.46, segs=8) | rot( 14,  18, 0) | move(-0.22,  0.08, 0.48),
+    cyl(0.014, 0.52, segs=8) | rot(-18, -12, 0) | move(-0.04, -0.08, 0.52),
+    cyl(0.013, 0.42, segs=8) | rot( 22,  -8, 0) | move( 0.16,  0.07, 0.46),
+    cyl(0.013, 0.38, segs=8) | rot(-12,  24, 0) | move( 0.34, -0.06, 0.44),
+    cyl(0.013, 0.44, segs=8) | rot( 16,  12, 0) | move(-0.82,  0.02, 2.18),
+    cyl(0.013, 0.40, segs=8) | rot(-14, -18, 0) | move( 0.92, -0.02, 2.08),
+]
+exposed_rebar = add(_rebar_hl + _rebar_hr + _rebar_v) | m_rebar()
+
+# 8. Small steel tie-plate bracket bolted to left pilaster for silhouette breakup
+_brkt = box(0.06, 0.24, 0.36, at=(-1.64, 0.24, 1.38))
+_bolt_l = cyl(0.022, 0.06, segs=6, axis=y, at=(-1.64, 0.28, 1.50))
+_bolt_r = cyl(0.022, 0.06, segs=6, axis=y, at=(-1.64, 0.28, 1.26))
+wall_hardware = _brkt | add(_bolt_l) | add(_bolt_r) | m_steel()
+
+# 9. Weathered lower naval-grey dado paint strip on intact outer flanks
+_dado_l = box(1.22, 0.415, 0.24, at=(-1.38, 0.0, 0.32))
+_dado_r = box(1.16, 0.415, 0.24, at=( 1.40, 0.0, 0.32))
+dado_band = _dado_l | add(_dado_r) | m_trim()

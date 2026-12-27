@@ -1,0 +1,91 @@
+# Detached & Charred IJN Radial Aircraft Engine Wreck (Nakajima Sakae style)
+# 9 finned cylinders, twisted exhaust collector ring, snapped mount struts, grounded z=0.0
+
+units("m")
+
+def m_engine_char(g) = g | mat("forged_anchor_iron", color=(0.12, 0.12, 0.13), metallic=0.62, roughness=0.78)
+def m_crank_grey(g)  = g | mat("armor_belt_grey",    color=(0.26, 0.27, 0.28), metallic=0.68, roughness=0.58)
+def m_exhaust_rst(g) = g | mat("hull_oxide_red",     color=(0.30, 0.16, 0.11), metallic=0.45, roughness=0.80)
+def m_steel_raw(g)   = g | mat("forecastle_steel",   color=(0.54, 0.55, 0.56), metallic=0.82, roughness=0.38)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.64, 0.48, 0.20), metallic=0.84, roughness=0.38)
+
+# Engine centerline sits at z=0.62 so the bottom radial cylinder rests flush on z=0.0
+# Slight wreck roll of 0° keeps 9-cylinder symmetry crisp while mount struts ground it
+
+# Central crankcase & reduction gear nose facing +Y
+_case_main = cyl(0.30, 0.52, segs=18, axis=y, at=(0.0, 0.0, 0.62))
+_case_nose = cyl(0.20, 0.26, segs=16, axis=y, at=(0.0, 0.36, 0.62))
+_case_tip  = cyl(0.12, 0.12, segs=14, axis=y, at=(0.0, 0.52, 0.62))
+_case_rear = cyl(0.26, 0.28, segs=16, axis=y, at=(0.0, -0.34, 0.62))
+_nose_bolts = [
+    cyl(0.016, 0.04, segs=6, axis=y, at=(0.16 * cos(i * 45), 0.49, 0.62 + 0.16 * sin(i * 45)))
+    for i in range(8)
+]
+engine_crankcase = (
+    _case_main | add(_case_nose) | add(_case_tip) | add(_case_rear) | add(_nose_bolts)
+    | m_crank_grey()
+)
+
+# 9 radial air-cooled cylinders around X-Z plane (radius center at z=0.62)
+_cyl_bodies = [
+    cyl(0.095, 0.34, segs=12, axis=z) | rot(0, i * 40, 0)
+    | move(0.42 * sin(i * 40), 0.06, 0.62 + 0.42 * cos(i * 40))
+    for i in range(9)
+]
+# Cooling fin collars along each cylinder barrel
+_cyl_fins_a = [
+    cyl(0.125, 0.032, segs=12, axis=z) | rot(0, i * 40, 0)
+    | move(0.36 * sin(i * 40), 0.06, 0.62 + 0.36 * cos(i * 40))
+    for i in range(9)
+]
+_cyl_fins_b = [
+    cyl(0.125, 0.032, segs=12, axis=z) | rot(0, i * 40, 0)
+    | move(0.44 * sin(i * 40), 0.06, 0.62 + 0.44 * cos(i * 40))
+    for i in range(9)
+]
+# Cylinder head valve covers
+_cyl_heads = [
+    box(0.17, 0.19, 0.09) | rot(0, i * 40, 0)
+    | move(0.58 * sin(i * 40), 0.06, 0.62 + 0.58 * cos(i * 40))
+    for i in range(9)
+]
+# Bottom grounding skid plate nestled beneath the lowest cylinders at z=0.0
+_oil_scorch_pad = box(0.68, 0.62, 0.06, at=(0.0, 0.0, 0.03))
+
+engine_cylinders = (
+    _cyl_bodies | add(_cyl_fins_a) | add(_cyl_fins_b) | add(_cyl_heads) | add(_oil_scorch_pad)
+    | m_engine_char()
+)
+
+# Rear-row staggered pushrod tubes & intake manifolds
+_pushrods = [
+    cyl(0.018, 0.30, segs=6, axis=z) | rot(0, i * 40, 0)
+    | move(0.38 * sin(i * 40), 0.21, 0.62 + 0.38 * cos(i * 40))
+    for i in range(9)
+]
+# Bent front propeller shaft stub protruding forward (+Y)
+_prop_shaft = cyl(0.055, 0.28, segs=12, axis=y) | rot(8, 0, -10) | move(-0.02, 0.66, 0.61)
+engine_shaft_rods = _pushrods | add(_prop_shaft) | m_steel_raw()
+
+# Rusted burnt exhaust collector ring behind cylinders
+_collector = torus(0.48, 0.052, segs=24, rings=10) | rot(90, 0, 0) | move(0.0, -0.18, 0.62)
+_exh_stub_l = cyl(0.048, 0.34, segs=8, axis=y) | rot(-14, 0, 18) | move(-0.46, -0.34, 0.48)
+_exh_stub_r = cyl(0.048, 0.30, segs=8, axis=y) | rot(10, 0, -16) | move(0.46, -0.32, 0.50)
+engine_exhaust = _collector | add(_exh_stub_l) | add(_exh_stub_r) | m_exhaust_rst()
+
+# Broken rear tubular steel engine mount ring & jagged splayed struts
+_mount_ring = torus(0.34, 0.032, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, -0.48, 0.62)
+_strut_tl   = cyl(0.026, 0.52, segs=8, axis=y) | rot(18, 0, -22) | move(-0.26, -0.68, 0.84)
+_strut_tr   = cyl(0.026, 0.46, segs=8, axis=y) | rot(12, 0, 26) | move(0.28, -0.66, 0.82)
+_strut_bl   = cyl(0.026, 0.58, segs=8, axis=y) | rot(-24, 0, -16) | move(-0.28, -0.70, 0.24)
+_strut_br   = cyl(0.026, 0.54, segs=8, axis=y) | rot(-22, 0, 18) | move(0.28, -0.68, 0.26)
+engine_mount_broken = (
+    _mount_ring | add(_strut_tl) | add(_strut_tr) | add(_strut_bl) | add(_strut_br)
+    | m_crank_grey()
+)
+
+# Small brass oil-line fittings & crankcase data plate
+_plate = box(0.10, 0.02, 0.06, at=(0.0, 0.49, 0.72))
+_f_l   = cyl(0.02, 0.14, segs=8, axis=y, at=(-0.18, 0.28, 0.76))
+_f_r   = cyl(0.02, 0.14, segs=8, axis=y, at=(0.18, 0.28, 0.76))
+engine_brass_trim = _plate | add(_f_l) | add(_f_r) | m_brass()

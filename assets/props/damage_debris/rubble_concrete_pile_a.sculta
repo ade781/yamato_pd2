@@ -1,0 +1,110 @@
+# Rubble Concrete Pile A — Tall Collapsed Concrete Wall Rubble (~3.4 m x 2.8 m x 1.65 m)
+# Sculta Z-up, +Y forward, grounded cleanly at z=0.0 with protruding bent rebar & broken beam
+
+units("m")
+
+def m_concrete(g)      = g | mat("concrete_grey", color=(0.54, 0.53, 0.50), metallic=0.0, roughness=0.90)
+def m_concrete_dark(g) = g | mat("concrete_broken_dark", color=(0.37, 0.36, 0.34), metallic=0.0, roughness=0.94)
+def m_gravel(g)        = g | mat("rubble_gravel_dust", color=(0.45, 0.43, 0.40), metallic=0.0, roughness=0.96)
+def m_rebar(g)         = g | mat("forged_anchor_iron", color=(0.28, 0.19, 0.14), metallic=0.74, roughness=0.66)
+def m_brick(g)         = g | mat("hull_oxide_red", color=(0.46, 0.22, 0.16), metallic=0.0, roughness=0.90)
+def m_wood(g)          = g | mat("wood_timber", color=(0.38, 0.26, 0.16), metallic=0.0, roughness=0.88)
+
+# 1. Grounded crushed gravel/concrete dust apron skirt at z=0.0
+_base_pts = [
+    (1.68, 0.08), (1.42, 0.86), (0.86, 1.28), (0.04, 1.38),
+    (-0.88, 1.24), (-1.48, 0.78), (-1.66, -0.06), (-1.38, -0.84),
+    (-0.76, -1.26), (0.12, -1.36), (0.94, -1.18), (1.48, -0.72),
+]
+gravel_base = extrude2d(_base_pts, 0.0, 0.16) | m_gravel()
+
+# 2. Inner mound core anchoring stacked slabs (reaches z=0.0 to prevent any gaps)
+_core_1 = box(1.92, 1.48, 0.68, at=(0.0, 0.0, 0.34)) | rot(0, 0, 14) | move(-0.08, 0.04, 0.0)
+_core_2 = box(1.36, 1.12, 0.96, at=(0.0, 0.0, 0.48)) | rot(0, 0, -22) | move(0.14, 0.08, 0.0)
+rubble_core = (add([_core_1, _core_2])) | m_concrete_dark()
+
+# 3. Large leaning broken wall slabs creating tall jagged silhouette (~1.65 m peak)
+_slab_main = (
+    extrude2d([
+        (-0.88, -0.56), (0.76, -0.62), (0.92, -0.14), (0.64, 0.58),
+        (0.08, 0.74), (-0.72, 0.52), (-0.94, -0.08)
+    ], 0.0, 0.24)
+    | rot(34, -12, 18)
+    | move(-0.18, 0.24, 0.88)
+)
+_slab_side_l = (
+    extrude2d([
+        (-0.68, -0.46), (0.58, -0.48), (0.72, 0.04),
+        (0.46, 0.52), (-0.54, 0.48), (-0.70, -0.04)
+    ], 0.0, 0.22)
+    | rot(-28, 22, -32)
+    | move(-0.74, -0.22, 0.58)
+)
+_slab_side_r = (
+    extrude2d([
+        (-0.66, -0.44), (0.62, -0.46), (0.70, 0.08),
+        (0.42, 0.48), (-0.58, 0.42)
+    ], 0.0, 0.20)
+    | rot(24, 28, 42)
+    | move(0.68, -0.18, 0.56)
+)
+_slab_top = (
+    extrude2d([
+        (-0.56, -0.36), (0.52, -0.38), (0.60, 0.06),
+        (0.32, 0.40), (-0.48, 0.36)
+    ], 0.0, 0.18)
+    | rot(-18, -24, 8)
+    | move(0.08, 0.12, 1.24)
+)
+wall_slabs = (add([_slab_main, _slab_side_l, _slab_side_r, _slab_top])) | m_concrete()
+
+# 4. Crushed concrete blocks tumbled around the base (all grounded at z=0.0)
+def blk(sx, sy, sz, yaw, px, py) = (
+    box(sx, sy, sz, at=(0, 0, sz*0.5)) | rot(0, 0, yaw) | move(px, py, 0.0)
+)
+_blocks = [
+    blk(0.56, 0.42, 0.34,  24,  1.12,  0.48),
+    blk(0.48, 0.38, 0.30,  68, -1.16,  0.54),
+    blk(0.62, 0.44, 0.38, 118, -0.96, -0.78),
+    blk(0.52, 0.36, 0.28,  42,  1.04, -0.74),
+    blk(0.42, 0.32, 0.26, 152,  0.24,  1.08),
+    blk(0.46, 0.34, 0.24,  12, -0.42,  1.04),
+    blk(0.38, 0.28, 0.22,  86,  1.34, -0.14),
+    blk(0.36, 0.30, 0.24,  30, -1.32, -0.18),
+    blk(0.32, 0.26, 0.18,  58,  0.34, -1.08),
+]
+base_blocks = add(_blocks) | m_concrete()
+
+# 5. Exposed masonry brick cluster peeking from rubble flank
+_bricks = [
+    box(0.24, 0.12, 0.08, at=(0, 0, 0.04)) | rot(0, 0, 22)  | move(0.76,  0.88, 0.12),
+    box(0.24, 0.12, 0.08, at=(0, 0, 0.04)) | rot(0, 0, -18) | move(0.88,  0.76, 0.12),
+    box(0.24, 0.12, 0.08, at=(0, 0, 0.04)) | rot(12, 0, 44) | move(0.82,  0.82, 0.20),
+    box(0.24, 0.12, 0.08, at=(0, 0, 0.04)) | rot(0, 0, 68)  | move(-0.68, -0.96, 0.12),
+    box(0.24, 0.12, 0.08, at=(0, 0, 0.04)) | rot(0, 0, 12)  | move(-0.56, -1.04, 0.12),
+]
+brick_fragments = add(_bricks) | m_brick()
+
+# 6. Broken timber structural beam wedged diagonally out of pile
+_beam = (
+    box(0.18, 1.92, 0.14)
+    | rot(26, 0, -38)
+    | move(0.46, 0.18, 0.72)
+)
+timber_beam = _beam | m_wood()
+
+# 7. Bent protruding steel rebar rods emerging from concrete slabs
+_rebar = [
+    cyl(0.018, 0.92, segs=6, axis=y) | rot(36, 0, 18)   | move(-0.24,  0.52, 1.24),
+    cyl(0.016, 0.84, segs=6, axis=y) | rot(48, 0, -14)  | move( 0.12,  0.46, 1.38),
+    cyl(0.018, 0.78, segs=6, axis=y) | rot(22, 0, 46)   | move( 0.56,  0.14, 1.02),
+    cyl(0.016, 0.86, segs=6, axis=y) | rot(-32, 0, -28) | move(-0.88, -0.34, 0.86),
+    cyl(0.017, 0.74, segs=6, axis=y) | rot(-18, 0, -52) | move(-0.62, -0.52, 0.92),
+    cyl(0.015, 0.68, segs=6, axis=y) | rot(52, 0, 8)    | move(-0.08,  0.08, 1.48),
+    cyl(0.016, 0.72, segs=6, axis=y) | rot(16, 0, 74)   | move( 0.84, -0.26, 0.78),
+]
+rebar_rods = add(_rebar) | m_rebar()
+
+assert grounded(gravel_base, z=0.0), "gravel_base must rest at z=0.0"
+assert grounded(rubble_core, z=0.0), "rubble_core must rest at z=0.0"
+assert grounded(base_blocks, z=0.0), "base_blocks must rest at z=0.0"

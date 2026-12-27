@@ -1,0 +1,82 @@
+# Collapsed & Charred Steel Hangar Roof Truss
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.12, 0.12), metallic=0.50, roughness=0.80)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.68, roughness=0.56)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.30, 0.14, 0.09), metallic=0.46, roughness=0.78)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.44, 0.43, 0.40), metallic=0.02, roughness=0.93)
+def m_sheet(g)  = g | mat("armor_belt_grey",    color=(0.26, 0.27, 0.28), metallic=0.58, roughness=0.66)
+
+# 1. Two concrete pier footings grounded at z=0.0
+_foot_a = box(0.76, 0.76, 0.34, at=(0.0, -2.55, 0.17)) | bevel(top_rim, 0.03, segs=1)
+_foot_b = box(0.74, 0.74, 0.28) | rot(4, -5, 16) | move(0.18, 2.52, 0.14)
+concrete_footings = _foot_a | add(_foot_b) | m_conc()
+
+# 2. Intact stub steel column rising from footing A (-Y)
+_col_a = box(0.24, 0.24, 1.56, at=(0.0, -2.55, 1.08))
+_col_b = box(0.22, 0.22, 0.88) | rot(-58, 12, 8) | move(0.12, 2.28, 0.44)
+
+# 3. Main buckled Warren truss chords (span along Y: -2.55 -> kink at y=0.25, z=0.24 -> +2.55)
+# Left/rear half tilts downward from (-2.55, 1.82) to kink (0.22, 0.22)
+_bot_l = box(0.16, 3.22, 0.16) | rot(-29, 0, 0) | move(0.0, -1.16, 1.02)
+_top_l = box(0.16, 3.16, 0.16) | rot(-18, 0, 0) | move(0.0, -1.12, 2.02)
+# Right/front half buckled slightly upward then resting down onto collapsed end
+_bot_r = box(0.16, 2.56, 0.16) | rot(10, 6, 8) | move(0.14, 1.44, 0.46)
+_top_r = box(0.16, 2.68, 0.16) | rot(-16, 10, 8) | move(0.18, 1.42, 1.18)
+
+main_chords = _col_a | add(_col_b) | add(_bot_l) | add(_top_l) | add(_bot_r) | add(_top_r) | m_char()
+
+# 4. Web struts (verticals & Warren diagonals)
+_web_l = [
+    box(0.10, 0.10, 1.24, at=(0.0, -2.42, 2.00)),
+    box(0.10, 0.10, 1.18) | rot(26, 0, 0) | move(0.0, -1.96, 1.76),
+    box(0.10, 0.10, 1.08) | rot(-24, 0, 0) | move(0.0, -1.32, 1.48),
+    box(0.10, 0.10, 0.96) | rot(30, 0, 0) | move(0.0, -0.68, 1.12),
+    box(0.10, 0.10, 1.04) | rot(-16, 0, 0) | move(0.0, -0.06, 0.86)
+]
+_web_r = [
+    box(0.10, 0.10, 1.16) | rot(18, 8, 8) | move(0.12, 0.56, 0.88),
+    box(0.10, 0.10, 1.02) | rot(-26, 10, 8) | move(0.18, 1.12, 0.84),
+    box(0.10, 0.10, 0.82) | rot(22, 8, 8) | move(0.22, 1.66, 0.78),
+    box(0.10, 0.10, 0.64) | rot(-18, 12, 8) | move(0.24, 2.18, 0.72)
+]
+# Bent hanging rebar/rod stub at the snapped kink
+_kink_stub_1 = cyl(0.025, 0.86, segs=6) | rot(38, -22, 14) | move(0.24, 0.22, 1.24)
+_kink_stub_2 = cyl(0.025, 0.72, segs=6) | rot(-28, 32, 0) | move(-0.22, 0.18, 0.72)
+web_members = _web_l | add(_web_r) | add(_kink_stub_1) | add(_kink_stub_2) | m_steel()
+
+# 5. Cross-wise twisted roof purlins along X
+_purlins = [
+    box(2.18, 0.10, 0.10) | rot(0, 4, -3) | move(0.0, -2.36, 2.54),
+    box(2.10, 0.10, 0.10) | rot(0, -8, 6) | move(0.05, -1.48, 2.22),
+    box(1.94, 0.10, 0.10) | rot(6, 14, -10) | move(-0.08, -0.52, 1.72),
+    box(1.88, 0.10, 0.10) | rot(-8, -12, 14) | move(0.16, 0.74, 1.44),
+    box(1.80, 0.10, 0.10) | rot(4, 8, -16) | move(0.24, 1.78, 1.04)
+]
+purlins = _purlins | m_steel()
+
+# 6. Buckled corrugated steel roof sheet remnants draped across the collapsed truss
+_sheet_1 = box(1.32, 1.18, 0.04) | rot(-20, 8, -4) | move(-0.22, -1.86, 2.38)
+_sheet_2 = box(1.48, 1.06, 0.04) | rot(-28, -12, 10) | move(0.28, -0.62, 1.84)
+_sheet_3 = box(1.38, 1.24, 0.04) | rot(-14, 16, 12) | move(0.18, 1.18, 1.30)
+_sheet_4 = box(1.16, 0.96, 0.04) | rot(4, -8, 24) | move(-0.78, 0.94, 0.16)
+roof_sheets = _sheet_1 | add(_sheet_2) | add(_sheet_3) | add(_sheet_4) | m_sheet()
+
+# 7. Oxide-red gusset plates & fallen scorched rubble on ground
+_gussets = [
+    box(0.22, 0.42, 0.36, at=(0.0, -2.50, 1.76)),
+    box(0.22, 0.44, 0.38) | rot(-22, 0, 0) | move(0.0, -1.24, 1.06),
+    box(0.22, 0.46, 0.36) | rot(10, 8, 8) | move(0.14, 0.24, 0.46),
+    box(0.22, 0.38, 0.34) | rot(-14, 10, 8) | move(0.22, 2.28, 0.80)
+]
+rust_gussets = _gussets | m_rust()
+
+_rubble = [
+    box(0.36, 0.28, 0.14) | rot(5, -6, 24) | move(0.68, 0.46, 0.07),
+    box(0.28, 0.24, 0.12) | rot(-6, 8, -32) | move(-0.62, 0.12, 0.06),
+    box(0.32, 0.26, 0.13) | rot(4, 4, 18) | move(0.58, -1.96, 0.065),
+    box(0.26, 0.20, 0.10) | rot(0, -5, 42) | move(0.84, 2.22, 0.05)
+]
+ground_rubble = _rubble | m_conc()

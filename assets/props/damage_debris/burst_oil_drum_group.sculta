@@ -1,0 +1,101 @@
+# Burst Oil Drum Group — exploded, dented, toppled, and leaking military fuel drums
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_red_drum(g)   = g | mat("hull_oxide_red",   color=(0.38, 0.14, 0.10), metallic=0.35, roughness=0.72)
+def m_olive_drum(g) = g | mat("olive_drab",       color=(0.24, 0.27, 0.18), metallic=0.25, roughness=0.78)
+def m_char(g)       = g | mat("boot_topping_dark",color=(0.08, 0.08, 0.09), metallic=0.20, roughness=0.62)
+def m_steel(g)      = g | mat("forecastle_steel", color=(0.30, 0.32, 0.34), metallic=0.72, roughness=0.46)
+def m_iron(g)       = g | mat("forged_anchor_iron",color=(0.14, 0.14, 0.15), metallic=0.78, roughness=0.52)
+def m_brass(g)      = g | mat("naval_brass",      color=(0.68, 0.50, 0.20), metallic=0.86, roughness=0.32)
+
+# Helper: standard 200L drum body (radius 0.29, height 0.88, centered at origin Z 0..0.88)
+def make_drum_shell(r, h) = (
+    cyl(r, h, segs=20, at=(0, 0, h * 0.5))
+    | add(torus(r, 0.022, segs=10, rings=20, at=(0, 0, 0.025)))
+    | add(torus(r, 0.022, segs=10, rings=20, at=(0, 0, 0.29)))
+    | add(torus(r, 0.022, segs=10, rings=20, at=(0, 0, 0.59)))
+    | add(torus(r, 0.022, segs=10, rings=20, at=(0, 0, h - 0.025)))
+)
+
+# 1. Oil slick & scorched fuel puddle on ground (z = 0.0 .. 0.018)
+_puddle_main = extrude2d([
+    (-0.95, -0.35), (-0.75, -0.78), (-0.15, -0.92), (0.45, -0.82),
+    (1.05, -0.58), (1.28, -0.05), (1.12, 0.52), (0.68, 0.82),
+    (0.08, 0.72), (-0.42, 0.88), (-0.88, 0.55), (-1.08, 0.10)
+], 0.0, 0.016)
+_puddle_lobe = extrude2d([
+    (0.35, 0.55), (0.95, 0.68), (1.18, 0.98), (0.72, 1.16), (0.28, 0.88)
+], 0.0, 0.012)
+_soot_ring = cyl(0.56, 0.022, segs=18, at=(-0.42, -0.08, 0.011))
+oil_slick = _puddle_main | add(_puddle_lobe) | add(_soot_ring) | m_char()
+
+# 2. Upright Burst / Exploded Drum (left-center at -0.42, -0.08, z=0)
+# Lower intact body + dark interior core + torn splayed top petals
+_b_base = cyl(0.295, 0.64, segs=20, at=(-0.42, -0.08, 0.32))
+_b_hoop1 = torus(0.298, 0.024, segs=10, rings=20, at=(-0.42, -0.08, 0.03))
+_b_hoop2 = torus(0.300, 0.024, segs=10, rings=20, at=(-0.42, -0.08, 0.30))
+_b_hoop3 = torus(0.308, 0.024, segs=10, rings=20, at=(-0.42, -0.08, 0.57))
+# Splayed blast-ruptured wall flaps (rot BEFORE move)
+_flap_1 = box(0.24, 0.028, 0.34) | rot(-38, 8, 12) | move(-0.42, -0.34, 0.72)
+_flap_2 = box(0.26, 0.028, 0.30) | rot(44, -6, -18) | move(-0.36, 0.21, 0.71)
+_flap_3 = box(0.22, 0.028, 0.28) | rot(10, 52, 8) | move(-0.14, -0.04, 0.70)
+_flap_4 = box(0.23, 0.028, 0.36) | rot(-12, -46, -10) | move(-0.71, -0.10, 0.72)
+_flap_5 = box(0.20, 0.026, 0.26) | rot(-32, 34, 38) | move(-0.22, -0.28, 0.69)
+_flap_6 = box(0.18, 0.026, 0.24) | rot(30, -35, -32) | move(-0.63, 0.14, 0.68)
+# Bulged dent belt on side
+_b_dent = box(0.28, 0.16, 0.24) | rot(0, 12, 22) | move(-0.24, -0.22, 0.41)
+burst_drum = (
+    _b_base | add(_b_hoop1) | add(_b_hoop2) | add(_b_hoop3)
+    | add(_flap_1) | add(_flap_2) | add(_flap_3)
+    | add(_flap_4) | add(_flap_5) | add(_flap_6)
+    | add(_b_dent)
+    | m_red_drum()
+)
+
+# Dark scorched inner cavity inside burst drum
+_cavity_core = cyl(0.265, 0.68, segs=18, at=(-0.42, -0.08, 0.35))
+_scorch_band = cyl(0.299, 0.20, segs=18, at=(-0.42, -0.08, 0.56))
+burst_cavity = _cavity_core | add(_scorch_band) | m_char()
+
+# Bare steel torn rim fragments & shrapnel chips around burst top
+_rim_1 = box(0.14, 0.032, 0.07) | rot(-45, 12, 15) | move(-0.42, -0.42, 0.84)
+_rim_2 = box(0.16, 0.032, 0.06) | rot(48, -10, -20) | move(-0.34, 0.30, 0.82)
+_rim_3 = box(0.12, 0.030, 0.05) | rot(10, 56, 5) | move(-0.04, -0.04, 0.79)
+_rim_4 = box(0.13, 0.030, 0.06) | rot(-14, -50, -8) | move(-0.82, -0.10, 0.82)
+_shard_g1 = box(0.22, 0.14, 0.018) | rot(4, 12, 35) | move(-0.92, -0.45, 0.024)
+_shard_g2 = box(0.18, 0.11, 0.016) | rot(-3, 8, -52) | move(-0.18, 0.66, 0.022)
+torn_steel = (
+    _rim_1 | add(_rim_2) | add(_rim_3) | add(_rim_4)
+    | add(_shard_g1) | add(_shard_g2)
+    | m_steel()
+)
+
+# Blown-off drum lid resting bent on ground in front-left
+_lid_disc = cyl(0.28, 0.024, segs=18) | rot(10, -14, 24) | move(-0.56, 0.52, 0.055)
+_lid_rim  = torus(0.275, 0.020, segs=8, rings=18) | rot(10, -14, 24) | move(-0.56, 0.52, 0.060)
+blown_lid = _lid_disc | add(_lid_rim) | m_red_drum()
+
+# 3. Toppled Dented Olive Drum (lying horizontally at front-right, z center = 0.29)
+_td_body = make_drum_shell(0.285, 0.88) | rot(90, 0, -28) | move(0.32, 0.12, 0.295)
+# Slightly squashed outer rib band representing impact dent
+_td_dent_band = cyl(0.265, 0.24, segs=16) | rot(90, 0, -28) | move(0.40, -0.02, 0.265)
+toppled_drum = _td_body | add(_td_dent_band) | m_olive_drum()
+
+# Brass bung cap & leaking spout on toppled drum + upright drum lid
+_bung_1 = cyl(0.038, 0.045, segs=8) | rot(90, 0, -28) | move(0.55, 0.50, 0.34)
+_bung_2 = cyl(0.026, 0.040, segs=8) | rot(90, 0, -28) | move(0.46, 0.56, 0.22)
+_bung_3 = cyl(0.035, 0.036, segs=8) | rot(10, -14, 24) | move(-0.46, 0.48, 0.075)
+brass_bungs = _bung_1 | add(_bung_2) | add(_bung_3) | m_brass()
+
+# 4. Leaning Crushed Drum (rear-right, tilted resting against burst drum and ground)
+_ld_body = make_drum_shell(0.28, 0.86) | rot(26, -18, 12) | move(0.22, -0.44, 0.06)
+# Grounding support chock / dent lip at low rim
+_ld_foot = box(0.32, 0.26, 0.04, at=(0.30, -0.50, 0.02))
+leaning_drum = _ld_body | add(_ld_foot) | m_iron()
+
+# Dark leaked stream curving from toppled drum mouth into oil puddle
+_leak_1 = cyl(0.06, 0.38, segs=10) | rot(86, 0, -20) | move(0.62, 0.62, 0.035)
+_leak_2 = cyl(0.11, 0.018, segs=12, at=(0.70, 0.82, 0.012))
+leak_stream = _leak_1 | add(_leak_2) | m_char()

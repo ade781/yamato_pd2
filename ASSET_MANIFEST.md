@@ -498,3 +498,53 @@
 | Fase 11 | `assets/characters/ijn_crew/ship_clerk_ledger.sculta` | `WT=ok NM=0 B=0` | 6 | `head_pivot`, `torso_pivot`, `arm_left`, `arm_right`, `leg_left`, `leg_right` | Juru tulis kapal membawa buku besar, grounding `z=0.0` |
 | Fase 11 | `assets/characters/ijn_crew/dock_worker_crate_carry.sculta` | `WT=ok NM=0 B=0` | 6 | `head_pivot`, `torso_pivot`, `arm_left`, `arm_right`, `leg_left`, `leg_right` | Pekerja dermaga mengangkat peti kargo, grounding `z=0.0` |
 | Fase 11 | `assets/characters/ijn_crew/naval_surgeon_coat.sculta` | `WT=ok NM=0 B=0` | 6 | `head_pivot`, `torso_pivot`, `arm_left`, `arm_right`, `leg_left`, `leg_right` | Dokter bedah angkatan laut berjas putih, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/hull_plate_bent_a.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Pelat lambung baja tertekuk & rusuk penguat, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/hull_plate_bent_b.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Pelat lambung melengkung tajam dengan robekan, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/hull_plate_punctured.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Pelat baja tebal berlubang tembus peluru, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/bulkhead_torn_section.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Sekat baja kapal robek dengan rangka I-beam, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/steel_girder_twisted_a.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Gelagar baja H-beam bengkok terpuntir, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/steel_girder_twisted_b.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Balok rangka truss baja runtuh terpuntir, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/broken_mast_section.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Potongan tiang kapal patah dengan tangga & antena, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/collapsed_radar_dish.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Piringan radar hancur penyok & penyangga patah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/burnt_funnel_cap.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Penutup kisi cerobong asap gosong & miring, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/shattered_turret_hatch.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Palka baja kubah meriam pecah & miring, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/crushed_life_raft.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rakit Carley penyok, lantai kayu patah & tali kendor, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/capsized_cutter_hull.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Lambung sekoci terbalik sebagian pecah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/damaged_aa_25mm_mount.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Dudukan meriam AA 25mm rusak & laras bengkok, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/bent_gun_barrel_46cm.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Potongan laras 46cm bengkok berlubang rifled, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/charred_ammo_crate_pile.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Tumpukan peti amunisi kayu gosong & terbuka, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/burst_oil_drum_group.sculta` | `WT=ok NM=0 B=0` | 9 | - (statis) | Kelompok 3 drum minyak meledak, miring & bocor, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/tangled_anchor_chain.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Gumpalan kusut rantai jangkar baja berkarat, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/snapped_crane_boom.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Lengan derek truss patah dua dengan kabel & puli, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/burnt_truck_chassis.sculta` | `WT=ok NM=0 B=0` | 9 | - (statis) | Sasis truk militer gosong tanpa bak, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/wrecked_jeep_hulk.sculta` | `WT=ok NM=0 B=0` | 11 | - (statis) | Bangkai jip ringan terbakar, kap terbuka & kaca pecah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_wing_broken_a.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Potongan sayap pesawat Zero patah & rusuk spar, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_wing_broken_b.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Ujung sayap pesawat bengkok dengan aileron lepas, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_tail_fin_wreck.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Sirip ekor & stabilizer pesawat patah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_prop_bent_3blade.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Baling-baling 3 bilah pesawat bengkok, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_radial_engine_wreck.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Mesin radial pesawat hangus terlepas, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_fuselage_nose.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Hidung badan pesawat & cowling remuk, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_canopy_frame_bent.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Rangka kanopi kokpit pesawat bengkok, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_drop_tank_dented.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Tangki bahan bakar jatuh pesawat penyok, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_wheel_strut_broken.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Kaki roda pendarat pesawat patah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/plane_wreck_cluster.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Gugusan puing pesawat jatuh (sayap Hinomaru, roda, spar), grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/crater_runway_small.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Kawah ledakan kecil landasan beton, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/crater_runway_large.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Kawah bom besar landasan beton, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/crater_dirt_shellhole.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Lubang ledakan peluru di tanah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/rubble_concrete_pile_a.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Tumpukan puing beton runtuh tipe A bertulangan, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/rubble_concrete_pile_b.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Tumpukan puing beton runtuh tipe B lebar, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/broken_wall_concrete_4m.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Dinding beton 4m jebol dengan rebar mencuat, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/charred_timber_heap.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Tumpukan balok kayu dermaga/bangunan hangus, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/debris_scatter_metal_a.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Sebaran serpihan pelat logam kapal tipe A, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/debris_scatter_metal_b.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Sebaran serpihan pipa, kisi & pelat tipe B, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/collapsed_sandbag_heap.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tumpukan karung pasir runtuh (gundukan pasir agak silinder datar), grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/wrecked_tank_hull_a.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Bangkai lambung tank ringan terbakar & roda lepas, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/exploded_turret_ring.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Cincin barbette kubah meriam meledak & gosong, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/shattered_pier_deck.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Dek dermaga kayu/beton hancur dengan tiang patah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/burnt_hangar_truss.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Rangka baja atap hanggar runtuh & hangus, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/twisted_rail_track_6m.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Potongan rel kereta/derek 6m terangkat & bengkok, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/cracked_fuel_tank_wall.sculta` | `WT=ok NM=0 B=0` | - | - (statis) | Dinding tangki bahan bakar retak/robek & pipa putus, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/sunken_buoy_crushed.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Pelampung navigasi penyok miring, lentera & rantai jangkar, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/split_shell_casing_46cm.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Selongsong peluru 46cm terbelah gosong & cincin kuningan, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/charred_palm_stump_pair.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Sepasang tunggul pohon palem patah hangus & batang rebah, grounding `z=0.0` |
+| Fase 12 | `assets/props/damage_debris/oil_slick_debris_patch.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bercak tumpahan minyak gelap mengkilap & drum penyok, grounding `z=0.0` |

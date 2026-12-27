@@ -1,0 +1,101 @@
+# Broken IJN Zero Wing Section A — torn root/mid wing with exposed spars, ribs & faded Hinomaru
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_wing_grey(g)   = g | mat("kure_naval_grey",   color=(0.38, 0.40, 0.36), metallic=0.35, roughness=0.68)
+def m_wing_dark(g)   = g | mat("armor_belt_grey",   color=(0.24, 0.26, 0.25), metallic=0.48, roughness=0.72)
+def m_alu_raw(g)     = g | mat("forecastle_steel",  color=(0.56, 0.57, 0.55), metallic=0.78, roughness=0.42)
+def m_iron_char(g)   = g | mat("forged_anchor_iron",color=(0.11, 0.11, 0.12), metallic=0.52, roughness=0.84)
+def m_hinomaru(g)    = g | mat("hull_oxide_red",    color=(0.48, 0.14, 0.12), metallic=0.08, roughness=0.86)
+def m_primer(g)      = g | mat("olive_drab",        color=(0.28, 0.33, 0.21), metallic=0.22, roughness=0.74)
+def m_brass(g)       = g | mat("naval_brass",       color=(0.62, 0.48, 0.22), metallic=0.80, roughness=0.40)
+
+# Main airfoil wing box lying nearly flat with slight crash tilt on z=0.0
+# Span X: -1.35 to +1.35 (2.70m), Chord Y: -0.95 to +0.95 (1.90m)
+_skin_core   = box(2.55, 1.56, 0.22, at=(0.0, 0.0, 0.13)) | bevel(top_rim, 0.04, segs=2)
+_skin_lead   = cyl(0.11, 2.52, segs=12, axis=x, at=(0.0, 0.78, 0.11))
+_skin_trail  = box(2.48, 0.36, 0.09, at=(0.0, -0.82, 0.08)) | rot(-8, 0, 0) | move(0.0, 0.0, 0.0)
+_skin_root_l = box(0.32, 1.48, 0.24, at=(-1.18, 0.02, 0.12))
+_skin_panel  = box(1.10, 0.86, 0.04, at=(0.45, 0.18, 0.245)) | rot(0, 2, -1)
+# Peeled-up torn skin flaps on the fractured right side (+X)
+_flap_top_r  = box(0.56, 0.62, 0.025) | rot(8, -22, 12) | move(1.36, 0.24, 0.26)
+_flap_bot_r  = box(0.48, 0.54, 0.025) | rot(-6, 14, -8) | move(1.34, -0.22, 0.06)
+# Small underside keel pad so grounding sits solid at z=0.0
+_ground_skid = box(2.20, 1.30, 0.04, at=(-0.05, 0.05, 0.02))
+
+wing_skin = (
+    _skin_core | add(_skin_lead) | add(_skin_trail)
+    | add(_skin_root_l) | add(_skin_panel)
+    | add(_flap_top_r) | add(_flap_bot_r) | add(_ground_skid)
+    | m_wing_grey()
+)
+
+# Exposed internal wing spars (I-beam flanges) protruding from both torn ends
+_spar_f_web  = box(3.45, 0.04, 0.18, at=(0.05, 0.42, 0.12))
+_spar_f_top  = box(3.52, 0.10, 0.03, at=(0.08, 0.42, 0.21))
+_spar_f_bot  = box(3.40, 0.10, 0.03, at=(0.02, 0.42, 0.03))
+
+_spar_r_web  = box(3.15, 0.04, 0.15, at=(0.12, -0.34, 0.11))
+_spar_r_top  = box(3.18, 0.09, 0.025, at=(0.14, -0.34, 0.185))
+_spar_r_bot  = box(3.10, 0.09, 0.025, at=(0.08, -0.34, 0.035))
+
+# Twisted broken stringer rods sticking out of the +X tear
+_str_1 = box(0.75, 0.035, 0.035) | rot(0, -10, 14) | move(1.48, 0.10, 0.14)
+_str_2 = box(0.68, 0.035, 0.035) | rot(6, 12, -10) | move(1.45, -0.10, 0.09)
+_str_3 = box(0.62, 0.035, 0.035) | rot(-5, -6, 18) | move(-1.46, 0.12, 0.13)
+
+wing_spars = (
+    _spar_f_web | add(_spar_f_top) | add(_spar_f_bot)
+    | add(_spar_r_web) | add(_spar_r_top) | add(_spar_r_bot)
+    | add(_str_1) | add(_str_2) | add(_str_3)
+    | m_alu_raw()
+)
+
+# Exposed internal wing ribs (greenish-grey IJN interior primer) in fractured bays
+_rib_1 = box(0.035, 1.38, 0.19, at=(1.32, 0.04, 0.11))
+_rib_2 = box(0.035, 1.24, 0.17, at=(1.54, 0.04, 0.10))
+_rib_3 = box(0.035, 1.32, 0.19, at=(-1.32, 0.04, 0.11))
+_rib_4 = box(0.035, 1.18, 0.16, at=(-1.50, 0.04, 0.10))
+# Interior bay backing plate
+_bay_l = box(0.24, 0.90, 0.03, at=(-1.42, 0.05, 0.04))
+_bay_r = box(0.28, 0.94, 0.03, at=(1.42, 0.05, 0.04))
+
+wing_ribs = (
+    _rib_1 | add(_rib_2) | add(_rib_3) | add(_rib_4)
+    | add(_bay_l) | add(_bay_r)
+    | m_primer()
+)
+
+# Faded Hinomaru roundel on top skin (slightly off-center toward intact half)
+_roundel_outer = cyl(0.46, 0.024, segs=24, at=(-0.22, 0.12, 0.245))
+_roundel_chip  = box(0.22, 0.14, 0.028) | rot(0, 0, 28) | move(0.08, -0.06, 0.248)
+wing_hinomaru = _roundel_outer | m_hinomaru()
+
+# Scorched fracture lip, soot patches & jagged blast-burn plate
+_scorch_a = cyl(0.32, 0.028, segs=14, at=(0.98, 0.08, 0.242))
+_scorch_b = box(0.44, 0.42, 0.032) | rot(0, 0, -18) | move(0.84, -0.22, 0.236)
+_scorch_c = box(0.28, 0.72, 0.16) | rot(0, 6, 8) | move(-1.26, -0.06, 0.12)
+_soot_chip = _roundel_chip
+
+wing_scorch = (
+    _scorch_a | add(_scorch_b) | add(_scorch_c) | add(_soot_chip)
+    | m_iron_char()
+)
+
+# Torn inspection access hatch & broken landing-gear trunnion mount stub
+_hatch_ring = box(0.38, 0.34, 0.03, at=(-0.78, -0.46, 0.235))
+_trunnion_l = cyl(0.045, 0.32, segs=10, axis=y, at=(-0.55, 0.60, 0.06))
+_trunnion_r = cyl(0.045, 0.30, segs=10, axis=y, at=(0.35, 0.62, 0.06))
+_pitot_stub = cyl(0.018, 0.28, segs=8, axis=x) | rot(0, -8, 12) | move(-1.58, 0.56, 0.10)
+
+wing_hardware = (
+    _hatch_ring | add(_trunnion_l) | add(_trunnion_r) | add(_pitot_stub)
+    | m_wing_dark()
+)
+
+# Exposed brass fuel-line / hydraulic pipe stubs inside the torn root end
+_pipe_1 = cyl(0.018, 0.42, segs=8, axis=x) | rot(0, 6, -8) | move(-1.44, 0.28, 0.09)
+_pipe_2 = cyl(0.014, 0.36, segs=8, axis=x) | rot(0, -10, 14) | move(-1.40, 0.20, 0.07)
+_pipe_3 = cyl(0.016, 0.38, segs=8, axis=x) | rot(0, 4, 16) | move(1.48, -0.18, 0.11)
+wing_lines = _pipe_1 | add(_pipe_2) | add(_pipe_3) | m_brass()

@@ -1,0 +1,123 @@
+# Broken Ship Mast Section (~4.8m long, ~1.8m wide, ~1.65m peak)
+# Sheared IJN naval mast tube with ladder, tilted yardarm brackets, bent antennas & junction box
+# Z-up, +Y forward, grounded flush at z=0.0
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.46)
+def m_steel(g) = g | mat("forecastle_steel", color=(0.20, 0.22, 0.24), metallic=0.68, roughness=0.56)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_soot(g) = g | mat("soot_char", color=(0.09, 0.085, 0.08), metallic=0.25, roughness=0.88)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.56, 0.24), metallic=0.88, roughness=0.32)
+def m_dark(g) = g | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.40, roughness=0.74)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.42, 0.16, 0.11), metallic=0.35, roughness=0.68)
+
+# Main mast tilted assembly centered around its midpoint then grounded cleanly
+# Mast axis along Y, tilted upward +15 deg around X so rear base rests at z=0.0, front broken end rises
+def mast_tilt(g) = g | rot(15, 0, -8) | move(0.0, -0.15, 0.72)
+
+# Tapered steel mast tube (length 4.4m along Y: base r=0.24 at y=-2.2, top r=0.15 at y=+2.2)
+_tube = cone(0.24, 0.15, 4.40, segs=24, axis=y) | smooth(40)
+# Flared collar rings along mast
+_collars = [
+    cyl(0.28, 0.08, segs=24, axis=y, at=(0.0, -2.02, 0.0)),
+    cyl(0.235, 0.06, segs=24, axis=y, at=(0.0, -0.45, 0.0)),
+    cyl(0.195, 0.06, segs=24, axis=y, at=(0.0, 1.05, 0.0)),
+    cyl(0.172, 0.07, segs=24, axis=y, at=(0.0, 1.88, 0.0))
+]
+# Base bolted flange plate & triangular gussets
+_flange = cyl(0.38, 0.055, segs=16, axis=y, at=(0.0, -2.18, 0.0))
+_gussets = [
+    (box(0.032, 0.34, 0.13, at=(0.28, -2.02, 0.0)) | rot(0, i * 60, 0))
+    for i in range(6)
+]
+# Note: wait, rot() before move() for gussets! Build gusset offset correctly:
+_gussets_ok = [
+    (box(0.14, 0.34, 0.032) | move(0.28, -2.02, 0.0) | rot(0, i * 60, 0))
+    for i in range(6)
+]
+
+# Jagged broken upper rim shards
+_shards = [
+    (box(0.06, 0.28, 0.025) | move(0.14, 2.26, 0.0) | rot(0, a, 0))
+    for a in [15, 72, 138, 210, 295]
+]
+
+mast_body = (
+    _tube
+    | add(_collars)
+    | add(_flange)
+    | add(_gussets_ok)
+    | add(_shards)
+    | mast_tilt()
+) | m_grey()
+
+# Dark recessed core illusion at the sheared +Y mouth of the mast
+mast_bore = (
+    cyl(0.125, 0.08, segs=20, axis=y, at=(0.0, 2.18, 0.0))
+    | mast_tilt()
+) | m_soot()
+
+# Shipboard access ladder running along -X side of the mast
+_rail1 = box(0.035, 3.65, 0.045, at=(-0.31, -0.18, -0.16))
+_rail2 = box(0.035, 3.65, 0.045, at=(-0.31, -0.18, 0.16))
+_rungs = [
+    box(0.026, 0.026, 0.32, at=(-0.31, -1.78 + i * 0.34, 0.0))
+    for i in range(10)
+]
+_standoffs = [
+    box(0.14, 0.035, 0.035, at=(-0.24, sy, sz))
+    for sy in [-1.55, -0.45, 0.65, 1.45] for sz in [-0.16, 0.16]
+]
+# Bent ladder end jutting slightly outward near the break
+_bent_rail = box(0.035, 0.68, 0.045) | rot(0, -18, 16) | move(-0.38, 1.88, 0.22)
+mast_ladder = (
+    _rail1 | add(_rail2) | add(_rungs) | add(_standoffs) | add(_bent_rail)
+    | mast_tilt()
+) | m_steel()
+
+# Mid-mast yardarm bracket platform (tilted & snapped on one side)
+_yard_beam = box(1.92, 0.11, 0.13) | rot(0, 14, 8) | move(0.06, 0.72, 0.26)
+_yard_brkt_l = box(0.05, 0.06, 0.56) | rot(0, 42, 0) | move(-0.38, 0.72, 0.06)
+_yard_brkt_r = box(0.05, 0.06, 0.56) | rot(0, -42, 0) | move(0.42, 0.72, 0.16)
+_yard_plate = box(0.56, 0.36, 0.04, at=(0.0, 0.72, 0.22))
+mast_brackets = (
+    _yard_beam | add(_yard_brkt_l) | add(_yard_brkt_r) | add(_yard_plate)
+    | mast_tilt()
+) | m_armor()
+
+# Bent whip/dipole antennas jutting from yardarm and top collar
+_ant1_a = cyl(0.018, 0.88, segs=10, axis=z) | rot(24, 32, 0) | move(0.76, 0.84, 0.62)
+_ant1_b = cyl(0.012, 0.76, segs=10, axis=z) | rot(58, 52, 0) | move(1.16, 1.06, 1.06)
+_ant2_a = cyl(0.016, 0.72, segs=10, axis=z) | rot(-32, -26, 0) | move(-0.72, 0.62, 0.38)
+_ant_ins1 = cyl(0.036, 0.09, segs=12, axis=z) | rot(24, 32, 0) | move(0.72, 0.82, 0.52)
+_ant_ins2 = cyl(0.034, 0.09, segs=12, axis=z) | rot(-32, -26, 0) | move(-0.68, 0.60, 0.30)
+mast_antennas = (
+    _ant1_a | add(_ant1_b) | add(_ant2_a) | add(_ant_ins1) | add(_ant_ins2)
+    | mast_tilt()
+) | m_brass()
+
+# Deck-resting support strut / broken tripod leg bracing the mast at z=0.0
+_brace_leg = box(0.11, 0.11, 1.18) | rot(18, -28, 0) | move(0.42, 0.85, 0.50)
+_brace_foot = box(0.28, 0.28, 0.04, at=(0.18, 0.68, 0.02))
+_base_cradle = box(0.76, 0.42, 0.12, at=(0.30, -2.02, 0.06))
+mast_cradle = _brace_leg | add(_brace_foot) | add(_base_cradle) | m_iron()
+
+# Electrical junction box & frayed conduit running along mast
+_jbox = box(0.22, 0.32, 0.16, at=(0.24, -0.82, 0.12))
+_conduit = cyl(0.024, 2.25, segs=10, axis=y, at=(0.22, 0.15, 0.14))
+mast_conduit = (_jbox | add(_conduit) | mast_tilt()) | m_dark()
+
+# Scorched shrapnel plate & sheared bolt ring resting flat at z=0.0
+ground_debris = (
+    extrude2d([(-0.34, -0.18), (0.28, -0.20), (0.38, 0.12), (-0.22, 0.22)], 0.0, 0.032)
+    | rot(0, 0, -24)
+    | move(-0.62, 1.38, 0.0)
+) | m_oxide()
+
+# Extra iron clamp collar lying loose on deck near front break
+loose_collar = (
+    torus(0.19, 0.032, segs=24, rings=10)
+    | move(0.78, 1.82, 0.032)
+) | m_iron()

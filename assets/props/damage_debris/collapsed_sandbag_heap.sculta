@@ -1,0 +1,69 @@
+# Collapsed & Torn Sandbag Fortification Heap with Spilled Sand & Trench Stakes
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_bag_a(g)  = g | mat("blast_bag_canvas",   color=(0.56, 0.50, 0.38), metallic=0.0,  roughness=0.95)
+def m_bag_b(g)  = g | mat("olive_drab",         color=(0.36, 0.38, 0.27), metallic=0.0,  roughness=0.95)
+def m_sand(g)   = g | mat("spilled_sand",       color=(0.64, 0.56, 0.40), metallic=0.0,  roughness=0.99)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.34, 0.24, 0.15), metallic=0.0,  roughness=0.90)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.16, 0.14), metallic=0.76, roughness=0.64)
+
+# 1. Spilled sand mound pooling outward from torn bags at z=0.0
+_sm1 = cyl(0.96, 0.22, segs=18, at=( 0.06,  0.18, 0.11)) | scale(1.25, 0.90, 1.0)
+_sm2 = cyl(0.62, 0.14, segs=16, at=(-0.48,  0.44, 0.07))
+_sm3 = cyl(0.58, 0.12, segs=16, at=( 0.58,  0.38, 0.06))
+_sm4 = cyl(0.72, 0.18, segs=16, at=( 0.00, -0.22, 0.09))
+sand_mound = _sm1 | add(_sm2) | add(_sm3) | add(_sm4) | m_sand()
+
+# 2. Lower intact/collapsed course + tumbling canvas sandbags (beveled plump pillows)
+def sandbag(w, d, h) = box(w, d, h) | bevel("all", 0.055, segs=2)
+
+_ba = [
+    # Intact rear base course
+    sandbag(0.56, 0.30, 0.18) | rot(0,  0,   4) | move(-0.74, -0.34, 0.09),
+    sandbag(0.58, 0.30, 0.18) | rot(0,  0,  -3) | move(-0.14, -0.38, 0.09),
+    sandbag(0.56, 0.30, 0.18) | rot(0,  0,   6) | move( 0.46, -0.34, 0.09),
+    sandbag(0.54, 0.30, 0.18) | rot(0,  0, -14) | move( 0.98, -0.18, 0.09),
+    # Second layer (partially shifted)
+    sandbag(0.56, 0.28, 0.18) | rot(4,  -6,   8) | move(-0.56, -0.32, 0.26),
+    sandbag(0.58, 0.28, 0.18) | rot(-6,  8, -10) | move( 0.08, -0.34, 0.26),
+    sandbag(0.54, 0.28, 0.18) | rot(8,  10, -16) | move( 0.68, -0.26, 0.26),
+    # Third layer slumping inward
+    sandbag(0.54, 0.28, 0.17) | rot(10, -12,  14) | move(-0.34, -0.28, 0.42),
+    sandbag(0.54, 0.28, 0.17) | rot(-8,  16, -22) | move( 0.34, -0.26, 0.42),
+    # Tumbling front bags lying on spilled sand
+    sandbag(0.52, 0.28, 0.16) | rot(16,  8,  26) | move(-0.62,  0.14, 0.14),
+    sandbag(0.52, 0.28, 0.16) | rot(-14, 18, -32) | move( 0.54,  0.12, 0.14),
+    sandbag(0.50, 0.26, 0.15) | rot(6,  -8,  48) | move( 0.12,  0.54, 0.11),
+    # Top slumped cap bag
+    sandbag(0.52, 0.28, 0.16) | rot(14, 10, -12) | move(-0.02, -0.26, 0.58),
+]
+bags_canvas = add(_ba)
+bags_canvas = bags_canvas | m_bag_a()
+
+# 3. Alternate olive-drab burlap bags & torn/flattened bags for visual variation
+_bb = [
+    sandbag(0.54, 0.28, 0.16) | rot(0,  0,  22) | move(-1.08, -0.14, 0.08),
+    sandbag(0.52, 0.28, 0.16) | rot(12, -14, -24) | move(-0.18,  0.10, 0.20),
+    sandbag(0.54, 0.28, 0.16) | rot(-12, 12,  18) | move( 0.26,  0.04, 0.22),
+    sandbag(0.50, 0.26, 0.14) | rot(18,  6, -42) | move(-0.84,  0.42, 0.09),
+    sandbag(0.48, 0.26, 0.14) | rot(8, -10,  36) | move( 0.88,  0.34, 0.08),
+    # Ripped flattened bag near center spill
+    box(0.52, 0.30, 0.08) | bevel("top_rim", 0.025, segs=1) | rot(6, -8, -16) | move(-0.08, 0.38, 0.14),
+    # Extra high-back bag
+    sandbag(0.50, 0.26, 0.16) | rot(-6, 8, 12) | move(-0.32, -0.34, 0.62),
+]
+bags_olive = add(_bb)
+bags_olive = bags_olive | m_bag_b()
+
+# 4. Fallen wooden trench reinforcement stakes
+_stk1 = cyl(0.042, 1.08, segs=8) | rot(68,  22,  18) | move(-0.82, -0.02, 0.22)
+_stk2 = cyl(0.038, 0.94, segs=8) | rot(-18, 72, -26) | move( 0.72, -0.08, 0.16)
+_stk3 = cyl(0.040, 0.86, segs=8) | rot(12,  -14,  8) | move(-0.96, -0.44, 0.43)
+stakes = _stk1 | add(_stk2) | add(_stk3) | m_wood()
+
+# 5. Coiled rusted wire loop & stake band
+_wire1 = torus(0.18, 0.012, segs=18, rings=8) | rot(26, -18, 0) | move(0.92, -0.36, 0.12)
+_wire2 = torus(0.16, 0.012, segs=16, rings=8) | rot(-18, 32, 0) | move(0.84, -0.26, 0.16)
+wire_scrap = _wire1 | add(_wire2) | m_iron()

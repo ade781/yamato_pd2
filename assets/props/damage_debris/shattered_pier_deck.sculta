@@ -1,0 +1,95 @@
+# Shattered Wooden/Concrete Pier Deck Module with Broken Pilings
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.34, 0.24, 0.15), metallic=0.0,  roughness=0.90)
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.11, 0.09), metallic=0.05, roughness=0.94)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.46, 0.45, 0.42), metallic=0.02, roughness=0.93)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.19, 0.18), metallic=0.72, roughness=0.60)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.32, 0.16, 0.10), metallic=0.45, roughness=0.78)
+
+# 1. Six heavy timber pilings grounded at z=0.0 (rear intact, mid tilted, front snapped)
+_p_bl = cyl(0.18, 1.42, segs=10, at=(-1.25, -1.65, 0.71))
+_p_br = cyl(0.18, 1.42, segs=10, at=( 1.25, -1.65, 0.71))
+_p_ml = cyl(0.18, 1.36, segs=10) | rot(8, -5, 0) | move(-1.25, 0.00, 0.68)
+_p_mr = cyl(0.18, 0.96, segs=10) | rot(-14, 12, 0) | move(1.28, 0.08, 0.48)
+_p_fl = cyl(0.18, 0.74, segs=10) | rot(18, -10, 0) | move(-1.22, 1.62, 0.37)
+_p_fr = cyl(0.18, 0.56, segs=10) | rot(-20, 14, 0) | move(1.30, 1.56, 0.28)
+pilings_timber = _p_bl | add(_p_br) | add(_p_ml) | add(_p_mr) | add(_p_fl) | add(_p_fr) | m_timber()
+
+# 2. Concrete base jackets & cracked pile cross-beam caps
+_jackets = [
+    cyl(0.24, 0.36, segs=10, at=(-1.25, -1.65, 0.18)),
+    cyl(0.24, 0.36, segs=10, at=( 1.25, -1.65, 0.18)),
+    cyl(0.24, 0.34, segs=10, at=(-1.25,  0.00, 0.17)),
+    cyl(0.24, 0.32, segs=10, at=( 1.28,  0.08, 0.16)),
+    cyl(0.24, 0.28, segs=10, at=(-1.22,  1.62, 0.14)),
+    cyl(0.24, 0.26, segs=10, at=( 1.30,  1.56, 0.13))
+]
+_cap_rear = box(3.05, 0.34, 0.26, at=(0.0, -1.65, 1.38))
+_cap_mid_l = box(1.62, 0.34, 0.26) | rot(0, 14, 4) | move(-0.62, 0.02, 1.18)
+_cap_mid_r = box(1.18, 0.34, 0.24) | rot(8, -28, -10) | move(0.92, 0.18, 0.62)
+_cap_front_fallen = box(1.75, 0.34, 0.24) | rot(4, 6, 18) | move(-0.18, 1.68, 0.12)
+concrete_caps = _jackets | add(_cap_rear) | add(_cap_mid_l) | add(_cap_mid_r) | add(_cap_front_fallen) | m_conc()
+
+# 3. Longitudinal deck stringer beams (intact rear, snapped/plunging forward)
+_str_l1 = box(0.20, 2.35, 0.20) | rot(-10, 0, 0) | move(-1.02, -0.78, 1.34)
+_str_c1 = box(0.20, 2.65, 0.20) | rot(-18, 0, 3) | move(0.02, -0.62, 1.14)
+_str_r1 = box(0.20, 2.05, 0.20) | rot(-28, 6, -5) | move(0.98, -0.92, 1.02)
+_str_fallen_1 = box(0.18, 1.75, 0.18) | rot(16, 4, -14) | move(-0.56, 1.24, 0.28)
+_str_fallen_2 = box(0.18, 1.48, 0.18) | rot(2, -5, 28) | move(0.84, 1.26, 0.11)
+stringers = _str_l1 | add(_str_c1) | add(_str_r1) | add(_str_fallen_1) | add(_str_fallen_2) | m_timber()
+
+# 4. Deck planks (intact at -Y, sagging mid-deck, shattered & resting at z=0 on +Y)
+_planks_rear = [
+    box(3.16, 0.24, 0.08, at=(0.0, -2.02 + i * 0.28, 1.54))
+    for i in range(4)
+]
+_planks_sag = [
+    box(2.96, 0.24, 0.08) | rot(-12, 4, 2) | move(-0.08, -0.82, 1.46),
+    box(2.68, 0.24, 0.08) | rot(-16, 9, -3) | move(-0.20, -0.48, 1.36),
+    box(1.94, 0.24, 0.08) | rot(-22, 14, 6) | move(-0.52, -0.10, 1.20),
+    box(1.56, 0.24, 0.08) | rot(-26, -12, -10) | move(-0.62, 0.34, 0.96)
+]
+_planks_fallen = [
+    box(1.85, 0.24, 0.07) | rot(4, 2, 22) | move(0.28, 0.96, 0.06),
+    box(1.42, 0.22, 0.07) | rot(2, -4, -34) | move(-0.88, 1.18, 0.05),
+    box(1.62, 0.24, 0.07) | rot(0, 0, 12) | move(0.42, 1.98, 0.035),
+    box(1.18, 0.20, 0.07) | rot(0, 6, -48) | move(-0.46, 2.08, 0.055)
+]
+deck_planks = _planks_rear | add(_planks_sag) | add(_planks_fallen) | m_timber()
+
+# 5. Scorched splintered plank tips & charred piling tops
+_char_bits = [
+    box(0.58, 0.24, 0.08) | rot(-16, 12, 18) | move(0.72, -0.42, 1.22),
+    box(0.46, 0.22, 0.08) | rot(-24, -8, -22) | move(0.22, 0.14, 0.88),
+    cyl(0.17, 0.14, segs=8) | rot(-20, 14, 0) | move(1.30, 1.56, 0.56),
+    cyl(0.17, 0.14, segs=8) | rot(18, -10, 0) | move(-1.22, 1.62, 0.72),
+    box(0.74, 0.22, 0.07) | rot(0, 0, -16) | move(0.86, 1.56, 0.04)
+]
+charred_wood = _char_bits | m_char()
+
+# 6. Iron hardware: skewed bollard cleat on intact rear edge & hanging twisted tie-rods
+_bollard_base = box(0.44, 0.32, 0.06, at=(-1.16, -1.78, 1.61))
+_bollard_post = cyl(0.085, 0.34, segs=10) | rot(0, -10, 0) | move(-1.18, -1.78, 1.78)
+_bollard_cap  = cyl(0.12, 0.06, segs=10) | rot(0, -10, 0) | move(-1.21, -1.78, 1.94)
+_tie_rod_1 = cyl(0.025, 1.35, segs=6) | rot(42, 14, 18) | move(1.16, -0.56, 0.94)
+_tie_rod_2 = cyl(0.025, 1.08, segs=6) | rot(-36, -18, 8) | move(-1.08, 0.88, 0.62)
+iron_hardware = _bollard_base | add(_bollard_post) | add(_bollard_cap) | add(_tie_rod_1) | add(_tie_rod_2) | m_iron()
+
+# 7. Concrete rubble chunks on seabed/ground (z=0.0)
+_rubble = [
+    box(0.38, 0.30, 0.16) | rot(6, -5, 24) | move(0.66, 0.68, 0.08),
+    box(0.28, 0.24, 0.12) | rot(-8, 6, -38) | move(-0.62, 0.56, 0.06),
+    box(0.34, 0.26, 0.14) | rot(5, 8, 14) | move(1.42, 0.88, 0.07),
+    box(0.24, 0.22, 0.10) | rot(0, -4, 42) | move(-1.38, 2.04, 0.05)
+]
+rubble_chunks = _rubble | m_conc()
+
+# 8. Rust gusset straps on rear cap
+_straps = [
+    box(0.42, 0.05, 0.34, at=(-1.25, -1.46, 1.34)),
+    box(0.42, 0.05, 0.34, at=( 1.25, -1.46, 1.34))
+]
+rust_straps = _straps | m_rust()

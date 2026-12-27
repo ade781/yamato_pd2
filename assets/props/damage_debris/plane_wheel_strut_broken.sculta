@@ -1,0 +1,116 @@
+# Broken Aircraft Landing Gear Wheel Strut — Fase 12 Damage & Debris
+# Sculta Z-up, +Y = forward, resting diagonally on ground at z = 0.0
+
+units("m")
+
+# --- Material Macros (Yamato PD2 palette, always invoked with ()) ---
+def m_grey(g)     = g | mat("kure_naval_grey",   color=(0.32, 0.35, 0.38), metallic=0.32, roughness=0.52)
+def m_steel(g)    = g | mat("forecastle_steel",  color=(0.56, 0.58, 0.60), metallic=0.80, roughness=0.28)
+def m_iron(g)     = g | mat("forged_anchor_iron",color=(0.15, 0.15, 0.16), metallic=0.72, roughness=0.46)
+def m_oxide(g)    = g | mat("hull_oxide_red",    color=(0.40, 0.15, 0.11), metallic=0.18, roughness=0.66)
+def m_rubber(g)   = g | mat("boot_topping_dark", color=(0.08, 0.08, 0.09), metallic=0.04, roughness=0.86)
+def m_brass(g)    = g | mat("naval_brass",       color=(0.68, 0.54, 0.24), metallic=0.78, roughness=0.30)
+
+# 1. Main rubber tire & dented wheel hub resting cocked on the ground at z = 0.0
+# Torus major radius = 0.24, minor radius = 0.105 -> total outer radius = 0.345
+_tire = (
+    torus(0.24, 0.105, segs=28, rings=12)
+    | rot(0, 74, 18)
+    | move(0.18, 0.06, 0.155)
+    | m_rubber()
+    | smooth(42)
+)
+
+_hub_outer = (
+    cyl(0.155, 0.13, segs=18)
+    | rot(0, 74, 18)
+    | move(0.18, 0.06, 0.155)
+    | m_iron()
+)
+
+_hub_rim = (
+    torus(0.145, 0.020, segs=20, rings=8)
+    | rot(0, 74, 18)
+    | move(0.14, 0.05, 0.165)
+    | m_steel()
+)
+
+# Brake drum flange & brass hydraulic nipple (shifted slightly as wheel is half-detached)
+_brake_drum = (
+    cyl(0.115, 0.075, segs=14)
+    | rot(0, 74, 18)
+    | move(0.10, 0.04, 0.18)
+    | m_oxide()
+)
+_brake_valve = cyl(0.022, 0.07, segs=8) | rot(25, 40, 0) | move(0.04, 0.08, 0.24) | m_brass()
+
+# 2. Snapped upper oleo shock strut tube lying diagonally across the ground
+_oleo_upper = (
+    cyl(0.058, 0.72, segs=16)
+    | rot(68, 0, -24)
+    | move(-0.22, -0.34, 0.17)
+    | m_iron()
+)
+# Sheared mounting collar at the broken top end
+_top_collar = (
+    cyl(0.078, 0.12, segs=14)
+    | rot(68, 0, -24)
+    | move(-0.34, -0.64, 0.06)
+    | m_oxide()
+)
+# Jagged break flange / snapped lug
+_top_lug = box(0.14, 0.12, 0.045) | rot(18, -14, 28) | move(-0.37, -0.70, 0.05) | m_steel()
+
+# 3. Exposed shiny oleo chrome inner piston rod bent sharply near the lower fork
+_oleo_piston = (
+    cyl(0.040, 0.42, segs=14)
+    | rot(74, 14, -4)
+    | move(-0.08, -0.02, 0.22)
+    | m_steel()
+)
+
+# Hydraulic oil seal ring around lower end of upper tube
+_seal_ring = (
+    torus(0.062, 0.014, segs=16, rings=8)
+    | rot(68, 0, -24)
+    | move(-0.10, -0.05, 0.24)
+    | m_brass()
+)
+
+# 4. Bent lower wheel axle fork (U-bracket) partially pulled out of the wheel hub
+_fork_arm_1 = box(0.045, 0.26, 0.065) | rot(14, -18, 22) | move(0.02, 0.02, 0.22) | m_iron()
+_fork_arm_2 = box(0.045, 0.20, 0.060) | rot(-18, 12, -16) | move(-0.06, 0.12, 0.17) | m_iron()
+_axle_stub  = cyl(0.032, 0.30, segs=12) | rot(0, 82, 18) | move(0.06, 0.05, 0.19) | m_steel()
+
+# 5. Bent scissor torque link (knee-joint arms) sticking off the strut
+_scissor_a = box(0.032, 0.24, 0.038) | rot(26, 14, -36) | move(-0.16, -0.08, 0.29) | m_iron()
+_scissor_b = box(0.032, 0.22, 0.038) | rot(-22, 10, 30) | move(-0.22, -0.22, 0.26) | m_oxide()
+
+# 6. Snapped diagonal retraction drag-brace strut resting flat on z = 0.0 beside the oleo
+_drag_brace = (
+    cyl(0.026, 0.56, segs=10)
+    | rot(86, 0, 38)
+    | move(-0.34, 0.10, 0.038)
+    | m_grey()
+)
+_drag_clevis = box(0.075, 0.09, 0.055) | rot(0, 0, 38) | move(-0.50, -0.10, 0.028) | m_iron()
+
+# 7. Twisted gear-bay fairing door panel grounded next to the strut
+_fairing = (
+    box(0.32, 0.62, 0.020)
+    | rot(4, -12, -18)
+    | move(-0.24, -0.20, 0.04)
+    | m_grey()
+)
+
+# Small hydraulic oil leak stain on the ground under the snapped oleo
+_oil_stain = cyl(0.24, 0.010, segs=18) | scale(1.2, 0.8, 1.0) | move(-0.12, -0.06, 0.005) | m_rubber()
+
+wheel_tire_cocked = _tire
+wheel_hub_assembly = union([_hub_outer, _hub_rim, _brake_drum, _brake_valve])
+oleo_strut_broken = union([_oleo_upper, _top_collar, _top_lug, _oleo_piston, _seal_ring])
+axle_fork_bent = union([_fork_arm_1, _fork_arm_2, _axle_stub])
+torque_scissor_links = union([_scissor_a, _scissor_b])
+drag_brace_snapped = union([_drag_brace, _drag_clevis])
+gear_fairing_panel = _fairing
+hydraulic_oil_stain = _oil_stain

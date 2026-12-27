@@ -1,0 +1,105 @@
+# Snapped Crane Boom — broken lattice truss crane boom lying tilted with pulleys & cables
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.32, 0.35, 0.37), metallic=0.42, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.29), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.15), metallic=0.80, roughness=0.46)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.36, 0.14, 0.10), metallic=0.38, roughness=0.72)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.56, 0.22), metallic=0.86, roughness=0.28)
+def m_char(g)   = g | mat("boot_topping_dark",  color=(0.09, 0.09, 0.10), metallic=0.25, roughness=0.68)
+
+# Forward snapped boom truss (length 3.4m, pitched -10 deg down toward +Y sheave head resting on ground)
+# Built in local origin with Y = -1.7..+1.7, X = ±0.42, Z = ±0.38, then tilted and moved!
+def make_truss_bay(y0, y1, w, h) = (
+    # Vertical posts at y0 and y1
+    box(0.06, 0.06, h * 2, at=(-w, y0, 0))
+    | add(box(0.06, 0.06, h * 2, at=( w, y0, 0)))
+    # Horizontal crossbars
+    | add(box(w * 2, 0.055, 0.055, at=(0, y0, -h)))
+    | add(box(w * 2, 0.055, 0.055, at=(0, y0,  h)))
+    # Side X-diagonals
+    | add(box(0.042, 0.042, 1.05) | rot( 42, 0, 0) | move(-w, (y0 + y1) * 0.5, 0))
+    | add(box(0.042, 0.042, 1.05) | rot(-42, 0, 0) | move(-w, (y0 + y1) * 0.5, 0))
+    | add(box(0.042, 0.042, 1.05) | rot( 42, 0, 0) | move( w, (y0 + y1) * 0.5, 0))
+    | add(box(0.042, 0.042, 1.05) | rot(-42, 0, 0) | move( w, (y0 + y1) * 0.5, 0))
+    # Top & bottom diagonals
+    | add(box(0.042, 1.10, 0.042) | rot(0, 0,  38) | move(0, (y0 + y1) * 0.5,  h))
+    | add(box(0.042, 1.10, 0.042) | rot(0, 0, -38) | move(0, (y0 + y1) * 0.5, -h))
+)
+
+# 4 main corner chords of forward section
+_fwd_chords = (
+    box(0.085, 3.40, 0.085, at=(-0.42, 0, -0.38))
+    | add(box(0.085, 3.40, 0.085, at=( 0.42, 0, -0.38)))
+    | add(box(0.085, 3.40, 0.085, at=(-0.42, 0,  0.38)))
+    | add(box(0.085, 3.40, 0.085, at=( 0.42, 0,  0.38)))
+)
+_fwd_bays = (
+    make_truss_bay(-1.55, -0.75, 0.42, 0.38)
+    | add(make_truss_bay(-0.75,  0.05, 0.42, 0.38))
+    | add(make_truss_bay( 0.05,  0.85, 0.42, 0.38))
+    | add(make_truss_bay( 0.85,  1.60, 0.42, 0.38))
+)
+_fwd_boom = (
+    _fwd_chords | add(_fwd_bays)
+    | rot(-10, 8, 6)
+    | move(0.08, 0.85, 0.68)
+)
+
+# Aft broken stub (length 1.75m, collapsed flat/skewed to the ground behind fracture)
+_aft_chords = (
+    box(0.085, 1.75, 0.085, at=(-0.42, 0, -0.38))
+    | add(box(0.085, 1.75, 0.085, at=( 0.42, 0, -0.38)))
+    | add(box(0.085, 1.75, 0.085, at=(-0.42, 0,  0.38)))
+    | add(box(0.085, 1.75, 0.085, at=( 0.42, 0,  0.38)))
+)
+_aft_bays = (
+    make_truss_bay(-0.80, 0.0, 0.42, 0.38)
+    | add(make_truss_bay(0.0, 0.80, 0.42, 0.38))
+)
+_aft_boom = (
+    _aft_chords | add(_aft_bays)
+    | rot(14, -12, -16)
+    | move(-0.28, -1.55, 0.56)
+)
+
+boom_truss = _fwd_boom | add(_aft_boom) | m_grey()
+
+# Buckled twisted steel chords bridging the jagged snap fracture at y ~ -0.65
+_twist_1 = box(0.08, 0.92, 0.08) | rot(28, -18, 22) | move(-0.50, -0.66, 0.36)
+_twist_2 = box(0.08, 0.88, 0.08) | rot(-24, 14, -12) | move(0.32, -0.68, 0.88)
+_twist_3 = box(0.06, 0.78, 0.06) | rot(38, 22, -28) | move(-0.08, -0.62, 0.24)
+_gust_1  = box(0.28, 0.28, 0.03) | rot(8, 16, 42) | move(-0.52, -0.78, 0.04)
+_gust_2  = box(0.24, 0.22, 0.03) | rot(-6, -12, -18) | move(0.22, -0.45, 0.04)
+fracture_rust = _twist_1 | add(_twist_2) | add(_twist_3) | add(_gust_1) | add(_gust_2) | m_rust()
+
+# Grounded sheave head housing resting on front (+Y) end
+_head_l = box(0.10, 0.78, 0.62) | rot(-10, 8, 6) | move(-0.36, 2.52, 0.32)
+_head_r = box(0.10, 0.78, 0.62) | rot(-10, 8, 6) | move( 0.24, 2.58, 0.32)
+_head_back = box(0.72, 0.14, 0.66) | rot(-10, 8, 6) | move(-0.06, 2.22, 0.36)
+_head_skid = box(0.76, 0.80, 0.08, at=(-0.06, 2.52, 0.04))
+sheave_head = _head_l | add(_head_r) | add(_head_back) | add(_head_skid) | m_steel()
+
+# Twin grooved pulley sheaves inside head bracket
+_pulley_1 = cyl(0.24, 0.09, segs=18, axis=x) | rot(-10, 8, 6) | move(-0.14, 2.66, 0.34)
+_pulley_2 = cyl(0.24, 0.09, segs=18, axis=x) | rot(-10, 8, 6) | move( 0.06, 2.68, 0.34)
+_axle = cyl(0.05, 0.86, segs=12, axis=x) | rot(-10, 8, 6) | move(-0.06, 2.67, 0.34)
+# Heavy forged cargo hook lying on ground just ahead of the sheave head
+_hook_block = box(0.22, 0.26, 0.22) | rot(0, 14, 22) | move(0.38, 3.06, 0.11)
+_hook_bow = torus(0.13, 0.04, segs=10, rings=14) | rot(86, 0, 22) | move(0.42, 3.24, 0.055)
+pulley_iron = _pulley_1 | add(_pulley_2) | add(_axle) | add(_hook_block) | add(_hook_bow) | m_iron()
+
+# Brass bearing caps on sheave axle
+_cap_l = cyl(0.075, 0.05, segs=8, axis=x) | rot(-10, 8, 6) | move(-0.46, 2.62, 0.34)
+_cap_r = cyl(0.075, 0.05, segs=8, axis=x) | rot(-10, 8, 6) | move( 0.34, 2.71, 0.34)
+brass_bearings = _cap_l | add(_cap_r) | m_brass()
+
+# Snapped taut steel cables draping along boom + loose coil on ground
+_cable_1 = cyl(0.018, 3.20, segs=8) | rot(80, 6, 8) | move(-0.18, 0.88, 0.56)
+_cable_2 = cyl(0.018, 2.10, segs=8) | rot(86, 12, -22) | move(0.26, -0.35, 0.18)
+_coil_1 = torus(0.26, 0.022, segs=8, rings=16, at=(0.56, 1.98, 0.024))
+_coil_2 = torus(0.22, 0.020, segs=8, rings=16) | rot(10, -8, 12) | move(0.62, 2.02, 0.048)
+_coil_3 = torus(0.18, 0.020, segs=8, rings=16) | rot(-8, 12, 0) | move(0.54, 1.94, 0.072)
+cables = _cable_1 | add(_cable_2) | add(_coil_1) | add(_coil_2) | add(_coil_3) | m_char()

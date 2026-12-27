@@ -1,0 +1,83 @@
+# Cracked Fuel Tank Wall (~3.4m x 1.8m x 2.45m)
+# Torn curved steel fuel-tank section with jagged breach, bent ribs, severed flanged pipes, debris plates
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+
+units("m")
+
+def m_tank_steel(g) = g | mat("kure_naval_grey", color=(0.33, 0.36, 0.38), metallic=0.72, roughness=0.58)
+def m_armor_dark(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.29), metallic=0.75, roughness=0.54)
+def m_char(g) = g | mat("boot_topping_dark", color=(0.11, 0.11, 0.12), metallic=0.28, roughness=0.86)
+def m_rust(g) = g | mat("hull_oxide_red", color=(0.44, 0.18, 0.12), metallic=0.35, roughness=0.78)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.50)
+def m_concrete(g) = g | mat("concrete_grey", color=(0.48, 0.48, 0.45), metallic=0.0, roughness=0.92)
+def m_brass(g) = g | mat("naval_brass", color=(0.66, 0.53, 0.26), metallic=0.85, roughness=0.38)
+
+# 1. Cracked concrete foundation curb / plinth resting flush at z = 0.0
+_plinth_l = extrude2d([(-1.75, -0.58), (-0.15, -0.55), (0.05, -0.10), (-0.30, 0.42), (-1.70, 0.48)], 0.0, 0.22)
+_plinth_r = extrude2d([(0.12, -0.52), (1.72, -0.56), (1.76, 0.44), (0.35, 0.46), (0.08, 0.05)], 0.0, 0.20)
+_plinth_chunk = extrude2d([(-0.35, 0.52), (0.28, 0.48), (0.38, 0.78), (-0.22, 0.84)], 0.0, 0.12)
+foundation_concrete = (_plinth_l | add(_plinth_r) | add(_plinth_chunk)) | m_concrete()
+
+# 2. Left curved/angled tank wall slab with jagged torn inner edge
+_wl_profile = [
+    (-1.62, 0.18), (-1.60, 2.38), (-0.95, 2.42), (-0.42, 2.08),
+    (-0.56, 1.65), (-0.18, 1.32), (-0.48, 0.88), (-0.22, 0.45), (-0.32, 0.18)
+]
+_wl_body = extrude2d(_wl_profile, -0.11, 0.11) | rot(90, 0, 0) | rot(0, 0, -14) | move(-0.08, -0.18, 0.0)
+# Outer vertical stiffener ribs & horizontal seam band on left slab
+_wl_rib1 = box(0.10, 0.14, 2.15, at=(-1.28, -0.12, 1.26)) | rot(0, 0, -14) | move(-0.08, -0.18, 0.0)
+_wl_rib2 = box(0.10, 0.14, 1.65, at=(-0.74, -0.12, 1.02)) | rot(0, 0, -14) | move(-0.08, -0.18, 0.0)
+_wl_band1 = box(1.32, 0.12, 0.11, at=(-0.96, -0.10, 0.82)) | rot(0, 0, -14) | move(-0.08, -0.18, 0.0)
+_wl_band2 = box(1.18, 0.12, 0.11, at=(-1.02, -0.10, 1.72)) | rot(0, 0, -14) | move(-0.08, -0.18, 0.0)
+wall_left = (_wl_body | add(_wl_rib1) | add(_wl_rib2) | add(_wl_band1) | add(_wl_band2)) | m_tank_steel()
+
+# 3. Right curved/angled tank wall slab, leaning slightly outward from blast
+_wr_profile = [
+    (0.28, 0.16), (0.18, 0.62), (0.54, 1.05), (0.26, 1.48),
+    (0.62, 1.92), (0.88, 2.28), (1.58, 2.18), (1.64, 0.16)
+]
+_wr_body = extrude2d(_wr_profile, -0.11, 0.11) | rot(90, 0, 0) | rot(6, 0, 16) | move(0.08, -0.14, 0.0)
+_wr_rib1 = box(0.10, 0.14, 1.96, at=(1.32, -0.12, 1.15)) | rot(6, 0, 16) | move(0.08, -0.14, 0.0)
+_wr_rib2 = box(0.10, 0.14, 1.45, at=(0.76, -0.12, 0.90)) | rot(6, 0, 16) | move(0.08, -0.14, 0.0)
+_wr_band1 = box(1.24, 0.12, 0.11, at=(1.04, -0.10, 0.78)) | rot(6, 0, 16) | move(0.08, -0.14, 0.0)
+wall_right = (_wr_body | add(_wr_rib1) | add(_wr_rib2) | add(_wr_band1)) | m_tank_steel()
+
+# 4. Bent peeled-back tear flaps around the blast breach
+_flap_l = extrude2d([(-0.08, 0.0), (0.36, 0.06), (0.28, 0.56), (-0.06, 0.48)], -0.035, 0.035) | rot(90, 0, 0) | rot(0, -18, 42) | move(-0.34, 0.02, 0.92)
+_flap_r = extrude2d([(0.0, 0.0), (0.42, -0.04), (0.32, 0.48), (-0.04, 0.58)], -0.035, 0.035) | rot(90, 0, 0) | rot(10, 22, -48) | move(0.30, 0.04, 1.18)
+_flap_top = extrude2d([(-0.42, 0.0), (0.44, 0.02), (0.28, 0.34), (-0.22, 0.28)], -0.035, 0.035) | rot(58, 0, 4) | move(-0.04, 0.06, 1.98)
+breach_flaps = (_flap_l | add(_flap_r) | add(_flap_top)) | m_armor_dark()
+
+# 5. Scorched/rusted inner plates & oil stain apron at breach base
+_scorch_base = extrude2d([(-0.68, -0.10), (0.62, -0.16), (0.78, 0.62), (0.18, 0.88), (-0.52, 0.72)], 0.0, 0.032)
+_scorch_wall_l = box(0.46, 0.05, 0.82) | rot(0, 0, -14) | move(-0.56, 0.04, 0.78)
+_scorch_wall_r = box(0.42, 0.05, 0.74) | rot(6, 0, 16) | move(0.56, 0.08, 0.82)
+scorch_stain = (_scorch_base | add(_scorch_wall_l) | add(_scorch_wall_r)) | m_char()
+
+# 6. Heavy riveted rusted base skirt angles
+_skirt_l = box(1.36, 0.24, 0.14) | rot(0, 0, -14) | move(-1.02, -0.06, 0.27)
+_skirt_r = box(1.32, 0.24, 0.14) | rot(0, 0, 16) | move(1.00, -0.02, 0.26)
+_fallen_plate = extrude2d([(-0.48, -0.22), (0.44, -0.18), (0.52, 0.12), (-0.12, 0.26), (-0.42, 0.10)], 0.0, 0.045) | rot(0, 0, 24) | move(0.92, 0.56, 0.0)
+rust_trim = (_skirt_l | add(_skirt_r) | add(_fallen_plate)) | m_rust()
+
+# 7. Severed flanged fuel pipes & broken elbow jutting from wall
+_pipe_main_stub = cyl(0.11, 0.72, segs=18, axis=y, at=(-0.92, 0.36, 0.62)) | smooth(35)
+_pipe_main_flange = cyl(0.17, 0.045, segs=18, axis=y, at=(-0.92, 0.14, 0.62))
+_pipe_main_collar = cyl(0.14, 0.06, segs=18, axis=y, at=(-0.92, 0.68, 0.62))
+# Broken detached pipe segment lying on ground at z = 0.0 (radius 0.11 -> center z = 0.11)
+_pipe_fallen = cyl(0.095, 0.96, segs=16, axis=y) | add(cyl(0.145, 0.042, segs=16, axis=y, at=(0.0, -0.46, 0.0))) | rot(0, 0, -32) | move(-0.68, 0.96, 0.145)
+# Secondary smaller rusted upper pipe bent downward
+_pipe_sec_stub = cyl(0.068, 0.56, segs=16, axis=y) | rot(18, 0, -8) | move(1.06, 0.28, 1.38)
+_pipe_sec_flange = cyl(0.11, 0.038, segs=16, axis=y) | rot(18, 0, -8) | move(1.04, 0.06, 1.45)
+severed_pipes = (_pipe_main_stub | add(_pipe_main_flange) | add(_pipe_main_collar) | add(_pipe_fallen) | add(_pipe_sec_stub) | add(_pipe_sec_flange)) | m_iron()
+
+# 8. Brass shut-off valve wheel & stem on left intact pipe stub
+_valve_stem = cyl(0.022, 0.20, segs=10, at=(-0.92, 0.34, 0.78))
+_valve_rim = torus(0.105, 0.016, segs=20, rings=10) | move(-0.92, 0.34, 0.88)
+_valve_spoke1 = box(0.20, 0.018, 0.018, at=(-0.92, 0.34, 0.88))
+_valve_spoke2 = box(0.018, 0.20, 0.018, at=(-0.92, 0.34, 0.88))
+valve_wheel = (_valve_stem | add(_valve_rim) | add(_valve_spoke1) | add(_valve_spoke2)) | m_brass()
+
+assert grounded(foundation_concrete, z=0.0), "foundation_concrete must rest on z=0.0"
+assert grounded(scorch_stain, z=0.0), "scorch_stain must rest on z=0.0"
+assert grounded(rust_trim, z=0.0), "rust_trim must rest on z=0.0"

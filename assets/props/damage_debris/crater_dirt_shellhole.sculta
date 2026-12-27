@@ -1,0 +1,102 @@
+# Crater Dirt Shellhole — Artillery Shell Hole in Earth (~4.2 m diameter)
+# Sculta Z-up, +Y forward, grounded cleanly at z=0.0 with raised dirt berm, mud pit & shrapnel
+
+units("m")
+
+def m_dirt_dry(g)  = g | mat("earth_berm_brown", color=(0.36, 0.27, 0.18), metallic=0.0, roughness=0.95)
+def m_dirt_wet(g)  = g | mat("earth_crater_dark", color=(0.19, 0.14, 0.09), metallic=0.0, roughness=0.96)
+def m_scorch(g)    = g | mat("blast_scorch_char", color=(0.11, 0.09, 0.07), metallic=0.0, roughness=0.98)
+def m_wood(g)      = g | mat("wood_timber", color=(0.40, 0.28, 0.17), metallic=0.0, roughness=0.88)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.24, 0.18, 0.15), metallic=0.76, roughness=0.62)
+def m_brass(g)     = g | mat("naval_brass", color=(0.68, 0.54, 0.26), metallic=0.84, roughness=0.40)
+
+# 1. Outer soil ejecta skirt resting flush at z=0.0
+_skirt_pts = [
+    (2.12, 0.04), (1.92, 0.88), (1.44, 1.56), (0.76, 1.96),
+    (0.0, 2.08), (-0.82, 1.92), (-1.48, 1.52), (-1.94, 0.86),
+    (-2.08, 0.02), (-1.90, -0.86), (-1.42, -1.56), (-0.72, -1.94),
+    (0.08, -2.06), (0.86, -1.88), (1.52, -1.46), (1.96, -0.82),
+]
+soil_skirt = extrude2d(_skirt_pts, 0.0, 0.06) | m_dirt_dry()
+
+# 2. Inner scorched mud pit floor resting cleanly at z=0.0
+_pit_pts = [
+    (1.24, 0.0), (1.08, 0.62), (0.72, 1.04), (0.18, 1.22),
+    (-0.42, 1.14), (-0.92, 0.84), (-1.18, 0.34), (-1.14, -0.32),
+    (-0.88, -0.86), (-0.36, -1.16), (0.28, -1.18), (0.82, -0.88), (1.14, -0.44),
+]
+pit_floor = extrude2d(_pit_pts, 0.0, 0.075) | m_scorch()
+
+# 3. Layered raised dirt berm around the shellhole (revolved organic profile)
+_berm_ring = (
+    revolve([
+        (0.72, 0.06), (1.02, 0.06), (1.28, 0.24),
+        (1.48, 0.38), (1.68, 0.32), (1.94, 0.14),
+        (2.04, 0.055), (1.66, 0.055), (1.18, 0.055)
+    ], segs=22)
+    | m_dirt_dry()
+)
+
+# 4. Darker wet inner bank lining the shellhole wall
+_inner_bank = (
+    revolve([
+        (0.68, 0.07), (0.98, 0.07), (1.26, 0.22),
+        (1.36, 0.28), (1.28, 0.16), (1.02, 0.085)
+    ], segs=20)
+    | m_dirt_wet()
+)
+
+# 5. Irregular dirt clods & mounds heaped on berm for organic silhouette
+def clod(rx, ry, h, yaw, dist) = (
+    extrude2d([
+        (-rx, -ry*0.6), (0.0, -ry), (rx, -ry*0.5),
+        (rx*0.9, ry*0.6), (0.1, ry), (-rx*0.95, ry*0.5)
+    ], 0.0, h)
+    | rot(0, 0, yaw)
+    | move(0, dist, 0.16)
+    | rot(0, 0, yaw)
+)
+_berm_clods = [
+    clod(0.46, 0.32, 0.26, 18,  1.46),
+    clod(0.42, 0.28, 0.28, 64,  1.52),
+    clod(0.48, 0.30, 0.24, 114, 1.44),
+    clod(0.38, 0.26, 0.27, 158, 1.50),
+    clod(0.50, 0.34, 0.25, 206, 1.48),
+    clod(0.40, 0.28, 0.29, 254, 1.45),
+    clod(0.44, 0.30, 0.26, 302, 1.52),
+    clod(0.36, 0.24, 0.22, 342, 1.46),
+]
+berm_clods = add(_berm_clods) | m_dirt_dry()
+
+# 6. Grounded outer dirt lumps scattered around skirt
+def lump(sx, sy, sz, yaw, px, py) = (
+    box(sx, sy, sz, at=(0, 0, sz*0.5)) | rot(0, 0, yaw) | move(px, py, 0.0)
+)
+_outer_lumps = [
+    lump(0.28, 0.22, 0.12, 22,  1.88,  0.62),
+    lump(0.24, 0.20, 0.10, 74, -1.78,  0.88),
+    lump(0.30, 0.22, 0.13, 130, -1.56, -1.24),
+    lump(0.26, 0.18, 0.11, 48,  1.44, -1.42),
+    lump(0.22, 0.18, 0.09, 96,  0.48,  1.86),
+    lump(0.25, 0.20, 0.10, 14, -0.62,  1.78),
+]
+outer_lumps = add(_outer_lumps) | m_dirt_wet()
+
+# 7. Splintered wood stake / trench timber fragments in & near crater
+_wood_1 = extrude2d([(-0.54, -0.06), (0.46, -0.055), (0.58, 0.01), (0.42, 0.06), (-0.50, 0.055)], 0.0, 0.05) | rot(14, 0, 32) | move(0.68, -0.44, 0.10)
+_wood_2 = extrude2d([(-0.42, -0.05), (0.36, -0.045), (0.46, 0.01), (0.32, 0.05), (-0.38, 0.045)], 0.0, 0.045) | rot(-18, 8, -48) | move(-0.74, 0.56, 0.11)
+_wood_3 = extrude2d([(-0.36, -0.045), (0.30, -0.04), (0.38, 0.01), (0.28, 0.045), (-0.34, 0.04)], 0.0, 0.04) | rot(0, 0, 76) | move(1.62, 0.22, 0.06)
+wood_debris = (add([_wood_1, _wood_2, _wood_3])) | m_wood()
+
+# 8. Jagged steel shell shrapnel & a spent brass shell fragment
+_shrap_1 = extrude2d([(-0.20, -0.09), (0.18, -0.06), (0.24, 0.04), (0.04, 0.11), (-0.18, 0.06)], 0.0, 0.032) | rot(12, -10, 42) | move(-0.26, -0.34, 0.08)
+_shrap_2 = extrude2d([(-0.16, -0.07), (0.14, -0.08), (0.18, 0.05), (-0.06, 0.09)], 0.0, 0.028) | rot(-8, 14, 126) | move(0.38, 0.42, 0.08)
+_shrap_3 = extrude2d([(-0.18, -0.06), (0.16, -0.05), (0.12, 0.08), (-0.14, 0.07)], 0.0, 0.03) | rot(16, 6, -64) | move(-0.56, -0.22, 0.09)
+shrapnel_steel = (add([_shrap_1, _shrap_2, _shrap_3])) | m_iron()
+
+_casing = cyl(0.055, 0.28, segs=16, axis=y) | rot(0, 0, 28) | move(1.18, -0.82, 0.12)
+spent_casing = _casing | m_brass()
+
+assert grounded(soil_skirt, z=0.0), "soil_skirt must rest at z=0.0"
+assert grounded(pit_floor, z=0.0), "pit_floor must rest at z=0.0"
+assert grounded(outer_lumps, z=0.0), "outer_lumps must rest at z=0.0"

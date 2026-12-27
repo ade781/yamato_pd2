@@ -1,0 +1,118 @@
+# Bent Cockpit Canopy Frame (No Glass / Shattered Shards) — Fase 12 Damage & Debris
+# Sculta Z-up, +Y = forward windscreen direction, grounded precisely at z = 0.0
+
+units("m")
+
+# --- Material Macros (Yamato PD2 palette, always invoked with ()) ---
+def m_grey(g)     = g | mat("kure_naval_grey",   color=(0.30, 0.33, 0.36), metallic=0.30, roughness=0.55)
+def m_armor(g)    = g | mat("armor_belt_grey",   color=(0.24, 0.26, 0.28), metallic=0.40, roughness=0.52)
+def m_steel(g)    = g | mat("forecastle_steel",  color=(0.48, 0.50, 0.52), metallic=0.72, roughness=0.36)
+def m_iron(g)     = g | mat("forged_anchor_iron",color=(0.14, 0.14, 0.15), metallic=0.74, roughness=0.48)
+def m_oxide(g)    = g | mat("hull_oxide_red",    color=(0.40, 0.15, 0.11), metallic=0.16, roughness=0.68)
+def m_glass(g)    = g | mat("bridge_glass_dark", color=(0.06, 0.12, 0.16), metallic=0.25, roughness=0.10)
+def m_olive(g)    = g | mat("olive_drab",        color=(0.23, 0.26, 0.18), metallic=0.18, roughness=0.60)
+
+# Helper: build a watertight bent canopy arch hoop using a small rectangular loft along an arc
+def arch_bar(y_pos, half_w, height, thick=0.042, depth=0.048, tilt_x=0.0, twist_z=0.0, bend_in=0.0, segs=12) = (
+    loft([
+        (
+            -half_w * cos(pi * i / segs) + bend_in * sin(pi * i / segs),
+            [
+                (-depth * 0.5, height * sin(pi * i / segs) - thick * 0.5),
+                ( depth * 0.5, height * sin(pi * i / segs) - thick * 0.5),
+                ( depth * 0.5, height * sin(pi * i / segs) + thick * 0.5),
+                (-depth * 0.5, height * sin(pi * i / segs) + thick * 0.5),
+            ]
+        )
+        for i in range(segs + 1)
+    ])
+    | rot(0, -90, 0)
+    | rot(tilt_x, 0, twist_z)
+    | move(0.0, y_pos, 0.024)
+)
+
+# Wait: simpler & guaranteed watertight bar-segment arches using boxes placed along the arch curve!
+def hoop(y_pos, rx, rz, thick=0.042, depth=0.046, crush_x=0.0, crush_z=0.0, tilt_deg=0.0, segs=10) = (
+    union([
+        box(thick, depth, (pi * max(rx, rz) / segs) * 1.18)
+        | rot(0, -90.0 + (i + 0.5) * 180.0 / segs, 0)
+        | move(
+            -rx * cos((i + 0.5) * pi / segs) + crush_x * sin((i + 0.5) * pi / segs),
+            0.0,
+            0.025 + (rz - crush_z) * sin((i + 0.5) * pi / segs)
+        )
+        for i in range(segs)
+    ])
+    | rot(tilt_deg, 0, 0)
+    | move(0.0, y_pos, 0.0)
+)
+
+# 1. Bottom sill rails (left rail kinked inward from impact, right rail mostly straight)
+_sill_r_fwd = box(0.055, 0.92, 0.050) | move( 0.42,  0.46, 0.025) | m_olive()
+_sill_r_aft = box(0.055, 0.96, 0.050) | rot(0, 0, -4) | move( 0.39, -0.46, 0.025) | m_olive()
+
+_sill_l_fwd = box(0.055, 0.94, 0.050) | rot(0, 0, -10) | move(-0.34,  0.45, 0.025) | m_grey()
+_sill_l_aft = box(0.055, 0.92, 0.050) | rot(0, 0,  12) | move(-0.32, -0.44, 0.025) | m_grey()
+
+# Mounting roller brackets / track lugs along the bottom sills
+_lugs = union([
+    box(0.085, 0.070, 0.055) | move( 0.43,  0.65, 0.0275),
+    box(0.085, 0.070, 0.055) | move( 0.41,  0.00, 0.0275),
+    box(0.085, 0.070, 0.055) | move( 0.38, -0.68, 0.0275),
+    box(0.085, 0.070, 0.055) | move(-0.38,  0.65, 0.0275),
+    box(0.085, 0.070, 0.055) | move(-0.27,  0.02, 0.0275),
+    box(0.085, 0.070, 0.055) | move(-0.36, -0.68, 0.0275),
+]) | m_iron()
+
+# Front lower windscreen sill cross-bar
+_sill_front = box(0.84, 0.055, 0.050) | rot(0, 0, -3) | move(0.02, 0.90, 0.025) | m_oxide()
+
+# Rear bulkhead lower cross-bar
+_sill_rear = box(0.76, 0.055, 0.050) | rot(0, 0, 5) | move(0.02, -0.90, 0.025) | m_armor()
+
+# 2. Five arched transverse rollover bow hoops (progressively crushed/twisted in the center)
+_hoop_windscreen = hoop( 0.72, 0.41, 0.56, 0.045, 0.052,  0.04, 0.02, -24.0, 10) | m_olive()
+_hoop_fwd        = hoop( 0.34, 0.40, 0.62, 0.042, 0.048,  0.09, 0.06,  -8.0, 10) | m_grey()
+_hoop_mid        = hoop(-0.08, 0.38, 0.54, 0.042, 0.048,  0.16, 0.14,  10.0, 10) | m_steel()
+_hoop_aft        = hoop(-0.48, 0.37, 0.56, 0.042, 0.048,  0.08, 0.05,   4.0, 10) | m_olive()
+_hoop_tail       = hoop(-0.88, 0.35, 0.44, 0.044, 0.050,  0.03, 0.02,  -4.0, 10) | m_armor()
+
+# 3. Longitudinal upper spine/ridge beam (bent & kinked downward in the middle)
+_spine_fwd = box(0.046, 0.48, 0.040) | rot(-14, 0, -10) | move(0.08,  0.48, 0.59) | m_olive()
+_spine_mid = box(0.046, 0.48, 0.040) | rot( 16, 0, -16) | move(0.14,  0.08, 0.48) | m_steel()
+_spine_aft = box(0.046, 0.86, 0.040) | rot( -9, 0,  14) | move(0.08, -0.46, 0.48) | m_olive()
+
+# 4. Side longitudinal glazing mullion bars (left side buckled inward)
+_mul_r1 = box(0.036, 0.82, 0.036) | rot(-5, 0, -4)  | move( 0.33,  0.34, 0.34) | m_grey()
+_mul_r2 = box(0.036, 0.88, 0.036) | rot(-6, 0, -2)  | move( 0.31, -0.44, 0.30) | m_grey()
+
+_mul_l1 = box(0.036, 0.82, 0.036) | rot(-12, 0, -18) | move(-0.20,  0.32, 0.30) | m_iron()
+_mul_l2 = box(0.036, 0.88, 0.036) | rot( 10, 0,  22) | move(-0.18, -0.42, 0.27) | m_iron()
+
+# 5. Forward angled windscreen A-pillar struts (left one twisted)
+_pillar_c = box(0.034, 0.48, 0.034) | rot(58, 0, -4)  | move( 0.04, 0.82, 0.32) | m_olive()
+_pillar_r = box(0.034, 0.46, 0.034) | rot(56, 0, -14) | move( 0.36, 0.80, 0.29) | m_olive()
+_pillar_l = box(0.034, 0.46, 0.034) | rot(52, 0,  24) | move(-0.28, 0.78, 0.27) | m_oxide()
+
+# 6. Small shattered broken glass shards still wedged in the windscreen corner & lying on deck
+_shard_1 = (
+    box(0.14, 0.016, 0.12)
+    | rot(42, 18, -14)
+    | move(0.28, 0.78, 0.11)
+    | m_glass()
+)
+_shard_2 = (
+    box(0.10, 0.014, 0.09)
+    | rot(-30, 22, 16)
+    | move(-0.26, 0.74, 0.09)
+    | m_glass()
+)
+_shard_deck_1 = box(0.09, 0.07, 0.010) | rot(0, 0, 32)  | move( 0.18,  0.54, 0.005) | m_glass()
+_shard_deck_2 = box(0.07, 0.06, 0.010) | rot(0, 0, -24) | move(-0.14, -0.22, 0.005) | m_glass()
+
+canopy_sill_rails = union([_sill_r_fwd, _sill_r_aft, _sill_l_fwd, _sill_l_aft, _sill_front, _sill_rear])
+canopy_track_lugs = _lugs
+canopy_arch_hoops = union([_hoop_windscreen, _hoop_fwd, _hoop_mid, _hoop_aft, _hoop_tail])
+canopy_ridge_spine = union([_spine_fwd, _spine_mid, _spine_aft])
+canopy_side_mullions = union([_mul_r1, _mul_r2, _mul_l1, _mul_l2, _pillar_c, _pillar_r, _pillar_l])
+canopy_glass_shards = union([_shard_1, _shard_2, _shard_deck_1, _shard_deck_2])

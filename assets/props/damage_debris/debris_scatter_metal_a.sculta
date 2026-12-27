@@ -1,0 +1,59 @@
+# Scattered Naval Metal Armor Plates, Rib Fragment & Bolts (Type A)
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_hull(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.37, 0.39), metallic=0.68, roughness=0.52)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.25, 0.27, 0.29), metallic=0.74, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.22, 0.24, 0.26), metallic=0.72, roughness=0.54)
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.38, 0.14, 0.11), metallic=0.42, roughness=0.74)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.16, 0.15), metallic=0.80, roughness=0.50)
+
+# 1. Primary torn armor & hull plates lying on deck/ground
+_p1 = box(1.18, 0.78, 0.045) | rot(0,  0,  18)  | move(-0.46,  0.22, 0.0225)
+_p2 = box(0.86, 0.62, 0.040) | rot(0,  0, -26)  | move( 0.64, -0.18, 0.020)
+_p3 = box(0.68, 0.44, 0.036) | rot(0,  0,  44)  | move(-0.82, -0.58, 0.018)
+_p4 = box(0.54, 0.38, 0.030) | rot(0,  0, -12)  | move( 0.16,  0.76, 0.015)
+hull_plates = _p1 | add(_p2) | add(_p3) | add(_p4) | m_hull()
+
+# 2. Propped bent steel plate leaning against fallen rib beam for 3D height
+_rib_fl = box(1.24, 0.14, 0.16) | rot(0,  0, -16) | move( 0.06,  0.14, 0.08)
+_rib_w  = box(1.24, 0.06, 0.18) | rot(0,  0, -16) | move( 0.06,  0.14, 0.11)
+_ap1    = box(0.92, 0.64, 0.048) | rot(-24, 8, 28) | move(-0.14, -0.12, 0.18)
+_gusset = box(0.42, 0.36, 0.032) | rot(0,  0, -48) | move( 0.88,  0.54, 0.016)
+armor_chunks = _rib_fl | add(_rib_w) | add(_ap1) | add(_gusset) | m_armor()
+
+# 3. Anti-fouling oxide-red underside plates flipped face-up
+_ox1 = box(0.76, 0.48, 0.032) | rot(0,  0, -34) | move(-0.08, -0.68, 0.016)
+_ox2 = box(0.48, 0.34, 0.028) | rot(0,  0,  62) | move( 0.96, -0.68, 0.014)
+_ox3 = box(0.36, 0.24, 0.026) | rot(0,  0,  12) | move(-1.08,  0.66, 0.013)
+oxide_plates = _ox1 | add(_ox2) | add(_ox3) | m_oxide()
+
+# 4. Sheared angle-iron bar & dark steel framing straps
+_ang1 = box(0.96, 0.09, 0.09) | rot(0,  0,  52) | move( 0.42,  0.46, 0.045)
+_ang2 = box(0.72, 0.08, 0.08) | rot(0,  0, -14) | move(-0.58,  0.74, 0.04)
+_str1 = box(0.64, 0.12, 0.025) | rot(0, 0,  18) | move(-0.46,  0.22, 0.056)
+_str2 = box(0.52, 0.10, 0.025) | rot(0, 0, -26) | move( 0.64, -0.18, 0.052)
+steel_bars = _ang1 | add(_ang2) | add(_str1) | add(_str2) | m_steel()
+
+# 5. Heavy naval hex bolts, rivets & sheared rivet-heads scattered around
+_bolts = [
+    cyl(0.032, 0.048, segs=6, at=(-0.82,  0.34, 0.048)),
+    cyl(0.032, 0.048, segs=6, at=(-0.62,  0.40, 0.048)),
+    cyl(0.032, 0.048, segs=6, at=(-0.38,  0.48, 0.048)),
+    cyl(0.032, 0.048, segs=6, at=(-0.18,  0.02, 0.048)),
+    cyl(0.030, 0.044, segs=6, at=( 0.48, -0.32, 0.044)),
+    cyl(0.030, 0.044, segs=6, at=( 0.68, -0.24, 0.044)),
+    cyl(0.030, 0.044, segs=6, at=( 0.88, -0.14, 0.044)),
+    # Loose giant bolts lying flat on ground
+    cyl(0.026, 0.14, segs=6, axis=x) | rot(0, 0,  28) | move( 0.24, -0.38, 0.026),
+    cyl(0.026, 0.12, segs=6, axis=x) | rot(0, 0, -44) | move(-0.34,  0.72, 0.026),
+    cyl(0.024, 0.12, segs=6, axis=x) | rot(0, 0,  72) | move( 0.78,  0.22, 0.024),
+    cyl(0.024, 0.10, segs=6, axis=x) | rot(0, 0, -18) | move(-1.04,  0.08, 0.024),
+    # Loose thick nuts/washers
+    torus(0.042, 0.014, segs=12, rings=8) | move( 0.36, -0.52, 0.014),
+    torus(0.038, 0.013, segs=12, rings=8) | move(-0.56, -0.24, 0.013),
+    torus(0.036, 0.012, segs=12, rings=8) | move( 0.56,  0.68, 0.012),
+]
+fasteners = add(_bolts)
+fasteners = fasteners | m_iron()

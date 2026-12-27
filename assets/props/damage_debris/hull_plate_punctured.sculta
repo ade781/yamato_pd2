@@ -1,0 +1,74 @@
+# Punctured Heavy Armor Hull Plate (~2.8m x 1.6m x 1.55m)
+# Thick battleship armor plate pierced by a large-caliber shell through-hole with outward petals
+# Propped at an angle on a crumpled base girder so hole is clearly visible from all angles
+# Resting cleanly at z = 0.0, Z-up, +Y forward
+
+units("m")
+
+def m_armor_grey(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_kure_grey(g) = g | mat("kure_naval_grey", color=(0.31, 0.35, 0.39), metallic=0.60, roughness=0.56)
+def m_oxide_red(g) = g | mat("hull_oxide_red", color=(0.44, 0.14, 0.11), metallic=0.22, roughness=0.72)
+def m_scorched(g) = g | mat("hull_scorched", color=(0.10, 0.09, 0.09), metallic=0.35, roughness=0.90)
+def m_iron_rust(g) = g | mat("forged_anchor_iron", color=(0.28, 0.17, 0.13), metallic=0.54, roughness=0.76)
+
+# Base deck-stub support flange lying flat at z=0.0 so the thick armor plate stands stable & grounded
+_base_slab = extrude2d([
+    (-1.38, -0.58), (1.36, -0.54), (1.42, 0.22), (0.85, 0.44),
+    (-0.82, 0.40), (-1.40, 0.18)
+], 0.0, 0.10)
+_gusset_l = box(0.14, 0.68, 0.48) | rot(-18, 0, 0) | move(-0.92, -0.18, 0.32)
+_gusset_r = box(0.14, 0.68, 0.48) | rot(-18, 0, 0) | move(0.92, -0.18, 0.32)
+support_base = (_base_slab | add(_gusset_l) | add(_gusset_r)) | m_kure_grey()
+
+# Main thick armor plate tilted back slightly (-14 deg around X) resting on support_base
+# Built with an exact shell penetration through-hole using subtraction of a cylinder
+_plate_raw = box(2.58, 0.20, 1.56, at=(0.0, 0.0, 0.78))
+_hole_cut = cyl(0.36, 0.48, segs=20, axis=y, at=(0.12, 0.0, 0.86))
+_plate_punched = _plate_raw | sub(_hole_cut) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+
+armor_plate = _plate_punched | m_armor_grey()
+
+# Lower red-oxide primer band on the front bottom edge of the plate
+_ox_strip = box(2.56, 0.04, 0.34, at=(0.0, -0.105, 0.18)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+oxide_band = _ox_strip | m_oxide_red()
+
+# Outward-petalled jagged steel exit lips around the shell hole on +Y side (6 angled petals)
+def petal(ang_deg, dist, len_z, tilt_out) = (
+    extrude2d([(-0.14, 0.0), (0.14, 0.0), (0.07, len_z), (-0.09, len_z * 0.85)], 0.0, 0.065)
+    | rot(90 - tilt_out, 0, 0)
+    | move(0.0, 0.09, dist)
+    | rot(0, ang_deg, 0)
+    | move(0.12, 0.0, 0.86)
+    | rot(-14, 0, 0)
+    | move(0.0, 0.10, 0.08)
+)
+_petals = [
+    petal(0, 0.33, 0.28, 34),
+    petal(58, 0.34, 0.32, 42),
+    petal(122, 0.33, 0.26, 30),
+    petal(178, 0.34, 0.30, 38),
+    petal(238, 0.33, 0.28, 46),
+    petal(302, 0.34, 0.25, 32),
+]
+exit_petals = add(_petals) | m_iron_rust()
+
+# Scorched blast halo ring around the entry face (-Y) of the penetration hole
+_scorch_ring = pipe(0.56, 0.36, 0.042, segs=20) | rot(90, 0, 0) | move(0.12, -0.095, 0.86) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+_scorch_ring_b = pipe(0.50, 0.36, 0.038, segs=20) | rot(90, 0, 0) | move(0.12, 0.118, 0.86) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+scorch_halo = (_scorch_ring | add(_scorch_ring_b)) | m_scorched()
+
+# Perimeter butt-strap vertical strips and heavy armor rivets on front (-Y) face
+_strap_l = box(0.20, 0.045, 1.48, at=(-1.18, -0.108, 0.78)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+_strap_r = box(0.20, 0.045, 1.48, at=(1.18, -0.108, 0.78)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+_strap_t = box(2.56, 0.045, 0.18, at=(0.0, -0.108, 1.46)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08)
+butt_straps = (_strap_l | add(_strap_r) | add(_strap_t)) | m_kure_grey()
+
+_riv_l = [cyl(0.028, 0.04, segs=8, axis=y, at=(-1.18, -0.135, rz)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08) for rz in [0.22, 0.44, 0.66, 0.88, 1.10, 1.32]]
+_riv_r = [cyl(0.028, 0.04, segs=8, axis=y, at=(1.18, -0.135, rz)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08) for rz in [0.22, 0.44, 0.66, 0.88, 1.10, 1.32]]
+_riv_t = [cyl(0.028, 0.04, segs=8, axis=y, at=(rx, -0.135, 1.46)) | rot(-14, 0, 0) | move(0.0, 0.10, 0.08) for rx in [-0.90, -0.60, -0.30, 0.0, 0.30, 0.60, 0.90]]
+rivets = (add(_riv_l) | add(_riv_r) | add(_riv_t)) | m_iron_rust()
+
+# Fallen shrapnel plate chunk lying right beside the front base at z=0.0
+_chunk = extrude2d([(-0.22, -0.18), (0.28, -0.12), (0.18, 0.24), (-0.16, 0.14)], 0.0, 0.095) | move(0.55, -0.44, 0.0)
+shrapnel_chunk = _chunk | m_iron_rust()
+

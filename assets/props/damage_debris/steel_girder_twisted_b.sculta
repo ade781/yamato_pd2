@@ -1,0 +1,165 @@
+# Twisted Collapsed Steel Truss Girder (~4.8m long, ~1.25m wide, ~1.18m peak)
+# Battle-damaged IJN Yamato structural superstructure truss buckled & twisted mid-span
+# Z-up, +Y forward, grounded flush at z=0.0
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.46)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_soot(g) = g | mat("soot_char", color=(0.09, 0.085, 0.08), metallic=0.25, roughness=0.88)
+def m_rust(g) = g | mat("rust_scorch", color=(0.34, 0.14, 0.08), metallic=0.30, roughness=0.82)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.42, 0.16, 0.11), metallic=0.35, roughness=0.68)
+
+# Helper: short I-beam segment along Y, centered at origin
+def ibeam_y(length, w, h, tf, tw) = (
+    box(tw, length, h - 2.0 * tf)
+    | add(box(w, length, tf, at=(0.0, 0.0, (h - tf) * 0.5)))
+    | add(box(w, length, tf, at=(0.0, 0.0, -(h - tf) * 0.5)))
+)
+
+# --- BAY 1 (Rear -Y section, length 2.1m, resting low & slightly rolled -6 deg) ---
+_b1_chords = (
+    # Lower chords
+    ibeam_y(2.15, 0.13, 0.14, 0.025, 0.028) | move(-0.38, 0.0, 0.07)
+    | add(ibeam_y(2.15, 0.13, 0.14, 0.025, 0.028) | move(0.38, 0.0, 0.07))
+    # Upper chords
+    | add(ibeam_y(2.10, 0.13, 0.14, 0.025, 0.028) | move(-0.38, 0.02, 0.78))
+    | add(ibeam_y(2.10, 0.13, 0.14, 0.025, 0.028) | move(0.38, 0.02, 0.78))
+)
+_b1_verts = [
+    box(0.06, 0.065, 0.72, at=(sx * 0.38, sy, 0.425))
+    for sx in [-1, 1] for sy in [-0.96, -0.32, 0.32, 0.96]
+]
+_b1_cross = [
+    box(0.80, 0.06, 0.065, at=(0.0, sy, sz))
+    for sy in [-0.96, 0.0, 0.96] for sz in [0.08, 0.78]
+]
+# Side X-bracing diagonals on Bay 1
+_b1_diags_l = [
+    box(0.04, 0.94, 0.045) | rot(46, 0, 0) | move(-0.38, sy, 0.425)
+    for sy in [-0.64, 0.64]
+]
+_b1_diags_l2 = [
+    box(0.04, 0.94, 0.045) | rot(-46, 0, 0) | move(-0.38, sy, 0.425)
+    for sy in [-0.64, 0.0, 0.64]
+]
+_b1_diags_r = [
+    box(0.04, 0.94, 0.045) | rot(46, 0, 0) | move(0.38, sy, 0.425)
+    for sy in [-0.64, 0.0, 0.64]
+]
+_b1_diags_r2 = [
+    box(0.04, 0.94, 0.045) | rot(-46, 0, 0) | move(0.38, sy, 0.425)
+    for sy in [-0.64, 0.64]
+]
+# Top plan cross braces
+_b1_top_x = [
+    box(0.04, 1.00, 0.04) | rot(0, 0, 38) | move(0.0, sy, 0.78)
+    for sy in [-0.52, 0.52]
+]
+_b1_top_x2 = [
+    box(0.04, 1.00, 0.04) | rot(0, 0, -38) | move(0.0, sy, 0.78)
+    for sy in [-0.52, 0.52]
+]
+
+bay1_frame = (
+    _b1_chords
+    | add(_b1_verts)
+    | add(_b1_cross)
+    | add(_b1_diags_l)
+    | add(_b1_diags_l2)
+    | add(_b1_diags_r)
+    | add(_b1_diags_r2)
+    | add(_b1_top_x)
+    | add(_b1_top_x2)
+    | rot(3, 5, -10)
+    | move(-0.22, -1.22, 0.045)
+) | m_grey()
+
+# --- BAY 2 (Front +Y collapsed & twisted section, buckled downward with yaw & twist) ---
+_b2_chords = (
+    ibeam_y(2.25, 0.13, 0.14, 0.025, 0.028) | move(-0.38, 0.0, 0.07)
+    | add(ibeam_y(2.25, 0.13, 0.14, 0.025, 0.028) | move(0.38, 0.0, 0.07))
+    | add(ibeam_y(2.05, 0.13, 0.14, 0.025, 0.028) | move(-0.38, -0.05, 0.78))
+    | add(ibeam_y(2.20, 0.13, 0.14, 0.025, 0.028) | move(0.38, 0.02, 0.78))
+)
+_b2_verts = [
+    box(0.06, 0.065, 0.72, at=(sx * 0.38, sy, 0.425))
+    for sx in [-1, 1] for sy in [-0.96, -0.30, 0.35, 0.96]
+]
+_b2_cross = [
+    box(0.80, 0.06, 0.065, at=(0.0, sy, sz))
+    for sy in [-0.96, 0.02, 0.96] for sz in [0.08, 0.78]
+]
+_b2_diags = [
+    box(0.04, 0.94, 0.045) | rot(46, 0, 0) | move(-0.38, -0.62, 0.425),
+    box(0.04, 0.94, 0.045) | rot(-46, 0, 0) | move(-0.38, 0.62, 0.425),
+    box(0.04, 0.94, 0.045) | rot(-46, 0, 0) | move(0.38, -0.62, 0.425),
+    box(0.04, 0.94, 0.045) | rot(46, 0, 0) | move(0.38, 0.04, 0.425),
+    box(0.04, 0.94, 0.045) | rot(46, 0, 0) | move(0.38, 0.64, 0.425),
+    box(0.04, 1.00, 0.04) | rot(0, 0, 38) | move(0.0, -0.46, 0.78),
+    box(0.04, 1.00, 0.04) | rot(0, 0, -38) | move(0.0, 0.48, 0.78)
+]
+# Twisting bent front member jutting out
+_b2_snapped = (
+    box(0.055, 0.92, 0.045) | rot(18, -24, 28) | move(-0.46, 1.18, 0.62)
+)
+bay2_frame = (
+    _b2_chords
+    | add(_b2_verts)
+    | add(_b2_cross)
+    | add(_b2_diags)
+    | add(_b2_snapped)
+    | rot(-12, -26, 22)
+    | move(0.28, 0.95, 0.42)
+) | m_armor()
+
+# --- BUCKLED MID-SPAN KNEE JOINT & GUSSET PLATES (scorched/rusted center) ---
+_gussets = [
+    box(0.025, 0.36, 0.34) | rot(10, -14, 12) | move(-0.34, -0.14, 0.22),
+    box(0.025, 0.36, 0.34) | rot(-8, 12, -8) | move(0.22, -0.12, 0.20),
+    box(0.025, 0.32, 0.30) | rot(6, -18, 16) | move(-0.32, -0.10, 0.86),
+    box(0.025, 0.32, 0.30) | rot(-14, 8, -10) | move(0.24, -0.06, 0.82),
+    # End splice plate at rear
+    box(0.86, 0.04, 0.22) | rot(3, 5, -10) | move(-0.04, -2.26, 0.14),
+    # Snapped tie-plate bent sharply across break
+    box(0.76, 0.28, 0.032) | rot(-18, -14, 8) | move(-0.02, -0.16, 0.88)
+]
+knee_gussets = add(_gussets) | m_iron()
+
+# Scorched blast collar around the buckled hinge
+_soot_members = (
+    box(0.18, 0.54, 0.16) | rot(12, -16, 18) | move(-0.26, -0.18, 0.14)
+    | add(box(0.18, 0.50, 0.16) | rot(-6, 10, -12) | move(0.26, -0.16, 0.16))
+    | add(box(0.16, 0.48, 0.15) | rot(16, -20, 14) | move(-0.28, -0.12, 0.84))
+    | add(box(0.22, 0.34, 0.03) | rot(0, 0, 26) | move(-0.14, -0.35, 0.015))
+)
+scorch_zone = _soot_members | m_soot()
+
+# Rusted sheared flange strips & rivets resting on ground at z=0.0
+_rust_debris = (
+    box(0.11, 0.72, 0.026) | rot(0, 0, -34) | move(0.76, -0.42, 0.013)
+    | add(box(0.09, 0.52, 0.024) | rot(0, 0, 48) | move(-0.82, 0.18, 0.012))
+    | add(box(0.14, 0.46, 0.028) | rot(0, 12, -18) | move(0.56, 0.35, 0.042))
+)
+rust_fragments = _rust_debris | m_rust()
+
+# Loose corner plate with oxide primer edge resting on deck
+oxide_plate = (
+    extrude2d([(-0.26, -0.18), (0.24, -0.22), (0.30, 0.14), (-0.18, 0.24)], 0.0, 0.028)
+    | rot(0, 0, 22)
+    | move(-0.78, -0.82, 0.0)
+) | m_oxide()
+
+# Snapped diagonal strut lying on ground at +Y side
+fallen_strut = (
+    box(0.055, 1.12, 0.055) | rot(0, 0, 62) | move(0.64, 1.24, 0.028)
+    | add(cyl(0.016, 0.075, segs=6, z0=0.0, at=(0.64, 1.24, 0.0)))
+) | m_grey()
+
+# Grounding anchor skirt (invisible thin steel base pads under lowest chord points at z=0.0)
+base_pads = (
+    box(0.18, 0.18, 0.02, at=(-0.60, -2.05, 0.01))
+    | add(box(0.18, 0.18, 0.02, at=(0.14, -2.18, 0.01)))
+    | add(box(0.20, 0.20, 0.02, at=(0.56, 1.56, 0.01)))
+) | m_iron()

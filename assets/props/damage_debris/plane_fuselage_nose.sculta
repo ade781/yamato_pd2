@@ -1,0 +1,174 @@
+# Severed Aircraft Fuselage Nose & Crushed Cowling — Fase 12 Damage & Debris
+# Sculta Z-up, +Y = forward axis (shifted/tilted lying on ground), base grounded at z = 0.0
+# Theme: torn IJN/WWII fighter front fuselage section with dented radial cowling, exposed radial cylinders, bent prop blades.
+
+units("m")
+
+# --- Material Macros (Yamato PD2 damage palette, always called with ()) ---
+def m_grey(g)     = g | mat("kure_naval_grey",   color=(0.30, 0.33, 0.36), metallic=0.25, roughness=0.58)
+def m_armor(g)    = g | mat("armor_belt_grey",   color=(0.24, 0.26, 0.28), metallic=0.38, roughness=0.55)
+def m_steel(g)    = g | mat("forecastle_steel",  color=(0.44, 0.46, 0.48), metallic=0.68, roughness=0.40)
+def m_iron(g)     = g | mat("forged_anchor_iron",color=(0.14, 0.14, 0.15), metallic=0.72, roughness=0.52)
+def m_oxide(g)    = g | mat("hull_oxide_red",    color=(0.38, 0.14, 0.11), metallic=0.18, roughness=0.68)
+def m_soot(g)     = g | mat("boot_topping_dark", color=(0.08, 0.08, 0.09), metallic=0.20, roughness=0.78)
+def m_olive(g)    = g | mat("olive_drab",        color=(0.22, 0.25, 0.18), metallic=0.18, roughness=0.62)
+def m_brass(g)    = g | mat("naval_brass",       color=(0.66, 0.52, 0.22), metallic=0.78, roughness=0.34)
+def m_canvas(g)   = g | mat("blast_bag_canvas",  color=(0.46, 0.42, 0.34), metallic=0.04, roughness=0.86)
+
+# Helper: dented oval cross-section for crumpled fuselage loft
+def dented_oval(rx, rz, segs=20, dent=0.0, dent_ang=0.8, off_x=0.0, off_z=0.0) = [
+    (
+        off_x + rx * (1.0 - dent * max(0.0, cos(i * 2 * pi / segs - dent_ang))) * cos(i * 2 * pi / segs),
+        off_z + rz * (1.0 - dent * max(0.0, cos(i * 2 * pi / segs - dent_ang))) * sin(i * 2 * pi / segs)
+    )
+    for i in range(segs)
+]
+
+# Helper: circular cross-section
+def ring(r, segs=20) = [(r * cos(i * 2 * pi / segs), r * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# Tilt transform parameters (nose tilted slightly downward & rolled on side, resting at z = 0)
+def tilt_nose(g) = g | rot(10, 18, -14) | move(0.0, 0.0, 0.43)
+
+# 1. Outer fuselage forward skin (crumpled loft from ragged rear break to firewall)
+_fuse_shell = (
+    loft([
+        (-0.88, dented_oval(0.46, 0.48, 20, 0.26, 0.55, 0.02, -0.02)),
+        (-0.52, dented_oval(0.48, 0.50, 20, 0.14, 0.90, 0.00,  0.00)),
+        (-0.08, dented_oval(0.47, 0.47, 20, 0.10, 1.30, 0.00,  0.00)),
+        ( 0.34, dented_oval(0.44, 0.44, 20, 0.20, 0.40,-0.02,  0.01)),
+        ( 0.56, dented_oval(0.41, 0.40, 20, 0.28, 0.25,-0.03, -0.01)),
+    ])
+    | rot(-90, 0, 0)
+    | m_olive()
+    | smooth(32)
+)
+
+# 2. Inner torn bulkhead & ragged structural plate at the aft break
+_aft_bulkhead = (
+    loft([
+        (-0.90, dented_oval(0.41, 0.43, 18, 0.28, 0.55, 0.02, -0.02)),
+        (-0.81, dented_oval(0.40, 0.42, 18, 0.24, 0.60, 0.02, -0.02)),
+    ])
+    | rot(-90, 0, 0)
+    | m_armor()
+)
+
+# Torn jagged skin flaps protruding at aft break
+_flap_top = box(0.24, 0.26, 0.03) | rot(18, -22, 14) | move(0.06, -0.96, 0.40) | m_grey()
+_flap_side = box(0.03, 0.30, 0.22) | rot(-14, 20, -26) | move(-0.42, -0.94, 0.06) | m_olive()
+_flap_bot = box(0.28, 0.22, 0.03) | rot(-16, 12, -10) | move(0.10, -0.93, -0.36) | m_grey()
+
+# Exposed interior stringers sticking out of aft break
+_str1 = box(0.035, 0.38, 0.045) | rot(4, 0, -6) | move(0.22, -0.98, 0.24) | m_steel()
+_str2 = box(0.035, 0.34, 0.045) | rot(-6, 0, 8) | move(-0.20, -0.96, 0.22) | m_steel()
+_str3 = box(0.035, 0.32, 0.045) | rot(0, 8, 5)   | move(0.18, -0.95, -0.26) | m_oxide()
+
+# 3. Crushed & scorched radial cowling ring
+_cowl_ring = (
+    loft([
+        (0.50, dented_oval(0.43, 0.42, 24, 0.24, 0.35, -0.02, -0.01)),
+        (0.76, dented_oval(0.44, 0.42, 24, 0.28, 0.45, -0.03, -0.02)),
+        (0.92, dented_oval(0.39, 0.37, 24, 0.32, 0.50, -0.03, -0.02)),
+    ])
+    | rot(-90, 0, 0)
+    | m_soot()
+    | smooth(36)
+)
+
+# Cowling front recessed lip (solid dark throat)
+_cowl_throat = cyl(0.30, 0.14, segs=20, axis="y", at=(-0.02, 0.80, -0.01)) | m_iron()
+
+# Dorsal oil cooler / carburetor scoop (slightly crushed)
+_scoop = (
+    box(0.15, 0.54, 0.10)
+    | bevel("all", 0.02, segs=2)
+    | rot(5, -8, 4)
+    | move(0.02, 0.26, 0.44)
+    | m_soot()
+)
+
+# Twin MG blast troughs on upper nose
+_mg_l = cyl(0.026, 0.48, segs=10, axis="y", at=(-0.15, 0.24, 0.40)) | m_iron()
+_mg_r = cyl(0.026, 0.46, segs=10, axis="y", at=( 0.15, 0.22, 0.39)) | m_iron()
+
+# 4. Exposed radial engine crankcase & 7 finned cylinders poking forward
+_crankcase = cyl(0.16, 0.28, segs=16, axis="y", at=(0.0, 0.86, 0.0)) | m_armor()
+_cyls = [
+    cyl(0.058, 0.24, segs=10)
+    | rot(0, i * 360.0 / 7.0, 0)
+    | move(0.24 * sin(i * 2 * pi / 7.0), 0.84, 0.24 * cos(i * 2 * pi / 7.0))
+    | m_iron()
+    for i in range(7)
+]
+_valve_heads = [
+    box(0.08, 0.09, 0.06)
+    | rot(0, i * 360.0 / 7.0, 0)
+    | move(0.35 * sin(i * 2 * pi / 7.0), 0.85, 0.35 * cos(i * 2 * pi / 7.0))
+    | m_steel()
+    for i in range(7)
+]
+
+# Rusted exhaust stubs on left/right lower cowling sides
+_exh_l = cyl(0.032, 0.24, segs=8) | rot(78, 0, -24) | move(-0.42, 0.48, -0.10) | m_oxide()
+_exh_r = cyl(0.032, 0.24, segs=8) | rot(78, 0,  24) | move( 0.42, 0.48, -0.08) | m_oxide()
+
+# 5. Bent propeller hub & 3 damaged blades (one snapped short, two bent sharply aft)
+_prop_hub = (
+    revolve([(0.0, 0.0), (0.11, 0.0), (0.10, 0.14), (0.04, 0.26), (0.0, 0.28)], segs=16)
+    | rot(-90, 0, 0)
+    | move(0.0, 0.96, 0.0)
+    | m_iron()
+)
+_blade_1 = (
+    box(0.095, 0.022, 0.78)
+    | bevel("all", 0.008, segs=1)
+    | rot(-38, 12, 18)
+    | move(0.04, 0.95, 0.36)
+    | m_soot()
+)
+_blade_2 = (
+    box(0.095, 0.022, 0.64)
+    | bevel("all", 0.008, segs=1)
+    | rot(34, -122, -20)
+    | move(-0.28, 0.96, -0.18)
+    | m_soot()
+)
+# Snapped stub blade 3
+_blade_3 = (
+    box(0.090, 0.022, 0.28)
+    | bevel("all", 0.006, segs=1)
+    | rot(-12, 118, 14)
+    | move(0.14, 1.00, -0.08)
+    | m_steel()
+)
+
+# Small brass oil line fitting protruding near engine
+_brass_fit = cyl(0.018, 0.16, segs=8) | rot(20, 45, 0) | move(0.18, 0.66, 0.32) | m_brass()
+
+# Scorched side armor patch & canvas seal strip
+_patch = box(0.04, 0.44, 0.30) | rot(0, -10, 0) | move(-0.45, -0.18, 0.04) | m_grey()
+_seal = cyl(0.42, 0.06, segs=20, axis="y", at=(0.0, 0.50, 0.0)) | m_canvas()
+
+_nose_assembly = tilt_nose(
+    union([
+        _fuse_shell, _aft_bulkhead,
+        _flap_top, _flap_side, _flap_bot,
+        _str1, _str2, _str3,
+        _cowl_ring, _cowl_throat, _scoop,
+        _mg_l, _mg_r, _crankcase,
+        _exh_l, _exh_r, _prop_hub,
+        _blade_1, _blade_2, _blade_3,
+        _brass_fit, _patch, _seal
+    ] + _cyls + _valve_heads)
+)
+
+# Grounded debris scraps directly on z = 0.0 supporting the resting nose
+_scrap_1 = box(0.32, 0.24, 0.025) | rot(0, 0, 26) | move(0.48, 0.42, 0.0125) | m_oxide()
+_scrap_2 = box(0.22, 0.18, 0.020) | rot(0, 0, -18) | move(-0.56, -0.44, 0.010) | m_grey()
+_ground_ring = cyl(0.62, 0.016, segs=20) | move(0.02, 0.12, 0.008) | m_soot()
+
+fuselage_nose_main = _nose_assembly
+debris_scrap_panel_a = _scrap_1
+debris_scrap_panel_b = _scrap_2
+scorch_stain_base = _ground_ring

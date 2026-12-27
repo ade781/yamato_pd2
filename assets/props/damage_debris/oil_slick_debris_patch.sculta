@@ -1,0 +1,56 @@
+# Oil Slick Debris Patch (~3.6m x 2.8m)
+# Glossy dark spilled oil slick with irregular sheen skirt, charred planks, bent steel hull plate, crushed drum
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+
+units("m")
+
+def m_oil_core(g) = g | mat("boot_topping_dark", color=(0.03, 0.03, 0.04), metallic=0.22, roughness=0.08)
+def m_oil_sheen(g) = g | mat("bridge_glass_dark", color=(0.07, 0.08, 0.11), metallic=0.32, roughness=0.14)
+def m_wood_char(g) = g | mat("wood_timber", color=(0.25, 0.17, 0.11), metallic=0.0, roughness=0.90)
+def m_steel_rust(g) = g | mat("hull_oxide_red", color=(0.44, 0.18, 0.12), metallic=0.40, roughness=0.74)
+def m_steel_grey(g) = g | mat("kure_naval_grey", color=(0.30, 0.33, 0.35), metallic=0.70, roughness=0.56)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.80, roughness=0.52)
+
+# 1. Outer glossy oil sheen film resting flat at z = 0.0 (height 0.012m)
+_sheen_poly = [
+    (-1.72, -0.35), (-1.42, -0.96), (-0.68, -1.28), (0.28, -1.16),
+    (1.18, -0.82), (1.74, -0.18), (1.58, 0.64), (0.94, 1.18),
+    (0.12, 1.32), (-0.78, 1.10), (-1.48, 0.62)
+]
+oil_sheen_outer = extrude2d(_sheen_poly, 0.0, 0.012) | m_oil_sheen()
+
+# 2. Inner thick dark crude oil pool (height 0.022m)
+_core_poly = [
+    (-1.26, -0.22), (-0.98, -0.74), (-0.28, -0.94), (0.48, -0.78),
+    (1.12, -0.32), (1.22, 0.32), (0.68, 0.78), (-0.08, 0.88),
+    (-0.84, 0.64), (-1.22, 0.22)
+]
+oil_pool_core = extrude2d(_core_poly, 0.0, 0.022) | m_oil_core()
+
+# 3. Splintered charred wooden planks scattered on the oil patch
+_pl_1 = extrude2d([(-0.92, -0.10), (0.82, -0.10), (1.02, 0.01), (0.76, 0.11), (-0.86, 0.10)], 0.0, 0.068) | rot(0, 0, 22) | move(-0.56, 0.32, 0.0)
+_pl_2 = extrude2d([(-0.68, -0.09), (0.58, -0.08), (0.74, 0.02), (0.52, 0.09), (-0.64, 0.09)], 0.0, 0.060) | rot(0, 0, -34) | move(0.68, -0.46, 0.0)
+_pl_3 = extrude2d([(-0.52, -0.07), (0.44, -0.07), (0.56, 0.02), (0.38, 0.08), (-0.48, 0.08)], 0.0, 0.052) | rot(0, 0, 74) | move(-0.96, -0.38, 0.0)
+debris_planks = (_pl_1 | add(_pl_2) | add(_pl_3)) | m_wood_char()
+
+# 4. Bent rusted steel hull plate resting partly tilted in the oil
+_hp_1 = extrude2d([(-0.54, -0.32), (0.48, -0.26), (0.62, 0.18), (0.12, 0.42), (-0.46, 0.24)], 0.0, 0.044) | rot(4, -5, 16) | move(0.32, 0.26, 0.0)
+_hp_2 = extrude2d([(-0.26, -0.18), (0.28, -0.14), (0.22, 0.18), (-0.22, 0.20)], 0.0, 0.036) | rot(0, 0, -48) | move(-0.28, -0.62, 0.0)
+hull_plates = (_hp_1 | add(_hp_2)) | align_z0() | m_steel_rust()
+
+# 5. Half-crushed steel oil drum lying sideways in the slick
+_drum_body = cyl(0.24, 0.72, segs=20, axis=y) | scale(1.0, 1.0, 0.76) | move(0.0, 0.0, 0.182)
+_drum_rim1 = cyl(0.252, 0.038, segs=20, axis=y) | scale(1.0, 1.0, 0.76) | move(0.0, -0.34, 0.182)
+_drum_rim2 = cyl(0.252, 0.038, segs=20, axis=y) | scale(1.0, 1.0, 0.76) | move(0.0, 0.02, 0.182)
+_drum_rim3 = cyl(0.252, 0.038, segs=20, axis=y) | scale(1.0, 1.0, 0.76) | move(0.0, 0.34, 0.182)
+crushed_drum = ((_drum_body | add(_drum_rim1) | add(_drum_rim2) | add(_drum_rim3)) | smooth(38) | rot(0, 0, -42) | move(0.84, 0.32, 0.0)) | align_z0() | m_steel_grey()
+
+# 6. Severed iron pipe stub & scattered bolts/scrap
+_pipe = cyl(0.058, 0.88, segs=14, axis=y, at=(0.0, 0.0, 0.058)) | add(cyl(0.092, 0.034, segs=14, axis=y, at=(0.0, -0.42, 0.058))) | rot(0, 0, 18) | move(-0.32, -0.10, 0.0)
+_scrap_bar = box(0.68, 0.068, 0.048, at=(0.14, 0.82, 0.024)) | rot(0, 0, -14)
+scrap_iron = (_pipe | add(_scrap_bar)) | m_iron()
+
+assert grounded(oil_sheen_outer, z=0.0), "oil_sheen_outer must rest on z=0.0"
+assert grounded(oil_pool_core, z=0.0), "oil_pool_core must rest on z=0.0"
+assert grounded(crushed_drum, z=0.0), "crushed_drum must rest on z=0.0"
+assert grounded(hull_plates, z=0.0), "hull_plates must rest on z=0.0"

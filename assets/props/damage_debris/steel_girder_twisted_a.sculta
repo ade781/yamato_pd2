@@ -1,0 +1,72 @@
+# Twisted Steel Girder A (~4.5m x 1.45m x 0.92m)
+# Buckled/twisted battleship H-beam & open lattice truss girder lying on the ground
+# Resting cleanly at z = 0.0, Z-up, +Y forward
+
+units("m")
+
+def m_armor_grey(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_kure_grey(g) = g | mat("kure_naval_grey", color=(0.31, 0.34, 0.38), metallic=0.60, roughness=0.58)
+def m_scorched(g) = g | mat("hull_scorched", color=(0.11, 0.10, 0.10), metallic=0.36, roughness=0.88)
+def m_iron_rust(g) = g | mat("forged_anchor_iron", color=(0.28, 0.17, 0.13), metallic=0.54, roughness=0.76)
+
+# Helper: one H-beam segment aligned along Y with center web, top/bottom flanges, and local stiffener
+def h_seg(len_y, w, h, fl_t, web_t, pitch, roll, yaw, mx, my, mz) = (
+    box(web_t, len_y, h - fl_t, at=(0.0, 0.0, 0.0))
+    | add(box(w, len_y, fl_t, at=(0.0, 0.0,  (h - fl_t) * 0.5)))
+    | add(box(w, len_y, fl_t, at=(0.0, 0.0, -(h - fl_t) * 0.5)))
+    | rot(pitch, roll, yaw)
+    | move(mx, my, mz)
+)
+
+# 5 progressively twisted & buckled H-beam segments running from y = -2.1 to y = +2.2
+# Segment 0 (rear -Y) rests flat on ground (z = 0.0..0.44 -> center at z = 0.22)
+_g0 = h_seg(1.02, 0.34, 0.44, 0.055, 0.055, 0, 0, 4, -0.18, -1.68, 0.22)
+# Segment 1 starts twisting & lifting
+_g1 = h_seg(1.02, 0.34, 0.44, 0.055, 0.055, 10, 14, -6, -0.06, -0.78, 0.29)
+# Segment 2 buckled apex (peak twist & kink)
+_g2 = h_seg(1.06, 0.34, 0.44, 0.055, 0.055, 6, 36, -18, 0.12, 0.14, 0.42)
+# Segment 3 drops back toward ground with opposite yaw
+_g3 = h_seg(1.02, 0.34, 0.44, 0.055, 0.055, -12, 58, -10, 0.30, 1.02, 0.34)
+# Segment 4 front end twisted near-sideways resting back on z = 0.0..0.38
+_g4 = h_seg(0.98, 0.34, 0.44, 0.055, 0.055, -4, 78, 6, 0.34, 1.84, 0.21)
+
+girder_main = (_g0 | add(_g1) | add(_g2) | add(_g3) | add(_g4)) | m_armor_grey()
+
+# Web stiffener gussets & bolted splice plates at segment joints
+_sp0 = box(0.38, 0.22, 0.46) | rot(4, 7, -1) | move(-0.12, -1.22, 0.24)
+_sp1 = box(0.38, 0.22, 0.46) | rot(8, 25, -12) | move(0.04, -0.32, 0.36)
+_sp2 = box(0.38, 0.22, 0.46) | rot(-3, 47, -14) | move(0.22, 0.58, 0.38)
+_sp3 = box(0.38, 0.22, 0.46) | rot(-8, 68, -2) | move(0.33, 1.44, 0.26)
+
+# Heavy end-connection flange plates with mounting bolt holes/studs
+_end_rear = box(0.46, 0.065, 0.56) | rot(0, 0, 4) | move(-0.22, -2.18, 0.28)
+_end_front = box(0.54, 0.065, 0.46) | rot(-4, 0, 6) | move(0.30, 2.32, 0.23)
+
+splice_plates = (_sp0 | add(_sp1) | add(_sp2) | add(_sp3) | add(_end_rear) | add(_end_front)) | m_kure_grey()
+
+# Secondary parallel lower chord rail & diagonal truss struts (open lattice bay along mid section)
+_strut_1 = box(0.075, 0.88, 0.075) | rot(26, 12, -38) | move(-0.34, -0.58, 0.26)
+_strut_2 = box(0.075, 0.82, 0.075) | rot(-18, -8, 34) | move(-0.30, 0.02, 0.34)
+_strut_3 = box(0.075, 0.78, 0.075) | rot(14, 18, -42) | move(0.56, 0.42, 0.32)
+# Snapped truss strut sticking out upward near the buckled apex
+_strut_snap = box(0.065, 0.68, 0.065) | rot(38, 22, -28) | move(-0.22, 0.42, 0.64)
+# Broken lower flange tie bar resting flat on ground supporting the side truss
+_tie_bar = box(0.11, 1.85, 0.065, at=(-0.56, -0.28, 0.033)) | rot(0, 0, -6)
+
+truss_struts = (_strut_1 | add(_strut_2) | add(_strut_3) | add(_strut_snap) | add(_tie_bar)) | m_iron_rust()
+
+# Scorched blast soot around buckled center knee
+_sc_apex = box(0.42, 0.84, 0.48) | rot(6, 36, -18) | move(0.12, 0.14, 0.42)
+scorch_knee = _sc_apex | m_scorched()
+
+# Rivet studs on end plates and splice plates
+_rivs_rear = [
+    cyl(0.024, 0.035, segs=6, axis=y, at=(rx, -2.22, rz))
+    for rx in [-0.36, -0.08] for rz in [0.12, 0.28, 0.44]
+]
+_rivs_front = [
+    cyl(0.024, 0.035, segs=6, axis=y, at=(rx, 2.36, rz))
+    for rx in [0.12, 0.48] for rz in [0.10, 0.23, 0.36]
+]
+end_bolts = (add(_rivs_rear) | add(_rivs_front)) | m_iron_rust()
+
