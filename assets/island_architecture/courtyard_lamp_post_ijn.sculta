@@ -1,0 +1,65 @@
+# ==============================================================================
+# Classic IJN Courtyard Lamp Post (courtyard_lamp_post_ijn)
+# ~0.76m x 0.76m x 3.68m | Z-up, +Y front, grounded z=0.0
+# Cast-iron pedestal lamp post with brass plaque & pagoda-style lantern head
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.40)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.20, 0.21, 0.23), metallic=0.72, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_glass(g)  = g | mat("lantern_glass",      color=(0.95, 0.84, 0.54), metallic=0.04, roughness=0.18)
+
+# 1. Grounded concrete footing & bolted cast-iron flange plate (z=0.0)
+_foot_1 = box(0.76, 0.76, 0.12, at=(0.0, 0.0, 0.06)) | m_conc()
+_foot_2 = box(0.58, 0.58, 0.12, at=(0.0, 0.0, 0.18)) | m_conc()
+_flange = cyl(0.24, 0.05, segs=8, z0=0.24) | m_iron()
+_b1 = cyl(0.022, 0.035, segs=6, z0=0.28, at=( 0.16,  0.16, 0.0)) | m_brass()
+_b2 = cyl(0.022, 0.035, segs=6, z0=0.28, at=(-0.16,  0.16, 0.0)) | m_brass()
+_b3 = cyl(0.022, 0.035, segs=6, z0=0.28, at=( 0.16, -0.16, 0.0)) | m_brass()
+_b4 = cyl(0.022, 0.035, segs=6, z0=0.28, at=(-0.16, -0.16, 0.0)) | m_brass()
+plinth_base = _foot_1 | add(_foot_2) | add(_flange) | add(_b1) | add(_b2) | add(_b3) | add(_b4)
+
+# 2. Ornate tapered cast-iron column via revolve()
+_col_prof = [
+    (0.00, 0.28), (0.21, 0.28), (0.19, 0.36), (0.14, 0.44),
+    (0.14, 0.86), (0.165, 0.90), (0.115, 0.96), (0.105, 1.04),
+    (0.090, 2.05), (0.125, 2.09), (0.082, 2.14), (0.072, 2.86),
+    (0.115, 2.94), (0.160, 3.00), (0.00, 3.00)
+]
+_shaft = revolve(_col_prof, segs=16) | m_iron()
+_ring_1 = torus(0.112, 0.018, segs=16, rings=8) | move(0.0, 0.0, 0.98) | m_brass()
+_ring_2 = torus(0.092, 0.016, segs=16, rings=8) | move(0.0, 0.0, 2.09) | m_brass()
+_plaque = box(0.14, 0.04, 0.22, at=(0.0, 0.135, 0.66)) | m_brass()
+post_column = _shaft | add(_ring_1) | add(_ring_2) | add(_plaque)
+
+# 3. Classic horizontal ladder rest bar with ball finials
+_arm_bar = cyl(0.024, 0.70, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 2.74) | m_dark()
+_fin_l = sphere(0.044, segs=12, rings=10) | move(-0.37, 0.0, 2.74) | m_brass()
+_fin_r = sphere(0.044, segs=12, rings=10) | move( 0.37, 0.0, 2.74) | m_brass()
+_collar = cyl(0.095, 0.07, segs=12, z0=2.705) | m_iron()
+cross_bar = _arm_bar | add(_fin_l) | add(_fin_r) | add(_collar)
+
+# 4. Lantern cage frame & pagoda-style stepped hipped cap
+_tray = cyl(0.19, 0.055, segs=4, z0=2.99) | rot(0, 0, 45) | m_iron()
+_r_fl = box(0.028, 0.028, 0.40) | rot( 0,  0, 45) | move( 0.155,  0.155, 3.22) | m_iron()
+_r_fr = box(0.028, 0.028, 0.40) | rot( 0,  0, 45) | move(-0.155,  0.155, 3.22) | m_iron()
+_r_bl = box(0.028, 0.028, 0.40) | rot( 0,  0, 45) | move( 0.155, -0.155, 3.22) | m_iron()
+_r_br = box(0.028, 0.028, 0.40) | rot( 0,  0, 45) | move(-0.155, -0.155, 3.22) | m_iron()
+_top_rim = box(0.40, 0.40, 0.045, at=(0.0, 0.0, 3.43)) | m_iron()
+_roof_1 = cone(0.36, 0.15, 0.13, segs=4, z0=3.45) | rot(0, 0, 45) | m_dark()
+_roof_2 = cone(0.18, 0.04, 0.09, segs=4, z0=3.58) | rot(0, 0, 45) | m_iron()
+_finial_top = sphere(0.038, segs=12, rings=8) | move(0.0, 0.0, 3.68) | m_brass()
+lantern_cage = (
+    _tray | add(_r_fl) | add(_r_fr) | add(_r_bl) | add(_r_br)
+    | add(_top_rim) | add(_roof_1) | add(_roof_2) | add(_finial_top)
+)
+
+# 5. Warm glowing inner lantern glass enclosure
+_g_body = box(0.24, 0.24, 0.34, at=(0.0, 0.0, 3.22)) | m_glass()
+lantern_glass = _g_body
+
+assert grounded(plinth_base, z=0.0), "courtyard_lamp_post_ijn plinth must rest at z=0.0"

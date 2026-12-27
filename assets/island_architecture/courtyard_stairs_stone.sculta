@@ -1,0 +1,98 @@
+# ==============================================================================
+# Courtyard Stone Stairs with Cheek Walls (courtyard_stairs_stone)
+# ~3.4m x 4.2m x 1.85m | Z-up, ascends toward +Y, grounded z=0.0
+# Animated nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_stone(g)  = g | mat("stone_ashlar_light",color=(0.64, 0.62, 0.57), metallic=0.02, roughness=0.87)
+def m_dark(g)   = g | mat("armor_belt_grey",   color=(0.39, 0.40, 0.39), metallic=0.04, roughness=0.90)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.58, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.28)
+
+# 1. Grounded solid stepped foundation core & 8 stone treads + upper landing
+# Bottom step starts at y = -1.60, each tread run = 0.34, rise = 0.18
+# Top landing: y = +1.12 to +2.10, z = 1.44
+_steps_core = [
+    box(2.48, 0.36 + (7 - i) * 0.34, 0.18,
+        at=(0.0, -1.42 + i * 0.34 + (7 - i) * 0.17, 0.09 + i * 0.18))
+    | m_conc()
+    for i in range(8)
+]
+_nosings = [
+    box(2.50, 0.38, 0.055, at=(0.0, -1.44 + i * 0.34, 0.165 + i * 0.18))
+    | bevel("all", 0.012, segs=1)
+    | m_stone()
+    for i in range(8)
+]
+_landing_core = box(2.48, 1.00, 1.44, at=(0.0, 1.60, 0.72)) | m_conc()
+_landing_top  = box(2.52, 1.04, 0.06, at=(0.0, 1.60, 1.42)) | bevel("all", 0.015, segs=1) | m_stone()
+
+stair_body = _steps_core[0] | add(_steps_core[1:]) | add(_nosings) | add(_landing_core) | add(_landing_top) | align_z0(0.0)
+
+# 2. Sloped flanking cheek walls (pipi tembok) at x = ±1.46
+_cw_poly = [(-1.60, 0.0), (2.10, 0.0), (2.10, 1.72), (1.08, 1.72), (-1.60, 0.56)]
+_cheek_l = extrude2d(_cw_poly, -1.68, -1.24) | rot(90, 0, 90) | m_conc()
+_cheek_r = extrude2d(_cw_poly,  1.24,  1.68) | rot(90, 0, 90) | m_conc()
+
+# Sloped overhanging coping caps on cheek walls
+_cap_poly = [(-1.64, 0.56), (1.10, 1.73), (1.10, 1.84), (-1.64, 0.67)]
+_cap_l = extrude2d(_cap_poly, -1.73, -1.19) | rot(90, 0, 90) | m_stone()
+_cap_r = extrude2d(_cap_poly,  1.19,  1.73) | rot(90, 0, 90) | m_stone()
+_lcap_l = box(0.54, 1.08, 0.10, at=(-1.46, 1.60, 1.76)) | bevel("all", 0.018, segs=1) | m_stone()
+_lcap_r = box(0.54, 1.08, 0.10, at=( 1.46, 1.60, 1.76)) | bevel("all", 0.018, segs=1) | m_stone()
+
+# Dark plinth reveal band along base of cheek walls
+_plinth_l = box(0.50, 3.74, 0.16, at=(-1.46, 0.25, 0.08)) | m_dark()
+_plinth_r = box(0.50, 3.74, 0.16, at=( 1.46, 0.25, 0.08)) | m_dark()
+
+cheek_walls = (
+    _cheek_l | add(_cheek_r) | add(_cap_l) | add(_cap_r)
+    | add(_lcap_l) | add(_lcap_r) | add(_plinth_l) | add(_plinth_r)
+)
+
+# 3. Terminal square piers at bottom (y = -1.66) and top (y = +1.96)
+_bot_piers = [
+    box(0.56, 0.56, 0.88, at=(sx * 1.46, -1.66, 0.44)) | bevel("all", 0.025, segs=1) | m_conc()
+    for sx in [-1, 1]
+]
+_bot_caps = [
+    box(0.66, 0.66, 0.10, at=(sx * 1.46, -1.66, 0.91)) | bevel("all", 0.022, segs=1) | m_stone()
+    for sx in [-1, 1]
+]
+_bot_finials = [
+    cone(0.24, 0.06, 0.09, segs=4, z0=0.0) | rot(0, 0, 45) | move(sx * 1.46, -1.66, 0.96) | m_stone()
+    for sx in [-1, 1]
+]
+# Low bronze/iron accent plates on bottom pier faces
+_pier_plaques = [
+    box(0.24, 0.03, 0.24, at=(sx * 1.46, -1.945, 0.56)) | m_brass()
+    for sx in [-1, 1]
+]
+
+_top_piers = [
+    box(0.56, 0.56, 1.94, at=(sx * 1.46, 1.92, 0.97)) | bevel("all", 0.025, segs=1) | m_conc()
+    for sx in [-1, 1]
+]
+_top_caps = [
+    box(0.66, 0.66, 0.10, at=(sx * 1.46, 1.92, 1.97)) | bevel("all", 0.022, segs=1) | m_stone()
+    for sx in [-1, 1]
+]
+
+# Simple iron center handrail rising along middle of stairs
+_hr_posts = [
+    cyl(0.032, 0.88, segs=10, z0=0.14 + py_i * 0.54, at=(0.0, -1.42 + py_i * 1.02, 0.0)) | m_iron()
+    for py_i in range(3)
+]
+_hr_rail = cyl(0.028, 2.48, segs=10) | rot(-62.1, 0, 0) | move(0.0, -0.40, 1.56) | m_iron()
+
+piers_and_rail = (
+    _bot_piers[0] | add(_bot_piers[1:]) | add(_bot_caps) | add(_bot_finials)
+    | add(_pier_plaques) | add(_top_piers) | add(_top_caps)
+    | add(_hr_posts) | add(_hr_rail)
+)
+
+assert grounded(stair_body, z=0.0), "courtyard_stairs_stone must rest at z=0.0"

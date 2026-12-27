@@ -1,0 +1,78 @@
+# ==============================================================================
+# Japanese Naval Base Bicycle Parking Shelter (bicycle_shelter_shed)
+# ~9.6m x 3.2m x 2.55m | Z-up, +Y open entry side, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.24, 0.26, 0.28), metallic=0.78, roughness=0.45)
+def m_tin(g)    = g | mat("corrugated_tin",     color=(0.44, 0.46, 0.45), metallic=0.60, roughness=0.52)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.46, 0.36, 0.25), metallic=0.04, roughness=0.84)
+def m_bike(g)   = g | mat("bike_frame_black",   color=(0.14, 0.15, 0.16), metallic=0.75, roughness=0.38)
+def m_tire(g)   = g | mat("rubber_tire",        color=(0.10, 0.10, 0.10), metallic=0.02, roughness=0.90)
+def m_chrome(g) = g | mat("chrome_metal",       color=(0.76, 0.78, 0.80), metallic=0.90, roughness=0.22)
+
+# 1. Concrete parking pad with chamfered front curb (grounded at z=0.0)
+_pad = box(9.8, 3.4, 0.16, at=(0.0, 0.0, 0.08)) | bevel("all", 0.02, segs=1)
+_stop_bar = box(9.2, 0.16, 0.10, at=(0.0, -1.28, 0.21)) | bevel("all", 0.02, segs=1)
+foundation = _pad | add(_stop_bar) | m_conc() | align_z0(0.0)
+
+# 2. Steel/timber tubular canopy columns, beams, knee braces & low rear windbreak
+_col_xs = [-4.4, -1.45, 1.45, 4.4]
+_cols_f = [cyl(0.075, 2.24, segs=12, z0=0.16, at=(cx,  1.20, 0.0)) | m_steel() for cx in _col_xs]
+_cols_b = [cyl(0.075, 1.88, segs=12, z0=0.16, at=(cx, -1.20, 0.0)) | m_steel() for cx in _col_xs]
+_bases_f = [box(0.24, 0.24, 0.06, at=(cx,  1.20, 0.19)) | m_steel() for cx in _col_xs]
+_bases_b = [box(0.24, 0.24, 0.06, at=(cx, -1.20, 0.19)) | m_steel() for cx in _col_xs]
+_beam_f = box(9.2, 0.14, 0.14, at=(0.0,  1.20, 2.38)) | m_steel()
+_beam_b = box(9.2, 0.14, 0.14, at=(0.0, -1.20, 2.02)) | m_steel()
+_rafters = [
+    box(0.10, 3.15, 0.12) | rot(8.5, 0, 0) | move(cx, 0.0, 2.26) | m_steel()
+    for cx in [-4.4, -2.92, -1.45, 0.0, 1.45, 2.92, 4.4]
+]
+# Timber rear windbreak panel (grounded on pad) & low side guard rails so bikes stay visible
+_back_panel = box(8.8, 0.08, 1.38, at=(0.0, -1.24, 0.85)) | m_wood()
+_side_l = box(0.08, 2.38, 0.10, at=(-4.44, 0.0, 0.88)) | m_steel()
+_side_r = box(0.08, 2.38, 0.10, at=( 4.44, 0.0, 0.88)) | m_steel()
+
+shelter_frame = (
+    add(_cols_f) | add(_cols_b) | add(_bases_f) | add(_bases_b)
+    | add(_beam_f) | add(_beam_b) | add(_rafters)
+    | add(_back_panel) | add(_side_l) | add(_side_r)
+)
+
+# 3. Mono-pitch sloped corrugated tin canopy roof
+_roof_sheet = box(9.9, 3.55, 0.09) | rot(8.5, 0, 0) | move(0.0, 0.0, 2.34) | m_tin()
+_roof_ribs = [
+    box(0.06, 3.58, 0.07) | rot(8.5, 0, 0) | move(-4.5 + i * 0.75, 0.0, 2.40) | m_steel()
+    for i in range(13)
+]
+_fascia_f = box(9.95, 0.08, 0.16, at=(0.0, 1.74, 2.54)) | m_steel()
+shelter_roof = _roof_sheet | add(_roof_ribs) | add(_fascia_f)
+
+# 4. Steel floor rail bicycle rack with 12 U-shaped wheel hoops
+_rail_f = box(8.6, 0.06, 0.06, at=(0.0, -0.45, 0.19)) | m_steel()
+_rail_b = box(8.6, 0.06, 0.06, at=(0.0, -1.05, 0.19)) | m_steel()
+_hoops = [
+    torus(0.24, 0.022, segs=12, rings=8) | rot(0, 90, 0) | move(-3.85 + i * 0.70, -0.75, 0.34) | m_steel()
+    for i in range(12)
+]
+wheel_rack = _rail_f | add(_rail_b) | add(_hoops)
+
+# 5. Two simplified parked base utility bicycles for scale & storytelling
+def _parked_bike(bx) = (
+    # Tires (rear y=-0.92, front y=0.05)
+    (torus(0.32, 0.032, segs=16, rings=8) | rot(0, 90, 0) | move(bx, -0.82, 0.48) | m_tire())
+    | add(torus(0.32, 0.032, segs=16, rings=8) | rot(0, 90, 0) | move(bx, 0.22, 0.48) | m_tire())
+    # Frame tubes
+    | add(tube([(bx, -0.82, 0.48), (bx, -0.30, 0.90), (bx, 0.16, 0.96), (bx, 0.22, 0.48)], r=0.022, segs=8) | m_bike())
+    | add(tube([(bx, -0.82, 0.48), (bx, -0.26, 0.46), (bx, 0.16, 0.96)], r=0.022, segs=8) | m_bike())
+    | add(tube([(bx, -0.26, 0.46), (bx, -0.32, 1.00)], r=0.022, segs=8) | m_bike())
+    # Handlebars & seat
+    | add(tube([(bx - 0.24, 0.16, 1.04), (bx, 0.16, 1.04), (bx + 0.24, 0.16, 1.04)], r=0.018, segs=8) | m_chrome())
+    | add(box(0.14, 0.24, 0.06, at=(bx, -0.32, 1.02)) | m_bike())
+)
+parked_bicycles = _parked_bike(-1.75) | add(_parked_bike(2.45))
+
+assert grounded(foundation, z=0.0), "bicycle shelter foundation must rest at z=0.0"

@@ -1,0 +1,139 @@
+# ==============================================================================
+# Imperial Japanese Naval HQ Building 2F (naval_hq_building_2f)
+# ~18.4m x 10.6m x 10.8m | Z-up, +Y front, grounded z=0.0
+# Animated nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.64, 0.62, 0.57), metallic=0.02, roughness=0.90)
+def m_plinth(g) = g | mat("armor_belt_grey",  color=(0.40, 0.40, 0.39), metallic=0.04, roughness=0.88)
+def m_trim(g)   = g | mat("kure_naval_grey",  color=(0.50, 0.51, 0.49), metallic=0.05, roughness=0.82)
+def m_roof(g)   = g | mat("boot_topping_dark",color=(0.18, 0.20, 0.22), metallic=0.14, roughness=0.68)
+def m_ridge(g)  = g | mat("forged_anchor_iron",color=(0.13, 0.14, 0.16), metallic=0.32, roughness=0.55)
+def m_wood(g)   = g | mat("wood_timber",      color=(0.30, 0.21, 0.14), metallic=0.04, roughness=0.78)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.08, 0.13, 0.16), metallic=0.28, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.84, roughness=0.30)
+def m_gold(g)   = g | mat("imperial_gold",    color=(0.88, 0.72, 0.22), metallic=0.90, roughness=0.24)
+
+# 1. Ashlar plinth & wide front monumental steps (z=0.0..0.75)
+_base = box(17.8, 9.8, 0.75, at=(0.0, 0.0, 0.375)) | bevel("all", 0.04, segs=1) | m_plinth()
+_step1 = box(5.4, 2.2, 0.25, at=(0.0, 5.45, 0.125)) | m_plinth()
+_step2 = box(5.1, 1.7, 0.50, at=(0.0, 5.20, 0.25)) | m_plinth()
+_step3 = box(4.8, 1.2, 0.75, at=(0.0, 4.95, 0.375)) | m_plinth()
+_cheeks = [
+    box(0.38, 1.85, 0.82, at=(sx * 2.68, 5.30, 0.41)) | bevel("all", 0.03, segs=1) | m_trim()
+    for sx in [-1, 1]
+]
+foundation = _base | add(_step1) | add(_step2) | add(_step3) | add(_cheeks) | align_z0(0.0)
+
+# 2. Main 2-story masonry body, belt courses, cornice & pilasters (z=0.75..7.55)
+_hull_1f = box(17.0, 9.0, 3.35, at=(0.0, 0.0, 2.425)) | bevel("all", 0.04, segs=1) | m_conc()
+_belt_mid = box(17.42, 9.42, 0.24, at=(0.0, 0.0, 4.15)) | bevel("all", 0.03, segs=1) | m_trim()
+_hull_2f = box(16.9, 8.9, 3.10, at=(0.0, 0.0, 5.75)) | bevel("all", 0.04, segs=1) | m_conc()
+_cornice = box(17.56, 9.56, 0.30, at=(0.0, 0.0, 7.40)) | bevel("all", 0.04, segs=1) | m_trim()
+
+_pilaster_xs = [-8.42, -5.6, -2.8, 2.8, 5.6, 8.42]
+_pilasters_f = [box(0.34, 0.24, 6.55, at=(px, 4.52, 4.02)) | m_trim() for px in _pilaster_xs]
+_pilasters_b = [box(0.34, 0.24, 6.55, at=(px, -4.52, 4.02)) | m_trim() for px in _pilaster_xs]
+_pilasters_s = [
+    box(0.24, 0.34, 6.55, at=(sx * 8.52, py, 4.02)) | m_trim()
+    for sx in [-1, 1] for py in [-4.42, -1.5, 1.5, 4.42]
+]
+
+# Windows front/back (1F & 2F) + sides
+_wx_f = [-7.0, -4.2, 4.2, 7.0]
+_win_1f_f = [box(1.22, 0.14, 1.65, at=(wx, 4.51, 2.38)) | m_glass() for wx in _wx_f]
+_sill_1f_f = [box(1.42, 0.24, 0.14, at=(wx, 4.56, 1.52)) | m_trim() for wx in _wx_f]
+_lin_1f_f = [box(1.44, 0.24, 0.18, at=(wx, 4.56, 3.26)) | m_trim() for wx in _wx_f]
+
+_wx_2f_f = [-7.0, -4.2, -1.45, 0.0, 1.45, 4.2, 7.0]
+_win_2f_f = [box(1.12, 0.14, 1.58, at=(wx, 4.46, 5.72)) | m_glass() for wx in _wx_2f_f]
+_sill_2f_f = [box(1.30, 0.24, 0.14, at=(wx, 4.51, 4.90)) | m_trim() for wx in _wx_2f_f]
+_lin_2f_f = [box(1.34, 0.24, 0.18, at=(wx, 4.51, 6.56)) | m_trim() for wx in _wx_2f_f]
+
+_wx_b = [-7.0, -4.2, -1.45, 1.45, 4.2, 7.0]
+_win_1f_b = [box(1.18, 0.14, 1.60, at=(wx, -4.51, 2.38)) | m_glass() for wx in _wx_b]
+_win_2f_b = [box(1.12, 0.14, 1.55, at=(wx, -4.46, 5.72)) | m_glass() for wx in _wx_b]
+_sill_b = [box(1.36, 0.22, 0.14, at=(wx, -4.56, z)) | m_trim() for wx in _wx_b for z in [1.54, 4.90]]
+
+_wy_s = [-2.95, 0.0, 2.95]
+_win_s = [box(0.14, 1.18, 1.56, at=(sx * 8.51, wy, z)) | m_glass() for sx in [-1, 1] for wy in _wy_s for z in [2.38, 5.72]]
+_sill_s = [box(0.24, 1.36, 0.14, at=(sx * 8.56, wy, z)) | m_trim() for sx in [-1, 1] for wy in _wy_s for z in [1.56, 4.90]]
+
+# Door recess frame on front (+Y)
+_door_frame_top = box(2.56, 0.28, 0.26, at=(0.0, 4.56, 3.22)) | m_trim()
+_door_jamb_l = box(0.24, 0.28, 2.40, at=(-1.16, 4.56, 1.95)) | m_trim()
+_door_jamb_r = box(0.24, 0.28, 2.40, at=( 1.16, 4.56, 1.95)) | m_trim()
+_door_back = box(2.12, 0.12, 2.36, at=(0.0, 4.46, 1.93)) | m_glass()
+
+main_body = (
+    _hull_1f | add(_belt_mid) | add(_hull_2f) | add(_cornice)
+    | add(_pilasters_f) | add(_pilasters_b) | add(_pilasters_s)
+    | add(_win_1f_f) | add(_sill_1f_f) | add(_lin_1f_f)
+    | add(_win_2f_f) | add(_sill_2f_f) | add(_lin_2f_f)
+    | add(_win_1f_b) | add(_win_2f_b) | add(_sill_b)
+    | add(_win_s) | add(_sill_s)
+    | add(_door_frame_top) | add(_door_jamb_l) | add(_door_jamb_r) | add(_door_back)
+)
+
+# 3. Grand front entrance portico, pediment & imperial emblem (+Y)
+_port_deck = box(4.9, 1.35, 0.14, at=(0.0, 5.15, 0.82)) | m_trim()
+_cols = [cyl(0.22, 3.10, segs=16, z0=0.82, at=(cx, 5.45, 0.0)) | m_trim() for cx in [-2.05, -1.08, 1.08, 2.05]]
+_col_caps = [box(0.56, 0.56, 0.16, at=(cx, 5.45, 3.92)) | m_trim() for cx in [-2.05, -1.08, 1.08, 2.05]]
+_col_bases = [box(0.56, 0.56, 0.18, at=(cx, 5.45, 0.90)) | m_plinth() for cx in [-2.05, -1.08, 1.08, 2.05]]
+_entablature = box(5.2, 1.65, 0.42, at=(0.0, 5.20, 4.18)) | bevel("all", 0.04, segs=1) | m_trim()
+_emblem_ring = torus(0.32, 0.05, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 6.03, 4.18) | m_brass()
+_emblem_core = cyl(0.26, 0.08, segs=16, axis=y, at=(0.0, 6.02, 4.18)) | m_gold()
+_lanterns = [
+    sphere(0.14, segs=12, rings=8) | move(sx * 1.48, 4.78, 2.68) | m_brass()
+    for sx in [-1, 1]
+]
+portico = (
+    _port_deck | add(_cols) | add(_col_caps) | add(_col_bases)
+    | add(_entablature) | add(_emblem_ring) | add(_emblem_core) | add(_lanterns)
+)
+
+# 4. Japanese hipped kawara tiled roof, ridge beam & end caps (z=7.45..10.85)
+_roof_loft = loft([
+    (7.45, [(-9.55, -5.55), (9.55, -5.55), (9.55, 5.55), (-9.55, 5.55)]),
+    (8.65, [(-7.45, -3.55), (7.45, -3.55), (7.45, 3.55), (-7.45, 3.55)]),
+    (10.35, [(-4.85, -0.45), (4.85, -0.45), (4.85, 0.45), (-4.85, 0.45)]),
+]) | bevel("all", 0.03, segs=1) | m_roof()
+_ridge_beam = box(10.1, 0.42, 0.40, at=(0.0, 0.0, 10.52)) | bevel("all", 0.04, segs=1) | m_ridge()
+_onigawara = [
+    box(0.32, 0.56, 0.62, at=(sx * 5.05, 0.0, 10.62)) | bevel("all", 0.04, segs=1) | m_ridge()
+    for sx in [-1, 1]
+]
+_eave_fascia = box(18.6, 10.6, 0.20, at=(0.0, 0.0, 7.45)) | m_ridge()
+# Central front gable dormer tucked cleanly into front hip slope
+_dormer_poly = [(-1.95, 7.50), (1.95, 7.50), (0.0, 9.15)]
+_dormer = extrude2d(_dormer_poly, -1.60, 0.30) | rot(90, 0, 0) | move(0.0, 4.30, 0.0) | m_trim()
+_dormer_roof = extrude2d([(-2.22, 7.45), (0.0, 9.38), (2.22, 7.45), (2.22, 7.66), (0.0, 9.60), (-2.22, 7.66)], -1.75, 0.45) | rot(90, 0, 0) | move(0.0, 4.30, 0.0) | m_roof()
+_dormer_crest = cyl(0.28, 0.10, segs=16, axis=y, at=(0.0, 4.65, 8.22)) | m_gold()
+# Roof ventilation cupolas
+_vents = [
+    box(0.82, 0.82, 0.55, at=(vx, -0.8, 9.95)) | m_trim() for vx in [-3.4, 3.4]
+] + [
+    box(1.02, 1.02, 0.16, at=(vx, -0.8, 10.28)) | m_ridge() for vx in [-3.4, 3.4]
+]
+kawara_roof = (
+    _roof_loft | add(_ridge_beam) | add(_onigawara) | add(_eave_fascia)
+    | add(_dormer) | add(_dormer_roof) | add(_dormer_crest) | add(_vents)
+)
+
+# 5. SEPARATE ANIMATED NODES: Double Entrance Doors (`door_hinge_l`, `door_hinge_r`)
+_dl_leaf = box(1.00, 0.10, 2.34, at=(-0.52, 4.58, 1.92)) | bevel("all", 0.015, segs=1) | m_wood()
+_dl_panel = box(0.72, 0.13, 0.92, at=(-0.52, 4.60, 1.48)) | m_wood()
+_dl_glass = box(0.68, 0.13, 0.72, at=(-0.52, 4.60, 2.52)) | m_glass()
+_dl_handle = cyl(0.028, 0.24, segs=10, z0=1.78, at=(-0.12, 4.66, 0.0)) | m_brass()
+door_hinge_l = _dl_leaf | add(_dl_panel) | add(_dl_glass) | add(_dl_handle) | pivot((-1.02, 4.58, 0.75))
+
+_dr_leaf = box(1.00, 0.10, 2.34, at=(0.52, 4.58, 1.92)) | bevel("all", 0.015, segs=1) | m_wood()
+_dr_panel = box(0.72, 0.13, 0.92, at=(0.52, 4.60, 1.48)) | m_wood()
+_dr_glass = box(0.68, 0.13, 0.72, at=(0.52, 4.60, 2.52)) | m_glass()
+_dr_handle = cyl(0.028, 0.24, segs=10, z0=1.78, at=(0.12, 4.66, 0.0)) | m_brass()
+door_hinge_r = _dr_leaf | add(_dr_panel) | add(_dr_glass) | add(_dr_handle) | pivot((1.02, 4.58, 0.75))
+
+assert grounded(foundation, z=0.0), "naval_hq_building_2f foundation must rest at z=0.0"

@@ -1,0 +1,120 @@
+# ==============================================================================
+# Concrete Entry Step Canopy Porch (entry_step_canopy_porch)
+# ~4.5m x 3.1m x 3.9m tall | Z-up, +Y front steps, -Y building attachment, grounded z=0.0
+# Concrete porch steps, stone cheek walls, twin square pillars & kawara tiled canopy
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_stone(g)  = g | mat("armor_belt_grey",     color=(0.45, 0.44, 0.42), metallic=0.04, roughness=0.88)
+def m_timber(g) = g | mat("wood_timber",         color=(0.42, 0.32, 0.22), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.27, 0.21, 0.15), metallic=0.04, roughness=0.80)
+def m_tile(g)   = g | mat("hut_tin_roof",        color=(0.24, 0.26, 0.29), metallic=0.22, roughness=0.68)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_lamp(g)   = g | mat("lantern_glass",       color=(0.94, 0.84, 0.58), metallic=0.05, roughness=0.18)
+
+# 1. Grounded concrete landing deck & 4 rising front steps (z=0.0..0.72)
+_landing = box(3.96, 1.48, 0.72, at=(0.0, -0.58, 0.36)) | m_conc()
+_step1 = box(3.40, 1.38, 0.18, at=(0.0,  0.85, 0.09)) | m_conc()
+_step2 = box(3.40, 1.04, 0.18, at=(0.0,  0.68, 0.27)) | m_conc()
+_step3 = box(3.40, 0.70, 0.18, at=(0.0,  0.51, 0.45)) | m_conc()
+_step4 = box(3.40, 0.36, 0.18, at=(0.0,  0.34, 0.63)) | m_conc()
+# Side cheek walls flanking stairs
+_cw_l1 = box(0.28, 1.38, 0.34, at=(-1.84, 0.85, 0.17)) | m_stone()
+_cw_l2 = box(0.28, 1.02, 0.34, at=(-1.84, 0.67, 0.51)) | m_stone()
+_cw_l3 = box(0.28, 0.66, 0.26, at=(-1.84, 0.49, 0.78)) | m_stone()
+_cw_r1 = box(0.28, 1.38, 0.34, at=( 1.84, 0.85, 0.17)) | m_stone()
+_cw_r2 = box(0.28, 1.02, 0.34, at=( 1.84, 0.67, 0.51)) | m_stone()
+_cw_r3 = box(0.28, 0.66, 0.26, at=( 1.84, 0.49, 0.78)) | m_stone()
+# Coping stone caps at front ends of cheek walls
+_cap_l = box(0.34, 0.36, 0.08, at=(-1.84, 1.38, 0.38)) | m_conc()
+_cap_r = box(0.34, 0.36, 0.08, at=( 1.84, 1.38, 0.38)) | m_conc()
+porch_steps = (
+    _landing | add(_step1) | add(_step2) | add(_step3) | add(_step4)
+    | add(_cw_l1) | add(_cw_l2) | add(_cw_l3)
+    | add(_cw_r1) | add(_cw_r2) | add(_cw_r3)
+    | add(_cap_l) | add(_cap_r)
+)
+
+# 2. Brass/iron stair handrails mounted on cheek walls
+_hr_l = tube([(-1.84, 1.36, 0.94), (-1.84, 0.18, 1.48)], r=0.026, segs=10) | m_brass()
+_hs_l1 = cyl(0.022, 0.56, segs=8, z0=0.38, at=(-1.84, 1.36, 0.0)) | m_iron()
+_hs_l2 = cyl(0.022, 0.60, segs=8, z0=0.88, at=(-1.84, 0.22, 0.0)) | m_iron()
+_hr_r = tube([(1.84, 1.36, 0.94), (1.84, 0.18, 1.48)], r=0.026, segs=10) | m_brass()
+_hs_r1 = cyl(0.022, 0.56, segs=8, z0=0.38, at=(1.84, 1.36, 0.0)) | m_iron()
+_hs_r2 = cyl(0.022, 0.60, segs=8, z0=0.88, at=(1.84, 0.22, 0.0)) | m_iron()
+handrails = _hr_l | add(_hs_l1) | add(_hs_l2) | add(_hr_r) | add(_hs_r1) | add(_hs_r2)
+
+# 3. Twin square concrete pillars with molded plinth bases & capitals + rear wall pilasters
+_pb_l = box(0.46, 0.46, 0.22, at=(-1.66, -0.02, 0.83)) | m_stone()
+_pb_r = box(0.46, 0.46, 0.22, at=( 1.66, -0.02, 0.83)) | m_stone()
+_pl_l = box(0.32, 0.32, 1.98, at=(-1.66, -0.02, 1.93)) | m_conc()
+_pl_r = box(0.32, 0.32, 1.98, at=( 1.66, -0.02, 1.93)) | m_conc()
+_pc_l = box(0.44, 0.44, 0.14, at=(-1.66, -0.02, 2.98)) | m_stone()
+_pc_r = box(0.44, 0.44, 0.14, at=( 1.66, -0.02, 2.98)) | m_stone()
+# Rear engaged pilasters (-Y attachment edge)
+_rp_l = box(0.28, 0.24, 2.34, at=(-1.66, -1.20, 1.89)) | m_conc()
+_rp_r = box(0.28, 0.24, 2.34, at=( 1.66, -1.20, 1.89)) | m_conc()
+pillars = (
+    _pb_l | add(_pb_r) | add(_pl_l) | add(_pl_r) | add(_pc_l) | add(_pc_r)
+    | add(_rp_l) | add(_rp_r)
+)
+
+# 4. Timber entablature beams & rafters under canopy
+_beam_f = box(4.10, 0.24, 0.20, at=(0.0, -0.02, 3.12)) | m_dark()
+_beam_b = box(4.10, 0.24, 0.22, at=(0.0, -1.20, 3.14)) | m_dark()
+_beam_l = box(0.20, 1.65, 0.18, at=(-1.66, -0.58, 3.12)) | m_dark()
+_beam_r = box(0.20, 1.65, 0.18, at=( 1.66, -0.58, 3.12)) | m_dark()
+_br_fl = box(0.11, 0.54, 0.11) | rot(-45, 0, 0) | move(-1.66, -0.32, 2.86) | m_timber()
+_br_fr = box(0.11, 0.54, 0.11) | rot(-45, 0, 0) | move( 1.66, -0.32, 2.86) | m_timber()
+_br_il = box(0.54, 0.11, 0.11) | rot(0, -45, 0) | move(-1.38, -0.02, 2.86) | m_timber()
+_br_ir = box(0.54, 0.11, 0.11) | rot(0,  45, 0) | move( 1.38, -0.02, 2.86) | m_timber()
+# Rear vertical support struts & upper ledger beam connecting rear beam to roof peak
+_st_l = box(0.18, 0.18, 0.58, at=(-1.66, -1.20, 3.45)) | m_dark()
+_st_m = box(0.16, 0.16, 0.58, at=( 0.00, -1.20, 3.45)) | m_dark()
+_st_r = box(0.18, 0.18, 0.58, at=( 1.66, -1.20, 3.45)) | m_dark()
+_ledger_top = box(4.10, 0.20, 0.16, at=(0.0, -1.20, 3.68)) | m_dark()
+# Exposed rafter tails along slope connecting rear ledger to front beam
+_rf1 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move(-1.90, -0.32, 3.38) | m_timber()
+_rf2 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move(-1.25, -0.32, 3.38) | m_timber()
+_rf3 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move(-0.62, -0.32, 3.38) | m_timber()
+_rf4 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move( 0.00, -0.32, 3.38) | m_timber()
+_rf5 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move( 0.62, -0.32, 3.38) | m_timber()
+_rf6 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move( 1.25, -0.32, 3.38) | m_timber()
+_rf7 = box(0.08, 2.04, 0.09) | rot(-18.3, 0, 0) | move( 1.90, -0.32, 3.38) | m_timber()
+timber_canopy = (
+    _beam_f | add(_beam_b) | add(_beam_l) | add(_beam_r)
+    | add(_st_l) | add(_st_m) | add(_st_r) | add(_ledger_top)
+    | add(_br_fl) | add(_br_fr) | add(_br_il) | add(_br_ir)
+    | add(_rf1) | add(_rf2) | add(_rf3) | add(_rf4) | add(_rf5) | add(_rf6) | add(_rf7)
+)
+
+# 5. Overhanging kawara-style tiled canopy roof (slopes down toward +Y front)
+_rpoly = [(-1.32, 3.74), (0.68, 3.08), (0.68, 3.20), (-1.32, 3.86)]
+_roof_deck = extrude2d(_rpoly, -2.26, 2.26) | rot(90, 0, 90) | m_tile()
+_ridge = box(4.56, 0.24, 0.14, at=(0.0, -1.24, 3.86)) | m_iron()
+_fascia = box(4.58, 0.08, 0.14, at=(0.0, 0.68, 3.12)) | m_dark()
+# Kawara vertical tile ribs across slope
+_t1 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move(-1.80, 0.0, 0.03) | m_iron()
+_t2 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move(-1.20, 0.0, 0.03) | m_iron()
+_t3 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move(-0.60, 0.0, 0.03) | m_iron()
+_t4 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move( 0.00, 0.0, 0.03) | m_iron()
+_t5 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move( 0.60, 0.0, 0.03) | m_iron()
+_t6 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move( 1.20, 0.0, 0.03) | m_iron()
+_t7 = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move( 1.80, 0.0, 0.03) | m_iron()
+tiled_roof = (
+    _roof_deck | add(_ridge) | add(_fascia)
+    | add(_t1) | add(_t2) | add(_t3) | add(_t4) | add(_t5) | add(_t6) | add(_t7)
+)
+
+# 6. Hanging brass porch lantern centered under front beam
+_l_chain = cyl(0.015, 0.22, segs=8, z0=2.82, at=(0.0, -0.02, 0.0)) | m_iron()
+_l_cap = cone(0.16, 0.04, 0.09, segs=12, z0=2.74, at=(0.0, -0.02, 0.0)) | m_brass()
+_l_glass = cyl(0.09, 0.18, segs=12, z0=2.56, at=(0.0, -0.02, 0.0)) | m_lamp()
+_l_base = cyl(0.11, 0.04, segs=12, z0=2.52, at=(0.0, -0.02, 0.0)) | m_brass()
+porch_lantern = _l_chain | add(_l_cap) | add(_l_glass) | add(_l_base)
+
+assert grounded(porch_steps, z=0.0), "entry_step_canopy_porch steps must rest at z=0.0"

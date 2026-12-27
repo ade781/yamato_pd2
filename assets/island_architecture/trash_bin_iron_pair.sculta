@@ -1,0 +1,66 @@
+# ==============================================================================
+# Iron Trash Bin Pair on Concrete Pad (trash_bin_iron_pair)
+# ~1.50m x 0.78m x 0.96m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: hatch_lid (hinged lid on left iron bin)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.18, 0.19, 0.20), metallic=0.82, roughness=0.48)
+def m_steel(g)  = g | mat("kure_naval_grey",     color=(0.30, 0.33, 0.35), metallic=0.76, roughness=0.46)
+def m_olive(g)  = g | mat("olive_drab",          color=(0.28, 0.33, 0.24), metallic=0.42, roughness=0.58)
+def m_red(g)    = g | mat("marker_red",          color=(0.68, 0.18, 0.14), metallic=0.25, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.30)
+
+# 1. Grounded concrete base pad with beveled edges (z=0.0..0.10)
+concrete_pad = box(1.50, 0.78, 0.10, at=(0.0, 0.0, 0.05)) | bevel("all", 0.018, segs=1) | m_conc()
+
+# 2. Left iron trash bin body (x=-0.34, rests at z=0.10)
+_lb_body = cyl(0.24, 0.68, segs=20, z0=0.10, at=(-0.34, 0.0, 0.0)) | m_steel()
+_lb_rim_b = torus(0.245, 0.016, segs=20, rings=8) | move(-0.34, 0.0, 0.116) | m_iron()
+_lb_rib1 = torus(0.244, 0.012, segs=20, rings=8) | move(-0.34, 0.0, 0.34) | m_iron()
+_lb_rib2 = torus(0.244, 0.012, segs=20, rings=8) | move(-0.34, 0.0, 0.56) | m_iron()
+_lb_rim_t = torus(0.248, 0.018, segs=20, rings=8) | move(-0.34, 0.0, 0.775) | m_iron()
+# Front stencil plaque (olive accent)
+_lb_tag = box(0.20, 0.02, 0.10, at=(-0.34, 0.24, 0.48)) | m_olive()
+# Side handles
+_lh_l = tube([(-0.57, -0.06, 0.62), (-0.63, -0.06, 0.62), (-0.63, 0.06, 0.62), (-0.57, 0.06, 0.62)], r=0.012, segs=8) | m_iron()
+_lh_r = tube([(-0.11, -0.06, 0.62), (-0.05, -0.06, 0.62), (-0.05, 0.06, 0.62), (-0.11, 0.06, 0.62)], r=0.012, segs=8) | m_iron()
+# Rear hinge bracket on left bin
+_l_hinge = box(0.10, 0.05, 0.07, at=(-0.34, -0.25, 0.79)) | m_iron()
+bin_left = (
+    _lb_body | add(_lb_rim_b) | add(_lb_rib1) | add(_lb_rib2) | add(_lb_rim_t)
+    | add(_lb_tag) | add(_lh_l) | add(_lh_r) | add(_l_hinge)
+)
+
+# 3. Right iron trash bin body (x=+0.34, rests at z=0.10) + fixed closed domed lid
+_rb_body = cyl(0.24, 0.68, segs=20, z0=0.10, at=(0.34, 0.0, 0.0)) | m_steel()
+_rb_rim_b = torus(0.245, 0.016, segs=20, rings=8) | move(0.34, 0.0, 0.116) | m_iron()
+_rb_rib1 = torus(0.244, 0.012, segs=20, rings=8) | move(0.34, 0.0, 0.34) | m_iron()
+_rb_rib2 = torus(0.244, 0.012, segs=20, rings=8) | move(0.34, 0.0, 0.56) | m_iron()
+_rb_rim_t = torus(0.248, 0.018, segs=20, rings=8) | move(0.34, 0.0, 0.775) | m_iron()
+# Front stencil plaque (red accent)
+_rb_tag = box(0.20, 0.02, 0.10, at=(0.34, 0.24, 0.48)) | m_red()
+# Side handles
+_rh_l = tube([(0.11, -0.06, 0.62), (0.05, -0.06, 0.62), (0.05, 0.06, 0.62), (0.11, 0.06, 0.62)], r=0.012, segs=8) | m_iron()
+_rh_r = tube([(0.57, -0.06, 0.62), (0.63, -0.06, 0.62), (0.63, 0.06, 0.62), (0.57, 0.06, 0.62)], r=0.012, segs=8) | m_iron()
+# Closed domed lid & top grip handle on right bin
+_rb_lid_rim = cyl(0.262, 0.045, segs=20, z0=0.775, at=(0.34, 0.0, 0.0)) | m_iron()
+_rb_lid_dome = cone(0.258, 0.12, 0.065, segs=20, z0=0.82, at=(0.34, 0.0, 0.0)) | m_steel()
+_rb_knob = tube([(0.29, 0.0, 0.88), (0.29, 0.0, 0.925), (0.39, 0.0, 0.925), (0.39, 0.0, 0.88)], r=0.012, segs=8) | m_brass()
+bin_right = (
+    _rb_body | add(_rb_rim_b) | add(_rb_rib1) | add(_rb_rib2) | add(_rb_rim_t)
+    | add(_rb_tag) | add(_rh_l) | add(_rh_r)
+    | add(_rb_lid_rim) | add(_rb_lid_dome) | add(_rb_knob)
+)
+
+# 4. Animated node: hatch_lid (hinged lid on left bin, closed resting cleanly)
+_hl_rim = cyl(0.262, 0.045, segs=20, z0=0.775, at=(-0.34, 0.0, 0.0)) | m_iron()
+_hl_dome = cone(0.258, 0.12, 0.065, segs=20, z0=0.82, at=(-0.34, 0.0, 0.0)) | m_steel()
+_hl_knob = tube([(-0.39, 0.0, 0.88), (-0.39, 0.0, 0.925), (-0.29, 0.0, 0.925), (-0.29, 0.0, 0.88)], r=0.012, segs=8) | m_brass()
+_hl_tab = box(0.08, 0.05, 0.03, at=(-0.34, 0.27, 0.79)) | m_iron()
+hatch_lid = _hl_rim | add(_hl_dome) | add(_hl_knob) | add(_hl_tab)
+
+assert grounded(concrete_pad, z=0.0), "trash_bin_iron_pair pad must rest at z=0.0"

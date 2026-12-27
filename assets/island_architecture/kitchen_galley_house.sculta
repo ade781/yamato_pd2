@@ -1,0 +1,105 @@
+# ==============================================================================
+# Japanese Naval Base Kitchen / Galley House (kitchen_galley_house)
+# ~12.4m x 7.2m x 6.4m (chimney) | Z-up, +Y front entry, grounded z=0.0
+# Animated nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_brick(g)  = g | mat("chimney_brick",      color=(0.50, 0.28, 0.22), metallic=0.03, roughness=0.88)
+def m_timber(g) = g | mat("wood_timber",        color=(0.45, 0.36, 0.25), metallic=0.04, roughness=0.84)
+def m_plaster(g)= g | mat("aged_plaster",       color=(0.76, 0.72, 0.62), metallic=0.01, roughness=0.92)
+def m_trim(g)   = g | mat("timber_dark",        color=(0.28, 0.22, 0.16), metallic=0.05, roughness=0.82)
+def m_roof(g)   = g | mat("tile_roof_dark",     color=(0.24, 0.25, 0.27), metallic=0.18, roughness=0.72)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.23), metallic=0.78, roughness=0.46)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.12, 0.16, 0.18), metallic=0.25, roughness=0.22)
+def m_log(g)    = g | mat("firewood_bark",      color=(0.38, 0.27, 0.18), metallic=0.02, roughness=0.92)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.35)
+
+# 1. Concrete foundation slab, front entry step & side firewood pad (grounded z=0.0)
+_slab = box(10.4, 6.8, 0.32, at=(0.6, 0.0, 0.16)) | bevel("all", 0.03, segs=1)
+_wood_pad = box(2.4, 5.2, 0.18, at=(-5.7, -0.2, 0.09)) | bevel("all", 0.02, segs=1)
+_step = box(2.2, 0.85, 0.18, at=(0.6, 3.80, 0.09)) | bevel("all", 0.02, segs=1)
+foundation = _slab | add(_wood_pad) | add(_step) | m_conc() | align_z0(0.0)
+
+# 2. Timber wainscot lower wall + plaster upper wall + gable ends
+_wainscot = box(9.8, 6.2, 1.35, at=(0.6, 0.0, 0.99)) | m_timber()
+_upper = box(9.72, 6.12, 1.75, at=(0.6, 0.0, 2.54)) | m_plaster()
+_gable_poly = [(-3.06, 3.38), (3.06, 3.38), (0.0, 4.92)]
+_gable_l = extrude2d(_gable_poly, -0.12, 0.12) | rot(90, 0, 90) | move(-4.26, 0.0, 0.0) | m_plaster()
+_gable_r = extrude2d(_gable_poly, -0.12, 0.12) | rot(90, 0, 90) | move( 5.46, 0.0, 0.0) | m_plaster()
+
+_corners = [
+    box(0.20, 0.20, 3.16, at=(cx, cy, 1.88)) | m_trim()
+    for cx in [-4.32, 5.52] for cy in [-3.12, 3.12]
+]
+_belt_f = box(10.0, 0.14, 0.14, at=(0.6, 3.12, 1.66)) | m_trim()
+_belt_b = box(10.0, 0.14, 0.14, at=(0.6, -3.12, 1.66)) | m_trim()
+
+# Screened kitchen windows & awnings
+_win_f_xs = [-2.4, 3.4]
+_win_f = [box(1.65, 0.08, 0.96, at=(wx, 3.10, 2.26)) | m_glass() for wx in _win_f_xs]
+_awn_f = [box(1.85, 0.65, 0.08) | rot(26, 0, 0) | move(wx, 3.38, 2.74) | m_roof() for wx in _win_f_xs]
+_win_b = [box(1.65, 0.08, 0.96, at=(wx, -3.10, 2.26)) | m_glass() for wx in [-2.2, 0.6, 3.4]]
+# Front door jamb & canopy
+_d_frame_l = box(0.14, 0.16, 2.18, at=(0.0, 3.12, 1.41)) | m_trim()
+_d_frame_r = box(0.14, 0.16, 2.18, at=(1.2, 3.12, 1.41)) | m_trim()
+_d_lintel  = box(1.38, 0.18, 0.14, at=(0.6, 3.12, 2.52)) | m_trim()
+_d_canopy  = box(2.15, 0.92, 0.10) | rot(18, 0, 0) | move(0.6, 3.55, 2.72) | m_roof()
+
+galley_walls = (
+    _wainscot | add(_upper) | add(_gable_l) | add(_gable_r)
+    | add(_corners) | add(_belt_f) | add(_belt_b)
+    | add(_win_f) | add(_awn_f) | add(_win_b)
+    | add(_d_frame_l) | add(_d_frame_r) | add(_d_lintel) | add(_d_canopy)
+)
+
+# 3. Animated front galley door (door_hinge)
+_door_panel = box(1.10, 0.10, 2.12, at=(0.60, 3.14, 1.38)) | m_timber()
+_door_win   = box(0.62, 0.12, 0.56, at=(0.60, 3.14, 1.92)) | m_glass()
+_door_rail  = box(1.12, 0.14, 0.14, at=(0.60, 3.15, 1.38)) | m_trim()
+_door_knob  = cyl(0.045, 0.08, segs=10) | rot(90, 0, 0) | move(1.02, 3.22, 1.24) | m_brass()
+door_hinge = _door_panel | add(_door_win) | add(_door_rail) | add(_door_knob)
+
+# 4. Pitched tile roof with raised steam monitor vent along ridge
+_roof_poly = [(-3.65, 3.14), (0.0, 4.96), (3.65, 3.14), (3.65, 3.34), (0.0, 5.16), (-3.65, 3.34)]
+_roof_main = extrude2d(_roof_poly, -5.35, 5.35) | rot(90, 0, 90) | move(0.6, 0.0, 0.0) | m_roof()
+_ridge_bar = box(10.75, 0.36, 0.16, at=(0.6, 0.0, 5.16)) | m_trim()
+# Raised ridge steam monitor vent
+_mon_base = box(4.6, 1.15, 0.56, at=(0.6, 0.0, 5.18)) | m_trim()
+_mon_posts = [
+    box(0.12, 0.12, 0.42, at=(0.6 + px, py, 5.36)) | m_trim()
+    for px in [-2.2, 2.2] for py in [-0.52, 0.52]
+]
+_mon_roof_poly = [(-0.85, 5.38), (0.0, 5.82), (0.85, 5.38), (0.85, 5.52), (0.0, 5.96), (-0.85, 5.52)]
+_mon_roof = extrude2d(_mon_roof_poly, -2.55, 2.55) | rot(90, 0, 90) | move(0.6, 0.0, 0.0) | m_roof()
+galley_roof = _roof_main | add(_ridge_bar) | add(_mon_base) | add(_mon_posts) | add(_mon_roof)
+
+# 5. Brick smokestack chimney rising on right rear side with iron bands & rain cap
+_ch_base = box(1.22, 1.22, 2.8, at=(6.05, -1.35, 1.40)) | bevel("all", 0.03, segs=1) | m_brick()
+_ch_shaft = box(0.92, 0.92, 3.6, at=(6.05, -1.35, 4.55)) | m_brick()
+_ch_flue = box(0.54, 0.54, 0.35, at=(6.05, -1.35, 6.45)) | m_iron()
+_ch_band1 = box(1.02, 1.02, 0.12, at=(6.05, -1.35, 4.10)) | m_iron()
+_ch_band2 = box(1.02, 1.02, 0.12, at=(6.05, -1.35, 5.75)) | m_iron()
+_ch_cap_legs = [
+    box(0.06, 0.06, 0.24, at=(6.05 + sx * 0.22, -1.35 + sy * 0.22, 6.66)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_ch_cap = cone(0.68, 0.08, 0.34, segs=4, z0=0.0) | rot(0, 0, 45) | move(6.05, -1.35, 6.72) | m_iron()
+chimney_stack = _ch_base | add(_ch_shaft) | add(_ch_flue) | add(_ch_band1) | add(_ch_band2) | add(_ch_cap_legs) | add(_ch_cap) | align_z0(0.0)
+
+# 6. Attached firewood storage lean-to shed (gudang kayu) on left side with stacked logs
+_ws_post1 = box(0.16, 0.16, 2.38, at=(-6.65, -2.55, 1.37)) | m_trim()
+_ws_post2 = box(0.16, 0.16, 2.38, at=(-6.65,  2.15, 1.37)) | m_trim()
+_ws_post3 = box(0.16, 0.16, 2.38, at=(-6.65, -0.20, 1.37)) | m_trim()
+_ws_roof = box(2.55, 5.25, 0.12) | rot(0, -14, 0) | move(-5.55, -0.20, 2.86) | m_roof()
+_logs = [
+    cyl(0.13, 1.65, segs=8) | rot(0, 90, 0) | move(-5.45, -1.95 + j * 0.34, 0.32 + r * 0.25) | m_log()
+    for r in range(5) for j in range(11)
+]
+firewood_shed = _ws_post1 | add(_ws_post2) | add(_ws_post3) | add(_ws_roof) | add(_logs)
+
+assert grounded(foundation, z=0.0), "galley foundation must rest at z=0.0"
+assert grounded(chimney_stack, z=0.0), "galley chimney must rest at z=0.0"

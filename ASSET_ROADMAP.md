@@ -242,7 +242,7 @@
 ---
 
 ## Fase 19 — Japanese Naval Architecture & Command Compound *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/island_architecture/`
 - **Node Animasi Wajib:** `door_hinge`, `door_hinge_l/r`, `flag_cloth`, `gate_hinge`, `hatch_lid`.
 - **Aset (10 grup × 5):**
@@ -344,4 +344,5 @@
 | `2026-12-27T12:15Z` | Fase 15 | `50/50 OK` | 50 infrastruktur berat galangan & drydock `assets/shipyard_heavy/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `977128d` |
 | `2026-12-27T12:38Z` | Fase 16 | `50/50 OK` | 50 aset amunisi, peluru, torpedo & bom laut `assets/props/naval_ordnance/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3623b07` |
 | `2026-12-27T12:58Z` | Fase 17 | `50/50 OK` | 50 peralatan hanggar & dek terbang `assets/props/carrier_deck/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `2d0818d` |
-| `2026-12-27T16:21Z` | Fase 18 | `50/50 OK` | 50 aset pangkalan kapal selam & peperangan bawah laut `assets/props/sub_base/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-18` |
+| `2026-12-27T16:21Z` | Fase 18 | `50/50 OK` | 50 aset pangkalan kapal selam & peperangan bawah laut `assets/props/sub_base/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3159b4a` |
+| `2026-12-27T16:37Z` | Fase 19 | `50/50 OK` | 50 aset arsitektur pangkalan AL Jepang & kompleks komando `assets/island_architecture/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-19` |

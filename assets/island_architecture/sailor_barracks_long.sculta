@@ -1,0 +1,90 @@
+# ==============================================================================
+# IJN Long Sailor Barracks with Front Veranda (sailor_barracks_long)
+# ~22.4m x 8.0m x 5.6m | Z-up, +Y front veranda, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",      color=(0.44, 0.36, 0.25), metallic=0.04, roughness=0.84)
+def m_trim(g)   = g | mat("teak_deck_wood",   color=(0.28, 0.22, 0.16), metallic=0.05, roughness=0.80)
+def m_roof(g)   = g | mat("boot_topping_dark",color=(0.28, 0.30, 0.31), metallic=0.38, roughness=0.58)
+def m_ridge(g)  = g | mat("forged_anchor_iron",color=(0.18, 0.19, 0.20), metallic=0.45, roughness=0.50)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.09, 0.13, 0.16), metallic=0.24, roughness=0.20)
+def m_shutter(g)= g | mat("olive_drab",       color=(0.26, 0.32, 0.25), metallic=0.06, roughness=0.78)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.74, 0.58, 0.24), metallic=0.82, roughness=0.32)
+
+# 1. Concrete foundation piers, perimeter curb & center steps (z=0.0..0.52)
+_piers = [
+    box(0.56, 0.56, 0.48, at=(-10.2 + i * 3.4, py, 0.24))
+    for i in range(7) for py in [-3.1, -0.35, 3.05]
+]
+_curb = box(21.4, 5.8, 0.32, at=(0.0, -0.55, 0.16))
+_step1 = box(2.8, 0.60, 0.22, at=(0.0, 3.85, 0.11))
+_step2 = box(2.8, 0.42, 0.40, at=(0.0, 3.55, 0.20))
+foundation = add(_piers) | add(_curb) | add(_step1) | add(_step2) | m_conc() | align_z0(0.0)
+
+# 2. Veranda deck & main long timber plank barracks body
+_veranda_deck = box(21.8, 7.25, 0.18, at=(0.0, 0.15, 0.52)) | bevel("all", 0.02, segs=1) | m_trim()
+_walls = box(21.2, 5.35, 2.85, at=(0.0, -0.65, 2.02)) | bevel("all", 0.03, segs=1) | m_timber()
+_g_poly = [(-2.68, 3.42), (2.68, 3.42), (0.0, 5.20)]
+_gable_l = extrude2d(_g_poly, -0.14, 0.14) | rot(90, 0, 90) | move(-10.56, -0.65, 0.0) | m_timber()
+_gable_r = extrude2d(_g_poly, -0.14, 0.14) | rot(90, 0, 90) | move( 10.56, -0.65, 0.0) | m_timber()
+
+# Vertical board battens
+_battens_f = [box(0.16, 0.16, 2.88, at=(-10.55 + i * 3.516, 2.04, 2.04)) | m_trim() for i in range(7)]
+_battens_b = [box(0.16, 0.16, 2.88, at=(-10.55 + i * 3.516, -3.34, 2.04)) | m_trim() for i in range(7)]
+
+# Front veranda columns & handrails (open at center door bay)
+_v_xs = [-10.4, -7.2, -4.0, -1.4, 1.4, 4.0, 7.2, 10.4]
+_v_posts = [box(0.18, 0.18, 2.74, at=(px, 3.48, 1.94)) | m_trim() for px in _v_xs]
+_v_beam = box(21.4, 0.22, 0.22, at=(0.0, 3.48, 3.24)) | m_trim()
+_v_rail_l = box(8.8, 0.10, 0.10, at=(-5.9, 3.48, 1.38)) | m_trim()
+_v_rail_r = box(8.8, 0.10, 0.10, at=( 5.9, 3.48, 1.38)) | m_trim()
+
+# Windows along front, back, and gable ends
+_wx_f = [-8.8, -5.6, -2.7, 2.7, 5.6, 8.8]
+_win_f = [box(1.32, 0.12, 1.05, at=(wx, 2.04, 2.15)) | m_glass() for wx in _wx_f]
+_shut_f = [box(1.40, 0.65, 0.08) | rot(36, 0, 0) | move(wx, 2.36, 2.55) | m_shutter() for wx in _wx_f]
+
+_wx_b = [-8.8, -5.6, -2.7, 0.0, 2.7, 5.6, 8.8]
+_win_b = [box(1.32, 0.12, 1.05, at=(wx, -3.34, 2.15)) | m_glass() for wx in _wx_b]
+_shut_b = [box(1.40, 0.65, 0.08) | rot(-36, 0, 0) | move(wx, -3.66, 2.55) | m_shutter() for wx in _wx_b]
+
+_win_end = [box(0.12, 1.35, 1.05, at=(sx * 10.61, -0.65, 2.15)) | m_glass() for sx in [-1, 1]]
+
+# Center entrance door frame
+_d_jamb_l = box(0.18, 0.22, 2.24, at=(-0.64, 2.06, 1.72)) | m_trim()
+_d_jamb_r = box(0.18, 0.22, 2.24, at=( 0.64, 2.06, 1.72)) | m_trim()
+_d_head = box(1.50, 0.22, 0.20, at=(0.0, 2.06, 2.88)) | m_trim()
+_d_back = box(1.10, 0.10, 2.18, at=(0.0, 1.98, 1.70)) | m_glass()
+
+main_body = (
+    _veranda_deck | add(_walls) | add(_gable_l) | add(_gable_r)
+    | add(_battens_f) | add(_battens_b)
+    | add(_v_posts) | add(_v_beam) | add(_v_rail_l) | add(_v_rail_r)
+    | add(_win_f) | add(_shut_f) | add(_win_b) | add(_shut_b) | add(_win_end)
+    | add(_d_jamb_l) | add(_d_jamb_r) | add(_d_head) | add(_d_back)
+)
+
+# 3. Corrugated / tiled pitched roof extending over veranda + ridge vents
+_r_poly = [(-3.65, 3.05), (0.0, 5.25), (4.45, 2.88), (4.45, 3.10), (0.0, 5.48), (-3.65, 3.28)]
+_roof_main = extrude2d(_r_poly, -11.2, 11.2) | rot(90, 0, 90) | move(0.0, -0.55, 0.0) | m_roof()
+_seam_poly = [(-3.60, 3.24), (0.0, 5.46), (4.40, 3.08), (4.40, 3.18), (0.0, 5.56), (-3.60, 3.34)]
+_seam_one = extrude2d(_seam_poly, -0.08, 0.08) | rot(90, 0, 90)
+_seams = [_seam_one | move(-10.4 + i * 1.6, -0.55, 0.0) | m_ridge() for i in range(14)]
+_rv_xs = [-5.5, 5.5]
+_rv = [cyl(0.32, 0.38, segs=14, z0=5.18, at=(vx, -0.55, 0.0)) | m_ridge() for vx in _rv_xs]
+_rc = [cone(0.48, 0.14, 0.26, segs=14, z0=5.52, at=(vx, -0.55, 0.0)) | m_ridge() for vx in _rv_xs]
+barracks_roof = _roof_main | add(_seams) | add(_rv) | add(_rc)
+
+# 4. SEPARATE ANIMATED NODE: `door_hinge`
+_d_leaf = box(1.10, 0.10, 2.18, at=(0.0, 2.08, 1.70)) | bevel("all", 0.015, segs=1) | m_trim()
+_d_panel = box(0.78, 0.13, 0.86, at=(0.0, 2.10, 1.24)) | m_timber()
+_d_glass = box(0.72, 0.13, 0.62, at=(0.0, 2.10, 2.24)) | m_glass()
+_d_handle = cyl(0.025, 0.22, segs=10, z0=1.52, at=(0.40, 2.16, 0.0)) | m_brass()
+door_hinge = _d_leaf | add(_d_panel) | add(_d_glass) | add(_d_handle) | pivot((-0.55, 2.08, 0.61))
+
+assert grounded(foundation, z=0.0), "sailor_barracks_long foundation must rest at z=0.0"

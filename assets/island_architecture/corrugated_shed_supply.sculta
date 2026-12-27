@@ -1,0 +1,92 @@
+# ==============================================================================
+# WWII Naval Base Corrugated Supply Shed (corrugated_shed_supply)
+# ~9.2m x 5.4m x 3.9m | Z-up, +Y front supply door, grounded z=0.0
+# Animated nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_tin(g)    = g | mat("corrugated_tin",     color=(0.46, 0.48, 0.46), metallic=0.62, roughness=0.52)
+def m_tin_dk(g) = g | mat("corrugated_rib",     color=(0.33, 0.35, 0.34), metallic=0.68, roughness=0.50)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.22, 0.24, 0.26), metallic=0.76, roughness=0.46)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.30, 0.34, 0.25), metallic=0.22, roughness=0.74)
+def m_drum(g)   = g | mat("fuel_drum_rust",     color=(0.44, 0.24, 0.18), metallic=0.46, roughness=0.64)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.46, 0.36, 0.24), metallic=0.03, roughness=0.86)
+def m_barrel(g) = g | mat("rain_barrel",        color=(0.28, 0.30, 0.32), metallic=0.58, roughness=0.54)
+
+# 1. Concrete foundation slab & entry apron (grounded at z=0.0)
+_slab = box(9.4, 5.8, 0.26, at=(0.0, 0.10, 0.13)) | bevel("all", 0.03, segs=1)
+_apron = box(2.4, 0.9, 0.12, at=(-1.6, 3.35, 0.06)) | bevel("all", 0.02, segs=1)
+foundation = _slab | add(_apron) | m_conc() | align_z0(0.0)
+
+# 2. Corrugated sheet-metal shed walls with raised vertical ribs & corner angle steel
+_body = box(8.8, 5.1, 2.72, at=(0.0, 0.0, 1.62)) | m_tin()
+_gable_poly = [(-2.55, 2.96), (2.55, 2.96), (0.0, 3.82)]
+_gable_l = extrude2d(_gable_poly, -0.10, 0.10) | rot(90, 0, 90) | move(-4.35, 0.0, 0.0) | m_tin()
+_gable_r = extrude2d(_gable_poly, -0.10, 0.10) | rot(90, 0, 90) | move( 4.35, 0.0, 0.0) | m_tin()
+
+# Corrugated vertical ribs on front (+Y) & rear (-Y) walls
+_rib_f = [box(0.08, 0.09, 2.66, at=(-4.1 + i * 0.55, 2.57, 1.62)) | m_tin_dk() for i in range(16)]
+_rib_b = [box(0.08, 0.09, 2.66, at=(-4.1 + i * 0.55, -2.57, 1.62)) | m_tin_dk() for i in range(16)]
+_rib_l = [box(0.09, 0.08, 2.66, at=(-4.42, -2.3 + i * 0.57, 1.62)) | m_tin_dk() for i in range(9)]
+_rib_r = [box(0.09, 0.08, 2.66, at=( 4.42, -2.3 + i * 0.57, 1.62)) | m_tin_dk() for i in range(9)]
+
+# Corner steel angle columns
+_corners = [
+    box(0.16, 0.16, 2.78, at=(sx * 4.40, sy * 2.55, 1.62)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Louvered vent panels on front right & rear
+_louver_f = box(1.55, 0.14, 0.68, at=(2.15, 2.58, 2.28)) | m_steel()
+_louver_b = box(1.85, 0.14, 0.68, at=(0.0, -2.58, 2.28)) | m_steel()
+# Door jamb & small angled rain visor above front door (-1.6, +2.55)
+_d_frame_l = box(0.14, 0.16, 2.18, at=(-2.22, 2.58, 1.35)) | m_steel()
+_d_frame_r = box(0.14, 0.16, 2.18, at=(-0.98, 2.58, 1.35)) | m_steel()
+_d_lintel  = box(1.38, 0.18, 0.14, at=(-1.60, 2.58, 2.46)) | m_steel()
+_d_visor   = box(1.85, 0.72, 0.08) | rot(16, 0, 0) | move(-1.60, 2.90, 2.62) | m_olive()
+
+shed_walls = (
+    _body | add(_gable_l) | add(_gable_r)
+    | add(_rib_f) | add(_rib_b) | add(_rib_l) | add(_rib_r)
+    | add(_corners) | add(_louver_f) | add(_louver_b)
+    | add(_d_frame_l) | add(_d_frame_r) | add(_d_lintel) | add(_d_visor)
+)
+
+# 3. Animated steel supply door (door_hinge)
+_door_panel = box(1.12, 0.10, 2.12, at=(-1.60, 2.60, 1.32)) | m_olive()
+_door_trim_b = box(1.14, 0.14, 0.12, at=(-1.60, 2.61, 0.36)) | m_steel()
+_door_trim_t = box(1.14, 0.14, 0.12, at=(-1.60, 2.61, 2.28)) | m_steel()
+_door_brace = box(0.10, 0.13, 1.28) | rot(0, 42, 0) | move(-1.60, 2.62, 1.32) | m_steel()
+_door_handle = box(0.06, 0.10, 0.24, at=(-1.18, 2.68, 1.22)) | m_steel()
+door_hinge = _door_panel | add(_door_trim_b) | add(_door_trim_t) | add(_door_brace) | add(_door_handle)
+
+# 4. Low-pitch corrugated gable roof with overhang, seam ribs & ridge cap
+_roof_poly = [(-2.95, 2.82), (0.0, 3.84), (2.95, 2.82), (2.95, 2.98), (0.0, 4.00), (-2.95, 2.98)]
+_roof_main = extrude2d(_roof_poly, -4.82, 4.82) | rot(90, 0, 90) | m_tin_dk()
+_rseam_poly = [(-2.92, 2.96), (0.0, 3.98), (2.92, 2.96), (2.92, 3.04), (0.0, 4.06), (-2.92, 3.04)]
+_rseam_one = extrude2d(_rseam_poly, -0.05, 0.05) | rot(90, 0, 90)
+_rseams = [_rseam_one | move(-4.35 + i * 0.87, 0.0, 0.0) | m_steel() for i in range(11)]
+_ridge = box(9.68, 0.34, 0.10, at=(0.0, 0.0, 4.00)) | m_steel()
+_gutter = box(9.64, 0.14, 0.12, at=(0.0, 2.96, 2.78)) | m_steel()
+shed_roof = _roof_main | add(_rseams) | add(_ridge) | add(_gutter)
+
+# 5. Rainwater barrel & downspout on right front corner
+_rb = cyl(0.32, 0.88, segs=16, z0=0.0, at=(4.76, 2.25, 0.0))
+_rb_h1 = torus(0.33, 0.02, segs=16, rings=8) | move(4.76, 2.25, 0.24)
+_rb_h2 = torus(0.33, 0.02, segs=16, rings=8) | move(4.76, 2.25, 0.66)
+_spout = tube([(4.76, 2.94, 2.76), (4.76, 2.38, 2.48), (4.76, 2.25, 0.86)], r=0.045, segs=10)
+rain_barrel = _rb | add(_rb_h1) | add(_rb_h2) | add(_spout) | m_barrel() | align_z0(0.0)
+
+# 6. Stacked fuel drums on timber skids along right side
+_skid1 = box(0.14, 2.35, 0.10, at=(5.05, -0.45, 0.05)) | m_wood()
+_skid2 = box(0.14, 2.35, 0.10, at=(5.45, -0.45, 0.05)) | m_wood()
+_d1 = cyl(0.29, 0.88, segs=16, z0=0.10, at=(5.25, -1.15, 0.0)) | m_drum()
+_d2 = cyl(0.29, 0.88, segs=16, z0=0.10, at=(5.25, -0.45, 0.0)) | m_drum()
+_d3 = cyl(0.29, 0.88, segs=16, z0=0.10, at=(5.25,  0.25, 0.0)) | m_drum()
+supply_drums = _skid1 | add(_skid2) | add(_d1) | add(_d2) | add(_d3) | align_z0(0.0)
+
+assert grounded(foundation, z=0.0), "supply shed foundation must rest at z=0.0"
+assert grounded(rain_barrel, z=0.0), "rain barrel must rest at z=0.0"
+assert grounded(supply_drums, z=0.0), "supply drums must rest at z=0.0"

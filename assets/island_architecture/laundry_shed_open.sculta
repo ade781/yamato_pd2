@@ -1,0 +1,87 @@
+# ==============================================================================
+# Japanese Naval Base Open Laundry & Drying Shed (laundry_shed_open)
+# ~10.0m x 4.4m x 3.4m | Z-up, +Y open front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_wet(g)    = g | mat("wet_concrete",       color=(0.40, 0.41, 0.40), metallic=0.06, roughness=0.68)
+def m_timber(g) = g | mat("wood_timber",        color=(0.45, 0.36, 0.25), metallic=0.04, roughness=0.84)
+def m_trim(g)   = g | mat("timber_dark",        color=(0.30, 0.24, 0.17), metallic=0.05, roughness=0.82)
+def m_tin(g)    = g | mat("corrugated_tin",     color=(0.42, 0.44, 0.43), metallic=0.58, roughness=0.55)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.24, 0.26, 0.28), metallic=0.76, roughness=0.45)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.60, 0.28), metallic=0.84, roughness=0.32)
+def m_cloth(g)  = g | mat("sail_cloth_white",   color=(0.86, 0.84, 0.78), metallic=0.01, roughness=0.94)
+def m_navy(g)   = g | mat("navy_cloth_blue",    color=(0.24, 0.32, 0.44), metallic=0.01, roughness=0.92)
+def m_rope(g)   = g | mat("clothesline_rope",   color=(0.64, 0.58, 0.44), metallic=0.02, roughness=0.90)
+
+# 1. Concrete drainage pad with wet gutter trough & low perimeter curb (z=0.0)
+_pad = box(10.2, 4.6, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.02, segs=1) | m_conc()
+_gutter = box(9.4, 0.34, 0.06, at=(0.0, -0.55, 0.19)) | m_wet()
+_curb_b = box(10.2, 0.22, 0.36, at=(0.0, -2.19, 0.18)) | m_conc()
+_curb_l = box(0.22, 4.6, 0.28, at=(-4.99, 0.0, 0.14)) | m_conc()
+_curb_r = box(0.22, 4.6, 0.28, at=( 4.99, 0.0, 0.14)) | m_conc()
+foundation = _pad | add(_gutter) | add(_curb_b) | add(_curb_l) | add(_curb_r) | align_z0(0.0)
+
+# 2. Heavy timber post-and-beam open frame with knee braces
+_post_xs = [-4.6, -1.55, 1.55, 4.6]
+_posts_f = [box(0.20, 0.20, 3.00, at=(px,  1.88, 1.70)) | m_timber() for px in _post_xs]
+_posts_b = [box(0.20, 0.20, 2.38, at=(px, -1.88, 1.39)) | m_timber() for px in _post_xs]
+_beam_f  = box(9.6, 0.22, 0.24, at=(0.0,  1.88, 3.16)) | m_trim()
+_beam_b  = box(9.6, 0.22, 0.24, at=(0.0, -1.88, 2.54)) | m_trim()
+_rafters = [
+    box(0.16, 4.55, 0.18) | rot(9.2, 0, 0) | move(px, 0.0, 2.94) | m_trim()
+    for px in [-4.6, -3.05, -1.55, 0.0, 1.55, 3.05, 4.6]
+]
+# Low back modesty wainscot wall behind wash troughs
+_back_wall = box(9.2, 0.14, 1.15, at=(0.0, -1.94, 0.78)) | m_timber()
+_braces = [
+    box(0.12, 0.12, 0.72) | rot(0, 45 * s, 0) | move(px + 0.28 * s, 1.88, 2.86) | m_trim()
+    for px in _post_xs for s in [-1, 1]
+    if not (px == -4.6 and s == -1) and not (px == 4.6 and s == 1)
+]
+timber_frame = (
+    add(_posts_f) | add(_posts_b) | add(_beam_f) | add(_beam_b)
+    | add(_rafters) | add(_back_wall) | add(_braces)
+)
+
+# 3. Mono-pitch sloped corrugated tin roof (higher at +Y front)
+_roof_slab = box(10.6, 4.95, 0.12) | rot(9.2, 0, 0) | move(0.0, 0.0, 3.06) | m_tin()
+_rribs = [
+    box(0.07, 4.98, 0.08) | rot(9.2, 0, 0) | move(-4.8 + i * 0.80, 0.0, 3.13) | m_iron()
+    for i in range(13)
+]
+shed_roof = _roof_slab | add(_rribs)
+
+# 4. Concrete wash troughs along rear wall + water pipe & brass spigots + buckets
+_trough_base = box(7.6, 0.72, 0.62, at=(0.0, -1.48, 0.51)) | m_conc()
+_trough_lip_f = box(7.72, 0.12, 0.26, at=(0.0, -1.16, 0.90)) | m_conc()
+_trough_lip_b = box(7.72, 0.14, 0.30, at=(0.0, -1.80, 0.92)) | m_conc()
+_trough_divs = [box(0.12, 0.68, 0.26, at=(dx, -1.48, 0.90)) | m_conc() for dx in [-3.76, -1.88, 0.0, 1.88, 3.76]]
+_water_pipe = tube([(-3.8, -1.84, 1.18), (3.8, -1.84, 1.18)], r=0.04, segs=10) | m_iron()
+_spigots = [cyl(0.03, 0.18, segs=10) | rot(90, 0, 0) | move(sx, -1.72, 1.18) | m_brass() for sx in [-2.82, -0.94, 0.94, 2.82]]
+_bucket1 = cone(0.16, 0.22, 0.36, segs=14, z0=0.20, at=(-2.15, -0.55, 0.0)) | m_iron()
+_bucket2 = cone(0.16, 0.22, 0.36, segs=14, z0=0.20, at=( 1.65, -0.45, 0.0)) | m_iron()
+wash_troughs = (
+    _trough_base | add(_trough_lip_f) | add(_trough_lip_b) | add(_trough_divs)
+    | add(_water_pipe) | add(_spigots) | add(_bucket1) | add(_bucket2)
+)
+
+# 5. Clotheslines strung across the open bay with cross-bars & hanging naval shirts/towels
+_cross_l = tube([(-4.58, -1.88, 2.26), (-4.58, 1.88, 2.26)], r=0.032, segs=8) | m_iron()
+_cross_r = tube([( 4.58, -1.88, 2.26), ( 4.58, 1.88, 2.26)], r=0.032, segs=8) | m_iron()
+_line1 = tube([(-4.58, 0.95, 2.26), (4.58, 0.95, 2.26)], r=0.026, segs=8) | m_rope()
+_line2 = tube([(-4.58, 0.25, 2.26), (4.58, 0.25, 2.26)], r=0.026, segs=8) | m_rope()
+_hang_w = [
+    box(0.58, 0.05, 0.80, at=(hx, 0.95, 1.88)) | m_cloth()
+    for hx in [-3.4, -2.55, -0.75, 0.15, 2.2, 3.1]
+]
+_hang_b = [
+    box(0.52, 0.05, 0.88, at=(hx, 0.25, 1.84)) | m_navy()
+    for hx in [-2.9, -1.85, 0.6, 1.55, 3.45]
+]
+clotheslines = _cross_l | add(_cross_r) | add(_line1) | add(_line2) | add(_hang_w) | add(_hang_b)
+
+assert grounded(foundation, z=0.0), "laundry shed foundation must rest at z=0.0"

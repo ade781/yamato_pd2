@@ -1,0 +1,107 @@
+# ==============================================================================
+# IJN Base Sickbay / Clinic Building (sickbay_clinic_building)
+# ~12.0m x 6.8m x 5.2m tall | Z-up, +Y front entrance, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_white(g)  = g | mat("clinic_white",     color=(0.86, 0.85, 0.80), metallic=0.02, roughness=0.80)
+def m_red(g)    = g | mat("red_cross_paint",  color=(0.76, 0.11, 0.10), metallic=0.05, roughness=0.58)
+def m_roof(g)   = g | mat("armor_belt_grey",  color=(0.28, 0.31, 0.33), metallic=0.38, roughness=0.64)
+def m_frame(g)  = g | mat("kure_naval_grey",  color=(0.32, 0.39, 0.36), metallic=0.14, roughness=0.72)
+def m_timber(g) = g | mat("wood_timber",      color=(0.44, 0.33, 0.23), metallic=0.04, roughness=0.82)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.14, 0.22, 0.24), metallic=0.22, roughness=0.16)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.78, 0.64, 0.30), metallic=0.85, roughness=0.30)
+def m_steel(g)  = g | mat("forecastle_steel", color=(0.38, 0.40, 0.42), metallic=0.70, roughness=0.45)
+
+# 1. Concrete foundation plinth, porch landing & front stairs (grounded z=0.0)
+_plinth = box(11.6, 6.2, 0.50, at=(0.0, -0.10, 0.25)) | bevel("all", 0.03, segs=1)
+_porch = box(3.4, 1.50, 0.48, at=(0.0, 3.65, 0.24))
+_step1 = box(2.8, 0.46, 0.16, at=(0.0, 4.62, 0.08))
+_step2 = box(2.8, 0.34, 0.32, at=(0.0, 4.44, 0.16))
+foundation = _plinth | add(_porch) | add(_step1) | add(_step2) | m_conc() | align_z0(0.0)
+
+# 2. Main whitewashed clinic walls, concrete dado, gables, trim & windows
+_body = box(11.0, 5.6, 3.05, at=(0.0, -0.10, 2.02)) | bevel("all", 0.03, segs=1) | m_white()
+_dado = box(11.14, 5.74, 0.72, at=(0.0, -0.10, 0.86)) | m_conc()
+_gable_poly = [(-2.80, 3.52), (2.80, 3.52), (0.0, 5.02)]
+_gable_l = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move(-5.36, -0.10, 0.0) | m_white()
+_gable_r = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move( 5.36, -0.10, 0.0) | m_white()
+# Corner trim posts
+_corners = [
+    box(0.22, 0.22, 3.08, at=(sx * 5.48, sy, 2.02)) | m_frame()
+    for sx in [-1, 1] for sy in [-2.88, 2.68]
+]
+# Front entrance frame, canopy & porch columns
+_door_frame_l = box(0.14, 0.22, 2.34, at=(-0.64, 2.74, 1.66)) | m_frame()
+_door_frame_r = box(0.14, 0.22, 2.34, at=( 0.64, 2.74, 1.66)) | m_frame()
+_door_frame_t = box(1.42, 0.24, 0.14, at=( 0.0,  2.74, 2.80)) | m_frame()
+_canopy_deck = box(3.30, 1.48, 0.14, at=(0.0, 3.48, 3.12)) | m_frame()
+_canopy_cols = [
+    box(0.18, 0.18, 2.62, at=(sx * 1.45, 4.06, 1.78)) | m_white()
+    for sx in [-1, 1]
+]
+# Windows along front, rear & gable sides
+_wxs_f = [-3.95, -2.25, 2.25, 3.95]
+_win_f = [box(1.16, 0.12, 1.24, at=(wx, 2.72, 2.12)) | m_glass() for wx in _wxs_f]
+_win_f_sill = [box(1.30, 0.22, 0.10, at=(wx, 2.76, 1.46)) | m_conc() for wx in _wxs_f]
+_win_f_head = [box(1.30, 0.18, 0.10, at=(wx, 2.74, 2.76)) | m_frame() for wx in _wxs_f]
+_wxs_b = [-4.0, -2.0, 0.0, 2.0, 4.0]
+_win_b = [box(1.16, 0.12, 1.24, at=(wx, -2.92, 2.12)) | m_glass() for wx in _wxs_b]
+_win_s = [box(0.12, 1.36, 1.24, at=(sx * 5.52, -0.10, 2.12)) | m_glass() for sx in [-1, 1]]
+walls = (
+    _body | add(_dado) | add(_gable_l) | add(_gable_r) | add(_corners)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_door_frame_t)
+    | add(_canopy_deck) | add(_canopy_cols)
+    | add(_win_f) | add(_win_f_sill) | add(_win_f_head) | add(_win_b) | add(_win_s)
+)
+
+# 3. Pitched roof with ridge cap & twin air vents
+_roof_poly = [(-3.36, 3.24), (0.0, 5.14), (3.36, 3.24), (3.36, 3.44), (0.0, 5.34), (-3.36, 3.44)]
+_roof_main = extrude2d(_roof_poly, -6.05, 6.05) | rot(90, 0, 90) | move(0.0, -0.10, 0.0) | m_roof()
+_ridge_cap = box(12.16, 0.28, 0.14, at=(0.0, -0.10, 5.36)) | m_frame()
+_rv_l = cyl(0.24, 0.34, segs=14, z0=5.18, at=(-3.4, -0.10, 0.0)) | m_steel()
+_rv_lc = cone(0.38, 0.10, 0.20, segs=14, z0=5.48, at=(-3.4, -0.10, 0.0)) | m_steel()
+_rv_r = cyl(0.24, 0.34, segs=14, z0=5.18, at=( 3.4, -0.10, 0.0)) | m_steel()
+_rv_rc = cone(0.38, 0.10, 0.20, segs=14, z0=5.48, at=( 3.4, -0.10, 0.0)) | m_steel()
+roof = _roof_main | add(_ridge_cap) | add(_rv_l) | add(_rv_lc) | add(_rv_r) | add(_rv_rc)
+
+# 4. Prominent Red Cross emblems (front canopy signboard + roof slopes for aerial ID)
+_sign_board = box(1.36, 0.14, 1.24, at=(0.0, 4.02, 3.74)) | m_white()
+_sign_trim = box(1.48, 0.10, 1.36, at=(0.0, 3.98, 3.74)) | m_frame()
+_sign_brace_l = box(0.08, 1.20, 0.08, at=(-0.55, 3.38, 3.52)) | m_frame()
+_sign_brace_r = box(0.08, 1.20, 0.08, at=( 0.55, 3.38, 3.52)) | m_frame()
+_rc_front_v = box(0.26, 0.16, 0.84, at=(0.0, 4.05, 3.74)) | m_red()
+_rc_front_h = box(0.84, 0.16, 0.26, at=(0.0, 4.05, 3.74)) | m_red()
+# Roof-top flat white panel with red cross tilted along +Y slope (raised cleanly above roof plane)
+_rc_roof_bg = box(2.30, 1.90, 0.08) | rot(-29.5, 0, 0) | move(0.0, 1.50, 4.58) | m_white()
+_rc_roof_v = box(0.44, 1.42, 0.12) | rot(-29.5, 0, 0) | move(0.0, 1.50, 4.62) | m_red()
+_rc_roof_h = box(1.42, 0.44, 0.12) | rot(-29.5, 0, 0) | move(0.0, 1.50, 4.62) | m_red()
+# Rear slope cross for 360 visibility
+_rc_roof_b_bg = box(2.30, 1.90, 0.08) | rot(29.5, 0, 0) | move(0.0, -1.70, 4.58) | m_white()
+_rc_roof_b_v = box(0.44, 1.42, 0.12) | rot(29.5, 0, 0) | move(0.0, -1.70, 4.62) | m_red()
+_rc_roof_b_h = box(1.42, 0.44, 0.12) | rot(29.5, 0, 0) | move(0.0, -1.70, 4.62) | m_red()
+# Waiting bench on porch (left side)
+_bench_top = box(1.85, 0.46, 0.08, at=(-3.40, 3.35, 0.92)) | m_timber()
+_bench_leg1 = box(0.10, 0.42, 0.42, at=(-4.15, 3.35, 0.70)) | m_conc()
+_bench_leg2 = box(0.10, 0.42, 0.42, at=(-2.65, 3.35, 0.70)) | m_conc()
+medical_markers = (
+    _sign_board | add(_sign_trim) | add(_sign_brace_l) | add(_sign_brace_r)
+    | add(_rc_front_v) | add(_rc_front_h)
+    | add(_rc_roof_bg) | add(_rc_roof_v) | add(_rc_roof_h)
+    | add(_rc_roof_b_bg) | add(_rc_roof_b_v) | add(_rc_roof_b_h)
+    | add(_bench_top) | add(_bench_leg1) | add(_bench_leg2)
+)
+
+# 5. Animated clinic front door (separate top-level node: door_hinge)
+_door_leaf = box(1.12, 0.10, 2.22, at=(0.0, 2.72, 1.60)) | m_white()
+_door_glass = box(0.56, 0.13, 0.76, at=(0.0, 2.72, 2.02)) | m_glass()
+_door_cross_v = box(0.08, 0.14, 0.34, at=(0.0, 2.73, 1.18)) | m_red()
+_door_cross_h = box(0.34, 0.14, 0.08, at=(0.0, 2.73, 1.18)) | m_red()
+_door_handle = cyl(0.035, 0.12, segs=10) | rot(90, 0, 0) | move(0.42, 2.82, 1.54) | m_brass()
+door_hinge = _door_leaf | add(_door_glass) | add(_door_cross_v) | add(_door_cross_h) | add(_door_handle)
+
+assert grounded(foundation, z=0.0), "sickbay foundation must rest at z=0.0"

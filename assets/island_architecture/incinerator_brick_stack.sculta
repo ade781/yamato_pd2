@@ -1,0 +1,102 @@
+# ==============================================================================
+# Red Brick Incinerator Furnace w/ Tall Stack (incinerator_brick_stack)
+# ~4.8m x 4.2m x 10.4m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_brick(g)  = g | mat("red_brick",          color=(0.48, 0.21, 0.15), metallic=0.02, roughness=0.89)
+def m_b_dark(g) = g | mat("soot_brick",         color=(0.30, 0.16, 0.13), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.82, roughness=0.44)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.39), metallic=0.70, roughness=0.48)
+def m_dark(g)   = g | mat("firebox_interior",   color=(0.06, 0.06, 0.07), metallic=0.04, roughness=0.96)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+
+# 1. Stepped concrete hearth pad + front ash cleanout apron (grounded z=0.0)
+_pad = box(4.6, 4.0, 0.26, at=(0.0, -0.1, 0.13)) | bevel("top", 0.03, segs=1)
+_apron = box(3.2, 1.35, 0.16, at=(0.0, 2.05, 0.08)) | bevel("top", 0.02, segs=1)
+_ash_curb_l = box(0.22, 0.90, 0.26, at=(-1.15, 1.92, 0.21))
+_ash_curb_r = box(0.22, 0.90, 0.26, at=( 1.15, 1.92, 0.21))
+foundation = _pad | add(_apron) | add(_ash_curb_l) | add(_ash_curb_r) | m_conc() | align_z0(0.0)
+
+# 2. Main red brick combustion chamber + stepped refractory cap + steel buckstays
+_chamber = box(3.40, 2.40, 2.45, at=(0.0, 0.20, 1.48)) | bevel("all", 0.03, segs=1) | m_brick()
+_cap1 = box(3.56, 2.56, 0.22, at=(0.0, 0.20, 2.76)) | bevel("all", 0.03, segs=1) | m_conc()
+_cap2 = box(3.10, 2.12, 0.26, at=(0.0, 0.12, 2.98)) | bevel("top", 0.06, segs=1) | m_b_dark()
+_top_chute = box(1.10, 0.85, 0.28, at=(0.0, 0.55, 3.20)) | m_iron()
+_top_lid = box(1.18, 0.92, 0.08, at=(0.0, 0.55, 3.36)) | m_steel()
+
+# Steel angle-iron buckstays & horizontal tie-rods bracing the brick furnace
+_buckstays = [
+    box(0.16, 0.16, 2.48, at=(sx * 1.72, 0.20 + sy * 1.22, 1.49)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(0.14, 0.14, 2.48, at=(0.0, 0.20 + sy * 1.22, 1.49)) | m_iron()
+    for sy in [-1]
+]
+_tie_bars = [
+    box(3.60, 0.08, 0.10, at=(0.0, 0.20 + sy * 1.26, tz)) | m_iron()
+    for sy in [-1, 1] for tz in [0.95, 2.10]
+] + [
+    box(0.08, 2.60, 0.10, at=(sx * 1.76, 0.20, tz)) | m_iron()
+    for sx in [-1, 1] for tz in [0.95, 2.10]
+]
+
+# Front charging door surround, stoking shelf, firebox dark recess & ash pit door
+_door_frame = box(1.42, 0.20, 1.38, at=(0.0, 1.40, 1.78)) | m_iron()
+_door_recess = box(1.12, 0.14, 1.12, at=(0.0, 1.42, 1.76)) | m_dark()
+_shelf = box(1.56, 0.42, 0.12, at=(0.0, 1.56, 1.12)) | m_iron()
+_ash_door = box(0.92, 0.14, 0.56, at=(0.0, 1.42, 0.60)) | m_iron()
+_damper_box = box(0.32, 0.55, 0.65, at=(1.82, 0.10, 0.85)) | m_steel()
+_damper_lever = tube([(1.98, 0.10, 0.85), (2.18, 0.28, 1.12)], r=0.024, segs=6) | m_iron()
+
+furnace = (
+    _chamber | add(_cap1) | add(_cap2) | add(_top_chute) | add(_top_lid)
+    | add(_buckstays) | add(_tie_bars)
+    | add(_door_frame) | add(_door_recess) | add(_shelf)
+    | add(_ash_door) | add(_damper_box) | add(_damper_lever)
+)
+
+# 3. Tall tapered red brick chimney stack rising at -Y rear (z=0.26..10.2m)
+_stack_ped = box(1.86, 1.86, 3.00, at=(0.0, -1.05, 1.76)) | bevel("all", 0.03, segs=1) | m_brick()
+_ped_cap = box(2.02, 2.02, 0.22, at=(0.0, -1.05, 3.30)) | bevel("top", 0.04, segs=1) | m_conc()
+_stack_shaft = cone(0.84, 0.52, 6.20, segs=16, z0=3.36, at=(0.0, -1.05, 0.0)) | m_brick()
+_stack_bands = [
+    torus(0.84 - 0.32 * (i / 4.0) + 0.02, 0.036, segs=16, rings=8)
+    | move(0.0, -1.05, 4.10 + i * 1.25) | m_iron()
+    for i in range(5)
+]
+# Corbelled brick crown + dark soot rim + spark arrestor cap
+_crown1 = cyl(0.60, 0.22, segs=16, z0=9.48, at=(0.0, -1.05, 0.0)) | m_b_dark()
+_crown2 = cyl(0.68, 0.22, segs=16, z0=9.68, at=(0.0, -1.05, 0.0)) | m_conc()
+_flue_rim = cyl(0.46, 0.16, segs=16, z0=9.88, at=(0.0, -1.05, 0.0)) | m_iron()
+_arrestor_legs = [
+    cyl(0.024, 0.42, segs=6, z0=9.96, at=(0.42 * cos(i * 90), -1.05 + 0.42 * sin(i * 90), 0.0)) | m_iron()
+    for i in range(4)
+]
+_arrestor_ring = torus(0.42, 0.022, segs=16, rings=6) | move(0.0, -1.05, 10.36) | m_iron()
+_arrestor_cap = cone(0.56, 0.08, 0.24, segs=16, z0=10.32, at=(0.0, -1.05, 0.0)) | m_iron()
+
+chimney_stack = (
+    _stack_ped | add(_ped_cap) | add(_stack_shaft) | add(_stack_bands)
+    | add(_crown1) | add(_crown2) | add(_flue_rim)
+    | add(_arrestor_legs) | add(_arrestor_ring) | add(_arrestor_cap)
+)
+
+# 4. Animated Node: Heavy cast-iron firebox charging door (hinge at x=-0.56, y=1.48)
+_d_leaf = box(1.12, 0.09, 1.12, at=(0.56, 0.0, 0.56)) | bevel("all", 0.015, segs=1) | m_iron()
+_d_shield = box(0.88, 0.06, 0.86, at=(0.56, 0.06, 0.56)) | m_steel()
+_d_latch = box(0.32, 0.06, 0.08, at=(0.94, 0.10, 0.56)) | m_brass()
+_d_hinges = [
+    cyl(0.042, 0.16, segs=8, z0=hz, at=(0.0, 0.05, 0.0)) | m_iron()
+    for hz in [0.18, 0.78]
+]
+door_hinge = (
+    _d_leaf | add(_d_shield) | add(_d_latch) | add(_d_hinges)
+    | rot(0, 0, 22) | move(-0.56, 1.48, 1.20)
+)
+
+assert grounded(foundation, z=0.0), "incinerator foundation must rest at z=0.0"

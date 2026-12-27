@@ -1,0 +1,69 @@
+# ==============================================================================
+# Japanese Stone Garden Lantern Pair (stone_lantern_toro_pair)
+# ~4.4m wide x 1.1m deep x 2.15m tall | Z-up, +Y front, grounded z=0.0
+# Pair of Kasuga-style carved granite toro lanterns on stepping plinths
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_stone(g)  = g | mat("granite_stone",    color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.90)
+def m_moss(g)   = g | mat("weathered_stone",  color=(0.43, 0.45, 0.39), metallic=0.02, roughness=0.94)
+def m_dark(g)   = g | mat("slate_stone",      color=(0.32, 0.33, 0.32), metallic=0.04, roughness=0.86)
+def m_glow(g)   = g | mat("lantern_glass",    color=(0.96, 0.84, 0.52), metallic=0.04, roughness=0.22)
+
+def make_toro(ox) = (
+    # Stepped hexagonal base plinth (kiso)
+    cyl(0.46, 0.10, segs=6, z0=0.00, at=(ox, 0.0, 0.0)) | m_moss()
+    | add(cyl(0.36, 0.16, segs=6, z0=0.10, at=(ox, 0.0, 0.0)) | m_stone())
+    | add(cone(0.32, 0.22, 0.10, segs=6, z0=0.26, at=(ox, 0.0, 0.0)) | m_stone())
+    # Waisted pillar shaft (sao) with mid band (fushi)
+    | add(revolve([
+        (0.0, 0.34), (0.20, 0.34), (0.16, 0.44), (0.14, 0.68),
+        (0.18, 0.72), (0.18, 0.78), (0.14, 0.82), (0.16, 1.04),
+        (0.20, 1.12), (0.0, 1.12)
+    ], segs=12) | move(ox, 0.0, 0.0) | m_stone())
+    # Lotus middle platform (chudai)
+    | add(cone(0.20, 0.34, 0.12, segs=6, z0=1.10, at=(ox, 0.0, 0.0)) | m_moss())
+    | add(cyl(0.36, 0.09, segs=6, z0=1.22, at=(ox, 0.0, 0.0)) | m_stone())
+    # Open firebox (hibukuro): top & bottom rings + 6 corner stone mullions
+    | add(cyl(0.27, 0.05, segs=6, z0=1.31, at=(ox, 0.0, 0.0)) | m_stone())
+    | add(cyl(0.27, 0.05, segs=6, z0=1.61, at=(ox, 0.0, 0.0)) | m_stone())
+    | add(box(0.055, 0.055, 0.30, at=(ox + 0.21,  0.00, 1.48)) | m_dark())
+    | add(box(0.055, 0.055, 0.30, at=(ox - 0.21,  0.00, 1.48)) | m_dark())
+    | add(box(0.055, 0.055, 0.30, at=(ox + 0.105,  0.182, 1.48)) | m_dark())
+    | add(box(0.055, 0.055, 0.30, at=(ox - 0.105,  0.182, 1.48)) | m_dark())
+    | add(box(0.055, 0.055, 0.30, at=(ox + 0.105, -0.182, 1.48)) | m_dark())
+    | add(box(0.055, 0.055, 0.30, at=(ox - 0.105, -0.182, 1.48)) | m_dark())
+    # Sweeping upturned hexagonal roof (kasa)
+    | add(cyl(0.54, 0.07, segs=6, z0=1.66, at=(ox, 0.0, 0.0)) | m_moss())
+    | add(cone(0.54, 0.26, 0.16, segs=6, z0=1.73, at=(ox, 0.0, 0.0)) | m_stone())
+    | add(cone(0.28, 0.11, 0.10, segs=6, z0=1.89, at=(ox, 0.0, 0.0)) | m_stone())
+    # Lotus jewel finial (hoju & ukebana)
+    | add(revolve([
+        (0.0, 1.98), (0.12, 1.98), (0.10, 2.02), (0.09, 2.06),
+        (0.07, 2.11), (0.03, 2.16), (0.0, 2.20)
+    ], segs=12) | move(ox, 0.0, 0.0) | m_stone())
+    # Curled corner eaves (warabite knobs)
+    | add(sphere(0.048, segs=8) | move(ox + 0.50,  0.00, 1.72) | m_moss())
+    | add(sphere(0.048, segs=8) | move(ox - 0.50,  0.00, 1.72) | m_moss())
+    | add(sphere(0.048, segs=8) | move(ox + 0.25,  0.433, 1.72) | m_moss())
+    | add(sphere(0.048, segs=8) | move(ox - 0.25,  0.433, 1.72) | m_moss())
+    | add(sphere(0.048, segs=8) | move(ox + 0.25, -0.433, 1.72) | m_moss())
+    | add(sphere(0.048, segs=8) | move(ox - 0.25, -0.433, 1.72) | m_moss())
+)
+
+lantern_left = make_toro(-1.60)
+lantern_right = make_toro(1.60)
+
+# Glowing warm paper/glass firecores inside both hibukuro chambers
+_core_l = cyl(0.145, 0.25, segs=12, z0=1.36, at=(-1.60, 0.0, 0.0)) | m_glow()
+_core_r = cyl(0.145, 0.25, segs=12, z0=1.36, at=( 1.60, 0.0, 0.0)) | m_glow()
+lantern_cores = _core_l | add(_core_r)
+
+# Low flat stepping stone pads grounding each lantern
+_pad_l = box(1.06, 1.06, 0.05, at=(-1.60, 0.0, 0.025)) | bevel("all", 0.012) | m_dark()
+_pad_r = box(1.06, 1.06, 0.05, at=( 1.60, 0.0, 0.025)) | bevel("all", 0.012) | m_dark()
+base_pads = _pad_l | add(_pad_r)
+
+assert grounded(base_pads, z=0.0), "stone_lantern_toro_pair base_pads must rest at z=0.0"

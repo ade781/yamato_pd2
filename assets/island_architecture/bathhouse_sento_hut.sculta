@@ -1,0 +1,91 @@
+# ==============================================================================
+# IJN Base Wooden Bathhouse / Sento Hut (bathhouse_sento_hut)
+# ~10.8m x 7.2m x 7.8m tall (with steam chimney) | Z-up, +Y front, z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_stone(g)  = g | mat("concrete_grey",    color=(0.48, 0.48, 0.45), metallic=0.02, roughness=0.94)
+def m_cedar(g)  = g | mat("wood_timber",      color=(0.42, 0.29, 0.19), metallic=0.03, roughness=0.86)
+def m_dark_w(g) = g | mat("teak_deck_wood",   color=(0.28, 0.20, 0.14), metallic=0.04, roughness=0.84)
+def m_roof(g)   = g | mat("armor_belt_grey",  color=(0.24, 0.27, 0.29), metallic=0.32, roughness=0.68)
+def m_noren(g)  = g | mat("sento_noren_blue", color=(0.14, 0.24, 0.42), metallic=0.02, roughness=0.92)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.18, 0.24, 0.26), metallic=0.18, roughness=0.22)
+def m_brick(g)  = g | mat("hull_oxide_red",   color=(0.48, 0.24, 0.19), metallic=0.04, roughness=0.88)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.19, 0.20, 0.22), metallic=0.82, roughness=0.50)
+
+# 1. Stone foundation plinth & front stepping slab (grounded z=0.0)
+_plinth = box(10.0, 6.2, 0.44, at=(0.0, -0.10, 0.22)) | bevel("all", 0.03, segs=1)
+_entry_pad = box(3.0, 1.35, 0.20, at=(0.0, 3.58, 0.10))
+_step = box(2.4, 0.55, 0.34, at=(0.0, 3.22, 0.17))
+_boiler_pad = box(2.2, 2.2, 0.30, at=(-3.80, -4.15, 0.15))
+foundation = _plinth | add(_entry_pad) | add(_step) | add(_boiler_pad) | m_stone() | align_z0(0.0)
+
+# 2. Cedar timber walls, corner posts, high steam windows & gable ends
+_body = box(9.4, 5.6, 3.10, at=(0.0, -0.10, 1.98)) | bevel("all", 0.03, segs=1) | m_cedar()
+_base_trim = box(9.54, 5.74, 0.52, at=(0.0, -0.10, 0.68)) | m_dark_w()
+_gable_poly = [(-2.80, 3.48), (2.80, 3.48), (0.0, 5.14)]
+_gable_l = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move(-4.56, -0.10, 0.0) | m_cedar()
+_gable_r = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move( 4.56, -0.10, 0.0) | m_cedar()
+_posts = [
+    box(0.22, 0.22, 3.16, at=(sx * 4.68, sy, 2.00)) | m_dark_w()
+    for sx in [-1, 1] for sy in [-2.88, 2.68]
+]
+# High frosted clerestory windows for privacy & steam light
+_win_f = [box(1.55, 0.12, 0.72, at=(wx, 2.72, 2.68)) | m_glass() for wx in [-2.75, 2.75]]
+_win_b = [box(1.55, 0.12, 0.72, at=(wx, -2.92, 2.68)) | m_glass() for wx in [-2.75, 0.0, 2.75]]
+_win_s = [box(0.12, 1.80, 0.72, at=(sx * 4.72, -0.10, 2.68)) | m_glass() for sx in [-1, 1]]
+# Traditional entrance vestibule canopy & hanging blue noren curtains
+_door_frame_l = box(0.16, 0.22, 2.26, at=(-0.66, 2.74, 1.56)) | m_dark_w()
+_door_frame_r = box(0.16, 0.22, 2.26, at=( 0.66, 2.74, 1.56)) | m_dark_w()
+_door_frame_t = box(1.48, 0.24, 0.16, at=( 0.0,  2.74, 2.66)) | m_dark_w()
+_canopy_roof = box(3.05, 1.25, 0.12) | rot(18, 0, 0) | move(0.0, 3.24, 2.98) | m_roof()
+_canopy_posts = [
+    box(0.16, 0.16, 2.66, at=(sx * 1.28, 3.68, 1.50)) | m_dark_w()
+    for sx in [-1, 1]
+]
+_noren_bar = cyl(0.025, 1.56, segs=10) | rot(0, 90, 0) | move(0.0, 3.55, 2.48) | m_cedar()
+_noren_panels = [
+    box(0.42, 0.04, 0.56, at=(-0.48 + i * 0.48, 3.55, 2.18)) | m_noren()
+    for i in range(3)
+]
+walls = (
+    _body | add(_base_trim) | add(_gable_l) | add(_gable_r) | add(_posts)
+    | add(_win_f) | add(_win_b) | add(_win_s)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_door_frame_t)
+    | add(_canopy_roof) | add(_canopy_posts) | add(_noren_bar) | add(_noren_panels)
+)
+
+# 3. Main pitched roof + raised steam lantern vent (yuge-nuki)
+_roof_poly = [(-3.36, 3.22), (0.0, 5.26), (3.36, 3.22), (3.36, 3.44), (0.0, 5.48), (-3.36, 3.44)]
+_roof_main = extrude2d(_roof_poly, -5.25, 5.25) | rot(90, 0, 90) | move(0.0, -0.10, 0.0) | m_roof()
+_vent_body = box(4.60, 1.30, 0.58, at=(0.0, -0.10, 5.36)) | m_dark_w()
+_vent_slit_f = box(4.10, 0.08, 0.28, at=(0.0, 0.56, 5.40)) | m_glass()
+_vent_slit_b = box(4.10, 0.08, 0.28, at=(0.0, -0.76, 5.40)) | m_glass()
+_vent_poly = [(-0.96, 5.56), (0.0, 6.02), (0.96, 5.56), (0.96, 5.70), (0.0, 6.16), (-0.96, 5.70)]
+_vent_roof = extrude2d(_vent_poly, -2.55, 2.55) | rot(90, 0, 90) | move(0.0, -0.10, 0.0) | m_roof()
+roof = _roof_main | add(_vent_body) | add(_vent_slit_f) | add(_vent_slit_b) | add(_vent_roof)
+
+# 4. Tall brick-base steam boiler chimney & firewood stack
+_furnace = box(1.75, 1.65, 1.55, at=(-3.80, -4.15, 1.07)) | bevel("all", 0.04, segs=1) | m_brick()
+_chim_pipe = cyl(0.30, 5.85, segs=16, z0=1.80, at=(-3.80, -4.15, 0.0)) | m_iron()
+_chim_band1 = torus(0.32, 0.035, segs=16, rings=8) | move(-3.80, -4.15, 4.20) | m_iron()
+_chim_band2 = torus(0.32, 0.035, segs=16, rings=8) | move(-3.80, -4.15, 6.50) | m_iron()
+_chim_cap = cone(0.48, 0.14, 0.24, segs=16, z0=7.62, at=(-3.80, -4.15, 0.0)) | m_iron()
+_flue_link = tube([(-3.80, -3.55, 1.65), (-3.80, -2.85, 1.65)], r=0.22, segs=12) | m_iron()
+# Firewood logs stacked against rear right wall
+_logs = [
+    cyl(0.11, 0.92, segs=8) | rot(0, 90, 0) | move(3.40, -3.28 + r * 0.20, 0.11 + row * 0.19) | m_cedar()
+    for row in range(3) for r in range(3 - row)
+]
+boiler_and_stack = _furnace | add(_chim_pipe) | add(_chim_band1) | add(_chim_band2) | add(_chim_cap) | add(_flue_link) | add(_logs)
+
+# 5. Animated wooden sliding/hinged entrance door (separate top-level node: door_hinge)
+_door_leaf = box(1.16, 0.10, 2.12, at=(0.0, 2.72, 1.50)) | m_cedar()
+_door_grid_h = [box(1.12, 0.13, 0.06, at=(0.0, 2.72, 1.00 + i * 0.44)) | m_dark_w() for i in range(4)]
+_door_grid_v = [box(0.06, 0.13, 2.08, at=(-0.38 + i * 0.38, 2.72, 1.50)) | m_dark_w() for i in range(3)]
+door_hinge = _door_leaf | add(_door_grid_h) | add(_door_grid_v)
+
+assert grounded(foundation, z=0.0), "bathhouse foundation must rest at z=0.0"

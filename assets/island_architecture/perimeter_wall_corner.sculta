@@ -1,0 +1,74 @@
+# ==============================================================================
+# Concrete Perimeter Wall 90-deg Corner Module (perimeter_wall_corner)
+# ~2.6m x 2.6m x 3.25m tall | Z-up, +X & -Y wings meeting at corner pier
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_d(g) = g | mat("concrete_dark",      color=(0.38, 0.37, 0.34), metallic=0.04, roughness=0.94)
+def m_conc_l(g) = g | mat("concrete_cap",       color=(0.62, 0.61, 0.56), metallic=0.02, roughness=0.88)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.76, roughness=0.48)
+def m_wire(g)   = g | mat("barbed_wire_steel",  color=(0.34, 0.36, 0.38), metallic=0.82, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Heavy corner pier with stepped plinth, recessed panels & pyramidal cap (at origin)
+_pier_f0 = box(1.06, 1.06, 0.22, at=(0.0, 0.0, 0.11)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_pier_f1 = box(0.92, 0.92, 0.22, at=(0.0, 0.0, 0.33)) | bevel("all", 0.015, segs=1) | m_conc()
+_pier_body = box(0.76, 0.76, 2.22, at=(0.0, 0.0, 1.55)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_pier_band1 = box(0.84, 0.84, 0.08, at=(0.0, 0.0, 0.92)) | m_conc_l()
+_pier_band2 = box(0.84, 0.84, 0.08, at=(0.0, 0.0, 1.98)) | m_conc_l()
+_pier_cap0 = box(0.94, 0.94, 0.14, at=(0.0, 0.0, 2.73)) | bevel("all", 0.02, segs=1) | m_conc_l()
+_pier_cap1 = cone(0.56, 0.08, 0.24, segs=4, z0=2.80, at=(0.0, 0.0, 0.0)) | rot(0, 0, 45) | m_conc_d()
+_pier_finial = cyl(0.06, 0.08, segs=10, z0=3.02, at=(0.0, 0.0, 0.0)) | m_brass()
+corner_pier = (
+    _pier_f0 | add(_pier_f1) | add(_pier_body) | add(_pier_band1) | add(_pier_band2)
+    | add(_pier_cap0) | add(_pier_cap1) | add(_pier_finial) | align_z0()
+)
+
+# 2. +X concrete wall wing (x = 0.38..2.40)
+_wx_f0 = box(2.04, 0.68, 0.20, at=(1.38, 0.0, 0.10)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_wx_f1 = box(2.04, 0.54, 0.22, at=(1.38, 0.0, 0.31)) | bevel("all", 0.015, segs=1) | m_conc()
+_wx_body = box(2.04, 0.38, 2.10, at=(1.38, 0.0, 1.47)) | m_conc()
+_wx_bands = [box(2.02, 0.42, 0.08, at=(1.38, 0.0, bz)) | m_conc_l() for bz in [0.92, 1.98]]
+_wx_cap_poly = [(-0.34, 2.52), (0.34, 2.52), (0.34, 2.60), (0.0, 2.70), (-0.34, 2.60)]
+_wx_cap = extrude2d(_wx_cap_poly, 0.36, 2.40) | rot(90, 0, 90) | m_conc_l()
+wall_wing_x = _wx_f0 | add(_wx_f1) | add(_wx_body) | add(_wx_bands) | add(_wx_cap)
+
+# 3. -Y concrete wall wing (y = -2.40..-0.38)
+_wy_f0 = box(0.68, 2.04, 0.20, at=(0.0, -1.38, 0.10)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_wy_f1 = box(0.54, 2.04, 0.22, at=(0.0, -1.38, 0.31)) | bevel("all", 0.015, segs=1) | m_conc()
+_wy_body = box(0.38, 2.04, 2.10, at=(0.0, -1.38, 1.47)) | m_conc()
+_wy_bands = [box(0.42, 2.02, 0.08, at=(0.0, -1.38, bz)) | m_conc_l() for bz in [0.92, 1.98]]
+_wy_cap = extrude2d(_wx_cap_poly, 0.36, 2.40) | rot(90, 0, 0) | m_conc_l()
+wall_wing_y = _wy_f0 | add(_wy_f1) | add(_wy_body) | add(_wy_bands) | add(_wy_cap)
+
+# 4. Corner barbed-wire brackets & taut wire strands along both wings
+_bx_arms = [
+    (
+        box(0.06, 0.10, 0.04, at=(bx, 0.0, 2.70)) | m_steel()
+        | add(box(0.045, 0.045, 0.62) | rot(-36, 0, 0) | move(bx, 0.18, 2.94) | m_steel())
+    )
+    for bx in [0.85, 2.20]
+]
+_by_arms = [
+    (
+        box(0.10, 0.06, 0.04, at=(0.0, by, 2.70)) | m_steel()
+        | add(box(0.045, 0.045, 0.62) | rot(0, -36, 0) | move(-0.18, by, 2.94) | m_steel())
+    )
+    for by in [-0.85, -2.20]
+]
+_wx_wires = [
+    cyl(0.012, 2.18, segs=6) | rot(0, 90, 0) | move(1.31, wy, wz) | m_wire()
+    for (wy, wz) in [(0.16, 2.90), (0.28, 3.06), (0.37, 3.19)]
+]
+_wy_wires = [
+    cyl(0.012, 2.18, segs=6) | rot(90, 0, 0) | move(wx, -1.31, wz) | m_wire()
+    for (wx, wz) in [(-0.16, 2.90), (-0.28, 3.06), (-0.37, 3.19)]
+]
+# Corner steel post holding the angled wire junction
+_corner_post = box(0.05, 0.05, 0.66) | rot(-28, -28, 0) | move(-0.16, 0.16, 3.02) | m_steel()
+corner_barbed_wire = (
+    add(_bx_arms) | add(_by_arms) | add(_wx_wires) | add(_wy_wires) | add(_corner_post)
+)

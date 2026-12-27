@@ -1,0 +1,84 @@
+# ==============================================================================
+# Rain Gutter & Wooden Barrel Set (rain_gutter_barrel_set)
+# ~1.65m x 0.92m x 2.32m | Z-up, +Y front, grounded z=0.0
+# Copper rainwater gutter, hopper, downspout & staved wooden barrel
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.45, 0.33, 0.21), metallic=0.02, roughness=0.82)
+def m_dark(g)   = g | mat("teak_deck_wood",     color=(0.27, 0.20, 0.13), metallic=0.03, roughness=0.80)
+def m_copper(g) = g | mat("naval_brass",        color=(0.68, 0.38, 0.24), metallic=0.86, roughness=0.34)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.44)
+def m_stone(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_water(g)  = g | mat("bridge_glass_dark",  color=(0.14, 0.28, 0.34), metallic=0.18, roughness=0.08)
+
+# 1. Grounded stone support blocks under rain barrel (z=0.0)
+_st_l = box(0.30, 0.68, 0.12, at=(-0.22, 0.10, 0.06)) | m_stone()
+_st_r = box(0.30, 0.68, 0.12, at=( 0.22, 0.10, 0.06)) | m_stone()
+stone_plinth = _st_l | add(_st_r)
+
+# 2. Staved wooden rain barrel with iron hoops & water surface
+_barrel_prof = [
+    (0.00, 0.12), (0.30, 0.12), (0.33, 0.26), (0.36, 0.44),
+    (0.37, 0.62), (0.35, 0.80), (0.32, 0.96), (0.32, 1.04),
+    (0.28, 1.04), (0.28, 0.96), (0.00, 0.96)
+]
+_barrel_body = revolve(_barrel_prof, segs=24) | move(0.0, 0.10, 0.0) | m_timber()
+_hoop_b = torus(0.325, 0.016, segs=24, rings=8) | move(0.0, 0.10, 0.22) | m_iron()
+_hoop_m = torus(0.370, 0.016, segs=24, rings=8) | move(0.0, 0.10, 0.56) | m_iron()
+_hoop_t = torus(0.338, 0.016, segs=24, rings=8) | move(0.0, 0.10, 0.88) | m_iron()
+_hoop_lip = torus(0.322, 0.014, segs=24, rings=8) | move(0.0, 0.10, 1.02) | m_dark()
+_water_disc = cyl(0.282, 0.02, segs=20) | move(0.0, 0.10, 0.965) | m_water()
+rain_barrel = _barrel_body | add(_hoop_b) | add(_hoop_m) | add(_hoop_t) | add(_hoop_lip) | add(_water_disc)
+
+# 3. Brass/copper spigot tap on front + resting wooden rim ladle
+_spigot_pipe = cyl(0.028, 0.16, segs=12) | rot(90, 0, 0) | move(0.0, 0.46, 0.30) | m_copper()
+_spigot_nozzle = cyl(0.022, 0.07, segs=10) | move(0.0, 0.52, 0.25) | m_copper()
+_spigot_valve = box(0.08, 0.022, 0.032, at=(0.0, 0.50, 0.345)) | m_iron()
+_ladle_handle = box(0.032, 0.62, 0.022) | rot(0, 0, 28) | move(0.10, 0.12, 1.055) | m_dark()
+_ladle_cup = cyl(0.072, 0.075, segs=14) | move(0.22, 0.34, 1.02) | m_timber()
+barrel_fittings = (
+    _spigot_pipe | add(_spigot_nozzle) | add(_spigot_valve)
+    | add(_ladle_handle) | add(_ladle_cup)
+)
+
+# 4. Eave fascia board & copper rainwater gutter + collector hopper
+_post_back = box(0.12, 0.12, 2.18, at=(0.0, -0.34, 1.09)) | m_dark()
+_post_foot = box(0.28, 0.28, 0.08, at=(0.0, -0.34, 0.04)) | m_stone()
+_fascia = box(1.56, 0.07, 0.18, at=(0.0, -0.28, 2.16)) | m_dark()
+_brace_l = box(0.06, 0.06, 0.44) | rot(0, -45, 0) | move(-0.18, -0.32, 1.98) | m_dark()
+_brace_r = box(0.06, 0.06, 0.44) | rot(0,  45, 0) | move( 0.18, -0.32, 1.98) | m_dark()
+_gutter_bot = box(1.62, 0.16, 0.03, at=(0.0, -0.16, 2.08)) | m_copper()
+_gutter_f = box(1.62, 0.025, 0.12, at=(0.0, -0.09, 2.13)) | m_copper()
+_gutter_b = box(1.62, 0.025, 0.12, at=(0.0, -0.23, 2.13)) | m_copper()
+_end_l = box(0.028, 0.17, 0.12, at=(-0.80, -0.16, 2.13)) | m_copper()
+_end_r = box(0.028, 0.17, 0.12, at=( 0.80, -0.16, 2.13)) | m_copper()
+_gb1 = box(0.04, 0.18, 0.04, at=(-0.56, -0.18, 2.05)) | m_iron()
+_gb2 = box(0.04, 0.18, 0.04, at=( 0.00, -0.18, 2.05)) | m_iron()
+_gb3 = box(0.04, 0.18, 0.04, at=( 0.56, -0.18, 2.05)) | m_iron()
+_hopper = cone(0.07, 0.13, 0.18, segs=16, z0=1.89, at=(0.0, -0.16, 0.0)) | m_copper()
+gutter_assembly = (
+    _post_back | add(_post_foot) | add(_fascia) | add(_brace_l) | add(_brace_r)
+    | add(_gutter_bot) | add(_gutter_f) | add(_gutter_b)
+    | add(_end_l) | add(_end_r)
+    | add(_gb1) | add(_gb2) | add(_gb3) | add(_hopper)
+)
+
+# 5. Vertical copper downspout pipe with angled kickout over barrel mouth
+_pipe_path = [
+    (0.0, -0.16, 1.92),
+    (0.0, -0.16, 1.38),
+    (0.0, -0.02, 1.18),
+    (0.0,  0.08, 1.09)
+]
+_ds_pipe = tube(_pipe_path, r=0.052, segs=14) | m_copper()
+_clamp_1 = torus(0.058, 0.014, segs=14, rings=8) | move(0.0, -0.16, 1.66) | m_iron()
+_clamp_2 = torus(0.058, 0.014, segs=14, rings=8) | move(0.0, -0.16, 1.40) | m_iron()
+_strap_1 = box(0.06, 0.16, 0.03, at=(0.0, -0.24, 1.66)) | m_iron()
+_strap_2 = box(0.06, 0.16, 0.03, at=(0.0, -0.24, 1.40)) | m_iron()
+downspout_pipe = _ds_pipe | add(_clamp_1) | add(_clamp_2) | add(_strap_1) | add(_strap_2)
+
+assert grounded(stone_plinth, z=0.0), "rain_gutter_barrel_set stone plinth must rest at z=0.0"
+assert grounded(gutter_assembly, z=0.0), "rain_gutter_barrel_set post foot must rest at z=0.0"

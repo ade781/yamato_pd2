@@ -1,0 +1,123 @@
+# ==============================================================================
+# Japanese Naval Base Long Timber Logistics Warehouse (timber_warehouse_long)
+# ~18m x 7.5m x 5.3m | Z-up, +Y front loading doors, grounded z=0.0
+# Animated nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("foundation_dark",   color=(0.40, 0.39, 0.37), metallic=0.04, roughness=0.90)
+def m_timber(g) = g | mat("wood_timber",       color=(0.44, 0.35, 0.25), metallic=0.04, roughness=0.84)
+def m_trim(g)   = g | mat("timber_dark",       color=(0.28, 0.22, 0.16), metallic=0.05, roughness=0.82)
+def m_door(g)   = g | mat("warehouse_door",    color=(0.35, 0.28, 0.20), metallic=0.08, roughness=0.78)
+def m_roof(g)   = g | mat("roof_slate_metal",  color=(0.30, 0.32, 0.31), metallic=0.45, roughness=0.62)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.20, 0.21, 0.23), metallic=0.78, roughness=0.48)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.12, 0.16, 0.18), metallic=0.25, roughness=0.20)
+def m_crate(g)  = g | mat("cargo_crate_wood",  color=(0.56, 0.46, 0.30), metallic=0.02, roughness=0.86)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.35)
+
+# 1. Concrete strip foundation, loading apron & entry ramp (grounded at z=0.0)
+_slab = box(18.6, 8.2, 0.34, at=(0.0, 0.15, 0.17)) | bevel("all", 0.03, segs=1)
+_ramp = box(4.8, 1.35, 0.18, at=(0.0, 4.70, 0.09)) | bevel("all", 0.02, segs=1)
+_curb_f = box(18.2, 0.28, 0.42, at=(0.0, 3.68, 0.21))
+_curb_b = box(18.2, 0.28, 0.42, at=(0.0, -3.68, 0.21))
+_curb_l = box(0.28, 7.6, 0.42, at=(-8.96, 0.0, 0.21))
+_curb_r = box(0.28, 7.6, 0.42, at=( 8.96, 0.0, 0.21))
+foundation = _slab | add(_ramp) | add(_curb_f) | add(_curb_b) | add(_curb_l) | add(_curb_r) | m_conc() | align_z0(0.0)
+
+# 2. Timber warehouse body with vertical batten ribs & dark interior recess behind doors
+_wall_body = box(17.6, 7.1, 3.15, at=(0.0, 0.0, 1.92)) | bevel("all", 0.02, segs=1) | m_timber()
+_gable_poly = [(-3.55, 3.48), (3.55, 3.48), (0.0, 5.10)]
+_gable_l = extrude2d(_gable_poly, -0.14, 0.14) | rot(90, 0, 90) | move(-8.74, 0.0, 0.0) | m_timber()
+_gable_r = extrude2d(_gable_poly, -0.14, 0.14) | rot(90, 0, 90) | move( 8.74, 0.0, 0.0) | m_timber()
+
+# Corner posts & vertical structural battens along front and rear walls
+_batten_xs = [-8.78, -6.6, -4.4, -2.2, 2.2, 4.4, 6.6, 8.78]
+_battens_f = [box(0.18, 0.14, 3.22, at=(bx, 3.58, 1.92)) | m_trim() for bx in _batten_xs]
+_battens_b = [box(0.18, 0.14, 3.22, at=(bx, -3.58, 1.92)) | m_trim() for bx in [-8.78, -6.2, -3.6, -1.2, 1.2, 3.6, 6.2, 8.78]]
+_end_battens = [
+    box(0.14, 0.18, 3.22, at=(sx * 8.82, by, 1.92)) | m_trim()
+    for sx in [-1, 1] for by in [-2.4, 0.0, 2.4]
+]
+# Horizontal waist rail & eave fascia beam
+_rail_f = box(17.8, 0.12, 0.16, at=(0.0, 3.59, 1.48)) | m_trim()
+_rail_b = box(17.8, 0.12, 0.16, at=(0.0, -3.59, 1.48)) | m_trim()
+
+# Industrial timber-framed windows on front (+Y) and rear (-Y) walls
+_win_f_xs = [-7.5, -5.5, -3.3, 3.3, 5.5, 7.5]
+_win_f_glass = [box(1.18, 0.08, 0.88, at=(wx, 3.57, 2.38)) | m_glass() for wx in _win_f_xs]
+_win_f_frame = [box(1.30, 0.12, 0.10, at=(wx, 3.59, 1.92)) | m_trim() for wx in _win_f_xs]
+_win_f_lintel = [box(1.34, 0.16, 0.12, at=(wx, 3.60, 2.86)) | m_trim() for wx in _win_f_xs]
+_win_b_xs = [-7.5, -4.9, -2.4, 0.0, 2.4, 4.9, 7.5]
+_win_b_glass = [box(1.18, 0.08, 0.88, at=(wx, -3.57, 2.38)) | m_glass() for wx in _win_b_xs]
+_win_b_frame = [box(1.30, 0.12, 0.10, at=(wx, -3.59, 1.92)) | m_trim() for wx in _win_b_xs]
+# High louvered gable vents on left and right ends
+_gvent_l = box(0.18, 1.65, 0.72, at=(-8.84, 0.0, 4.02)) | m_iron()
+_gvent_r = box(0.18, 1.65, 0.72, at=( 8.84, 0.0, 4.02)) | m_iron()
+# Recessed dark loading doorway backdrop (behind sliding doors)
+_door_frame_l = box(0.20, 0.22, 2.84, at=(-2.05, 3.60, 1.76)) | m_trim()
+_door_frame_r = box(0.20, 0.22, 2.84, at=( 2.05, 3.60, 1.76)) | m_trim()
+_door_lintel  = box(4.36, 0.26, 0.22, at=(0.0, 3.62, 3.16)) | m_trim()
+_door_backdrop = box(3.92, 0.10, 2.74, at=(0.0, 3.55, 1.72)) | m_curb()
+# Overhead steel sliding door rail track & hanger brackets
+_track = box(8.4, 0.18, 0.12, at=(0.0, 3.74, 3.32)) | m_iron()
+_track_brks = [box(0.08, 0.22, 0.16, at=(tx, 3.66, 3.32)) | m_iron() for tx in [-3.8, -1.9, 0.0, 1.9, 3.8]]
+
+warehouse_walls = (
+    _wall_body | add(_gable_l) | add(_gable_r) | add(_battens_f) | add(_battens_b) | add(_end_battens)
+    | add(_rail_f) | add(_rail_b) | add(_win_f_glass) | add(_win_f_frame) | add(_win_f_lintel)
+    | add(_win_b_glass) | add(_win_b_frame) | add(_gvent_l) | add(_gvent_r)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_door_lintel) | add(_door_backdrop)
+    | add(_track) | add(_track_brks)
+)
+
+# 3. Animated sliding/hinged bay doors (door_hinge_l, door_hinge_r)
+_dl_panel = box(1.94, 0.12, 2.74, at=(-0.99, 3.72, 1.71)) | m_door()
+_dl_fr_b = box(1.96, 0.16, 0.16, at=(-0.99, 3.73, 0.42)) | m_trim()
+_dl_fr_t = box(1.96, 0.16, 0.16, at=(-0.99, 3.73, 3.00)) | m_trim()
+_dl_fr_m = box(1.96, 0.16, 0.14, at=(-0.99, 3.73, 1.71)) | m_trim()
+_dl_diag1 = box(0.14, 0.15, 1.95) | rot(0, 48, 0) | move(-0.99, 3.73, 1.06) | m_trim()
+_dl_diag2 = box(0.14, 0.15, 1.95) | rot(0, -48, 0) | move(-0.99, 3.73, 2.36) | m_trim()
+_dl_roller1 = cyl(0.09, 0.08, segs=12) | rot(90, 0, 0) | move(-1.62, 3.76, 3.22) | m_iron()
+_dl_roller2 = cyl(0.09, 0.08, segs=12) | rot(90, 0, 0) | move(-0.36, 3.76, 3.22) | m_iron()
+_dl_handle = box(0.07, 0.12, 0.34, at=(-0.20, 3.82, 1.38)) | m_brass()
+door_hinge_l = (
+    _dl_panel | add(_dl_fr_b) | add(_dl_fr_t) | add(_dl_fr_m)
+    | add(_dl_diag1) | add(_dl_diag2) | add(_dl_roller1) | add(_dl_roller2) | add(_dl_handle)
+)
+
+_dr_panel = box(1.94, 0.12, 2.74, at=(0.99, 3.72, 1.71)) | m_door()
+_dr_fr_b = box(1.96, 0.16, 0.16, at=(0.99, 3.73, 0.42)) | m_trim()
+_dr_fr_t = box(1.96, 0.16, 0.16, at=(0.99, 3.73, 3.00)) | m_trim()
+_dr_fr_m = box(1.96, 0.16, 0.14, at=(0.99, 3.73, 1.71)) | m_trim()
+_dr_diag1 = box(0.14, 0.15, 1.95) | rot(0, -48, 0) | move(0.99, 3.73, 1.06) | m_trim()
+_dr_diag2 = box(0.14, 0.15, 1.95) | rot(0, 48, 0) | move(0.99, 3.73, 2.36) | m_trim()
+_dr_roller1 = cyl(0.09, 0.08, segs=12) | rot(90, 0, 0) | move(0.36, 3.76, 3.22) | m_iron()
+_dr_roller2 = cyl(0.09, 0.08, segs=12) | rot(90, 0, 0) | move(1.62, 3.76, 3.22) | m_iron()
+_dr_handle = box(0.07, 0.12, 0.34, at=(0.20, 3.82, 1.38)) | m_brass()
+door_hinge_r = (
+    _dr_panel | add(_dr_fr_b) | add(_dr_fr_t) | add(_dr_fr_m)
+    | add(_dr_diag1) | add(_dr_diag2) | add(_dr_roller1) | add(_dr_roller2) | add(_dr_handle)
+)
+
+# 4. Pitched corrugated roof with wide eaves, standing seam ribs & twin ridge vents
+_roof_poly = [(-4.15, 3.20), (0.0, 5.14), (4.15, 3.20), (4.15, 3.38), (0.0, 5.32), (-4.15, 3.38)]
+_roof_shell = extrude2d(_roof_poly, -9.35, 9.35) | rot(90, 0, 90) | m_roof()
+_seam_poly = [(-4.10, 3.36), (0.0, 5.30), (4.10, 3.36), (4.10, 3.44), (0.0, 5.38), (-4.10, 3.44)]
+_seam_one = extrude2d(_seam_poly, -0.05, 0.05) | rot(90, 0, 90)
+_seams = [_seam_one | move(-8.4 + i * 1.4, 0.0, 0.0) | m_iron() for i in range(13)]
+_ridge_cap = box(18.75, 0.42, 0.12, at=(0.0, 0.0, 5.34)) | m_iron()
+_rv_bases = [cyl(0.28, 0.34, segs=14, z0=5.12, at=(vx, 0.0, 0.0)) for vx in [-4.5, 4.5]]
+_rv_caps  = [cone(0.46, 0.14, 0.22, segs=14, z0=5.42, at=(vx, 0.0, 0.0)) for vx in [-4.5, 4.5]]
+warehouse_roof = _roof_shell | add(_seams) | add(_ridge_cap) | add(_rv_bases) | add(_rv_caps)
+
+# 5. Exterior stacked cargo crates beside loading dock (+Y right)
+_c1 = box(1.15, 0.92, 0.78, at=(4.4, 4.25, 0.39)) | bevel("all", 0.02, segs=1)
+_c2 = box(0.92, 0.85, 0.72, at=(5.65, 4.22, 0.36)) | bevel("all", 0.02, segs=1)
+_c3 = box(0.84, 0.74, 0.62, at=(4.65, 4.25, 1.09)) | bevel("all", 0.02, segs=1)
+cargo_crates = _c1 | add(_c2) | add(_c3) | m_crate() | align_z0(0.0)
+
+assert grounded(foundation, z=0.0), "warehouse foundation must rest at z=0.0"
+assert grounded(cargo_crates, z=0.0), "warehouse crates must rest at z=0.0"

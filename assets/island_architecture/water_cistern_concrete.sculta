@@ -1,0 +1,105 @@
+# ==============================================================================
+# Square Concrete Water Cistern w/ Top Inspection Hatch (water_cistern_concrete)
+# ~6.6m x 6.6m x 3.2m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_c_dark(g) = g | mat("concrete_weathered", color=(0.43, 0.42, 0.39), metallic=0.02, roughness=0.94)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.78, roughness=0.45)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.70, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+
+# 1. Stepped concrete foundation plinth grounded at z=0.0
+_pad = box(6.6, 6.6, 0.34, at=(0.0, 0.0, 0.17)) | bevel("top", 0.04, segs=1)
+_sub = box(6.1, 6.1, 0.24, at=(0.0, 0.0, 0.44)) | bevel("top", 0.03, segs=1)
+foundation = _pad | add(_sub) | m_c_dark() | align_z0(0.0)
+
+# 2. Monolithic concrete tank body, horizontal formwork bands, buttresses & roof parapet
+_body = box(5.70, 5.70, 2.05, at=(0.0, 0.0, 1.56)) | bevel("all", 0.04, segs=1) | m_conc()
+_bands = [
+    box(5.84, 5.84, 0.12, at=(0.0, 0.0, bz)) | bevel("all", 0.02, segs=1) | m_c_dark()
+    for bz in [1.05, 1.65, 2.25]
+]
+# Corner & mid-wall reinforcing buttress pilasters
+_corners = [
+    box(0.58, 0.58, 2.12, at=(sx * 2.74, sy * 2.74, 1.58)) | bevel("all", 0.03, segs=1) | m_conc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_mid_b = (
+    [box(0.46, 0.36, 1.92, at=(0.0, sy * 2.90, 1.48)) | bevel("top", 0.08, segs=1) | m_c_dark() for sy in [-1, 1]]
+    + [box(0.36, 0.46, 1.92, at=(sx * 2.90, 0.0, 1.48)) | bevel("top", 0.08, segs=1) | m_c_dark() for sx in [-1, 1]]
+)
+# Roof slab with perimeter parapet curb
+_deck = box(6.02, 6.02, 0.24, at=(0.0, 0.0, 2.66)) | bevel("all", 0.03, segs=1) | m_conc()
+_curb_f = box(6.02, 0.24, 0.24, at=(0.0, 2.89, 2.86)) | m_c_dark()
+_curb_b = box(6.02, 0.24, 0.24, at=(0.0, -2.89, 2.86)) | m_c_dark()
+_curb_l = box(0.24, 5.54, 0.24, at=(-2.89, 0.0, 2.86)) | m_c_dark()
+_curb_r = box(0.24, 5.54, 0.24, at=( 2.89, 0.0, 2.86)) | m_c_dark()
+
+# Raised square concrete hatch collar curb centered slightly forward (+Y)
+_collar_base = box(1.56, 1.56, 0.28, at=(0.0, 0.55, 2.90)) | bevel("top", 0.03, segs=1) | m_conc()
+_collar_lip = box(1.66, 1.66, 0.08, at=(0.0, 0.55, 3.04)) | m_c_dark()
+
+tank_body = (
+    _body | add(_bands) | add(_corners) | add(_mid_b)
+    | add(_deck) | add(_curb_f) | add(_curb_b) | add(_curb_l) | add(_curb_r)
+    | add(_collar_base) | add(_collar_lip)
+)
+
+# 3. Roof gooseneck breather vents, side inspection ladder & flanged outlet valve manifold
+_vents = [
+    tube([(vx, -1.55, 2.74), (vx, -1.55, 3.42), (vx, -1.30, 3.52), (vx, -1.24, 3.36)], r=0.07, segs=10) | m_iron()
+    for vx in [-1.55, 1.55]
+]
+_vent_flange = [
+    cyl(0.14, 0.08, segs=12, z0=2.76, at=(vx, -1.55, 0.0)) | m_steel()
+    for vx in [-1.55, 1.55]
+]
+# Vertical iron ladder on +Y front face (offset right of center buttress)
+_lad_x = 1.45
+_lad_l = cyl(0.026, 2.95, segs=8, z0=0.0, at=(_lad_x - 0.24, 3.08, 0.0)) | m_iron()
+_lad_r = cyl(0.026, 2.95, segs=8, z0=0.0, at=(_lad_x + 0.24, 3.08, 0.0)) | m_iron()
+_rungs = [
+    tube([(_lad_x - 0.24, 3.08, 0.35 + i * 0.32), (_lad_x + 0.24, 3.08, 0.35 + i * 0.32)], r=0.018, segs=6) | m_iron()
+    for i in range(9)
+]
+_standoffs = [
+    tube([(_lad_x + sx * 0.24, 2.86, sz), (_lad_x + sx * 0.24, 3.08, sz)], r=0.020, segs=6) | m_iron()
+    for sx in [-1, 1] for sz in [0.75, 1.75, 2.65]
+]
+# Side outlet manifold pipe + gate valve + brass handwheel (+X side)
+_out_pipe = tube([(2.82, 1.35, 0.85), (3.65, 1.35, 0.85), (3.65, 1.35, 0.34)], r=0.11, segs=12) | m_iron()
+_out_flange = cyl(0.18, 0.08, segs=12) | rot(0, 90, 0) | move(2.90, 1.35, 0.85) | m_steel()
+_v_body = box(0.24, 0.32, 0.34, at=(3.28, 1.35, 0.85)) | m_steel()
+_v_stem = cyl(0.026, 0.30, segs=8, z0=0.98, at=(3.28, 1.35, 0.0)) | m_iron()
+_v_wheel = torus(0.16, 0.024, segs=14, rings=6) | move(3.28, 1.35, 1.28) | m_brass()
+_in_pipe = tube([(-2.82, -1.25, 2.15), (-3.45, -1.25, 2.15), (-3.45, -1.25, 0.0)], r=0.09, segs=12) | m_iron()
+
+fittings = (
+    add(_vents) | add(_vent_flange)
+    | add(_lad_l) | add(_lad_r) | add(_rungs) | add(_standoffs)
+    | add(_out_pipe) | add(_out_flange) | add(_v_body) | add(_v_stem) | add(_v_wheel) | add(_in_pipe)
+)
+
+# 4. Animated Node: Hinged steel inspection hatch lid (hinge along -Y edge of collar)
+_lid = box(1.52, 1.52, 0.09, at=(0.0, 0.76, 0.045)) | bevel("all", 0.015, segs=1) | m_steel()
+_ribs = [
+    box(1.36, 0.08, 0.05, at=(0.0, 0.36 + i * 0.40, 0.105)) | m_iron()
+    for i in range(3)
+]
+_hinges = [
+    cyl(0.045, 0.22, segs=8) | rot(0, 90, 0) | move(hx, 0.02, 0.06) | m_iron()
+    for hx in [-0.56, 0.34]
+]
+_handle = tube([(-0.18, 1.32, 0.09), (-0.18, 1.32, 0.22), (0.18, 1.32, 0.22), (0.18, 1.32, 0.09)], r=0.022, segs=8) | m_brass()
+_hasp = box(0.14, 0.10, 0.08, at=(0.0, 1.50, 0.03)) | m_iron()
+hatch_lid = (
+    _lid | add(_ribs) | add(_hinges) | add(_handle) | add(_hasp)
+    | rot(10, 0, 0) | move(0.0, -0.21, 3.08)
+)
+
+assert grounded(foundation, z=0.0), "water cistern foundation must rest at z=0.0"

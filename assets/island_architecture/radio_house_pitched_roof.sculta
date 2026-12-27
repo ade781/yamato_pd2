@@ -1,0 +1,117 @@
+# ==============================================================================
+# IJN Naval Radio Station House (radio_house_pitched_roof)
+# ~9.6m x 6.4m x 6.6m tall | Z-up, +Y front entrance, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)    = g | mat("concrete_grey",    color=(0.56, 0.55, 0.51), metallic=0.03, roughness=0.90)
+def m_wall(g)    = g | mat("kure_naval_grey",  color=(0.44, 0.47, 0.49), metallic=0.08, roughness=0.80)
+def m_timber(g)  = g | mat("wood_timber",      color=(0.40, 0.30, 0.21), metallic=0.04, roughness=0.84)
+def m_steel(g)   = g | mat("forecastle_steel", color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.48)
+def m_roof(g)    = g | mat("armor_belt_grey",  color=(0.29, 0.32, 0.34), metallic=0.42, roughness=0.62)
+def m_glass(g)   = g | mat("bridge_glass_dark",color=(0.10, 0.16, 0.20), metallic=0.25, roughness=0.18)
+def m_brass(g)   = g | mat("naval_brass",      color=(0.76, 0.62, 0.28), metallic=0.85, roughness=0.30)
+def m_ceram(g)   = g | mat("porcelain_white",  color=(0.88, 0.87, 0.84), metallic=0.04, roughness=0.25)
+def m_wire(g)    = g | mat("copper_wire",      color=(0.58, 0.34, 0.20), metallic=0.78, roughness=0.40)
+def m_iron(g)    = g | mat("forged_anchor_iron",color=(0.20, 0.21, 0.22), metallic=0.82, roughness=0.52)
+
+# 1. Concrete foundation plinth & front steps (grounded z=0.0)
+_plinth = box(9.2, 5.8, 0.46, at=(0.0, -0.10, 0.23)) | bevel("all", 0.03, segs=1)
+_apron = box(2.6, 1.35, 0.22, at=(0.0, 3.30, 0.11))
+_step = box(2.1, 0.55, 0.34, at=(0.0, 3.02, 0.17))
+_pad_side = box(1.8, 1.5, 0.24, at=(5.25, -0.60, 0.12))
+foundation = _plinth | add(_apron) | add(_step) | add(_pad_side) | m_conc() | align_z0(0.0)
+
+# 2. Main plaster-steel walls, corner pilasters, gable ends & window trim
+_body = box(8.6, 5.2, 2.95, at=(0.0, -0.10, 1.92)) | bevel("all", 0.03, segs=1) | m_wall()
+_dado = box(8.72, 5.32, 0.68, at=(0.0, -0.10, 0.78)) | m_conc()
+_gable_poly = [(-2.60, 3.36), (2.60, 3.36), (0.0, 4.92)]
+_gable_l = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move(-4.18, -0.10, 0.0) | m_wall()
+_gable_r = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move( 4.18, -0.10, 0.0) | m_wall()
+_pilasters = [
+    box(0.24, 0.24, 3.02, at=(sx * 4.26, sy, 1.94)) | m_conc()
+    for sx in [-1, 1] for sy in [-2.68, 2.48]
+]
+# Door frame & canopy awning (+Y)
+_door_frame_l = box(0.14, 0.22, 2.28, at=(-0.60, 2.54, 1.58)) | m_steel()
+_door_frame_r = box(0.14, 0.22, 2.28, at=( 0.60, 2.54, 1.58)) | m_steel()
+_door_frame_t = box(1.34, 0.24, 0.14, at=( 0.0,  2.54, 2.68)) | m_steel()
+_awning = box(2.15, 0.96, 0.10) | rot(16, 0, 0) | move(0.0, 2.94, 2.92) | m_roof()
+_awn_braces = [
+    box(0.08, 0.72, 0.08) | rot(-32, 0, 0) | move(sx * 0.88, 2.82, 2.64) | m_steel()
+    for sx in [-1, 1]
+]
+# Windows with steel frames & cross mullions
+_win_f = [box(1.18, 0.12, 1.04, at=(wx, 2.52, 1.96)) | m_glass() for wx in [-2.65, 2.65]]
+_win_f_frame = [
+    box(1.32, 0.16, 0.10, at=(wx, 2.54, 2.50)) | m_steel() for wx in [-2.65, 2.65]
+] + [
+    box(1.32, 0.16, 0.10, at=(wx, 2.54, 1.42)) | m_steel() for wx in [-2.65, 2.65]
+]
+_win_b = [box(1.18, 0.12, 1.04, at=(wx, -2.72, 1.96)) | m_glass() for wx in [-2.65, 0.0, 2.65]]
+_win_s = [box(0.12, 1.24, 1.04, at=(sx * 4.32, -0.10, 1.96)) | m_glass() for sx in [-1, 1]]
+_louvers = [
+    box(0.10, 0.90, 0.56, at=(sx * 4.34, -0.10, 4.02)) | m_steel()
+    for sx in [-1, 1]
+]
+walls = (
+    _body | add(_dado) | add(_gable_l) | add(_gable_r) | add(_pilasters)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_door_frame_t)
+    | add(_awning) | add(_awn_braces)
+    | add(_win_f) | add(_win_f_frame) | add(_win_b) | add(_win_s) | add(_louvers)
+)
+
+# 3. Pitched roof with standing seams, fascia & ridge vents
+_roof_poly = [(-3.12, 3.10), (0.0, 5.04), (3.12, 3.10), (3.12, 3.30), (0.0, 5.24), (-3.12, 3.30)]
+_roof_main = extrude2d(_roof_poly, -4.85, 4.85) | rot(90, 0, 90) | move(0.0, -0.10, 0.0) | m_roof()
+_seam_poly = [(-3.08, 3.28), (0.0, 5.22), (3.08, 3.28), (3.08, 3.36), (0.0, 5.30), (-3.08, 3.36)]
+_seam_one = extrude2d(_seam_poly, -0.05, 0.05) | rot(90, 0, 90)
+_seams = [_seam_one | move(-4.4 + i * 1.10, -0.10, 0.0) | m_steel() for i in range(9)]
+_ridge_cap = box(9.76, 0.28, 0.14, at=(0.0, -0.10, 5.28)) | m_steel()
+_rv_base = cyl(0.24, 0.34, segs=14, z0=5.14, at=(0.0, -0.10, 0.0)) | m_steel()
+_rv_cap = cone(0.38, 0.10, 0.20, segs=14, z0=5.44, at=(0.0, -0.10, 0.0)) | m_steel()
+roof = _roof_main | add(_seams) | add(_ridge_cap) | add(_rv_base) | add(_rv_cap)
+
+# 4. Twin rooftop ceramic insulator masts, crossbar & feed-in antenna wires
+def _insulator_stack(mx, my, z_base) = (
+    cyl(0.11, 0.07, segs=12, z0=z_base, at=(mx, my, 0.0))
+    | add(cyl(0.11, 0.07, segs=12, z0=z_base + 0.11, at=(mx, my, 0.0)))
+    | add(cyl(0.09, 0.07, segs=12, z0=z_base + 0.22, at=(mx, my, 0.0)))
+    | m_ceram()
+)
+
+_mast_l = cyl(0.055, 1.85, segs=12, z0=4.92, at=(-3.35, -0.10, 0.0)) | m_iron()
+_mast_r = cyl(0.055, 1.85, segs=12, z0=4.92, at=( 3.35, -0.10, 0.0)) | m_iron()
+_mast_base_l = box(0.42, 0.42, 0.28, at=(-3.35, -0.10, 5.06)) | m_steel()
+_mast_base_r = box(0.42, 0.42, 0.28, at=( 3.35, -0.10, 5.06)) | m_steel()
+_ins_l = _insulator_stack(-3.35, -0.10, 6.56)
+_ins_r = _insulator_stack( 3.35, -0.10, 6.56)
+_cross_l = box(0.10, 1.15, 0.08, at=(-3.35, -0.10, 6.42)) | m_steel()
+_cross_r = box(0.10, 1.15, 0.08, at=( 3.35, -0.10, 6.42)) | m_steel()
+_wire_top = tube([(-3.35, -0.58, 6.46), (3.35, -0.58, 6.46)], r=0.02, segs=8) | m_wire()
+_wire_bot = tube([(-3.35,  0.38, 6.46), (3.35,  0.38, 6.46)], r=0.02, segs=8) | m_wire()
+_feed_in = tube([(-1.2, 0.38, 6.46), (-1.2, 1.65, 4.18)], r=0.022, segs=8) | m_wire()
+_feed_ins = cyl(0.10, 0.32, segs=12, z0=3.96, at=(-1.2, 1.65, 0.0)) | m_ceram()
+radio_masts = (
+    _mast_l | add(_mast_r) | add(_mast_base_l) | add(_mast_base_r)
+    | add(_ins_l) | add(_ins_r) | add(_cross_l) | add(_cross_r)
+    | add(_wire_top) | add(_wire_bot) | add(_feed_in) | add(_feed_ins)
+)
+
+# 5. Side backup generator box & cable reel
+_gen_box = box(1.28, 0.92, 1.04, at=(5.25, -0.60, 0.76)) | bevel("all", 0.04, segs=1) | m_steel()
+_gen_vent = box(0.60, 0.06, 0.42, at=(5.25, -0.12, 0.88)) | m_iron()
+_gen_pipe = tube([(5.25, -0.95, 1.28), (5.25, -0.95, 2.05), (4.35, -0.95, 2.05)], r=0.055, segs=10) | m_iron()
+_sign_plate = box(1.45, 0.06, 0.32, at=(0.0, 2.55, 3.12)) | m_brass()
+side_equipment = _gen_box | add(_gen_vent) | add(_gen_pipe) | add(_sign_plate)
+
+# 6. Animated front door (separate top-level node: door_hinge)
+_door_leaf = box(1.06, 0.10, 2.16, at=(0.0, 2.52, 1.54)) | m_timber()
+_door_window = box(0.46, 0.13, 0.56, at=(0.0, 2.52, 2.02)) | m_glass()
+_door_handle = cyl(0.035, 0.12, segs=10) | rot(90, 0, 0) | move(0.38, 2.61, 1.48) | m_brass()
+door_hinge = _door_leaf | add(_door_window) | add(_door_handle)
+
+assert grounded(foundation, z=0.0), "radio_house foundation must rest at z=0.0"

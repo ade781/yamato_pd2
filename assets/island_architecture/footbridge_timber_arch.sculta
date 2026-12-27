@@ -1,0 +1,125 @@
+# ==============================================================================
+# Arched Timber Footbridge with Red Railings (footbridge_timber_arch)
+# ~2.0m x 5.8m x 1.75m | Z-up, +Y travel axis, grounded z=0.0
+# Animated nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)   = g | mat("wood_timber",       color=(0.38, 0.26, 0.16), metallic=0.04, roughness=0.84)
+def m_deck(g)   = g | mat("teak_deck_wood",    color=(0.47, 0.34, 0.22), metallic=0.03, roughness=0.78)
+def m_red(g)    = g | mat("lacquer_vermilion", color=(0.68, 0.14, 0.10), metallic=0.08, roughness=0.46)
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.28)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.18, 0.19, 0.21), metallic=0.58, roughness=0.48)
+
+# 1. Grounded stone/concrete abutment blocks at both ends (y = ±2.65)
+_ab_n = box(2.04, 0.56, 0.28, at=(0.0,  2.66, 0.14)) | bevel("all", 0.03, segs=1) | m_conc()
+_ab_s = box(2.04, 0.56, 0.28, at=(0.0, -2.66, 0.14)) | bevel("all", 0.03, segs=1) | m_conc()
+_step_n = box(1.92, 0.32, 0.14, at=(0.0,  2.96, 0.07)) | bevel("all", 0.02, segs=1) | m_conc()
+_step_s = box(1.92, 0.32, 0.14, at=(0.0, -2.96, 0.07)) | bevel("all", 0.02, segs=1) | m_conc()
+abutments = _ab_n | add(_ab_s) | add(_step_n) | add(_step_s) | align_z0(0.0)
+
+# Arch helper parameters: z = 0.22 + 0.58 * (1 - (y/2.65)^2)
+# Slope angle around X: atan(dz/dy) in degrees = atan(-1.16 * y / 7.0225)
+
+# 2. Twin curved timber arch stringer beams underneath deck
+_stringers = [
+    box(0.16, 0.62, 0.22)
+    | rot(-12.5 * (i - 4.5) / 4.5 * 2.0, 0, 0)
+    | move(sx * 0.72, -2.35 + i * 0.522, 0.17 + 0.56 * (1.0 - ((-2.35 + i * 0.522) / 2.65) * ((-2.35 + i * 0.522) / 2.65)))
+    | bevel("all", 0.015, segs=1)
+    | m_wood()
+    for sx in [-1, 1]
+    for i in range(10)
+]
+_center_rib = [
+    box(0.12, 0.62, 0.18)
+    | rot(-12.5 * (i - 4.5) / 4.5 * 2.0, 0, 0)
+    | move(0.0, -2.35 + i * 0.522, 0.16 + 0.56 * (1.0 - ((-2.35 + i * 0.522) / 2.65) * ((-2.35 + i * 0.522) / 2.65)))
+    | m_wood()
+    for i in range(10)
+]
+arch_beams = _stringers[0] | add(_stringers[1:]) | add(_center_rib)
+
+# 3. Arched timber plank deck (19 transverse planks following the arch)
+_planks = [
+    box(1.84, 0.245, 0.075)
+    | rot(-24.0 * (-2.52 + i * 0.28) / 2.65, 0, 0)
+    | move(0.0, -2.52 + i * 0.28, 0.30 + 0.56 * (1.0 - ((-2.52 + i * 0.28) / 2.65) * ((-2.52 + i * 0.28) / 2.65)))
+    | bevel("all", 0.01, segs=1)
+    | m_deck()
+    for i in range(19)
+]
+# Timber edge curbs along both sides of deck
+_curbs = [
+    box(0.10, 0.60, 0.10)
+    | rot(-24.0 * (-2.35 + i * 0.522) / 2.65, 0, 0)
+    | move(sx * 0.87, -2.35 + i * 0.522, 0.36 + 0.56 * (1.0 - ((-2.35 + i * 0.522) / 2.65) * ((-2.35 + i * 0.522) / 2.65)))
+    | m_wood()
+    for sx in [-1, 1]
+    for i in range(10)
+]
+timber_deck = _planks[0] | add(_planks[1:]) | add(_curbs)
+
+# 4. Classic vermilion-red railings with brass giboshi finial caps
+def giboshi(px, py, pz) = (
+    cyl(0.068, 0.08, segs=12, z0=pz, at=(px, py, 0.0)) | m_brass()
+    | add(sphere(0.074, segs=12, rings=8) | move(px, py, pz + 0.12) | m_brass())
+    | add(cone(0.048, 0.008, 0.085, segs=12, z0=pz + 0.165, at=(px, py, 0.0)) | m_brass())
+)
+
+_tall_posts = [
+    box(0.12, 0.12, 0.88,
+        at=(sx * 0.87, py, 0.30 + 0.56 * (1.0 - (py / 2.65) * (py / 2.65)) + 0.44))
+    | bevel("all", 0.014, segs=1)
+    | m_red()
+    for sx in [-1, 1]
+    for py in [-2.58, 0.0, 2.58]
+]
+_mid_posts = [
+    box(0.10, 0.10, 0.78,
+        at=(sx * 0.87, py, 0.30 + 0.56 * (1.0 - (py / 2.65) * (py / 2.65)) + 0.39))
+    | bevel("all", 0.012, segs=1)
+    | m_red()
+    for sx in [-1, 1]
+    for py in [-1.72, -0.86, 0.86, 1.72]
+]
+_posts = _tall_posts + _mid_posts
+
+_finials = [
+    giboshi(sx * 0.87, py, 0.30 + 0.56 * (1.0 - (py / 2.65) * (py / 2.65)) + 0.86)
+    for sx in [-1, 1]
+    for py in [-2.58, 0.0, 2.58]
+]
+
+# Curved top handrail & mid rail segments
+_top_rails = [
+    box(0.11, 0.94, 0.075)
+    | rot(-23.0 * (-2.15 + i * 0.86) / 2.65, 0, 0)
+    | move(sx * 0.87, -2.15 + i * 0.86, 1.06 + 0.56 * (1.0 - ((-2.15 + i * 0.86) / 2.65) * ((-2.15 + i * 0.86) / 2.65)))
+    | bevel("all", 0.015, segs=1)
+    | m_red()
+    for sx in [-1, 1]
+    for i in range(6)
+]
+_mid_rails = [
+    box(0.075, 0.94, 0.065)
+    | rot(-23.0 * (-2.15 + i * 0.86) / 2.65, 0, 0)
+    | move(sx * 0.87, -2.15 + i * 0.86, 0.72 + 0.56 * (1.0 - ((-2.15 + i * 0.86) / 2.65) * ((-2.15 + i * 0.86) / 2.65)))
+    | m_red()
+    for sx in [-1, 1]
+    for i in range(6)
+]
+
+red_railings = _posts[0] | add(_posts[1:]) | add(_top_rails) | add(_mid_rails) | add(_finials)
+
+# 5. Iron tie-bolt straps across arch ends
+_straps = [
+    box(1.94, 0.06, 0.08, at=(0.0, sy * 2.52, 0.24)) | m_iron()
+    for sy in [-1, 1]
+]
+iron_hardware = _straps[0] | add(_straps[1:])
+
+assert grounded(abutments, z=0.0), "footbridge_timber_arch abutments must rest at z=0.0"

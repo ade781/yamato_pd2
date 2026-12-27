@@ -1,0 +1,94 @@
+# ==============================================================================
+# IJN Base Large Mess Hall Building (mess_hall_building_lg)
+# ~18.0m x 9.0m x 6.4m tall | Z-up, +Y front entrance, grounded z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",      color=(0.45, 0.35, 0.24), metallic=0.04, roughness=0.84)
+def m_trim(g)   = g | mat("kure_naval_grey",  color=(0.33, 0.36, 0.37), metallic=0.14, roughness=0.72)
+def m_roof(g)   = g | mat("armor_belt_grey",  color=(0.27, 0.30, 0.32), metallic=0.40, roughness=0.62)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.11, 0.16, 0.19), metallic=0.22, roughness=0.18)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.20, 0.21, 0.22), metallic=0.80, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.62, 0.28), metallic=0.85, roughness=0.30)
+
+# 1. Concrete foundation plinth, wide front terrace & entry steps (grounded z=0.0)
+_plinth = box(17.6, 8.2, 0.48, at=(0.0, -0.20, 0.24)) | bevel("all", 0.03, segs=1)
+_terrace = box(5.4, 1.55, 0.46, at=(0.0, 4.65, 0.23))
+_step1 = box(4.2, 0.48, 0.16, at=(0.0, 5.66, 0.08))
+_step2 = box(4.2, 0.36, 0.32, at=(0.0, 5.46, 0.16))
+foundation = _plinth | add(_terrace) | add(_step1) | add(_step2) | m_conc() | align_z0(0.0)
+
+# 2. Timber mess hall body, concrete dado, gable walls, pilasters & windows
+_body = box(17.0, 7.6, 3.40, at=(0.0, -0.20, 2.18)) | bevel("all", 0.03, segs=1) | m_timber()
+_dado = box(17.16, 7.76, 0.78, at=(0.0, -0.20, 0.87)) | m_conc()
+_gable_poly = [(-3.80, 3.84), (3.80, 3.84), (0.0, 5.56)]
+_gable_l = extrude2d(_gable_poly, -0.18, 0.18) | rot(90, 0, 90) | move(-8.34, -0.20, 0.0) | m_timber()
+_gable_r = extrude2d(_gable_poly, -0.18, 0.18) | rot(90, 0, 90) | move( 8.34, -0.20, 0.0) | m_timber()
+# Structural pilasters along front and back
+_pilasters = [
+    box(0.24, 0.24, 3.46, at=(px, sy, 2.18)) | m_trim()
+    for px in [-8.46, -5.64, -2.82, 2.82, 5.64, 8.46]
+    for sy in [-4.02, 3.62]
+]
+# Tall dining hall windows on front, rear, and end walls
+_wxs_f = [-7.05, -4.23, 4.23, 7.05]
+_win_f = [box(1.75, 0.12, 1.48, at=(wx, 3.62, 2.26)) | m_glass() for wx in _wxs_f]
+_win_f_sill = [box(1.90, 0.22, 0.10, at=(wx, 3.66, 1.48)) | m_conc() for wx in _wxs_f]
+_wxs_b = [-7.05, -4.23, -1.41, 1.41, 4.23, 7.05]
+_win_b = [box(1.75, 0.12, 1.48, at=(wx, -4.02, 2.26)) | m_glass() for wx in _wxs_b]
+_win_s = [
+    box(0.12, 1.75, 1.48, at=(sx * 8.52, sy, 2.26)) | m_glass()
+    for sx in [-1, 1] for sy in [-1.80, 1.40]
+]
+# Front double-door portico canopy & columns
+_door_frame_l = box(0.16, 0.24, 2.48, at=(-1.14, 3.64, 1.70)) | m_trim()
+_door_frame_r = box(0.16, 0.24, 2.48, at=( 1.14, 3.64, 1.70)) | m_trim()
+_door_frame_t = box(2.44, 0.26, 0.16, at=( 0.0,  3.64, 2.90)) | m_trim()
+_canopy = box(5.10, 1.56, 0.16, at=(0.0, 4.42, 3.36)) | m_trim()
+_canopy_cols = [
+    box(0.22, 0.22, 2.86, at=(sx * 2.28, 5.02, 1.88)) | m_trim()
+    for sx in [-1, 1]
+]
+walls = (
+    _body | add(_dado) | add(_gable_l) | add(_gable_r) | add(_pilasters)
+    | add(_win_f) | add(_win_f_sill) | add(_win_b) | add(_win_s)
+    | add(_door_frame_l) | add(_door_frame_r) | add(_door_frame_t)
+    | add(_canopy) | add(_canopy_cols)
+)
+
+# 3. Main pitched roof + raised central monitor ventilation roof
+_roof_poly = [(-4.42, 3.52), (0.0, 5.66), (4.42, 3.52), (4.42, 3.74), (0.0, 5.88), (-4.42, 3.74)]
+_roof_main = extrude2d(_roof_poly, -9.05, 9.05) | rot(90, 0, 90) | move(0.0, -0.20, 0.0) | m_roof()
+# Monitor roof clerestory
+_mon_body = box(9.40, 1.85, 0.72, at=(0.0, -0.20, 5.68)) | m_trim()
+_mon_win_f = box(8.60, 0.10, 0.42, at=(0.0, 0.74, 5.72)) | m_glass()
+_mon_win_b = box(8.60, 0.10, 0.42, at=(0.0, -1.14, 5.72)) | m_glass()
+_mon_roof_poly = [(-1.26, 5.96), (0.0, 6.46), (1.26, 5.96), (1.26, 6.10), (0.0, 6.60), (-1.26, 6.10)]
+_mon_roof = extrude2d(_mon_roof_poly, -5.05, 5.05) | rot(90, 0, 90) | move(0.0, -0.20, 0.0) | m_roof()
+roof = _roof_main | add(_mon_body) | add(_mon_win_f) | add(_mon_win_b) | add(_mon_roof)
+
+# 4. Rear galley chimney stack & side service tank
+_chim_base = box(1.05, 1.05, 1.60, at=(-5.20, -4.35, 0.80)) | m_conc() | align_z0(0.0)
+_chim_stack = cyl(0.32, 5.40, segs=16, z0=1.50, at=(-5.20, -4.35, 0.0)) | m_iron()
+_chim_collar = torus(0.35, 0.04, segs=16, rings=8) | move(-5.20, -4.35, 6.10) | m_iron()
+_chim_cap = cone(0.50, 0.14, 0.26, segs=16, z0=6.92, at=(-5.20, -4.35, 0.0)) | m_iron()
+_tank_stand = box(1.30, 1.30, 0.80, at=(6.40, -4.45, 0.40)) | m_conc() | align_z0(0.0)
+_tank_cyl = cyl(0.58, 1.45, segs=18, z0=0.80, at=(6.40, -4.45, 0.0)) | m_trim()
+galley_extras = _chim_base | add(_chim_stack) | add(_chim_collar) | add(_chim_cap) | add(_tank_stand) | add(_tank_cyl)
+
+# 5. Animated double entrance doors (separate top-level nodes)
+_dl_leaf = box(1.04, 0.10, 2.34, at=(-0.53, 3.62, 1.64)) | m_timber()
+_dl_glass = box(0.54, 0.13, 0.80, at=(-0.53, 3.62, 2.10)) | m_glass()
+_dl_knob = cyl(0.032, 0.12, segs=10) | rot(90, 0, 0) | move(-0.14, 3.71, 1.56) | m_brass()
+door_hinge_l = _dl_leaf | add(_dl_glass) | add(_dl_knob)
+
+_dr_leaf = box(1.04, 0.10, 2.34, at=(0.53, 3.62, 1.64)) | m_timber()
+_dr_glass = box(0.54, 0.13, 0.80, at=(0.53, 3.62, 2.10)) | m_glass()
+_dr_knob = cyl(0.032, 0.12, segs=10) | rot(90, 0, 0) | move(0.14, 3.71, 1.56) | m_brass()
+door_hinge_r = _dr_leaf | add(_dr_glass) | add(_dr_knob)
+
+assert grounded(foundation, z=0.0), "mess hall foundation must rest at z=0.0"

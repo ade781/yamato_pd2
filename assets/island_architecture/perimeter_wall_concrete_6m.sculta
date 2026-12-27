@@ -1,0 +1,70 @@
+# ==============================================================================
+# Concrete Perimeter Wall Module 6m (perimeter_wall_concrete_6m)
+# 6.0m wide x 0.60m deep x 3.25m tall | Z-up, +Y front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_d(g) = g | mat("concrete_dark",      color=(0.38, 0.37, 0.34), metallic=0.04, roughness=0.94)
+def m_conc_l(g) = g | mat("concrete_cap",       color=(0.62, 0.61, 0.56), metallic=0.02, roughness=0.88)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.76, roughness=0.48)
+def m_wire(g)   = g | mat("barbed_wire_steel",  color=(0.34, 0.36, 0.38), metallic=0.82, roughness=0.42)
+
+# 1. Grounded stepped concrete footing curb (z=0.0..0.42)
+_foot_0 = box(6.00, 0.68, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_foot_1 = box(6.00, 0.54, 0.22, at=(0.0, 0.0, 0.31)) | bevel("all", 0.015, segs=1) | m_conc()
+wall_footing = _foot_0 | add(_foot_1) | align_z0()
+
+# 2. Main reinforced concrete wall panels & stiffening pilasters (z=0.42..2.52)
+_wall_main = box(6.00, 0.38, 2.10, at=(0.0, 0.0, 1.47)) | m_conc()
+# Pilasters at module ends and center (x = -2.82, 0.0, +2.82)
+_pilasters = [
+    box(0.36, 0.52, 2.16, at=(px, 0.0, 1.50)) | bevel("all", 0.015, segs=1) | m_conc_d()
+    for px in [-2.82, 0.0, 2.82]
+]
+# Raised horizontal weather bands on front (+Y) & back (-Y) faces
+_panel_bands = [
+    box(5.96, 0.42, 0.08, at=(0.0, 0.0, bz)) | m_conc_l()
+    for bz in [0.92, 1.98]
+]
+# Weep drain slots near bottom base
+_drains = [
+    box(0.14, 0.42, 0.08, at=(dx, 0.0, 0.56)) | m_steel()
+    for dx in [-1.42, 1.42]
+]
+wall_body = _wall_main | add(_pilasters) | add(_panel_bands) | add(_drains)
+
+# 3. Overhanging beveled coping cap stone (z=2.52..2.68)
+_cap_poly = [(-0.34, 2.52), (0.34, 2.52), (0.34, 2.60), (0.0, 2.70), (-0.34, 2.60)]
+_cap_main = extrude2d(_cap_poly, -3.00, 3.00) | rot(90, 0, 90) | m_conc_l()
+_cap_pil = [
+    box(0.46, 0.68, 0.14, at=(px, 0.0, 2.61)) | bevel("all", 0.015, segs=1) | m_conc_d()
+    for px in [-2.82, 0.0, 2.82]
+]
+wall_coping = _cap_main | add(_cap_pil)
+
+# 4. Outward-canted steel barbed-wire outrigger brackets (Y-arms angled toward +Y front)
+_brackets = [
+    (
+        box(0.06, 0.10, 0.04, at=(bx, 0.0, 2.70)) | m_steel()
+        | add(box(0.045, 0.045, 0.62) | rot(-36, 0, 0) | move(bx, 0.18, 2.94) | m_steel())
+        | add(box(0.045, 0.045, 0.56) | rot( 24, 0, 0) | move(bx, -0.11, 2.92) | m_steel())
+    )
+    for bx in [-2.82, -1.41, 0.0, 1.41, 2.82]
+]
+wire_brackets = add(_brackets)
+
+# 5. Horizontal taut barbed-wire strands & barb cross-nubs (rot before move!)
+_strand_coords = [(0.16, 2.90), (0.28, 3.06), (0.37, 3.19), (-0.18, 3.08)]
+_strands = [
+    cyl(0.012, 6.00, segs=6) | rot(0, 90, 0) | move(0.0, sy, sz) | m_wire()
+    for (sy, sz) in _strand_coords
+]
+_barbs = [
+    box(0.02, 0.05, 0.05) | rot(45, 0, 0) | move(-2.50 + i * 0.50, sy, sz) | m_wire()
+    for (sy, sz) in [(0.16, 2.90), (0.28, 3.06), (0.37, 3.19), (-0.18, 3.08)]
+    for i in range(11)
+]
+barbed_wire = add(_strands) | add(_barbs)

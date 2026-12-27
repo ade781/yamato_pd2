@@ -1,0 +1,82 @@
+# ==============================================================================
+# IJN Concrete Archive Vault (archive_vault_concrete)
+# ~8.4m x 6.4m x 4.4m tall | Z-up, +Y heavy steel vault door, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.50, 0.50, 0.47), metallic=0.03, roughness=0.94)
+def m_conc_d(g) = g | mat("armor_belt_grey",  color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel", color=(0.25, 0.28, 0.30), metallic=0.78, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.17, 0.18, 0.19), metallic=0.84, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+def m_red(g)    = g | mat("hull_oxide_red",   color=(0.58, 0.16, 0.12), metallic=0.35, roughness=0.60)
+
+# 1. Heavy concrete slab foundation & front loading apron (grounded z=0.0)
+_base_slab = box(8.4, 6.2, 0.38, at=(0.0, -0.10, 0.19)) | bevel("all", 0.04, segs=1)
+_apron = box(3.2, 1.30, 0.18, at=(0.0, 3.55, 0.09))
+foundation = _base_slab | add(_apron) | m_conc_d() | align_z0(0.0)
+
+# 2. Thick reinforced concrete vault walls, vertical buttress ribs & parapet roof
+_core = box(7.6, 5.4, 3.30, at=(0.0, -0.10, 2.02)) | bevel("all", 0.06, segs=1) | m_conc()
+# Side structural buttress ribs
+_ribs_side = [
+    box(0.32, 0.42, 3.28, at=(sx * 3.84, ry, 2.00)) | m_conc_d()
+    for sx in [-1, 1] for ry in [-2.10, -0.10, 1.90]
+]
+# Rear structural buttress ribs
+_ribs_rear = [
+    box(0.42, 0.32, 3.28, at=(rx, -2.84, 2.00)) | m_conc_d()
+    for rx in [-2.60, 0.0, 2.60]
+]
+# Front blast-resistant frame & hood overhanging steel door (+Y)
+_hood_top = box(3.10, 0.85, 0.34, at=(0.0, 2.94, 3.32)) | bevel("all", 0.04, segs=1) | m_conc_d()
+_hood_l = box(0.34, 0.78, 2.94, at=(-1.38, 2.90, 1.84)) | m_conc_d()
+_hood_r = box(0.34, 0.78, 2.94, at=( 1.38, 2.90, 1.84)) | m_conc_d()
+# Parapet roof rim
+_roof_cap = box(8.05, 5.85, 0.28, at=(0.0, -0.10, 3.74)) | bevel("all", 0.04, segs=1) | m_conc_d()
+_parapet_f = box(8.05, 0.28, 0.34, at=(0.0,  2.68, 4.02)) | m_conc()
+_parapet_b = box(8.05, 0.28, 0.34, at=(0.0, -2.88, 4.02)) | m_conc()
+_parapet_l = box(0.28, 5.84, 0.34, at=(-3.88, -0.10, 4.02)) | m_conc()
+_parapet_r = box(0.28, 5.84, 0.34, at=( 3.88, -0.10, 4.02)) | m_conc()
+vault_shell = (
+    _core | add(_ribs_side) | add(_ribs_rear)
+    | add(_hood_top) | add(_hood_l) | add(_hood_r)
+    | add(_roof_cap) | add(_parapet_f) | add(_parapet_b) | add(_parapet_l) | add(_parapet_r)
+)
+
+# 3. Armored mushroom vents, junction box, warning lamp & door frame bezel
+_v1_stem = cyl(0.22, 0.56, segs=16, z0=3.82, at=(-1.85, -0.50, 0.0)) | m_steel()
+_v1_cap = cone(0.42, 0.14, 0.22, segs=16, z0=4.34, at=(-1.85, -0.50, 0.0)) | m_steel()
+_v2_stem = cyl(0.22, 0.56, segs=16, z0=3.82, at=( 1.85, -0.50, 0.0)) | m_steel()
+_v2_cap = cone(0.42, 0.14, 0.22, segs=16, z0=4.34, at=( 1.85, -0.50, 0.0)) | m_steel()
+_jbox = box(0.46, 0.20, 0.56, at=(2.35, 2.70, 1.72)) | m_steel()
+_conduit = tube([(2.35, 2.68, 2.00), (2.35, 2.68, 3.05), (1.35, 2.68, 3.05)], r=0.032, segs=8) | m_iron()
+_warn_lamp = cyl(0.11, 0.18, segs=12, z0=3.00, at=(0.0, 3.38, 0.0)) | m_red()
+_door_bezel = box(1.86, 0.16, 2.52, at=(0.0, 2.64, 1.62)) | m_iron()
+# Drain scuppers along roof edge
+_scup_l = box(0.18, 0.42, 0.14, at=(-2.60, -3.02, 3.92)) | m_iron()
+_scup_r = box(0.18, 0.42, 0.14, at=( 2.60, -3.02, 3.92)) | m_iron()
+vault_details = (
+    _v1_stem | add(_v1_cap) | add(_v2_stem) | add(_v2_cap)
+    | add(_jbox) | add(_conduit) | add(_warn_lamp) | add(_door_bezel)
+    | add(_scup_l) | add(_scup_r)
+)
+
+# 4. Heavy armored steel vault door with locking wheel & hinges (separate node: door_hinge)
+_door_slab = box(1.56, 0.22, 2.28, at=(0.0, 2.72, 1.58)) | bevel("all", 0.02, segs=1) | m_steel()
+_door_rim = box(1.40, 0.26, 2.12, at=(0.0, 2.72, 1.58)) | m_iron()
+_hinge_t = cyl(0.08, 0.34, segs=12, z0=2.08, at=(-0.82, 2.82, 0.0)) | m_brass()
+_hinge_b = cyl(0.08, 0.34, segs=12, z0=0.80, at=(-0.82, 2.82, 0.0)) | m_brass()
+_wheel_hub = cyl(0.07, 0.18, segs=12) | rot(90, 0, 0) | move(0.32, 2.90, 1.56) | m_brass()
+_wheel_ring = torus(0.24, 0.032, segs=16, rings=8) | rot(90, 0, 0) | move(0.32, 2.96, 1.56) | m_brass()
+_spokes_h = box(0.46, 0.04, 0.04, at=(0.32, 2.96, 1.56)) | m_brass()
+_spokes_v = box(0.04, 0.04, 0.46, at=(0.32, 2.96, 1.56)) | m_brass()
+door_hinge = (
+    _door_slab | add(_door_rim) | add(_hinge_t) | add(_hinge_b)
+    | add(_wheel_hub) | add(_wheel_ring) | add(_spokes_h) | add(_spokes_v)
+)
+
+assert grounded(foundation, z=0.0), "archive vault foundation must rest at z=0.0"

@@ -1,0 +1,100 @@
+# ==============================================================================
+# Covered Walkway Canopy Module 4m (covered_walkway_module)
+# ~2.9m x 4.0m x 3.2m tall | Z-up, runs along Y (-2.0..+2.0), grounded z=0.0
+# Modular Japanese naval compound corridor canopy with pendant lantern
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",     color=(0.44, 0.44, 0.42), metallic=0.05, roughness=0.88)
+def m_timber(g) = g | mat("wood_timber",         color=(0.42, 0.33, 0.23), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.28, 0.22, 0.16), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("hut_tin_roof",        color=(0.26, 0.29, 0.31), metallic=0.58, roughness=0.54)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_lamp(g)   = g | mat("lantern_glass",       color=(0.94, 0.84, 0.58), metallic=0.05, roughness=0.18)
+
+# 1. Grounded concrete walkway slab & side curbs (4.0m along Y, z=0.0..0.14)
+_slab = box(2.56, 4.00, 0.14, at=(0.0, 0.0, 0.07)) | m_conc()
+_curb_l = box(0.20, 4.00, 0.20, at=(-1.18, 0.0, 0.10)) | m_curb()
+_curb_r = box(0.20, 4.00, 0.20, at=( 1.18, 0.0, 0.10)) | m_curb()
+# Concrete column plinth pads
+_pl_fl = box(0.32, 0.32, 0.28, at=(-1.14,  1.50, 0.14)) | m_curb()
+_pl_fr = box(0.32, 0.32, 0.28, at=( 1.14,  1.50, 0.14)) | m_curb()
+_pl_bl = box(0.32, 0.32, 0.28, at=(-1.14, -1.50, 0.14)) | m_curb()
+_pl_br = box(0.32, 0.32, 0.28, at=( 1.14, -1.50, 0.14)) | m_curb()
+walkway_base = (
+    _slab | add(_curb_l) | add(_curb_r)
+    | add(_pl_fl) | add(_pl_fr) | add(_pl_bl) | add(_pl_br)
+)
+
+# 2. Timber posts, eaves beams, cross tie-beams & knee braces
+_p_fl = box(0.16, 0.16, 2.34, at=(-1.14,  1.50, 1.45)) | m_timber()
+_p_fr = box(0.16, 0.16, 2.34, at=( 1.14,  1.50, 1.45)) | m_timber()
+_p_bl = box(0.16, 0.16, 2.34, at=(-1.14, -1.50, 1.45)) | m_timber()
+_p_br = box(0.16, 0.16, 2.34, at=( 1.14, -1.50, 1.45)) | m_timber()
+# Longitudinal eaves beams spanning full 4.0m module
+_eb_l = box(0.16, 4.00, 0.18, at=(-1.14, 0.0, 2.58)) | m_dark()
+_eb_r = box(0.16, 4.00, 0.18, at=( 1.14, 0.0, 2.58)) | m_dark()
+# Cross tie-beams & king posts
+_tb_f = box(2.50, 0.14, 0.16, at=(0.0,  1.50, 2.56)) | m_dark()
+_tb_b = box(2.50, 0.14, 0.16, at=(0.0, -1.50, 2.56)) | m_dark()
+_tb_m = box(2.50, 0.12, 0.14, at=(0.0,  0.00, 2.56)) | m_dark()
+_kp_f = box(0.12, 0.12, 0.50, at=(0.0,  1.50, 2.86)) | m_timber()
+_kp_b = box(0.12, 0.12, 0.50, at=(0.0, -1.50, 2.86)) | m_timber()
+# Diagonal knee braces along Y and X
+_kb1 = box(0.09, 0.56, 0.09) | rot(-45, 0, 0) | move(-1.14,  1.28, 2.34) | m_timber()
+_kb2 = box(0.09, 0.56, 0.09) | rot( 45, 0, 0) | move(-1.14, -1.28, 2.34) | m_timber()
+_kb3 = box(0.09, 0.56, 0.09) | rot(-45, 0, 0) | move( 1.14,  1.28, 2.34) | m_timber()
+_kb4 = box(0.09, 0.56, 0.09) | rot( 45, 0, 0) | move( 1.14, -1.28, 2.34) | m_timber()
+_kb5 = box(0.52, 0.09, 0.09) | rot(0, -45, 0) | move(-0.90,  1.50, 2.32) | m_timber()
+_kb6 = box(0.52, 0.09, 0.09) | rot(0,  45, 0) | move( 0.90,  1.50, 2.32) | m_timber()
+_kb7 = box(0.52, 0.09, 0.09) | rot(0, -45, 0) | move(-0.90, -1.50, 2.32) | m_timber()
+_kb8 = box(0.52, 0.09, 0.09) | rot(0,  45, 0) | move( 0.90, -1.50, 2.32) | m_timber()
+# Iron post collar straps at bases
+_cl1 = box(0.20, 0.20, 0.08, at=(-1.14,  1.50, 0.31)) | m_iron()
+_cl2 = box(0.20, 0.20, 0.08, at=( 1.14,  1.50, 0.31)) | m_iron()
+_cl3 = box(0.20, 0.20, 0.08, at=(-1.14, -1.50, 0.31)) | m_iron()
+_cl4 = box(0.20, 0.20, 0.08, at=( 1.14, -1.50, 0.31)) | m_iron()
+timber_frame = (
+    _p_fl | add(_p_fr) | add(_p_bl) | add(_p_br)
+    | add(_eb_l) | add(_eb_r)
+    | add(_tb_f) | add(_tb_b) | add(_tb_m)
+    | add(_kp_f) | add(_kp_b)
+    | add(_kb1) | add(_kb2) | add(_kb3) | add(_kb4)
+    | add(_kb5) | add(_kb6) | add(_kb7) | add(_kb8)
+    | add(_cl1) | add(_cl2) | add(_cl3) | add(_cl4)
+)
+
+# 3. Pitched roof canopy (4.0m long along Y) with ridge cap, fascia & gutters
+_rpoly = [(-1.46, 2.52), (0.0, 3.16), (1.46, 2.52), (1.46, 2.62), (0.0, 3.26), (-1.46, 2.62)]
+_roof_shell = extrude2d(_rpoly, -2.00, 2.00) | rot(90, 0, 0) | m_roof()
+_ridge_cap = box(0.18, 4.00, 0.09, at=(0.0, 0.0, 3.26)) | m_iron()
+_fascia_l = box(0.06, 4.00, 0.14, at=(-1.46, 0.0, 2.56)) | m_dark()
+_fascia_r = box(0.06, 4.00, 0.14, at=( 1.46, 0.0, 2.56)) | m_dark()
+# Standing seam ribs across roof
+_seam1 = extrude2d(_rpoly, -0.025, 0.025) | rot(90, 0, 0) | move(0.0, -1.50, 0.015) | m_iron()
+_seam2 = extrude2d(_rpoly, -0.025, 0.025) | rot(90, 0, 0) | move(0.0, -0.50, 0.015) | m_iron()
+_seam3 = extrude2d(_rpoly, -0.025, 0.025) | rot(90, 0, 0) | move(0.0,  0.50, 0.015) | m_iron()
+_seam4 = extrude2d(_rpoly, -0.025, 0.025) | rot(90, 0, 0) | move(0.0,  1.50, 0.015) | m_iron()
+# Eaves gutters
+_gut_l = box(0.09, 4.00, 0.08, at=(-1.50, 0.0, 2.48)) | m_iron()
+_gut_r = box(0.09, 4.00, 0.08, at=( 1.50, 0.0, 2.48)) | m_iron()
+# Downspout on left front post
+_ds_pipe = cyl(0.032, 2.34, segs=10, z0=0.14, at=(-1.28, 1.50, 0.0)) | m_iron()
+_ds_elbow = tube([(-1.50, 1.50, 2.48), (-1.28, 1.50, 2.40)], r=0.032, segs=8) | m_iron()
+canopy_roof = (
+    _roof_shell | add(_ridge_cap) | add(_fascia_l) | add(_fascia_r)
+    | add(_seam1) | add(_seam2) | add(_seam3) | add(_seam4)
+    | add(_gut_l) | add(_gut_r) | add(_ds_pipe) | add(_ds_elbow)
+)
+
+# 4. Hanging center pendant lantern
+_chain = cyl(0.014, 0.24, segs=8, z0=2.30, at=(0.0, 0.0, 0.0)) | m_iron()
+_shade = cone(0.18, 0.04, 0.09, segs=14, z0=2.22, at=(0.0, 0.0, 0.0)) | m_brass()
+_bulb = cyl(0.075, 0.14, segs=12, z0=2.10, at=(0.0, 0.0, 0.0)) | m_lamp()
+pendant_lantern = _chain | add(_shade) | add(_bulb)
+
+assert grounded(walkway_base, z=0.0), "covered_walkway_module base must rest at z=0.0"

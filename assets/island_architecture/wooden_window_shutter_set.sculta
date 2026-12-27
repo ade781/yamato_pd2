@@ -1,0 +1,99 @@
+# ==============================================================================
+# Wooden Window Shutter Set (wooden_window_shutter_set)
+# ~2.70m x 0.62m x 2.08m | Z-up, +Y front, grounded z=0.0
+# Modular wall window unit with open amado storm shutters
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_plaster(g) = g | mat("concrete_grey",      color=(0.76, 0.74, 0.69), metallic=0.01, roughness=0.90)
+def m_stone(g)   = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.42), metallic=0.05, roughness=0.88)
+def m_timber(g)  = g | mat("wood_timber",        color=(0.44, 0.32, 0.21), metallic=0.02, roughness=0.80)
+def m_dark(g)    = g | mat("teak_deck_wood",     color=(0.26, 0.19, 0.12), metallic=0.03, roughness=0.78)
+def m_glass(g)   = g | mat("bridge_glass_dark",  color=(0.14, 0.20, 0.24), metallic=0.25, roughness=0.14)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.42)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.28)
+def m_tile(g)    = g | mat("boot_topping_dark",  color=(0.20, 0.21, 0.23), metallic=0.12, roughness=0.68)
+
+# 1. Grounded wall wainscot base & flanking piers (z=0.0)
+_plinth = box(2.56, 0.28, 0.22, at=(0.0, 0.0, 0.11)) | m_stone()
+_wainscot = box(2.50, 0.22, 0.56, at=(0.0, 0.0, 0.50)) | m_dark()
+_pier_l = box(0.62, 0.22, 1.18, at=(-0.94, 0.0, 1.37)) | m_plaster()
+_pier_r = box(0.62, 0.22, 1.18, at=( 0.94, 0.0, 1.37)) | m_plaster()
+_header_w = box(1.26, 0.22, 0.18, at=(0.0, 0.0, 1.87)) | m_plaster()
+_trim_l = box(0.08, 0.26, 1.74, at=(-1.25, 0.0, 1.09)) | m_dark()
+_trim_r = box(0.08, 0.26, 1.74, at=( 1.25, 0.0, 1.09)) | m_dark()
+wall_section = (
+    _plinth | add(_wainscot) | add(_pier_l) | add(_pier_r)
+    | add(_header_w) | add(_trim_l) | add(_trim_r)
+)
+
+# 2. Timber window sill, jambs, lintel & rain-hood eave (hisashi)
+_sill = box(1.44, 0.36, 0.09, at=(0.0, 0.04, 0.80)) | m_dark()
+_jamb_l = box(0.08, 0.28, 1.00, at=(-0.64, 0.02, 1.33)) | m_timber()
+_jamb_r = box(0.08, 0.28, 1.00, at=( 0.64, 0.02, 1.33)) | m_timber()
+_lintel = box(1.44, 0.30, 0.09, at=(0.0, 0.02, 1.82)) | m_dark()
+
+_hisashi_poly = [(-0.08, 1.88), (0.40, 1.72), (0.40, 1.79), (-0.08, 1.96)]
+_eave_roof = extrude2d(_hisashi_poly, -0.94, 0.94) | rot(90, 0, 90) | move(0.0, 0.10, 0.0) | m_tile()
+_eave_fascia = box(1.90, 0.06, 0.08, at=(0.0, 0.49, 1.74)) | m_dark()
+_brk_l = box(0.07, 0.30, 0.08) | rot(20, 0, 0) | move(-0.74, 0.25, 1.71) | m_timber()
+_brk_r = box(0.07, 0.30, 0.08) | rot(20, 0, 0) | move( 0.74, 0.25, 1.71) | m_timber()
+window_sill_frame = (
+    _sill | add(_jamb_l) | add(_jamb_r) | add(_lintel)
+    | add(_eave_roof) | add(_eave_fascia) | add(_brk_l) | add(_brk_r)
+)
+
+# 3. Glazed wooden window sash with traditional muntin lattice
+_glass_pane = box(1.20, 0.03, 0.94, at=(0.0, 0.0, 1.31)) | m_glass()
+_m_frame_t = box(1.24, 0.07, 0.055, at=(0.0, 0.0, 1.76)) | m_timber()
+_m_frame_b = box(1.24, 0.07, 0.055, at=(0.0, 0.0, 0.87)) | m_timber()
+_m_center  = box(0.055, 0.08, 0.94, at=(0.0, 0.01, 1.31)) | m_timber()
+_m_v1 = box(0.028, 0.055, 0.94, at=(-0.30, 0.01, 1.31)) | m_timber()
+_m_v2 = box(0.028, 0.055, 0.94, at=( 0.30, 0.01, 1.31)) | m_timber()
+_m_h1 = box(1.22, 0.055, 0.028, at=(0.0, 0.01, 1.11)) | m_timber()
+_m_h2 = box(1.22, 0.055, 0.028, at=(0.0, 0.01, 1.34)) | m_timber()
+_m_h3 = box(1.22, 0.055, 0.028, at=(0.0, 0.01, 1.56)) | m_timber()
+window_lattice = (
+    _glass_pane | add(_m_frame_t) | add(_m_frame_b) | add(_m_center)
+    | add(_m_v1) | add(_m_v2) | add(_m_h1) | add(_m_h2) | add(_m_h3)
+)
+
+# 4. Left open amado storm shutter (folded back nearly flush against +Y plaster pier)
+_sl_panel = box(0.56, 0.045, 0.92, at=(0.0, 0.0, 0.0)) | m_timber()
+_sl_b1 = box(0.58, 0.068, 0.07, at=(0.0, 0.012,  0.38)) | m_dark()
+_sl_b2 = box(0.58, 0.068, 0.06, at=(0.0, 0.012,  0.00)) | m_dark()
+_sl_b3 = box(0.58, 0.068, 0.07, at=(0.0, 0.012, -0.38)) | m_dark()
+_sl_s1 = box(0.016, 0.052, 0.86, at=(-0.14, 0.0, 0.0)) | m_dark()
+_sl_s2 = box(0.016, 0.052, 0.86, at=( 0.00, 0.0, 0.0)) | m_dark()
+_sl_s3 = box(0.016, 0.052, 0.86, at=( 0.14, 0.0, 0.0)) | m_dark()
+_sl_h1 = box(0.18, 0.025, 0.036, at=(0.20, 0.038,  0.33)) | m_iron()
+_sl_h2 = box(0.18, 0.025, 0.036, at=(0.20, 0.038, -0.33)) | m_iron()
+_sl_latch = cyl(0.018, 0.04, segs=10) | rot(90, 0, 0) | move(-0.21, 0.04, 0.0) | m_brass()
+shutter_left = (
+    _sl_panel | add(_sl_b1) | add(_sl_b2) | add(_sl_b3)
+    | add(_sl_s1) | add(_sl_s2) | add(_sl_s3)
+    | add(_sl_h1) | add(_sl_h2) | add(_sl_latch)
+    | rot(0, 0, -6) | move(-0.96, 0.165, 1.31)
+)
+
+# 5. Right open amado storm shutter (mirrored open against +Y plaster pier)
+_sr_panel = box(0.56, 0.045, 0.92, at=(0.0, 0.0, 0.0)) | m_timber()
+_sr_b1 = box(0.58, 0.068, 0.07, at=(0.0, 0.012,  0.38)) | m_dark()
+_sr_b2 = box(0.58, 0.068, 0.06, at=(0.0, 0.012,  0.00)) | m_dark()
+_sr_b3 = box(0.58, 0.068, 0.07, at=(0.0, 0.012, -0.38)) | m_dark()
+_sr_s1 = box(0.016, 0.052, 0.86, at=(-0.14, 0.0, 0.0)) | m_dark()
+_sr_s2 = box(0.016, 0.052, 0.86, at=( 0.00, 0.0, 0.0)) | m_dark()
+_sr_s3 = box(0.016, 0.052, 0.86, at=( 0.14, 0.0, 0.0)) | m_dark()
+_sr_h1 = box(0.18, 0.025, 0.036, at=(-0.20, 0.038,  0.33)) | m_iron()
+_sr_h2 = box(0.18, 0.025, 0.036, at=(-0.20, 0.038, -0.33)) | m_iron()
+_sr_latch = cyl(0.018, 0.04, segs=10) | rot(90, 0, 0) | move(0.21, 0.04, 0.0) | m_brass()
+shutter_right = (
+    _sr_panel | add(_sr_b1) | add(_sr_b2) | add(_sr_b3)
+    | add(_sr_s1) | add(_sr_s2) | add(_sr_s3)
+    | add(_sr_h1) | add(_sr_h2) | add(_sr_latch)
+    | rot(0, 0, 6) | move(0.96, 0.165, 1.31)
+)
+
+assert grounded(wall_section, z=0.0), "wooden_window_shutter_set wall must rest at z=0.0"

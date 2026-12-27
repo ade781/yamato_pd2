@@ -1,0 +1,44 @@
+# ==============================================================================
+# Carved Granite Courtyard Bench (courtyard_bench_stone)
+# ~2.24m wide x 0.64m deep x 0.50m tall | Z-up, +Y front, grounded z=0.0
+# Monolithic beveled granite seat slab on carved waisted pedestal legs
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_granite(g) = g | mat("granite_stone",   color=(0.58, 0.57, 0.54), metallic=0.02, roughness=0.86)
+def m_dark(g)    = g | mat("slate_stone",     color=(0.35, 0.36, 0.36), metallic=0.04, roughness=0.80)
+def m_moss(g)    = g | mat("weathered_stone", color=(0.45, 0.46, 0.41), metallic=0.02, roughness=0.92)
+def m_brass(g)   = g | mat("naval_brass",     color=(0.78, 0.58, 0.22), metallic=0.90, roughness=0.28)
+
+# 1. Carved scroll pedestal leg profile extruded along X (grounded z=0.0)
+_leg_prof = [
+    (-0.28, 0.00), (0.28, 0.00), (0.28, 0.07), (0.23, 0.11),
+    (0.17, 0.18), (0.16, 0.27), (0.22, 0.33), (0.27, 0.36),
+    (0.27, 0.40), (-0.27, 0.40), (-0.27, 0.36), (-0.22, 0.33),
+    (-0.16, 0.27), (-0.17, 0.18), (-0.23, 0.11), (-0.28, 0.07)
+]
+_leg_l = extrude2d(_leg_prof, -0.13, 0.13) | rot(90, 0, 90) | move(-0.78, 0.0, 0.0) | m_dark()
+_leg_r = extrude2d(_leg_prof, -0.13, 0.13) | rot(90, 0, 90) | move( 0.78, 0.0, 0.0) | m_dark()
+
+# Relief accent bosses on outer leg faces
+_relief_l = box(0.04, 0.24, 0.16, at=(-0.91, 0.0, 0.22)) | bevel("all", 0.01) | m_moss()
+_relief_r = box(0.04, 0.24, 0.16, at=( 0.91, 0.0, 0.22)) | bevel("all", 0.01) | m_moss()
+# Recessed inner stretcher beam connecting both legs
+_stretcher = box(1.36, 0.18, 0.11, at=(0.0, 0.0, 0.17)) | bevel("all", 0.015) | m_moss()
+
+bench_legs = _leg_l | add(_leg_r) | add(_relief_l) | add(_relief_r) | add(_stretcher)
+
+# 2. Monolithic chamfered granite seat slab with underside apron & end trim
+_apron = box(1.96, 0.46, 0.04, at=(0.0, 0.0, 0.39)) | m_dark()
+_seat = box(2.24, 0.62, 0.10, at=(0.0, 0.0, 0.45)) | bevel("all", 0.022) | m_granite()
+# Subtle decorative brass corner inlay strips on top surface
+_inlay_l = box(0.04, 0.42, 0.012, at=(-0.98, 0.0, 0.502)) | m_brass()
+_inlay_r = box(0.04, 0.42, 0.012, at=( 0.98, 0.0, 0.502)) | m_brass()
+_med_l = cyl(0.032, 0.015, segs=12, z0=0.495, at=(-0.78, 0.0, 0.0)) | m_brass()
+_med_r = cyl(0.032, 0.015, segs=12, z0=0.495, at=( 0.78, 0.0, 0.0)) | m_brass()
+
+bench_seat = _apron | add(_seat) | add(_inlay_l) | add(_inlay_r) | add(_med_l) | add(_med_r)
+
+assert grounded(bench_legs, z=0.0), "courtyard_bench_stone bench_legs must rest at z=0.0"

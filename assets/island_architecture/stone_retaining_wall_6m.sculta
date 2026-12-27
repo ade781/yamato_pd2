@@ -1,0 +1,94 @@
+# ==============================================================================
+# Tiered Fieldstone Retaining Wall 6m (stone_retaining_wall_6m)
+# ~6.2m x 1.4m x 2.84m | Z-up, +Y front face, grounded z=0.0
+# Animated nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_dark(g)   = g | mat("armor_belt_grey",   color=(0.36, 0.37, 0.36), metallic=0.04, roughness=0.90)
+def m_light(g)  = g | mat("stone_ashlar_light",color=(0.62, 0.60, 0.55), metallic=0.02, roughness=0.88)
+def m_warm(g)   = g | mat("stone_field_warm",  color=(0.48, 0.44, 0.39), metallic=0.02, roughness=0.93)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.58, roughness=0.52)
+
+# 1. Grounded concrete footing & stepped base curb
+_foot = box(6.20, 1.38, 0.24, at=(0.0, 0.0, 0.12)) | bevel("all", 0.025, segs=1) | m_conc()
+_curb = box(6.08, 1.24, 0.12, at=(0.0, -0.02, 0.28)) | bevel("all", 0.015, segs=1) | m_dark()
+footing = _foot | add(_curb) | align_z0(0.0)
+
+# 2. Lower battered retaining wall core (extruded trapezoid along X)
+_low_poly = [(-0.62, 0.32), (0.56, 0.32), (0.38, 1.48), (-0.62, 1.48)]
+_low_core = extrude2d(_low_poly, -3.00, 3.00) | rot(90, 0, 90) | m_dark()
+
+# Staggered fieldstone courses on lower +Y face (3 courses)
+def _low_stone(i, r) = (
+    box(
+        0.54 + ((i + r) % 3) * 0.09,
+        0.18 + ((i * 2 + r) % 2) * 0.05,
+        0.33,
+        at=(-2.66 + i * 0.66 + (r % 2) * 0.16, 0.54 - r * 0.055, 0.51 + r * 0.36)
+    ) | bevel("all", 0.03, segs=1)
+)
+_low_blocks = [
+    (_low_stone(i, r) | m_light()) if (i + r) % 3 == 0 else ((_low_stone(i, r) | m_warm()) if (i + r) % 3 == 1 else (_low_stone(i, r) | m_conc()))
+    for r in range(3)
+    for i in range(9)
+    if -2.85 <= (-2.66 + i * 0.66 + (r % 2) * 0.16) <= 2.85
+]
+
+# Drainage weep pipes projecting slightly from lower face
+_weeps = [
+    cyl(0.065, 0.34, segs=12) | rot(-90, 0, 0) | move(wx, 0.54, 0.68) | m_iron()
+    for wx in [-1.85, 0.0, 1.85]
+]
+_weep_rings = [
+    torus(0.068, 0.018, segs=12, rings=8) | rot(90, 0, 0) | move(wx, 0.70, 0.68) | m_iron()
+    for wx in [-1.85, 0.0, 1.85]
+]
+
+lower_tier = _low_core | add(_low_blocks) | add(_weeps) | add(_weep_rings)
+
+# 3. Mid-tier setback drip ledge (concrete stringcourse)
+_mid_ledge = box(6.14, 1.12, 0.16, at=(0.0, -0.09, 1.54)) | bevel("all", 0.025, segs=1) | m_conc()
+mid_ledge = _mid_ledge
+
+# 4. Upper battered retaining wall core
+_up_poly = [(-0.62, 1.60), (0.28, 1.60), (0.14, 2.60), (-0.62, 2.60)]
+_up_core = extrude2d(_up_poly, -3.00, 3.00) | rot(90, 0, 90) | m_dark()
+
+# Staggered stone blocks on upper +Y face (3 tighter courses)
+def _up_stone(i, r) = (
+    box(
+        0.52 + ((i + r * 2) % 3) * 0.07,
+        0.16 + ((i + r) % 2) * 0.04,
+        0.29,
+        at=(-2.62 + i * 0.64 + (r % 2) * 0.14, 0.27 - r * 0.045, 1.78 + r * 0.32)
+    ) | bevel("all", 0.025, segs=1)
+)
+_up_blocks = [
+    (_up_stone(i, r) | m_conc()) if (i + r) % 3 == 0 else ((_up_stone(i, r) | m_light()) if (i + r) % 3 == 1 else (_up_stone(i, r) | m_warm()))
+    for r in range(3)
+    for i in range(9)
+    if -2.85 <= (-2.62 + i * 0.64 + (r % 2) * 0.14) <= 2.85
+]
+
+# Corner pilasters / quoins on both ends for clean modular termination
+_pil_l_low = box(0.38, 1.16, 1.18, at=(-2.88, -0.02, 0.90)) | bevel("all", 0.025, segs=1) | m_conc()
+_pil_r_low = box(0.38, 1.16, 1.18, at=( 2.88, -0.02, 0.90)) | bevel("all", 0.025, segs=1) | m_conc()
+_pil_l_up  = box(0.34, 0.96, 1.02, at=(-2.88, -0.14, 2.10)) | bevel("all", 0.025, segs=1) | m_conc()
+_pil_r_up  = box(0.34, 0.96, 1.02, at=( 2.88, -0.14, 2.10)) | bevel("all", 0.025, segs=1) | m_conc()
+
+upper_tier = _up_core | add(_up_blocks) | add(_pil_l_low) | add(_pil_r_low) | add(_pil_l_up) | add(_pil_r_up)
+
+# 5. Heavy dressed-stone coping cap slabs along the top
+_caps = [
+    box(0.98, 0.96, 0.22, at=(-2.50 + i * 1.00, -0.18, 2.71)) | bevel("all", 0.03, segs=1) | m_light()
+    for i in range(6)
+]
+_cap_l = box(0.42, 1.04, 0.26, at=(-2.90, -0.16, 2.72)) | bevel("all", 0.03, segs=1) | m_light()
+_cap_r = box(0.42, 1.04, 0.26, at=( 2.90, -0.16, 2.72)) | bevel("all", 0.03, segs=1) | m_light()
+coping_cap = _caps[0] | add(_caps[1:]) | add(_cap_l) | add(_cap_r)
+
+assert grounded(footing, z=0.0), "stone_retaining_wall_6m footing must rest at z=0.0"

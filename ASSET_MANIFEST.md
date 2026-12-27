@@ -847,3 +847,53 @@
 | Fase 18 | `assets/props/sub_base/sub_mine_chute_tube.sculta` | `WT=ok NM=0 B=0` | 3 | `hatch_lid` | Tabung peluncur ranjau vertikal kapal selam, grounding `z=0.0` |
 | Fase 18 | `assets/props/sub_base/kaiten_craft_cradle.sculta` | `WT=ok NM=0 B=0` | 5 | `propeller`, `rudder` | Cradle penyangga wahana torpedo mini Kaiten, grounding `z=0.0` |
 | Fase 18 | `assets/props/sub_base/sub_marker_flag_buoy.sculta` | `WT=ok NM=0 B=0` | 4 | `flag_cloth` | Pelampung penanda selam berbendera merah-putih, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/naval_hq_building_2f.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Gedung markas AL Jepang 2 lantai beratap genteng, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/officer_quarters_gable.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Asrama perwira kayu-beton beratap pelana, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/sailor_barracks_long.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Barak panjang pelaut 22m & beranda depan, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/command_annex_timber.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Bangunan sayap komando kayu IJN, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/guardhouse_gate_post.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Pos jaga gerbang beton & kayu beratap miring, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/radio_house_pitched_roof.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Rumah stasiun radio beratap pelana & isolator, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/sickbay_clinic_building.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Klinik kesehatan pangkalan bertanda palang merah, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/mess_hall_building_lg.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Gedung ruang makan besar kru 18m, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/bathhouse_sento_hut.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Bangunan pemandian sento kayu & cerobong uap, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/archive_vault_concrete.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Gudang arsip beton tebal berpintu baja, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/timber_warehouse_long.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Gudang logistik kayu panjang berpintu ganda, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/corrugated_shed_supply.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Gudang seng bergelombang suplai pangkalan, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/laundry_shed_open.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Bangsal cuci terbuka beratap miring & tali jemur, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/kitchen_galley_house.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Rumah dapur pangkalan & cerobong bata, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/bicycle_shelter_shed.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Bangsal parkir sepeda 12-hoop & 2 sepeda, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/garage_motor_pool_3bay.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge_l`, `door_hinge_r` | Garasi kendaraan militer 3 bay berpintu ganda, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/generator_house_brick.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Rumah genset bata merah & muffler knalpot, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/boiler_house_small.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Rumah boiler kecil bercerobong & tangki air, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/water_cistern_concrete.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Tangki penampung air beton berpalka atas, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/incinerator_brick_stack.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Tungku pembakaran sampah bata bercerobong tinggi, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/base_main_gate_stone.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Pilar gerbang utama granit berlampu & plakat, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/base_gate_iron_double.sculta` | `WT=ok NM=0 B=0` | 2 | `gate_hinge` | Pintu gerbang besi tempa ganda pangkalan, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/perimeter_wall_concrete_6m.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Modul tembok keliling beton 6m berkawat duri, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/perimeter_wall_corner.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul sudut tembok keliling beton 90°, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/wooden_fence_slat_6m.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul pagar kayu vertikal Jepang 6m beratap kawara, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/stone_retaining_wall_6m.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Dinding penahan tanah batu kali bertingkat 6m, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/footbridge_timber_arch.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Jembatan kayu melengkung berpagar merah giboshi, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/courtyard_stairs_stone.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Tangga halaman batu 8 anak tangga & pipi tembok, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/sentry_box_striped_ijn.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Kotak pos jaga bergaris merah-putih IJN, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/barrier_arm_striped.sculta` | `WT=ok NM=0 B=0` | 4 | `gate_hinge` | Palang pintu pos jaga bergaris merah-putih, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/shrine_torii_gate_wood.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Gerbang kuil Shinto Torii kayu merah-hitam, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/stone_lantern_toro_pair.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Sepasang lentera batu taman Jepang tōrō, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/memorial_obelisk_stone.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tugu peringatan granit bertingkat & plakat kuningan, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/flag_plaza_triple_mast.sculta` | `WT=ok NM=0 B=0` | 4 | `flag_cloth` | Panggung batu dengan 3 tiang bendera tinggi, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/courtyard_bench_stone.sculta` | `WT=ok NM=0 B=0` | 2 | - (statis) | Bangku taman halaman granit berinlay kuningan, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/planter_pine_box_stone.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Bak tanaman granit berisi pinus niwaki kecil, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/stone_pathway_slab_4m.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul jalan setapak lempeng batu nobedan 4m, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/zen_rock_cluster_base.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Gugusan batu taman kering zen bertepi kerikil, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/notice_kiosk_roofed.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Kios papan pengumuman kayu beratap genteng kawara, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/clock_tower_harbor_sm.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Menara jam pelabuhan kecil beratap tembaga, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/sliding_shoji_door_frame.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge_l`, `door_hinge_r` | Kusen pintu geser kayu kisi shoji tradisional, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/wooden_window_shutter_set.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Modul jendela kayu dengan daun amado terbuka, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/tile_roof_ridge_ornament.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Ornamen bubungan atap genteng Jepang onigawara, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/rain_gutter_barrel_set.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Talang hujan tembaga & tong penampung air kayu, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/courtyard_lamp_post_ijn.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tiang lampu halaman besi cor klasik IJN, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/exterior_fire_escape_stair.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Tangga darurat luar baja bertingkat berpagar, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/covered_walkway_module.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul lorong pejalan kaki beratap 4m, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/bulletin_board_roofed.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Papan buletin pengumuman kayu beratap miring, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/trash_bin_iron_pair.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Sepasang tong sampah besi bertutup di alas beton, grounding `z=0.0` |
+| Fase 19 | `assets/island_architecture/entry_step_canopy_porch.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Teras tangga masuk beton berkanopi genteng & pilar, grounding `z=0.0` |

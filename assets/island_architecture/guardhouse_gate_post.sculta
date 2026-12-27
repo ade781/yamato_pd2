@@ -1,0 +1,89 @@
+# ==============================================================================
+# Concrete & Timber Gate Guardhouse Post (guardhouse_gate_post)
+# ~3.6m x 3.2m x 3.65m | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_trim(g)   = g | mat("armor_belt_grey",  color=(0.38, 0.39, 0.38), metallic=0.05, roughness=0.86)
+def m_wood(g)   = g | mat("wood_timber",      color=(0.38, 0.28, 0.18), metallic=0.04, roughness=0.82)
+def m_roof(g)   = g | mat("boot_topping_dark",color=(0.24, 0.26, 0.27), metallic=0.35, roughness=0.60)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.09, 0.14, 0.17), metallic=0.26, roughness=0.18)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.15, 0.16, 0.18), metallic=0.55, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.84, roughness=0.30)
+
+# 1. Heavy reinforced concrete base plinth & entry step (+X side step)
+_plinth = box(3.2, 2.8, 0.30, at=(0.0, 0.0, 0.15)) | bevel("all", 0.03, segs=1) | m_conc()
+_waist = box(2.85, 2.45, 0.92, at=(0.0, 0.0, 0.76)) | bevel("all", 0.03, segs=1) | m_conc()
+_cap_sill = box(3.04, 2.64, 0.14, at=(0.0, 0.0, 1.26)) | bevel("all", 0.02, segs=1) | m_trim()
+_step = box(0.65, 1.25, 0.18, at=(1.72, -0.30, 0.09)) | m_conc()
+foundation = _plinth | add(_waist) | add(_cap_sill) | add(_step) | align_z0(0.0)
+
+# 2. Timber-framed upper observation cabin & corner posts
+# Note: sloped roof underside rises from z=2.81 at y=-1.08 to z=3.27 at y=+1.08
+_cab_rear = box(2.72, 0.26, 1.46, at=(0.0, -1.06, 2.02)) | m_wood()
+_cab_posts_b = [
+    box(0.20, 0.20, 1.48, at=(sx * 1.26, -1.08, 2.04)) | m_wood()
+    for sx in [-1, 1]
+]
+_cab_posts_f = [
+    box(0.20, 0.20, 1.94, at=(sx * 1.26, 1.08, 2.27)) | m_wood()
+    for sx in [-1, 1]
+]
+# Trapezoidal upper transom side fills closing gap under mono-pitch roof
+_transom_poly = [(-1.18, 2.66), (1.18, 2.66), (1.18, 3.26), (-1.18, 2.75)]
+_transom_l = extrude2d(_transom_poly, -0.09, 0.09) | rot(90, 0, 90) | move(-1.26, 0.0, 0.0) | m_wood()
+_transom_r = extrude2d(_transom_poly, -0.09, 0.09) | rot(90, 0, 90) | move( 1.26, 0.0, 0.0) | m_wood()
+# Front upper frieze closing top of front glazing to roof
+_transom_f = box(2.72, 0.20, 0.56, at=(0.0, 1.08, 2.98)) | m_wood()
+# Window mullions
+_mull_f = [box(0.08, 0.14, 1.32, at=(mx, 1.12, 1.98)) | m_wood() for mx in [-0.42, 0.42]]
+_mull_l = [box(0.14, 0.08, 1.32, at=(-1.30, my, 1.98)) | m_wood() for my in [-0.25, 0.45]]
+# Wide observation glazing (+Y front, -X side, partial +X side)
+_glass_f = box(2.38, 0.10, 1.28, at=(0.0, 1.09, 1.98)) | m_glass()
+_glass_l = box(0.10, 1.96, 1.28, at=(-1.28, 0.0, 1.98)) | m_glass()
+_glass_r = box(0.10, 0.85, 1.28, at=(1.28, 0.56, 1.98)) | m_glass()
+# Upper lintel band around top of glass
+_lintel = box(2.74, 2.36, 0.18, at=(0.0, 0.0, 2.66)) | m_wood()
+
+# Door frame protruding cleanly outside +X concrete wall (front/rear jambs flush to step)
+_d_jamb_f = box(0.22, 0.14, 2.04, at=(1.44, 0.10, 1.32)) | m_wood()
+_d_jamb_b = box(0.22, 0.14, 2.04, at=(1.44, -0.78, 1.32)) | m_wood()
+_d_head = box(0.24, 1.02, 0.16, at=(1.44, -0.34, 2.40)) | m_wood()
+_d_back = box(0.10, 0.78, 1.98, at=(1.36, -0.34, 1.30)) | m_glass()
+
+cabin_body = (
+    _cab_rear | add(_cab_posts_b) | add(_cab_posts_f)
+    | add(_transom_l) | add(_transom_r) | add(_transom_f)
+    | add(_mull_f) | add(_mull_l)
+    | add(_glass_f) | add(_glass_l) | add(_glass_r) | add(_lintel)
+    | add(_d_jamb_f) | add(_d_jamb_b) | add(_d_head) | add(_d_back)
+)
+
+# 3. Sloped mono-pitch (shed) roof sloping down to -Y rear + front lantern
+_r_poly = [(-1.68, 2.68), (1.76, 3.42), (1.76, 3.58), (-1.68, 2.84)]
+_roof_slab = extrude2d(_r_poly, -1.85, 1.85) | rot(90, 0, 90) | move(0.0, 0.0, 0.0) | m_roof()
+_rafters = [
+    box(0.10, 3.42, 0.12) | rot(12.2, 0, 0) | move(rx, 0.02, 2.99) | m_wood()
+    for rx in [-1.45, -0.72, 0.0, 0.72, 1.45]
+]
+# Corrugation ribs on roof
+_ribs = [
+    box(0.07, 3.48, 0.07) | rot(12.2, 0, 0) | move(-1.60 + i * 0.40, 0.04, 3.24) | m_iron()
+    for i in range(9)
+]
+# Small brass exterior wall lantern on front left corner
+_l_br = box(0.08, 0.24, 0.08, at=(-1.12, 1.30, 2.62)) | m_iron()
+_l_globe = sphere(0.10, segs=12, rings=8) | move(-1.12, 1.42, 2.52) | m_brass()
+sloped_roof = _roof_slab | add(_rafters) | add(_ribs) | add(_l_br) | add(_l_globe)
+
+# 4. SEPARATE ANIMATED NODE: `door_hinge` (mounted on +X side opening)
+_d_leaf = box(0.10, 0.78, 1.98, at=(1.46, -0.34, 1.30)) | bevel("all", 0.012, segs=1) | m_wood()
+_d_win = box(0.13, 0.46, 0.50, at=(1.47, -0.34, 1.82)) | m_glass()
+_d_handle = cyl(0.022, 0.18, segs=10, z0=1.18, at=(1.53, -0.04, 0.0)) | m_brass()
+door_hinge = _d_leaf | add(_d_win) | add(_d_handle) | pivot((1.46, -0.73, 0.31))
+
+assert grounded(foundation, z=0.0), "guardhouse_gate_post foundation must rest at z=0.0"

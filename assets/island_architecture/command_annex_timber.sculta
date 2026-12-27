@@ -1,0 +1,89 @@
+# ==============================================================================
+# IJN Timber Command Annex (command_annex_timber)
+# ~11.2m x 7.8m x 6.3m | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_plaster(g)= g | mat("kure_naval_grey",  color=(0.74, 0.72, 0.66), metallic=0.02, roughness=0.88)
+def m_wood(g)   = g | mat("wood_timber",      color=(0.30, 0.22, 0.15), metallic=0.04, roughness=0.84)
+def m_trim(g)   = g | mat("teak_deck_wood",   color=(0.20, 0.15, 0.10), metallic=0.05, roughness=0.80)
+def m_roof(g)   = g | mat("boot_topping_dark",color=(0.17, 0.19, 0.21), metallic=0.14, roughness=0.68)
+def m_ridge(g)  = g | mat("forged_anchor_iron",color=(0.12, 0.13, 0.15), metallic=0.34, roughness=0.54)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.08, 0.13, 0.16), metallic=0.26, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.84, roughness=0.30)
+
+# 1. Concrete foundation plinth & front step (z=0.0..0.42)
+_plinth = box(10.6, 6.8, 0.42, at=(0.0, -0.25, 0.21)) | bevel("all", 0.03, segs=1) | m_conc()
+_bay_plinth = box(1.3, 3.2, 0.42, at=(5.65, -0.25, 0.21)) | m_conc()
+_step = box(2.4, 0.78, 0.22, at=(0.0, 3.54, 0.11)) | m_conc()
+foundation = _plinth | add(_bay_plinth) | add(_step) | align_z0(0.0)
+
+# 2. Dark stained timber walls + cream shikkui upper frieze band
+_wood_body = box(10.1, 6.3, 2.38, at=(0.0, -0.25, 1.61)) | bevel("all", 0.03, segs=1) | m_wood()
+_frieze = box(10.16, 6.36, 0.72, at=(0.0, -0.25, 3.16)) | bevel("all", 0.02, segs=1) | m_plaster()
+_corner_posts = [
+    box(0.24, 0.24, 3.18, at=(sx * 5.06, -0.25 + sy * 3.16, 1.98)) | m_trim()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_mid_posts_f = [box(0.18, 0.18, 3.14, at=(px, 2.92, 1.98)) | m_trim() for px in [-2.5, -0.9, 0.9, 2.5]]
+_mid_posts_b = [box(0.18, 0.18, 3.14, at=(px, -3.42, 1.98)) | m_trim() for px in [-2.5, 0.0, 2.5]]
+_tie_beam = box(10.4, 6.6, 0.18, at=(0.0, -0.25, 2.82)) | m_trim()
+
+# Side map-room bay window (+X)
+_bay_wall = box(0.95, 2.85, 2.15, at=(5.52, -0.25, 1.50)) | bevel("all", 0.02, segs=1) | m_wood()
+_bay_glass = box(0.14, 2.25, 1.15, at=(5.98, -0.25, 1.85)) | m_glass()
+_bay_muls = [box(0.18, 0.07, 1.18, at=(5.99, my, 1.85)) | m_trim() for my in [-0.95, -0.25, 0.45]]
+_bay_roof = box(1.25, 3.25, 0.16, at=(5.62, -0.25, 2.66)) | m_roof()
+
+# Windows front, back, left
+_win_f = [box(1.35, 0.14, 1.25, at=(wx, 2.92, 1.85)) | m_glass() for wx in [-3.75, 3.75]]
+_win_b = [box(1.25, 0.14, 1.22, at=(wx, -3.42, 1.85)) | m_glass() for wx in [-3.5, -1.2, 1.2, 3.5]]
+_win_l = [box(0.14, 1.35, 1.22, at=(-5.06, wy, 1.85)) | m_glass() for wy in [-1.6, 1.1]]
+
+# Front lattice mullions over flanking windows
+_mul_f = [
+    box(0.06, 0.18, 1.25, at=(wx + dx, 2.94, 1.85)) | m_trim()
+    for wx in [-3.75, 3.75] for dx in [-0.32, 0.0, 0.32]
+]
+
+# Entrance door frame
+_d_jamb_l = box(0.18, 0.24, 2.18, at=(-0.62, 2.95, 1.50)) | m_trim()
+_d_jamb_r = box(0.18, 0.24, 2.18, at=( 0.62, 2.95, 1.50)) | m_trim()
+_d_head = box(1.46, 0.24, 0.20, at=(0.0, 2.95, 2.68)) | m_trim()
+_d_back = box(1.06, 0.10, 2.14, at=(0.0, 2.86, 1.49)) | m_glass()
+
+main_body = (
+    _wood_body | add(_frieze) | add(_corner_posts) | add(_mid_posts_f) | add(_mid_posts_b)
+    | add(_tie_beam) | add(_bay_wall) | add(_bay_glass) | add(_bay_muls) | add(_bay_roof)
+    | add(_win_f) | add(_win_b) | add(_win_l) | add(_mul_f)
+    | add(_d_jamb_l) | add(_d_jamb_r) | add(_d_head) | add(_d_back)
+)
+
+# 3. Irimoya-inspired hip-and-gable roof with deep eaves & ridge beam
+_hip_base = loft([
+    (3.45, [(-6.05, -4.15), (6.05, -4.15), (6.05, 3.65), (-6.05, 3.65)]),
+    (4.65, [(-4.15, -2.35), (4.15, -2.35), (4.15, 1.85), (-4.15, 1.85)]),
+    (6.05, [(-2.65, -0.45), (2.65, -0.45), (2.65, -0.05), (-2.65, -0.05)]),
+]) | bevel("all", 0.03, segs=1) | m_roof()
+_ridge_beam = box(5.85, 0.34, 0.32, at=(0.0, -0.25, 6.18)) | bevel("all", 0.03, segs=1) | m_ridge()
+_end_caps = [
+    box(0.28, 0.46, 0.50, at=(sx * 3.00, -0.25, 6.26)) | m_ridge() for sx in [-1, 1]
+]
+_eave_trim = box(11.4, 7.2, 0.16, at=(0.0, -0.25, 3.46)) | m_trim()
+# Small projecting entry canopy overhang
+_canopy = box(2.55, 1.10, 0.14, at=(0.0, 3.42, 2.74)) | m_roof()
+_canopy_b = [box(0.14, 0.85, 0.14, at=(sx * 1.05, 3.30, 2.60)) | m_trim() for sx in [-1, 1]]
+annex_roof = _hip_base | add(_ridge_beam) | add(_end_caps) | add(_eave_trim) | add(_canopy) | add(_canopy_b)
+
+# 4. SEPARATE ANIMATED NODE: `door_hinge`
+_d_leaf = box(1.06, 0.10, 2.14, at=(0.0, 2.96, 1.49)) | bevel("all", 0.015, segs=1) | m_trim()
+_d_panel = box(0.76, 0.13, 0.90, at=(0.0, 2.98, 1.04)) | m_wood()
+_d_glass = box(0.68, 0.13, 0.58, at=(0.0, 2.98, 2.02)) | m_glass()
+_d_handle = cyl(0.025, 0.22, segs=10, z0=1.34, at=(0.38, 3.04, 0.0)) | m_brass()
+door_hinge = _d_leaf | add(_d_panel) | add(_d_glass) | add(_d_handle) | pivot((-0.53, 2.96, 0.42))
+
+assert grounded(foundation, z=0.0), "command_annex_timber foundation must rest at z=0.0"

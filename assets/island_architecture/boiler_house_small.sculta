@@ -1,0 +1,141 @@
+# ==============================================================================
+# Small Boiler House w/ Iron Smokestack & Feed Water Tank (boiler_house_small)
+# ~8.2m x 6.4m x 9.6m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_brick(g)  = g | mat("red_brick",          color=(0.46, 0.22, 0.17), metallic=0.02, roughness=0.88)
+def m_wall(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.41), metallic=0.28, roughness=0.68)
+def m_roof(g)   = g | mat("forecastle_steel",   color=(0.27, 0.30, 0.32), metallic=0.60, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_tank(g)   = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.70, roughness=0.42)
+def m_dark(g)   = g | mat("interior_shadow",    color=(0.08, 0.09, 0.10), metallic=0.05, roughness=0.95)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.11, 0.15, 0.18), metallic=0.25, roughness=0.20)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+
+# 1. Concrete foundation slab + front apron + tank saddle pad + stack pedestal (grounded z=0.0)
+_slab = box(6.8, 5.8, 0.36, at=(-0.6, 0.0, 0.18)) | bevel("top", 0.03, segs=1)
+_apron = box(2.4, 0.85, 0.18, at=(-0.6, 3.25, 0.09))
+_tank_pad = box(1.85, 3.80, 0.32, at=(3.60, 0.35, 0.16)) | bevel("top", 0.02, segs=1)
+_stack_base = box(1.55, 1.55, 1.25, at=(-2.55, -2.95, 0.625)) | bevel("top", 0.05, segs=1)
+foundation = (
+    _slab | add(_apron) | add(_tank_pad) | add(_stack_base)
+    | m_conc() | align_z0(0.0)
+)
+
+# 2. Masonry lower wall plinth + steel-clad upper walls + pilasters + windows
+_lower_brick = box(6.4, 5.4, 1.25, at=(-0.6, 0.0, 0.94)) | bevel("all", 0.02, segs=1) | m_brick()
+_upper_wall = box(6.32, 5.32, 1.95, at=(-0.6, 0.0, 2.52)) | m_wall()
+_gable_poly = [(-2.66, 3.46), (2.66, 3.46), (0.0, 4.48)]
+_gable_l = extrude2d(_gable_poly, -0.12, 0.12) | rot(90, 0, 90) | move(-3.70, 0.0, 0.0) | m_wall()
+_gable_r = extrude2d(_gable_poly, -0.12, 0.12) | rot(90, 0, 90) | move( 2.50, 0.0, 0.0) | m_wall()
+
+# Corner trim columns
+_corners = [
+    box(0.28, 0.28, 3.18, at=(-0.6 + sx * 3.14, sy * 2.64, 1.92)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Door surround & dark recess on +Y front
+_door_frame = box(1.48, 0.20, 2.34, at=(-0.6, 2.70, 1.50)) | m_conc()
+_door_recess = box(1.18, 0.14, 2.16, at=(-0.6, 2.73, 1.42)) | m_dark()
+
+# Flanking industrial windows + side/rear windows
+_win_f = [
+    box(1.30, 0.14, 0.98, at=(wx, 2.71, 2.32)) | m_iron()
+    for wx in [-2.45, 1.25]
+] + [
+    box(1.14, 0.08, 0.82, at=(wx, 2.74, 2.32)) | m_glass()
+    for wx in [-2.45, 1.25]
+]
+_win_s = [
+    box(0.14, 1.75, 0.98, at=(-3.80, wy, 2.32)) | m_iron()
+    for wy in [-1.1, 1.1]
+] + [
+    box(0.08, 1.59, 0.82, at=(-3.83, wy, 2.32)) | m_glass()
+    for wy in [-1.1, 1.1]
+]
+_win_b = (
+    box(2.20, 0.14, 0.98, at=(0.25, -2.71, 2.32)) | m_iron()
+    | add(box(2.04, 0.08, 0.82, at=(0.25, -2.74, 2.32)) | m_glass())
+)
+
+walls = (
+    _lower_brick | add(_upper_wall) | add(_gable_l) | add(_gable_r)
+    | add(_corners) | add(_door_frame) | add(_door_recess)
+    | add(_win_f) | add(_win_s) | add(_win_b)
+)
+
+# 3. Pitched steel roof + raised ventilator lantern monitor
+_roof_poly = [(-3.08, 3.32), (0.0, 4.52), (3.08, 3.32), (3.08, 3.50), (0.0, 4.70), (-3.08, 3.50)]
+_roof_main = extrude2d(_roof_poly, -3.50, 3.50) | rot(90, 0, 90) | move(-0.6, 0.0, 0.0) | m_roof()
+_mon_base = box(3.60, 1.32, 0.62, at=(-0.6, 0.0, 4.74)) | m_wall()
+_mon_louver = (
+    box(3.40, 1.38, 0.28, at=(-0.6, 0.0, 4.78)) | m_iron()
+)
+_mon_roof_poly = [(-0.88, 5.02), (0.0, 5.36), (0.88, 5.02), (0.88, 5.14), (0.0, 5.48), (-0.88, 5.14)]
+_mon_roof = extrude2d(_mon_roof_poly, -1.96, 1.96) | rot(90, 0, 90) | move(-0.6, 0.0, 0.0) | m_roof()
+roof = _roof_main | add(_mon_base) | add(_mon_louver) | add(_mon_roof)
+
+# 4. Tall riveted iron smokestack on concrete pedestal (z=1.25..9.60m)
+_breeching = tube([(-2.55, -2.55, 2.35), (-2.55, -2.95, 2.35)], r=0.38, segs=16) | m_iron()
+_stack_plinth = box(1.24, 1.24, 1.15, at=(-2.55, -2.95, 1.72)) | m_brick()
+_stack_body = cone(0.46, 0.34, 7.20, segs=20, z0=2.25, at=(-2.55, -2.95, 0.0)) | m_iron()
+_stack_rings = [
+    torus(0.46 - 0.12 * (i / 4.0) + 0.015, 0.036, segs=20, rings=8)
+    | move(-2.55, -2.95, 3.0 + i * 1.45)
+    | m_wall()
+    for i in range(5)
+]
+_stack_crown = cone(0.34, 0.44, 0.28, segs=20, z0=9.38, at=(-2.55, -2.95, 0.0)) | m_iron()
+_cap_legs = [
+    cyl(0.025, 0.36, segs=6, z0=9.56, at=(-2.55 + 0.32 * cos(i * 120), -2.95 + 0.32 * sin(i * 120), 0.0))
+    for i in range(3)
+]
+_cap_cone = cone(0.56, 0.06, 0.24, segs=16, z0=9.88, at=(-2.55, -2.95, 0.0)) | m_iron()
+smokestack = (
+    _breeching | add(_stack_plinth) | add(_stack_body)
+    | add(_stack_rings) | add(_stack_crown) | add(_cap_legs) | add(_cap_cone)
+)
+
+# 5. Side-mounted cylindrical boiler feed water tank on saddle cradles + piping
+_saddles = [
+    box(1.30, 0.32, 0.90, at=(3.60, sy, 0.76)) | m_conc()
+    for sy in [-0.65, 1.35]
+]
+_tank_cyl = cyl(0.76, 3.10, segs=20) | rot(90, 0, 0) | move(3.60, 0.35, 1.72) | m_tank()
+_tank_cap_f = sphere(0.76, segs=18, rings=10) | scale(1.0, 0.28, 1.0) | move(3.60, 1.90, 1.72) | m_tank()
+_tank_cap_b = sphere(0.76, segs=18, rings=10) | scale(1.0, 0.28, 1.0) | move(3.60, -1.20, 1.72) | m_tank()
+_tank_rings = [
+    torus(0.77, 0.032, segs=20, rings=8) | rot(90, 0, 0) | move(3.60, sy, 1.72) | m_iron()
+    for sy in [-0.65, 0.35, 1.35]
+]
+_tank_hatch = cyl(0.24, 0.22, segs=14, z0=2.42, at=(3.60, 0.35, 0.0)) | m_iron()
+_feed_pipe = tube([(3.05, 0.35, 1.72), (2.55, 0.35, 1.72)], r=0.075, segs=10) | m_iron()
+_return_pipe = tube([(3.60, -1.20, 1.42), (3.60, -1.55, 1.42), (2.55, -1.55, 1.42)], r=0.065, segs=10) | m_iron()
+_valve_wheel = torus(0.14, 0.022, segs=14, rings=6) | rot(90, 0, 0) | move(2.86, 0.35, 1.96) | m_brass()
+_valve_stem = cyl(0.024, 0.24, segs=8, z0=1.72, at=(2.86, 0.35, 0.0)) | m_iron()
+water_tank = (
+    add(_saddles) | add(_tank_cyl) | add(_tank_cap_f) | add(_tank_cap_b)
+    | add(_tank_rings) | add(_tank_hatch)
+    | add(_feed_pipe) | add(_return_pipe) | add(_valve_wheel) | add(_valve_stem)
+)
+
+# 6. Animated Node: Heavy steel boiler house entrance door (hinge at x=-1.18, y=2.76)
+_d_leaf = box(1.16, 0.10, 2.12, at=(0.58, 0.0, 1.06)) | bevel("all", 0.015, segs=1) | m_iron()
+_d_rib1 = box(1.04, 0.05, 0.08, at=(0.58, 0.06, 0.45)) | m_wall()
+_d_rib2 = box(1.04, 0.05, 0.08, at=(0.58, 0.06, 1.65)) | m_wall()
+_d_hinges = [
+    cyl(0.042, 0.18, segs=8, z0=hz, at=(0.0, 0.06, 0.0)) | m_wall()
+    for hz in [0.32, 1.02, 1.72]
+]
+_d_handle = box(0.05, 0.09, 0.26, at=(0.98, 0.08, 1.02)) | m_brass()
+door_hinge = (
+    _d_leaf | add(_d_rib1) | add(_d_rib2) | add(_d_hinges) | add(_d_handle)
+    | rot(0, 0, 18) | move(-1.18, 2.76, 0.36)
+)
+
+assert grounded(foundation, z=0.0), "boiler house foundation must rest at z=0.0"

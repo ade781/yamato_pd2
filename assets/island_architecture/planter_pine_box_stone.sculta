@@ -1,0 +1,83 @@
+# ==============================================================================
+# Stone Planter Box with Manicured Pine (planter_pine_box_stone)
+# ~1.6m x 1.6m x ~2.15m tall | Z-up, +Y front, grounded z=0.0
+# Animation node: canopy_sway
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_granite(g)  = g | mat("granite_cut",        color=(0.56, 0.55, 0.52), metallic=0.03, roughness=0.86)
+def m_stone_dk(g) = g | mat("granite_dark",       color=(0.38, 0.37, 0.35), metallic=0.03, roughness=0.90)
+def m_soil(g)     = g | mat("garden_soil",        color=(0.24, 0.19, 0.14), metallic=0.02, roughness=0.95)
+def m_moss(g)     = g | mat("garden_moss",        color=(0.24, 0.38, 0.16), metallic=0.02, roughness=0.90)
+def m_bark(g)     = g | mat("pine_bark",          color=(0.30, 0.22, 0.16), metallic=0.02, roughness=0.90)
+def m_pine(g)     = g | mat("pine_needle_dark",   color=(0.15, 0.30, 0.14), metallic=0.02, roughness=0.76)
+def m_pine_lt(g)  = g | mat("pine_needle_fresh",  color=(0.22, 0.40, 0.18), metallic=0.02, roughness=0.72)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.82, roughness=0.45)
+
+# 1. Grounded stepped stone planter box (z=0.0 .. 0.68m)
+_plinth = box(1.56, 1.56, 0.12, at=(0.0, 0.0, 0.06)) | bevel("all", 0.015) | m_stone_dk()
+_body   = box(1.40, 1.40, 0.44, at=(0.0, 0.0, 0.34)) | bevel("all", 0.015) | m_granite()
+# Corner pilasters for carved naval compound masonry detail
+_pil_fl = box(0.20, 0.20, 0.46, at=(-0.64,  0.64, 0.35)) | bevel("all", 0.012) | m_stone_dk()
+_pil_fr = box(0.20, 0.20, 0.46, at=( 0.64,  0.64, 0.35)) | bevel("all", 0.012) | m_stone_dk()
+_pil_bl = box(0.20, 0.20, 0.46, at=(-0.64, -0.64, 0.35)) | bevel("all", 0.012) | m_stone_dk()
+_pil_br = box(0.20, 0.20, 0.46, at=( 0.64, -0.64, 0.35)) | bevel("all", 0.012) | m_stone_dk()
+# Molded top rim frame (4 sides leaving open soil basin)
+_rim_f = box(1.54, 0.22, 0.12, at=( 0.00,  0.66, 0.62)) | bevel("all", 0.016) | m_granite()
+_rim_b = box(1.54, 0.22, 0.12, at=( 0.00, -0.66, 0.62)) | bevel("all", 0.016) | m_granite()
+_rim_l = box(0.22, 1.12, 0.12, at=(-0.66,  0.00, 0.62)) | bevel("all", 0.016) | m_granite()
+_rim_r = box(0.22, 1.12, 0.12, at=( 0.66,  0.00, 0.62)) | bevel("all", 0.016) | m_granite()
+# Small forged iron weep drain rings on front and back base
+_drain_f = cyl(0.035, 0.04, segs=10) | rot(90, 0, 0) | move(0.0, 0.70, 0.18) | m_iron()
+_drain_b = cyl(0.035, 0.04, segs=10) | rot(90, 0, 0) | move(0.0,-0.70, 0.18) | m_iron()
+# Recessed dark soil & mossy cushions inside basin
+_soil_bed = box(1.14, 1.14, 0.08, at=(0.0, 0.0, 0.56)) | m_soil()
+_moss_1 = sphere(0.38, segs=12, rings=7) | scale(1.15, 0.95, 0.24) | move(-0.20,  0.18, 0.58) | m_moss()
+_moss_2 = sphere(0.34, segs=12, rings=7) | scale(1.00, 1.12, 0.22) | move( 0.24, -0.18, 0.57) | m_moss()
+_moss_3 = sphere(0.28, segs=10, rings=6) | scale(1.05, 0.90, 0.22) | move( 0.16,  0.22, 0.58) | m_moss()
+
+planter_base = (
+    _plinth | add(_body)
+    | add(_pil_fl) | add(_pil_fr) | add(_pil_bl) | add(_pil_br)
+    | add(_rim_f) | add(_rim_b) | add(_rim_l) | add(_rim_r)
+    | add(_drain_f) | add(_drain_b)
+    | add(_soil_bed) | add(_moss_1) | add(_moss_2) | add(_moss_3)
+) | align_z0()
+
+# 2. Gnarled lower pine trunk anchored into moss mound
+def bark_seg(rb, rt, h, rx, ry, rz, x, y, z) = (
+    cone(rb, rt, h, segs=10, z0=0.0) | rot(rx, ry, rz) | move(x, y, z) | m_bark()
+)
+
+_root_flare = cone(0.16, 0.10, 0.22, segs=10, z0=0.0) | move(0.0, 0.0, 0.56) | m_bark()
+_trunk_1 = bark_seg(0.105, 0.088, 0.42,  6,  14, 0,  0.00,  0.00, 0.72)
+_elbow_1 = sphere(0.088, segs=10, rings=7) | move(0.10, -0.04, 1.12) | m_bark()
+_trunk_2 = bark_seg(0.086, 0.068, 0.44, -8, -20, 0,  0.10, -0.04, 1.12)
+_elbow_2 = sphere(0.068, segs=10, rings=7) | move(-0.05, 0.02, 1.52) | m_bark()
+_trunk_3 = bark_seg(0.066, 0.042, 0.36,  4,  10, 0, -0.05,  0.02, 1.52)
+# Secondary structural branches reaching out to cloud pads
+_br_l = bark_seg(0.052, 0.030, 0.48,  6, -58, 12,  0.06, -0.02, 1.16)
+_br_r = bark_seg(0.048, 0.028, 0.46, -8,  56,-14,  0.04,  0.00, 1.34)
+_br_f = bark_seg(0.042, 0.024, 0.36, 52,  -8,  0, -0.02,  0.02, 1.50)
+
+pine_trunk = (
+    _root_flare | add(_trunk_1) | add(_elbow_1) | add(_trunk_2)
+    | add(_elbow_2) | add(_trunk_3)
+    | add(_br_l) | add(_br_r) | add(_br_f)
+)
+
+# 3. Tiered manicured niwaki cloud-pruned pine foliage pads (animation node)
+def pine_pad(r, sx, sy, sz, x, y, z) = (
+    sphere(r, segs=14, rings=8) | scale(sx, sy, sz) | move(x, y, z) | m_pine()
+    | add(sphere(r * 0.78, segs=12, rings=7) | scale(sx * 0.96, sy * 0.96, sz * 0.84) | move(x, y, z + r * sz * 0.36) | m_pine_lt())
+)
+
+canopy_sway = (
+    pine_pad(0.38, 1.15, 0.95, 0.42, -0.34,  0.06, 1.44)
+    | add(pine_pad(0.34, 1.10, 0.92, 0.40,  0.42, -0.08, 1.62))
+    | add(pine_pad(0.30, 1.02, 1.08, 0.40, -0.08,  0.30, 1.72))
+    | add(pine_pad(0.32, 1.06, 0.96, 0.42,  0.02, -0.22, 1.84))
+    | add(pine_pad(0.36, 1.12, 1.04, 0.46,  0.02,  0.06, 1.98))
+)

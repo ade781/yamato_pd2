@@ -1,0 +1,95 @@
+# ==============================================================================
+# Shinto Shrine Torii Gate (shrine_torii_gate_wood)
+# ~6.2m wide x 1.2m deep x 5.2m tall | Z-up, +Y front, grounded z=0.0
+# Traditional Myojin-style vermilion lacquered wood gate with black caps & stone bases
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_red(g)     = g | mat("torii_vermilion",    color=(0.74, 0.14, 0.10), metallic=0.05, roughness=0.42)
+def m_black(g)   = g | mat("torii_black",        color=(0.11, 0.11, 0.12), metallic=0.12, roughness=0.48)
+def m_stone(g)   = g | mat("granite_stone",      color=(0.56, 0.55, 0.52), metallic=0.02, roughness=0.90)
+def m_gold(g)    = g | mat("imperial_gold",      color=(0.86, 0.68, 0.22), metallic=0.92, roughness=0.26)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.84, roughness=0.44)
+def m_dark_w(g)  = g | mat("teak_deck_wood",     color=(0.24, 0.17, 0.12), metallic=0.04, roughness=0.76)
+
+# 1. Grounded stone bases (kamebara) at z=0.0
+_sb_prof_l = [(0.0, 0.0), (0.50, 0.0), (0.48, 0.12), (0.40, 0.20), (0.38, 0.42), (0.32, 0.50), (0.0, 0.50)]
+_base_l = revolve(_sb_prof_l, segs=16) | move(-1.85, 0.0, 0.0) | m_stone()
+_base_r = revolve(_sb_prof_l, segs=16) | move( 1.85, 0.0, 0.0) | m_stone()
+_pad_l = box(1.12, 1.12, 0.08, at=(-1.85, 0.0, 0.04)) | m_stone()
+_pad_r = box(1.12, 1.12, 0.08, at=( 1.85, 0.0, 0.04)) | m_stone()
+stone_bases = _pad_l | add(_pad_r) | add(_base_l) | add(_base_r)
+
+# 2. Black protective collars (nemaki) around lower columns
+_nem_prof = [(0.0, 0.48), (0.33, 0.48), (0.31, 0.56), (0.29, 0.96), (0.25, 1.02), (0.0, 1.02)]
+_nem_l = revolve(_nem_prof, segs=20) | move(-1.85, 0.0, 0.0) | m_black()
+_nem_r = revolve(_nem_prof, segs=20) | move( 1.85, 0.0, 0.0) | m_black()
+_iron_band_l = torus(0.305, 0.022, segs=10, rings=24) | move(-1.85, 0.0, 0.96) | m_iron()
+_iron_band_r = torus(0.305, 0.022, segs=10, rings=24) | move( 1.85, 0.0, 0.96) | m_iron()
+column_collars = _nem_l | add(_nem_r) | add(_iron_band_l) | add(_iron_band_r)
+
+# 3. Main vermilion columns (hashira), subtly tapered
+_col_l = cone(0.265, 0.225, 3.65, segs=24, z0=0.92, at=(-1.85, 0.0, 0.0)) | m_red()
+_col_r = cone(0.265, 0.225, 3.65, segs=24, z0=0.92, at=( 1.85, 0.0, 0.0)) | m_red()
+# Upper decorative neck rings (daiwa)
+_daiwa_l = cyl(0.265, 0.16, segs=24, z0=4.34, at=(-1.85, 0.0, 0.0)) | m_black()
+_daiwa_r = cyl(0.265, 0.16, segs=24, z0=4.34, at=( 1.85, 0.0, 0.0)) | m_black()
+columns = _col_l | add(_col_r) | add(_daiwa_l) | add(_daiwa_r)
+
+# 4. Lower tie beam (nuki) piercing both columns with black wedges (kusabi)
+_nuki = box(5.10, 0.16, 0.30, at=(0.0, 0.0, 3.68)) | bevel("all", 0.015) | m_red()
+_kusabi_l = box(0.70, 0.24, 0.10, at=(-1.85, 0.0, 3.68)) | m_black()
+_kusabi_r = box(0.70, 0.24, 0.10, at=( 1.85, 0.0, 3.68)) | m_black()
+_nuki_cap_l = box(0.06, 0.18, 0.32, at=(-2.56, 0.0, 3.68)) | m_black()
+_nuki_cap_r = box(0.06, 0.18, 0.32, at=( 2.56, 0.0, 3.68)) | m_black()
+nuki_beam = _nuki | add(_kusabi_l) | add(_kusabi_r) | add(_nuki_cap_l) | add(_nuki_cap_r)
+
+# 5. Central strut & double-sided shrine nameplate tablet (gakuzuka)
+_gaku_back = box(0.46, 0.20, 0.80, at=(0.0, 0.0, 4.18)) | m_dark_w()
+_gaku_frame = box(0.56, 0.26, 0.78, at=(0.0, 0.0, 4.18)) | bevel("all", 0.015) | m_black()
+_gaku_panel_f = box(0.42, 0.04, 0.62, at=(0.0,  0.125, 4.18)) | m_red()
+_gaku_panel_b = box(0.42, 0.04, 0.62, at=(0.0, -0.125, 4.18)) | m_red()
+_gaku_crest_f = cyl(0.105, 0.03, segs=18) | rot(90, 0, 0) | move(0.0,  0.155, 4.26) | m_gold()
+_gaku_crest_b = cyl(0.105, 0.03, segs=18) | rot(90, 0, 0) | move(0.0, -0.125, 4.26) | m_gold()
+_gaku_bar1_f = box(0.07, 0.03, 0.22, at=(0.0,  0.15, 4.02)) | m_gold()
+_gaku_bar2_f = box(0.22, 0.03, 0.05, at=(0.0,  0.15, 4.06)) | m_gold()
+_gaku_bar1_b = box(0.07, 0.03, 0.22, at=(0.0, -0.15, 4.02)) | m_gold()
+_gaku_bar2_b = box(0.22, 0.03, 0.05, at=(0.0, -0.15, 4.06)) | m_gold()
+nameplate = (
+    _gaku_back | add(_gaku_frame) | add(_gaku_panel_f) | add(_gaku_panel_b)
+    | add(_gaku_crest_f) | add(_gaku_crest_b)
+    | add(_gaku_bar1_f) | add(_gaku_bar2_f) | add(_gaku_bar1_b) | add(_gaku_bar2_b)
+)
+
+# 6. Curved Myojin upper lintel (shimaki + kasagi + black cap)
+_shimaki_poly = [
+    (-2.85, 4.62), (-2.05, 4.50), (-1.10, 4.44), (0.0, 4.42),
+    ( 1.10, 4.44), ( 2.05, 4.50), ( 2.85, 4.62),
+    ( 2.94, 4.82), ( 2.05, 4.70), ( 1.10, 4.64), (0.0, 4.62),
+    (-1.10, 4.64), (-2.05, 4.70), (-2.94, 4.82)
+]
+_shimaki = extrude2d(_shimaki_poly, -0.22, 0.22) | rot(90, 0, 0) | m_red()
+
+_kasagi_poly = [
+    (-3.04, 4.82), (-2.12, 4.68), (-1.15, 4.62), (0.0, 4.60),
+    ( 1.15, 4.62), ( 2.12, 4.68), ( 3.04, 4.82),
+    ( 3.16, 5.04), ( 2.12, 4.88), ( 1.15, 4.80), (0.0, 4.78),
+    (-1.15, 4.80), (-2.12, 4.88), (-3.16, 5.04)
+]
+_kasagi = extrude2d(_kasagi_poly, -0.28, 0.28) | rot(90, 0, 0) | m_red()
+
+_cap_poly = [
+    (-3.18, 5.02), (-2.14, 4.86), (-1.15, 4.78), (0.0, 4.76),
+    ( 1.15, 4.78), ( 2.14, 4.86), ( 3.18, 5.02),
+    ( 3.24, 5.18), ( 2.14, 5.00), ( 1.15, 4.92), (0.0, 4.90),
+    (-1.15, 4.92), (-2.14, 5.00), (-3.24, 5.18)
+]
+_kasagi_cap = extrude2d(_cap_poly, -0.34, 0.34) | rot(90, 0, 0) | m_black()
+
+_gold_l = box(0.08, 0.36, 0.16) | rot(0, -11, 0) | move(-3.10, 0.0, 4.98) | m_gold()
+_gold_r = box(0.08, 0.36, 0.16) | rot(0,  11, 0) | move( 3.10, 0.0, 4.98) | m_gold()
+lintel_crown = _shimaki | add(_kasagi) | add(_kasagi_cap) | add(_gold_l) | add(_gold_r)
+
+assert grounded(stone_bases, z=0.0), "shrine_torii_gate_wood stone_bases must rest at z=0.0"

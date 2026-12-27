@@ -1,0 +1,85 @@
+# ==============================================================================
+# Granite Naval Memorial Obelisk (memorial_obelisk_stone)
+# ~3.8m x 3.8m x 6.4m tall | Z-up, +Y front plaque, grounded z=0.0
+# Stepped granite memorial obelisk with brass commemorative plaques & corner chains
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_granite(g) = g | mat("granite_stone",      color=(0.56, 0.55, 0.52), metallic=0.02, roughness=0.88)
+def m_dark_g(g)  = g | mat("slate_stone",        color=(0.28, 0.29, 0.30), metallic=0.04, roughness=0.72)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.78, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_gold(g)    = g | mat("imperial_gold",      color=(0.88, 0.70, 0.24), metallic=0.94, roughness=0.22)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+
+# 1. Three-tier stepped square granite terrace plinth (z=0.0)
+_tier1 = box(3.80, 3.80, 0.22, at=(0.0, 0.0, 0.11)) | bevel("all", 0.02) | m_granite()
+_tier2 = box(3.00, 3.00, 0.22, at=(0.0, 0.0, 0.33)) | bevel("all", 0.02) | m_granite()
+_tier3 = box(2.20, 2.20, 0.24, at=(0.0, 0.0, 0.56)) | bevel("all", 0.02) | m_dark_g()
+plinth_tiers = _tier1 | add(_tier2) | add(_tier3)
+
+# 2. Corner perimeter stone bollards & draped iron chains
+_bol_fl = cyl(0.11, 0.62, segs=12, z0=0.22, at=(-1.62,  1.62, 0.0)) | m_dark_g()
+_bol_fr = cyl(0.11, 0.62, segs=12, z0=0.22, at=( 1.62,  1.62, 0.0)) | m_dark_g()
+_bol_bl = cyl(0.11, 0.62, segs=12, z0=0.22, at=(-1.62, -1.62, 0.0)) | m_dark_g()
+_bol_br = cyl(0.11, 0.62, segs=12, z0=0.22, at=( 1.62, -1.62, 0.0)) | m_dark_g()
+_cap_fl = sphere(0.11, segs=10) | move(-1.62,  1.62, 0.84) | m_brass()
+_cap_fr = sphere(0.11, segs=10) | move( 1.62,  1.62, 0.84) | m_brass()
+_cap_bl = sphere(0.11, segs=10) | move(-1.62, -1.62, 0.84) | m_brass()
+_cap_br = sphere(0.11, segs=10) | move( 1.62, -1.62, 0.84) | m_brass()
+
+_ch_f = tube([(-1.54,  1.62, 0.72), (-0.80,  1.62, 0.56), (0.0,  1.62, 0.50), (0.80,  1.62, 0.56), (1.54,  1.62, 0.72)], r=0.025, segs=8) | m_iron()
+_ch_b = tube([(-1.54, -1.62, 0.72), (-0.80, -1.62, 0.56), (0.0, -1.62, 0.50), (0.80, -1.62, 0.56), (1.54, -1.62, 0.72)], r=0.025, segs=8) | m_iron()
+_ch_l = tube([(-1.62, -1.54, 0.72), (-1.62, -0.80, 0.56), (-1.62, 0.0, 0.50), (-1.62, 0.80, 0.56), (-1.62, 1.54, 0.72)], r=0.025, segs=8) | m_iron()
+_ch_r = tube([( 1.62, -1.54, 0.72), ( 1.62, -0.80, 0.56), ( 1.62, 0.0, 0.50), ( 1.62, 0.80, 0.56), ( 1.62, 1.54, 0.72)], r=0.025, segs=8) | m_iron()
+bollards_and_chains = (
+    _bol_fl | add(_bol_fr) | add(_bol_bl) | add(_bol_br)
+    | add(_cap_fl) | add(_cap_fr) | add(_cap_bl) | add(_cap_br)
+    | add(_ch_f) | add(_ch_b) | add(_ch_l) | add(_ch_r)
+)
+
+# 3. Monumental pedestal block (dado) with molding collar
+_dado = box(1.56, 1.56, 1.24, at=(0.0, 0.0, 1.30)) | bevel("all", 0.02) | m_granite()
+_dado_band = box(1.66, 1.66, 0.14, at=(0.0, 0.0, 1.88)) | bevel("all", 0.015) | m_dark_g()
+_dado_cap = box(1.38, 1.38, 0.16, at=(0.0, 0.0, 2.02)) | bevel("all", 0.02) | m_granite()
+pedestal_dado = _dado | add(_dado_band) | add(_dado_cap)
+
+# 4. Commemorative naval brass plaques (front +Y and rear -Y) + imperial emblem
+_plq_f_frame = box(1.04, 0.06, 0.84, at=(0.0, 0.78, 1.28)) | bevel("all", 0.01) | m_iron()
+_plq_f_plate = box(0.92, 0.05, 0.72, at=(0.0, 0.815, 1.28)) | m_brass()
+_emblem_f = cyl(0.11, 0.05, segs=16) | rot(90, 0, 0) | move(0.0, 0.865, 1.47) | m_gold()
+_line1_f = box(0.66, 0.035, 0.04, at=(0.0, 0.848, 1.26)) | m_iron()
+_line2_f = box(0.56, 0.035, 0.04, at=(0.0, 0.848, 1.15)) | m_iron()
+_line3_f = box(0.46, 0.035, 0.04, at=(0.0, 0.848, 1.04)) | m_iron()
+_riv1_f = sphere(0.024, segs=8) | move(-0.41, 0.848, 1.59) | m_gold()
+_riv2_f = sphere(0.024, segs=8) | move( 0.41, 0.848, 1.59) | m_gold()
+_riv3_f = sphere(0.024, segs=8) | move(-0.41, 0.848, 0.97) | m_gold()
+_riv4_f = sphere(0.024, segs=8) | move( 0.41, 0.848, 0.97) | m_gold()
+
+_plq_b_frame = box(1.04, 0.06, 0.84, at=(0.0, -0.78, 1.28)) | bevel("all", 0.01) | m_iron()
+_plq_b_plate = box(0.92, 0.05, 0.72, at=(0.0, -0.815, 1.28)) | m_brass()
+_emblem_b = cyl(0.11, 0.05, segs=16) | rot(90, 0, 0) | move(0.0, -0.825, 1.47) | m_gold()
+_line1_b = box(0.66, 0.035, 0.04, at=(0.0, -0.848, 1.26)) | m_iron()
+_line2_b = box(0.56, 0.035, 0.04, at=(0.0, -0.848, 1.15)) | m_iron()
+_line3_b = box(0.46, 0.035, 0.04, at=(0.0, -0.848, 1.04)) | m_iron()
+_riv1_b = sphere(0.024, segs=8) | move(-0.41, -0.848, 1.59) | m_gold()
+_riv2_b = sphere(0.024, segs=8) | move( 0.41, -0.848, 1.59) | m_gold()
+_riv3_b = sphere(0.024, segs=8) | move(-0.41, -0.848, 0.97) | m_gold()
+_riv4_b = sphere(0.024, segs=8) | move( 0.41, -0.848, 0.97) | m_gold()
+brass_plaques = (
+    _plq_f_frame | add(_plq_f_plate) | add(_emblem_f)
+    | add(_line1_f) | add(_line2_f) | add(_line3_f)
+    | add(_riv1_f) | add(_riv2_f) | add(_riv3_f) | add(_riv4_f)
+    | add(_plq_b_frame) | add(_plq_b_plate) | add(_emblem_b)
+    | add(_line1_b) | add(_line2_b) | add(_line3_b)
+    | add(_riv1_b) | add(_riv2_b) | add(_riv3_b) | add(_riv4_b)
+)
+
+# 5. Tall tapered four-sided granite obelisk shaft & pyramidion tip
+_shaft = cone(0.76, 0.42, 3.65, segs=4, z0=2.08) | rot(0, 0, 45) | m_granite()
+_collar = box(0.64, 0.64, 0.08, at=(0.0, 0.0, 5.72)) | m_gold()
+_pyramidion = cone(0.42, 0.01, 0.68, segs=4, z0=5.74) | rot(0, 0, 45) | m_dark_g()
+obelisk_shaft = _shaft | add(_collar) | add(_pyramidion)
+
+assert grounded(plinth_tiers, z=0.0), "memorial_obelisk_stone plinth_tiers must rest at z=0.0"

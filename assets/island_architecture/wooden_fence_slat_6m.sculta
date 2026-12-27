@@ -1,0 +1,69 @@
+# ==============================================================================
+# Japanese Vertical Wooden Slat Fence Module 6m (wooden_fence_slat_6m)
+# 6.0m wide x 0.48m deep x 2.32m tall | Z-up, +Y front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_stone(g)  = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_cedar(g)  = g | mat("wood_timber",        color=(0.36, 0.24, 0.15), metallic=0.03, roughness=0.84)
+def m_slat(g)   = g | mat("cedar_slat_dark",    color=(0.28, 0.19, 0.12), metallic=0.04, roughness=0.86)
+def m_tile(g)   = g | mat("kawara_tile_grey",   color=(0.24, 0.26, 0.28), metallic=0.14, roughness=0.68)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.76, roughness=0.46)
+
+# 1. Dressed stone foundation curb (z=0.0..0.34)
+_curb_0 = box(6.00, 0.40, 0.18, at=(0.0, 0.0, 0.09)) | bevel("all", 0.015, segs=1) | m_stone()
+_curb_1 = box(6.00, 0.30, 0.16, at=(0.0, 0.0, 0.26)) | bevel("all", 0.012, segs=1) | m_stone()
+stone_curb = _curb_0 | add(_curb_1) | align_z0()
+
+# 2. Stout timber posts, base sill beam & iron collar straps
+_post_xs = [-2.90, -0.97, 0.97, 2.90]
+_posts = [
+    box(0.16, 0.16, 1.80, at=(px, 0.0, 1.24)) | bevel("all", 0.01, segs=1) | m_cedar()
+    for px in _post_xs
+]
+_base_straps = [
+    box(0.185, 0.185, 0.08, at=(px, 0.0, 0.40)) | m_iron()
+    for px in _post_xs
+]
+_sill_beam = box(5.96, 0.14, 0.10, at=(0.0, 0.0, 0.39)) | m_cedar()
+# 3 horizontal rear tie rails
+_rails = [
+    box(5.96, 0.06, 0.09, at=(0.0, -0.08, rz)) | m_cedar()
+    for rz in [0.76, 1.28, 1.82]
+]
+# Top wall plate beam supporting rain hood
+_top_plate = box(6.00, 0.18, 0.10, at=(0.0, 0.0, 2.08)) | m_cedar()
+timber_frame = add(_posts) | add(_base_straps) | add(_sill_beam) | add(_rails) | add(_top_plate)
+
+# 3. Closely spaced vertical Japanese cedar slats (38 slats across 6m)
+_slats = [
+    box(0.125, 0.032, 1.66, at=(-2.775 + i * 0.15, 0.04, 1.24)) | bevel("all", 0.004, segs=1) | m_slat()
+    for i in range(38)
+]
+# Narrow front accent battens over the main posts for crisp relief
+_battens = [
+    box(0.08, 0.04, 1.66, at=(px, 0.085, 1.24)) | m_cedar()
+    for px in _post_xs
+]
+fence_slats = add(_slats) | add(_battens)
+
+# 4. Traditional Japanese pitched kawara-tiled rain hood coping (z=2.12..2.36)
+_hood_poly = [(-0.28, 2.10), (0.0, 2.28), (0.28, 2.10), (0.28, 2.16), (0.0, 2.34), (-0.28, 2.16)]
+_hood_main = extrude2d(_hood_poly, -3.00, 3.00) | rot(90, 0, 90) | m_tile()
+_ridge_beam = cyl(0.045, 6.00, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 2.34) | m_tile()
+# Decorative pitched kawara ridge tile cap ribs hugging both roof slopes
+_tile_ribs_f = [
+    box(0.04, 0.33, 0.032) | rot(-33, 0, 0) | move(-2.80 + i * 0.40,  0.14, 2.255) | m_tile()
+    for i in range(15)
+]
+_tile_ribs_b = [
+    box(0.04, 0.33, 0.032) | rot( 33, 0, 0) | move(-2.80 + i * 0.40, -0.14, 2.255) | m_tile()
+    for i in range(15)
+]
+_eave_brackets = [
+    box(0.06, 0.34, 0.07, at=(px, 0.0, 2.08)) | m_cedar()
+    for px in _post_xs
+]
+kawara_hood = _hood_main | add(_ridge_beam) | add(_tile_ribs_f) | add(_tile_ribs_b) | add(_eave_brackets)

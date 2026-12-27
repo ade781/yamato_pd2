@@ -1,0 +1,80 @@
+# ==============================================================================
+# Ceremonial Triple-Mast Flag Plaza (flag_plaza_triple_mast)
+# ~6.8m wide x 4.4m deep x 9.4m tall | Z-up, +Y front, grounded z=0.0
+# Stepped stone plaza with 3 tall naval flag masts & animated flag_cloth node
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_granite(g) = g | mat("granite_stone",      color=(0.56, 0.55, 0.52), metallic=0.02, roughness=0.88)
+def m_curb(g)    = g | mat("slate_stone",        color=(0.34, 0.35, 0.36), metallic=0.04, roughness=0.82)
+def m_mast(g)    = g | mat("kure_naval_grey",    color=(0.68, 0.69, 0.68), metallic=0.58, roughness=0.42)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.86, roughness=0.44)
+def m_gold(g)    = g | mat("imperial_gold",      color=(0.88, 0.70, 0.24), metallic=0.92, roughness=0.22)
+def m_red(g)     = g | mat("marker_red",         color=(0.76, 0.14, 0.12), metallic=0.04, roughness=0.78)
+def m_white(g)   = g | mat("blast_bag_canvas",   color=(0.86, 0.84, 0.78), metallic=0.02, roughness=0.84)
+
+# 1. Grounded two-tier stepped stone ceremonial plaza (z=0.0)
+_step1 = box(6.80, 4.20, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.02) | m_granite()
+_step2 = box(5.80, 3.20, 0.22, at=(0.0, -0.10, 0.31)) | bevel("all", 0.02) | m_curb()
+_inlay = box(5.20, 2.60, 0.04, at=(0.0, -0.10, 0.43)) | m_granite()
+plaza_platform = _step1 | add(_step2) | add(_inlay)
+
+# 2. Helper macro for each mast pedestal & pole assembly
+def make_mast(ox, height) = (
+    # Stepped granite mast socket pedestal
+    box(0.76, 0.76, 0.28, at=(ox, -0.25, 0.57)) | bevel("all", 0.02) | m_granite()
+    | add(cyl(0.28, 0.18, segs=16, z0=0.71, at=(ox, -0.25, 0.0)) | m_curb())
+    # Iron bolted base flange
+    | add(cyl(0.20, 0.07, segs=16, z0=0.89, at=(ox, -0.25, 0.0)) | m_iron())
+    # Tapered tall mast pole
+    | add(cone(0.11, 0.048, height, segs=16, z0=0.94, at=(ox, -0.25, 0.0)) | m_mast())
+    # Mid-mast collar ring & cleat
+    | add(cyl(0.115, 0.08, segs=16, z0=2.30, at=(ox, -0.25, 0.0)) | m_iron())
+    | add(box(0.06, 0.14, 0.06, at=(ox, -0.14, 1.95)) | m_iron())
+    # Halyard rope running vertically beside pole
+    | add(cyl(0.012, height - 0.5, segs=6, z0=1.35, at=(ox, -0.14, 0.0)) | m_white())
+    # Gold finial ball (hoju/truck) at top
+    | add(cyl(0.065, 0.08, segs=12, z0=0.94 + height - 0.04, at=(ox, -0.25, 0.0)) | m_gold())
+    | add(sphere(0.105, segs=12) | move(ox, -0.25, 0.94 + height + 0.10) | m_gold())
+)
+
+# Center main mast taller (8.2m pole -> ~9.3m top), flanking masts (6.6m pole -> ~7.7m top)
+_yardarm = cyl(0.032, 1.70, segs=10, z0=-0.85) | rot(0, 90, 0) | move(0.0, -0.25, 7.25) | m_mast()
+_yard_cap_l = sphere(0.048, segs=8) | move(-0.85, -0.25, 7.25) | m_gold()
+_yard_cap_r = sphere(0.048, segs=8) | move( 0.85, -0.25, 7.25) | m_gold()
+
+flag_masts = (
+    make_mast(0.0, 8.20)
+    | add(make_mast(-1.90, 6.60))
+    | add(make_mast( 1.90, 6.60))
+    | add(_yardarm) | add(_yard_cap_l) | add(_yard_cap_r)
+)
+
+# 3. Front low brass memorial edge bollards
+_b_l = cyl(0.08, 0.36, segs=10, z0=0.20, at=(-2.85, 1.65, 0.0)) | m_curb()
+_b_r = cyl(0.08, 0.36, segs=10, z0=0.20, at=( 2.85, 1.65, 0.0)) | m_curb()
+_bc_l = sphere(0.085, segs=10) | move(-2.85, 1.65, 0.56) | m_gold()
+_bc_r = sphere(0.085, segs=10) | move( 2.85, 1.65, 0.56) | m_gold()
+plaza_bollards = _b_l | add(_b_r) | add(_bc_l) | add(_bc_r)
+
+# 4. Animated flag_cloth node (3 undulating wavy banners streaming toward +X)
+def make_wave_flag(ox, z_bot, length, height) = (
+    extrude2d([
+        (0.00,  0.00), (length*0.25,  0.035), (length*0.50, -0.025),
+        (length*0.75,  0.04), (length*1.00, -0.01),
+        (length*1.00, -0.055), (length*0.75, -0.005), (length*0.50, -0.07),
+        (length*0.25, -0.01), (0.00, -0.045)
+    ], 0.0, height)
+    | move(ox + 0.06, -0.225, z_bot)
+)
+
+_flag_c_bg = make_wave_flag(0.0, 7.75, 1.85, 1.15) | m_white()
+_flag_c_sun = cyl(0.27, 0.14, segs=18, z0=-0.07) | rot(90, 0, 0) | move(0.95, -0.255, 8.32) | m_red()
+_flag_l = make_wave_flag(-1.90, 6.45, 1.28, 0.84) | m_red()
+_flag_r = make_wave_flag( 1.90, 6.45, 1.28, 0.84) | m_red()
+
+flag_cloth = _flag_c_bg | add(_flag_c_sun) | add(_flag_l) | add(_flag_r)
+
+assert grounded(plaza_platform, z=0.0), "flag_plaza_triple_mast plaza_platform must rest at z=0.0"

@@ -1,0 +1,82 @@
+# ==============================================================================
+# Hinged Striped Security Barrier Arm (barrier_arm_striped)
+# ~4.7m x 0.72m x 1.32m | Z-up, +Y traffic approach, boom spans +X, grounded z=0.0
+# Animated node: gate_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",   color=(0.34, 0.37, 0.40), metallic=0.52, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.15, 0.16, 0.18), metallic=0.62, roughness=0.45)
+def m_red(g)    = g | mat("ijn_stripe_red",    color=(0.74, 0.13, 0.10), metallic=0.08, roughness=0.45)
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.90, 0.89, 0.86), metallic=0.06, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+
+# 1. Grounded concrete pads (main pedestal at x = -1.65, rest fork post at x = +1.95)
+_pad_main = box(0.72, 0.72, 0.16, at=(-1.65, 0.0, 0.08)) | bevel("all", 0.025, segs=1) | m_conc()
+_pad_rest = box(0.42, 0.42, 0.12, at=( 1.95, 0.0, 0.06)) | bevel("all", 0.020, segs=1) | m_conc()
+foundation = _pad_main | add(_pad_rest) | align_z0(0.0)
+
+# 2. Main steel pedestal housing, anchor bolts & hinge yoke
+_base_plate = box(0.50, 0.50, 0.05, at=(-1.65, 0.0, 0.185)) | m_iron()
+_bolts = [
+    cyl(0.022, 0.05, segs=8, z0=0.20, at=(-1.65 + sx * 0.19, sy * 0.19, 0.0)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_housing = box(0.38, 0.38, 0.78, at=(-1.65, 0.0, 0.59)) | bevel("all", 0.022, segs=1) | m_steel()
+_panel_f = box(0.24, 0.03, 0.42, at=(-1.65, 0.195, 0.58)) | m_iron()
+_top_plate = box(0.44, 0.44, 0.05, at=(-1.65, 0.0, 0.99)) | m_iron()
+_yoke_f = box(0.18, 0.06, 0.22, at=(-1.65,  0.14, 1.10)) | bevel("all", 0.012, segs=1) | m_steel()
+_yoke_b = box(0.18, 0.06, 0.22, at=(-1.65, -0.14, 1.10)) | bevel("all", 0.012, segs=1) | m_steel()
+_axle = cyl(0.038, 0.40, segs=12) | rot(90, 0, 0) | move(-1.65, 0.0, 1.12) | m_brass()
+
+pedestal = (
+    _base_plate | add(_bolts) | add(_housing) | add(_panel_f)
+    | add(_top_plate) | add(_yoke_f) | add(_yoke_b) | add(_axle)
+)
+
+# 3. Secondary fork rest post at x = +1.95
+_r_plate = box(0.26, 0.26, 0.04, at=(1.95, 0.0, 0.14)) | m_iron()
+_r_post  = cyl(0.042, 0.86, segs=12, z0=0.15, at=(1.95, 0.0, 0.0)) | m_steel()
+_r_base_u = box(0.10, 0.24, 0.05, at=(1.95, 0.0, 1.03)) | m_iron()
+_r_arm_f  = box(0.08, 0.045, 0.15, at=(1.95,  0.098, 1.12)) | m_iron()
+_r_arm_b  = box(0.08, 0.045, 0.15, at=(1.95, -0.098, 1.12)) | m_iron()
+rest_post = _r_plate | add(_r_post) | add(_r_base_u) | add(_r_arm_f) | add(_r_arm_b)
+
+# 4. SEPARATE ANIMATED NODE: `gate_hinge` (pivoted at hinge axle (-1.65, 0.0, 1.12))
+_clamp = box(0.28, 0.20, 0.22, at=(-1.65, 0.0, 1.12)) | bevel("all", 0.015, segs=1) | m_iron()
+# Counterweight tail extending -X from pivot
+_tail_arm = box(0.68, 0.09, 0.12, at=(-2.08, 0.0, 1.12)) | m_steel()
+_cw_block = box(0.32, 0.26, 0.30, at=(-2.26, 0.0, 1.12)) | bevel("all", 0.02, segs=1) | m_iron()
+_cw_band  = box(0.34, 0.28, 0.06, at=(-2.26, 0.0, 1.12)) | m_red()
+
+# 9 alternating red & white boom segments extending from x = -1.51 to +2.09 (0.40m each)
+_boom_r = [
+    box(0.405, 0.10, 0.115 - (i * 2) * 0.004, at=(-1.31 + (i * 2) * 0.40, 0.0, 1.12))
+    | bevel("all", 0.01, segs=1) | m_red()
+    for i in range(5)
+]
+_boom_w = [
+    box(0.405, 0.10, 0.115 - (i * 2 + 1) * 0.004, at=(-1.31 + (i * 2 + 1) * 0.40, 0.0, 1.12))
+    | bevel("all", 0.01, segs=1) | m_white()
+    for i in range(4)
+]
+_boom_segs = _boom_r + _boom_w
+# Red reflector/warning disks mounted on front (+Y) and rear (-Y) faces
+_reflectors = [
+    cyl(0.055, 0.03, segs=12) | rot(90, 0, 0) | move(rx, sy * 0.065, 1.12) | m_red()
+    for rx in [-0.11, 1.09, 1.98]
+    for sy in [-1, 1]
+]
+# Tip cap
+_tip_cap = box(0.06, 0.11, 0.095, at=(2.12, 0.0, 1.12)) | bevel("all", 0.01, segs=1) | m_iron()
+
+gate_hinge = (
+    _clamp | add(_tail_arm) | add(_cw_block) | add(_cw_band)
+    | add(_boom_segs) | add(_reflectors) | add(_tip_cap)
+    | pivot((-1.65, 0.0, 1.12))
+)
+
+assert grounded(foundation, z=0.0), "barrier_arm_striped foundation must rest at z=0.0"

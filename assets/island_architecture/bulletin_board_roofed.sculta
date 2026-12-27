@@ -1,0 +1,97 @@
+# ==============================================================================
+# Roofed Wooden Bulletin Board (bulletin_board_roofed)
+# ~2.2m x 0.9m x 2.35m tall | Z-up, +Y front reading face, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",         color=(0.45, 0.35, 0.24), metallic=0.04, roughness=0.84)
+def m_dark(g)   = g | mat("teak_deck_wood",      color=(0.28, 0.21, 0.15), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("hut_tin_roof",        color=(0.26, 0.28, 0.30), metallic=0.52, roughness=0.56)
+def m_cork(g)   = g | mat("blast_bag_canvas",    color=(0.58, 0.49, 0.36), metallic=0.02, roughness=0.92)
+def m_paper(g)  = g | mat("paper_white",         color=(0.88, 0.85, 0.78), metallic=0.02, roughness=0.88)
+def m_paper2(g) = g | mat("paper_cream",         color=(0.82, 0.77, 0.65), metallic=0.02, roughness=0.90)
+def m_pin(g)    = g | mat("marker_red",          color=(0.74, 0.16, 0.14), metallic=0.10, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+
+# 1. Grounded concrete footing blocks (z=0.0..0.18)
+_pad_l = box(0.32, 0.36, 0.18, at=(-0.92, 0.0, 0.09))
+_pad_r = box(0.32, 0.36, 0.18, at=( 0.92, 0.0, 0.09))
+footings = _pad_l | add(_pad_r) | m_conc()
+
+# 2. Timber posts, sills & brackets
+_post_l = box(0.14, 0.14, 1.98, at=(-0.92, 0.0, 1.16)) | m_timber()
+_post_r = box(0.14, 0.14, 1.98, at=( 0.92, 0.0, 1.16)) | m_timber()
+_iron_l = box(0.17, 0.17, 0.06, at=(-0.92, 0.0, 0.21)) | m_iron()
+_iron_r = box(0.17, 0.17, 0.06, at=( 0.92, 0.0, 0.21)) | m_iron()
+_sill_b = box(1.98, 0.18, 0.10, at=(0.0, 0.0, 0.68)) | m_dark()
+_cross_t = box(2.04, 0.16, 0.12, at=(0.0, 0.0, 2.02)) | m_dark()
+# Diagonal rafters support arms extending parallel under the roof
+_arm_l = box(0.11, 0.88, 0.10) | rot(16.5, 0, 0) | move(-0.92, 0.02, 2.08) | m_dark()
+_arm_r = box(0.11, 0.88, 0.10) | rot(16.5, 0, 0) | move( 0.92, 0.02, 2.08) | m_dark()
+_brace_l = box(0.08, 0.42, 0.08) | rot(45, 0, 0) | move(-0.92, 0.16, 1.90) | m_timber()
+_brace_r = box(0.08, 0.42, 0.08) | rot(45, 0, 0) | move( 0.92, 0.16, 1.90) | m_timber()
+timber_frame = (
+    _post_l | add(_post_r) | add(_iron_l) | add(_iron_r)
+    | add(_sill_b) | add(_cross_t) | add(_arm_l) | add(_arm_r)
+    | add(_brace_l) | add(_brace_r)
+)
+
+# 3. Framed bulletin board, cork panel, rear battens & ledge tray
+_back = box(1.72, 0.08, 1.12, at=(0.0, 0.0, 1.38)) | m_dark()
+_cork = box(1.56, 0.03, 0.96, at=(0.0, 0.045, 1.38)) | m_cork()
+_ft = box(1.76, 0.12, 0.09, at=(0.0, 0.02, 1.90)) | m_timber()
+_fb = box(1.76, 0.14, 0.09, at=(0.0, 0.03, 0.86)) | m_timber()
+_fl = box(0.09, 0.12, 1.12, at=(-0.83, 0.02, 1.38)) | m_timber()
+_fr = box(0.09, 0.12, 1.12, at=( 0.83, 0.02, 1.38)) | m_timber()
+# Chalk/document ledge tray on front (+Y)
+_ledge = box(1.72, 0.14, 0.04, at=(0.0, 0.11, 0.82)) | m_dark()
+# Rear horizontal battens (-Y face)
+_rb1 = box(1.66, 0.03, 0.08, at=(0.0, -0.055, 1.10)) | m_timber()
+_rb2 = box(1.66, 0.03, 0.08, at=(0.0, -0.055, 1.66)) | m_timber()
+# Header nameplate strip
+_hdr = box(0.92, 0.05, 0.12, at=(0.0, 0.06, 2.02)) | m_dark()
+_hdr_b = box(0.96, 0.03, 0.14, at=(0.0, 0.055, 2.02)) | m_brass()
+board_body = (
+    _back | add(_cork) | add(_ft) | add(_fb) | add(_fl) | add(_fr)
+    | add(_ledge) | add(_rb1) | add(_rb2) | add(_hdr) | add(_hdr_b)
+)
+
+# 4. Pinned paper notices & pushpins on front cork face (+Y)
+_n1 = box(0.32, 0.015, 0.42, at=(-0.50, 0.065, 1.56)) | m_paper()
+_n2 = box(0.28, 0.015, 0.36) | rot(0, -3, 0) | move(-0.10, 0.065, 1.52) | m_paper2()
+_n3 = box(0.36, 0.015, 0.28) | rot(0,  2, 0) | move( 0.42, 0.065, 1.60) | m_paper()
+_n4 = box(0.26, 0.015, 0.30) | rot(0,  4, 0) | move(-0.46, 0.065, 1.12) | m_paper2()
+_n5 = box(0.34, 0.015, 0.26, at=( 0.06, 0.065, 1.12)) | m_paper()
+_n6 = box(0.24, 0.015, 0.32) | rot(0, -2, 0) | move( 0.50, 0.065, 1.18) | m_paper2()
+_pin1 = cyl(0.018, 0.02, segs=8) | rot(90, 0, 0) | move(-0.50, 0.075, 1.74) | m_pin()
+_pin2 = cyl(0.018, 0.02, segs=8) | rot(90, 0, 0) | move(-0.10, 0.075, 1.67) | m_pin()
+_pin3 = cyl(0.018, 0.02, segs=8) | rot(90, 0, 0) | move( 0.42, 0.075, 1.71) | m_pin()
+_pin4 = cyl(0.018, 0.02, segs=8) | rot(90, 0, 0) | move(-0.46, 0.075, 1.24) | m_pin()
+_pin5 = cyl(0.018, 0.02, segs=8) | rot(90, 0, 0) | move( 0.06, 0.075, 1.22) | m_pin()
+_pin6 = cyl(0.018, 0.02, segs=8) | rot(90, 0, 0) | move( 0.50, 0.075, 1.31) | m_pin()
+notices = (
+    _n1 | add(_n2) | add(_n3) | add(_n4) | add(_n5) | add(_n6)
+    | add(_pin1) | add(_pin2) | add(_pin3) | add(_pin4) | add(_pin5) | add(_pin6)
+)
+
+# 5. Small mono-pitch slanted overhanging roof (high at +Y front, slopes to -Y back)
+_rpoly = [(-0.44, 1.98), (0.50, 2.26), (0.50, 2.34), (-0.44, 2.06)]
+_roof_sheet = extrude2d(_rpoly, -1.16, 1.16) | rot(90, 0, 90) | m_roof()
+_r_trim_f = box(2.36, 0.06, 0.09, at=(0.0,  0.50, 2.29)) | m_dark()
+_r_trim_b = box(2.36, 0.06, 0.09, at=(0.0, -0.44, 2.01)) | m_dark()
+_r_cap_l = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move(-1.14, 0.0, 0.0) | m_iron()
+_r_cap_r = extrude2d(_rpoly, -0.04, 0.04) | rot(90, 0, 90) | move( 1.14, 0.0, 0.0) | m_iron()
+# Standing seam ribs on roof
+_s1 = extrude2d(_rpoly, -0.018, 0.018) | rot(90, 0, 90) | move(-0.60, 0.0, 0.015) | m_iron()
+_s2 = extrude2d(_rpoly, -0.018, 0.018) | rot(90, 0, 90) | move( 0.00, 0.0, 0.015) | m_iron()
+_s3 = extrude2d(_rpoly, -0.018, 0.018) | rot(90, 0, 90) | move( 0.60, 0.0, 0.015) | m_iron()
+small_roof = (
+    _roof_sheet | add(_r_trim_f) | add(_r_trim_b) | add(_r_cap_l) | add(_r_cap_r)
+    | add(_s1) | add(_s2) | add(_s3)
+)
+
+assert grounded(footings, z=0.0), "bulletin_board_roofed footings must rest at z=0.0"

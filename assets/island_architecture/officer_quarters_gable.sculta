@@ -1,0 +1,108 @@
+# ==============================================================================
+# IJN Officer Quarters Gable Building (officer_quarters_gable)
+# ~13.2m x 8.8m x 7.4m | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.56, 0.55, 0.50), metallic=0.02, roughness=0.92)
+def m_plaster(g)= g | mat("kure_naval_grey",  color=(0.68, 0.66, 0.60), metallic=0.02, roughness=0.88)
+def m_wood(g)   = g | mat("wood_timber",      color=(0.36, 0.26, 0.18), metallic=0.04, roughness=0.82)
+def m_dark_w(g) = g | mat("teak_deck_wood",   color=(0.25, 0.18, 0.12), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("boot_topping_dark",color=(0.19, 0.21, 0.23), metallic=0.14, roughness=0.68)
+def m_ridge(g)  = g | mat("forged_anchor_iron",color=(0.14, 0.15, 0.17), metallic=0.30, roughness=0.56)
+def m_glass(g)  = g | mat("bridge_glass_dark",color=(0.09, 0.14, 0.17), metallic=0.25, roughness=0.18)
+def m_shutter(g)= g | mat("olive_drab",       color=(0.26, 0.31, 0.24), metallic=0.06, roughness=0.78)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.84, roughness=0.30)
+
+# 1. Concrete foundation plinth & front porch steps (z=0.0..0.52)
+_plinth = box(12.6, 7.6, 0.52, at=(0.0, -0.30, 0.26)) | bevel("all", 0.03, segs=1) | m_conc()
+_porch_base = box(3.8, 1.55, 0.52, at=(0.0, 4.15, 0.26)) | bevel("all", 0.03, segs=1) | m_conc()
+_step1 = box(2.2, 0.65, 0.22, at=(0.0, 5.18, 0.11)) | m_conc()
+_step2 = box(2.2, 0.42, 0.38, at=(0.0, 4.92, 0.19)) | m_conc()
+foundation = _plinth | add(_porch_base) | add(_step1) | add(_step2) | align_z0(0.0)
+
+# 2. Timber-and-concrete walls, structural framing & gables
+_dado = box(12.1, 7.1, 1.25, at=(0.0, -0.30, 1.145)) | bevel("all", 0.03, segs=1) | m_plaster()
+_upper = box(12.0, 7.0, 2.35, at=(0.0, -0.30, 2.94)) | bevel("all", 0.03, segs=1) | m_wood()
+_belt = box(12.26, 7.26, 0.16, at=(0.0, -0.30, 1.78)) | m_dark_w()
+_eave_band = box(12.28, 7.28, 0.18, at=(0.0, -0.30, 4.08)) | m_dark_w()
+
+# Vertical structural posts
+_posts_f = [box(0.20, 0.20, 3.60, at=(px, 3.24, 2.32)) | m_dark_w() for px in [-6.0, -3.2, -1.2, 1.2, 3.2, 6.0]]
+_posts_b = [box(0.20, 0.20, 3.60, at=(px, -3.84, 2.32)) | m_dark_w() for px in [-6.0, -3.0, 0.0, 3.0, 6.0]]
+_posts_s = [box(0.20, 0.20, 3.60, at=(sx * 6.04, py, 2.32)) | m_dark_w() for sx in [-1, 1] for py in [-3.8, -0.3, 3.2]]
+
+# Gable ends (triangular plaster infills with vertical timber king-post)
+_gable_poly = [(-3.55, 4.10), (3.55, 4.10), (0.0, 6.95)]
+_gable_l = extrude2d(_gable_poly, -0.14, 0.14) | rot(90, 0, 90) | move(-5.96, -0.30, 0.0) | m_plaster()
+_gable_r = extrude2d(_gable_poly, -0.14, 0.14) | rot(90, 0, 90) | move( 5.96, -0.30, 0.0) | m_plaster()
+_gable_studs = [
+    box(0.18, 0.18, 2.65, at=(sx * 6.08, -0.30, 5.42)) | m_dark_w() for sx in [-1, 1]
+]
+_gable_louvers = [
+    box(0.20, 0.92, 0.42, at=(sx * 6.06, -0.30, 5.45)) | m_shutter() for sx in [-1, 1]
+]
+
+# Windows with sills & open side shutters
+_wx_f = [-4.6, -2.2, 2.2, 4.6]
+_win_f = [box(1.18, 0.14, 1.38, at=(wx, 3.25, 2.62)) | m_glass() for wx in _wx_f]
+_sill_f = [box(1.34, 0.22, 0.12, at=(wx, 3.30, 1.90)) | m_dark_w() for wx in _wx_f]
+_shut_f = [
+    box(0.32, 0.08, 1.36, at=(wx + sd * 0.74, 3.31, 2.62)) | m_shutter()
+    for wx in _wx_f for sd in [-1, 1]
+]
+
+_wx_b = [-4.5, -1.5, 1.5, 4.5]
+_win_b = [box(1.18, 0.14, 1.38, at=(wx, -3.85, 2.62)) | m_glass() for wx in _wx_b]
+_sill_b = [box(1.34, 0.22, 0.12, at=(wx, -3.90, 1.90)) | m_dark_w() for wx in _wx_b]
+
+_win_s = [box(0.14, 1.24, 1.38, at=(sx * 6.05, wy, 2.62)) | m_glass() for sx in [-1, 1] for wy in [-2.0, 1.4]]
+_sill_s = [box(0.22, 1.40, 0.12, at=(sx * 6.10, wy, 1.90)) | m_dark_w() for sx in [-1, 1] for wy in [-2.0, 1.4]]
+
+# Entrance frame
+_d_jamb_l = box(0.18, 0.22, 2.22, at=(-0.62, 3.28, 1.62)) | m_dark_w()
+_d_jamb_r = box(0.18, 0.22, 2.22, at=( 0.62, 3.28, 1.62)) | m_dark_w()
+_d_head = box(1.46, 0.22, 0.20, at=(0.0, 3.28, 2.80)) | m_dark_w()
+_d_back = box(1.08, 0.10, 2.18, at=(0.0, 3.20, 1.61)) | m_glass()
+
+main_body = (
+    _dado | add(_upper) | add(_belt) | add(_eave_band)
+    | add(_posts_f) | add(_posts_b) | add(_posts_s)
+    | add(_gable_l) | add(_gable_r) | add(_gable_studs) | add(_gable_louvers)
+    | add(_win_f) | add(_sill_f) | add(_shut_f)
+    | add(_win_b) | add(_sill_b)
+    | add(_win_s) | add(_sill_s)
+    | add(_d_jamb_l) | add(_d_jamb_r) | add(_d_head) | add(_d_back)
+)
+
+# 3. Covered front entrance porch canopy (+Y)
+_p_cols = [box(0.20, 0.20, 2.82, at=(sx * 1.65, 4.65, 1.92)) | m_dark_w() for sx in [-1, 1]]
+_p_rails = [box(0.10, 1.35, 0.72, at=(sx * 1.65, 3.96, 1.02)) | m_dark_w() for sx in [-1, 1]]
+_p_beam = box(3.6, 0.22, 0.22, at=(0.0, 4.65, 3.32)) | m_dark_w()
+_p_roof_poly = [(-2.05, 3.28), (0.0, 4.35), (2.05, 3.28), (2.05, 3.46), (0.0, 4.55), (-2.05, 3.46)]
+_p_roof = extrude2d(_p_roof_poly, -0.95, 0.95) | rot(90, 0, 0) | move(0.0, 4.15, 0.0) | m_roof()
+porch = add(_p_cols) | add(_p_rails) | add(_p_beam) | add(_p_roof)
+
+# 4. Steep pitched gable roof + ridge beam + brick/concrete chimney
+_roof_poly = [(-4.25, 3.85), (0.0, 7.05), (4.25, 3.85), (4.25, 4.08), (0.0, 7.30), (-4.25, 4.08)]
+_roof_main = extrude2d(_roof_poly, -6.75, 6.75) | rot(90, 0, 90) | move(0.0, -0.30, 0.0) | m_roof()
+_ridge = box(13.65, 0.34, 0.32, at=(0.0, -0.30, 7.28)) | bevel("all", 0.03, segs=1) | m_ridge()
+_barge_poly = [(-4.28, 3.82), (0.0, 7.08), (4.28, 3.82), (4.28, 4.10), (0.0, 7.34), (-4.28, 4.10)]
+_barge_l = extrude2d(_barge_poly, -0.09, 0.09) | rot(90, 0, 90) | move(-6.75, -0.30, 0.0) | m_dark_w()
+_barge_r = extrude2d(_barge_poly, -0.09, 0.09) | rot(90, 0, 90) | move( 6.75, -0.30, 0.0) | m_dark_w()
+_chimney = box(0.88, 0.88, 2.35, at=(-3.8, -1.95, 6.15)) | bevel("all", 0.03, segs=1) | m_conc()
+_chimney_cap = box(1.06, 1.06, 0.16, at=(-3.8, -1.95, 7.38)) | m_ridge()
+_chimney_flue = cyl(0.16, 0.34, segs=12, z0=7.44, at=(-3.8, -1.95, 0.0)) | m_ridge()
+gable_roof = _roof_main | add(_ridge) | add(_barge_l) | add(_barge_r) | add(_chimney) | add(_chimney_cap) | add(_chimney_flue)
+
+# 5. SEPARATE ANIMATED NODE: `door_hinge`
+_d_leaf = box(1.06, 0.10, 2.18, at=(0.0, 3.30, 1.61)) | bevel("all", 0.015, segs=1) | m_dark_w()
+_d_panel = box(0.76, 0.13, 0.88, at=(0.0, 3.32, 1.15)) | m_wood()
+_d_win = box(0.68, 0.13, 0.62, at=(0.0, 3.32, 2.16)) | m_glass()
+_d_knob = sphere(0.055, segs=10, rings=8) | move(0.38, 3.38, 1.48) | m_brass()
+door_hinge = _d_leaf | add(_d_panel) | add(_d_win) | add(_d_knob) | pivot((-0.53, 3.30, 0.52))
+
+assert grounded(foundation, z=0.0), "officer_quarters_gable foundation must rest at z=0.0"

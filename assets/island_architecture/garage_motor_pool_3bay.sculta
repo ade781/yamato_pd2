@@ -1,0 +1,186 @@
+# ==============================================================================
+# 3-Bay Military Motor Pool Garage (garage_motor_pool_3bay)
+# ~14.4m x 7.6m x 5.2m tall | Z-up, +Y front, grounded z=0.0
+# Animated nodes: door_hinge_l, door_hinge_r (center bay hinged double doors)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_wall(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.40), metallic=0.18, roughness=0.78)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.28, 0.32, 0.24), metallic=0.22, roughness=0.76)
+def m_roof(g)   = g | mat("forecastle_steel",   color=(0.29, 0.31, 0.33), metallic=0.58, roughness=0.54)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.76, roughness=0.46)
+def m_dark(g)   = g | mat("interior_shadow",    color=(0.08, 0.09, 0.10), metallic=0.05, roughness=0.95)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.11, 0.15, 0.18), metallic=0.25, roughness=0.20)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.40, 0.31, 0.21), metallic=0.04, roughness=0.84)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+
+# 1. Concrete foundation slab + front vehicle apron + wheel bumper stops (grounded z=0.0)
+_slab = box(14.4, 7.2, 0.28, at=(0.0, 0.0, 0.14)) | bevel("top", 0.03, segs=1)
+_apron = box(14.2, 1.35, 0.16, at=(0.0, 4.15, 0.08)) | bevel("top", 0.03, segs=1)
+_plinth_l = box(0.62, 7.1, 0.52, at=(-6.89, 0.0, 0.26))
+_plinth_r = box(0.62, 7.1, 0.52, at=( 6.89, 0.0, 0.26))
+_plinth_b = box(14.4, 0.42, 0.52, at=(0.0, -3.39, 0.26))
+_stops = [
+    box(0.28, 0.22, 0.22, at=(bx + sx * 1.85, 3.62, 0.26))
+    for bx in [-4.5, 0.0, 4.5] for sx in [-1, 1]
+]
+foundation = (
+    _slab | add(_apron) | add(_plinth_l) | add(_plinth_r) | add(_plinth_b)
+    | add(_stops) | m_conc() | align_z0(0.0)
+)
+
+# 2. Walls, reinforced pilasters, lintel beam, rear dark interior recess & side windows
+_back_wall = box(14.2, 0.32, 3.55, at=(0.0, -3.32, 2.04)) | m_wall()
+_left_wall = box(0.32, 6.80, 3.55, at=(-6.94, -0.04, 2.04)) | m_wall()
+_right_wall = box(0.32, 6.80, 3.55, at=( 6.94, -0.04, 2.04)) | m_wall()
+
+# Interior shadow backing behind the 3 open-framed bays
+_interior_back = box(13.2, 0.18, 3.10, at=(0.0, 2.92, 1.82)) | m_dark()
+
+# 4 front concrete pilasters dividing the 3 vehicle bays (bay centers x=-4.5, 0.0, +4.5; clear ~3.6m)
+_pilasters = [
+    box(0.76, 0.56, 3.60, at=(px, 3.24, 2.06)) | bevel("all", 0.025, segs=1) | m_conc()
+    for px in [-6.78, -2.26, 2.26, 6.78]
+]
+# Continuous front lintel header beam + concrete coping
+_lintel = box(14.4, 0.62, 0.56, at=(0.0, 3.24, 3.56)) | bevel("all", 0.025, segs=1) | m_conc()
+# Side pilasters for structural rhythm
+_side_pil = [
+    box(0.46, 0.44, 3.55, at=(sx * 6.96, py, 2.04)) | m_conc()
+    for sx in [-1, 1] for py in [-1.6, 0.8]
+]
+# Gable triangle walls on ±X ends
+_gable_poly = [(-3.48, 3.78), (3.48, 3.78), (0.0, 5.10)]
+_gable_l = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move(-6.94, -0.04, 0.0) | m_wall()
+_gable_r = extrude2d(_gable_poly, -0.16, 0.16) | rot(90, 0, 90) | move( 6.94, -0.04, 0.0) | m_wall()
+
+# Side industrial windows with dark glass & mullions
+_win_frames = [
+    box(0.14, 1.56, 1.06, at=(sx * 7.12, py, 2.40)) | m_iron()
+    for sx in [-1, 1] for py in [-0.4, 2.0]
+]
+_win_glass = [
+    box(0.08, 1.40, 0.90, at=(sx * 7.14, py, 2.40)) | m_glass()
+    for sx in [-1, 1] for py in [-0.4, 2.0]
+]
+# Rear horizontal clerestory windows
+_rwin_frames = [
+    box(2.10, 0.14, 0.92, at=(wx, -3.50, 2.45)) | m_iron()
+    for wx in [-4.5, 0.0, 4.5]
+]
+_rwin_glass = [
+    box(1.94, 0.08, 0.76, at=(wx, -3.52, 2.45)) | m_glass()
+    for wx in [-4.5, 0.0, 4.5]
+]
+# Flanking closed bay double doors (Bay 1 at x=-4.5, Bay 3 at x=+4.5)
+def _closed_bay_doors(cx) = (
+    box(1.80, 0.12, 3.00, at=(cx - 0.92, 3.16, 1.78)) | bevel("all", 0.02, segs=1) | m_olive()
+    | add(box(1.80, 0.12, 3.00, at=(cx + 0.92, 3.16, 1.78)) | bevel("all", 0.02, segs=1) | m_olive())
+    | add(box(0.08, 0.16, 3.02, at=(cx, 3.19, 1.78)) | m_iron())
+    | add(box(1.66, 0.06, 0.12, at=(cx - 0.92, 3.24, 0.85)) | m_wood())
+    | add(box(1.66, 0.06, 0.12, at=(cx + 0.92, 3.24, 0.85)) | m_wood())
+    | add(box(1.66, 0.06, 0.12, at=(cx - 0.92, 3.24, 2.65)) | m_wood())
+    | add(box(1.66, 0.06, 0.12, at=(cx + 0.92, 3.24, 2.65)) | m_wood())
+    | add(box(1.30, 0.05, 0.42, at=(cx - 0.92, 3.24, 2.05)) | m_glass())
+    | add(box(1.30, 0.05, 0.42, at=(cx + 0.92, 3.24, 2.05)) | m_glass())
+)
+
+# Bay number plaques above each bay
+_plaques = [
+    box(0.56, 0.06, 0.34, at=(bx, 3.57, 3.56)) | m_iron()
+    for bx in [-4.5, 0.0, 4.5]
+]
+_plaque_rims = [
+    box(0.46, 0.08, 0.24, at=(bx, 3.58, 3.56)) | m_brass()
+    for bx in [-4.5, 0.0, 4.5]
+]
+
+# Exterior gooseneck lamps above pilasters
+_lamps = [
+    tube([(px, 3.52, 3.74), (px, 3.92, 3.82), (px, 4.02, 3.68)], r=0.032, segs=8) | m_iron()
+    for px in [-4.5, 0.0, 4.5]
+]
+_shades = [
+    cone(0.24, 0.08, 0.14, segs=12, z0=3.54, at=(px, 4.02, 0.0)) | m_iron()
+    for px in [-4.5, 0.0, 4.5]
+]
+_downspouts = [
+    cyl(0.055, 3.45, segs=10, z0=0.22, at=(sx * 6.95, -3.56, 0.0)) | m_iron()
+    for sx in [-1, 1]
+]
+
+walls = (
+    _back_wall | add(_left_wall) | add(_right_wall) | add(_interior_back)
+    | add(_pilasters) | add(_lintel) | add(_side_pil)
+    | add(_gable_l) | add(_gable_r)
+    | add(_win_frames) | add(_win_glass)
+    | add(_rwin_frames) | add(_rwin_glass)
+    | add(_closed_bay_doors(-4.5)) | add(_closed_bay_doors(4.5))
+    | add(_plaques) | add(_plaque_rims)
+    | add(_lamps) | add(_shades) | add(_downspouts)
+)
+
+# 3. Pitched corrugated steel gable roof + standing seam ribs + ridge vents
+_roof_poly = [(-4.10, 3.54), (0.0, 5.10), (4.10, 3.54), (4.10, 3.74), (0.0, 5.30), (-4.10, 3.74)]
+_roof_main = extrude2d(_roof_poly, -7.52, 7.52) | rot(90, 0, 90) | move(0.0, -0.04, 0.0) | m_roof()
+_seam_poly = [(-4.06, 3.72), (0.0, 5.28), (4.06, 3.72), (4.06, 3.82), (0.0, 5.38), (-4.06, 3.82)]
+_seam_one = extrude2d(_seam_poly, -0.06, 0.06) | rot(90, 0, 90)
+_seams = [_seam_one | move(-7.0 + i * 1.4, -0.04, 0.0) | m_iron() for i in range(11)]
+_ridge_cap = box(15.10, 0.34, 0.14, at=(0.0, -0.04, 5.30)) | m_iron()
+_vents = [
+    cyl(0.28, 0.34, segs=14, z0=5.26, at=(vx, -0.04, 0.0)) | m_iron()
+    for vx in [-4.2, 0.0, 4.2]
+]
+_vent_caps = [
+    cone(0.44, 0.10, 0.22, segs=14, z0=5.56, at=(vx, -0.04, 0.0)) | m_roof()
+    for vx in [-4.2, 0.0, 4.2]
+]
+_fascia_f = box(15.10, 0.10, 0.24, at=(0.0, 4.02, 3.58)) | m_iron()
+_fascia_b = box(15.10, 0.10, 0.24, at=(0.0, -4.10, 3.58)) | m_iron()
+roof = (
+    _roof_main | add(_seams) | add(_ridge_cap) | add(_vents) | add(_vent_caps)
+    | add(_fascia_f) | add(_fascia_b)
+)
+
+# 4. Animated Node: Center bay left door (hinge at x=-1.86, y=3.20; slightly ajar 18 deg)
+_dl_leaf = box(1.82, 0.12, 3.00, at=(0.91, 0.0, 1.50)) | bevel("all", 0.02, segs=1) | m_olive()
+_dl_cross = (
+    box(1.68, 0.06, 0.12, at=(0.91, 0.07, 0.62))
+    | add(box(1.68, 0.06, 0.12, at=(0.91, 0.07, 2.38)))
+    | add(box(0.12, 0.06, 2.76, at=(0.14, 0.07, 1.50)))
+    | m_wood()
+)
+_dl_win = box(1.24, 0.05, 0.44, at=(0.91, 0.07, 1.82)) | m_glass()
+_dl_hinges = [
+    cyl(0.055, 0.24, segs=10, z0=hz, at=(0.0, 0.07, 0.0)) | m_iron()
+    for hz in [0.42, 1.40, 2.38]
+]
+_dl_handle = box(0.06, 0.10, 0.34, at=(1.62, 0.09, 1.24)) | m_brass()
+door_hinge_l = (
+    _dl_leaf | add(_dl_cross) | add(_dl_win) | add(_dl_hinges) | add(_dl_handle)
+    | rot(0, 0, 22) | move(-1.86, 3.20, 0.28)
+)
+
+# 5. Animated Node: Center bay right door (hinge at x=+1.86, y=3.20; slightly ajar 22 deg outward)
+_dr_leaf = box(1.82, 0.12, 3.00, at=(-0.91, 0.0, 1.50)) | bevel("all", 0.02, segs=1) | m_olive()
+_dr_cross = (
+    box(1.68, 0.06, 0.12, at=(-0.91, 0.07, 0.62))
+    | add(box(1.68, 0.06, 0.12, at=(-0.91, 0.07, 2.38)))
+    | add(box(0.12, 0.06, 2.76, at=(-0.14, 0.07, 1.50)))
+    | m_wood()
+)
+_dr_win = box(1.24, 0.05, 0.44, at=(-0.91, 0.07, 1.82)) | m_glass()
+_dr_hinges = [
+    cyl(0.055, 0.24, segs=10, z0=hz, at=(0.0, 0.07, 0.0)) | m_iron()
+    for hz in [0.42, 1.40, 2.38]
+]
+_dr_handle = box(0.06, 0.10, 0.34, at=(-1.62, 0.09, 1.24)) | m_brass()
+door_hinge_r = (
+    _dr_leaf | add(_dr_cross) | add(_dr_win) | add(_dr_hinges) | add(_dr_handle)
+    | rot(0, 0, -22) | move(1.86, 3.20, 0.28)
+)
+
+assert grounded(foundation, z=0.0), "garage foundation must rest at z=0.0"

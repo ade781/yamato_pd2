@@ -1,0 +1,87 @@
+# ==============================================================================
+# Tile Roof Ridge Ornament — Onigawara (tile_roof_ridge_ornament)
+# ~2.30m x 0.80m x 0.96m | Z-up, +Y front, grounded z=0.0
+# Modular Japanese kawara ceramic roof ridge section with end onigawara
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_tile(g)   = g | mat("boot_topping_dark",  color=(0.21, 0.22, 0.25), metallic=0.14, roughness=0.58)
+def m_slate(g)  = g | mat("armor_belt_grey",    color=(0.30, 0.32, 0.35), metallic=0.12, roughness=0.64)
+def m_mortar(g) = g | mat("concrete_grey",      color=(0.68, 0.66, 0.62), metallic=0.02, roughness=0.90)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.82, 0.64, 0.22), metallic=0.88, roughness=0.28)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.54, 0.20), metallic=0.86, roughness=0.32)
+
+# 1. Grounded saddle base & stepped mortar bed (z=0.0)
+_base_slab = box(2.10, 0.72, 0.14, at=(0.0, 0.0, 0.07)) | m_tile()
+_apron_f = box(2.04, 0.18, 0.10) | rot(-18, 0, 0) | move(0.0,  0.30, 0.12) | m_slate()
+_apron_b = box(2.04, 0.18, 0.10) | rot( 18, 0, 0) | move(0.0, -0.30, 0.12) | m_slate()
+_mortar_bed = box(1.96, 0.44, 0.16, at=(0.0, 0.0, 0.20)) | m_mortar()
+ridge_base = _base_slab | add(_apron_f) | add(_apron_b) | add(_mortar_bed)
+
+# 2. Stacked noshigawara flat tile courses & top curved kanmurigawara ridge
+_c1 = box(1.92, 0.46, 0.075, at=(0.0, 0.0, 0.31)) | m_tile()
+_c2 = box(1.92, 0.40, 0.075, at=(0.0, 0.0, 0.39)) | m_slate()
+_c3 = box(1.92, 0.36, 0.075, at=(0.0, 0.0, 0.47)) | m_tile()
+_c4 = box(1.92, 0.32, 0.065, at=(0.0, 0.0, 0.54)) | m_slate()
+_top_arch = cyl(0.165, 1.94, segs=18) | rot(0, 90, 0) | move(0.0, 0.0, 0.57) | m_tile()
+# Side round end-tile caps (nokimarugawara)
+_d_f1 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move(-0.76, 0.38, 0.11) | m_slate()
+_d_f2 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move(-0.38, 0.38, 0.11) | m_slate()
+_d_f3 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move( 0.00, 0.38, 0.11) | m_slate()
+_d_f4 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move( 0.38, 0.38, 0.11) | m_slate()
+_d_f5 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move( 0.76, 0.38, 0.11) | m_slate()
+_d_b1 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move(-0.76, -0.38, 0.11) | m_slate()
+_d_b2 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move(-0.38, -0.38, 0.11) | m_slate()
+_d_b3 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move( 0.00, -0.38, 0.11) | m_slate()
+_d_b4 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move( 0.38, -0.38, 0.11) | m_slate()
+_d_b5 = cyl(0.072, 0.045, segs=12) | rot(90, 0, 0) | move( 0.76, -0.38, 0.11) | m_slate()
+ridge_course = (
+    _c1 | add(_c2) | add(_c3) | add(_c4) | add(_top_arch)
+    | add(_d_f1) | add(_d_f2) | add(_d_f3) | add(_d_f4) | add(_d_f5)
+    | add(_d_b1) | add(_d_b2) | add(_d_b3) | add(_d_b4) | add(_d_b5)
+)
+
+# 3. Sculpted Onigawara end ornament (-X)
+_ol_body = box(0.14, 0.56, 0.62, at=(-1.02, 0.0, 0.45)) | m_tile()
+_ol_crown = cyl(0.28, 0.15, segs=16) | rot(0, 90, 0) | move(-1.02, 0.0, 0.68) | m_tile()
+_ol_horn_l = torus(0.072, 0.038, segs=16, rings=10) | rot(0, 90, 0) | move(-1.04, -0.25, 0.74) | m_slate()
+_ol_horn_r = torus(0.072, 0.038, segs=16, rings=10) | rot(0, 90, 0) | move(-1.04,  0.25, 0.74) | m_slate()
+_ol_brow = box(0.16, 0.50, 0.085, at=(-1.05, 0.0, 0.60)) | m_slate()
+_ol_cheek_l = box(0.10, 0.14, 0.22, at=(-1.07, -0.18, 0.36)) | m_slate()
+_ol_cheek_r = box(0.10, 0.14, 0.22, at=(-1.07,  0.18, 0.36)) | m_slate()
+_ol_ring = torus(0.125, 0.026, segs=18, rings=10) | rot(0, 90, 0) | move(-1.10, 0.0, 0.42) | m_brass()
+_ol_medallion = cyl(0.108, 0.05, segs=16) | rot(0, 90, 0) | move(-1.09, 0.0, 0.42) | m_gold()
+_ol_foot = box(0.18, 0.68, 0.14, at=(-1.02, 0.0, 0.07)) | m_tile()
+onigawara_end_l = (
+    _ol_body | add(_ol_crown) | add(_ol_horn_l) | add(_ol_horn_r)
+    | add(_ol_brow) | add(_ol_cheek_l) | add(_ol_cheek_r)
+    | add(_ol_ring) | add(_ol_medallion) | add(_ol_foot)
+)
+
+# 4. Sculpted Onigawara end ornament (+X)
+_or_body = box(0.14, 0.56, 0.62, at=(1.02, 0.0, 0.45)) | m_tile()
+_or_crown = cyl(0.28, 0.15, segs=16) | rot(0, 90, 0) | move(1.02, 0.0, 0.68) | m_tile()
+_or_horn_l = torus(0.072, 0.038, segs=16, rings=10) | rot(0, 90, 0) | move(1.04, -0.25, 0.74) | m_slate()
+_or_horn_r = torus(0.072, 0.038, segs=16, rings=10) | rot(0, 90, 0) | move(1.04,  0.25, 0.74) | m_slate()
+_or_brow = box(0.16, 0.50, 0.085, at=(1.05, 0.0, 0.60)) | m_slate()
+_or_cheek_l = box(0.10, 0.14, 0.22, at=(1.07, -0.18, 0.36)) | m_slate()
+_or_cheek_r = box(0.10, 0.14, 0.22, at=(1.07,  0.18, 0.36)) | m_slate()
+_or_ring = torus(0.125, 0.026, segs=18, rings=10) | rot(0, 90, 0) | move(1.10, 0.0, 0.42) | m_brass()
+_or_medallion = cyl(0.108, 0.05, segs=16) | rot(0, 90, 0) | move(1.09, 0.0, 0.42) | m_gold()
+_or_foot = box(0.18, 0.68, 0.14, at=(1.02, 0.0, 0.07)) | m_tile()
+onigawara_end_r = (
+    _or_body | add(_or_crown) | add(_or_horn_l) | add(_or_horn_r)
+    | add(_or_brow) | add(_or_cheek_l) | add(_or_cheek_r)
+    | add(_or_ring) | add(_or_medallion) | add(_or_foot)
+)
+
+# 5. Decorative brass ridge bands & spine crest
+_strap_l = box(0.06, 0.38, 0.18, at=(-0.55, 0.0, 0.67)) | m_brass()
+_strap_m = box(0.06, 0.38, 0.18, at=( 0.00, 0.0, 0.67)) | m_brass()
+_strap_r = box(0.06, 0.38, 0.18, at=( 0.55, 0.0, 0.67)) | m_brass()
+_crest = box(1.88, 0.05, 0.08, at=(0.0, 0.0, 0.76)) | m_brass()
+ridge_finial = _strap_l | add(_strap_m) | add(_strap_r) | add(_crest)
+
+assert grounded(ridge_base, z=0.0), "tile_roof_ridge_ornament base must rest at z=0.0"

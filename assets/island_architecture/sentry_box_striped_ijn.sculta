@@ -1,0 +1,98 @@
+# ==============================================================================
+# IJN Striped Standing Sentry Box (sentry_box_striped_ijn)
+# ~1.45m x 1.45m x 2.68m | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.86, 0.85, 0.81), metallic=0.04, roughness=0.58)
+def m_red(g)    = g | mat("ijn_stripe_red",    color=(0.68, 0.13, 0.11), metallic=0.06, roughness=0.54)
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_roof(g)   = g | mat("boot_topping_dark", color=(0.22, 0.24, 0.26), metallic=0.38, roughness=0.56)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.15, 0.16, 0.18), metallic=0.60, roughness=0.46)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.09, 0.14, 0.17), metallic=0.28, roughness=0.16)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+def m_wood(g)   = g | mat("wood_timber",       color=(0.36, 0.26, 0.17), metallic=0.04, roughness=0.82)
+
+# 1. Grounded stepped concrete base plinth
+_plinth = box(1.42, 1.42, 0.12, at=(0.0, 0.0, 0.06)) | bevel("all", 0.02, segs=1) | m_conc()
+_floor  = box(1.24, 1.24, 0.08, at=(0.0, 0.0, 0.15)) | m_wood()
+base_plinth = _plinth | add(_floor) | align_z0(0.0)
+
+# 2. Corner posts & horizontal trim bands
+_posts = [
+    box(0.11, 0.11, 2.02, at=(sx * 0.56, sy * 0.56, 1.20)) | m_white()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Vertical red/white stripes on rear (-Y) wall (5 vertical slats)
+_rear_r = [box(0.20, 0.10, 1.98, at=(-0.40 + i * 0.40, -0.56, 1.18)) | m_red() for i in range(3)]
+_rear_w = [box(0.20, 0.10, 1.98, at=(-0.20 + i * 0.40, -0.56, 1.18)) | m_white() for i in range(2)]
+_rear_stripes = _rear_r + _rear_w
+# Vertical red/white stripes on left (-X) and right (+X) walls (5 slats each)
+_side_r = [box(0.10, 0.20, 1.98, at=(sx * 0.56, -0.40 + i * 0.40, 1.18)) | m_red() for sx in [-1, 1] for i in range(3)]
+_side_w = [box(0.10, 0.20, 1.98, at=(sx * 0.56, -0.20 + i * 0.40, 1.18)) | m_white() for sx in [-1, 1] for i in range(2)]
+_side_stripes = _side_r + _side_w
+# Narrow front (+Y) cheek strips flanking the doorway
+_front_l = box(0.14, 0.10, 1.98, at=(-0.44, 0.56, 1.18)) | m_red()
+_front_r = box(0.14, 0.10, 1.98, at=( 0.44, 0.56, 1.18)) | m_red()
+_front_head = box(1.04, 0.12, 0.22, at=(0.0, 0.56, 2.07)) | m_white()
+
+# Side glazed observation windows framed in dark wood
+_side_wins = [
+    box(0.13, 0.44, 0.56, at=(sx * 0.56, 0.0, 1.56)) | m_glass()
+    for sx in [-1, 1]
+]
+_side_frames = [
+    box(0.15, 0.52, 0.06, at=(sx * 0.56, 0.0, 1.85)) | m_iron()
+    for sx in [-1, 1]
+]
+_side_sills = [
+    box(0.15, 0.52, 0.06, at=(sx * 0.56, 0.0, 1.27)) | m_iron()
+    for sx in [-1, 1]
+]
+
+# Dark interior door backing behind the opening
+_door_back = box(0.76, 0.08, 1.78, at=(0.0, 0.50, 1.07)) | m_wood()
+# Small brass crest / plaque above doorway
+_plaque = box(0.32, 0.04, 0.14, at=(0.0, 0.63, 2.07)) | m_brass()
+
+cabin_walls = (
+    _posts[0] | add(_posts[1:]) | add(_rear_stripes) | add(_side_stripes)
+    | add(_front_l) | add(_front_r) | add(_front_head)
+    | add(_side_wins) | add(_side_frames) | add(_side_sills)
+    | add(_door_back) | add(_plaque)
+)
+
+# 3. Overhanging pyramidal hipped roof with brass finial
+_fascia = box(1.42, 1.42, 0.10, at=(0.0, 0.0, 2.21)) | bevel("all", 0.015, segs=1) | m_white()
+_roof_cap = cone(1.08, 0.06, 0.44, segs=4, z0=2.24) | rot(0, 0, 45) | m_roof()
+_finial_base = cyl(0.065, 0.06, segs=12, z0=2.66) | m_brass()
+_finial_ball = sphere(0.055, segs=12, rings=8) | move(0.0, 0.0, 2.75) | m_brass()
+# Small front lantern bracket
+_l_arm = box(0.06, 0.22, 0.06, at=(0.56, 0.66, 2.08)) | m_iron()
+_l_bulb = sphere(0.065, segs=10, rings=8) | move(0.56, 0.74, 2.00) | m_brass()
+
+sentry_roof = _fascia | add(_roof_cap) | add(_finial_base) | add(_finial_ball) | add(_l_arm) | add(_l_bulb)
+
+# 4. SEPARATE ANIMATED NODE: `door_hinge` (hinged on left front jamb)
+_d_s0 = box(0.185, 0.065, 1.76, at=(-0.275, 0.565, 1.07)) | m_white()
+_d_s1 = box(0.185, 0.065, 1.76, at=(-0.090, 0.565, 1.07)) | m_red()
+_d_s2 = box(0.185, 0.065, 1.76, at=( 0.095, 0.565, 1.07)) | m_white()
+_d_s3 = box(0.185, 0.065, 1.76, at=( 0.280, 0.565, 1.07)) | m_red()
+_d_win = box(0.36, 0.085, 0.42, at=(0.0, 0.57, 1.54)) | m_glass()
+_d_trim_t = box(0.42, 0.095, 0.045, at=(0.0, 0.575, 1.76)) | m_iron()
+_d_trim_b = box(0.42, 0.095, 0.045, at=(0.0, 0.575, 1.32)) | m_iron()
+_d_handle = cyl(0.020, 0.16, segs=10, z0=0.98, at=(0.28, 0.625, 0.0)) | m_brass()
+_d_h1 = box(0.18, 0.03, 0.05, at=(-0.30, 0.605, 1.66)) | m_iron()
+_d_h2 = box(0.18, 0.03, 0.05, at=(-0.30, 0.605, 0.48)) | m_iron()
+
+door_hinge = (
+    _d_s0 | add(_d_s1) | add(_d_s2) | add(_d_s3)
+    | add(_d_win) | add(_d_trim_t) | add(_d_trim_b)
+    | add(_d_handle) | add(_d_h1) | add(_d_h2)
+    | pivot((-0.37, 0.565, 0.19))
+)
+
+assert grounded(base_plinth, z=0.0), "sentry_box_striped_ijn base_plinth must rest at z=0.0"
