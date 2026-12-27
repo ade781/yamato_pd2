@@ -1,0 +1,80 @@
+# IJN 127mm/40 Type 89 Fixed Ammunition Steel Rack (6 upright rounds, 3x2)
+# Z-up, +Y forward, grounded at z = 0.0
+units("m")
+
+# Round diameter 0.127m (r = 0.0635m), height ~0.92m
+_xs = [-0.170, 0.0, 0.170]
+_ys = [-0.092, 0.092]
+_rounds = [(x, y) for x in _xs for y in _ys]
+
+def make_brass_case(cx, cy) = revolve([(0.0, 0.036), (0.072, 0.036), (0.072, 0.050), (0.066, 0.052), (0.065, 0.120), (0.062, 0.440), (0.060, 0.520), (0.056, 0.545), (0.0, 0.545)], segs=28) | move(cx, cy, 0.0)
+def make_projectile(cx, cy) = revolve([(0.0, 0.540), (0.056, 0.540), (0.058, 0.650), (0.054, 0.715), (0.044, 0.785), (0.029, 0.840), (0.017, 0.865), (0.0, 0.865)], segs=28) | move(cx, cy, 0.0)
+def make_copper_band(cx, cy) = pipe(0.0605, 0.0555, 0.022, segs=28) | move(cx, cy, 0.562)
+def make_id_band(cx, cy) = revolve([(0.054, 0.675), (0.059, 0.675), (0.056, 0.720), (0.050, 0.720), (0.054, 0.675)], segs=28) | move(cx, cy, 0.0)
+def make_fuze(cx, cy) = revolve([(0.0, 0.860), (0.019, 0.860), (0.017, 0.882), (0.012, 0.905), (0.005, 0.922), (0.0, 0.926)], segs=18) | move(cx, cy, 0.0)
+
+# 1. Steel base tray, corner skids & uprights (grounded at z=0.0)
+_feet = add([
+    box(0.580, 0.040, 0.020, at=(0.0, -0.175, 0.010)),
+    box(0.580, 0.040, 0.020, at=(0.0,  0.175, 0.010)),
+])
+_base_plate = box(0.580, 0.400, 0.016, at=(0.0, 0.0, 0.028))
+_base_lip = add([
+    box(0.580, 0.014, 0.036, at=(0.0, -0.193, 0.050)),
+    box(0.580, 0.014, 0.036, at=(0.0,  0.193, 0.050)),
+    box(0.014, 0.400, 0.036, at=(-0.283, 0.0, 0.050)),
+    box(0.014, 0.400, 0.036, at=( 0.283, 0.0, 0.050)),
+])
+
+_posts = add([
+    box(0.028, 0.028, 0.490, at=(-0.276, -0.186, 0.281)),
+    box(0.028, 0.028, 0.490, at=( 0.276, -0.186, 0.281)),
+    box(0.028, 0.028, 0.490, at=(-0.276,  0.186, 0.281)),
+    box(0.028, 0.028, 0.490, at=( 0.276,  0.186, 0.281)),
+])
+
+_sides = add([
+    box(0.018, 0.376, 0.028, at=(-0.276, 0.0, 0.255)),
+    box(0.018, 0.376, 0.028, at=( 0.276, 0.0, 0.255)),
+    box(0.018, 0.376, 0.028, at=(-0.276, 0.0, 0.475)),
+    box(0.018, 0.376, 0.028, at=( 0.276, 0.0, 0.475)),
+    box(0.556, 0.016, 0.028, at=(0.0, -0.186, 0.255)),
+    box(0.556, 0.016, 0.028, at=(0.0,  0.186, 0.255)),
+    box(0.556, 0.016, 0.028, at=(0.0, -0.186, 0.475)),
+    box(0.556, 0.016, 0.028, at=(0.0,  0.186, 0.475)),
+    box(0.556, 0.014, 0.024, at=(0.0, 0.0, 0.255)),
+    box(0.556, 0.014, 0.024, at=(0.0, 0.0, 0.475)),
+])
+
+_handles = add([
+    box(0.044, 0.014, 0.014, at=(-0.304, -0.075, 0.415)),
+    box(0.044, 0.014, 0.014, at=(-0.304,  0.075, 0.415)),
+    box(0.014, 0.164, 0.014, at=(-0.320,  0.0,   0.415)),
+    box(0.044, 0.014, 0.014, at=( 0.304, -0.075, 0.415)),
+    box(0.044, 0.014, 0.014, at=( 0.304,  0.075, 0.415)),
+    box(0.014, 0.164, 0.014, at=( 0.320,  0.0,   0.415)),
+])
+
+rack_frame = add([_feet, _base_plate, _base_lip, _posts, _sides, _handles]) | align_z0() | mat("kure_naval_grey", color=(0.32, 0.35, 0.38), metallic=0.72, roughness=0.46)
+
+# 2. Retaining collar plate at z=0.465..0.485 with circular cutouts
+rack_collars = box(0.556, 0.372, 0.016, at=(0.0, 0.0, 0.475)) | cut(
+    [cyl(0.066, 0.040, segs=24, z0=0.455) | move(x, y, 0.0) for (x, y) in _rounds]
+) | add(
+    [pipe(0.072, 0.065, 0.024, segs=24) | move(x, y, 0.463) for (x, y) in _rounds]
+) | smooth(28) | mat("forecastle_steel", color=(0.24, 0.27, 0.30), metallic=0.80, roughness=0.42)
+
+# 3. Brass cartridge cases
+brass_cases = add([make_brass_case(x, y) for (x, y) in _rounds]) | smooth(32) | mat("naval_brass", color=(0.82, 0.63, 0.24), metallic=0.92, roughness=0.26)
+
+# 4. Projectiles (dark naval grey-olive)
+shell_projectiles = add([make_projectile(x, y) for (x, y) in _rounds]) | smooth(32) | mat("olive_drab", color=(0.22, 0.25, 0.19), metallic=0.60, roughness=0.44)
+
+# 5. Copper driving bands
+copper_bands = add([make_copper_band(x, y) for (x, y) in _rounds]) | smooth(30) | mat("copper_band", color=(0.76, 0.42, 0.22), metallic=0.90, roughness=0.30)
+
+# 6. Red HE ID bands
+id_bands = add([make_id_band(x, y) for (x, y) in _rounds]) | smooth(30) | mat("hull_oxide_red", color=(0.70, 0.16, 0.12), metallic=0.14, roughness=0.46)
+
+# 7. Brass nose fuzes
+nose_fuzes = add([make_fuze(x, y) for (x, y) in _rounds]) | smooth(28) | mat("imperial_gold", color=(0.86, 0.68, 0.28), metallic=0.92, roughness=0.25)

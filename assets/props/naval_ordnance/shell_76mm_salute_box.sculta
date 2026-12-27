@@ -1,0 +1,72 @@
+# IJN 76mm Saluting / Blank Rounds Open Wooden Crate (6 rounds, 3x2)
+# Z-up, +Y forward, grounded at z = 0.0
+units("m")
+
+_xs = [-0.155, 0.0, 0.155]
+_ys = [-0.085, 0.085]
+_rounds = [(x, y) for x in _xs for y in _ys]
+
+def make_salute_case(cx, cy) = revolve([(0.0, 0.050), (0.048, 0.050), (0.048, 0.062), (0.044, 0.064), (0.043, 0.340), (0.041, 0.355), (0.036, 0.355), (0.036, 0.342), (0.0, 0.342)], segs=24) | move(cx, cy, 0.0)
+def make_salute_wad(cx, cy) = revolve([(0.0, 0.340), (0.036, 0.340), (0.036, 0.358), (0.032, 0.362), (0.0, 0.362)], segs=24) | move(cx, cy, 0.0)
+def make_primer_rim(cx, cy) = pipe(0.044, 0.036, 0.008, segs=24) | move(cx, cy, 0.354)
+
+# 1. Planked wooden box body with bottom skids (grounded at z=0.0)
+_skids = add([
+    box(0.052, 0.400, 0.026, at=(-0.220, 0.0, 0.013)),
+    box(0.052, 0.400, 0.026, at=( 0.220, 0.0, 0.013)),
+])
+_floor = box(0.560, 0.400, 0.024, at=(0.0, 0.0, 0.038))
+_walls = add([
+    box(0.560, 0.026, 0.236, at=(0.0, -0.187, 0.168)),
+    box(0.560, 0.026, 0.236, at=(0.0,  0.187, 0.168)),
+    box(0.026, 0.348, 0.236, at=(-0.267, 0.0, 0.168)),
+    box(0.026, 0.348, 0.236, at=( 0.267, 0.0, 0.168)),
+    box(0.022, 0.036, 0.240, at=(-0.278, -0.180, 0.168)),
+    box(0.022, 0.036, 0.240, at=( 0.278, -0.180, 0.168)),
+    box(0.022, 0.036, 0.240, at=(-0.278,  0.180, 0.168)),
+    box(0.022, 0.036, 0.240, at=( 0.278,  0.180, 0.168)),
+    box(0.576, 0.034, 0.016, at=(0.0, -0.190, 0.284)),
+    box(0.576, 0.034, 0.016, at=(0.0,  0.190, 0.284)),
+    box(0.022, 0.180, 0.032, at=(-0.290, 0.0, 0.228)),
+    box(0.022, 0.180, 0.032, at=( 0.290, 0.0, 0.228)),
+])
+wood_box = add([_skids, _floor, _walls]) | align_z0() | mat("wood_timber", color=(0.45, 0.31, 0.17), metallic=0.0, roughness=0.80)
+
+# 2. Internal wooden egg-crate dividers
+wood_dividers = add([
+    box(0.014, 0.348, 0.190, at=(-0.078, 0.0, 0.145)),
+    box(0.014, 0.348, 0.190, at=( 0.078, 0.0, 0.145)),
+    box(0.508, 0.014, 0.190, at=( 0.0,   0.0, 0.145)),
+]) | mat("teak_deck_wood", color=(0.52, 0.37, 0.22), metallic=0.0, roughness=0.76)
+
+# 3. Open hinged lid rotated backward along rear rim (+Y edge)
+_lid_slab = box(0.576, 0.410, 0.022, at=(0.0, -0.205, 0.011))
+_lid_battens = add([
+    box(0.038, 0.370, 0.016, at=(-0.200, -0.205, 0.030)),
+    box(0.038, 0.370, 0.016, at=( 0.200, -0.205, 0.030)),
+])
+lid_open = add([_lid_slab, _lid_battens]) | rot(-108, 0, 0) | move(0.0, 0.205, 0.284) | mat("wood_timber", color=(0.43, 0.29, 0.16), metallic=0.0, roughness=0.80)
+
+# 4. Forged iron corner brackets, hinges, front clasp & side drop handles
+iron_hardware = add([
+    box(0.036, 0.016, 0.074, at=(-0.180, 0.206, 0.268)),
+    box(0.036, 0.016, 0.074, at=( 0.180, 0.206, 0.268)),
+    cyl(0.009, 0.048, segs=12) | rot(0, 90, 0) | move(-0.204, 0.205, 0.292),
+    cyl(0.009, 0.048, segs=12) | rot(0, 90, 0) | move( 0.156, 0.205, 0.292),
+    box(0.048, 0.012, 0.056, at=(0.0, -0.206, 0.252)),
+    box(0.044, 0.010, 0.022, at=(-0.260, -0.204, 0.064)),
+    box(0.044, 0.010, 0.022, at=( 0.260, -0.204, 0.064)),
+    box(0.044, 0.010, 0.022, at=(-0.260,  0.204, 0.064)),
+    box(0.044, 0.010, 0.022, at=( 0.260,  0.204, 0.064)),
+    torus(0.032, 0.007, segs=16, rings=10) | rot(0, 90, 0) | move(-0.296, 0.0, 0.194),
+    torus(0.032, 0.007, segs=16, rings=10) | rot(0, 90, 0) | move( 0.296, 0.0, 0.194),
+]) | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.46)
+
+# 5. Six 76mm brass salute cartridge cases
+brass_cases = add([make_salute_case(x, y) for (x, y) in _rounds]) | smooth(28) | mat("naval_brass", color=(0.84, 0.65, 0.25), metallic=0.92, roughness=0.25)
+
+# 6. Crimson-red crimped cardboard salute wads
+salute_wads = add([make_salute_wad(x, y) for (x, y) in _rounds]) | smooth(24) | mat("hull_oxide_red", color=(0.74, 0.15, 0.12), metallic=0.04, roughness=0.68)
+
+# 7. Brass mouth crimp rims
+primer_rims = add([make_primer_rim(x, y) for (x, y) in _rounds]) | smooth(24) | mat("imperial_gold", color=(0.86, 0.68, 0.28), metallic=0.90, roughness=0.26)

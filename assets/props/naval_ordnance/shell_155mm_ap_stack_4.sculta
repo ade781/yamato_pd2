@@ -1,0 +1,74 @@
+# ==============================================================================
+# Stack of 4 Secondary 155mm AP Shells, Timber Bound (shell_155mm_ap_stack_4)
+# ~0.48m wide x 0.80m long x 0.44m tall | Z-up, +Y noses forward, grounded z=0.0
+# Real caliber: 155mm (r=0.0775m), length ~0.75m each, 2x2 racked bundle
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ap_steel(g) = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.29), metallic=0.72, roughness=0.38)
+def m_cap_wht(g)  = g | mat("type91_white",       color=(0.84, 0.83, 0.80), metallic=0.16, roughness=0.44)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.28)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.45, 0.32, 0.19), metallic=0.00, roughness=0.86)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.44)
+
+# Layout: 2 bottom shells at z=0.140, 2 top shells at z=0.322, x = +-0.095
+# 1. Bound timber frame rack (bottom skids + spacer bars + top cap bars)
+_b_skid_l = box(0.06, 0.66, 0.062, at=(-0.18, 0.0, 0.031)) | bevel("all", 0.005, segs=1)
+_b_skid_r = box(0.06, 0.66, 0.062, at=( 0.18, 0.0, 0.031)) | bevel("all", 0.005, segs=1)
+_b_bar_f  = box(0.46, 0.075, 0.055, at=(0.0,  0.17, 0.035)) | bevel("all", 0.005, segs=1)
+_b_bar_r  = box(0.46, 0.075, 0.055, at=(0.0, -0.19, 0.035)) | bevel("all", 0.005, segs=1)
+
+# Middle wooden separator bars between bottom & top row (z = 0.231)
+_m_bar_f  = box(0.46, 0.072, 0.044, at=(0.0,  0.17, 0.231)) | bevel("all", 0.005, segs=1)
+_m_bar_r  = box(0.46, 0.072, 0.044, at=(0.0, -0.19, 0.231)) | bevel("all", 0.005, segs=1)
+
+# Top wooden clamping bars (z = 0.415)
+_t_bar_f  = box(0.46, 0.072, 0.042, at=(0.0,  0.17, 0.415)) | bevel("all", 0.005, segs=1)
+_t_bar_r  = box(0.46, 0.072, 0.042, at=(0.0, -0.19, 0.415)) | bevel("all", 0.005, segs=1)
+
+# Side vertical wood cheek posts uniting the rack frame
+_post_fl  = box(0.044, 0.072, 0.436, at=(-0.208,  0.17, 0.218)) | bevel("all", 0.004, segs=1)
+_post_fr  = box(0.044, 0.072, 0.436, at=( 0.208,  0.17, 0.218)) | bevel("all", 0.004, segs=1)
+_post_rl  = box(0.044, 0.072, 0.436, at=(-0.208, -0.19, 0.218)) | bevel("all", 0.004, segs=1)
+_post_rr  = box(0.044, 0.072, 0.436, at=( 0.208, -0.19, 0.218)) | bevel("all", 0.004, segs=1)
+
+timber_rack = (_b_skid_l | add(_b_skid_r) | add(_b_bar_f) | add(_b_bar_r)
+    | add(_m_bar_f) | add(_m_bar_r) | add(_t_bar_f) | add(_t_bar_r)
+    | add(_post_fl) | add(_post_fr) | add(_post_rl) | add(_post_rr)
+    | align_z0() | m_wood())
+
+# 2. Forged iron tie-bands clamping the timber frame at front & rear
+_tie_f = box(0.476, 0.032, 0.014, at=(0.0,  0.17, 0.439)) | m_iron()
+_tie_r = box(0.476, 0.032, 0.014, at=(0.0, -0.19, 0.439)) | m_iron()
+_band_fl = box(0.014, 0.032, 0.442, at=(-0.232,  0.17, 0.221)) | m_iron()
+_band_fr = box(0.014, 0.032, 0.442, at=( 0.232,  0.17, 0.221)) | m_iron()
+_band_rl = box(0.014, 0.032, 0.442, at=(-0.232, -0.19, 0.221)) | m_iron()
+_band_rr = box(0.014, 0.032, 0.442, at=( 0.232, -0.19, 0.221)) | m_iron()
+iron_binding = _tie_f | add(_tie_r) | add(_band_fl) | add(_band_fr) | add(_band_rl) | add(_band_rr)
+
+# 3. Single-line macros for 155mm AP shells
+_p155_body = [(0.0, -0.37), (0.066, -0.37), (0.077, -0.32), (0.078, 0.07), (0.072, 0.15), (0.058, 0.23), (0.038, 0.30), (0.0, 0.30)]
+_p155_cap  = [(0.0, 0.29), (0.041, 0.29), (0.028, 0.335), (0.011, 0.372), (0.0, 0.380)]
+
+def make_155_body(x_pos, z_pos) = revolve(_p155_body, segs=22) | rot(-90, 0, 0) | move(x_pos, 0.0, z_pos) | m_ap_steel()
+def make_155_cap(x_pos, z_pos)  = revolve(_p155_cap, segs=20) | rot(-90, 0, 0) | move(x_pos, 0.0, z_pos) | m_cap_wht()
+def make_155_bands(x_pos, z_pos) = (cyl(0.082, 0.030, segs=22, z0=-0.29, at=(0.0, 0.0, 0.0)) | add(cyl(0.082, 0.024, segs=22, z0=-0.24, at=(0.0, 0.0, 0.0)))) | rot(-90, 0, 0) | move(x_pos, 0.0, z_pos) | m_brass()
+
+shells_body = (make_155_body(-0.095, 0.140)
+    | add(make_155_body( 0.095, 0.140))
+    | add(make_155_body(-0.095, 0.322))
+    | add(make_155_body( 0.095, 0.322)))
+
+shells_caps = (make_155_cap(-0.095, 0.140)
+    | add(make_155_cap( 0.095, 0.140))
+    | add(make_155_cap(-0.095, 0.322))
+    | add(make_155_cap( 0.095, 0.322)))
+
+driving_bands = (make_155_bands(-0.095, 0.140)
+    | add(make_155_bands( 0.095, 0.140))
+    | add(make_155_bands(-0.095, 0.322))
+    | add(make_155_bands( 0.095, 0.322)))
+
+assert grounded(timber_rack, z=0.0), "timber_rack must rest on z=0.0"

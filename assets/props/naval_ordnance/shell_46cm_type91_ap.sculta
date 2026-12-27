@@ -1,0 +1,94 @@
+# ==============================================================================
+# 46cm Type 91 Armor-Piercing (AP) Shell on Timber Cradle (shell_46cm_type91_ap)
+# ~0.76m wide x 2.04m long x 0.68m tall | Z-up, +Y nose forward, grounded z=0.0
+# Real caliber: 460mm (r=0.23m), length ~1.95m, twin brass driving bands
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ap_steel(g) = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.28), metallic=0.72, roughness=0.38)
+def m_cap_wht(g)  = g | mat("type91_white",       color=(0.82, 0.81, 0.78), metallic=0.20, roughness=0.45)
+def m_band_red(g) = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.14), metallic=0.24, roughness=0.48)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.28)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.44, 0.31, 0.18), metallic=0.00, roughness=0.86)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.44)
+
+# Shell center height: cradle rail 0.10m + saddle bed -> shell axis at z = 0.42m
+# So shell bottom is at z = 0.42 - 0.23 = 0.19m
+
+# 1. Heavy timber cradle (grounded cleanly at z=0.0)
+_skid_l = box(0.14, 1.56, 0.10, at=(-0.28, -0.10, 0.05)) | bevel("all", 0.012, segs=1)
+_skid_r = box(0.14, 1.56, 0.10, at=( 0.28, -0.10, 0.05)) | bevel("all", 0.012, segs=1)
+_tie_f  = box(0.74, 0.14, 0.08, at=(0.0,  0.46, 0.04)) | bevel("all", 0.01, segs=1)
+_tie_r  = box(0.74, 0.14, 0.08, at=(0.0, -0.66, 0.04)) | bevel("all", 0.01, segs=1)
+_tie_m  = box(0.74, 0.12, 0.08, at=(0.0, -0.10, 0.04)) | bevel("all", 0.01, segs=1)
+
+# Chock blocks flanking the shell body (rear & front saddles)
+_saddle_f_l = box(0.19, 0.16, 0.28, at=(-0.24, 0.32, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_f_r = box(0.19, 0.16, 0.28, at=( 0.24, 0.32, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_f_c = box(0.32, 0.16, 0.12, at=(0.0, 0.32, 0.14))
+_saddle_r_l = box(0.19, 0.16, 0.28, at=(-0.24, -0.52, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_r_r = box(0.19, 0.16, 0.28, at=( 0.24, -0.52, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_r_c = box(0.32, 0.16, 0.12, at=(0.0, -0.52, 0.14))
+
+cradle_base = (_skid_l | add(_skid_r) | add(_tie_f) | add(_tie_r) | add(_tie_m)
+    | add(_saddle_f_l) | add(_saddle_f_r) | add(_saddle_f_c)
+    | add(_saddle_r_l) | add(_saddle_r_r) | add(_saddle_r_c)
+    | align_z0() | m_wood())
+
+# 2. Forged iron retention straps & corner plates on cradle
+_strap_f = torus(0.246, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(0.0,  0.32, 0.42) | m_iron()
+_strap_r = torus(0.246, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -0.52, 0.42) | m_iron()
+_bolt_fl = cyl(0.018, 0.08, segs=10, z0=0.06, at=(-0.28,  0.46, 0.0)) | m_iron()
+_bolt_fr = cyl(0.018, 0.08, segs=10, z0=0.06, at=( 0.28,  0.46, 0.0)) | m_iron()
+_bolt_rl = cyl(0.018, 0.08, segs=10, z0=0.06, at=(-0.28, -0.66, 0.0)) | m_iron()
+_bolt_rr = cyl(0.018, 0.08, segs=10, z0=0.06, at=( 0.28, -0.66, 0.0)) | m_iron()
+_lift_l  = box(0.04, 0.12, 0.09, at=(-0.33, 0.46, 0.12)) | m_iron()
+_lift_r  = box(0.04, 0.12, 0.09, at=( 0.33, 0.46, 0.12)) | m_iron()
+cradle_hardware = (_strap_f | add(_strap_r)
+    | add(_bolt_fl) | add(_bolt_fr) | add(_bolt_rl) | add(_bolt_rr)
+    | add(_lift_l) | add(_lift_r))
+
+# 3. 46cm Type 91 AP shell body (revolved profile, oriented with nose pointing +Y)
+# Local profile along +Z: boat tail (-0.98..-0.86), cylindrical body (-0.86..0.14),
+# ogive taper (0.14..0.72), ballistic cap tip (0.72..0.97)
+_body_prof = [
+    (0.0, -0.96),
+    (0.185, -0.96),
+    (0.228, -0.84),
+    (0.230,  0.12),
+    (0.222,  0.26),
+    (0.200,  0.42),
+    (0.168,  0.56),
+    (0.126,  0.69),
+    (0.082,  0.80),
+    (0.0,  0.80),
+]
+_body_raw = revolve(_body_prof, segs=32) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_ap_steel()
+# Base plate plug detail
+_base_plug = cyl(0.11, 0.04, segs=20, z0=-0.99, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_iron()
+shell_body = _body_raw | add(_base_plug)
+
+# 4. White ballistic windshield nose cap & red identification stripe
+_cap_prof = [
+    (0.0, 0.78),
+    (0.090, 0.78),
+    (0.072, 0.85),
+    (0.044, 0.92),
+    (0.018, 0.965),
+    (0.0, 0.975),
+]
+_nose_cap = revolve(_cap_prof, segs=28) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_cap_wht()
+_id_stripe = cyl(0.233, 0.07, segs=32, z0=0.02, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_band_red()
+nose_cap = _nose_cap | add(_id_stripe)
+
+# 5. Twin machined naval brass driving/rotating bands near shell base
+_db_1 = cyl(0.239, 0.068, segs=32, z0=-0.77, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_brass()
+_db_2 = cyl(0.239, 0.052, segs=32, z0=-0.65, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_brass()
+_db_ridge1 = torus(0.239, 0.009, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, -0.736, 0.42) | m_brass()
+_db_ridge2 = torus(0.239, 0.009, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, -0.624, 0.42) | m_brass()
+_bourrelet = cyl(0.234, 0.04, segs=32, z0=0.14, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_brass()
+driving_bands = _db_1 | add(_db_2) | add(_db_ridge1) | add(_db_ridge2) | add(_bourrelet)
+
+assert grounded(cradle_base, z=0.0), "cradle_base must rest on z=0.0"

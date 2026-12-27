@@ -1,0 +1,92 @@
+# Primer Canister Wooden — IJN Naval Ordnance Depot
+# Small wooden canister crate with brass nameplate for powder primers
+# Z-up, +Y front, grounded at z=0.0
+units("m")
+
+# Palette
+def m_wood(s)       = s | mat("wood_timber", color=(0.44, 0.30, 0.17), metallic=0.04, roughness=0.76)
+def m_wood_dark(s)  = s | mat("wood_timber_dark", color=(0.30, 0.20, 0.11), metallic=0.04, roughness=0.80)
+def m_iron(s)       = s | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.46)
+def m_brass(s)      = s | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.90, roughness=0.28)
+def m_grey(s)       = s | mat("kure_naval_grey", color=(0.32, 0.35, 0.38), metallic=0.55, roughness=0.54)
+
+# Dimensions: 0.58 m (X) x 0.34 m (Y) x 0.28 m (Z)
+# Bottom skid battens: z = 0.000 to 0.024
+# Main body: z = 0.024 to 0.220
+# Hinged lid: z = 0.220 to 0.280
+
+box_base = add([
+    # Two bottom skid runners
+    box(0.540, 0.056, 0.024, at=(0, -0.112, 0.012)) | bevel("all", 0.004),
+    box(0.540, 0.056, 0.024, at=(0,  0.112, 0.012)) | bevel("all", 0.004),
+    # Main wooden crate shell (hollowed slightly at top rim)
+    box(0.560, 0.320, 0.196, at=(0, 0, 0.122)) | bevel("all", 0.006),
+    # Subtle plank seam moldings on front/back
+    box(0.564, 0.006, 0.012, at=(0,  0.160, 0.122)),
+    box(0.564, 0.006, 0.012, at=(0, -0.160, 0.122)),
+]) | cut([
+    # Shallow interior cavity so lid looks functional
+    box(0.504, 0.264, 0.040, at=(0, 0, 0.205)),
+]) | align_z0() | m_wood()
+
+# Corner cleats / dark wood trim bands
+wood_trim = add([
+    box(0.028, 0.332, 0.194, at=(-0.278, 0, 0.121)) | bevel("all", 0.004),
+    box(0.028, 0.332, 0.194, at=( 0.278, 0, 0.121)) | bevel("all", 0.004),
+]) | m_wood_dark()
+
+# Hinged lid (separate animation node: hatch_lid)
+hatch_lid = add([
+    box(0.580, 0.340, 0.042, at=(0, 0, 0.241)) | bevel("all", 0.006),
+    # Raised top panel framed by bevel
+    box(0.500, 0.260, 0.016, at=(0, 0, 0.268)) | bevel("all", 0.005),
+    # Two lid reinforcement battens
+    box(0.036, 0.336, 0.018, at=(-0.200, 0, 0.269)) | bevel("all", 0.003),
+    box(0.036, 0.336, 0.018, at=( 0.200, 0, 0.269)) | bevel("all", 0.003),
+]) | m_wood()
+
+# Brass nameplate on front (+Y) face + seal tag
+brass_label = add([
+    # Front outer frame plate
+    box(0.180, 0.010, 0.072, at=(0, 0.165, 0.132)) | bevel("all", 0.003),
+    # Raised stencil strip inside
+    box(0.146, 0.006, 0.014, at=(0, 0.171, 0.145)),
+    box(0.118, 0.006, 0.010, at=(0, 0.171, 0.120)),
+    # Four corner rivets
+    cyl(0.005, 0.008, segs=12, axis=y, at=(-0.078, 0.168, 0.158)),
+    cyl(0.005, 0.008, segs=12, axis=y, at=( 0.078, 0.168, 0.158)),
+    cyl(0.005, 0.008, segs=12, axis=y, at=(-0.078, 0.168, 0.106)),
+    cyl(0.005, 0.008, segs=12, axis=y, at=( 0.078, 0.168, 0.106)),
+    # Top brass primer classification disc
+    cyl(0.028, 0.006, segs=20, z0=0.275, at=(0, 0, 0)),
+]) | m_brass()
+
+# Forged iron hardware: corner straps, front latches, rear hinges, side handles
+iron_fittings = add([
+    # Corner straps (4 corners, front & back)
+    box(0.044, 0.008, 0.028, at=(-0.270,  0.163, 0.042)),
+    box(0.044, 0.008, 0.028, at=( 0.270,  0.163, 0.042)),
+    box(0.044, 0.008, 0.028, at=(-0.270,  0.163, 0.200)),
+    box(0.044, 0.008, 0.028, at=( 0.270,  0.163, 0.200)),
+    box(0.044, 0.008, 0.028, at=(-0.270, -0.163, 0.042)),
+    box(0.044, 0.008, 0.028, at=( 0.270, -0.163, 0.042)),
+    box(0.044, 0.008, 0.028, at=(-0.270, -0.163, 0.200)),
+    box(0.044, 0.008, 0.028, at=( 0.270, -0.163, 0.200)),
+    # Front twin draw latches
+    box(0.028, 0.016, 0.064, at=(-0.165, 0.169, 0.214)) | bevel("all", 0.003),
+    box(0.028, 0.016, 0.064, at=( 0.165, 0.169, 0.214)) | bevel("all", 0.003),
+    box(0.036, 0.020, 0.016, at=(-0.165, 0.172, 0.186)) | bevel("all", 0.002),
+    box(0.036, 0.020, 0.016, at=( 0.165, 0.172, 0.186)) | bevel("all", 0.002),
+    # Rear barrel hinges
+    cyl(0.010, 0.064, segs=14, axis=x, at=(-0.212, -0.166, 0.222)),
+    cyl(0.010, 0.064, segs=14, axis=x, at=( 0.148, -0.166, 0.222)),
+    # Side carrying handle brackets & drop bars (centered at y=0)
+    box(0.016, 0.140, 0.028, at=(-0.296, 0, 0.148)) | bevel("all", 0.003),
+    box(0.016, 0.140, 0.028, at=( 0.296, 0, 0.148)) | bevel("all", 0.003),
+    cyl(0.008, 0.116, segs=12, z0=-0.058) | rot(90, 0, 0) | move(-0.312, 0, 0.126),
+    cyl(0.008, 0.116, segs=12, z0=-0.058) | rot(90, 0, 0) | move( 0.312, 0, 0.126),
+    box(0.022, 0.012, 0.034, at=(-0.304, -0.052, 0.138)),
+    box(0.022, 0.012, 0.034, at=(-0.304,  0.052, 0.138)),
+    box(0.022, 0.012, 0.034, at=( 0.304, -0.052, 0.138)),
+    box(0.022, 0.012, 0.034, at=( 0.304,  0.052, 0.138)),
+]) | m_iron()

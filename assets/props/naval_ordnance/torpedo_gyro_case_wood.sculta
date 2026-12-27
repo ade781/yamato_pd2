@@ -1,0 +1,91 @@
+# Precision Wooden Storage Case for Torpedo Gyroscope Assembly
+# Grounded at z=0.0, front latch facing +Y, animated node: hatch_lid
+
+units("m")
+
+def m_wood(g)   = g | mat("wood_timber",        color=(0.40, 0.27, 0.15), metallic=0.0,  roughness=0.72)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.80, 0.62, 0.26), metallic=0.90, roughness=0.26)
+def m_felt(g)   = g | mat("olive_drab",         color=(0.16, 0.26, 0.16), metallic=0.0,  roughness=0.95)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.32, 0.35, 0.38), metallic=0.78, roughness=0.38)
+
+# 1. Grounded bottom skids & precision hardwood box walls (hollowed interior cavity)
+_skid_l = box(0.08, 0.56, 0.05, at=(-0.27, 0.0, 0.025)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.08, 0.56, 0.05, at=( 0.27, 0.0, 0.025)) | bevel("all", 0.006, segs=1)
+_bottom = box(0.68, 0.56, 0.05, at=(0.0, 0.0, 0.075)) | bevel("all", 0.006, segs=1)
+_wall_f = box(0.68, 0.05, 0.34, at=(0.0,  0.255, 0.27)) | bevel("all", 0.006, segs=1)
+_wall_b = box(0.68, 0.05, 0.34, at=(0.0, -0.255, 0.27)) | bevel("all", 0.006, segs=1)
+_wall_l = box(0.05, 0.46, 0.34, at=(-0.315, 0.0, 0.27)) | bevel("all", 0.006, segs=1)
+_wall_r = box(0.05, 0.46, 0.34, at=( 0.315, 0.0, 0.27)) | bevel("all", 0.006, segs=1)
+
+case_body = (
+    _skid_l | add(_skid_r) | add(_bottom)
+    | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | m_wood() | align_z0()
+)
+
+# 2. Forged iron corner straps, side carrying handles & rear hinge knuckles
+_corners = [
+    box(0.075, 0.075, 0.38, at=(sx * 0.315, sy * 0.255, 0.26))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_handle_l_bar = cyl(0.014, 0.20, segs=12, axis=y, at=(-0.365, 0.0, 0.29))
+_handle_r_bar = cyl(0.014, 0.20, segs=12, axis=y, at=( 0.365, 0.0, 0.29))
+_handle_mounts = [
+    box(0.032, 0.045, 0.06, at=(sx * 0.35, sy * 0.09, 0.29))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_hinges = [
+    cyl(0.016, 0.09, segs=14, axis=x, at=(hx, -0.285, 0.44))
+    for hx in [-0.20, 0.20]
+]
+_latch_plate = box(0.11, 0.018, 0.09, at=(0.0, 0.284, 0.37))
+
+case_hardware = (
+    add(_corners) | add(_handle_l_bar) | add(_handle_r_bar)
+    | add(_handle_mounts) | add(_hinges) | add(_latch_plate)
+    | m_iron()
+)
+
+# 3. Brass nameplate, latch bail & corner rivets
+_nameplate = box(0.24, 0.012, 0.075, at=(0.0, 0.284, 0.22)) | bevel("all", 0.002, segs=1)
+_latch_bail = torus(0.032, 0.006, segs=8, rings=16) | rot(90, 0, 0) | move(0.0, 0.295, 0.35)
+_rivets = [
+    cyl(0.008, 0.014, segs=8, axis=y, at=(sx * 0.29, 0.285, sz))
+    for sx in [-1, 1] for sz in [0.13, 0.39]
+]
+case_brass_trim = _nameplate | add(_latch_bail) | add(_rivets) | m_brass()
+
+# 4. Olive felt interior lining & contoured circular gyroscope cushion
+_felt_base = box(0.56, 0.44, 0.08, at=(0.0, 0.0, 0.14))
+_felt_ring = torus(0.165, 0.048, segs=12, rings=28) | move(0.0, 0.0, 0.22)
+case_padding = _felt_base | add(_felt_ring) | m_felt()
+
+# 5. Precision brass gyroscope assembly nestled inside the cushion
+_gyro_base = cyl(0.13, 0.04, segs=24, axis=z, at=(0.0, 0.0, 0.20))
+_gimbal_outer = torus(0.135, 0.016, segs=12, rings=28) | move(0.0, 0.0, 0.29)
+_gimbal_inner = torus(0.105, 0.014, segs=12, rings=28) | rot(72, 0, 18) | move(0.0, 0.0, 0.29)
+_rotor = cyl(0.072, 0.052, segs=24, axis=x) | rot(0, 18, 18) | move(0.0, 0.0, 0.29)
+gyro_brass = _gyro_base | add(_gimbal_outer) | add(_gimbal_inner) | add(_rotor) | m_brass()
+
+_axle_pins = [
+    cyl(0.012, 0.30, segs=12, axis=x, at=(0.0, 0.0, 0.29)),
+    cyl(0.010, 0.24, segs=12, axis=y, at=(0.0, 0.0, 0.29)),
+]
+gyro_steel = add(_axle_pins) | m_steel()
+
+# 6. Animation node: hinged hatch_lid (pivoted open UPWARD +45 deg at rear hinge y=-0.28, z=0.44)
+_lid_panel = box(0.68, 0.56, 0.065, at=(0.0, 0.28, 0.0325)) | bevel("all", 0.008, segs=1)
+_lid_lip_f = box(0.68, 0.045, 0.04, at=(0.0, 0.538, -0.015))
+_lid_strip_l = box(0.045, 0.56, 0.016, at=(-0.29, 0.28, 0.07))
+_lid_strip_r = box(0.045, 0.56, 0.016, at=( 0.29, 0.28, 0.07))
+_lid_handle = box(0.18, 0.025, 0.038, at=(0.0, 0.28, 0.085)) | bevel("all", 0.005, segs=1)
+
+hatch_lid = (
+    _lid_panel | add(_lid_lip_f) | add(_lid_strip_l) | add(_lid_strip_r) | add(_lid_handle)
+    | m_wood()
+    | rot(45, 0, 0)
+    | move(0.0, -0.28, 0.44)
+)
+
+assert grounded(case_body, z=0.0), "torpedo_gyro_case_wood must be grounded at z=0.0"

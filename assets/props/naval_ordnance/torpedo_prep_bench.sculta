@@ -1,0 +1,114 @@
+# Torpedo Depot Preparation & Pressure-Tuning Workbench
+# Grounded at z=0.0, working front facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.35), metallic=0.66, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.44)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.15), metallic=0.0,  roughness=0.80)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.79, 0.60, 0.25), metallic=0.88, roughness=0.28)
+def m_dial(g)   = g | mat("scale_dial_ivory",   color=(0.90, 0.88, 0.80), metallic=0.04, roughness=0.38)
+def m_red(g)    = g | mat("needle_red",         color=(0.74, 0.12, 0.10), metallic=0.20, roughness=0.36)
+
+# 1. Grounded heavy welded steel leg frame, lower shelf & rear gauge backboard
+_feet = [
+    box(0.14, 0.14, 0.03, at=(sx * 1.06, sy * 0.40, 0.015))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    box(0.08, 0.08, 0.84, at=(sx * 1.06, sy * 0.40, 0.45))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_lower_shelf = box(2.18, 0.84, 0.035, at=(0.0, 0.0, 0.24)) | bevel("all", 0.005, segs=1)
+_apron_f = box(2.18, 0.04, 0.14, at=(0.0,  0.40, 0.78))
+_apron_b = box(2.18, 0.04, 0.14, at=(0.0, -0.40, 0.78))
+_apron_l = box(0.04, 0.80, 0.14, at=(-1.06, 0.0, 0.78))
+_apron_r = box(0.04, 0.80, 0.14, at=( 1.06, 0.0, 0.78))
+
+# Rear upright posts & pressure-gauge backboard panel
+_back_post_l = box(0.06, 0.06, 0.76, at=(-1.06, -0.42, 1.24))
+_back_post_r = box(0.06, 0.06, 0.76, at=( 1.06, -0.42, 1.24))
+_back_panel  = box(2.14, 0.04, 0.62, at=(0.0, -0.42, 1.26)) | bevel("all", 0.006, segs=1)
+_back_rib_l   = box(0.05, 0.07, 0.60, at=(-0.54, -0.44, 1.26))
+_back_rib_r   = box(0.05, 0.07, 0.60, at=( 0.54, -0.44, 1.26))
+_top_rail    = box(2.24, 0.09, 0.06, at=(0.0, -0.42, 1.60)) | bevel("all", 0.008, segs=1)
+
+# Under-bench dual steel drawers on +Y front right
+_drawer_1 = box(0.58, 0.44, 0.15, at=(0.68, 0.18, 0.74)) | bevel("all", 0.006, segs=1)
+_drawer_2 = box(0.58, 0.44, 0.15, at=(0.06, 0.18, 0.74)) | bevel("all", 0.006, segs=1)
+
+bench_frame = (
+    add(_feet) | add(_legs) | add(_lower_shelf)
+    | add(_apron_f) | add(_apron_b) | add(_apron_l) | add(_apron_r)
+    | add(_back_post_l) | add(_back_post_r) | add(_back_panel)
+    | add(_back_rib_l) | add(_back_rib_r) | add(_top_rail)
+    | add(_drawer_1) | add(_drawer_2)
+    | m_grey() | align_z0()
+)
+
+# 2. Thick planked hardwood butcher-block tabletop
+_top_slab = box(2.38, 0.98, 0.065, at=(0.0, 0.0, 0.8725)) | bevel("all", 0.008, segs=1)
+_backsplash = box(2.36, 0.045, 0.09, at=(0.0, -0.46, 0.945)) | bevel("all", 0.005, segs=1)
+bench_top = _top_slab | add(_backsplash) | m_wood()
+
+# 3. Cast-iron bench vise, wrench, mallet, oil can & backboard pressure manifold
+_vise_base = cyl(0.085, 0.04, segs=18, axis=z, at=(-0.82, 0.34, 0.925))
+_vise_body = box(0.14, 0.22, 0.12, at=(-0.82, 0.34, 0.99)) | bevel("all", 0.008, segs=1)
+_vise_jaw  = box(0.16, 0.045, 0.11, at=(-0.82, 0.45, 1.02))
+_vise_bar  = cyl(0.011, 0.24, segs=10, axis=x, at=(-0.82, 0.50, 0.97))
+
+# Wrench & hammer lying flat on benchtop
+_wrench_shaft = box(0.32, 0.028, 0.014, at=(-0.18, 0.14, 0.912))
+_wrench_head  = cyl(0.032, 0.016, segs=14, axis=z, at=(-0.02, 0.14, 0.912))
+_mallet_head  = cyl(0.036, 0.12, segs=16, axis=x, at=(0.24, 0.20, 0.941))
+_mallet_handle = box(0.024, 0.26, 0.020, at=(0.24, 0.06, 0.920))
+
+# High-pressure air test manifold pipe along backboard
+_pipe_main = cyl(0.020, 1.38, segs=14, axis=x, at=(0.0, -0.37, 1.12))
+_pipe_riser_l = cyl(0.016, 0.22, segs=12, axis=z, at=(-0.38, -0.37, 1.23))
+_pipe_riser_r = cyl(0.016, 0.22, segs=12, axis=z, at=( 0.38, -0.37, 1.23))
+_tool_tray = box(0.46, 0.28, 0.035, at=(0.76, 0.08, 0.922)) | bevel("all", 0.004, segs=1)
+_canister = cyl(0.09, 0.26, segs=20, axis=z, at=(-0.72, -0.06, 0.387))
+
+bench_tools_iron = (
+    _vise_base | add(_vise_body) | add(_vise_jaw) | add(_vise_bar)
+    | add(_wrench_shaft) | add(_wrench_head) | add(_mallet_head) | add(_mallet_handle)
+    | add(_pipe_main) | add(_pipe_riser_l) | add(_pipe_riser_r)
+    | add(_tool_tray) | add(_canister)
+    | m_iron()
+)
+
+# 4. Naval brass twin pressure gauge bezels, drawer pulls, regulator valve & oil can
+_gauge_l = cyl(0.115, 0.065, segs=24, axis=y, at=(-0.38, -0.36, 1.38)) | bevel("all", 0.008, segs=1)
+_gauge_r = cyl(0.115, 0.065, segs=24, axis=y, at=( 0.38, -0.36, 1.38)) | bevel("all", 0.008, segs=1)
+_bezel_l = torus(0.105, 0.012, segs=10, rings=24) | rot(90, 0, 0) | move(-0.38, -0.328, 1.38)
+_bezel_r = torus(0.105, 0.012, segs=10, rings=24) | rot(90, 0, 0) | move( 0.38, -0.328, 1.38)
+_valve_wheel = torus(0.068, 0.012, segs=10, rings=20) | rot(90, 0, 0) | move(0.0, -0.32, 1.12)
+_valve_stem  = cyl(0.018, 0.06, segs=12, axis=y, at=(0.0, -0.35, 1.12))
+_pull_1 = box(0.14, 0.032, 0.035, at=(0.68, 0.415, 0.74))
+_pull_2 = box(0.14, 0.032, 0.035, at=(0.06, 0.415, 0.74))
+_oil_can = cyl(0.048, 0.11, segs=16, axis=z, at=(0.70, 0.08, 0.995))
+_oil_spout = cyl(0.010, 0.12, segs=10, axis=z) | rot(22, 0, 0) | move(0.70, 0.10, 1.09)
+_spare_fittings = [
+    cyl(0.022, 0.04, segs=10, axis=z, at=(0.82 + i * 0.06, 0.04, 0.955))
+    for i in range(2)
+]
+_copper_coil = torus(0.09, 0.012, segs=10, rings=24) | move(0.42, -0.18, 0.917)
+
+bench_brass = (
+    _gauge_l | add(_gauge_r) | add(_bezel_l) | add(_bezel_r)
+    | add(_valve_wheel) | add(_valve_stem) | add(_pull_1) | add(_pull_2)
+    | add(_oil_can) | add(_oil_spout) | add(_spare_fittings) | add(_copper_coil)
+    | m_brass()
+)
+
+# 5. Ivory pressure gauge dial faces & red indicator needles
+_dial_l = cyl(0.096, 0.012, segs=24, axis=y, at=(-0.38, -0.326, 1.38))
+_dial_r = cyl(0.096, 0.012, segs=24, axis=y, at=( 0.38, -0.326, 1.38))
+bench_gauge_dials = _dial_l | add(_dial_r) | m_dial()
+
+_needle_l = box(0.010, 0.010, 0.082) | move(0.0, 0.0, 0.032) | rot(0, -35, 0) | move(-0.38, -0.318, 1.38)
+_needle_r = box(0.010, 0.010, 0.082) | move(0.0, 0.0, 0.032) | rot(0,  48, 0) | move( 0.38, -0.318, 1.38)
+bench_needles = _needle_l | add(_needle_r) | m_red()
+
+assert grounded(bench_frame, z=0.0), "torpedo_prep_bench must be grounded at z=0.0"

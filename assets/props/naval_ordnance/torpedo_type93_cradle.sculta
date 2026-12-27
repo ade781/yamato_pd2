@@ -1,0 +1,141 @@
+# IJN Type 93 "Long Lance" 610mm Oxygen Torpedo on Wooden/Steel Depot Cradle
+# Z-up, +Y forward (warhead nose at +Y, propeller tail at -Y), grounded at z=0.0
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",     color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.40)
+def m_armor(g)  = g | mat("armor_belt_grey",     color=(0.20, 0.22, 0.25), metallic=0.78, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",    color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.50)
+def m_red(g)    = g | mat("hull_oxide_red",      color=(0.56, 0.14, 0.11), metallic=0.22, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.80, 0.62, 0.25), metallic=0.90, roughness=0.26)
+def m_timber(g) = g | mat("wood_timber",         color=(0.38, 0.26, 0.16), metallic=0.0,  roughness=0.86)
+
+# 1. Steel depot cradle base (grounded at z=0.0)
+_skid_l = box(0.18, 4.90, 0.14, at=(-0.48, 0.0, 0.07))
+_skid_r = box(0.18, 4.90, 0.14, at=( 0.48, 0.0, 0.07))
+_cross_f = box(1.22, 0.22, 0.14, at=(0.0,  1.95, 0.07))
+_cross_m = box(1.22, 0.22, 0.14, at=(0.0,  0.00, 0.07))
+_cross_r = box(1.22, 0.22, 0.14, at=(0.0, -1.95, 0.07))
+
+_gussets = [
+    box(0.28, 0.30, 0.03, at=(sx * 0.48, sy, 0.155))
+    for sx in [-1, 1] for sy in [-1.95, 0.00, 1.95]
+]
+
+# Vertical cheek plates & angled side struts supporting timber saddles
+_cheeks = [
+    box(0.12, 0.22, 0.56, at=(sx * 0.48, sy, 0.42))
+    for sx in [-1, 1] for sy in [-1.95, 0.00, 1.95]
+]
+_side_struts = [
+    box(0.08, 0.10, 0.46) | rot(0, sx * 24, 0) | move(sx * 0.37, sy, 0.36)
+    for sx in [-1, 1] for sy in [-1.95, 0.00, 1.95]
+]
+_tie_bar_l = box(0.07, 4.20, 0.07, at=(-0.48, 0.0, 0.34))
+_tie_bar_r = box(0.07, 4.20, 0.07, at=( 0.48, 0.0, 0.34))
+
+cradle_steel = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_m) | add(_cross_r)
+    | add(_gussets) | add(_cheeks) | add(_side_struts)
+    | add(_tie_bar_l) | add(_tie_bar_r)
+    | m_steel()
+)
+
+# 2. Timber V-chock saddle pads hugging torpedo belly (centerline z=0.88, r=0.305)
+def make_saddle(sy) = (
+    box(0.96, 0.26, 0.34, at=(0.0, sy, 0.31))
+    | add(box(0.32, 0.26, 0.36) | rot(0,  22, 0) | move(-0.34, sy, 0.52))
+    | add(box(0.32, 0.26, 0.36) | rot(0, -22, 0) | move( 0.34, sy, 0.52))
+)
+cradle_timber = make_saddle(-1.95) | add(make_saddle(0.00)) | add(make_saddle(1.95)) | m_timber()
+
+# 3. Forged iron hold-down straps & corner tie-down eyebolts
+_strap_f = torus(0.322, 0.022, segs=28, rings=10) | rot(90, 0, 0) | move(0.0,  1.95, 0.88)
+_strap_r = torus(0.322, 0.022, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -1.95, 0.88)
+_strap_legs = [
+    box(0.04, 0.06, 0.42, at=(sx * 0.35, sy, 0.72))
+    for sx in [-1, 1] for sy in [-1.95, 1.95]
+]
+cradle_iron = _strap_f | add(_strap_r) | add(_strap_legs) | m_iron()
+
+# 4. Type 93 610mm Long Lance Torpedo (centerline z=0.88, axis +Y, total ~7.20m)
+# Warhead nose at +Y (red ogive), mid body air flask (grey), tapered tail (-Y)
+_warhead_profile = [
+    (0.000,  3.56),
+    (0.085,  3.52),
+    (0.170,  3.40),
+    (0.240,  3.22),
+    (0.288,  2.98),
+    (0.305,  2.72),
+    (0.305,  2.10),
+    (0.000,  2.10)
+]
+_warhead = revolve(_warhead_profile, segs=28) | rot(-90, 0, 0) | move(0.0, 0.0, 0.88)
+torpedo_warhead = _warhead | m_red()
+
+_body_profile = [
+    (0.000,  2.10),
+    (0.305,  2.10),
+    (0.305, -1.45),
+    (0.285, -1.95),
+    (0.235, -2.42),
+    (0.165, -2.84),
+    (0.095, -3.14),
+    (0.065, -3.28),
+    (0.000, -3.28)
+]
+torpedo_body = revolve(_body_profile, segs=28) | rot(-90, 0, 0) | move(0.0, 0.0, 0.88) | m_grey()
+
+# Dark armor joint collars, lifting lugs, and cruciform tail fins
+_band_1 = cyl(0.312, 0.07, segs=28, axis=y, at=(0.0,  2.10, 0.88))
+_band_2 = cyl(0.312, 0.06, segs=28, axis=y, at=(0.0,  0.58, 0.88))
+_band_3 = cyl(0.312, 0.06, segs=28, axis=y, at=(0.0, -0.95, 0.88))
+_fin_v_top = extrude2d([(-0.018, 0.0), (0.018, 0.0), (0.014, 0.28), (-0.014, 0.28)], -0.46, 0.14) | rot(90, 0, 0) | move(0.0, -3.02, 0.96)
+_fin_v_bot = extrude2d([(-0.018, 0.0), (0.018, 0.0), (0.014, 0.28), (-0.014, 0.28)], -0.46, 0.14) | rot(90, 0, 0) | rot(0, 180, 0) | move(0.0, -3.02, 0.80)
+_fin_h_l   = extrude2d([(-0.018, 0.0), (0.018, 0.0), (0.014, 0.28), (-0.014, 0.28)], -0.46, 0.14) | rot(90, 0, 0) | rot(0,  90, 0) | move(-0.08, -3.02, 0.88)
+_fin_h_r   = extrude2d([(-0.018, 0.0), (0.018, 0.0), (0.014, 0.28), (-0.014, 0.28)], -0.46, 0.14) | rot(90, 0, 0) | rot(0, -90, 0) | move( 0.08, -3.02, 0.88)
+_fin_ring  = torus(0.32, 0.022, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -3.14, 0.88)
+_rudder_t  = box(0.022, 0.12, 0.20, at=(0.0, -3.28, 1.07))
+_rudder_b  = box(0.022, 0.12, 0.20, at=(0.0, -3.28, 0.69))
+torpedo_fins = (
+    _band_1 | add(_band_2) | add(_band_3)
+    | add(_fin_v_top) | add(_fin_v_bot) | add(_fin_h_l) | add(_fin_h_r)
+    | add(_fin_ring) | add(_rudder_t) | add(_rudder_b)
+    | m_armor()
+)
+
+# Brass contact pistol fuze tip, cradle bolts, lifting rings & front stencil plaque
+_fuze_tip = cyl(0.048, 0.10, segs=16, axis=y, at=(0.0, 3.60, 0.88))
+_fuze_pin = cyl(0.014, 0.12, segs=10, axis=y, at=(0.0, 3.66, 0.88))
+_bolts = [
+    cyl(0.020, 0.05, segs=6, axis=z, at=(sx * 0.48, sy, 0.17))
+    for sx in [-1, 1] for sy in [-2.12, -1.78, -0.18, 0.18, 1.78, 2.12]
+]
+_clamp_bolts = [
+    cyl(0.020, 0.06, segs=6, axis=x, at=(sx * 0.37, sy, 0.82))
+    for sx in [-1, 1] for sy in [-1.95, 1.95]
+]
+_plaque = box(0.46, 0.025, 0.10, at=(0.0, 2.07, 0.07))
+_lug_f = torus(0.045, 0.012, segs=18, rings=8) | rot(0, 90, 0) | move(0.0,  1.25, 1.21)
+_lug_r = torus(0.045, 0.012, segs=18, rings=8) | rot(0, 90, 0) | move(0.0, -0.55, 1.21)
+torpedo_brass = (
+    _fuze_tip | add(_fuze_pin) | add(_bolts) | add(_clamp_bolts)
+    | add(_plaque) | add(_lug_f) | add(_lug_r)
+    | m_brass()
+)
+
+# 5. Animated node: brass contra-rotating propeller assembly at tail (-Y)
+_prop_hub = cyl(0.056, 0.24, segs=16, axis=y, at=(0.0, -3.40, 0.88))
+def make_blade(ang, py) = (
+    box(0.075, 0.016, 0.24)
+    | rot(0, 0, 26)
+    | move(0.0, 0.0, 0.12)
+    | rot(0, ang, 0)
+    | move(0.0, py, 0.88)
+)
+_blades = (
+    make_blade(  0, -3.35) | add(make_blade( 90, -3.35)) | add(make_blade(180, -3.35)) | add(make_blade(270, -3.35))
+    | add(make_blade( 45, -3.47)) | add(make_blade(135, -3.47)) | add(make_blade(225, -3.47)) | add(make_blade(315, -3.47))
+)
+propeller = _prop_hub | add(_blades) | m_brass()

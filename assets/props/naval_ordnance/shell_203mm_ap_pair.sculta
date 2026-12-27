@@ -1,0 +1,59 @@
+# ==============================================================================
+# Pair of 203mm Cruiser AP Shells on Wooden Pallet (shell_203mm_ap_pair)
+# ~0.72m wide x 1.04m long x 0.36m tall | Z-up, +Y noses forward, grounded z=0.0
+# Real caliber: 203mm (r=0.1015m), length ~0.91m each
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ap_steel(g) = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.38)
+def m_cap_wht(g)  = g | mat("type91_white",       color=(0.84, 0.83, 0.80), metallic=0.16, roughness=0.44)
+def m_band_red(g) = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.14), metallic=0.22, roughness=0.46)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.28)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.45, 0.32, 0.19), metallic=0.00, roughness=0.86)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.44)
+
+# 1. Slatted timber pallet with chocks (grounded cleanly at z=0.0)
+_skid_l = box(0.09, 0.96, 0.06, at=(-0.28, 0.0, 0.03)) | bevel("all", 0.006, segs=1)
+_skid_c = box(0.09, 0.96, 0.06, at=( 0.00, 0.0, 0.03)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.09, 0.96, 0.06, at=( 0.28, 0.0, 0.03)) | bevel("all", 0.006, segs=1)
+_deck1  = box(0.70, 0.20, 0.036, at=(0.0, -0.34, 0.078)) | bevel("all", 0.005, segs=1)
+_deck2  = box(0.70, 0.20, 0.036, at=(0.0,  0.00, 0.078)) | bevel("all", 0.005, segs=1)
+_deck3  = box(0.70, 0.20, 0.036, at=(0.0,  0.34, 0.078)) | bevel("all", 0.005, segs=1)
+
+# Side & center wooden chocks keeping the two 203mm shells separated and snug
+_chk_fl = box(0.08, 0.11, 0.13, at=(-0.29,  0.20, 0.155)) | bevel("all", 0.008, segs=1)
+_chk_fc = box(0.09, 0.11, 0.13, at=( 0.00,  0.20, 0.155)) | bevel("all", 0.008, segs=1)
+_chk_fr = box(0.08, 0.11, 0.13, at=( 0.29,  0.20, 0.155)) | bevel("all", 0.008, segs=1)
+_chk_rl = box(0.08, 0.11, 0.13, at=(-0.29, -0.22, 0.155)) | bevel("all", 0.008, segs=1)
+_chk_rc = box(0.09, 0.11, 0.13, at=( 0.00, -0.22, 0.155)) | bevel("all", 0.008, segs=1)
+_chk_rr = box(0.08, 0.11, 0.13, at=( 0.29, -0.22, 0.155)) | bevel("all", 0.008, segs=1)
+
+pallet_base = (_skid_l | add(_skid_c) | add(_skid_r)
+    | add(_deck1) | add(_deck2) | add(_deck3)
+    | add(_chk_fl) | add(_chk_fc) | add(_chk_fr)
+    | add(_chk_rl) | add(_chk_rc) | add(_chk_rr)
+    | align_z0() | m_wood())
+
+# 2. Shell profiles (radius 0.1015m, length 0.91m, centered at shell axis z=0.198)
+_p203_body = [(0.0, -0.45), (0.086, -0.45), (0.101, -0.39), (0.102, 0.07), (0.096, 0.16), (0.080, 0.26), (0.056, 0.35), (0.038, 0.39), (0.0, 0.39)]
+_p203_cap  = [(0.0, 0.37), (0.044, 0.37), (0.030, 0.42), (0.012, 0.455), (0.0, 0.462)]
+
+def make_203_body(x_pos) = revolve(_p203_body, segs=24) | rot(-90, 0, 0) | move(x_pos, 0.0, 0.198) | m_ap_steel()
+def make_203_cap(x_pos)  = revolve(_p203_cap, segs=20) | rot(-90, 0, 0) | move(x_pos, 0.0, 0.198) | m_cap_wht()
+def make_203_id(x_pos)   = cyl(0.104, 0.036, segs=24, z0=0.02, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(x_pos, 0.0, 0.198) | m_band_red()
+def make_203_bands(x_pos) = (cyl(0.107, 0.038, segs=24, z0=-0.35, at=(0.0, 0.0, 0.0)) | add(cyl(0.107, 0.028, segs=24, z0=-0.29, at=(0.0, 0.0, 0.0)))) | rot(-90, 0, 0) | move(x_pos, 0.0, 0.198) | m_brass()
+
+shells_body = make_203_body(-0.155) | add(make_203_body(0.155))
+shells_caps = make_203_cap(-0.155) | add(make_203_cap(0.155)) | add(make_203_id(-0.155)) | add(make_203_id(0.155))
+driving_bands = make_203_bands(-0.155) | add(make_203_bands(0.155))
+
+# 3. Iron hold-down straps wrapping each shell on pallet
+_st_l1 = torus(0.109, 0.010, segs=24, rings=8) | rot(90, 0, 0) | move(-0.155,  0.20, 0.198) | m_iron()
+_st_l2 = torus(0.109, 0.010, segs=24, rings=8) | rot(90, 0, 0) | move(-0.155, -0.22, 0.198) | m_iron()
+_st_r1 = torus(0.109, 0.010, segs=24, rings=8) | rot(90, 0, 0) | move( 0.155,  0.20, 0.198) | m_iron()
+_st_r2 = torus(0.109, 0.010, segs=24, rings=8) | rot(90, 0, 0) | move( 0.155, -0.22, 0.198) | m_iron()
+iron_straps = _st_l1 | add(_st_l2) | add(_st_r1) | add(_st_r2)
+
+assert grounded(pallet_base, z=0.0), "pallet_base must rest on z=0.0"

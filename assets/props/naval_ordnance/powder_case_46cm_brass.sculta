@@ -1,0 +1,84 @@
+# 46cm Sealed Brass/Steel Powder Storage Canister (powder_case_46cm_brass)
+# Vertical cylindrical hermetically sealed magazine canister with hinged cover
+# Coordinate convention: Z-up, +Y forward (locking clasp & stencil plate), -Y rear (hinge)
+# Animation node: hatch_lid (hinged cover lid pivoting at rear edge)
+
+units("m")
+
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_brass_dark(g) = g | mat("naval_brass_aged", color=(0.56, 0.43, 0.18), metallic=0.84, roughness=0.40)
+def m_steel(g) = g | mat("kure_naval_grey", color=(0.30, 0.33, 0.36), metallic=0.68, roughness=0.48)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.52)
+def m_placard(g) = g | mat("placard_cream", color=(0.82, 0.80, 0.72), metallic=0.04, roughness=0.68)
+def m_red(g) = g | mat("hull_oxide_red", color=(0.62, 0.16, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Base chime foot ring & main cylindrical canister body (grounded z=0.0)
+_base_disc = cyl(0.278, 0.036, segs=32) | bevel("all", 0.006, segs=1) | move(0.0, 0.0, 0.018)
+_main_drum = cyl(0.262, 0.62, segs=32) | move(0.0, 0.0, 0.33)
+_neck_collar = cyl(0.272, 0.038, segs=32) | bevel("all", 0.006, segs=1) | move(0.0, 0.0, 0.625)
+case_body = _base_disc | add(_main_drum) | add(_neck_collar) | align_z0() | m_brass()
+
+# 2. Structural steel reinforcement hoops & upper/lower chime bands
+_hoop_bot = torus(0.268, 0.016, rings=32) | move(0.0, 0.0, 0.075)
+_hoop_mid1 = torus(0.266, 0.014, rings=32) | move(0.0, 0.0, 0.25)
+_hoop_mid2 = torus(0.266, 0.014, rings=32) | move(0.0, 0.0, 0.43)
+_hoop_top = torus(0.270, 0.016, rings=32) | move(0.0, 0.0, 0.595)
+case_hoops = _hoop_bot | add(_hoop_mid1) | add(_hoop_mid2) | add(_hoop_top) | m_brass_dark()
+
+# 3. Side carrying handles (+X and -X), rear hinge base (-Y), front latch base (+Y)
+_h_brk_l1 = box(0.036, 0.055, 0.045, at=(-0.272, 0.07, 0.36))
+_h_brk_l2 = box(0.036, 0.055, 0.045, at=(-0.272, -0.07, 0.36))
+_h_bar_l = cyl(0.014, 0.17, segs=14) | rot(90, 0, 0) | move(-0.305, 0.0, 0.36)
+_h_arm_l1 = box(0.048, 0.024, 0.024, at=(-0.285, 0.07, 0.36))
+_h_arm_l2 = box(0.048, 0.024, 0.024, at=(-0.285, -0.07, 0.36))
+
+_h_brk_r1 = box(0.036, 0.055, 0.045, at=(0.272, 0.07, 0.36))
+_h_brk_r2 = box(0.036, 0.055, 0.045, at=(0.272, -0.07, 0.36))
+_h_bar_r = cyl(0.014, 0.17, segs=14) | rot(90, 0, 0) | move(0.305, 0.0, 0.36)
+_h_arm_r1 = box(0.048, 0.024, 0.024, at=(0.285, 0.07, 0.36))
+_h_arm_r2 = box(0.048, 0.024, 0.024, at=(0.285, -0.07, 0.36))
+
+# Rear hinge base bracket (at -Y)
+_hinge_base = box(0.11, 0.042, 0.072, at=(0.0, -0.278, 0.618)) | bevel("all", 0.005, segs=1)
+_hinge_pin = cyl(0.015, 0.14, segs=16) | rot(0, 90, 0) | move(0.0, -0.292, 0.648)
+
+# Front locking clasp bracket (at +Y)
+_clasp_base = box(0.078, 0.034, 0.088, at=(0.0, 0.274, 0.578)) | bevel("all", 0.005, segs=1)
+_clasp_bail = box(0.052, 0.022, 0.078, at=(0.0, 0.294, 0.606))
+_clasp_lever = box(0.042, 0.028, 0.095, at=(0.0, 0.304, 0.548)) | bevel("all", 0.004, segs=1)
+
+# Secondary side dog clamps (+X/-X rim)
+_dog_l = box(0.032, 0.046, 0.068, at=(-0.278, 0.0, 0.625))
+_dog_r = box(0.032, 0.046, 0.068, at=(0.278, 0.0, 0.625))
+
+case_hardware = (
+    _h_brk_l1 | add(_h_brk_l2) | add(_h_bar_l) | add(_h_arm_l1) | add(_h_arm_l2)
+    | add(_h_brk_r1) | add(_h_brk_r2) | add(_h_bar_r) | add(_h_arm_r1) | add(_h_arm_r2)
+    | add(_hinge_base) | add(_hinge_pin)
+    | add(_clasp_base) | add(_clasp_bail) | add(_clasp_lever)
+    | add(_dog_l) | add(_dog_r)
+    | m_iron()
+)
+
+# 4. Front stenciled placard plate & red 46cm ordnance stripe
+stencil_plate = box(0.18, 0.012, 0.095, at=(0.0, 0.264, 0.34)) | bevel("all", 0.003, segs=1) | m_placard()
+ordnance_stripe = cyl(0.265, 0.032, segs=32) | move(0.0, 0.0, 0.515) | m_red()
+
+# 5. Hinged top cover lid (animation node: hatch_lid)
+_lid_flange = cyl(0.284, 0.032, segs=32) | bevel("all", 0.006, segs=1) | move(0.0, 0.0, 0.658)
+_lid_dome = cyl(0.248, 0.028, segs=32) | bevel("all", 0.012, segs=2) | move(0.0, 0.0, 0.684)
+_lid_rib_x = box(0.42, 0.032, 0.024, at=(0.0, 0.0, 0.696)) | bevel("all", 0.004, segs=1)
+_lid_rib_y = box(0.032, 0.42, 0.024, at=(0.0, 0.0, 0.696)) | bevel("all", 0.004, segs=1)
+_lid_hinge_arm = box(0.072, 0.056, 0.030, at=(0.0, -0.278, 0.658))
+_lid_latch_lip = box(0.058, 0.038, 0.028, at=(0.0, 0.284, 0.654))
+_lid_brass = _lid_flange | add(_lid_dome) | add(_lid_rib_x) | add(_lid_rib_y) | add(_lid_hinge_arm) | add(_lid_latch_lip) | m_brass()
+
+# Central locking wheel / T-handle on top of lid
+_knob_stem = cyl(0.026, 0.042, segs=16) | move(0.0, 0.0, 0.716)
+_knob_bar = cyl(0.014, 0.16, segs=14) | rot(0, 90, 0) | move(0.0, 0.0, 0.734)
+_knob_wheel = torus(0.072, 0.011, rings=24) | move(0.0, 0.0, 0.734)
+_lid_iron = _knob_stem | add(_knob_bar) | add(_knob_wheel) | m_iron()
+
+hatch_lid = _lid_brass | add(_lid_iron)
+
+assert grounded(case_body, z=0.0)

@@ -1,0 +1,79 @@
+# Compartmentalized Wooden Fuze Box & Brass Shell Fuzes (fuze_box_brass_tray)
+# Open 4x2 divided naval timber transit tray holding 8 machined brass artillery fuzes
+# Grounded cleanly at z=0.0, facing +Y (front brass latch plates & ID placard)
+
+units("m")
+
+def m_wood(g) = g | mat("teak_deck_wood", color=(0.45, 0.33, 0.21), metallic=0.02, roughness=0.80)
+def m_wood_div(g) = g | mat("wood_divider_light", color=(0.58, 0.45, 0.28), metallic=0.02, roughness=0.78)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.52)
+def m_copper(g) = g | mat("fuze_copper_band", color=(0.64, 0.34, 0.18), metallic=0.86, roughness=0.34)
+def m_placard(g) = g | mat("placard_cream", color=(0.84, 0.81, 0.72), metallic=0.04, roughness=0.66)
+def m_red(g) = g | mat("hull_oxide_red", color=(0.64, 0.15, 0.13), metallic=0.06, roughness=0.62)
+
+# Box footprint: 0.78m W x 0.44m D x 0.21m H
+# 1. Bottom cleats, floor plank, and 4 thick timber walls (grounded z=0.0)
+_cleat_l = box(0.065, 0.42, 0.026, at=(-0.31, 0.0, 0.013)) | bevel("all", 0.004, segs=1)
+_cleat_r = box(0.065, 0.42, 0.026, at=(0.31, 0.0, 0.013)) | bevel("all", 0.004, segs=1)
+_floor = box(0.76, 0.42, 0.028, at=(0.0, 0.0, 0.040))
+_wall_f = box(0.76, 0.032, 0.155, at=(0.0, 0.194, 0.125)) | bevel("all", 0.004, segs=1)
+_wall_b = box(0.76, 0.032, 0.155, at=(0.0, -0.194, 0.125)) | bevel("all", 0.004, segs=1)
+_wall_l = box(0.032, 0.36, 0.155, at=(-0.364, 0.0, 0.125)) | bevel("all", 0.004, segs=1)
+_wall_r = box(0.032, 0.36, 0.155, at=(0.364, 0.0, 0.125)) | bevel("all", 0.004, segs=1)
+box_shell = (
+    _cleat_l | add(_cleat_r) | add(_floor)
+    | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | align_z0() | m_wood()
+)
+
+# 2. Internal 4x2 wooden compartment dividers
+_div_long = box(0.70, 0.020, 0.125, at=(0.0, 0.0, 0.115))
+_div_t1 = box(0.020, 0.36, 0.125, at=(-0.175, 0.0, 0.115))
+_div_t2 = box(0.020, 0.36, 0.125, at=(0.0, 0.0, 0.115))
+_div_t3 = box(0.020, 0.36, 0.125, at=(0.175, 0.0, 0.115))
+box_dividers = _div_long | add(_div_t1) | add(_div_t2) | add(_div_t3) | m_wood_div()
+
+# 3. Corner iron brackets, side carry handles, front latches, rear hinge plates
+_c_fl = box(0.044, 0.044, 0.16, at=(-0.372, 0.202, 0.125))
+_c_fr = box(0.044, 0.044, 0.16, at=(0.372, 0.202, 0.125))
+_c_rl = box(0.044, 0.044, 0.16, at=(-0.372, -0.202, 0.125))
+_c_rr = box(0.044, 0.044, 0.16, at=(0.372, -0.202, 0.125))
+
+_side_bar_l = cyl(0.012, 0.18, segs=12) | rot(90, 0, 0) | move(-0.405, 0.0, 0.14)
+_side_arm_l1 = box(0.036, 0.022, 0.022, at=(-0.39, 0.075, 0.14))
+_side_arm_l2 = box(0.036, 0.022, 0.022, at=(-0.39, -0.075, 0.14))
+
+_side_bar_r = cyl(0.012, 0.18, segs=12) | rot(90, 0, 0) | move(0.405, 0.0, 0.14)
+_side_arm_r1 = box(0.036, 0.022, 0.022, at=(0.39, 0.075, 0.14))
+_side_arm_r2 = box(0.036, 0.022, 0.022, at=(0.39, -0.075, 0.14))
+
+_clasp_l = box(0.042, 0.020, 0.068, at=(-0.19, 0.214, 0.135))
+_clasp_r = box(0.042, 0.020, 0.068, at=(0.19, 0.214, 0.135))
+_hinge_l = box(0.056, 0.018, 0.052, at=(-0.22, -0.214, 0.165))
+_hinge_r = box(0.056, 0.018, 0.052, at=(0.22, -0.214, 0.165))
+
+iron_hardware = (
+    _c_fl | add(_c_fr) | add(_c_rl) | add(_c_rr)
+    | add(_side_bar_l) | add(_side_arm_l1) | add(_side_arm_l2)
+    | add(_side_bar_r) | add(_side_arm_r1) | add(_side_arm_r2)
+    | add(_clasp_l) | add(_clasp_r) | add(_hinge_l) | add(_hinge_r)
+    | m_iron()
+)
+
+# 4. Front stenciled ID label & red danger stripe
+stencil_plate = box(0.22, 0.010, 0.068, at=(0.0, 0.212, 0.125)) | m_placard()
+warning_stripe = box(0.22, 0.012, 0.018, at=(0.0, 0.213, 0.156)) | m_red()
+
+# 5. Eight machined brass artillery fuzes seated upright in the 4x2 bays (base on floor z=0.054)
+def fuze_body(px, py) = (cyl(0.054, 0.048, segs=20) | bevel("all", 0.004, segs=1) | move(0.0, 0.0, 0.078) | add(cyl(0.060, 0.020, segs=20) | move(0.0, 0.0, 0.106)) | add(cone(0.050, 0.024, 0.115, segs=20) | move(0.0, 0.0, 0.172)) | add(cyl(0.022, 0.032, segs=16) | bevel("all", 0.003, segs=1) | move(0.0, 0.0, 0.240))) | move(px, py, 0.0)
+
+def fuze_ring(px, py) = torus(0.046, 0.008, rings=20) | move(px, py, 0.132)
+
+_fxs = [-0.262, -0.088, 0.088, 0.262]
+_fys = [-0.092, 0.092]
+
+brass_fuzes = [fuze_body(fx, fy) for fx in _fxs for fy in _fys] | m_brass()
+fuze_timing_rings = [fuze_ring(fx, fy) for fx in _fxs for fy in _fys] | m_copper()
+
+assert grounded(box_shell, z=0.0)

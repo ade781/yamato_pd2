@@ -1,0 +1,92 @@
+# Red Fire Blanket Storage Box on Pedestal (~0.64m W x 0.38m D x 1.38m H)
+# Grounded at z=0.0, front facing +Y. Animation node: door_hinge
+
+red_col     = (0.76, 0.14, 0.11)
+armor_grey  = (0.19, 0.22, 0.25)
+iron_col    = (0.12, 0.14, 0.16)
+brass_col   = (0.78, 0.60, 0.26)
+yellow_col  = (0.90, 0.72, 0.14)
+canvas_col  = (0.86, 0.82, 0.74)
+
+# Heavy bolted steel pedestal legs grounded at z=0.0
+_foot_l = box(0.14, 0.34, 0.036, at=(-0.21, 0.0, 0.018)) | bevel("all", 0.005, segs=1)
+_foot_r = box(0.14, 0.34, 0.036, at=(0.21, 0.0, 0.018)) | bevel("all", 0.005, segs=1)
+_bolts = [
+    cyl(0.012, 0.020, segs=6, z0=0.032, at=(sx * 0.21, sy * 0.13, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_leg_l = box(0.056, 0.056, 0.56, at=(-0.21, -0.02, 0.31)) | bevel("all", 0.005, segs=1)
+_leg_r = box(0.056, 0.056, 0.56, at=(0.21, -0.02, 0.31)) | bevel("all", 0.005, segs=1)
+_cross_bar = box(0.44, 0.044, 0.044, at=(0.0, -0.02, 0.26))
+_top_plate = box(0.56, 0.28, 0.032, at=(0.0, 0.0, 0.595)) | bevel("all", 0.004, segs=1)
+
+pedestal_base = (
+    _foot_l | add(_foot_r) | add(_bolts) | add(_leg_l) | add(_leg_r)
+    | add(_cross_bar) | add(_top_plate)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.52)
+)
+
+# Signal red steel fire blanket enclosure (hollowed front facing +Y)
+_box_outer = box(0.58, 0.30, 0.72, at=(0.0, 0.0, 0.97)) | bevel("all", 0.008, segs=1)
+_box_cavity = box(0.50, 0.25, 0.64, at=(0.0, 0.04, 0.97))
+_rain_hood = box(0.62, 0.35, 0.034, at=(0.0, 0.02, 1.345)) | bevel("all", 0.005, segs=1)
+_shelf_in = box(0.48, 0.22, 0.024, at=(0.0, -0.01, 0.68))
+
+cabinet_red = (
+    (_box_outer | cut(_box_cavity)) | add(_rain_hood) | add(_shelf_in)
+    | mat("signal_red", color=red_col, metallic=0.28, roughness=0.40)
+)
+
+# Yellow hazard stripe bands on both sides & top front trim
+_stripe_l = box(0.012, 0.28, 0.068, at=(-0.292, 0.0, 1.21))
+_stripe_r = box(0.012, 0.28, 0.068, at=(0.292, 0.0, 1.21))
+_stripe_top = box(0.56, 0.014, 0.048, at=(0.0, 0.148, 1.28))
+
+hazard_stripes = (
+    _stripe_l | add(_stripe_r) | add(_stripe_top)
+    | mat("caution_yellow", color=yellow_col, metallic=0.06, roughness=0.42)
+)
+
+# Rolled off-white fire blanket resting inside the cabinet
+_roll_l = cyl(0.092, 0.52, segs=22, z0=0.70, at=(-0.09, -0.01, 0.0))
+_roll_r = cyl(0.092, 0.52, segs=22, z0=0.70, at=(0.09, -0.01, 0.0))
+_roll_strap = box(0.36, 0.022, 0.048, at=(0.0, 0.075, 0.96))
+fire_blanket = (
+    _roll_l | add(_roll_r) | add(_roll_strap)
+    | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+)
+
+# Brass pull-tabs/retention straps on blanket & side grab handles
+_pull_l = box(0.028, 0.016, 0.11, at=(-0.08, 0.088, 0.78))
+_pull_r = box(0.028, 0.016, 0.11, at=(0.08, 0.088, 0.78))
+_grab_l = cyl(0.012, 0.18, segs=12, z0=0.88, at=(-0.325, 0.0, 0.0))
+_grab_r = cyl(0.012, 0.18, segs=12, z0=0.88, at=(0.325, 0.0, 0.0))
+_grab_standoffs = [
+    box(0.048, 0.024, 0.022, at=(sx * 0.305, 0.0, sz))
+    for sx in [-1, 1]
+    for sz in [0.90, 1.04]
+]
+brass_trim = (
+    _pull_l | add(_pull_r) | add(_grab_l) | add(_grab_r) | add(_grab_standoffs)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Hinged red front door with viewing window showing the rolled blanket (pivots on left edge)
+_door_slab = box(0.54, 0.028, 0.68, at=(0.27, 0.0, 0.0)) | bevel("all", 0.004, segs=1)
+_door_win = box(0.36, 0.060, 0.44, at=(0.27, 0.0, 0.0))
+_hinge_t = cyl(0.014, 0.064, segs=12, z0=0.18, at=(0.0, 0.0, 0.0))
+_hinge_b = cyl(0.014, 0.064, segs=12, z0=-0.24, at=(0.0, 0.0, 0.0))
+_latch_base = box(0.036, 0.020, 0.092, at=(0.515, 0.022, 0.0))
+_latch_handle = box(0.018, 0.034, 0.064, at=(0.515, 0.044, 0.0))
+
+door_hinge = (
+    (_door_slab | cut(_door_win)) | add(_hinge_t) | add(_hinge_b)
+    | add(_latch_base) | add(_latch_handle)
+    | rot(0, 0, -16)
+    | move(-0.27, 0.155, 0.97)
+    | mat("signal_red_door", color=red_col, metallic=0.28, roughness=0.38)
+)
+
+assert grounded(pedestal_base, z=0.0), "ordnance_fire_blanket_box must sit on z=0.0"

@@ -1,0 +1,121 @@
+# Torpedo Tail Fin & Contra-Rotating Propeller Assembly Jig (Type 93 61cm scale)
+# Grounded at z=0.0, inspection/propeller end facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.65, roughness=0.52)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.25), metallic=0.88, roughness=0.28)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.26, 0.16), metallic=0.0,  roughness=0.86)
+def m_hull(g)   = g | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.74, roughness=0.40)
+
+# 1. Heavy welded steel skid base & A-frame cradle uprights (grounded at z=0.0)
+_foot_pads = [
+    box(0.22, 0.22, 0.04, at=(sx * 0.54, sy * 0.62, 0.02)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_skid_l = box(0.12, 1.40, 0.09, at=(-0.54, 0.0, 0.085)) | bevel("all", 0.01, segs=1)
+_skid_r = box(0.12, 1.40, 0.09, at=( 0.54, 0.0, 0.085)) | bevel("all", 0.01, segs=1)
+_cross_f = box(1.20, 0.11, 0.09, at=(0.0,  0.56, 0.085)) | bevel("all", 0.008, segs=1)
+_cross_m = box(1.20, 0.10, 0.08, at=(0.0, -0.05, 0.080))
+_cross_b = box(1.20, 0.11, 0.09, at=(0.0, -0.56, 0.085)) | bevel("all", 0.008, segs=1)
+
+# Rear cradle stanchions (y=-0.38, leaning inward to seat firmly under the cradle ring)
+_post_bl = box(0.09, 0.09, 0.66) | rot(0,  10, 0) | move(-0.36, -0.38, 0.40)
+_post_br = box(0.09, 0.09, 0.66) | rot(0, -10, 0) | move( 0.36, -0.38, 0.40)
+_brace_bl = box(0.07, 0.07, 0.50) | rot(36, 0, 0) | move(-0.38, -0.20, 0.30)
+_brace_br = box(0.07, 0.07, 0.50) | rot(36, 0, 0) | move( 0.38, -0.20, 0.30)
+
+# Forward tail-ring support stanchions (y=+0.34, leaning inward under front cradle ring)
+_post_fl = box(0.085, 0.085, 0.60) | rot(0,  12, 0) | move(-0.32, 0.34, 0.37)
+_post_fr = box(0.085, 0.085, 0.60) | rot(0, -12, 0) | move( 0.32, 0.34, 0.37)
+_brace_fl = box(0.065, 0.065, 0.44) | rot(-34, 0, 0) | move(-0.33, 0.18, 0.28)
+_brace_fr = box(0.065, 0.065, 0.44) | rot(-34, 0, 0) | move( 0.33, 0.18, 0.28)
+
+# Circular mounting ring jig frames holding the torpedo aft section
+_ring_rear = torus(0.36, 0.042, segs=12, rings=32) | rot(90, 0, 0) | move(0.0, -0.38, 0.90)
+_ring_front = torus(0.30, 0.036, segs=12, rings=32) | rot(90, 0, 0) | move(0.0, 0.34, 0.90)
+_tie_rail_l = box(0.06, 0.78, 0.06, at=(-0.36, -0.02, 0.84))
+_tie_rail_r = box(0.06, 0.78, 0.06, at=( 0.36, -0.02, 0.84))
+
+# Side tray shelf between skids for fin bolts
+_tray_plate = box(0.92, 0.42, 0.025, at=(0.0, -0.05, 0.13))
+_tray_lip_f = box(0.92, 0.025, 0.06, at=(0.0,  0.15, 0.16))
+_tray_lip_b = box(0.92, 0.025, 0.06, at=(0.0, -0.25, 0.16))
+
+jig_frame = (
+    add(_foot_pads) | add(_skid_l) | add(_skid_r)
+    | add(_cross_f) | add(_cross_m) | add(_cross_b)
+    | add(_post_bl) | add(_post_br) | add(_brace_bl) | add(_brace_br)
+    | add(_post_fl) | add(_post_fr) | add(_brace_fl) | add(_brace_fr)
+    | add(_ring_rear) | add(_ring_front)
+    | add(_tie_rail_l) | add(_tie_rail_r)
+    | add(_tray_plate) | add(_tray_lip_f) | add(_tray_lip_b)
+    | m_grey() | align_z0()
+)
+
+# 2. Hardwood cushion pads lining the cradle rings
+_pad_b_l = box(0.09, 0.12, 0.05) | rot(0, -40, 0) | move(-0.22, -0.38, 0.64)
+_pad_b_r = box(0.09, 0.12, 0.05) | rot(0,  40, 0) | move( 0.22, -0.38, 0.64)
+_pad_f_l = box(0.08, 0.11, 0.045) | rot(0, -38, 0) | move(-0.18, 0.34, 0.68)
+_pad_f_r = box(0.08, 0.11, 0.045) | rot(0,  38, 0) | move( 0.18, 0.34, 0.68)
+jig_timber_chocks = _pad_b_l | add(_pad_b_r) | add(_pad_f_l) | add(_pad_f_r) | m_timber()
+
+# 3. Brass clamping screws, handwheels & vernier index plaque
+_clamp_bolts = [
+    cyl(0.018, 0.16, segs=12, axis=x, at=(sx * 0.37, -0.38, 1.06))
+    for sx in [-1, 1]
+] + [
+    cyl(0.016, 0.14, segs=12, axis=x, at=(sx * 0.31, 0.34, 1.04))
+    for sx in [-1, 1]
+]
+_handwheels = [
+    torus(0.055, 0.010, segs=10, rings=18) | rot(0, 90, 0) | move(sx * 0.45, -0.38, 1.06)
+    for sx in [-1, 1]
+] + [
+    torus(0.048, 0.009, segs=10, rings=18) | rot(0, 90, 0) | move(sx * 0.38, 0.34, 1.04)
+    for sx in [-1, 1]
+]
+_plaque = box(0.42, 0.02, 0.065, at=(0.0, 0.62, 0.09))
+jig_clamps = add(_clamp_bolts) | add(_handwheels) | add(_plaque) | m_brass()
+
+# 4. Mounted torpedo aft tail cone, cruciform fins & outer protective shroud ring
+_tail_cyl = cyl(0.285, 0.28, segs=32, axis=y, at=(0.0, -0.38, 0.90))
+_tail_cone1 = cyl(0.26, 0.28, segs=32, axis=y, at=(0.0, -0.10, 0.90))
+_tail_cone2 = cyl(0.21, 0.26, segs=32, axis=y, at=(0.0,  0.16, 0.90))
+_tail_cone3 = cyl(0.14, 0.22, segs=28, axis=y, at=(0.0,  0.38, 0.90))
+_fin_v_top = box(0.024, 0.34, 0.24, at=(0.0, 0.28, 1.06)) | bevel("all", 0.005, segs=1)
+_fin_v_bot = box(0.024, 0.34, 0.24, at=(0.0, 0.28, 0.74)) | bevel("all", 0.005, segs=1)
+_fin_h_l   = box(0.24, 0.34, 0.024, at=(-0.16, 0.28, 0.90)) | bevel("all", 0.005, segs=1)
+_fin_h_r   = box(0.24, 0.34, 0.024, at=( 0.16, 0.28, 0.90)) | bevel("all", 0.005, segs=1)
+_fin_shroud = torus(0.265, 0.014, segs=10, rings=32) | rot(90, 0, 0) | move(0.0, 0.36, 0.90)
+
+torpedo_tail_cone = (
+    _tail_cyl | add(_tail_cone1) | add(_tail_cone2) | add(_tail_cone3)
+    | add(_fin_v_top) | add(_fin_v_bot) | add(_fin_h_l) | add(_fin_h_r)
+    | add(_fin_shroud)
+    | m_hull()
+)
+
+# 5. Contra-rotating twin 4-blade bronze propellers on aft shaft (+Y end)
+_shaft = cyl(0.048, 0.24, segs=20, axis=y, at=(0.0, 0.54, 0.90))
+_hub_1 = cyl(0.088, 0.065, segs=24, axis=y, at=(0.0, 0.53, 0.90))
+_hub_2 = cyl(0.072, 0.060, segs=24, axis=y, at=(0.0, 0.62, 0.90))
+_nose_cap = sphere(0.052, segs=16) | move(0.0, 0.655, 0.90)
+
+def make_blade_ring(y_pos, pitch_deg, r_off, b_len, b_w) = add([
+    box(b_w, 0.016, b_len) | rot(0, pitch_deg, 0) | move(0.0, 0.0, r_off) | rot(0, i * 90 + (22 if y_pos > 0.58 else 0), 0) | move(0.0, y_pos, 0.90)
+    for i in range(4)
+])
+
+_blades_1 = make_blade_ring(0.53,  26, 0.145, 0.18, 0.062)
+_blades_2 = make_blade_ring(0.62, -26, 0.135, 0.165, 0.056)
+
+torpedo_props = (
+    _shaft | add(_hub_1) | add(_hub_2) | add(_nose_cap)
+    | add(_blades_1) | add(_blades_2)
+    | m_brass()
+)
+
+assert grounded(jig_frame, z=0.0), "torpedo_tail_fin_jig must be grounded at z=0.0"

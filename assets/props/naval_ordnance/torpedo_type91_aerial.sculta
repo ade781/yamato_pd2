@@ -1,0 +1,126 @@
+# IJN Type 91 450mm Aerial Torpedo with Wooden Tail Stabilizer Fins on Low Trolley
+# Z-up, +Y forward (warhead nose at +Y, tail at -Y), grounded at z=0.0
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",     color=(0.32, 0.35, 0.38), metallic=0.72, roughness=0.40)
+def m_armor(g)  = g | mat("armor_belt_grey",     color=(0.19, 0.21, 0.24), metallic=0.78, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",    color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.50)
+def m_red(g)    = g | mat("hull_oxide_red",      color=(0.56, 0.14, 0.11), metallic=0.22, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.80, 0.62, 0.25), metallic=0.90, roughness=0.26)
+def m_timber(g) = g | mat("wood_timber",         color=(0.52, 0.38, 0.23), metallic=0.0,  roughness=0.82)
+
+# 1. Low steel ordnance trolley deck (wheels r=0.18, axle z=0.18, deck top z=0.38)
+_deck_l = box(0.14, 3.20, 0.10, at=(-0.44, 0.0, 0.33))
+_deck_r = box(0.14, 3.20, 0.10, at=( 0.44, 0.0, 0.33))
+_deck_f = box(1.02, 0.20, 0.10, at=(0.0,  1.50, 0.33))
+_deck_m = box(1.02, 0.18, 0.10, at=(0.0,  0.00, 0.33))
+_deck_r_bar = box(1.02, 0.20, 0.10, at=(0.0, -1.50, 0.33))
+_axle_f = cyl(0.036, 1.12, segs=14, axis=x, at=(0.0,  1.10, 0.18))
+_axle_r = cyl(0.036, 1.12, segs=14, axis=x, at=(0.0, -1.10, 0.18))
+_hangers = [
+    box(0.08, 0.14, 0.16, at=(sx * 0.44, sy, 0.24))
+    for sx in [-1, 1] for sy in [-1.10, 1.10]
+]
+# Tow bar loop at +Y
+_tow_l = box(0.05, 0.64, 0.05) | rot(0, 0, -18) | move(-0.14, 1.88, 0.32)
+_tow_r = box(0.05, 0.64, 0.05) | rot(0, 0,  18) | move( 0.14, 1.88, 0.32)
+_tow_eye = torus(0.075, 0.022, segs=20, rings=10) | move(0.0, 2.22, 0.32)
+trolley_frame = (
+    _deck_l | add(_deck_r) | add(_deck_f) | add(_deck_m) | add(_deck_r_bar)
+    | add(_axle_f) | add(_axle_r) | add(_hangers)
+    | add(_tow_l) | add(_tow_r) | add(_tow_eye)
+    | m_steel()
+)
+
+# Animated wheel nodes (grounded at z=0.0, radius=0.18)
+def make_wheel(sx, sy) = (
+    cyl(0.18, 0.09, segs=24, axis=x, at=(sx * 0.56, sy, 0.18))
+    | add(cyl(0.07, 0.12, segs=14, axis=x, at=(sx * 0.56, sy, 0.18)))
+    | m_iron()
+)
+wheel_fl = make_wheel(-1,  1.10)
+wheel_fr = make_wheel( 1,  1.10)
+wheel_rl = make_wheel(-1, -1.10)
+wheel_rr = make_wheel( 1, -1.10)
+
+# Timber curved cradle chocks on trolley deck (torpedo centerline z=0.72, r=0.225)
+def make_chock(sy) = (
+    box(0.76, 0.20, 0.12, at=(0.0, sy, 0.44))
+    | add(box(0.22, 0.20, 0.22) | rot(0,  26, 0) | move(-0.23, sy, 0.55))
+    | add(box(0.22, 0.20, 0.22) | rot(0, -26, 0) | move( 0.23, sy, 0.55))
+)
+trolley_chocks = make_chock(-1.05) | add(make_chock(1.05)) | m_timber()
+
+# Hold-down straps
+_strap_f = torus(0.238, 0.016, segs=26, rings=10) | rot(90, 0, 0) | move(0.0,  1.05, 0.72)
+_strap_r = torus(0.238, 0.016, segs=26, rings=10) | rot(90, 0, 0) | move(0.0, -1.05, 0.72)
+trolley_straps = _strap_f | add(_strap_r) | m_iron()
+
+# 2. Type 91 450mm Aerial Torpedo (centerline z=0.72, total ~5.20m along +Y)
+_nose_profile = [
+    (0.000,  2.55),
+    (0.088,  2.51),
+    (0.158,  2.40),
+    (0.204,  2.22),
+    (0.225,  1.98),
+    (0.225,  1.56),
+    (0.000,  1.56)
+]
+torpedo_warhead = revolve(_nose_profile, segs=26) | rot(-90, 0, 0) | move(0.0, 0.0, 0.72) | m_red()
+
+_body_profile = [
+    (0.000,  1.56),
+    (0.225,  1.56),
+    (0.225, -0.95),
+    (0.206, -1.38),
+    (0.165, -1.78),
+    (0.112, -2.14),
+    (0.062, -2.38),
+    (0.050, -2.48),
+    (0.000, -2.48)
+]
+torpedo_body = revolve(_body_profile, segs=26) | rot(-90, 0, 0) | move(0.0, 0.0, 0.72) | m_grey()
+
+# Metal bands, dorsal aircraft suspension lugs & brass arming cap
+_band_f = cyl(0.232, 0.05, segs=26, axis=y, at=(0.0,  1.56, 0.72))
+_band_m = cyl(0.232, 0.05, segs=26, axis=y, at=(0.0,  0.18, 0.72))
+_susp_f = box(0.06, 0.14, 0.09, at=(0.0,  0.34, 0.96))
+_susp_r = box(0.06, 0.14, 0.09, at=(0.0, -0.18, 0.96))
+torpedo_trim = _band_f | add(_band_m) | add(_susp_f) | add(_susp_r) | m_armor()
+
+_arm_cap = cyl(0.042, 0.07, segs=14, axis=y, at=(0.0, 2.58, 0.72))
+_arm_vane = box(0.14, 0.015, 0.032, at=(0.0, 2.63, 0.72))
+torpedo_brass = _arm_cap | add(_arm_vane) | m_brass()
+
+# 3. Iconic breakaway wooden aerial tail stabilizer fins (Kyoban box frame)
+_wfin_vt = box(0.022, 0.56, 0.24, at=( 0.00, -2.18, 0.88))
+_wfin_vb = box(0.022, 0.56, 0.24, at=( 0.00, -2.18, 0.56))
+_wfin_hl = box(0.26,  0.56, 0.022, at=(-0.18, -2.18, 0.72))
+_wfin_hr = box(0.26,  0.56, 0.022, at=( 0.18, -2.18, 0.72))
+# Outer wooden box-frame plates around tail fins
+_box_top = box(0.62, 0.44, 0.024, at=( 0.00, -2.26, 1.01))
+_box_bot = box(0.62, 0.44, 0.024, at=( 0.00, -2.26, 0.43))
+_box_l   = box(0.024, 0.44, 0.60, at=(-0.31, -2.26, 0.72))
+_box_r   = box(0.024, 0.44, 0.60, at=( 0.31, -2.26, 0.72))
+wooden_tail_fins = (
+    _wfin_vt | add(_wfin_vb) | add(_wfin_hl) | add(_wfin_hr)
+    | add(_box_top) | add(_box_bot) | add(_box_l) | add(_box_r)
+    | m_timber()
+)
+
+# 4. Animated node: brass propeller at tail (-Y)
+_prop_hub = cyl(0.044, 0.18, segs=14, axis=y, at=(0.0, -2.56, 0.72))
+def make_blade(ang, py) = (
+    box(0.058, 0.012, 0.18)
+    | rot(0, 0, 24)
+    | move(0.0, 0.0, 0.09)
+    | rot(0, ang, 0)
+    | move(0.0, py, 0.72)
+)
+_blades = (
+    make_blade(  0, -2.53) | add(make_blade( 90, -2.53)) | add(make_blade(180, -2.53)) | add(make_blade(270, -2.53))
+    | add(make_blade( 45, -2.61)) | add(make_blade(135, -2.61)) | add(make_blade(225, -2.61)) | add(make_blade(315, -2.61))
+)
+propeller = _prop_hub | add(_blades) | m_brass()

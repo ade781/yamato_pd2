@@ -1,0 +1,78 @@
+# ==============================================================================
+# 46cm Type 3 Sanshikidan AA Incendiary Shrapnel Shell (shell_46cm_type3_aa)
+# ~0.76m wide x 1.66m long x 0.68m tall | Z-up, +Y nose forward, grounded z=0.0
+# Iconic red-and-white anti-aircraft shell livery with brass time fuze
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_red(g)    = g | mat("sanshikidan_red",    color=(0.74, 0.14, 0.12), metallic=0.18, roughness=0.44)
+def m_white(g)  = g | mat("sanshikidan_white",  color=(0.88, 0.87, 0.83), metallic=0.12, roughness=0.46)
+def m_steel(g)  = g | mat("armor_belt_grey",    color=(0.28, 0.30, 0.32), metallic=0.72, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.28)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.44, 0.31, 0.18), metallic=0.00, roughness=0.86)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.44)
+
+# 1. Compact timber cradle for shorter 1.60m Type 3 shell
+_skid_l = box(0.14, 1.28, 0.10, at=(-0.28, -0.06, 0.05)) | bevel("all", 0.012, segs=1)
+_skid_r = box(0.14, 1.28, 0.10, at=( 0.28, -0.06, 0.05)) | bevel("all", 0.012, segs=1)
+_tie_f  = box(0.74, 0.14, 0.08, at=(0.0,  0.38, 0.04)) | bevel("all", 0.01, segs=1)
+_tie_r  = box(0.74, 0.14, 0.08, at=(0.0, -0.50, 0.04)) | bevel("all", 0.01, segs=1)
+_saddle_f_l = box(0.19, 0.15, 0.28, at=(-0.24,  0.26, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_f_r = box(0.19, 0.15, 0.28, at=( 0.24,  0.26, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_f_c = box(0.32, 0.15, 0.12, at=(0.0,  0.26, 0.14))
+_saddle_r_l = box(0.19, 0.15, 0.28, at=(-0.24, -0.38, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_r_r = box(0.19, 0.15, 0.28, at=( 0.24, -0.38, 0.23)) | bevel("all", 0.012, segs=1)
+_saddle_r_c = box(0.32, 0.15, 0.12, at=(0.0, -0.38, 0.14))
+cradle_base = (_skid_l | add(_skid_r) | add(_tie_f) | add(_tie_r)
+    | add(_saddle_f_l) | add(_saddle_f_r) | add(_saddle_f_c)
+    | add(_saddle_r_l) | add(_saddle_r_r) | add(_saddle_r_c)
+    | align_z0() | m_wood())
+
+# 2. Iron straps & bolts
+_strap_f = torus(0.246, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(0.0,  0.26, 0.42) | m_iron()
+_strap_r = torus(0.246, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -0.38, 0.42) | m_iron()
+_bolt_fl = cyl(0.018, 0.08, segs=10, z0=0.06, at=(-0.28,  0.38, 0.0)) | m_iron()
+_bolt_fr = cyl(0.018, 0.08, segs=10, z0=0.06, at=( 0.28,  0.38, 0.0)) | m_iron()
+_bolt_rl = cyl(0.018, 0.08, segs=10, z0=0.06, at=(-0.28, -0.50, 0.0)) | m_iron()
+_bolt_rr = cyl(0.018, 0.08, segs=10, z0=0.06, at=( 0.28, -0.50, 0.0)) | m_iron()
+cradle_hardware = _strap_f | add(_strap_r) | add(_bolt_fl) | add(_bolt_fr) | add(_bolt_rl) | add(_bolt_rr)
+
+# 3. Red main shell body (Type 3 Sanshikidan shorter blunter profile)
+_red_rear = cyl(0.230, 0.46, segs=32, z0=-0.76, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_red()
+_red_mid  = cyl(0.230, 0.24, segs=32, z0=-0.06, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_red()
+_red_base = cyl(0.210, 0.06, segs=28, z0=-0.81, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_steel()
+shell_red = _red_rear | add(_red_mid) | add(_red_base)
+
+# 4. Crisp white alternating rings & ogive nose section
+_wht_band = cyl(0.232, 0.24, segs=32, z0=-0.30, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_white()
+_ogive_prof = [
+    (0.0, 0.18),
+    (0.230, 0.18),
+    (0.220, 0.30),
+    (0.194, 0.44),
+    (0.152, 0.56),
+    (0.098, 0.67),
+    (0.064, 0.72),
+    (0.0, 0.72),
+]
+_wht_ogive = revolve(_ogive_prof, segs=32) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_white()
+shell_white = _wht_band | add(_wht_ogive)
+
+# 5. Red collar ring at ogive shoulder + machined brass Type 91 time fuze
+_shoulder_red = cyl(0.168, 0.055, segs=32, z0=0.50, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_red()
+_fuze_prof = [
+    (0.0, 0.71),
+    (0.068, 0.71),
+    (0.062, 0.75),
+    (0.044, 0.80),
+    (0.022, 0.835),
+    (0.0, 0.845),
+]
+_fuze = revolve(_fuze_prof, segs=24) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_brass()
+_db_1 = cyl(0.239, 0.065, segs=32, z0=-0.62, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_brass()
+_db_2 = cyl(0.239, 0.050, segs=32, z0=-0.50, at=(0.0, 0.0, 0.0)) | rot(-90, 0, 0) | move(0.0, 0.0, 0.42) | m_brass()
+fuze_and_bands = _shoulder_red | add(_fuze) | add(_db_1) | add(_db_2)
+
+assert grounded(cradle_base, z=0.0), "cradle_base must rest on z=0.0"

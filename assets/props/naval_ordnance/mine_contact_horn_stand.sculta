@@ -1,0 +1,120 @@
+# Inspection Stand for Naval Sea Mine Hertz Chemical Contact Horns
+# Z-up, +Y forward (gauge & control face), grounded at z = 0.0
+units("m")
+
+# Palette macros
+def m_concrete(g) = g | mat("concrete_grey", color=(0.54, 0.54, 0.52), metallic=0.04, roughness=0.86)
+def m_grey(g)     = g | mat("kure_naval_grey", color=(0.33, 0.36, 0.39), metallic=0.55, roughness=0.48)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.46)
+def m_lead(g)     = g | mat("armor_belt_grey", color=(0.25, 0.26, 0.29), metallic=0.70, roughness=0.50)
+def m_brass(g)    = g | mat("naval_brass", color=(0.76, 0.56, 0.24), metallic=0.90, roughness=0.28)
+def m_wood(g)     = g | mat("teak_deck_wood", color=(0.44, 0.32, 0.20), metallic=0.04, roughness=0.78)
+def m_glass(g)    = g | mat("bridge_glass_dark", color=(0.12, 0.18, 0.22), metallic=0.35, roughness=0.14)
+def m_red(g)      = g | mat("hull_oxide_red", color=(0.60, 0.16, 0.13), metallic=0.20, roughness=0.48)
+
+# 1. Heavy concrete/steel floor plinth grounded at z = 0.0
+plinth = add([
+    box(0.86, 0.68, 0.075, at=(0.0, 0.0, 0.0375)) | bevel("all", 0.014),
+]) | align_z0() | m_concrete()
+
+# 2. Steel inspection bench frame (4 splayed-feel corner legs + shelf + benchtop)
+stand_frame = add([
+    # Corner foot plates resting on plinth (z = 0.075)
+    box(0.11, 0.11, 0.018, at=(-0.33, -0.24, 0.084)),
+    box(0.11, 0.11, 0.018, at=( 0.33, -0.24, 0.084)),
+    box(0.11, 0.11, 0.018, at=(-0.33,  0.24, 0.084)),
+    box(0.11, 0.11, 0.018, at=( 0.33,  0.24, 0.084)),
+    # 4 vertical angle-steel legs (z = 0.09..0.77)
+    box(0.055, 0.055, 0.68, at=(-0.33, -0.24, 0.43)),
+    box(0.055, 0.055, 0.68, at=( 0.33, -0.24, 0.43)),
+    box(0.055, 0.055, 0.68, at=(-0.33,  0.24, 0.43)),
+    box(0.055, 0.055, 0.68, at=( 0.33,  0.24, 0.43)),
+    # Lower cross tie frame & shelf (z = 0.28)
+    box(0.71, 0.04, 0.04, at=( 0.00, -0.24, 0.28)),
+    box(0.71, 0.04, 0.04, at=( 0.00,  0.24, 0.28)),
+    box(0.04, 0.52, 0.04, at=(-0.33,  0.00, 0.28)),
+    box(0.04, 0.52, 0.04, at=( 0.33,  0.00, 0.28)),
+    box(0.64, 0.46, 0.022, at=(0.0, 0.0, 0.295)),
+    # Upper benchtop steel skirt
+    box(0.84, 0.64, 0.042, at=(0.0, 0.0, 0.771)) | bevel("all", 0.008),
+    # Back upright bracket for inspection gauge (-Y edge, behind gauge)
+    box(0.048, 0.048, 0.44, at=(-0.22, -0.25, 0.99)),
+    box(0.10, 0.06, 0.048, at=(-0.22, -0.22, 1.18)),
+    # Side spare-horn socket rack (+X edge)
+    box(0.16, 0.40, 0.025, at=(0.30, 0.0, 0.804)),
+    pipe(0.058, 0.048, 0.075, segs=24) | move(0.30, -0.10, 0.845),
+    pipe(0.058, 0.048, 0.075, segs=24) | move(0.30,  0.10, 0.845),
+]) | m_grey()
+
+# 3. Teak bench work pad / tool tray on left side
+tool_tray = add([
+    box(0.24, 0.34, 0.022, at=(-0.26, 0.05, 0.803)),
+    box(0.24, 0.02, 0.042, at=(-0.26, 0.21, 0.822)),
+    box(0.24, 0.02, 0.042, at=(-0.26, -0.11, 0.822)),
+]) | m_wood()
+
+# 4. Rotating inspection clamp yoke / turret (`yaw_pivot` animated node)
+_main_horn_base = revolve([
+    (0.0, 0.0),
+    (0.108, 0.0),
+    (0.108, 0.032),
+    (0.092, 0.068),
+    (0.068, 0.112),
+    (0.0, 0.112),
+], segs=28)
+
+_clamp_bolts = add([cyl(0.011, 0.022, segs=8) | move(0.122, 0.0, 0.028) | rot(0, 0, i * 60) for i in range(6)])
+
+yaw_pivot = add([
+    # Rotating circular clamp table plate
+    cyl(0.145, 0.034, segs=32, z0=0.0),
+    _clamp_bolts,
+    # Knurled brass locking handwheel on +Y front
+    cyl(0.016, 0.075, segs=12) | rot(90, 0, 0) | move(0.0, 0.145, 0.018),
+    torus(0.038, 0.008, segs=20, rings=10) | rot(90, 0, 0) | move(0.0, 0.185, 0.018),
+    # Main horn brass base mounted on clamp plate
+    _main_horn_base | move(0.0, 0.0, 0.034),
+]) | move(-0.02, 0.0, 0.792) | smooth(30) | m_brass()
+
+# 5. Primary Hertz chemical lead horn casing clamped on top of yaw_pivot
+_horn_body = revolve([
+    (0.0, 0.0),
+    (0.056, 0.0),
+    (0.048, 0.085),
+    (0.038, 0.195),
+    (0.034, 0.255),
+    (0.022, 0.285),
+    (0.0, 0.295),
+], segs=24)
+
+primary_horn = add([
+    _horn_body | move(-0.02, 0.0, 0.932),
+    # Two spare Hertz horns seated in the +X socket rack
+    _horn_body | move(0.30, -0.10, 0.818),
+    _horn_body | move(0.30,  0.10, 0.818),
+]) | smooth(35) | m_lead()
+
+# 6. Spare horn brass collars + gauge bezel
+spare_collars = add([
+    pipe(0.068, 0.052, 0.028, segs=24) | move(0.30, -0.10, 0.885),
+    pipe(0.068, 0.052, 0.028, segs=24) | move(0.30,  0.10, 0.885),
+    # Pressure/continuity inspection gauge body
+    cyl(0.095, 0.052, segs=28) | rot(90, 0, 0) | move(-0.22, -0.175, 1.18),
+]) | smooth(30) | m_brass()
+
+# 7. Dark glass gauge lens face (+Y)
+gauge_glass = cyl(0.078, 0.012, segs=28) | rot(90, 0, 0) | move(-0.22, -0.148, 1.18) | smooth(30) | m_glass()
+
+# 8. Red protective transport cap resting on the tool tray
+transport_cap = add([
+    pipe(0.056, 0.042, 0.075, segs=24) | move(-0.26, 0.08, 0.852),
+    cyl(0.056, 0.018, segs=24, z0=0.880) | move(-0.26, 0.08, 0.0),
+    # Brass inspection wrench lying in tray
+]) | smooth(30) | m_red()
+
+# 9. Small iron continuity test box on lower shelf
+test_box = add([
+    box(0.28, 0.22, 0.14, at=(-0.12, 0.0, 0.376)) | bevel("all", 0.008),
+    cyl(0.022, 0.032, segs=16) | move(-0.18, 0.0, 0.446),
+    cyl(0.022, 0.032, segs=16) | move(-0.06, 0.0, 0.446),
+]) | m_iron()

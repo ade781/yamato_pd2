@@ -1,0 +1,114 @@
+# Ammo Pallet 46cm Triple — IJN Yamato PD2
+# Heavy timber skid pallet carrying 3 x 46cm Type 91 AP shells horizontally
+# Z-up, +Y front (shell noses point +Y), grounded at z=0.0
+units("m")
+
+# Palette
+def m_wood(s)       = s | mat("wood_timber", color=(0.42, 0.29, 0.16), metallic=0.04, roughness=0.78)
+def m_wood_dark(s)  = s | mat("wood_timber_dark", color=(0.28, 0.19, 0.11), metallic=0.04, roughness=0.82)
+def m_iron(s)       = s | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.45)
+def m_armor(s)      = s | mat("armor_belt_grey", color=(0.24, 0.26, 0.29), metallic=0.78, roughness=0.38)
+def m_brass(s)      = s | mat("naval_brass", color=(0.76, 0.56, 0.22), metallic=0.90, roughness=0.28)
+def m_white_cap(s)  = s | mat("shell_cap_white", color=(0.86, 0.85, 0.81), metallic=0.12, roughness=0.46)
+def m_red_band(s)   = s | mat("hull_oxide_red", color=(0.64, 0.16, 0.14), metallic=0.18, roughness=0.52)
+
+# Helper: single 46cm Type 91 shell profile (axis along +Y after rot(-90,0,0))
+# Shell length: y = -0.96 to +0.96 (1.92 m), radius = 0.23 m
+def shell_body_at(sx, sz) = revolve([(0.0, -0.960), (0.222, -0.960), (0.230, -0.935), (0.230, 0.140), (0.220, 0.340), (0.192, 0.540), (0.144, 0.720), (0.084, 0.860), (0.028, 0.945), (0.0, 0.960)], segs=32) | rot(-90, 0, 0) | move(sx, 0, sz)
+
+def shell_bands_at(sx, sz) = add([pipe(0.238, 0.224, 0.048, segs=32) | move(0, 0, -0.780) | rot(-90, 0, 0), pipe(0.238, 0.224, 0.048, segs=32) | move(0, 0, -0.690) | rot(-90, 0, 0), pipe(0.120, 0.040, 0.020, segs=24) | move(0, 0, -0.970) | rot(-90, 0, 0)]) | move(sx, 0, sz)
+
+def shell_nose_mark_at(sx, sz) = revolve([(0.0, 0.715), (0.148, 0.715), (0.088, 0.860), (0.032, 0.945), (0.0, 0.964)], segs=28) | rot(-90, 0, 0) | move(sx, 0, sz)
+
+def shell_red_stripe_at(sx, sz) = pipe(0.234, 0.222, 0.070, segs=32) | move(0, 0, 0.040) | rot(-90, 0, 0) | move(sx, 0, sz)
+
+# Shell centers: x = -0.56, 0.0, +0.56; center height z = 0.44
+_sx1 = -0.56
+_sx2 =  0.00
+_sx3 =  0.56
+_sz  =  0.44
+
+# 1. Heavy timber pallet base (z = 0.00 to 0.16)
+pallet_base = add([
+    # 3 longitudinal heavy skid runners
+    box(0.140, 1.980, 0.108, at=(-0.74, 0, 0.054)) | bevel("all", 0.008),
+    box(0.140, 1.980, 0.108, at=( 0.00, 0, 0.054)) | bevel("all", 0.008),
+    box(0.140, 1.980, 0.108, at=( 0.74, 0, 0.054)) | bevel("all", 0.008),
+    # 8 transverse deck planks
+    box(1.860, 0.205, 0.052, at=(0, -0.84, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0, -0.60, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0, -0.36, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0, -0.12, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0,  0.12, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0,  0.36, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0,  0.60, 0.134)) | bevel("all", 0.006),
+    box(1.860, 0.205, 0.052, at=(0,  0.84, 0.134)) | bevel("all", 0.006),
+]) | align_z0() | m_wood()
+
+# 2. Notched timber cradle saddles supporting all 3 shells
+wooden_cradles = add([
+    box(1.840, 0.145, 0.240, at=(0, -0.46, 0.280)) | bevel("all", 0.006),
+    box(1.840, 0.145, 0.240, at=(0,  0.16, 0.280)) | bevel("all", 0.006),
+]) | cut([
+    # 3 semicircular cutouts for the 46cm shells
+    cyl(0.233, 0.200, segs=32, axis=y, at=(_sx1, -0.56, _sz)),
+    cyl(0.233, 0.200, segs=32, axis=y, at=(_sx2, -0.56, _sz)),
+    cyl(0.233, 0.200, segs=32, axis=y, at=(_sx3, -0.56, _sz)),
+    cyl(0.233, 0.200, segs=32, axis=y, at=(_sx1,  0.06, _sz)),
+    cyl(0.233, 0.200, segs=32, axis=y, at=(_sx2,  0.06, _sz)),
+    cyl(0.233, 0.200, segs=32, axis=y, at=(_sx3,  0.06, _sz)),
+]) | m_wood_dark()
+
+# 3. Three 46cm Type 91 AP shells
+shells_46cm = add([
+    shell_body_at(_sx1, _sz),
+    shell_body_at(_sx2, _sz),
+    shell_body_at(_sx3, _sz),
+]) | smooth(38) | m_armor()
+
+# 4. White AP nose tips
+shell_nose_caps = add([
+    shell_nose_mark_at(_sx1, _sz),
+    shell_nose_mark_at(_sx2, _sz),
+    shell_nose_mark_at(_sx3, _sz),
+]) | smooth(35) | m_white_cap()
+
+# 5. Red identification stripes
+shell_stripes = add([
+    shell_red_stripe_at(_sx1, _sz),
+    shell_red_stripe_at(_sx2, _sz),
+    shell_red_stripe_at(_sx3, _sz),
+]) | smooth(35) | m_red_band()
+
+# 6. Copper/brass driving bands
+driving_bands = add([
+    shell_bands_at(_sx1, _sz),
+    shell_bands_at(_sx2, _sz),
+    shell_bands_at(_sx3, _sz),
+]) | smooth(35) | m_brass()
+
+# 7. Forged iron tie-down straps, corner gussets, and 4 lifting rings
+iron_straps = add([
+    # 2 heavy clamping straps spanning flush across all 3 shells
+    box(1.860, 0.048, 0.018, at=(0, -0.46, 0.674)),
+    box(1.860, 0.048, 0.018, at=(0,  0.16, 0.674)),
+    # Vertical side tie-down rods anchoring straps to pallet deck
+    cyl(0.014, 0.514, segs=12, z0=0.160, at=(-0.88, -0.46, 0)),
+    cyl(0.014, 0.514, segs=12, z0=0.160, at=( 0.88, -0.46, 0)),
+    cyl(0.014, 0.514, segs=12, z0=0.160, at=(-0.88,  0.16, 0)),
+    cyl(0.014, 0.514, segs=12, z0=0.160, at=( 0.88,  0.16, 0)),
+    # Center hold-down rods between shells
+    cyl(0.012, 0.514, segs=12, z0=0.160, at=(-0.28, -0.46, 0)),
+    cyl(0.012, 0.514, segs=12, z0=0.160, at=( 0.28, -0.46, 0)),
+    cyl(0.012, 0.514, segs=12, z0=0.160, at=(-0.28,  0.16, 0)),
+    cyl(0.012, 0.514, segs=12, z0=0.160, at=( 0.28,  0.16, 0)),
+    # Corner lifting eye brackets + torus rings
+    box(0.090, 0.090, 0.022, at=(-0.86, -0.88, 0.171)),
+    box(0.090, 0.090, 0.022, at=( 0.86, -0.88, 0.171)),
+    box(0.090, 0.090, 0.022, at=(-0.86,  0.88, 0.171)),
+    box(0.090, 0.090, 0.022, at=( 0.86,  0.88, 0.171)),
+    torus(0.042, 0.012, segs=18, rings=10) | rot(0, 90, 0) | move(-0.86, -0.88, 0.210),
+    torus(0.042, 0.012, segs=18, rings=10) | rot(0, 90, 0) | move( 0.86, -0.88, 0.210),
+    torus(0.042, 0.012, segs=18, rings=10) | rot(0, 90, 0) | move(-0.86,  0.88, 0.210),
+    torus(0.042, 0.012, segs=18, rings=10) | rot(0, 90, 0) | move( 0.86,  0.88, 0.210),
+]) | m_iron()

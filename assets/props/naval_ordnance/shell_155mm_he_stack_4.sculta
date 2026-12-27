@@ -1,0 +1,90 @@
+# IJN 155mm HE Shell Stack (4 rounds, 2x2 horizontal on wooden cradle rack)
+# Z-up, +Y forward (shell noses point +Y), grounded at z = 0.0
+units("m")
+
+# Shell outer dimensions: caliber 0.155m (r = 0.0775m), length ~0.68m
+# 2 bottom shells at x = +/-0.105, z = 0.135; 2 top shells at x = +/-0.105, z = 0.320
+
+def make_shell_body(cx, cz) = revolve([(0.0, -0.340), (0.068, -0.340), (0.074, -0.328), (0.0775, -0.295), (0.0775, 0.045), (0.073, 0.115), (0.062, 0.185), (0.046, 0.250), (0.028, 0.298), (0.018, 0.305), (0.0, 0.305)], segs=32) | rot(-90, 0, 0) | move(cx, 0.0, cz)
+def make_yellow_band(cx, cz) = revolve([(0.0735, 0.042), (0.0790, 0.042), (0.0790, 0.095), (0.0715, 0.128), (0.0665, 0.128), (0.0735, 0.095), (0.0735, 0.042)], segs=32) | rot(-90, 0, 0) | move(cx, 0.0, cz)
+def make_red_band(cx, cz) = revolve([(0.062, 0.140), (0.072, 0.140), (0.063, 0.186), (0.055, 0.186), (0.062, 0.140)], segs=32) | rot(-90, 0, 0) | move(cx, 0.0, cz)
+def make_copper_band(cx, cz) = pipe(0.0805, 0.0755, 0.028, segs=32) | move(0, 0, -0.268) | rot(-90, 0, 0) | move(cx, 0.0, cz)
+def make_fuze(cx, cz) = revolve([(0.0, 0.298), (0.022, 0.298), (0.021, 0.318), (0.016, 0.340), (0.010, 0.362), (0.004, 0.372), (0.0, 0.375)], segs=20) | rot(-90, 0, 0) | move(cx, 0.0, cz)
+
+_pos = [(-0.105, 0.135), (0.105, 0.135), (-0.105, 0.320), (0.105, 0.320)]
+
+# 1. Wooden cradle rack (skids grounded at z=0.0, notched saddles & side posts)
+_skids = add([
+    box(0.062, 0.560, 0.044, at=(-0.195, 0.0, 0.022)),
+    box(0.062, 0.560, 0.044, at=( 0.195, 0.0, 0.022)),
+])
+
+_lower_cross = add([
+    box(0.460, 0.052, 0.086, at=(0.0, -0.175, 0.087)),
+    box(0.460, 0.052, 0.086, at=(0.0,  0.175, 0.087)),
+]) | cut([
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move(-0.105, -0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move( 0.105, -0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move(-0.105,  0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move( 0.105,  0.175, 0.135),
+])
+
+_mid_spacer = add([
+    box(0.460, 0.048, 0.096, at=(0.0, -0.175, 0.228)),
+    box(0.460, 0.048, 0.096, at=(0.0,  0.175, 0.228)),
+]) | cut([
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move(-0.105, -0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move( 0.105, -0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move(-0.105,  0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move( 0.105,  0.175, 0.135),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move(-0.105, -0.175, 0.320),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move( 0.105, -0.175, 0.320),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move(-0.105,  0.175, 0.320),
+    cyl(0.081, 0.080, segs=28, z0=-0.040) | rot(-90, 0, 0) | move( 0.105,  0.175, 0.320),
+])
+
+_posts = add([
+    box(0.036, 0.056, 0.370, at=(-0.228, -0.175, 0.225)),
+    box(0.036, 0.056, 0.370, at=( 0.228, -0.175, 0.225)),
+    box(0.036, 0.056, 0.370, at=(-0.228,  0.175, 0.225)),
+    box(0.036, 0.056, 0.370, at=( 0.228,  0.175, 0.225)),
+    box(0.024, 0.400, 0.038, at=(-0.232, 0.0, 0.340)),
+    box(0.024, 0.400, 0.038, at=( 0.232, 0.0, 0.340)),
+    box(0.320, 0.044, 0.018, at=(0.0, -0.055, 0.036)),
+    box(0.320, 0.044, 0.018, at=(0.0,  0.055, 0.036)),
+])
+
+wood_rack = add([_skids, _lower_cross, _mid_spacer, _posts]) | align_z0() | mat("wood_timber", color=(0.44, 0.30, 0.17), metallic=0.0, roughness=0.80)
+
+# 2. Forged iron corner straps, tie rods & bolt heads
+iron_straps = add([
+    box(0.042, 0.064, 0.022, at=(-0.228, -0.175, 0.052)),
+    box(0.042, 0.064, 0.022, at=( 0.228, -0.175, 0.052)),
+    box(0.042, 0.064, 0.022, at=(-0.228,  0.175, 0.052)),
+    box(0.042, 0.064, 0.022, at=( 0.228,  0.175, 0.052)),
+    box(0.042, 0.064, 0.020, at=(-0.228, -0.175, 0.396)),
+    box(0.042, 0.064, 0.020, at=( 0.228, -0.175, 0.396)),
+    box(0.042, 0.064, 0.020, at=(-0.228,  0.175, 0.396)),
+    box(0.042, 0.064, 0.020, at=( 0.228,  0.175, 0.396)),
+    box(0.494, 0.016, 0.016, at=(0.0, -0.175, 0.408)),
+    box(0.494, 0.016, 0.016, at=(0.0,  0.175, 0.408)),
+    cyl(0.008, 0.016, segs=8) | rot(0, 90, 0) | move(-0.260, -0.175, 0.340),
+    cyl(0.008, 0.016, segs=8) | rot(0, 90, 0) | move( 0.244, -0.175, 0.340),
+    cyl(0.008, 0.016, segs=8) | rot(0, 90, 0) | move(-0.260,  0.175, 0.340),
+    cyl(0.008, 0.016, segs=8) | rot(0, 90, 0) | move( 0.244,  0.175, 0.340),
+]) | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.46)
+
+# 3. Four 155mm HE shell bodies
+shells_body = add([make_shell_body(x, z) for (x, z) in _pos]) | smooth(36) | mat("armor_belt_grey", color=(0.24, 0.26, 0.23), metallic=0.68, roughness=0.44)
+
+# 4. Yellow HE identification bands
+shells_yellow_band = add([make_yellow_band(x, z) for (x, z) in _pos]) | smooth(36) | mat("he_yellow", color=(0.88, 0.70, 0.14), metallic=0.12, roughness=0.48)
+
+# 5. Red HE nose bands
+shells_red_band = add([make_red_band(x, z) for (x, z) in _pos]) | smooth(36) | mat("hull_oxide_red", color=(0.68, 0.16, 0.12), metallic=0.16, roughness=0.46)
+
+# 6. Copper driving bands near base
+shells_copper_band = add([make_copper_band(x, z) for (x, z) in _pos]) | smooth(36) | mat("copper_band", color=(0.76, 0.42, 0.22), metallic=0.90, roughness=0.30)
+
+# 7. Brass nose fuzes
+shells_fuze = add([make_fuze(x, z) for (x, z) in _pos]) | smooth(30) | mat("naval_brass", color=(0.78, 0.60, 0.24), metallic=0.92, roughness=0.28)

@@ -1,0 +1,95 @@
+# Armored Magazine Corridor Blast Baffle Bulkhead (Sekat Baja Penahan Ledakan)
+# Grounded at z=0.0, facing +Y
+# Animation nodes: door_hinge
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.39), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.44)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.20, 0.23, 0.26), metallic=0.76, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.72, 0.54, 0.18), metallic=0.45, roughness=0.48)
+
+# Left and right armored bulkhead wings framing central doorway (opening: x=-0.55..0.55, z=0.18..2.18)
+_wall_l = box(1.06, 0.26, 2.66, at=(-1.08, 0.0, 1.33))
+_wall_r = box(1.06, 0.26, 2.66, at=( 1.08, 0.0, 1.33))
+# Overhead lintel header & blast threshold sill grounded at z=0.0
+_lintel = box(1.16, 0.26, 0.48, at=(0.0, 0.0, 2.42))
+_sill   = box(1.16, 0.38, 0.18, at=(0.0, 0.0, 0.09)) | bevel("all", 0.015, segs=1)
+# Bottom flange apron skirting grounded at z=0.0
+_skirt_l = box(1.06, 0.42, 0.14, at=(-1.08, 0.0, 0.07))
+_skirt_r = box(1.06, 0.42, 0.14, at=( 1.08, 0.0, 0.07))
+# Top heavy reinforcement cornice beam
+_top_beam = box(3.26, 0.38, 0.14, at=(0.0, 0.0, 2.64))
+
+# Angled vertical blast-deflector buttress ribs on front (+Y) and rear (-Y)
+_ribs = [
+    box(0.08, 0.44, 2.58, at=(rx, 0.0, 1.30))
+    for rx in [-1.52, -0.78, 0.78, 1.52]
+]
+# Angled wing baffle cheeks on outer edges to deflect corridor shockwaves
+_baffle_l = box(0.14, 0.62, 2.62) | rot(0, 0,  22) | move(-1.60, 0.18, 1.31)
+_baffle_r = box(0.14, 0.62, 2.62) | rot(0, 0, -22) | move( 1.60, 0.18, 1.31)
+
+bulkhead_wall = (
+    _wall_l | add(_wall_r) | add(_lintel) | add(_sill)
+    | add(_skirt_l) | add(_skirt_r) | add(_top_beam)
+    | add(_ribs) | add(_baffle_l) | add(_baffle_r)
+    | m_grey()
+)
+
+# Heavy doorway steel jamb coaming frame & hinge knuckles
+_jamb_l = box(0.11, 0.34, 2.12, at=(-0.56, 0.0, 1.18))
+_jamb_r = box(0.11, 0.34, 2.12, at=( 0.56, 0.0, 1.18))
+_jamb_t = box(1.24, 0.34, 0.11, at=( 0.00, 0.0, 2.20))
+_hinge_knuckles = [
+    cyl(0.042, 0.16, segs=14, at=(-0.56, 0.19, hz))
+    for hz in [0.58, 1.18, 1.78]
+]
+door_frame = _jamb_l | add(_jamb_r) | add(_jamb_t) | add(_hinge_knuckles) | m_steel()
+
+# Rivet strips along bulkhead perimeter (front +Y face)
+_rivets_v = [
+    cyl(0.018, 0.025, segs=8, axis=y, at=(rx, 0.135, 0.35 + i * 0.28))
+    for rx in [-1.32, -0.94, 0.94, 1.32] for i in range(8)
+]
+rivet_detail = add(_rivets_v) | m_iron()
+
+# Animated door_hinge node (watertight armored blast door, pivoted at left hinge edge x=-0.54, y=0.14)
+_door_slab = box(1.06, 0.095, 2.00, at=(0.54, 0.0, 1.17)) | bevel("all", 0.018, segs=2)
+_door_boss = box(0.84, 0.04, 1.72, at=(0.54, 0.055, 1.18)) | bevel("all", 0.016, segs=1)
+# Twin cross stiffener bars on door face
+_door_bar_t = box(0.92, 0.035, 0.09, at=(0.54, 0.08, 1.76))
+_door_bar_b = box(0.92, 0.035, 0.09, at=(0.54, 0.08, 0.60))
+# Heavy steel hinge straps connecting door slab to left hinge edge
+_hinge_straps = [
+    box(0.28, 0.045, 0.09, at=(0.14, 0.075, hz))
+    for hz in [0.58, 1.18, 1.78]
+]
+# Central dogging wheel & 4 locking dog handles
+_wheel_hub = cyl(0.048, 0.14, segs=14, axis=y, at=(0.54, 0.11, 1.18))
+_wheel_rim = torus(0.18, 0.022, segs=10, rings=24) | rot(90, 0, 0) | move(0.54, 0.175, 1.18)
+_spokes = [
+    cyl(0.013, 0.34, segs=8, axis=x, at=(0.0, 0.0, 0.0)) | rot(0, a, 0) | move(0.54, 0.175, 1.18)
+    for a in [0, 60, 120]
+]
+_dog_handles = [
+    box(0.14, 0.055, 0.04, at=(0.98, 0.085, dz))
+    for dz in [0.56, 1.00, 1.40, 1.80]
+]
+
+door_hinge = (
+    _door_slab | add(_door_boss) | add(_door_bar_t) | add(_door_bar_b)
+    | add(_hinge_straps) | add(_wheel_hub) | add(_wheel_rim) | add(_spokes)
+    | add(_dog_handles)
+    | move(-0.54, 0.14, 0.0)
+    | m_armor()
+)
+
+# Brass warning placard above doorway & brass wheel cap
+_warn_plate = box(0.76, 0.025, 0.16, at=(0.0, 0.14, 2.44))
+_brass_boss = cyl(0.032, 0.04, segs=12, axis=y, at=(0.0, 0.33, 1.18))
+brass_placard = _warn_plate | add(_brass_boss) | m_brass()
+
+assert grounded(bulkhead_wall, z=0.0), "blast baffle bulkhead must sit on z=0.0"

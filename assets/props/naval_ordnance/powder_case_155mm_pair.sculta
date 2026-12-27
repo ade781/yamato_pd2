@@ -1,0 +1,89 @@
+# Paired 155mm Naval Powder Storage Cases (powder_case_155mm_pair)
+# Two cylindrical 155mm propellant canisters locked in a twin carrier frame
+# Grounded cleanly at z=0.0, facing +Y (front latches & identification plates)
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.33, 0.36, 0.38), metallic=0.62, roughness=0.50)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.52)
+def m_wood(g) = g | mat("wood_timber", color=(0.46, 0.34, 0.21), metallic=0.02, roughness=0.80)
+def m_red(g) = g | mat("hull_oxide_red", color=(0.64, 0.16, 0.14), metallic=0.08, roughness=0.60)
+def m_placard(g) = g | mat("placard_cream", color=(0.82, 0.80, 0.72), metallic=0.04, roughness=0.68)
+
+# Canister center X offsets
+_xl = -0.14
+_xr = 0.14
+
+# 1. Twin steel/iron base skid tray & binding frame (grounded at z=0.0)
+_skid_plate = box(0.56, 0.30, 0.028, at=(0.0, 0.0, 0.014)) | bevel("all", 0.006, segs=1)
+_foot_f = box(0.56, 0.036, 0.022, at=(0.0, 0.125, 0.011))
+_foot_b = box(0.56, 0.036, 0.022, at=(0.0, -0.125, 0.011))
+_collar_l_lo = torus(0.120, 0.012, rings=28) | move(_xl, 0.0, 0.16)
+_collar_r_lo = torus(0.120, 0.012, rings=28) | move(_xr, 0.0, 0.16)
+_collar_l_hi = torus(0.120, 0.012, rings=28) | move(_xl, 0.0, 0.50)
+_collar_r_hi = torus(0.120, 0.012, rings=28) | move(_xr, 0.0, 0.50)
+
+# Connecting iron straps between the two cylinders
+_bridge_lo = box(0.10, 0.18, 0.032, at=(0.0, 0.0, 0.16))
+_bridge_hi = box(0.10, 0.18, 0.032, at=(0.0, 0.0, 0.50))
+
+# Central lifting post and side arched carry brackets
+_post_c = cyl(0.016, 0.56, segs=14) | move(0.0, 0.0, 0.44)
+_handle_top_l = box(0.022, 0.022, 0.075, at=(-0.06, 0.0, 0.725))
+_handle_top_r = box(0.022, 0.022, 0.075, at=(0.06, 0.0, 0.725))
+_handle_top_bar = box(0.14, 0.024, 0.022, at=(0.0, 0.0, 0.76))
+
+# Side lift handles on outer left & right walls
+_sh_l1 = box(0.038, 0.024, 0.024, at=(-0.272, 0.045, 0.42))
+_sh_l2 = box(0.038, 0.024, 0.024, at=(-0.272, -0.045, 0.42))
+_sh_l_bar = cyl(0.011, 0.11, segs=12) | rot(90, 0, 0) | move(-0.292, 0.0, 0.42)
+
+_sh_r1 = box(0.038, 0.024, 0.024, at=(0.272, 0.045, 0.42))
+_sh_r2 = box(0.038, 0.024, 0.024, at=(0.272, -0.045, 0.42))
+_sh_r_bar = cyl(0.011, 0.11, segs=12) | rot(90, 0, 0) | move(0.292, 0.0, 0.42)
+
+# Front (+Y) toggle locking latches & rear (-Y) hinges
+_latch_l = box(0.036, 0.028, 0.072, at=(_xl, 0.128, 0.62)) | bevel("all", 0.003, segs=1)
+_latch_r = box(0.036, 0.028, 0.072, at=(_xr, 0.128, 0.62)) | bevel("all", 0.003, segs=1)
+_hinge_l = box(0.044, 0.028, 0.056, at=(_xl, -0.126, 0.635))
+_hinge_r = box(0.044, 0.028, 0.056, at=(_xr, -0.126, 0.635))
+
+carrier_frame = (
+    _skid_plate | add(_foot_f) | add(_foot_b)
+    | add(_collar_l_lo) | add(_collar_r_lo) | add(_collar_l_hi) | add(_collar_r_hi)
+    | add(_bridge_lo) | add(_bridge_hi)
+    | add(_post_c) | add(_handle_top_l) | add(_handle_top_r) | add(_handle_top_bar)
+    | add(_sh_l1) | add(_sh_l2) | add(_sh_l_bar)
+    | add(_sh_r1) | add(_sh_r2) | add(_sh_r_bar)
+    | add(_latch_l) | add(_latch_r) | add(_hinge_l) | add(_hinge_r)
+    | align_z0() | m_iron()
+)
+
+# 2. Wooden carry grip sleeve on top handle bar
+grip_sleeve = cyl(0.020, 0.10, segs=16) | rot(0, 90, 0) | move(0.0, 0.0, 0.76) | m_wood()
+
+# 3. Main twin cylindrical 155mm canister bodies
+_body_l = cyl(0.114, 0.62, segs=28) | move(_xl, 0.0, 0.338)
+_body_r = cyl(0.114, 0.62, segs=28) | move(_xr, 0.0, 0.338)
+case_bodies = _body_l | add(_body_r) | m_grey()
+
+# 4. Brass screw/clamp top lids, sealing collars & wrench lugs
+_lid_l = cyl(0.126, 0.036, segs=28) | bevel("all", 0.006, segs=1) | move(_xl, 0.0, 0.662)
+_lid_r = cyl(0.126, 0.036, segs=28) | bevel("all", 0.006, segs=1) | move(_xr, 0.0, 0.662)
+_lug_l = box(0.028, 0.15, 0.022, at=(_xl, 0.0, 0.688)) | bevel("all", 0.003, segs=1)
+_lug_r = box(0.028, 0.15, 0.022, at=(_xr, 0.0, 0.688)) | bevel("all", 0.003, segs=1)
+_rim_l = torus(0.122, 0.011, rings=28) | move(_xl, 0.0, 0.635)
+_rim_r = torus(0.122, 0.011, rings=28) | move(_xr, 0.0, 0.635)
+brass_lids_trim = _lid_l | add(_lid_r) | add(_lug_l) | add(_lug_r) | add(_rim_l) | add(_rim_r) | m_brass()
+
+# 5. Red ordnance bands & front placard plates
+_band_l = cyl(0.117, 0.028, segs=28) | move(_xl, 0.0, 0.565)
+_band_r = cyl(0.117, 0.028, segs=28) | move(_xr, 0.0, 0.565)
+ordnance_bands = _band_l | add(_band_r) | m_red()
+
+_tag_l = box(0.095, 0.010, 0.068, at=(_xl, 0.115, 0.36))
+_tag_r = box(0.095, 0.010, 0.068, at=(_xr, 0.115, 0.36))
+placard_tags = _tag_l | add(_tag_r) | m_placard()
+
+assert grounded(carrier_frame, z=0.0)

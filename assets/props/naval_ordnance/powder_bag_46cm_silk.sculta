@@ -1,0 +1,71 @@
+# 46cm Type 94 Silk Powder Charge Bag (powder_bag_46cm_silk)
+# Cream-white stitched silk propellant bag with lacing cords & red igniter pad
+# Resting horizontally on low wooden dunnage chocks, grounded at z=0.0
+# Coordinate convention: Z-up, +Y forward (front pull-tab), -Y rear (red igniter pad)
+
+units("m")
+
+def m_silk(g) = g | mat("blast_bag_canvas", color=(0.86, 0.82, 0.72), metallic=0.0, roughness=0.88)
+def m_silk_seam(g) = g | mat("silk_seam_cream", color=(0.76, 0.71, 0.60), metallic=0.0, roughness=0.90)
+def m_rope(g) = g | mat("rope_hemp", color=(0.60, 0.50, 0.34), metallic=0.0, roughness=0.92)
+def m_igniter(g) = g | mat("igniter_red", color=(0.70, 0.13, 0.11), metallic=0.02, roughness=0.84)
+def m_igniter_dark(g) = g | mat("igniter_crimson", color=(0.46, 0.08, 0.07), metallic=0.02, roughness=0.86)
+def m_wood(g) = g | mat("wood_timber", color=(0.44, 0.32, 0.20), metallic=0.02, roughness=0.82)
+
+# 1. Low wooden stowage chocks cradling the silk bag (grounded at z=0.0)
+_chock_rail_l = box(0.055, 0.44, 0.048, at=(-0.155, 0.0, 0.024)) | bevel("all", 0.008, segs=1)
+_chock_rail_r = box(0.055, 0.44, 0.048, at=(0.155, 0.0, 0.024)) | bevel("all", 0.008, segs=1)
+_chock_tie_f = box(0.36, 0.045, 0.024, at=(0.0, 0.15, 0.012)) | bevel("all", 0.004, segs=1)
+_chock_tie_b = box(0.36, 0.045, 0.024, at=(0.0, -0.15, 0.012)) | bevel("all", 0.004, segs=1)
+dunnage_chocks = _chock_rail_l | add(_chock_rail_r) | add(_chock_tie_f) | add(_chock_tie_b) | align_z0() | m_wood()
+
+# Bag center height sits cleanly into the cradle rails at z = 0.238 (radius 0.215 => bottom z = 0.023)
+_zc = 0.238
+
+# 2. Plump cream-white silk propellant bag body (axis along Y)
+_bag_core = cyl(0.212, 0.50, segs=32) | bevel("all", 0.018, segs=3) | rot(90, 0, 0) | move(0.0, 0.0, _zc)
+_bag_bulge_f = cyl(0.218, 0.12, segs=32) | bevel("all", 0.018, segs=2) | rot(90, 0, 0) | move(0.0, 0.10, _zc)
+_bag_bulge_c = cyl(0.220, 0.12, segs=32) | bevel("all", 0.018, segs=2) | rot(90, 0, 0) | move(0.0, 0.0, _zc)
+_bag_bulge_b = cyl(0.218, 0.12, segs=32) | bevel("all", 0.018, segs=2) | rot(90, 0, 0) | move(0.0, -0.10, _zc)
+silk_bag_body = _bag_core | add(_bag_bulge_f) | add(_bag_bulge_c) | add(_bag_bulge_b) | m_silk()
+
+# 3. Stitched end seam caps (+Y front face and -Y rear face)
+_seam_front = cyl(0.165, 0.022, segs=28) | bevel("all", 0.008, segs=2) | rot(90, 0, 0) | move(0.0, 0.246, _zc)
+_seam_front_ring = torus(0.165, 0.011, rings=28) | rot(90, 0, 0) | move(0.0, 0.242, _zc)
+_seam_rear_ring = torus(0.175, 0.011, rings=28) | rot(90, 0, 0) | move(0.0, -0.242, _zc)
+silk_end_seams = _seam_front | add(_seam_front_ring) | add(_seam_rear_ring) | m_silk_seam()
+
+# 4. Circumferential hemp lacing cords (4 tight bands) + 6 longitudinal lacing cords
+_band_1 = torus(0.216, 0.010, rings=32) | rot(90, 0, 0) | move(0.0, 0.165, _zc)
+_band_2 = torus(0.221, 0.010, rings=32) | rot(90, 0, 0) | move(0.0, 0.055, _zc)
+_band_3 = torus(0.221, 0.010, rings=32) | rot(90, 0, 0) | move(0.0, -0.055, _zc)
+_band_4 = torus(0.216, 0.010, rings=32) | rot(90, 0, 0) | move(0.0, -0.165, _zc)
+
+_lace_0 = cyl(0.008, 0.34, segs=12) | rot(90, 0, 0) | move(0.0, 0.0, _zc + 0.219)
+_lace_1 = cyl(0.008, 0.34, segs=12) | rot(90, 0, 0) | move(0.190, 0.0, _zc + 0.110)
+_lace_2 = cyl(0.008, 0.34, segs=12) | rot(90, 0, 0) | move(0.190, 0.0, _zc - 0.110)
+_lace_3 = cyl(0.008, 0.34, segs=12) | rot(90, 0, 0) | move(0.0, 0.0, _zc - 0.219)
+_lace_4 = cyl(0.008, 0.34, segs=12) | rot(90, 0, 0) | move(-0.190, 0.0, _zc - 0.110)
+_lace_5 = cyl(0.008, 0.34, segs=12) | rot(90, 0, 0) | move(-0.190, 0.0, _zc + 0.110)
+
+# Braided pull loop on front (+Y) face
+_pull_loop = torus(0.042, 0.010, rings=20) | rot(90, 0, 0) | move(0.0, 0.266, _zc)
+_pull_knot = sphere(0.018, segs=12) | move(0.0, 0.258, _zc)
+
+lacing_cords = (
+    _band_1 | add(_band_2) | add(_band_3) | add(_band_4)
+    | add(_lace_0) | add(_lace_1) | add(_lace_2) | add(_lace_3) | add(_lace_4) | add(_lace_5)
+    | add(_pull_loop) | add(_pull_knot)
+    | m_rope()
+)
+
+# 5. Red black-powder igniter pad sewn onto rear (-Y) breech end
+_ign_pad = cyl(0.155, 0.028, segs=28) | bevel("all", 0.009, segs=2) | rot(90, 0, 0) | move(0.0, -0.256, _zc)
+_ign_center = cyl(0.068, 0.016, segs=24) | bevel("all", 0.005, segs=1) | rot(90, 0, 0) | move(0.0, -0.268, _zc)
+igniter_pad = _ign_pad | add(_ign_center) | m_igniter()
+
+_ign_rim = torus(0.154, 0.009, rings=28) | rot(90, 0, 0) | move(0.0, -0.250, _zc)
+_ign_inner_rim = torus(0.068, 0.007, rings=24) | rot(90, 0, 0) | move(0.0, -0.264, _zc)
+igniter_stitching = _ign_rim | add(_ign_inner_rim) | m_igniter_dark()
+
+assert grounded(dunnage_chocks, z=0.0)

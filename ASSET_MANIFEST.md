@@ -697,3 +697,53 @@
 | Fase 15 | `assets/shipyard_heavy/paint_drum_rack_oxide.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Rak baja isi drum cat lambung merah oksida 2 tingkat, grounding `z=0.0` |
 | Fase 15 | `assets/shipyard_heavy/tar_kettle_caulking.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_rl`, `wheel_rr`, `hatch_lid` | Tungku peleleh ter/aspal dempul kapal beroda, grounding `z=0.0` |
 | Fase 15 | `assets/shipyard_heavy/keel_alignment_transit.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_pivot` | Alat optik teodolit penjajar lunas di atas tripod, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_46cm_type91_ap.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Peluru 46cm Type 91 AP di atas cradle kayu, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_46cm_type3_aa.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Peluru AA 46cm Type 3 Sanshikidan merah-putih, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_46cm_he_common.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Peluru HE 46cm vertikal di atas palet kayu, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_203mm_ap_pair.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Sepasang peluru penjelajah 203mm AP di palet, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_155mm_ap_stack_4.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tumpukan 2×2 peluru 155mm AP berikat rak kayu, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_155mm_he_stack_4.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Tumpukan 2×2 peluru 155mm HE berband kuning-merah, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_127mm_fixed_rack.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Rak baja 3×2 peluru utuh 127mm kuningan, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_100mm_aa_rack.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rak baja 6 peluru AA 100mm Type 98, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_76mm_salute_box.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Kotak kayu terbuka isi 6 peluru hormat 76mm, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_40mm_clip_tray.sculta` | `WT=ok NM=0 B=0` | 9 | - (statis) | Baki baja isi 3 klip × 4 peluru 40mm, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/powder_bag_46cm_silk.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Kantong mesiu sutra 46cm berikat tali & igniter, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/powder_case_46cm_brass.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Tabung mesiu kuningan 46cm berengsel, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/powder_case_155mm_pair.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Sepasang tabung mesiu 155mm di skid besi, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/cartridge_case_127mm_bin.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Bak kawat baja isi 14 selongsong kuningan 127mm, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/fuze_box_brass_tray.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Kotak kayu bersekat 4×2 isi 8 fuze kuningan, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/primer_canister_wooden.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Peti kayu penyimpan primer mesiu, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ammo_pallet_46cm_triple.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Palet kayu berat mengangkut 3 peluru 46cm, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ammo_hoist_sling_46cm.sculta` | `WT=ok NM=0 B=0` | 7 | `crane_hook` | Sangkar/sling baja pengangkat peluru 46cm, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_nose_cap_rack.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Rak kayu 3 tingkat isi 15 tutup hidung peluru, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_inspection_bench.sculta` | `WT=ok NM=0 B=0` | 9 | `yaw_pivot` | Meja inspeksi amunisi dengan kaliper & lampu kerja, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_type93_cradle.sculta` | `WT=ok NM=0 B=0` | 8 | `propeller` | Torpedo Long Lance Type 93 610mm di cradle, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_type95_sub.sculta` | `WT=ok NM=0 B=0` | 9 | `propeller` | Torpedo kapal selam Type 95 533mm di trestle, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_type91_aerial.sculta` | `WT=ok NM=0 B=0` | 13 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`, `propeller` | Torpedo udara Type 91 bersirip kayu di troli, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_warhead_nose_rack.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rak baja penyimpan 2 hulu ledak torpedo, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_air_flask_stand.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Dudukan baja tabung oksigen tekanan tinggi torpedo, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_tail_fin_jig.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Jig perakitan sirip ekor & baling-baling torpedo, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_gyro_case_wood.sculta` | `WT=ok NM=0 B=0` | 7 | `hatch_lid` | Kotak kayu presisi giroskop torpedo kuningan, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_prep_bench.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Meja bengkel persiapan torpedo & pengukur tekanan, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_loading_rail_6m.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rel pemuat torpedo depot 6m & 7 rol V kuningan, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/torpedo_davit_depot.sculta` | `WT=ok NM=0 B=0` | 5 | `crane_boom`, `winch_drum` | Derek davit pengangkat torpedo depot, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/bomb_800kg_ap_cradle.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Bom udara AP 800kg Type 99 di atas cradle baja, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/bomb_500kg_gp_pair.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Sepasang bom udara 500kg GP di balok kayu, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/bomb_250kg_gp_rack_4.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Rak baja 2×2 penyimpan 4 bom udara 250kg GP, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/bomb_60kg_gp_crate_4.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Peti kayu kisi berisi 4 bom ringan 60kg, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/bomb_incendiary_cluster.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bundel 7 bom pembakar cluster silinder, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/depth_charge_type95_rack.sculta` | `WT=ok NM=0 B=0` | 12 | `gate_hinge` | Rak miring penyimpan 4 bom dalam Type 95, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/depth_charge_pistol_box.sculta` | `WT=ok NM=0 B=0` | 9 | `hatch_lid` | Kotak kayu isi 6 pemicu hidrostatik bom dalam, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/mine_contact_horn_stand.sculta` | `WT=ok NM=0 B=0` | 9 | `yaw_pivot` | Dudukan inspeksi tanduk kimia Hertz ranjau laut, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/mine_anchor_sinker_block.sculta` | `WT=ok NM=0 B=0` | 5 | `drum_yaw` | Blok pemberat jangkar ranjau laut berdrum kabel, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/mine_paravane_depot_rack.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rak penyimpan sepasang paravane penyapu ranjau, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_cart_heavy_46cm.sculta` | `WT=ok NM=0 B=0` | 9 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Troli angkut berat peluru 46cm beroda besi, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_fork_dolly.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Gerobak garpu pengangkut bom/torpedo rendah, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_chain_hoist.sculta` | `WT=ok NM=0 B=0` | 5 | `winch_drum` | Derek rantai gantry kecil depot amunisi, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/magazine_rack_4tier.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rak baja gudang amunisi 4 tingkat berpengunci, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/magazine_blast_baffle.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Sekat baja penahan ledakan lorong gudang amunisi, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_scale_platform.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Timbangan lantai industri amunisi berdial kuningan, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ammo_temp_gauge_box.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Kotak panel termometer/higrometer gudang mesiu, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_warning_sign.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Papan peringatan bahan peledak merah-kuning, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/shell_cleaning_brush_rack.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Rak penyimpan sikat & tongkat pembersih laras, grounding `z=0.0` |
+| Fase 16 | `assets/props/naval_ordnance/ordnance_fire_blanket_box.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Kotak merah penyimpan selimut tahan api, grounding `z=0.0` |

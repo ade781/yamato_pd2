@@ -1,0 +1,75 @@
+# Cylindrical Incendiary Cluster Bomb Bundle Bound with Steel Straps
+# Grounded at z=0.0, facing +Y (noses toward +Y)
+
+units("m")
+
+def m_tube(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.32, 0.34), metallic=0.62, roughness=0.46)
+def m_band_r(g) = g | mat("hull_oxide_red",     color=(0.68, 0.17, 0.13), metallic=0.08, roughness=0.50)
+def m_band_w(g) = g | mat("stencil_white",      color=(0.86, 0.84, 0.78), metallic=0.04, roughness=0.58)
+def m_strap(g)  = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.80, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_timber(g) = g | mat("wood_timber",        color=(0.39, 0.28, 0.17), metallic=0.02, roughness=0.86)
+
+# --- 1. Low Notched Timber Dunnage Chocks (z = 0.0 -> 0.16) ---
+_skid_f = box(0.70, 0.12, 0.08, at=(0.0,  0.34, 0.04)) | bevel("all", 0.01, segs=1)
+_skid_b = box(0.70, 0.12, 0.08, at=(0.0, -0.34, 0.04)) | bevel("all", 0.01, segs=1)
+_chocks = [
+    box(0.09, 0.11, 0.09) | rot(0, sx * 26, 0) | move(sx * 0.215, sy, 0.110)
+    for sx in [-1, 1] for sy in [-0.34, 0.34]
+]
+timber_chocks = _skid_f | add(_skid_b) | add(_chocks) | align_z0() | m_timber()
+
+# --- 2. Cluster of 7 Cylindrical Incendiary Bomblets (1 center + 6 hexagonal ring) ---
+# Center axis at (0, 0, 0.335), bomblet r = 0.082, ring offset R = 0.168, length = 1.06m
+_offsets = [
+    ( 0.000,  0.000),
+    ( 0.168,  0.000),
+    (-0.168,  0.000),
+    ( 0.084,  0.145),
+    (-0.084,  0.145),
+    ( 0.084, -0.145),
+    (-0.084, -0.145)
+]
+
+def make_bomblet(ox, oz) = (
+    cyl(0.082, 0.88, segs=20, axis=y, at=(ox, -0.02, 0.335 + oz))
+    | add(frustum(0.082, 0.044, 0.11, segs=20) | rot(-90, 0, 0) | move(ox, 0.475, 0.335 + oz))
+    | add(cyl(0.056, 0.07, segs=16, axis=y, at=(ox, -0.49, 0.335 + oz)))
+)
+def make_red_band(ox, oz) = (
+    cyl(0.085, 0.065, segs=20, axis=y, at=(ox, 0.34, 0.335 + oz))
+)
+def make_white_band(ox, oz) = (
+    cyl(0.085, 0.045, segs=20, axis=y, at=(ox, -0.34, 0.335 + oz))
+)
+def make_fuze(ox, oz) = (
+    cyl(0.024, 0.036, segs=12, axis=y, at=(ox, 0.545, 0.335 + oz))
+)
+
+cluster_tubes = add([make_bomblet(o[0], o[1]) for o in _offsets]) | m_tube()
+red_bands     = add([make_red_band(o[0], o[1]) for o in _offsets]) | m_band_r()
+white_bands   = add([make_white_band(o[0], o[1]) for o in _offsets]) | m_band_w()
+brass_fuzes   = add([make_fuze(o[0], o[1]) for o in _offsets]) | m_brass()
+
+# --- 3. Heavy Forged Steel Tension Straps, Clamp Blocks & End Retainer Discs ---
+_strap_ys = [-0.26, 0.02, 0.28]
+_tension_bands = [
+    torus(0.258, 0.018, segs=14, rings=40) | rot(90, 0, 0) | move(0.0, sy, 0.335)
+    for sy in _strap_ys
+]
+# Bolted turnbuckle clamp blocks atop each steel strap
+_clamps = [
+    box(0.07, 0.048, 0.042, at=(0.0, sy, 0.602))
+    for sy in _strap_ys
+]
+# Center lifting bale attached to center strap
+_lift_bale = torus(0.052, 0.012, segs=10, rings=18) | rot(0, 90, 0) | move(0.0, 0.02, 0.658)
+# Front and rear hexagonal/circular protective spider retainer rings
+_end_ring_f = torus(0.200, 0.014, segs=10, rings=24) | rot(90, 0, 0) | move(0.0,  0.41, 0.335)
+_end_ring_b = torus(0.200, 0.014, segs=10, rings=24) | rot(90, 0, 0) | move(0.0, -0.45, 0.335)
+
+steel_straps = (
+    add(_tension_bands) | add(_clamps) | add(_lift_bale)
+    | add(_end_ring_f) | add(_end_ring_b)
+    | m_strap()
+)

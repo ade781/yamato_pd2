@@ -1,0 +1,116 @@
+# 4-Tier Locked Magazine Ammunition Rack (Rak Baja Gudang Amunisi 4 Tingkat)
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.39), metallic=0.60, roughness=0.52)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.22, 0.25, 0.28), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.80, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.27, 0.31, 0.21), metallic=0.32, roughness=0.64)
+def m_timber(g) = g | mat("wood_timber",        color=(0.35, 0.25, 0.16), metallic=0.0,  roughness=0.86)
+
+# Vertical steel corner & center upright posts (height 2.50m, footplates grounded at z=0.0)
+_posts = [
+    box(0.085, 0.085, 2.48, at=(px, py, 1.24))
+    for px in [-1.14, 0.0, 1.14] for py in [-0.36, 0.36]
+]
+_footplates = [
+    box(0.18, 0.18, 0.025, at=(px, py, 0.0125))
+    for px in [-1.14, 0.0, 1.14] for py in [-0.36, 0.36]
+]
+# Top cap cornice & lifting eyes
+_top_plate = box(2.40, 0.84, 0.055, at=(0.0, 0.0, 2.50)) | bevel("all", 0.008, segs=1)
+_eye_l = torus(0.055, 0.016, segs=8, rings=14) | rot(90, 0, 0) | move(-1.05, 0.0, 2.56)
+_eye_r = torus(0.055, 0.016, segs=8, rings=14) | rot(90, 0, 0) | move( 1.05, 0.0, 2.56)
+
+# 4 Tiered steel shelves (z = 0.26, 0.86, 1.46, 2.06) with raised front/rear safety lips
+_shelves = [
+    box(2.36, 0.78, 0.05, at=(0.0, 0.0, sz))
+    for sz in [0.26, 0.86, 1.46, 2.06]
+]
+_lips_f = [
+    box(2.36, 0.035, 0.09, at=(0.0, 0.375, sz + 0.05))
+    for sz in [0.26, 0.86, 1.46, 2.06]
+]
+_lips_b = [
+    box(2.36, 0.035, 0.09, at=(0.0, -0.375, sz + 0.05))
+    for sz in [0.26, 0.86, 1.46, 2.06]
+]
+
+# Diagonal side X-bracing bars (rot BEFORE move)
+_side_braces = [
+    box(0.03, 0.04, 2.40) | rot( 16, 0, 0) | move(sx * 1.15, 0.0, 1.28)
+    for sx in [-1, 1]
+] + [
+    box(0.03, 0.04, 2.40) | rot(-16, 0, 0) | move(sx * 1.15, 0.0, 1.28)
+    for sx in [-1, 1]
+]
+# Rear spine steel panels / cross-braces
+_rear_bars = [
+    box(2.26, 0.03, 0.07, at=(0.0, -0.37, rz))
+    for rz in [0.56, 1.16, 1.76, 2.34]
+]
+
+rack_structure = (
+    add(_posts) | add(_footplates) | add(_top_plate) | add(_eye_l) | add(_eye_r)
+    | add(_shelves) | add(_lips_f) | add(_lips_b)
+    | add(_side_braces) | add(_rear_bars)
+    | m_grey()
+)
+
+# Front locking security gate bars + central vertical lock spine
+_lock_bars_h = [
+    box(2.32, 0.035, 0.04, at=(0.0, 0.405, sz + 0.22))
+    for sz in [0.26, 0.86, 1.46, 2.06]
+]
+_lock_bar_v = box(0.045, 0.035, 2.18, at=(0.0, 0.43, 1.32))
+locking_bars = add(_lock_bars_h) | add(_lock_bar_v) | m_steel()
+
+# Brass padlock hasps on each tier + center padlock body
+_hasps = [
+    box(0.09, 0.025, 0.06, at=(0.0, 0.45, sz + 0.22))
+    for sz in [0.26, 0.86, 1.46, 2.06]
+]
+_padlock = box(0.065, 0.032, 0.075, at=(0.0, 0.465, 1.20))
+_padlock_shackle = torus(0.022, 0.007, segs=8, rings=12) | rot(90, 0, 0) | move(0.0, 0.465, 1.255)
+brass_locks = add(_hasps) | add(_padlock) | add(_padlock_shackle) | m_brass()
+
+# Timber shell cradle strips seated inside shelves
+_cradle_strips = [
+    box(2.20, 0.09, 0.035, at=(0.0, sy, sz + 0.042))
+    for sz in [0.26, 0.86, 1.46] for sy in [-0.18, 0.18]
+]
+timber_dunnage = add(_cradle_strips) | m_timber()
+
+# Neat rows of stowed naval powder/shell canisters on lower 3 tiers (leaving top tier partly open)
+_canisters_low = [
+    cyl(0.095, 0.56, segs=16, axis=y, at=(-0.92 + i * 0.26, 0.0, 0.41))
+    for i in [0, 1, 2, 5, 6, 7]
+]
+_canisters_mid = [
+    cyl(0.095, 0.56, segs=16, axis=y, at=(-0.92 + i * 0.26, 0.0, 1.01))
+    for i in [0, 1, 2, 5, 6, 7]
+]
+_canisters_up = [
+    cyl(0.088, 0.54, segs=16, axis=y, at=(-0.92 + i * 0.26, 0.0, 1.605))
+    for i in [0, 1, 5, 6]
+]
+stowed_canisters = add(_canisters_low) | add(_canisters_mid) | add(_canisters_up) | m_olive()
+
+# Brass end caps facing +Y on stowed canisters
+_caps_low = [
+    cyl(0.082, 0.025, segs=14, axis=y, at=(-0.92 + i * 0.26, 0.285, 0.41))
+    for i in [0, 1, 2, 5, 6, 7]
+]
+_caps_mid = [
+    cyl(0.082, 0.025, segs=14, axis=y, at=(-0.92 + i * 0.26, 0.285, 1.01))
+    for i in [0, 1, 2, 5, 6, 7]
+]
+_caps_up = [
+    cyl(0.075, 0.025, segs=14, axis=y, at=(-0.92 + i * 0.26, 0.275, 1.605))
+    for i in [0, 1, 5, 6]
+]
+canister_brass_caps = add(_caps_low) | add(_caps_mid) | add(_caps_up) | m_brass()
+
+assert grounded(rack_structure, z=0.0), "magazine rack must sit on z=0.0"

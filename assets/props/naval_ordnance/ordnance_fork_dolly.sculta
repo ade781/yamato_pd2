@@ -1,0 +1,83 @@
+# Low Wheeled Bomb / Torpedo Fork Dolly (Gerobak Garpu Pengangkut Bom/Torpedo)
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.55, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.42)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.25, 0.15), metallic=0.0,  roughness=0.88)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.28, 0.32, 0.22), metallic=0.35, roughness=0.64)
+
+# Twin low steel fork prongs extending forward (+Y)
+_fork_l = box(0.14, 1.48, 0.08, at=(-0.27, 0.22, 0.14)) | bevel("all", 0.01, segs=1)
+_fork_r = box(0.14, 1.48, 0.08, at=( 0.27, 0.22, 0.14)) | bevel("all", 0.01, segs=1)
+# Upturned front retaining chock lips (rot BEFORE move)
+_tip_l = box(0.14, 0.08, 0.14) | rot(-18, 0, 0) | move(-0.27, 0.94, 0.19)
+_tip_r = box(0.14, 0.08, 0.14) | rot(-18, 0, 0) | move( 0.27, 0.94, 0.19)
+# Crosshead yoke bridge at rear of forks
+_yoke = box(0.76, 0.26, 0.16, at=(0.0, -0.58, 0.18)) | bevel("all", 0.012, segs=1)
+_yoke_plate = box(0.72, 0.22, 0.26, at=(0.0, -0.62, 0.32))
+# Side gussets bracing fork neck to vertical frame (rot BEFORE move)
+_gusset_l = box(0.06, 0.24, 0.26) | rot(38, 0, 0) | move(-0.33, -0.50, 0.28)
+_gusset_r = box(0.06, 0.24, 0.26) | rot(38, 0, 0) | move( 0.33, -0.50, 0.28)
+
+# Upright tubular/steel push handle frame at rear (-Y)
+_up_l = cyl(0.026, 0.84, segs=14, at=(-0.30, -0.72, 0.64))
+_up_r = cyl(0.026, 0.84, segs=14, at=( 0.30, -0.72, 0.64))
+_grip_bar = cyl(0.028, 0.68, segs=14, axis=x, at=(0.0, -0.72, 1.05))
+_mid_bar  = box(0.60, 0.04, 0.05, at=(0.0, -0.72, 0.62))
+
+dolly_frame = (
+    _fork_l | add(_fork_r) | add(_tip_l) | add(_tip_r)
+    | add(_yoke) | add(_yoke_plate)
+    | add(_gusset_l) | add(_gusset_r)
+    | add(_up_l) | add(_up_r) | add(_grip_bar) | add(_mid_bar)
+    | m_grey()
+)
+
+# Timber cushion rails along inner/top edges of forks (cradling bombs/torpedoes)
+_pad_l = box(0.11, 1.32, 0.055, at=(-0.27, 0.22, 0.205)) | bevel("all", 0.008, segs=1)
+_pad_r = box(0.11, 1.32, 0.055, at=( 0.27, 0.22, 0.205)) | bevel("all", 0.008, segs=1)
+_chock_l = box(0.065, 1.24, 0.065) | rot(0, -25, 0) | move(-0.31, 0.22, 0.245)
+_chock_r = box(0.065, 1.24, 0.065) | rot(0,  25, 0) | move( 0.31, 0.22, 0.245)
+timber_cradles = _pad_l | add(_pad_r) | add(_chock_l) | add(_chock_r) | m_timber()
+
+# Rear hydraulic jack pump assembly & lever handle
+_pump_base = box(0.24, 0.22, 0.08, at=(0.0, -0.58, 0.46))
+_pump_cyl  = cyl(0.072, 0.34, segs=18, at=(0.0, -0.58, 0.64))
+_pump_ram  = cyl(0.042, 0.16, segs=16, at=(0.0, -0.58, 0.85))
+_pump_aux  = cyl(0.032, 0.22, segs=14, at=(0.10, -0.58, 0.58))
+_pump_lever = cyl(0.016, 0.46, segs=10, at=(0.0, 0.0, 0.0)) | rot(28, 0, 0) | move(0.12, -0.68, 0.72)
+hydraulic_jack = _pump_base | add(_pump_cyl) | add(_pump_ram) | add(_pump_aux) | add(_pump_lever) | m_olive()
+
+# Brass pressure valve knob & data plate
+_valve_knob = cyl(0.026, 0.045, segs=12, axis=y, at=(-0.09, -0.50, 0.56))
+_data_plate = box(0.20, 0.016, 0.06, at=(0.0, -0.745, 0.62))
+brass_fittings = _valve_knob | add(_data_plate) | m_brass()
+
+# Small front fork load rollers (r=0.065m, z=0.065m -> grounded at z=0.0)
+_rf_l = cyl(0.065, 0.09, segs=18, axis=x, at=(-0.27, 0.80, 0.065))
+_rf_r = cyl(0.065, 0.09, segs=18, axis=x, at=( 0.27, 0.80, 0.065))
+_ax_f_l = cyl(0.020, 0.17, segs=10, axis=x, at=(-0.27, 0.80, 0.065))
+_ax_f_r = cyl(0.020, 0.17, segs=10, axis=x, at=( 0.27, 0.80, 0.065))
+# Larger rear caster/drive wheels (r=0.14m, z=0.14m -> grounded at z=0.0)
+_rr_l = cyl(0.14, 0.075, segs=22, axis=x, at=(-0.41, -0.62, 0.14))
+_rr_r = cyl(0.14, 0.075, segs=22, axis=x, at=( 0.41, -0.62, 0.14))
+_hub_l = cyl(0.055, 0.095, segs=14, axis=x, at=(-0.41, -0.62, 0.14))
+_hub_r = cyl(0.055, 0.095, segs=14, axis=x, at=( 0.41, -0.62, 0.14))
+_axle_r = cyl(0.028, 0.88, segs=12, axis=x, at=(0.0, -0.62, 0.14))
+
+wheels_hardware = (
+    _rf_l | add(_rf_r) | add(_ax_f_l) | add(_ax_f_r)
+    | add(_rr_l) | add(_rr_r) | add(_hub_l) | add(_hub_r) | add(_axle_r)
+    | m_iron()
+)
+
+# Steel caster bracket plates connecting fork underside to rollers
+_brk_fl = box(0.16, 0.12, 0.08, at=(-0.27, 0.80, 0.10))
+_brk_fr = box(0.16, 0.12, 0.08, at=( 0.27, 0.80, 0.10))
+steel_brackets = _brk_fl | add(_brk_fr) | m_steel()
+
+assert grounded(wheels_hardware, z=0.0), "dolly wheels must touch z=0.0"

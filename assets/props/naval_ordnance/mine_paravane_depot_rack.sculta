@@ -1,0 +1,139 @@
+# Depot Storage Rack Holding a Pair of Minesweeping Paravanes
+# Z-up, +Y forward (paravane noses point +Y), grounded at z = 0.0
+units("m")
+
+# Palette macros
+def m_grey(g)   = g | mat("kure_naval_grey", color=(0.33, 0.36, 0.39), metallic=0.55, roughness=0.48)
+def m_armor(g)  = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.84, roughness=0.45)
+def m_olive(g)  = g | mat("olive_drab", color=(0.30, 0.35, 0.25), metallic=0.22, roughness=0.58)
+def m_red(g)    = g | mat("hull_oxide_red", color=(0.58, 0.15, 0.12), metallic=0.24, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass", color=(0.76, 0.56, 0.24), metallic=0.90, roughness=0.28)
+def m_wood(g)   = g | mat("teak_deck_wood", color=(0.44, 0.32, 0.20), metallic=0.04, roughness=0.78)
+def m_canvas(g) = g | mat("blast_bag_canvas", color=(0.56, 0.52, 0.42), metallic=0.02, roughness=0.90)
+
+# 1. Grounded heavy welded steel base skids & deck anchor pads (z = 0.0)
+base_skids = add([
+    box(1.96, 0.12, 0.075, at=(0.0, -0.58, 0.0375)),
+    box(1.96, 0.12, 0.075, at=(0.0,  0.58, 0.0375)),
+    box(0.11, 1.32, 0.070, at=(-0.82, 0.0, 0.035)),
+    box(0.11, 1.32, 0.070, at=( 0.82, 0.0, 0.035)),
+    # Corner bolted pads
+    box(0.22, 0.22, 0.024, at=(-0.82, -0.58, 0.012)),
+    box(0.22, 0.22, 0.024, at=( 0.82, -0.58, 0.012)),
+    box(0.22, 0.22, 0.024, at=(-0.82,  0.58, 0.012)),
+    box(0.22, 0.22, 0.024, at=( 0.82,  0.58, 0.012)),
+]) | align_z0() | m_armor()
+
+# 2. Twin-tier steel rack frame with A-brace uprights & crossbars
+# Two paravanes stored side-by-side in X (x = -0.52 and +0.52) OR stacked vertically.
+# Side-by-side twin cradle bays with an overhead lifting gantry arch looks super clean & unmistakable!
+rack_frame = add([
+    # 4 corner upright posts (z = 0.07..1.18)
+    box(0.08, 0.08, 1.12, at=(-0.82, -0.56, 0.63)),
+    box(0.08, 0.08, 1.12, at=( 0.82, -0.56, 0.63)),
+    box(0.08, 0.08, 1.12, at=(-0.82,  0.56, 0.63)),
+    box(0.08, 0.08, 1.12, at=( 0.82,  0.56, 0.63)),
+    # Mid center divider posts
+    box(0.065, 0.065, 0.62, at=(0.0, -0.56, 0.38)),
+    box(0.065, 0.065, 0.62, at=(0.0,  0.56, 0.38)),
+    # Lower horizontal cradle support beams (z = 0.38)
+    box(1.72, 0.075, 0.075, at=(0.0, -0.56, 0.38)),
+    box(1.72, 0.075, 0.075, at=(0.0,  0.56, 0.38)),
+    # Upper overhead crossbar tie beams (z = 1.18)
+    box(1.74, 0.08, 0.08, at=(0.0, -0.56, 1.18)),
+    box(1.74, 0.08, 0.08, at=(0.0,  0.56, 1.18)),
+    box(0.07, 1.20, 0.07, at=(-0.82, 0.0, 1.18)),
+    box(0.07, 1.20, 0.07, at=( 0.82, 0.0, 1.18)),
+    # Side diagonal braces anchored squarely inside posts (y=-0.56..0.56, z=0.38..1.18)
+    box(0.048, 1.30, 0.048) | rot(35, 0, 0) | move(-0.82, 0.0, 0.78),
+    box(0.048, 1.30, 0.048) | rot(-35, 0, 0) | move( 0.82, 0.0, 0.78),
+    # Side tow-cable storage hooks (+X outer side)
+    box(0.14, 0.035, 0.035, at=(0.91, -0.56, 0.86)),
+    box(0.14, 0.035, 0.035, at=(0.91,  0.56, 0.86)),
+    box(0.035, 0.035, 0.12, at=(0.97, -0.56, 0.90)),
+    box(0.035, 0.035, 0.12, at=(0.97,  0.56, 0.90)),
+]) | m_grey()
+
+# 3. Teak contoured V-cradle saddles & canvas chafe pads
+_saddle_proto = add([
+    box(0.56, 0.095, 0.11, at=(0.0, 0.0, 0.0)),
+    box(0.18, 0.095, 0.14) | rot(0, -28, 0) | move(-0.21, 0.0, 0.09),
+    box(0.18, 0.095, 0.14) | rot(0,  28, 0) | move( 0.21, 0.0, 0.09),
+])
+
+saddles = add([
+    _saddle_proto | move(-0.44, -0.56, 0.455),
+    _saddle_proto | move(-0.44,  0.56, 0.455),
+    _saddle_proto | move( 0.44, -0.56, 0.455),
+    _saddle_proto | move( 0.44,  0.56, 0.455),
+]) | m_wood()
+
+chafe_pads = add([
+    box(0.28, 0.105, 0.025, at=(-0.44, -0.56, 0.515)),
+    box(0.28, 0.105, 0.025, at=(-0.44,  0.56, 0.515)),
+    box(0.28, 0.105, 0.025, at=( 0.44, -0.56, 0.515)),
+    box(0.28, 0.105, 0.025, at=( 0.44,  0.56, 0.515)),
+]) | m_canvas()
+
+# 4. Pair of torpedo-bodied minesweeping paravanes resting in the saddles (facing +Y)
+# Paravane hull profile revolved along +Z, then rotated -90 X so nose points +Y
+_pv_hull = revolve([
+    (0.0, -0.84),
+    (0.048, -0.84),
+    (0.105, -0.58),
+    (0.165, -0.18),
+    (0.192,  0.22),
+    (0.180,  0.50),
+    (0.132,  0.69),
+    (0.068,  0.80),
+    (0.0,    0.84),
+], segs=28) | rot(-90, 0, 0)
+
+# Nose hazard band + brass nose cone tip
+_pv_nose = revolve([
+    (0.0, 0.72),
+    (0.118, 0.72),
+    (0.068, 0.80),
+    (0.0, 0.845),
+], segs=24) | rot(-90, 0, 0)
+
+# Swept diving hydrofoil wings (angled outward/slightly down) + tail fin assembly
+_pv_wings = add([
+    # Main wide swept hydrofoil wing (left & right pair angled like an underwater kite)
+    box(0.70, 0.24, 0.026, at=(0.0, 0.24, 0.02)) | rot(10, 0, 0),
+    # Wingtip end-plates
+    box(0.024, 0.26, 0.14, at=(-0.35, 0.24, 0.02)),
+    box(0.024, 0.26, 0.14, at=( 0.35, 0.24, 0.02)),
+    # Vertical rear stabilizer fin
+    box(0.024, 0.26, 0.30, at=(0.0, -0.66, 0.14)),
+    # Horizontal tail diving plane
+    box(0.36, 0.18, 0.022, at=(0.0, -0.68, 0.0)),
+])
+
+# Nose wire-cutter jaw blades & tow-eye bridle
+_pv_fittings = add([
+    box(0.022, 0.14, 0.095, at=(0.0, 0.86, 0.0)),
+    box(0.16, 0.035, 0.022, at=(0.0, 0.80, 0.0)),
+    torus(0.042, 0.012, segs=18, rings=10) | rot(0, 90, 0) | move(0.0, 0.56, 0.185),
+])
+
+paravane_hulls = add([
+    _pv_hull | move(-0.44, 0.0, 0.70),
+    _pv_hull | move( 0.44, 0.0, 0.70),
+]) | smooth(40) | m_olive()
+
+paravane_wings = add([
+    _pv_wings | move(-0.44, 0.0, 0.70),
+    _pv_wings | move( 0.44, 0.0, 0.70),
+]) | m_red()
+
+paravane_noses = add([
+    _pv_nose | move(-0.44, 0.0, 0.70),
+    _pv_nose | move( 0.44, 0.0, 0.70),
+]) | smooth(35) | m_brass()
+
+paravane_jaws = add([
+    _pv_fittings | move(-0.44, 0.0, 0.70),
+    _pv_fittings | move( 0.44, 0.0, 0.70),
+]) | m_iron()

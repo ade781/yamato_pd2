@@ -1,0 +1,101 @@
+# 6m Torpedo Depot Loading Rail Track with Roller Bearing Cradles
+# Grounded at z=0.0, running along Y axis (-3.0m to +3.0m), end-stop bumper at +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.35), metallic=0.66, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.42)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.36, 0.39, 0.42), metallic=0.80, roughness=0.36)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.25), metallic=0.88, roughness=0.28)
+def m_timber(g) = g | mat("wood_timber",        color=(0.35, 0.25, 0.16), metallic=0.0,  roughness=0.88)
+
+# 1. Grounded heavy transverse steel sleepers & anchor plates (7 stations over 6.0m)
+_sleeper_ys = [-2.70, -1.80, -0.90, 0.0, 0.90, 1.80, 2.70]
+_sleepers = [
+    box(1.12, 0.18, 0.08, at=(0.0, y_pos, 0.04)) | bevel("all", 0.008, segs=1)
+    for y_pos in _sleeper_ys
+]
+_base_gussets = [
+    box(0.24, 0.24, 0.025, at=(sx * 0.42, y_pos, 0.092))
+    for y_pos in _sleeper_ys for sx in [-1, 1]
+]
+rail_sleepers = add(_sleepers) | add(_base_gussets) | m_iron() | align_z0()
+
+# 2. Twin parallel 6.0m I-section steel loading rails & mid-span splice plates
+def make_rail(sx) = (
+    box(0.14, 6.00, 0.030, at=(sx * 0.42, 0.0, 0.115))
+    | add(box(0.055, 6.00, 0.110, at=(sx * 0.42, 0.0, 0.185)))
+    | add(box(0.11, 6.00, 0.032, at=(sx * 0.42, 0.0, 0.256)))
+)
+_splice_plates = [
+    box(0.12, 0.34, 0.08, at=(sx * 0.42, 0.0, 0.185))
+    for sx in [-1, 1]
+]
+# Cross-brace struts tying the two rails together
+_cross_bars = [
+    box(0.84, 0.06, 0.06, at=(0.0, y_pos, 0.16))
+    for y_pos in [-2.25, -1.35, -0.45, 0.45, 1.35, 2.25]
+]
+
+rail_tracks = (
+    make_rail(-1.0) | add(make_rail(1.0))
+    | add(_splice_plates) | add(_cross_bars)
+    | m_grey()
+)
+
+# 3. V-shaped roller bearing cradles along the 6.0m span
+_cradle_ys = [-2.40, -1.60, -0.80, 0.0, 0.80, 1.60, 2.40]
+_cradle_brackets = [
+    box(0.05, 0.14, 0.22) | rot(0, sx * 28, 0) | move(sx * 0.28, y_pos, 0.28)
+    for y_pos in _cradle_ys for sx in [-1, 1]
+]
+_rollers = [
+    cyl(0.068, 0.22, segs=18, axis=x) | rot(0, sx * 28, 0) | move(sx * 0.20, y_pos, 0.36)
+    for y_pos in _cradle_ys for sx in [-1, 1]
+]
+# Center keel support roller + grounded vertical saddle bracket down to cross-bar
+_keel_rollers = [
+    cyl(0.055, 0.14, segs=16, axis=x, at=(0.0, y_pos, 0.27))
+    for y_pos in _cradle_ys
+]
+_keel_saddles = [
+    box(0.20, 0.12, 0.14, at=(0.0, y_pos, 0.18))
+    for y_pos in _cradle_ys
+]
+_keel_ties = [
+    box(0.84, 0.07, 0.05, at=(0.0, y_pos, 0.115))
+    for y_pos in _cradle_ys
+]
+roller_bearings = (
+    add(_cradle_brackets) | add(_rollers) | add(_keel_rollers)
+    | add(_keel_saddles) | add(_keel_ties)
+    | m_steel()
+)
+
+# 4. Brass bearing end-caps & axle pins on each roller cradle
+_bearing_caps = [
+    cyl(0.028, 0.26, segs=12, axis=x) | rot(0, sx * 28, 0) | move(sx * 0.20, y_pos, 0.36)
+    for y_pos in _cradle_ys for sx in [-1, 1]
+]
+roller_brass = add(_bearing_caps) | m_brass()
+
+# 5. Heavy steel + timber end-stop bumper stanchion at +Y end
+_bumper_l = box(0.11, 0.14, 0.56, at=(-0.42, 2.86, 0.36)) | bevel("all", 0.008, segs=1)
+_bumper_r = box(0.11, 0.14, 0.56, at=( 0.42, 2.86, 0.36)) | bevel("all", 0.008, segs=1)
+_bumper_brace_l = box(0.08, 0.46, 0.08) | rot(42, 0, 0) | move(-0.42, 2.66, 0.34)
+_bumper_brace_r = box(0.08, 0.46, 0.08) | rot(42, 0, 0) | move( 0.42, 2.66, 0.34)
+_bumper_beam = box(1.00, 0.14, 0.16, at=(0.0, 2.86, 0.52)) | bevel("all", 0.01, segs=1)
+
+rail_bumper = (
+    _bumper_l | add(_bumper_r) | add(_bumper_brace_l) | add(_bumper_brace_r)
+    | add(_bumper_beam)
+    | m_iron()
+)
+
+_bumper_pads = [
+    box(0.22, 0.10, 0.18, at=(sx * 0.22, 2.74, 0.52)) | bevel("all", 0.01, segs=1)
+    for sx in [-1, 1]
+]
+rail_bumper_wood = add(_bumper_pads) | m_timber()
+
+assert grounded(rail_sleepers, z=0.0), "torpedo_loading_rail_6m must be grounded at z=0.0"

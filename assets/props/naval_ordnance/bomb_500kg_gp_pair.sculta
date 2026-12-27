@@ -1,0 +1,84 @@
+# Pair of IJN 500kg General-Purpose Aerial Bombs with Box Fins on Timber Sleepers
+# Grounded at z=0.0, facing +Y (noses toward +Y)
+
+units("m")
+
+def m_body(g)   = g | mat("olive_drab",         color=(0.28, 0.31, 0.24), metallic=0.45, roughness=0.52)
+def m_band_y(g) = g | mat("imperial_gold",      color=(0.82, 0.66, 0.20), metallic=0.12, roughness=0.50)
+def m_band_r(g) = g | mat("hull_oxide_red",     color=(0.66, 0.18, 0.14), metallic=0.08, roughness=0.52)
+def m_fin(g)    = g | mat("kure_naval_grey",    color=(0.27, 0.30, 0.32), metallic=0.60, roughness=0.50)
+def m_timber(g) = g | mat("wood_timber",        color=(0.40, 0.29, 0.18), metallic=0.02, roughness=0.86)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+
+# --- 1. Heavy Timber Sleeper Beams & Wheel Chocks (z = 0.0 -> 0.22) ---
+_beam_f = box(1.36, 0.16, 0.12, at=(0.0,  0.38, 0.06)) | bevel("all", 0.012, segs=1)
+_beam_b = box(1.36, 0.16, 0.12, at=(0.0, -0.34, 0.06)) | bevel("all", 0.012, segs=1)
+# Wedge chocks flanking each bomb (centers at x = -0.34, +0.34)
+_chocks = [
+    box(0.10, 0.14, 0.09) | rot(0, sx * 22, 0) | move(bx + sx * 0.185, by, 0.145)
+    for bx in [-0.34, 0.34]
+    for by in [-0.34, 0.38]
+    for sx in [-1, 1]
+]
+# Longitudinal tie planks under beams
+_plank_l = box(0.14, 0.96, 0.04, at=(-0.56, 0.02, 0.02))
+_plank_r = box(0.14, 0.96, 0.04, at=( 0.56, 0.02, 0.02))
+
+timber_sleepers = (
+    _beam_f | add(_beam_b) | add(_chocks) | add(_plank_l) | add(_plank_r)
+    | align_z0()
+    | m_timber()
+)
+
+# --- 2. Pair of 500kg GP Bombs (centered at x = ±0.34, z = 0.295, r = 0.175) ---
+def make_500_body(bx) = (
+    cyl(0.175, 0.80, segs=26, axis=y, at=(bx, 0.02, 0.295))
+    | add(frustum(0.175, 0.150, 0.18, segs=26) | rot(-90, 0, 0) | move(bx, 0.51, 0.295))
+    | add(frustum(0.150, 0.105, 0.16, segs=24) | rot(-90, 0, 0) | move(bx, 0.68, 0.295))
+    | add(frustum(0.105, 0.050, 0.12, segs=20) | rot(-90, 0, 0) | move(bx, 0.82, 0.295))
+    | add(frustum(0.175, 0.105, 0.26, segs=26) | rot(90, 0, 0) | move(bx, -0.51, 0.295))
+    | add(cyl(0.105, 0.10, segs=22, axis=y, at=(bx, -0.69, 0.295)))
+)
+
+def make_500_fins(bx) = (
+    box(0.014, 0.38, 0.16, at=(bx, -0.71, 0.44))
+    | add(box(0.014, 0.38, 0.16, at=(bx, -0.71, 0.15)))
+    | add(box(0.16,  0.38, 0.014, at=(bx - 0.145, -0.71, 0.295)))
+    | add(box(0.16,  0.38, 0.014, at=(bx + 0.145, -0.71, 0.295)))
+    | add(box(0.40, 0.16, 0.012, at=(bx, -0.82, 0.495)))
+    | add(box(0.40, 0.16, 0.012, at=(bx, -0.82, 0.095)))
+    | add(box(0.012, 0.16, 0.40, at=(bx - 0.20, -0.82, 0.295)))
+    | add(box(0.012, 0.16, 0.40, at=(bx + 0.20, -0.82, 0.295)))
+)
+
+def make_500_bands_y(bx) = (
+    cyl(0.179, 0.075, segs=26, axis=y, at=(bx, 0.36, 0.295))
+)
+def make_500_bands_r(bx) = (
+    cyl(0.179, 0.065, segs=26, axis=y, at=(bx, -0.31, 0.295))
+)
+
+def make_500_brass(bx) = (
+    cyl(0.042, 0.052, segs=16, axis=y, at=(bx, 0.90, 0.295))
+    | add(cyl(0.038, 0.048, segs=16, axis=y, at=(bx, -0.76, 0.295)))
+    | add(torus(0.024, 0.008, segs=8, rings=16) | rot(0, 90, 0) | move(bx, 0.14, 0.485))
+    | add(torus(0.024, 0.008, segs=8, rings=16) | rot(0, 90, 0) | move(bx, -0.14, 0.485))
+)
+
+bomb_bodies = make_500_body(-0.34) | add(make_500_body(0.34)) | m_body()
+tail_fins   = make_500_fins(-0.34) | add(make_500_fins(0.34)) | m_fin()
+nose_bands  = make_500_bands_y(-0.34) | add(make_500_bands_y(0.34)) | m_band_y()
+tail_bands  = make_500_bands_r(-0.34) | add(make_500_bands_r(0.34)) | m_band_r()
+brass_fuzes = make_500_brass(-0.34) | add(make_500_brass(0.34)) | m_brass()
+
+# Forged iron tie-down straps anchoring bombs to timber beams
+_straps = [
+    torus(0.188, 0.011, segs=10, rings=24) | rot(90, 0, 0) | move(bx, by, 0.295)
+    for bx in [-0.34, 0.34] for by in [-0.34, 0.38]
+]
+_lugs = [
+    box(0.048, 0.075, 0.035, at=(bx, ly, 0.468))
+    for bx in [-0.34, 0.34] for ly in [-0.14, 0.14]
+]
+iron_hardware = add(_straps) | add(_lugs) | m_iron()

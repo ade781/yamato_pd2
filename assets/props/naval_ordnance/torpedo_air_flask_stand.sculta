@@ -1,0 +1,93 @@
+# Steel Depot Stand Supporting High-Pressure Torpedo Oxygen Air Flask
+# Z-up, +Y forward (brass valve manifold at +Y), grounded at z=0.0
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",     color=(0.28, 0.34, 0.36), metallic=0.72, roughness=0.40)
+def m_armor(g)  = g | mat("armor_belt_grey",     color=(0.18, 0.20, 0.23), metallic=0.78, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",    color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.82, 0.64, 0.25), metallic=0.90, roughness=0.25)
+def m_timber(g) = g | mat("wood_timber",         color=(0.38, 0.26, 0.16), metallic=0.0,  roughness=0.86)
+
+# 1. Heavy steel A-frame stand grounded at z=0.0
+_skid_l = box(0.14, 2.28, 0.08, at=(-0.48, 0.0, 0.04))
+_skid_r = box(0.14, 2.28, 0.08, at=( 0.48, 0.0, 0.04))
+_cross_f = box(1.10, 0.18, 0.08, at=(0.0,  0.84, 0.04))
+_cross_r = box(1.10, 0.18, 0.08, at=(0.0, -0.84, 0.04))
+
+def make_aframe(sy) = (
+    box(0.09, 0.14, 0.66) | rot(0,  16, 0) | move(-0.36, sy, 0.36)
+    | add(box(0.09, 0.14, 0.66) | rot(0, -16, 0) | move( 0.36, sy, 0.36))
+    | add(box(0.76, 0.18, 0.10, at=(0.0, sy, 0.62)))
+    | add(box(0.78, 0.08, 0.08, at=(0.0, sy, 0.30)))
+)
+_tie_l = box(0.07, 1.76, 0.07, at=(-0.40, 0.0, 0.30))
+_tie_r = box(0.07, 1.76, 0.07, at=( 0.40, 0.0, 0.30))
+
+# Rear protective guard hoop (-Y)
+_guard_l = box(0.05, 0.05, 0.72, at=(-0.38, -1.06, 0.44))
+_guard_r = box(0.05, 0.05, 0.72, at=( 0.38, -1.06, 0.44))
+_guard_t = box(0.81, 0.05, 0.05, at=( 0.00, -1.06, 0.80))
+
+stand_steel = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_r)
+    | add(make_aframe(-0.84)) | add(make_aframe(0.84))
+    | add(_tie_l) | add(_tie_r)
+    | add(_guard_l) | add(_guard_r) | add(_guard_t)
+    | m_steel()
+)
+
+# Timber curved saddle pads under flask (flask centerline z=0.96, r=0.29)
+def make_saddle(sy) = (
+    box(0.68, 0.22, 0.08, at=(0.0, sy, 0.70))
+    | add(box(0.24, 0.22, 0.22) | rot(0,  26, 0) | move(-0.24, sy, 0.79))
+    | add(box(0.24, 0.22, 0.22) | rot(0, -26, 0) | move( 0.24, sy, 0.79))
+)
+stand_timber = make_saddle(-0.84) | add(make_saddle(0.84)) | m_timber()
+
+# Heavy forged iron clamping hoops around flask
+_clamp_f = torus(0.304, 0.020, segs=28, rings=10) | rot(90, 0, 0) | move(0.0,  0.84, 0.96)
+_clamp_r = torus(0.304, 0.020, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -0.84, 0.96)
+stand_iron = _clamp_f | add(_clamp_r) | m_iron()
+
+# 2. High-pressure torpedo oxygen air flask (centerline z=0.96, length ~2.70m along +Y)
+_flask_profile = [
+    (0.000,  1.34),
+    (0.115,  1.32),
+    (0.210,  1.24),
+    (0.270,  1.10),
+    (0.290,  0.94),
+    (0.290, -0.94),
+    (0.270, -1.10),
+    (0.210, -1.24),
+    (0.115, -1.32),
+    (0.000, -1.34)
+]
+air_flask_body = revolve(_flask_profile, segs=30) | rot(-90, 0, 0) | move(0.0, 0.0, 0.96) | m_grey()
+
+# Reinforcement neck bosses & rear plug
+_boss_f = cyl(0.115, 0.14, segs=20, axis=y, at=(0.0,  1.34, 0.96))
+_boss_r = cyl(0.110, 0.10, segs=20, axis=y, at=(0.0, -1.34, 0.96))
+_ring_f = cyl(0.298, 0.055, segs=30, axis=y, at=(0.0,  0.50, 0.96))
+_ring_r = cyl(0.298, 0.055, segs=30, axis=y, at=(0.0, -0.50, 0.96))
+air_flask_trim = _boss_f | add(_boss_r) | add(_ring_f) | add(_ring_r) | m_armor()
+
+# 3. Brass high-pressure valve manifold, handwheel, pressure gauge & plaque (+Y)
+_valve_body = cyl(0.056, 0.18, segs=16, axis=y, at=(0.0, 1.44, 0.96))
+_valve_stem = cyl(0.022, 0.12, segs=12, axis=z, at=(0.0, 1.46, 1.04))
+_handwheel  = torus(0.11, 0.016, segs=24, rings=10) | move(0.0, 1.46, 1.11)
+_spoke_1    = box(0.21, 0.016, 0.016, at=(0.0, 1.46, 1.11))
+_spoke_2    = box(0.016, 0.21, 0.016, at=(0.0, 1.46, 1.11))
+_outlet     = cyl(0.026, 0.11, segs=12, axis=x, at=(0.09, 1.46, 0.96))
+_gauge      = cyl(0.048, 0.036, segs=16, axis=y, at=(0.0, 1.54, 0.96))
+_plaque     = box(0.42, 0.024, 0.08, at=(0.0, 0.94, 0.05))
+_bolts = [
+    cyl(0.018, 0.04, segs=6, axis=z, at=(sx * 0.48, sy, 0.09))
+    for sx in [-1, 1] for sy in [-0.96, 0.96]
+]
+air_flask_brass = (
+    _valve_body | add(_valve_stem) | add(_handwheel) | add(_spoke_1) | add(_spoke_2)
+    | add(_outlet) | add(_gauge) | add(_plaque) | add(_bolts)
+    | m_brass()
+)

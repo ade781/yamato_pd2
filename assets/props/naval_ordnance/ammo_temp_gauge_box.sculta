@@ -1,0 +1,105 @@
+# Powder Magazine Thermometer/Hygrometer Panel Box (~0.64m W x 0.44m D x 1.64m H)
+# Grounded at z=0.0, facing +Y. Animation node: door_hinge
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.19, 0.22, 0.25)
+iron_col    = (0.12, 0.14, 0.16)
+brass_col   = (0.78, 0.60, 0.26)
+dial_cream  = (0.90, 0.86, 0.76)
+red_col     = (0.76, 0.16, 0.12)
+blue_col    = (0.20, 0.42, 0.68)
+
+# Bolted floor pedestal stand grounded at z=0.0
+_foot_plate = box(0.46, 0.40, 0.036, at=(0.0, 0.0, 0.018)) | bevel("all", 0.005, segs=1)
+_foot_bolts = [
+    cyl(0.013, 0.020, segs=6, z0=0.032, at=(sx * 0.18, sy * 0.15, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_post_l = box(0.056, 0.056, 0.84, at=(-0.16, -0.02, 0.45)) | bevel("all", 0.005, segs=1)
+_post_r = box(0.056, 0.056, 0.84, at=(0.16, -0.02, 0.45)) | bevel("all", 0.005, segs=1)
+_cross_bar = box(0.36, 0.044, 0.044, at=(0.0, -0.02, 0.38))
+_top_flange = box(0.56, 0.26, 0.034, at=(0.0, 0.0, 0.875)) | bevel("all", 0.004, segs=1)
+
+pedestal_stand = (
+    _foot_plate | add(_foot_bolts) | add(_post_l) | add(_post_r)
+    | add(_cross_bar) | add(_top_flange)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.52)
+)
+
+# Main steel instrument cabinet (hollowed front facing +Y)
+_cab_outer = box(0.60, 0.28, 0.72, at=(0.0, 0.0, 1.24)) | bevel("all", 0.008, segs=1)
+_cab_cavity = box(0.52, 0.24, 0.64, at=(0.0, 0.04, 1.24))
+_cab_hood = box(0.64, 0.34, 0.036, at=(0.0, 0.025, 1.61)) | bevel("all", 0.005, segs=1)
+_side_lugs = [
+    box(0.028, 0.08, 0.045, at=(sx * 0.31, -0.04, 1.24))
+    for sx in [-1, 1]
+]
+cabinet_body = (
+    (_cab_outer | cut(_cab_cavity)) | add(_cab_hood) | add(_side_lugs)
+    | mat("kure_naval_grey", color=hull_grey, metallic=0.62, roughness=0.46)
+)
+
+# Lower brass conduit pipes & internal instrument bezels/fittings
+_pipe_l = cyl(0.016, 0.85, segs=12, z0=0.032, at=(-0.09, -0.08, 0.0))
+_pipe_r = cyl(0.016, 0.85, segs=12, z0=0.032, at=(0.09, -0.08, 0.0))
+_pipe_foot_l = cyl(0.028, 0.024, segs=12, z0=0.032, at=(-0.09, -0.08, 0.0))
+_pipe_foot_r = cyl(0.028, 0.024, segs=12, z0=0.032, at=(0.09, -0.08, 0.0))
+_pipe_flange_l = cyl(0.028, 0.024, segs=12, z0=0.86, at=(-0.09, -0.08, 0.0))
+_pipe_flange_r = cyl(0.028, 0.024, segs=12, z0=0.86, at=(0.09, -0.08, 0.0))
+_bezel_top = torus(0.092, 0.010, segs=24, rings=10) | rot(90, 0, 0) | move(-0.10, -0.02, 1.38)
+_bezel_bot = torus(0.092, 0.010, segs=24, rings=10) | rot(90, 0, 0) | move(-0.10, -0.02, 1.12)
+_thermo_cap_t = cyl(0.022, 0.026, segs=12, z0=1.47, at=(0.14, -0.025, 0.0))
+_thermo_cap_b = cyl(0.022, 0.026, segs=12, z0=1.01, at=(0.14, -0.025, 0.0))
+
+brass_fittings = (
+    _pipe_l | add(_pipe_r) | add(_pipe_foot_l) | add(_pipe_foot_r)
+    | add(_pipe_flange_l) | add(_pipe_flange_r)
+    | add(_bezel_top) | add(_bezel_bot) | add(_thermo_cap_t) | add(_thermo_cap_b)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Interior dial faces (thermometer & hygrometer) + thermometer backing plate
+_dial_t = cyl(0.084, 0.014, segs=24, axis=y, at=(-0.10, -0.028, 1.38))
+_dial_b = cyl(0.084, 0.014, segs=24, axis=y, at=(-0.10, -0.028, 1.12))
+_thermo_plate = box(0.085, 0.018, 0.44, at=(0.14, -0.032, 1.24)) | bevel("all", 0.003, segs=1)
+dial_faces = (
+    _dial_t | add(_dial_b) | add(_thermo_plate)
+    | mat("dial_enamel", color=dial_cream, metallic=0.05, roughness=0.38)
+)
+
+# Mercury thermometer red column & bulb + gauge needles
+_merc_bulb = sphere(0.024, segs=14) | move(0.14, -0.012, 1.07)
+_merc_stem = cyl(0.008, 0.27, segs=10, z0=1.08, at=(0.14, -0.012, 0.0))
+_needle_t = box(0.007, 0.008, 0.068) | move(0.0, 0.0, 0.024) | rot(0, 32, 0) | move(-0.10, -0.012, 1.38)
+indicator_red = (
+    _merc_bulb | add(_merc_stem) | add(_needle_t)
+    | mat("signal_red", color=red_col, metallic=0.12, roughness=0.35)
+)
+
+_needle_b = box(0.007, 0.008, 0.068) | move(0.0, 0.0, 0.024) | rot(0, -28, 0) | move(-0.10, -0.012, 1.12)
+indicator_blue = (
+    _needle_b
+    | mat("hygro_blue", color=blue_col, metallic=0.12, roughness=0.38)
+)
+
+# Hinged front door frame with viewport cutout so internal gauges are clearly visible
+_door_panel = box(0.56, 0.030, 0.68, at=(0.28, 0.0, 0.0)) | bevel("all", 0.004, segs=1)
+_door_win = box(0.42, 0.060, 0.50, at=(0.28, 0.0, 0.0))
+_door_bar = box(0.44, 0.024, 0.016, at=(0.28, 0.0, 0.0))
+_hinge_pin_t = cyl(0.015, 0.068, segs=12, z0=0.18, at=(0.0, 0.0, 0.0))
+_hinge_pin_b = cyl(0.015, 0.068, segs=12, z0=-0.25, at=(0.0, 0.0, 0.0))
+_latch_plate = box(0.038, 0.022, 0.085, at=(0.535, 0.022, 0.0))
+_latch_knob = cyl(0.014, 0.034, segs=12, axis=y, at=(0.535, 0.042, 0.0))
+
+door_hinge = (
+    (_door_panel | cut(_door_win)) | add(_door_bar)
+    | add(_hinge_pin_t) | add(_hinge_pin_b)
+    | add(_latch_plate) | add(_latch_knob)
+    | rot(0, 0, -18)
+    | move(-0.28, 0.145, 1.24)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.72, roughness=0.42)
+)
+
+assert grounded(pedestal_stand, z=0.0), "ammo_temp_gauge_box must sit on z=0.0"

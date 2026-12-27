@@ -1,0 +1,67 @@
+# IJN 100mm/65 Type 98 AA Ready-Use Rack (6 tall fixed rounds standing in a row)
+# Z-up, +Y forward, grounded at z = 0.0
+units("m")
+
+_xs = [-0.350, -0.210, -0.070, 0.070, 0.210, 0.350]
+
+def make_brass_case(cx) = revolve([(0.0, 0.032), (0.056, 0.032), (0.056, 0.044), (0.051, 0.046), (0.050, 0.140), (0.047, 0.540), (0.045, 0.640), (0.042, 0.665), (0.0, 0.665)], segs=26) | move(cx, 0.0, 0.0)
+def make_projectile(cx) = revolve([(0.0, 0.660), (0.042, 0.660), (0.044, 0.790), (0.041, 0.865), (0.033, 0.945), (0.022, 1.005), (0.013, 1.028), (0.0, 1.028)], segs=26) | move(cx, 0.0, 0.0)
+def make_copper_band(cx) = pipe(0.046, 0.0415, 0.020, segs=26) | move(cx, 0.0, 0.682)
+def make_he_band(cx) = revolve([(0.041, 0.815), (0.045, 0.815), (0.043, 0.860), (0.038, 0.860), (0.041, 0.815)], segs=26) | move(cx, 0.0, 0.0)
+def make_fuze(cx) = revolve([(0.0, 1.024), (0.015, 1.024), (0.013, 1.046), (0.008, 1.068), (0.003, 1.084), (0.0, 1.088)], segs=18) | move(cx, 0.0, 0.0)
+
+# 1. Grounded base tray with 6 seating cups
+_base_skids = add([
+    box(0.880, 0.042, 0.018, at=(0.0, -0.095, 0.009)),
+    box(0.880, 0.042, 0.018, at=(0.0,  0.095, 0.009)),
+])
+_base_tray = box(0.880, 0.240, 0.016, at=(0.0, 0.0, 0.026))
+_cups = add([pipe(0.060, 0.055, 0.026, segs=24) | move(x, 0.0, 0.032) for x in _xs])
+rack_base = add([_base_skids, _base_tray, _cups]) | align_z0() | mat("forecastle_steel", color=(0.24, 0.27, 0.30), metallic=0.80, roughness=0.44)
+
+# 2. Vertical end plates, rear backplate & collar retaining bars
+_end_plates = add([
+    box(0.018, 0.220, 0.540, at=(-0.431, 0.0, 0.304)),
+    box(0.018, 0.220, 0.540, at=( 0.431, 0.0, 0.304)),
+    box(0.028, 0.044, 0.095, at=(-0.431, -0.092, 0.082)),
+    box(0.028, 0.044, 0.095, at=( 0.431, -0.092, 0.082)),
+    box(0.028, 0.044, 0.095, at=(-0.431,  0.092, 0.082)),
+    box(0.028, 0.044, 0.095, at=( 0.431,  0.092, 0.082)),
+])
+_back_plate = box(0.852, 0.014, 0.490, at=(0.0, 0.092, 0.285)) | cut([
+    cyl(0.036, 0.040, segs=18, z0=0.072) | rot(-90, 0, 0) | move(-0.280, 0.0, 0.280),
+    cyl(0.036, 0.040, segs=18, z0=0.072) | rot(-90, 0, 0) | move( 0.000, 0.0, 0.280),
+    cyl(0.036, 0.040, segs=18, z0=0.072) | rot(-90, 0, 0) | move( 0.280, 0.0, 0.280),
+])
+_retainer_plate = box(0.860, 0.146, 0.016, at=(0.0, 0.018, 0.480)) | cut(
+    [cyl(0.050, 0.040, segs=22, z0=0.460) | move(x, 0.0, 0.0) for x in _xs]
+)
+_retainer_rings = add(
+    [pipe(0.055, 0.049, 0.022, segs=22) | move(x, 0.0, 0.469) for x in _xs]
+)
+_front_rail = add([
+    box(0.860, 0.014, 0.024, at=(0.0, -0.072, 0.240)),
+    box(0.860, 0.014, 0.022, at=(0.0, -0.072, 0.562)),
+    box(0.024, 0.034, 0.034, at=(-0.415, -0.082, 0.562)),
+    box(0.024, 0.034, 0.034, at=( 0.415, -0.082, 0.562)),
+    box(0.860, 0.020, 0.024, at=(0.0, 0.092, 0.542)),
+])
+rack_frame = add([_end_plates, _back_plate, _retainer_plate, _retainer_rings, _front_rail]) | mat("kure_naval_grey", color=(0.33, 0.36, 0.39), metallic=0.72, roughness=0.46)
+
+# 3. Brass identification placard on front lower rail
+rack_placard = box(0.110, 0.008, 0.032, at=(0.0, -0.083, 0.240)) | mat("naval_brass", color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.34)
+
+# 4. Six tall 100mm brass cartridge cases
+brass_cases = add([make_brass_case(x) for x in _xs]) | smooth(30) | mat("naval_brass", color=(0.82, 0.63, 0.24), metallic=0.92, roughness=0.26)
+
+# 5. Projectiles
+shell_projectiles = add([make_projectile(x) for x in _xs]) | smooth(30) | mat("armor_belt_grey", color=(0.24, 0.26, 0.24), metallic=0.64, roughness=0.44)
+
+# 6. Copper driving bands
+copper_bands = add([make_copper_band(x) for x in _xs]) | smooth(28) | mat("copper_band", color=(0.76, 0.42, 0.22), metallic=0.90, roughness=0.30)
+
+# 7. Yellow HE bands
+he_bands = add([make_he_band(x) for x in _xs]) | smooth(28) | mat("he_yellow", color=(0.88, 0.70, 0.14), metallic=0.12, roughness=0.48)
+
+# 8. Brass AA time fuzes
+nose_fuzes = add([make_fuze(x) for x in _xs]) | smooth(24) | mat("imperial_gold", color=(0.86, 0.68, 0.28), metallic=0.92, roughness=0.25)

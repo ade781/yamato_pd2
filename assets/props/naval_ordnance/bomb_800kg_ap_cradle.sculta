@@ -1,0 +1,119 @@
+# IJN Type 99 No. 80 Mk 5 — 800kg Armor-Piercing Aerial Bomb on Heavy Steel Cradle
+# Grounded at z=0.0, facing +Y (nose toward +Y)
+
+units("m")
+
+def m_body(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.58, roughness=0.46)
+def m_nose(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.78, roughness=0.40)
+def m_band_w(g) = g | mat("stencil_white",      color=(0.86, 0.85, 0.80), metallic=0.05, roughness=0.58)
+def m_band_r(g) = g | mat("hull_oxide_red",     color=(0.66, 0.18, 0.14), metallic=0.08, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_rack(g)   = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.29), metallic=0.72, roughness=0.50)
+def m_timber(g) = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.02, roughness=0.86)
+def m_fin(g)    = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.28), metallic=0.62, roughness=0.48)
+
+# --- 1. Heavy Bolted Steel Cradle (z = 0.0 -> 0.50) ---
+_skid_l = box(0.18, 2.04, 0.10, at=(-0.44, -0.04, 0.05)) | bevel("all", 0.012, segs=1)
+_skid_r = box(0.18, 2.04, 0.10, at=( 0.44, -0.04, 0.05)) | bevel("all", 0.012, segs=1)
+_cross_f = box(1.04, 0.18, 0.10, at=(0.0,  0.58, 0.05)) | bevel("all", 0.012, segs=1)
+_cross_m = box(0.88, 0.14, 0.08, at=(0.0,  0.00, 0.04))
+_cross_b = box(1.04, 0.18, 0.10, at=(0.0, -0.64, 0.05)) | bevel("all", 0.012, segs=1)
+
+# Vertical saddle risers & notched cheek blocks supporting bomb cylinder (center z=0.54, r=0.205)
+_riser_fl = box(0.16, 0.18, 0.36, at=(-0.26,  0.58, 0.28))
+_riser_fr = box(0.16, 0.18, 0.36, at=( 0.26,  0.58, 0.28))
+_riser_fc = box(0.42, 0.18, 0.26, at=( 0.00,  0.58, 0.23))
+_riser_bl = box(0.16, 0.18, 0.36, at=(-0.26, -0.64, 0.28))
+_riser_br = box(0.16, 0.18, 0.36, at=( 0.26, -0.64, 0.28))
+_riser_bc = box(0.42, 0.18, 0.26, at=( 0.00, -0.64, 0.23))
+
+# Diagonal gussets bracing the saddle risers to crossbeams/skids (flush contact)
+_gus_fl = box(0.12, 0.28, 0.08) | rot(38, 0, 0) | move(-0.26,  0.74, 0.18)
+_gus_fr = box(0.12, 0.28, 0.08) | rot(38, 0, 0) | move( 0.26,  0.74, 0.18)
+_gus_bl = box(0.12, 0.28, 0.08) | rot(-38, 0, 0) | move(-0.26, -0.80, 0.18)
+_gus_br = box(0.12, 0.28, 0.08) | rot(-38, 0, 0) | move( 0.26, -0.80, 0.18)
+
+# Side lifting handles on cradle
+_foot_pads = [
+    box(0.24, 0.26, 0.03, at=(sx * 0.44, sy, 0.015))
+    for sx in [-1, 1] for sy in [-0.90, 0.82]
+]
+
+# Steel tie-down strap hoops over bomb waist
+_strap_f = torus(0.222, 0.014, segs=12, rings=28) | rot(90, 0, 0) | move(0.0,  0.58, 0.54)
+_strap_b = torus(0.222, 0.014, segs=12, rings=28) | rot(90, 0, 0) | move(0.0, -0.64, 0.54)
+
+steel_cradle = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_m) | add(_cross_b)
+    | add(_riser_fl) | add(_riser_fr) | add(_riser_fc)
+    | add(_riser_bl) | add(_riser_br) | add(_riser_bc)
+    | add(_gus_fl) | add(_gus_fr) | add(_gus_bl) | add(_gus_br)
+    | add(_foot_pads) | add(_strap_f) | add(_strap_b)
+    | align_z0()
+    | m_rack()
+)
+
+# Timber cushion liners between steel cradle and bomb casing
+_pad_fl = box(0.14, 0.19, 0.05) | rot(0, -32, 0) | move(-0.19,  0.58, 0.44)
+_pad_fr = box(0.14, 0.19, 0.05) | rot(0,  32, 0) | move( 0.19,  0.58, 0.44)
+_pad_bl = box(0.14, 0.19, 0.05) | rot(0, -32, 0) | move(-0.19, -0.64, 0.44)
+_pad_br = box(0.14, 0.19, 0.05) | rot(0,  32, 0) | move( 0.19, -0.64, 0.44)
+timber_liners = _pad_fl | add(_pad_fr) | add(_pad_bl) | add(_pad_br) | m_timber()
+
+# --- 2. 800kg AP Bomb Body (axis along +Y, nose +Y, centered at z=0.54) ---
+# Main cylindrical AP body (y = -0.58 -> +0.52, r = 0.205)
+_main_cyl = cyl(0.205, 1.10, segs=28, axis=y, at=(0.0, -0.03, 0.54))
+# Rear boat-tail taper (y = -0.58 -> -0.92)
+_tail_cone = frustum(0.205, 0.115, 0.34, segs=28) | rot(90, 0, 0) | move(0.0, -0.75, 0.54)
+_tail_cap  = cyl(0.115, 0.12, segs=24, axis=y, at=(0.0, -0.98, 0.54))
+# Top dual suspension lugs
+_lug_f = box(0.06, 0.10, 0.055, at=(0.0,  0.22, 0.76)) | bevel("all", 0.008, segs=1)
+_lug_b = box(0.06, 0.10, 0.055, at=(0.0, -0.18, 0.76)) | bevel("all", 0.008, segs=1)
+_lug_ring_f = torus(0.032, 0.010, segs=10, rings=18) | rot(0, 90, 0) | move(0.0,  0.22, 0.785)
+_lug_ring_b = torus(0.032, 0.010, segs=10, rings=18) | rot(0, 90, 0) | move(0.0, -0.18, 0.785)
+
+bomb_body = (
+    _main_cyl | add(_tail_cone) | add(_tail_cap)
+    | add(_lug_f) | add(_lug_b) | add(_lug_ring_f) | add(_lug_ring_b)
+    | m_body()
+)
+
+# Hardened AP Ogive Nose Cone (y = +0.52 -> +1.18, +Y)
+_og1 = frustum(0.205, 0.175, 0.20, segs=28) | rot(-90, 0, 0) | move(0.0, 0.62, 0.54)
+_og2 = frustum(0.175, 0.125, 0.20, segs=28) | rot(-90, 0, 0) | move(0.0, 0.82, 0.54)
+_og3 = frustum(0.125, 0.065, 0.16, segs=24) | rot(-90, 0, 0) | move(0.0, 1.00, 0.54)
+_og4 = frustum(0.065, 0.018, 0.10, segs=20) | rot(-90, 0, 0) | move(0.0, 1.13, 0.54)
+bomb_ap_nose = _og1 | add(_og2) | add(_og3) | add(_og4) | m_nose()
+
+# Identification paint bands (IJN AP marking — exported names without leading _)
+band_white = cyl(0.209, 0.11, segs=28, axis=y, at=(0.0, 0.43, 0.54)) | m_band_w()
+band_red   = cyl(0.209, 0.09, segs=28, axis=y, at=(0.0, -0.46, 0.54)) | m_band_r()
+
+# Brass tail fuze cap, nose tip plug & cradle clamp bolts
+_tail_fuze = cyl(0.048, 0.065, segs=18, axis=y, at=(0.0, -1.06, 0.54))
+_nose_tip  = cyl(0.020, 0.028, segs=14, axis=y, at=(0.0,  1.19, 0.54))
+_bolts = [
+    cyl(0.018, 0.032, segs=6, axis=z, at=(sx * 0.44, sy, 0.115))
+    for sx in [-1, 1] for sy in [-0.90, 0.82]
+] + [
+    cyl(0.016, 0.038, segs=6, axis=x, at=(sx * 0.235, sy, 0.54))
+    for sx in [-1, 1] for sy in [-0.64, 0.58]
+]
+brass_fittings = _tail_fuze | add(_nose_tip) | add(_bolts) | m_brass()
+
+# --- 3. Cruciform + Box Tail Fin Assembly (y = -0.68 -> -1.16) ---
+_fin_v_top = box(0.016, 0.46, 0.20, at=(0.0, -0.93, 0.72))
+_fin_v_bot = box(0.016, 0.46, 0.20, at=(0.0, -0.93, 0.36))
+_fin_h_l   = box(0.20,  0.46, 0.016, at=(-0.18, -0.93, 0.54))
+_fin_h_r   = box(0.20,  0.46, 0.016, at=( 0.18, -0.93, 0.54))
+# Outer box shroud stabilizer plates
+_shr_top = box(0.46, 0.20, 0.014, at=(0.0, -1.06, 0.77))
+_shr_bot = box(0.46, 0.20, 0.014, at=(0.0, -1.06, 0.31))
+_shr_l   = box(0.014, 0.20, 0.46, at=(-0.23, -1.06, 0.54))
+_shr_r   = box(0.014, 0.20, 0.46, at=( 0.23, -1.06, 0.54))
+
+tail_fins = (
+    _fin_v_top | add(_fin_v_bot) | add(_fin_h_l) | add(_fin_h_r)
+    | add(_shr_top) | add(_shr_bot) | add(_shr_l) | add(_shr_r)
+    | m_fin()
+)

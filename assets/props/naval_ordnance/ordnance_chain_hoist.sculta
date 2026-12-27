@@ -1,0 +1,111 @@
+# Ammunition Depot Small Gantry Chain Hoist (Derek Rantai Gantry Kecil)
+# Grounded at z=0.0, facing +Y
+# Animation nodes: winch_drum
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.60, roughness=0.52)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.74, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.84, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_accent(g) = g | mat("imperial_gold",      color=(0.72, 0.56, 0.20), metallic=0.55, roughness=0.42)
+
+# Grounded bolted steel base skids & footplates at z=0.0
+_skid_l = box(0.22, 1.46, 0.08, at=(-1.32, 0.0, 0.04)) | bevel("all", 0.01, segs=1)
+_skid_r = box(0.22, 1.46, 0.08, at=( 1.32, 0.0, 0.04)) | bevel("all", 0.01, segs=1)
+_pad_fl = box(0.32, 0.28, 0.03, at=(-1.32,  0.62, 0.015))
+_pad_fr = box(0.32, 0.28, 0.03, at=( 1.32,  0.62, 0.015))
+_pad_rl = box(0.32, 0.28, 0.03, at=(-1.32, -0.62, 0.015))
+_pad_rr = box(0.32, 0.28, 0.03, at=( 1.32, -0.62, 0.015))
+
+# Twin A-frame slanted uprights on left and right ends (rot BEFORE move)
+_leg_fl = box(0.11, 0.11, 2.72) | rot( 12, 0, 0) | move(-1.32,  0.30, 1.38)
+_leg_rl = box(0.11, 0.11, 2.72) | rot(-12, 0, 0) | move(-1.32, -0.30, 1.38)
+_leg_fr = box(0.11, 0.11, 2.72) | rot( 12, 0, 0) | move( 1.32,  0.30, 1.38)
+_leg_rr = box(0.11, 0.11, 2.72) | rot(-12, 0, 0) | move( 1.32, -0.30, 1.38)
+
+# Side horizontal tie bars & top cap plates
+_tie_l = box(0.08, 0.90, 0.08, at=(-1.32, 0.0, 1.12))
+_tie_r = box(0.08, 0.90, 0.08, at=( 1.32, 0.0, 1.12))
+_cap_l = box(0.28, 0.34, 0.10, at=(-1.32, 0.0, 2.70))
+_cap_r = box(0.28, 0.34, 0.10, at=( 1.32, 0.0, 2.70))
+
+# Diagonal corner knee braces from legs to overhead beam
+_knee_l = box(0.08, 0.08, 0.68) | rot(0,  45, 0) | move(-1.08, 0.0, 2.48)
+_knee_r = box(0.08, 0.08, 0.68) | rot(0, -45, 0) | move( 1.08, 0.0, 2.48)
+
+# Overhead I-beam gantry girder (span 2.96m across X)
+_beam_web    = box(2.96, 0.06, 0.24, at=(0.0, 0.0, 2.78))
+_beam_top    = box(2.98, 0.22, 0.045, at=(0.0, 0.0, 2.92))
+_beam_bottom = box(2.98, 0.22, 0.045, at=(0.0, 0.0, 2.64))
+
+gantry_frame = (
+    _skid_l | add(_skid_r) | add(_pad_fl) | add(_pad_fr) | add(_pad_rl) | add(_pad_rr)
+    | add(_leg_fl) | add(_leg_rl) | add(_leg_fr) | add(_leg_rr)
+    | add(_tie_l) | add(_tie_r) | add(_cap_l) | add(_cap_r)
+    | add(_knee_l) | add(_knee_r)
+    | add(_beam_web) | add(_beam_top) | add(_beam_bottom)
+    | m_grey()
+)
+
+# Overhead trolley carriage riding on lower I-beam flange
+_trol_l = box(0.38, 0.045, 0.28, at=(0.0, -0.13, 2.58))
+_trol_r = box(0.38, 0.045, 0.28, at=(0.0,  0.13, 2.58))
+_trol_pin = cyl(0.036, 0.34, segs=12, axis=y, at=(0.0, 0.0, 2.48))
+_trol_wheels = [
+    cyl(0.062, 0.04, segs=16, axis=y, at=(sx * 0.13, sy * 0.10, 2.71))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Hand-crank winch gearbox mounting plate on right A-frame leg
+_winch_plate = box(0.26, 0.32, 0.24, at=(1.18, 0.16, 1.12))
+_winch_housing = box(0.18, 0.24, 0.22, at=(1.04, 0.16, 1.12))
+_gear_cover = cyl(0.11, 0.06, segs=18, axis=x, at=(1.32, 0.16, 1.12))
+_crank_arm = box(0.035, 0.24, 0.04, at=(1.37, 0.26, 1.12))
+_crank_grip = cyl(0.022, 0.14, segs=10, axis=x, at=(1.44, 0.36, 1.12))
+trolley_winch_housing = (
+    _trol_l | add(_trol_r) | add(_trol_pin) | add(_trol_wheels)
+    | add(_winch_plate) | add(_winch_housing) | add(_gear_cover)
+    | add(_crank_arm) | add(_crank_grip)
+    | m_steel()
+)
+
+# Animated winch_drum node (grooved flanged drum + coiled chain wraps)
+_drum_core = cyl(0.088, 0.22, segs=20, axis=y, at=(0.0, 0.0, 0.0))
+_drum_fl_f = cyl(0.145, 0.024, segs=22, axis=y, at=(0.0,  0.11, 0.0))
+_drum_fl_b = cyl(0.145, 0.024, segs=22, axis=y, at=(0.0, -0.11, 0.0))
+_drum_axle = cyl(0.032, 0.34, segs=12, axis=y, at=(0.0, 0.0, 0.0))
+_drum_coils = [
+    torus(0.095, 0.015, segs=8, rings=18) | rot(90, 0, 0) | move(0.0, -0.075 + i * 0.03, 0.0)
+    for i in range(6)
+]
+winch_drum = (
+    _drum_core | add(_drum_fl_f) | add(_drum_fl_b) | add(_drum_axle) | add(_drum_coils)
+    | move(1.04, 0.16, 1.12)
+    | m_iron()
+)
+
+# Hanging hoist chain runs, lower pulley block, forged lifting hook
+_chain_l = cyl(0.014, 1.12, segs=8, at=(-0.055, 0.0, 1.98))
+_chain_r = cyl(0.014, 1.12, segs=8, at=( 0.055, 0.0, 1.98))
+# Pull chain connected cleanly to right trolley cheek extending down
+_guide_chain = cyl(0.011, 1.56, segs=8, at=(0.145, 0.0, 1.82))
+# Lower pulley block cheeks & sheave
+_block_f = box(0.20, 0.04, 0.24, at=(0.0,  0.045, 1.34)) | bevel("all", 0.012, segs=1)
+_block_b = box(0.20, 0.04, 0.24, at=(0.0, -0.045, 1.34)) | bevel("all", 0.012, segs=1)
+_sheave  = cyl(0.088, 0.055, segs=18, axis=y, at=(0.0, 0.0, 1.35))
+_hook_shank = cyl(0.024, 0.14, segs=12, at=(0.0, 0.0, 1.16))
+_hook_ring  = torus(0.078, 0.024, segs=10, rings=18) | rot(90, 0, 0) | move(0.0, 0.0, 1.04)
+hoist_hook_block = (
+    _chain_l | add(_chain_r) | add(_guide_chain)
+    | add(_block_f) | add(_block_b) | add(_sheave)
+    | add(_hook_shank) | add(_hook_ring)
+    | m_iron()
+)
+
+# Brass warning/load-capacity placard on gantry beam & brass hub caps
+_load_plate = box(0.56, 0.025, 0.14, at=(0.0, 0.115, 2.78))
+_cap_brass_f = cyl(0.045, 0.02, segs=12, axis=y, at=(0.0,  0.07, 1.35))
+_cap_brass_b = cyl(0.045, 0.02, segs=12, axis=y, at=(0.0, -0.07, 1.35))
+brass_trim = _load_plate | add(_cap_brass_f) | add(_cap_brass_b) | m_brass()
+
+assert grounded(gantry_frame, z=0.0), "gantry frame must sit on z=0.0"

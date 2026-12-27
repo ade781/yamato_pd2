@@ -1,0 +1,79 @@
+# Heavy Cast-Iron Naval Mine Anchor Sinker Block with Cable Drum
+# Z-up, +Y forward (plaque & pawl release face), grounded at z = 0.0
+units("m")
+
+# Palette macros
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.84, roughness=0.46)
+def m_boot(g)  = g | mat("boot_topping_dark", color=(0.20, 0.22, 0.24), metallic=0.72, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.28, 0.30, 0.33), metallic=0.78, roughness=0.40)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.56, 0.24), metallic=0.90, roughness=0.28)
+def m_red(g)   = g | mat("hull_oxide_red", color=(0.56, 0.16, 0.13), metallic=0.26, roughness=0.48)
+
+# 1. Heavy cast-iron beveled anchor sinker base block grounded at z = 0.0
+base_block = add([
+    box(0.96, 0.96, 0.34, at=(0.0, 0.0, 0.17)) | bevel("all", 0.035),
+    # 4 corner mud-fluke flared anchor feet
+    box(0.24, 0.24, 0.12, at=(-0.44, -0.44, 0.06)) | bevel("all", 0.015),
+    box(0.24, 0.24, 0.12, at=( 0.44, -0.44, 0.06)) | bevel("all", 0.015),
+    box(0.24, 0.24, 0.12, at=(-0.44,  0.44, 0.06)) | bevel("all", 0.015),
+    box(0.24, 0.24, 0.12, at=( 0.44,  0.44, 0.06)) | bevel("all", 0.015),
+    # Top recessed ballast shoulder plates
+    box(0.84, 0.84, 0.05, at=(0.0, 0.0, 0.355)),
+]) | align_z0() | m_iron()
+
+# 2. Forged steel side cheek trunnion frames rising from the sinker block
+cheek_frames = add([
+    # Left (-X) & Right (+X) trunnion cheeks supporting cable drum axle at z = 0.62
+    box(0.085, 0.48, 0.34, at=(-0.34, 0.0, 0.52)) | bevel("all", 0.012),
+    box(0.085, 0.48, 0.34, at=( 0.34, 0.0, 0.52)) | bevel("all", 0.012),
+    # Circular bearing boss housings around axle
+    cyl(0.11, 0.115, segs=24) | rot(0, 90, 0) | move(-0.34, 0.0, 0.62),
+    cyl(0.11, 0.115, segs=24) | rot(0, 90, 0) | move( 0.34, 0.0, 0.62),
+    # Diagonal stiffening ribs
+    box(0.055, 0.18, 0.24, at=(-0.34,  0.24, 0.44)) | rot(32, 0, 0),
+    box(0.055, 0.18, 0.24, at=( 0.34,  0.24, 0.44)) | rot(32, 0, 0),
+    box(0.055, 0.18, 0.24, at=(-0.34, -0.24, 0.44)) | rot(-32, 0, 0),
+    box(0.055, 0.18, 0.24, at=( 0.34, -0.24, 0.44)) | rot(-32, 0, 0),
+    # Corner lifting eyes
+    torus(0.058, 0.016, segs=20, rings=10) | rot(90, 0, 0) | move(-0.42, -0.42, 0.36),
+    torus(0.058, 0.016, segs=20, rings=10) | rot(90, 0, 0) | move( 0.42, -0.42, 0.36),
+    torus(0.058, 0.016, segs=20, rings=10) | rot(90, 0, 0) | move(-0.42,  0.42, 0.36),
+    torus(0.058, 0.016, segs=20, rings=10) | rot(90, 0, 0) | move( 0.42,  0.42, 0.36),
+]) | m_boot()
+
+# 3. Rotating mooring cable drum (`drum_yaw` animated node)
+_cable_rings = add([
+    torus(0.182, 0.016, segs=32, rings=10) | rot(0, 90, 0) | move(x, 0.0, 0.0)
+    for x in [-0.20, -0.16, -0.12, -0.08, -0.04, 0.0, 0.04, 0.08, 0.12, 0.16, 0.20]
+])
+
+drum_yaw = add([
+    # Inner steel drum core & main axle shaft
+    cyl(0.172, 0.50, segs=32) | rot(0, 90, 0),
+    cyl(0.048, 0.88, segs=20) | rot(0, 90, 0),
+    # Twin side spool flanges
+    cyl(0.265, 0.032, segs=32) | rot(0, 90, 0) | move(-0.24, 0.0, 0.0),
+    cyl(0.265, 0.032, segs=32) | rot(0, 90, 0) | move( 0.24, 0.0, 0.0),
+    # Wound mooring wire coils
+    _cable_rings,
+]) | move(0.0, 0.0, 0.62) | smooth(35) | m_armor()
+
+# 4. Ratchet gear teeth ring & hydrostatic depth-plummet pawl on +X flank
+_ratchet_teeth = add([box(0.030, 0.042, 0.028) | move(0.41, 0.188, 0.0) | rot(i * 30, 0, 0) | move(0.0, 0.0, 0.62) for i in range(12)])
+
+ratchet_pawl = add([
+    cyl(0.185, 0.032, segs=24) | rot(0, 90, 0) | move(0.41, 0.0, 0.62),
+    _ratchet_teeth,
+    # Pawl arm lever engaging ratchet (rotate at origin before moving)
+    box(0.028, 0.22, 0.038) | rot(-38, 0, 0) | move(0.42, 0.16, 0.48),
+    cyl(0.022, 0.052, segs=16) | rot(0, 90, 0) | move(0.42, 0.22, 0.40),
+]) | m_red()
+
+# 5. Front brass identification / depth-rating plaque (+Y face) & brass axle caps
+brass_trim = add([
+    box(0.32, 0.018, 0.14, at=(0.0, 0.482, 0.20)),
+    cyl(0.056, 0.028, segs=16) | rot(0, 90, 0) | move(-0.445, 0.0, 0.62),
+    cyl(0.056, 0.028, segs=16) | rot(0, 90, 0) | move( 0.445, 0.0, 0.62),
+    # Release cable fairlead ring on +Y top shoulder
+    torus(0.042, 0.012, segs=18, rings=10) | move(0.0, 0.32, 0.405),
+]) | smooth(30) | m_brass()

@@ -1,0 +1,95 @@
+# Naval Ordnance Floor Scale Platform with Brass Dial (~1.10m W x 1.32m D x 1.68m H)
+# Grounded at z=0.0, front/dial facing +Y
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.19, 0.22, 0.25)
+iron_col    = (0.12, 0.14, 0.16)
+brass_col   = (0.78, 0.60, 0.26)
+dial_cream  = (0.90, 0.86, 0.76)
+red_col     = (0.72, 0.15, 0.12)
+
+# Heavy base frame & 4 corner leveling pads grounded at z=0.0
+_pad_pts = [(-0.48, -0.34), (0.48, -0.34), (-0.48, 0.50), (0.48, 0.50)]
+_pads = [cyl(0.068, 0.032, segs=12, z0=0.0, at=(px, py, 0.0)) for (px, py) in _pad_pts]
+_base_skirt = box(1.04, 0.96, 0.085, at=(0.0, 0.08, 0.065)) | bevel("all", 0.008, segs=1)
+_deck_plate = box(0.98, 0.90, 0.028, at=(0.0, 0.08, 0.118)) | bevel("all", 0.005, segs=1)
+_tread_ribs = [
+    box(0.84, 0.018, 0.012, at=(0.0, ry, 0.136))
+    for ry in [-0.28, -0.18, -0.08, 0.02, 0.12, 0.22, 0.32, 0.42]
+]
+_bumper_l = box(0.042, 0.88, 0.044, at=(-0.47, 0.08, 0.138)) | bevel("all", 0.005, segs=1)
+_bumper_r = box(0.042, 0.88, 0.044, at=(0.47, 0.08, 0.138)) | bevel("all", 0.005, segs=1)
+_rear_plinth = box(0.38, 0.28, 0.14, at=(0.0, -0.46, 0.07)) | bevel("all", 0.008, segs=1)
+_rear_bolts = [
+    cyl(0.014, 0.020, segs=6, z0=0.135, at=(sx * 0.14, -0.46 + sy * 0.09, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+
+base_platform = (
+    _pads[0] | add(_pads[1:]) | add(_base_skirt) | add(_deck_plate)
+    | add(_tread_ribs) | add(_bumper_l) | add(_bumper_r)
+    | add(_rear_plinth) | add(_rear_bolts)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.52)
+)
+
+# Upright tapered cast-steel column & head neck
+_col_base = box(0.24, 0.20, 0.16, at=(0.0, -0.46, 0.22)) | bevel("all", 0.008, segs=1)
+_col_shaft = box(0.16, 0.14, 0.96, at=(0.0, -0.46, 0.72)) | bevel("all", 0.008, segs=1)
+_col_collar = box(0.20, 0.17, 0.06, at=(0.0, -0.46, 1.18)) | bevel("all", 0.006, segs=1)
+_gusset_f = box(0.04, 0.14, 0.22) | rot(-26, 0, 0) | move(0.0, -0.37, 0.24)
+_gusset_l = box(0.10, 0.04, 0.20) | rot(0, 22, 0) | move(-0.10, -0.46, 0.24)
+_gusset_r = box(0.10, 0.04, 0.20) | rot(0, -22, 0) | move(0.10, -0.46, 0.24)
+_dial_drum = cyl(0.255, 0.13, segs=32, axis=y, at=(0.0, -0.44, 1.42))
+_dial_cap = cyl(0.042, 0.05, segs=16, z0=1.65, at=(0.0, -0.44, 0.0))
+
+scale_column = (
+    _col_base | add(_col_shaft) | add(_col_collar)
+    | add(_gusset_f) | add(_gusset_l) | add(_gusset_r)
+    | add(_dial_drum) | add(_dial_cap)
+    | mat("kure_naval_grey", color=hull_grey, metallic=0.62, roughness=0.46)
+)
+
+# Brass dial bezel, top carrying ring, balance beam & sliding poise weight
+_bezel = torus(0.242, 0.018, segs=32, rings=12) | rot(90, 0, 0) | move(0.0, -0.372, 1.42)
+_inner_ring = torus(0.195, 0.008, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, -0.370, 1.42)
+_top_ring = torus(0.036, 0.009, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, -0.44, 1.71)
+_beam_bar = box(0.56, 0.024, 0.036, at=(0.14, -0.36, 0.94)) | bevel("all", 0.003, segs=1)
+_poise_weight = box(0.088, 0.064, 0.082, at=(0.24, -0.36, 0.94)) | bevel("all", 0.006, segs=1)
+_poise_knob = cyl(0.016, 0.032, segs=12, z0=0.98, at=(0.24, -0.36, 0.0))
+_plaque = box(0.18, 0.012, 0.044, at=(0.0, -0.388, 0.72)) | bevel("all", 0.002, segs=1)
+
+brass_hardware = (
+    _bezel | add(_inner_ring) | add(_top_ring)
+    | add(_beam_bar) | add(_poise_weight) | add(_poise_knob) | add(_plaque)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Cream enamel dial face
+dial_face = (
+    cyl(0.228, 0.016, segs=32, axis=y, at=(0.0, -0.374, 1.42))
+    | mat("dial_enamel", color=dial_cream, metallic=0.05, roughness=0.38)
+)
+
+# Dark iron tick marks, pivot hub & counterpoise bracket
+_ticks = [
+    box(0.008, 0.008, 0.028) | move(0.0, 0.0, 0.175) | rot(0, a, 0) | move(0.0, -0.362, 1.42)
+    for a in [-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150]
+]
+_hub = cyl(0.020, 0.018, segs=16, axis=y, at=(0.0, -0.360, 1.42))
+_beam_mount = box(0.09, 0.07, 0.08, at=(0.0, -0.375, 0.94)) | bevel("all", 0.004, segs=1)
+_beam_end = box(0.05, 0.05, 0.06, at=(-0.14, -0.36, 0.94))
+
+iron_trim = (
+    _ticks[0] | add(_ticks[1:]) | add(_hub) | add(_beam_mount) | add(_beam_end)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.82, roughness=0.38)
+)
+
+# Red high-visibility indicator needle
+dial_needle = (
+    box(0.012, 0.010, 0.185) | move(0.0, 0.0, 0.062) | rot(0, 36, 0) | move(0.0, -0.354, 1.42)
+    | mat("signal_red", color=red_col, metallic=0.18, roughness=0.40)
+)
+
+assert grounded(base_platform, z=0.0), "ordnance_scale_platform must sit on z=0.0"

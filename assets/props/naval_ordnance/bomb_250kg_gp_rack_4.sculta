@@ -1,0 +1,112 @@
+# Steel Storage Rack Holding 4 IJN 250kg General-Purpose Aerial Bombs (2x2)
+# Grounded at z=0.0, facing +Y (noses toward +Y)
+
+units("m")
+
+def m_rack(g)   = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.29), metallic=0.74, roughness=0.48)
+def m_body(g)   = g | mat("olive_drab",         color=(0.29, 0.32, 0.25), metallic=0.45, roughness=0.52)
+def m_fin(g)    = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.33), metallic=0.60, roughness=0.48)
+def m_band_y(g) = g | mat("imperial_gold",      color=(0.82, 0.66, 0.20), metallic=0.12, roughness=0.50)
+def m_band_r(g) = g | mat("hull_oxide_red",     color=(0.66, 0.18, 0.14), metallic=0.08, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_timber(g) = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.02, roughness=0.86)
+
+# --- 1. Two-Tier Bolted Steel Rack Frame (W=1.18m, D=1.08m, H=1.02m) ---
+_base_l = box(0.08, 1.08, 0.06, at=(-0.55, 0.0, 0.03))
+_base_r = box(0.08, 1.08, 0.06, at=( 0.55, 0.0, 0.03))
+_base_f = box(1.18, 0.08, 0.06, at=(0.0,  0.46, 0.03))
+_base_b = box(1.18, 0.08, 0.06, at=(0.0, -0.46, 0.03))
+
+# Corner vertical posts
+_posts = [
+    box(0.065, 0.065, 0.96, at=(sx * 0.55, sy, 0.51))
+    for sx in [-1, 1] for sy in [-0.46, 0.46]
+]
+
+# Lower & Upper horizontal saddle crossbars (supporting z=0.28 and z=0.72 bomb rows)
+_bar_lo_f = box(1.18, 0.075, 0.06, at=(0.0,  0.46, 0.12))
+_bar_lo_b = box(1.18, 0.075, 0.06, at=(0.0, -0.46, 0.12))
+_bar_up_f = box(1.18, 0.075, 0.06, at=(0.0,  0.46, 0.56))
+_bar_up_b = box(1.18, 0.075, 0.06, at=(0.0, -0.46, 0.56))
+_bar_top_f = box(1.18, 0.055, 0.045, at=(0.0,  0.46, 0.98))
+_bar_top_b = box(1.18, 0.055, 0.045, at=(0.0, -0.46, 0.98))
+_side_mid_l = box(0.055, 0.92, 0.055, at=(-0.55, 0.0, 0.56))
+_side_mid_r = box(0.055, 0.92, 0.055, at=( 0.55, 0.0, 0.56))
+_side_top_l = box(0.055, 0.92, 0.045, at=(-0.55, 0.0, 0.98))
+_side_top_r = box(0.055, 0.92, 0.045, at=( 0.55, 0.0, 0.98))
+
+# Diagonal side braces joining lower rear post to upper front post cleanly
+_diag_l = box(0.04, 1.16, 0.04) | rot(43, 0, 0) | move(-0.55, 0.0, 0.54)
+_diag_r = box(0.04, 1.16, 0.04) | rot(43, 0, 0) | move( 0.55, 0.0, 0.54)
+
+# Center divider uprights separating left/right bombs on both tiers
+_div_f = box(0.045, 0.065, 0.92, at=(0.0,  0.46, 0.52))
+_div_b = box(0.045, 0.065, 0.92, at=(0.0, -0.46, 0.52))
+
+# Corner lifting eyes on top of rack
+_lift_eyes = [
+    torus(0.040, 0.012, segs=10, rings=18) | rot(90, 0, 0) | move(sx * 0.55, sy, 1.035)
+    for sx in [-1, 1] for sy in [-0.46, 0.46]
+]
+
+# Base footplates
+_footplates = [
+    box(0.14, 0.14, 0.02, at=(sx * 0.55, sy, 0.01))
+    for sx in [-1, 1] for sy in [-0.46, 0.46]
+]
+
+steel_rack = (
+    _base_l | add(_base_r) | add(_base_f) | add(_base_b)
+    | add(_posts) | add(_bar_lo_f) | add(_bar_lo_b)
+    | add(_bar_up_f) | add(_bar_up_b) | add(_bar_top_f) | add(_bar_top_b)
+    | add(_side_mid_l) | add(_side_mid_r) | add(_side_top_l) | add(_side_top_r)
+    | add(_diag_l) | add(_diag_r) | add(_div_f) | add(_div_b)
+    | add(_lift_eyes) | add(_footplates)
+    | align_z0()
+    | m_rack()
+)
+
+# Timber saddle cradle strips under each bomb
+_saddle_strips = [
+    box(0.32, 0.085, 0.04, at=(bx, by, bz))
+    for bx in [-0.275, 0.275]
+    for by in [-0.46, 0.46]
+    for bz in [0.165, 0.605]
+]
+timber_pads = add(_saddle_strips) | m_timber()
+
+# --- 2. Four 250kg GP Bombs (2x2 grid: x=±0.275, z=0.31 and 0.75, r=0.14) ---
+def make_250_body(bx, bz) = (
+    cyl(0.140, 0.66, segs=22, axis=y, at=(bx, 0.04, bz))
+    | add(frustum(0.140, 0.118, 0.16, segs=22) | rot(-90, 0, 0) | move(bx, 0.45, bz))
+    | add(frustum(0.118, 0.080, 0.14, segs=20) | rot(-90, 0, 0) | move(bx, 0.60, bz))
+    | add(frustum(0.080, 0.036, 0.10, segs=18) | rot(-90, 0, 0) | move(bx, 0.72, bz))
+    | add(frustum(0.140, 0.082, 0.22, segs=22) | rot(90, 0, 0) | move(bx, -0.40, bz))
+    | add(cyl(0.082, 0.08, segs=18, axis=y, at=(bx, -0.55, bz)))
+)
+
+def make_250_fins(bx, bz) = (
+    box(0.012, 0.30, 0.13, at=(bx, -0.57, bz + 0.115))
+    | add(box(0.012, 0.30, 0.13, at=(bx, -0.57, bz - 0.115)))
+    | add(box(0.13,  0.30, 0.012, at=(bx - 0.115, -0.57, bz)))
+    | add(box(0.13,  0.30, 0.012, at=(bx + 0.115, -0.57, bz)))
+    | add(box(0.32, 0.13, 0.011, at=(bx, -0.655, bz + 0.16)))
+    | add(box(0.32, 0.13, 0.011, at=(bx, -0.655, bz - 0.16)))
+    | add(box(0.011, 0.13, 0.32, at=(bx - 0.16, -0.655, bz)))
+    | add(box(0.011, 0.13, 0.32, at=(bx + 0.16, -0.655, bz)))
+)
+
+def make_250_band(bx, bz)   = cyl(0.143, 0.06, segs=22, axis=y, at=(bx, 0.32, bz))
+def make_250_band_r(bx, bz) = cyl(0.143, 0.05, segs=22, axis=y, at=(bx, -0.25, bz))
+
+def make_250_brass(bx, bz) = (
+    cyl(0.032, 0.042, segs=14, axis=y, at=(bx, 0.785, bz))
+    | add(cyl(0.028, 0.038, segs=14, axis=y, at=(bx, -0.605, bz)))
+)
+
+bomb_coords = [(-0.275, 0.31), (0.275, 0.31), (-0.275, 0.75), (0.275, 0.75)]
+bomb_bodies = add([make_250_body(c[0], c[1]) for c in bomb_coords]) | m_body()
+tail_fins   = add([make_250_fins(c[0], c[1]) for c in bomb_coords]) | m_fin()
+nose_bands  = add([make_250_band(c[0], c[1]) for c in bomb_coords]) | m_band_y()
+tail_bands  = add([make_250_band_r(c[0], c[1]) for c in bomb_coords]) | m_band_r()
+brass_fuzes = add([make_250_brass(c[0], c[1]) for c in bomb_coords]) | m_brass()

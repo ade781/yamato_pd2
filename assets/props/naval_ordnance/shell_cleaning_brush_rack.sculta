@@ -1,0 +1,105 @@
+# Shell & Barrel Cleaning Brush Rack (~1.24m W x 0.52m D x 1.72m H)
+# Grounded at z=0.0, rack open side facing +Y
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.19, 0.22, 0.25)
+wood_col    = (0.48, 0.33, 0.18)
+brass_col   = (0.78, 0.60, 0.26)
+bristle_col = (0.14, 0.13, 0.12)
+canvas_col  = (0.76, 0.72, 0.60)
+red_can     = (0.68, 0.17, 0.13)
+
+# Heavy bolted steel rack frame with lower drip tray grounded at z=0.0
+_skid_l = box(0.12, 0.50, 0.044, at=(-0.56, 0.0, 0.022)) | bevel("all", 0.005, segs=1)
+_skid_r = box(0.12, 0.50, 0.044, at=(0.56, 0.0, 0.022)) | bevel("all", 0.005, segs=1)
+_up_l = box(0.068, 0.072, 1.38, at=(-0.56, -0.08, 0.72)) | bevel("all", 0.006, segs=1)
+_up_r = box(0.068, 0.072, 1.38, at=(0.56, -0.08, 0.72)) | bevel("all", 0.006, segs=1)
+_gusset_l = box(0.032, 0.044, 0.18) | rot(32, 0, 0) | move(-0.56, 0.00, 0.14)
+_gusset_r = box(0.032, 0.044, 0.18) | rot(32, 0, 0) | move(0.56, 0.00, 0.14)
+_tray_base = box(1.18, 0.42, 0.032, at=(0.0, 0.02, 0.12)) | bevel("all", 0.004, segs=1)
+_tray_f = box(1.18, 0.024, 0.068, at=(0.0, 0.22, 0.145))
+_tray_b = box(1.18, 0.024, 0.068, at=(0.0, -0.18, 0.145))
+_mid_rail = box(1.12, 0.095, 0.046, at=(0.0, -0.08, 0.68)) | bevel("all", 0.004, segs=1)
+_top_rail = box(1.20, 0.115, 0.056, at=(0.0, -0.08, 1.38)) | bevel("all", 0.006, segs=1)
+# Front retaining pegs dividing the 5 tool slots
+_slot_pegs = [
+    cyl(0.011, 0.075, segs=10, axis=y, at=(px, 0.012, 1.38))
+    for px in [-0.48, -0.24, 0.0, 0.24, 0.48]
+]
+
+rack_frame = (
+    _skid_l | add(_skid_r) | add(_up_l) | add(_up_r)
+    | add(_gusset_l) | add(_gusset_r)
+    | add(_tray_base) | add(_tray_f) | add(_tray_b)
+    | add(_mid_rail) | add(_top_rail) | add(_slot_pegs)
+    | align_z0()
+    | mat("kure_naval_grey", color=hull_grey, metallic=0.62, roughness=0.48)
+)
+
+# Dark drip liner inside tray & rubber stop pads
+_drip_liner = box(1.08, 0.34, 0.014, at=(0.0, 0.02, 0.142))
+_cup_stops = [
+    cyl(0.036, 0.022, segs=14, z0=0.148, at=(cx, 0.02, 0.0))
+    for cx in [-0.36, -0.12, 0.12, 0.36]
+]
+tray_liner = (
+    _drip_liner | add(_cup_stops)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.55, roughness=0.62)
+)
+
+# 4 vertical hardwood cleaning rod shafts standing cleanly in the slots
+_rod_xs = [-0.36, -0.12, 0.12, 0.36]
+_rod_shafts = [
+    cyl(0.019, 1.38, segs=14, z0=0.16, at=(rx, 0.02, 0.0))
+    for rx in _rod_xs
+]
+rod_handles = (
+    _rod_shafts[0] | add(_rod_shafts[1:])
+    | mat("wood_timber", color=wood_col, metallic=0.0, roughness=0.72)
+)
+
+# Brass ferrules, end caps & rammer T-handle on rightmost rod
+_ferrules = [
+    cyl(0.024, 0.048, segs=14, z0=1.50, at=(rx, 0.02, 0.0))
+    for rx in _rod_xs
+]
+_lower_caps = [
+    cyl(0.023, 0.036, segs=14, z0=0.16, at=(rx, 0.02, 0.0))
+    for rx in _rod_xs
+]
+_rammer_t = cyl(0.018, 0.19, segs=14, axis=x, at=(0.36, 0.02, 1.56))
+_brush_caps_t = [
+    cyl(0.056, 0.022, segs=20, z0=1.68, at=(rx, 0.02, 0.0))
+    for rx in [-0.36, -0.12]
+]
+brass_parts = (
+    _ferrules[0] | add(_ferrules[1:]) | add(_lower_caps)
+    | add(_rammer_t) | add(_brush_caps_t)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# 2 dark cylindrical barrel bore bristle brushes (left two rods)
+_brush_1 = cyl(0.068, 0.18, segs=22, z0=1.52, at=(-0.36, 0.02, 0.0))
+_brush_2 = cyl(0.058, 0.17, segs=22, z0=1.52, at=(-0.12, 0.02, 0.0))
+bore_brushes = (
+    _brush_1 | add(_brush_2)
+    | mat("forged_bristle", color=bristle_col, metallic=0.05, roughness=0.92)
+)
+
+# Canvas swab mop head (3rd rod)
+_mop_body = cyl(0.056, 0.16, segs=20, z0=1.52, at=(0.12, 0.02, 0.0))
+_mop_tip = sphere(0.056, segs=18) | move(0.12, 0.02, 1.67)
+swab_mop = (
+    _mop_body | add(_mop_tip)
+    | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.86)
+)
+
+# Small red solvent/oil can resting on front-right corner of drip tray
+_oil_can = cyl(0.052, 0.16, segs=18, z0=0.148, at=(0.46, 0.12, 0.0))
+_oil_spout = cone(0.016, 0.006, 0.09, segs=12, z0=0.305, at=(0.46, 0.12, 0.0))
+solvent_can = (
+    _oil_can | add(_oil_spout)
+    | mat("signal_red", color=red_can, metallic=0.35, roughness=0.40)
+)
+
+assert grounded(rack_frame, z=0.0), "shell_cleaning_brush_rack must sit on z=0.0"

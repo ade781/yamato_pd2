@@ -1,0 +1,156 @@
+# IJN Type 95 Depth Charge Sloped Storage Rack (loaded with 4 Type 95 depth charges)
+# Z-up, +Y forward (launch/drop direction), grounded at z = 0.0
+units("m")
+
+# Palette macros
+def m_grey(g)   = g | mat("kure_naval_grey", color=(0.33, 0.36, 0.39), metallic=0.55, roughness=0.48)
+def m_armor(g)  = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass", color=(0.76, 0.56, 0.24), metallic=0.90, roughness=0.28)
+def m_red(g)    = g | mat("hull_oxide_red", color=(0.58, 0.15, 0.12), metallic=0.22, roughness=0.48)
+def m_yellow(g) = g | mat("imperial_gold", color=(0.84, 0.66, 0.16), metallic=0.18, roughness=0.46)
+def m_wood(g)   = g | mat("teak_deck_wood", color=(0.44, 0.32, 0.20), metallic=0.05, roughness=0.78)
+
+# Dimensions & slope geometry
+# Rack runs from y = -1.25 (rear, high) to y = +1.25 (front, low)
+# Slope angle: 12 deg downward toward +Y (rear rail center z = 0.96, front z = 0.43)
+_slope = -12.0
+_cy = 0.0
+_cz = 0.70
+_rx = 0.31   # half-spacing between twin launch rails
+
+# 1. Base skids and bolted deck mounting pads (grounded at z = 0.0)
+base_frame = add([
+    box(0.11, 2.58, 0.07, at=(-0.56, 0.0, 0.035)),
+    box(0.11, 2.58, 0.07, at=( 0.56, 0.0, 0.035)),
+    box(1.24, 0.10, 0.06, at=( 0.0, -1.16, 0.030)),
+    box(1.24, 0.10, 0.06, at=( 0.0,  0.00, 0.030)),
+    box(1.24, 0.10, 0.06, at=( 0.0,  1.16, 0.030)),
+    # Corner mounting pads + bolts
+    box(0.20, 0.20, 0.025, at=(-0.56, -1.16, 0.0125)),
+    box(0.20, 0.20, 0.025, at=( 0.56, -1.16, 0.0125)),
+    box(0.20, 0.20, 0.025, at=(-0.56,  1.16, 0.0125)),
+    box(0.20, 0.20, 0.025, at=( 0.56,  1.16, 0.0125)),
+    cyl(0.014, 0.04, segs=8, at=(-0.62, -1.22, 0.025)),
+    cyl(0.014, 0.04, segs=8, at=( 0.62, -1.22, 0.025)),
+    cyl(0.014, 0.04, segs=8, at=(-0.62,  1.22, 0.025)),
+    cyl(0.014, 0.04, segs=8, at=( 0.62,  1.22, 0.025)),
+]) | align_z0() | m_armor()
+
+# 2. Stanchions and diagonal cross-bracing supporting the sloped rails
+_post_back_l = box(0.075, 0.075, 0.90, at=(-0.54, -1.12, 0.50))
+_post_back_r = box(0.075, 0.075, 0.90, at=( 0.54, -1.12, 0.50))
+_post_mid_l  = box(0.075, 0.075, 0.66, at=(-0.54,  0.00, 0.38))
+_post_mid_r  = box(0.075, 0.075, 0.66, at=( 0.54,  0.00, 0.38))
+_post_frt_l  = box(0.075, 0.075, 0.42, at=(-0.54,  1.12, 0.26))
+_post_frt_r  = box(0.075, 0.075, 0.42, at=( 0.54,  1.12, 0.26))
+
+stanchions = add([
+    _post_back_l, _post_back_r,
+    _post_mid_l,  _post_mid_r,
+    _post_frt_l,  _post_frt_r,
+    # Cross beams between left and right posts
+    box(1.16, 0.07, 0.07, at=(0.0, -1.12, 0.91)),
+    box(1.16, 0.07, 0.07, at=(0.0,  0.00, 0.67)),
+    box(1.16, 0.07, 0.07, at=(0.0,  1.12, 0.43)),
+    # Lower horizontal X-braces (rotate at origin before moving)
+    box(0.045, 0.045, 1.24) | rot(0,  48, 0) | move(0.0, -1.12, 0.48),
+    box(0.045, 0.045, 1.24) | rot(0, -48, 0) | move(0.0, -1.12, 0.48),
+    # Side diagonal braces
+    box(0.05, 1.18, 0.05) | rot(-20, 0, 0) | move(-0.54, -0.56, 0.46),
+    box(0.05, 1.18, 0.05) | rot(-20, 0, 0) | move( 0.54, -0.56, 0.46),
+    box(0.05, 1.18, 0.05) | rot(-14, 0, 0) | move(-0.54,  0.56, 0.30),
+    box(0.05, 1.18, 0.05) | rot(-14, 0, 0) | move( 0.54,  0.56, 0.30),
+]) | m_grey()
+
+# 3. Sloped twin channel launch rails & side retaining guard rails
+_rail_l = box(0.09, 2.52, 0.085) | move(-_rx, 0.0, 0.0)
+_rail_r = box(0.09, 2.52, 0.085) | move( _rx, 0.0, 0.0)
+_side_flange_l = box(0.04, 2.52, 0.09) | move(-0.52, 0.0, 0.22)
+_side_flange_r = box(0.04, 2.52, 0.09) | move( 0.52, 0.0, 0.22)
+_guard_top_l = cyl(0.022, 2.48, segs=16) | rot(90, 0, 0) | move(-0.52, 0.0, 0.36)
+_guard_top_r = cyl(0.022, 2.48, segs=16) | rot(90, 0, 0) | move( 0.52, 0.0, 0.36)
+_rear_stop = box(1.12, 0.07, 0.30) | move(0.0, -1.23, 0.16)
+
+rails = add([
+    _rail_l, _rail_r,
+    _side_flange_l, _side_flange_r,
+    _guard_top_l, _guard_top_r,
+    _rear_stop,
+    # Side vertical guard posts tying side rails to main frame
+    box(0.04, 0.05, 0.38) | move(-0.52, -0.95, 0.18),
+    box(0.04, 0.05, 0.38) | move( 0.52, -0.95, 0.18),
+    box(0.04, 0.05, 0.38) | move(-0.52, -0.30, 0.18),
+    box(0.04, 0.05, 0.38) | move( 0.52, -0.30, 0.18),
+    box(0.04, 0.05, 0.38) | move(-0.52,  0.35, 0.18),
+    box(0.04, 0.05, 0.38) | move( 0.52,  0.35, 0.18),
+    box(0.04, 0.05, 0.38) | move(-0.52,  0.98, 0.18),
+    box(0.04, 0.05, 0.38) | move( 0.52,  0.98, 0.18),
+    # Wooden chafe strips on top of rails
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | m_grey()
+
+rail_pads = add([
+    box(0.075, 2.48, 0.025) | move(-_rx, 0.0, 0.052),
+    box(0.075, 2.48, 0.025) | move( _rx, 0.0, 0.052),
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | m_wood()
+
+# 4. Front drop-stop release gate (animated pivot node)
+gate_hinge = add([
+    cyl(0.028, 1.18, segs=18) | rot(0, 90, 0) | move(0.0, 0.0, 0.0),
+    box(0.05, 0.05, 0.34) | move(-0.34, 0.0, 0.17),
+    box(0.05, 0.05, 0.34) | move( 0.34, 0.0, 0.17),
+    box(0.92, 0.06, 0.09) | move(0.0, 0.02, 0.28),
+    # Release handle arm on +X side
+    box(0.18, 0.035, 0.04) | move(0.62, 0.0, 0.08) | rot(0, -18, 0),
+    cyl(0.018, 0.28, segs=12) | move(0.68, 0.0, 0.24),
+    sphere(0.026, segs=12, rings=8) | move(0.68, 0.0, 0.38),
+]) | move(0.0, 1.24, 0.44) | m_iron()
+
+# 5. Four IJN Type 95 Depth Charge Drums aligned along X so they roll down +Y
+# Type 95 drum: radius ~0.225 m, length ~0.78 m
+_dc_positions = [-0.86, -0.34, 0.18, 0.70]
+
+_dc_body = cyl(0.225, 0.76, segs=32, z0=-0.38) | rot(0, 90, 0)
+_dc_flanges = add([
+    pipe(0.246, 0.205, 0.042, segs=32) | move(0, 0, -0.375) | rot(0, 90, 0),
+    pipe(0.246, 0.205, 0.042, segs=32) | move(0, 0,  0.375) | rot(0, 90, 0),
+    pipe(0.236, 0.218, 0.028, segs=32) | move(0, 0, -0.14)  | rot(0, 90, 0),
+    pipe(0.236, 0.218, 0.028, segs=32) | move(0, 0,  0.14)  | rot(0, 90, 0),
+])
+_dc_yellow = pipe(0.229, 0.215, 0.085, segs=32) | move(0, 0,  0.25) | rot(0, 90, 0)
+_dc_red    = pipe(0.229, 0.215, 0.085, segs=32) | move(0, 0, -0.25) | rot(0, 90, 0)
+_dc_dial   = add([
+    cyl(0.085, 0.032, segs=20, z0=0.378) | rot(0, 90, 0),
+    cyl(0.048, 0.040, segs=16, z0=0.398) | rot(0, 90, 0),
+    box(0.018, 0.11, 0.018) | move(0.422, 0.0, 0.0) | rot(25, 0, 0),
+    cyl(0.055, 0.028, segs=16, z0=-0.405) | rot(0, 90, 0),
+])
+
+charges_body = add([
+    _dc_body | move(0.0, y, 0.29) for y in _dc_positions
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | smooth(35) | m_iron()
+
+charges_flanges = add([
+    _dc_flanges | move(0.0, y, 0.29) for y in _dc_positions
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | smooth(30) | m_armor()
+
+charges_yellow = add([
+    _dc_yellow | move(0.0, y, 0.29) for y in _dc_positions
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | smooth(35) | m_yellow()
+
+charges_red = add([
+    _dc_red | move(0.0, y, 0.29) for y in _dc_positions
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | smooth(35) | m_red()
+
+charges_brass = add([
+    _dc_dial | move(0.0, y, 0.29) for y in _dc_positions
+]) | rot(_slope, 0, 0) | move(0.0, _cy, _cz) | smooth(30) | m_brass()
+
+# 6. Front stencil warning plate on +Y lower cross-beam
+warning_plate = add([
+    box(0.48, 0.02, 0.14, at=(0.0, 1.16, 0.43)),
+]) | m_red()
+
+warning_stripe = add([
+    box(0.42, 0.024, 0.06, at=(0.0, 1.165, 0.43)),
+]) | m_yellow()

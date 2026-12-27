@@ -1,0 +1,83 @@
+# Explosive Hazard Warning Sign on Weighted Post (~0.80m W x 0.48m D x 1.92m H)
+# Grounded at z=0.0, warning face oriented toward +Y
+
+iron_col    = (0.14, 0.15, 0.17)
+post_grey   = (0.28, 0.32, 0.35)
+red_col     = (0.78, 0.14, 0.11)
+yellow_col  = (0.90, 0.72, 0.14)
+conc_col    = (0.50, 0.50, 0.48)
+
+# Heavy concrete weighted pedestal base grounded at z=0.0
+_base_block = cyl(0.24, 0.14, segs=8, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel("all", 0.012, segs=1)
+_base_step = cyl(0.16, 0.055, segs=8, z0=0.135, at=(0.0, 0.0, 0.0)) | bevel("all", 0.008, segs=1)
+base_weight = (
+    _base_block | add(_base_step)
+    | align_z0()
+    | mat("concrete_grey", color=conc_col, metallic=0.02, roughness=0.88)
+)
+
+# Bolted flange collar, tubular post & rear mounting brackets
+_flange = cyl(0.11, 0.026, segs=16, z0=0.188, at=(0.0, 0.0, 0.0))
+_flange_bolts = [
+    cyl(0.011, 0.022, segs=6, z0=0.205, at=(sx * 0.072, sy * 0.072, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_post = cyl(0.036, 1.70, segs=20, z0=0.19, at=(0.0, 0.0, 0.0))
+_cap = sphere(0.042, segs=16) | move(0.0, 0.0, 1.89)
+_clamp_top = box(0.14, 0.095, 0.042, at=(0.0, 0.015, 1.66)) | bevel("all", 0.004, segs=1)
+_clamp_bot = box(0.14, 0.095, 0.042, at=(0.0, 0.015, 1.32)) | bevel("all", 0.004, segs=1)
+_sign_frame = box(0.78, 0.036, 0.54, at=(0.0, 0.052, 1.49)) | bevel("all", 0.006, segs=1)
+_sub_frame = box(0.56, 0.032, 0.16, at=(0.0, 0.052, 1.11)) | bevel("all", 0.005, segs=1)
+_back_rib_t = box(0.68, 0.018, 0.036, at=(0.0, 0.030, 1.66))
+_back_rib_b = box(0.68, 0.018, 0.036, at=(0.0, 0.030, 1.32))
+
+post_assembly = (
+    _flange | add(_flange_bolts) | add(_post) | add(_cap)
+    | add(_clamp_top) | add(_clamp_bot) | add(_sign_frame) | add(_sub_frame)
+    | add(_back_rib_t) | add(_back_rib_b)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.78, roughness=0.40)
+)
+
+# Bright caution yellow inner sign faces (front +Y and subtle back backing plate)
+_main_yellow = box(0.70, 0.018, 0.46, at=(0.0, 0.070, 1.49)) | bevel("all", 0.003, segs=1)
+_sub_yellow = box(0.49, 0.018, 0.11, at=(0.0, 0.070, 1.11)) | bevel("all", 0.003, segs=1)
+sign_yellow = (
+    _main_yellow | add(_sub_yellow)
+    | mat("caution_yellow", color=yellow_col, metallic=0.06, roughness=0.42)
+)
+
+# Crimson red warning border strips & central explosive diamond emblem
+_border_t = box(0.74, 0.016, 0.036, at=(0.0, 0.076, 1.72))
+_border_b = box(0.74, 0.016, 0.036, at=(0.0, 0.076, 1.26))
+_border_l = box(0.036, 0.016, 0.48, at=(-0.352, 0.076, 1.49))
+_border_r = box(0.036, 0.016, 0.48, at=(0.352, 0.076, 1.49))
+_diamond_outer = box(0.24, 0.016, 0.24) | rot(0, 45, 0) | move(0.0, 0.078, 1.49)
+_sub_stripe_l = box(0.055, 0.016, 0.12) | rot(0, 22, 0) | move(-0.18, 0.076, 1.11)
+_sub_stripe_c = box(0.055, 0.016, 0.12) | rot(0, 22, 0) | move(0.0, 0.076, 1.11)
+_sub_stripe_r = box(0.055, 0.016, 0.12) | rot(0, 22, 0) | move(0.18, 0.076, 1.11)
+
+sign_red = (
+    _border_t | add(_border_b) | add(_border_l) | add(_border_r)
+    | add(_diamond_outer) | add(_sub_stripe_l) | add(_sub_stripe_c) | add(_sub_stripe_r)
+    | mat("signal_red", color=red_col, metallic=0.10, roughness=0.40)
+)
+
+# Dark iron bomb/burst glyph centered on the red diamond
+_glyph_ball = cyl(0.048, 0.014, segs=18, axis=y, at=(0.0, 0.088, 1.47))
+_glyph_neck = box(0.028, 0.014, 0.032, at=(0.0, 0.088, 1.525))
+_glyph_fuse = box(0.014, 0.014, 0.042) | rot(0, 28, 0) | move(0.020, 0.088, 1.555)
+_glyph_ray1 = box(0.010, 0.014, 0.030) | rot(0, 70, 0) | move(0.055, 0.088, 1.57)
+_glyph_ray2 = box(0.010, 0.014, 0.030) | rot(0, -10, 0) | move(0.042, 0.088, 1.595)
+_warn_bar_l = box(0.14, 0.014, 0.022, at=(-0.23, 0.084, 1.54))
+_warn_bar_r = box(0.14, 0.014, 0.022, at=(0.23, 0.084, 1.54))
+_warn_bar_l2 = box(0.12, 0.014, 0.018, at=(-0.23, 0.084, 1.48))
+_warn_bar_r2 = box(0.12, 0.014, 0.018, at=(0.23, 0.084, 1.48))
+
+sign_glyph = (
+    _glyph_ball | add(_glyph_neck) | add(_glyph_fuse) | add(_glyph_ray1) | add(_glyph_ray2)
+    | add(_warn_bar_l) | add(_warn_bar_r) | add(_warn_bar_l2) | add(_warn_bar_r2)
+    | mat("post_dark_ink", color=post_grey, metallic=0.35, roughness=0.45)
+)
+
+assert grounded(base_weight, z=0.0), "ordnance_warning_sign must sit on z=0.0"

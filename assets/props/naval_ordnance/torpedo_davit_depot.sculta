@@ -1,0 +1,98 @@
+# Fixed Depot Torpedo-Lifting Davit Crane
+# Grounded at z=0.0, boom reaching +Y, animated nodes: crane_boom, winch_drum
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.35), metallic=0.66, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.84, roughness=0.42)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.35, 0.38, 0.41), metallic=0.78, roughness=0.38)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.79, 0.60, 0.25), metallic=0.88, roughness=0.28)
+
+# 1. Grounded heavy bolted concrete & steel pedestal base (z=0.0 -> 0.42)
+_plinth = box(1.36, 1.36, 0.36, at=(0.0, 0.0, 0.18)) | bevel("all", 0.03, segs=1)
+_flange = cyl(0.46, 0.08, segs=24, axis=z, at=(0.0, 0.0, 0.40)) | bevel("all", 0.012, segs=1)
+davit_base = _plinth | m_conc() | align_z0()
+
+# Anchor bolts around steel flange
+_bolts = [
+    cyl(0.028, 0.06, segs=6, axis=z, at=(0.38, 0.0, 0.455)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+
+# 2. Vertical kingpost mast, gusset fins, winch mounting bracket & ladder rungs
+_mast_lower = cyl(0.24, 1.70, segs=24, axis=z, at=(0.0, 0.0, 1.25))
+_mast_upper = cyl(0.19, 1.55, segs=24, axis=z, at=(0.0, 0.0, 2.82))
+_mast_cap   = cyl(0.25, 0.14, segs=24, axis=z, at=(0.0, 0.0, 3.60)) | bevel("all", 0.015, segs=1)
+_gussets = [
+    box(0.05, 0.28, 0.56) | move(0.0, 0.22, 0.68) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+_pivot_collar = cyl(0.28, 0.22, segs=24, axis=z, at=(0.0, 0.0, 1.92))
+_winch_brk_l = box(0.06, 0.48, 0.30, at=(-0.26, -0.32, 1.18))
+_winch_brk_r = box(0.06, 0.48, 0.30, at=( 0.26, -0.32, 1.18))
+_ladder_rails = [
+    cyl(0.016, 2.20, segs=10, axis=z, at=(sx * 0.16, -0.26, 1.50))
+    for sx in [-1, 1]
+]
+_ladder_rungs = [
+    cyl(0.012, 0.32, segs=10, axis=x, at=(0.0, -0.26, 0.65 + i * 0.32))
+    for i in range(7)
+]
+
+davit_mast = (
+    _flange | add(_bolts) | add(_mast_lower) | add(_mast_upper) | add(_mast_cap)
+    | add(_gussets) | add(_pivot_collar)
+    | add(_winch_brk_l) | add(_winch_brk_r)
+    | add(_ladder_rails) | add(_ladder_rungs)
+    | m_grey()
+)
+
+# 3. Brass slew collar ring, gear cover & nameplate
+_slew_ring = torus(0.265, 0.024, segs=12, rings=28) | move(0.0, 0.0, 2.04)
+_gear_cap  = cyl(0.11, 0.08, segs=18, axis=x, at=(-0.33, -0.38, 1.18))
+_plaque    = box(0.28, 0.02, 0.11, at=(0.0, 0.245, 1.25))
+davit_gear_brass = _slew_ring | add(_gear_cap) | add(_plaque) | m_brass()
+
+# 4. Animation node: winch_drum (horizontal cable drum at y=-0.38, z=1.18)
+_drum_core = cyl(0.13, 0.44, segs=24, axis=x, at=(0.0, 0.0, 0.0))
+_drum_fl_l = cyl(0.21, 0.032, segs=24, axis=x, at=(-0.21, 0.0, 0.0))
+_drum_fl_r = cyl(0.21, 0.032, segs=24, axis=x, at=( 0.21, 0.0, 0.0))
+_drum_axle = cyl(0.042, 0.62, segs=16, axis=x, at=(0.0, 0.0, 0.0))
+_cable_coils = [
+    torus(0.145, 0.012, segs=8, rings=24) | rot(0, 90, 0) | move(-0.15 + i * 0.038, 0.0, 0.0)
+    for i in range(9)
+]
+winch_drum = (
+    _drum_core | add(_drum_fl_l) | add(_drum_fl_r) | add(_drum_axle)
+    | add(_cable_coils)
+    | m_iron()
+    | move(0.0, -0.38, 1.18)
+)
+
+# 5. Animation node: crane_boom (angled jib boom + stay cable + pulley + torpedo sling hook)
+_boom_arm = box(0.20, 0.22, 2.98) | rot(-44, 0, 0) | move(0.0, 1.05, 3.00)
+_boom_flange_b = box(0.28, 0.28, 0.14, at=(0.0, 0.14, 1.98))
+_boom_head_l = box(0.045, 0.34, 0.30, at=(-0.11, 2.12, 4.10))
+_boom_head_r = box(0.045, 0.34, 0.30, at=( 0.11, 2.12, 4.10))
+_sheave = cyl(0.14, 0.08, segs=24, axis=x, at=(0.0, 2.20, 4.12))
+_stay_rod = cyl(0.020, 2.28, segs=10, axis=z) | rot(-76, 0, 0) | move(0.0, 1.08, 3.84)
+_hoist_wire = cyl(0.014, 1.68, segs=10, axis=z, at=(0.0, 2.20, 3.22))
+_hook_block = box(0.16, 0.12, 0.22, at=(0.0, 2.20, 2.34)) | bevel("all", 0.012, segs=1)
+_hook_curve = torus(0.085, 0.020, segs=10, rings=20) | rot(90, 0, 0) | move(0.0, 2.20, 2.15)
+_spreader_bar = box(1.26, 0.065, 0.065, at=(0.0, 2.20, 2.06)) | bevel("all", 0.008, segs=1)
+_sling_l = cyl(0.012, 0.38, segs=8, axis=z) | rot(0, -14, 0) | move(-0.56, 2.20, 1.86)
+_sling_r = cyl(0.012, 0.38, segs=8, axis=z) | rot(0,  14, 0) | move( 0.56, 2.20, 1.86)
+_sling_ring_l = torus(0.048, 0.012, segs=8, rings=16) | rot(90, 0, 0) | move(-0.61, 2.20, 1.65)
+_sling_ring_r = torus(0.048, 0.012, segs=8, rings=16) | rot(90, 0, 0) | move( 0.61, 2.20, 1.65)
+
+crane_boom = (
+    _boom_arm | add(_boom_flange_b) | add(_boom_head_l) | add(_boom_head_r)
+    | add(_sheave) | add(_stay_rod) | add(_hoist_wire)
+    | add(_hook_block) | add(_hook_curve)
+    | add(_spreader_bar) | add(_sling_l) | add(_sling_r)
+    | add(_sling_ring_l) | add(_sling_ring_r)
+    | m_steel()
+)
+
+assert grounded(davit_base, z=0.0), "torpedo_davit_depot must be grounded at z=0.0"

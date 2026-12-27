@@ -1,0 +1,90 @@
+# Ammo Hoist Sling 46cm — IJN Yamato PD2
+# Steel vertical lifting cage/sling for a single 46cm shell + upper crane hook
+# Z-up, +Y front, grounded at z=0.0
+units("m")
+
+# Palette
+def m_steel(s)      = s | mat("kure_naval_grey", color=(0.30, 0.33, 0.37), metallic=0.78, roughness=0.44)
+def m_iron(s)       = s | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.86, roughness=0.42)
+def m_wood(s)       = s | mat("wood_timber", color=(0.42, 0.29, 0.16), metallic=0.04, roughness=0.78)
+def m_brass(s)      = s | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.90, roughness=0.28)
+def m_hazard(s)     = s | mat("he_yellow", color=(0.82, 0.64, 0.14), metallic=0.14, roughness=0.50)
+
+# 1. Heavy steel bottom cup base (grounded at z=0.0)
+sling_base = add([
+    cyl(0.285, 0.042, segs=32, z0=0.000),
+    pipe(0.290, 0.245, 0.105, segs=32) | move(0, 0, 0.092),
+    # 4 external gusset ribs around base cup
+    box(0.036, 0.070, 0.115, at=( 0.285, 0, 0.068)) | bevel("all", 0.004),
+    box(0.036, 0.070, 0.115, at=(-0.285, 0, 0.068)) | bevel("all", 0.004),
+    box(0.070, 0.036, 0.115, at=(0,  0.285, 0.068)) | bevel("all", 0.004),
+    box(0.070, 0.036, 0.115, at=(0, -0.285, 0.068)) | bevel("all", 0.004),
+]) | align_z0() | m_steel()
+
+# Wooden cushioning pad inside bottom cup
+cushion_pad = add([
+    pipe(0.244, 0.090, 0.036, segs=28) | move(0, 0, 0.058),
+]) | m_wood()
+
+# 2. Vertical retaining strap ribs + 2 clamping belly bands
+sling_frame = add([
+    # 4 vertical steel straps (inner radius matches ~0.245 m for 46cm shell clearance)
+    box(0.056, 0.022, 1.340, at=(0,  0.258, 0.780)) | bevel("all", 0.004),
+    box(0.056, 0.022, 1.340, at=(0, -0.258, 0.780)) | bevel("all", 0.004),
+    box(0.022, 0.056, 1.340, at=( 0.258, 0, 0.780)) | bevel("all", 0.004),
+    box(0.022, 0.056, 1.340, at=(-0.258, 0, 0.780)) | bevel("all", 0.004),
+    # Lower, mid, and upper clamping belly bands
+    pipe(0.278, 0.244, 0.064, segs=32) | move(0, 0, 0.480),
+    pipe(0.278, 0.244, 0.064, segs=32) | move(0, 0, 0.940),
+    pipe(0.282, 0.240, 0.076, segs=32) | move(0, 0, 1.430),
+    # Latch lugs on front (+Y) of upper and mid bands
+    box(0.088, 0.048, 0.068, at=(0, 0.282, 0.940)) | bevel("all", 0.004),
+    box(0.088, 0.048, 0.080, at=(0, 0.286, 1.430)) | bevel("all", 0.004),
+]) | m_steel()
+
+# Yellow hazard collar band on upper clamping ring
+hazard_band = add([
+    pipe(0.285, 0.276, 0.028, segs=32) | move(0, 0, 1.430),
+]) | m_hazard()
+
+# Brass load-rating plate on front (+Y)
+brass_plate = add([
+    box(0.112, 0.012, 0.048, at=(0, 0.284, 0.480)) | bevel("all", 0.002),
+    cyl(0.004, 0.010, segs=10, axis=y, at=(-0.044, 0.288, 0.494)),
+    cyl(0.004, 0.010, segs=10, axis=y, at=( 0.044, 0.288, 0.494)),
+    cyl(0.004, 0.010, segs=10, axis=y, at=(-0.044, 0.288, 0.466)),
+    cyl(0.004, 0.010, segs=10, axis=y, at=( 0.044, 0.288, 0.466)),
+]) | m_brass()
+
+# 3. Lifting bridle yoke (2 diagonal forged steel bars rising to swivel hub)
+lifting_bridle = add([
+    # Side trunnion lugs
+    box(0.064, 0.078, 0.090, at=(-0.295, 0, 1.450)) | bevel("all", 0.004),
+    box(0.064, 0.078, 0.090, at=( 0.295, 0, 1.450)) | bevel("all", 0.004),
+    # Angled bridle arms
+    box(0.036, 0.044, 0.560) | rot(0,  31, 0) | move(-0.155, 0, 1.710),
+    box(0.036, 0.044, 0.560) | rot(0, -31, 0) | move( 0.155, 0, 1.710),
+    # Upper spreader crown block
+    box(0.160, 0.072, 0.070, at=(0, 0, 1.955)) | bevel("all", 0.006),
+    # Top lifting shackle ring
+    torus(0.064, 0.018, segs=22, rings=12) | rot(90, 0, 0) | move(0, 0, 2.040),
+]) | m_iron()
+
+# 4. Upper crane hook + swivel block (separate animation node: crane_hook)
+crane_hook = add([
+    # Swivel barrel
+    cyl(0.046, 0.096, segs=20, z0=2.090),
+    cyl(0.062, 0.024, segs=20, z0=2.150),
+    # Hook shank
+    cyl(0.024, 0.090, segs=16, z0=2.186),
+    # Forged curved hook body
+    torus(0.088, 0.024, segs=24, rings=12) | rot(90, 0, 0) | move(0, 0, 2.340),
+]) | cut([
+    # Open the upper-right throat of the torus so it reads as a hook
+    box(0.140, 0.090, 0.110, at=(0.085, 0, 2.390)),
+]) | add([
+    # Hook tip knob
+    sphere(0.024, segs=14) | move(0.082, 0, 2.330),
+    # Safety latch bar across throat
+    box(0.010, 0.016, 0.095) | rot(0, -40, 0) | move(0.044, 0, 2.375),
+]) | m_iron()

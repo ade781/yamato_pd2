@@ -1,0 +1,67 @@
+# Naval 40mm Ammunition Clip Tray (3 clips x 4 rounds = 12 rounds) with side handles
+# Z-up, +Y forward, grounded at z = 0.0
+units("m")
+
+_clip_ys = [-0.112, 0.0, 0.112]
+_round_xs = [-0.114, -0.038, 0.038, 0.114]
+_rounds = [(x, y) for y in _clip_ys for x in _round_xs]
+
+def make_brass_case(cx, cy) = revolve([(0.0, 0.034), (0.029, 0.034), (0.029, 0.041), (0.026, 0.043), (0.025, 0.195), (0.022, 0.228), (0.021, 0.246), (0.0, 0.246)], segs=22) | move(cx, cy, 0.0)
+def make_projectile(cx, cy) = revolve([(0.0, 0.244), (0.020, 0.244), (0.0205, 0.285), (0.0175, 0.318), (0.012, 0.348), (0.007, 0.365), (0.0, 0.365)], segs=22) | move(cx, cy, 0.0)
+def make_copper_band(cx, cy) = pipe(0.0218, 0.0192, 0.011, segs=22) | move(cx, cy, 0.256)
+def make_he_band(cx, cy) = revolve([(0.0178, 0.292), (0.0210, 0.292), (0.0185, 0.318), (0.0155, 0.318), (0.0178, 0.292)], segs=22) | move(cx, cy, 0.0)
+def make_fuze(cx, cy) = revolve([(0.0, 0.363), (0.0085, 0.363), (0.007, 0.375), (0.003, 0.386), (0.0, 0.388)], segs=16) | move(cx, cy, 0.0)
+def make_clip(cy) = add([box(0.308, 0.052, 0.014, at=(0.0, cy, 0.054)), box(0.314, 0.068, 0.008, at=(0.0, cy, 0.042)), box(0.010, 0.068, 0.048, at=(-0.154, cy, 0.058)), box(0.010, 0.068, 0.048, at=(0.154, cy, 0.058)), box(0.312, 0.058, 0.014, at=(0.0, cy, 0.125))])
+
+# 1. Steel tray pan with runner skids & reinforced walls (grounded at z=0.0)
+_skids = add([
+    box(0.420, 0.032, 0.014, at=(0.0, -0.155, 0.007)),
+    box(0.420, 0.032, 0.014, at=(0.0,  0.155, 0.007)),
+])
+_pan_base = box(0.420, 0.380, 0.014, at=(0.0, 0.0, 0.021))
+_pan_walls = add([
+    box(0.420, 0.016, 0.112, at=(0.0, -0.182, 0.078)),
+    box(0.420, 0.016, 0.112, at=(0.0,  0.182, 0.078)),
+    box(0.016, 0.348, 0.112, at=(-0.202, 0.0, 0.078)),
+    box(0.016, 0.348, 0.112, at=( 0.202, 0.0, 0.078)),
+    box(0.436, 0.028, 0.012, at=(0.0, -0.186, 0.136)),
+    box(0.436, 0.028, 0.012, at=(0.0,  0.186, 0.136)),
+    box(0.028, 0.368, 0.012, at=(-0.206, 0.0, 0.136)),
+    box(0.028, 0.368, 0.012, at=( 0.206, 0.0, 0.136)),
+])
+tray_body = add([_skids, _pan_base, _pan_walls]) | align_z0() | mat("kure_naval_grey", color=(0.32, 0.35, 0.38), metallic=0.74, roughness=0.45)
+
+# 2. Internal channel divider ribs separating the 3 clips
+tray_ribs = add([
+    box(0.388, 0.012, 0.096, at=(0.0, -0.056, 0.076)),
+    box(0.388, 0.012, 0.096, at=(0.0,  0.056, 0.076)),
+]) | mat("forecastle_steel", color=(0.24, 0.27, 0.30), metallic=0.80, roughness=0.42)
+
+# 3. Twin side tubular carrying handles with mounting lugs
+tray_handles = add([
+    box(0.044, 0.026, 0.016, at=(-0.226, -0.088, 0.104)),
+    box(0.044, 0.026, 0.016, at=(-0.226,  0.088, 0.104)),
+    cyl(0.010, 0.204, segs=14, z0=-0.102) | rot(-90, 0, 0) | move(-0.246, 0.0, 0.104),
+    box(0.044, 0.026, 0.016, at=( 0.226, -0.088, 0.104)),
+    box(0.044, 0.026, 0.016, at=( 0.226,  0.088, 0.104)),
+    cyl(0.010, 0.204, segs=14, z0=-0.102) | rot(-90, 0, 0) | move( 0.246, 0.0, 0.104),
+    box(0.096, 0.008, 0.032, at=(0.0, -0.194, 0.084)),
+]) | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.44)
+
+# 4. Three dark steel 4-round ammo clips
+ammo_clips = add([make_clip(y) for y in _clip_ys]) | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.84, roughness=0.44)
+
+# 5. Twelve 40mm brass cartridge cases
+brass_cases = add([make_brass_case(x, y) for (x, y) in _rounds]) | smooth(26) | mat("naval_brass", color=(0.82, 0.63, 0.24), metallic=0.92, roughness=0.26)
+
+# 6. Twelve 40mm projectiles
+projectiles = add([make_projectile(x, y) for (x, y) in _rounds]) | smooth(26) | mat("olive_drab", color=(0.22, 0.26, 0.18), metallic=0.58, roughness=0.44)
+
+# 7. Copper driving bands
+copper_bands = add([make_copper_band(x, y) for (x, y) in _rounds]) | smooth(24) | mat("copper_band", color=(0.76, 0.42, 0.22), metallic=0.90, roughness=0.30)
+
+# 8. Yellow HE bands
+he_bands = add([make_he_band(x, y) for (x, y) in _rounds]) | smooth(24) | mat("he_yellow", color=(0.88, 0.70, 0.14), metallic=0.12, roughness=0.48)
+
+# 9. Small brass nose fuzes
+nose_fuzes = add([make_fuze(x, y) for (x, y) in _rounds]) | smooth(20) | mat("imperial_gold", color=(0.86, 0.68, 0.28), metallic=0.92, roughness=0.25)
