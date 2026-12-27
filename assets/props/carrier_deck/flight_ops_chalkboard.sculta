@@ -1,0 +1,119 @@
+# Wheeled Wooden Flight Operations Sortie Schedule Chalkboard
+# Grounded at z=0.0, facing +Y, 4 wheel nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+units("m")
+
+def m_wood(g)   = g | mat("wood_timber",        color=(0.40, 0.28, 0.16), metallic=0.0,  roughness=0.78)
+def m_oak(g)    = g | mat("teak_deck_wood",     color=(0.48, 0.35, 0.20), metallic=0.0,  roughness=0.74)
+def m_slate(g)  = g | mat("slate_board_dark",   color=(0.11, 0.14, 0.13), metallic=0.05, roughness=0.86)
+def m_chalk(g)  = g | mat("chalk_white",        color=(0.88, 0.87, 0.82), metallic=0.0,  roughness=0.95)
+def m_yellow(g) = g | mat("chalk_yellow",       color=(0.90, 0.78, 0.32), metallic=0.0,  roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.45)
+def m_rubber(g) = g | mat("caster_rubber",      color=(0.09, 0.09, 0.10), metallic=0.0,  roughness=0.92)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.25), metallic=0.88, roughness=0.28)
+
+# 1. Separate Animated Caster Wheels (grounded precisely at z=0.0, radius=0.055)
+wheel_fl = cyl(0.055, 0.036, segs=14, axis=x, at=(-0.66,  0.22, 0.055)) | m_rubber()
+wheel_fr = cyl(0.055, 0.036, segs=14, axis=x, at=( 0.66,  0.22, 0.055)) | m_rubber()
+wheel_rl = cyl(0.055, 0.036, segs=14, axis=x, at=(-0.66, -0.22, 0.055)) | m_rubber()
+wheel_rr = cyl(0.055, 0.036, segs=14, axis=x, at=( 0.66, -0.22, 0.055)) | m_rubber()
+
+# 2. Metal caster forks, axles & corner reinforcement plates
+_forks = [
+    box(0.056, 0.068, 0.095, at=(sx * 0.66, sy * 0.22, 0.105))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_axles = [
+    cyl(0.012, 0.072, segs=8, axis=x, at=(sx * 0.66, sy * 0.22, 0.055))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+caster_brackets = _forks | add(_axles) | m_iron()
+
+# 3. Heavy Wooden T-Stand Uprights, Foot Beams & Cross Stretcher
+_foot_l = box(0.095, 0.62, 0.085, at=(-0.66, 0.0, 0.185)) | bevel("all", 0.008, segs=1)
+_foot_r = box(0.095, 0.62, 0.085, at=( 0.66, 0.0, 0.185)) | bevel("all", 0.008, segs=1)
+_post_l = box(0.078, 0.078, 1.56, at=(-0.66, 0.0, 1.00)) | bevel("all", 0.006, segs=1)
+_post_r = box(0.078, 0.078, 1.56, at=( 0.66, 0.0, 1.00)) | bevel("all", 0.006, segs=1)
+# Diagonal knee braces (rot BEFORE move)
+_knee_lf = box(0.048, 0.048, 0.34) | rot(38, 0, 0) | move(-0.66,  0.14, 0.32)
+_knee_lb = box(0.048, 0.048, 0.34) | rot(-38, 0, 0) | move(-0.66, -0.14, 0.32)
+_knee_rf = box(0.048, 0.048, 0.34) | rot(38, 0, 0) | move( 0.66,  0.14, 0.32)
+_knee_rb = box(0.048, 0.048, 0.34) | rot(-38, 0, 0) | move( 0.66, -0.14, 0.32)
+# Lower horizontal stretcher rail between posts
+_stretcher = box(1.28, 0.055, 0.075, at=(0.0, 0.0, 0.38))
+
+stand_wood_frame = (
+    _foot_l | add(_foot_r) | add(_post_l) | add(_post_r)
+    | add(_knee_lf) | add(_knee_lb) | add(_knee_rf) | add(_knee_rb)
+    | add(_stretcher)
+    | m_wood()
+)
+
+# 4. Double-Sided Framed Chalkboard Body & Chalk Tray
+_bf_top = box(1.26, 0.068, 0.065, at=(0.0, 0.0, 1.80)) | bevel("all", 0.006, segs=1)
+_bf_bot = box(1.26, 0.068, 0.065, at=(0.0, 0.0, 0.78)) | bevel("all", 0.006, segs=1)
+_bf_l   = box(0.062, 0.068, 1.04, at=(-0.59, 0.0, 1.29)) | bevel("all", 0.006, segs=1)
+_bf_r   = box(0.062, 0.068, 1.04, at=( 0.59, 0.0, 1.29)) | bevel("all", 0.006, segs=1)
+# Top arched header plaque bar
+_header = box(0.92, 0.042, 0.11, at=(0.0, 0.0, 1.885)) | bevel("all", 0.008, segs=1)
+# Front and back chalk trays
+_tray_f = box(1.18, 0.095, 0.032, at=(0.0,  0.072, 0.765)) | bevel("all", 0.005, segs=1)
+_tray_b = box(1.18, 0.095, 0.032, at=(0.0, -0.072, 0.765)) | bevel("all", 0.005, segs=1)
+_lip_f  = box(1.18, 0.016, 0.026, at=(0.0,  0.114, 0.788))
+_lip_b  = box(1.18, 0.016, 0.026, at=(0.0, -0.114, 0.788))
+# Felt eraser resting on front chalk tray
+_eraser_wood = box(0.13, 0.048, 0.028, at=(0.34, 0.076, 0.795))
+
+board_oak_frame = (
+    _bf_top | add(_bf_bot) | add(_bf_l) | add(_bf_r) | add(_header)
+    | add(_tray_f) | add(_tray_b) | add(_lip_f) | add(_lip_b) | add(_eraser_wood)
+    | m_oak()
+)
+
+# 5. Dark Slate Writing Surface (both sides)
+slate_surface = box(1.13, 0.036, 0.96, at=(0.0, 0.0, 1.29)) | m_slate()
+
+# 6. Chalk Grid Lines & Sortie Schedule Bars on BOTH Faces (+Y and -Y)
+_grid_h = [
+    box(1.04, 0.010, 0.010, at=(0.0,  0.021, 0.96 + i * 0.145))
+    for i in range(5)
+] + [
+    box(1.04, 0.010, 0.010, at=(0.0, -0.021, 0.96 + i * 0.145))
+    for i in range(5)
+]
+_grid_v = [
+    box(0.010, 0.010, 0.80, at=(-0.34 + i * 0.24,  0.021, 1.26))
+    for i in range(4)
+] + [
+    box(0.010, 0.010, 0.80, at=(-0.34 + i * 0.24, -0.021, 1.26))
+    for i in range(4)
+]
+_chalk_sticks = [
+    cyl(0.008, 0.075, segs=8, axis=x, at=(-0.36, 0.075, 0.789)),
+    cyl(0.008, 0.060, segs=8, axis=x, at=(-0.22, 0.078, 0.789)),
+]
+chalk_markings_white = _grid_h | add(_grid_v) | add(_chalk_sticks) | m_chalk()
+
+# Yellow chalk sortie highlight bars on both sides (representing scheduled flights)
+_yellow_bars = [
+    box(0.20, 0.010, 0.024, at=(-0.22,  0.022, 1.46)),
+    box(0.16, 0.010, 0.024, at=( 0.02,  0.022, 1.32)),
+    box(0.22, 0.010, 0.024, at=(-0.22,  0.022, 1.18)),
+    box(0.18, 0.010, 0.024, at=( 0.28,  0.022, 1.04)),
+    box(0.20, 0.010, 0.024, at=(-0.22, -0.022, 1.46)),
+    box(0.18, 0.010, 0.024, at=( 0.02, -0.022, 1.32)),
+    box(0.22, 0.010, 0.024, at=(-0.22, -0.022, 1.18)),
+    box(0.18, 0.010, 0.024, at=( 0.28, -0.022, 1.04)),
+]
+chalk_markings_yellow = _yellow_bars | m_yellow()
+
+# 7. Brass side pivot knobs & frame corner brackets
+_pivots = [
+    cyl(0.026, 0.055, segs=12, axis=x, at=(-0.71, 0.0, 1.29)),
+    cyl(0.026, 0.055, segs=12, axis=x, at=( 0.71, 0.0, 1.29)),
+]
+_corners = [
+    box(0.048, 0.076, 0.048, at=(sx * 0.59, 0.0, sz))
+    for sx in [-1, 1] for sz in [0.78, 1.80]
+]
+brass_hardware = _pivots | add(_corners) | m_brass()

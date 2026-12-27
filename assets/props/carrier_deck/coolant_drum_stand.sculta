@@ -1,0 +1,91 @@
+# Steel Coolant Drum Cradle Stand + Horizontal 200L Drum & Brass Spigot
+# Dimensions: ~0.78m W x ~1.18m L x ~1.16m H
+# Z-up, +Y forward, grounded at z = 0.0
+# Animated nodes: none (static rack prop)
+
+units("m")
+
+def m_drum(g)   = g | mat("coolant_blue",       color=(0.18, 0.42, 0.56), metallic=0.45, roughness=0.42)
+def m_band(g)   = g | mat("drum_stripe",        color=(0.78, 0.80, 0.78), metallic=0.20, roughness=0.48)
+def m_frame(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Braced welded steel cradle stand (grounded at z=0.0 with foot pads)
+_foot_pads = [
+    box(0.095, 0.095, 0.018, at=(sx * 0.32, sy * 0.34, 0.009)) | bevel("all", 0.002, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Four upright angle-steel legs
+_legs = [
+    box(0.052, 0.052, 0.62, at=(sx * 0.32, sy * 0.34, 0.32)) | bevel("all", 0.003, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Side horizontal rails & cross-ties
+_rail_l = box(0.044, 0.72, 0.048, at=(-0.32, 0.0, 0.56))
+_rail_r = box(0.044, 0.72, 0.048, at=(0.32, 0.0, 0.56))
+_tie_f = box(0.68, 0.044, 0.048, at=(0.0, 0.34, 0.56))
+_tie_b = box(0.68, 0.044, 0.048, at=(0.0, -0.34, 0.56))
+_low_l = box(0.036, 0.70, 0.036, at=(-0.32, 0.0, 0.16))
+_low_r = box(0.036, 0.70, 0.036, at=(0.32, 0.0, 0.16))
+_low_f = box(0.66, 0.036, 0.036, at=(0.0, 0.34, 0.16))
+_low_b = box(0.66, 0.036, 0.036, at=(0.0, -0.34, 0.16))
+
+# Diagonal bracing struts on sides and rear
+_diag_l = tube([(-0.32, -0.34, 0.16), (-0.32, 0.34, 0.56)], r=0.015, segs=8)
+_diag_r = tube([(0.32, -0.34, 0.16), (0.32, 0.34, 0.56)], r=0.015, segs=8)
+_diag_b = tube([(-0.32, -0.34, 0.16), (0.32, -0.34, 0.56)], r=0.015, segs=8)
+
+# Front & rear curved V-saddle cradle plates seated cleanly on rails (z=0.66)
+_saddle_fl = box(0.18, 0.048, 0.14) | rot(0, 34, 0) | move(-0.23, 0.24, 0.65)
+_saddle_fr = box(0.18, 0.048, 0.14) | rot(0, -34, 0) | move(0.23, 0.24, 0.65)
+_saddle_bl = box(0.18, 0.048, 0.14) | rot(0, 34, 0) | move(-0.23, -0.24, 0.65)
+_saddle_br = box(0.18, 0.048, 0.14) | rot(0, -34, 0) | move(0.23, -0.24, 0.65)
+# Front drip-pan tray arms supporting the elevated catch pan cleanly at z=0.0
+_pan_arm_l = box(0.032, 0.28, 0.032, at=(-0.18, 0.46, 0.024))
+_pan_arm_r = box(0.032, 0.28, 0.032, at=(0.18, 0.46, 0.024))
+
+_stand = (
+    add(_foot_pads) | add(_legs)
+    | add(_rail_l) | add(_rail_r) | add(_tie_f) | add(_tie_b)
+    | add(_low_l) | add(_low_r) | add(_low_f) | add(_low_b)
+    | add(_diag_l) | add(_diag_r) | add(_diag_b)
+    | add(_saddle_fl) | add(_saddle_fr) | add(_saddle_bl) | add(_saddle_br)
+    | add(_pan_arm_l) | add(_pan_arm_r)
+    | m_frame()
+)
+
+# 2. Horizontal 200L coolant drum with embossed rolling hoops & chime rims
+_drum_body = cyl(0.288, 0.86, segs=30, axis=y, at=(0.0, 0.0, 0.84))
+_drum_stripe = cyl(0.291, 0.20, segs=30, axis=y, at=(0.0, 0.0, 0.84)) | m_band()
+_drum_hoops = [
+    torus(0.292, 0.015, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, hy, 0.84)
+    for hy in [-0.425, -0.15, 0.15, 0.425]
+]
+_drum_all = (_drum_body | add(_drum_hoops) | m_drum()) | add(_drum_stripe)
+
+# 3. Brass gravity spigot tap on front lower bung (+Y) + upper vent plug
+_bung_low = cyl(0.032, 0.032, segs=14, axis=y, at=(0.0, 0.435, 0.65))
+_spigot_pipe = cyl(0.018, 0.13, segs=12, axis=y, at=(0.0, 0.505, 0.65))
+_spigot_spout = cyl(0.016, 0.085, segs=12, z0=0.575, at=(0.0, 0.56, 0.0))
+_valve_stem = cyl(0.010, 0.060, segs=10, z0=0.655, at=(0.0, 0.52, 0.0))
+_valve_tbar = cyl(0.008, 0.095, segs=10, axis=x, at=(0.0, 0.52, 0.718))
+_vent_plug = cyl(0.024, 0.036, segs=6, axis=y, at=(0.0, 0.438, 1.03))
+_brass_all = (
+    _bung_low | add(_spigot_pipe) | add(_spigot_spout)
+    | add(_valve_stem) | add(_valve_tbar) | add(_vent_plug)
+    | m_brass()
+)
+
+# 4. Catch drip pan seated cleanly at z=0.0 under the spigot
+_pan_floor = box(0.32, 0.28, 0.014, at=(0.0, 0.54, 0.007))
+_pan_f = box(0.32, 0.014, 0.075, at=(0.0, 0.673, 0.038))
+_pan_b = box(0.32, 0.014, 0.075, at=(0.0, 0.407, 0.038))
+_pan_l = box(0.014, 0.28, 0.075, at=(-0.153, 0.54, 0.038))
+_pan_r = box(0.014, 0.28, 0.075, at=(0.153, 0.54, 0.038))
+_drip_pan = _pan_floor | add(_pan_f) | add(_pan_b) | add(_pan_l) | add(_pan_r) | m_iron()
+
+# Steel retaining strap cleanly proud of drum stripe band
+_retain_strap = torus(0.300, 0.010, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, 0.0, 0.84) | m_iron()
+
+coolant_drum_stand = _stand | add(_drum_all) | add(_brass_all) | add(_drip_pan) | add(_retain_strap)

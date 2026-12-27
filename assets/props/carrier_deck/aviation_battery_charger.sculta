@@ -1,0 +1,102 @@
+# Wheeled Aviation Battery Charger Cart with Analog Meter Dials
+# Dimensions: ~0.92m (X) x ~1.22m (Y) x ~1.18m (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_rubber(g) = g | mat("tire_rubber",        color=(0.09, 0.09, 0.10), metallic=0.06, roughness=0.86)
+def m_dial(g)   = g | mat("gauge_dial_cream",   color=(0.86, 0.84, 0.76), metallic=0.04, roughness=0.60)
+def m_red(g)    = g | mat("cable_red",          color=(0.68, 0.16, 0.14), metallic=0.10, roughness=0.62)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.18), metallic=0.25, roughness=0.16)
+
+# 1. Grounded cart chassis frame, chamfered rectifier cabinet, louvers, dials, handle & charging cables
+_deck_plate = box(0.76, 1.06, 0.06, at=(0.0, 0.0, 0.24)) | bevel("all", 0.008, segs=1)
+_bumper_f = tube([(-0.34, 0.54, 0.24), (-0.34, 0.60, 0.24), (0.34, 0.60, 0.24), (0.34, 0.54, 0.24)], r=0.022, segs=10)
+# Axle housings
+_axle_r = cyl(0.026, 0.84, segs=12, axis=x, at=(0.0, -0.34, 0.20))
+_axle_f = cyl(0.022, 0.76, segs=12, axis=x, at=(0.0, 0.36, 0.16))
+_strut_f = [
+    box(0.055, 0.08, 0.10, at=(sx * 0.32, 0.36, 0.20))
+    for sx in [-1, 1]
+]
+_strut_r = [
+    box(0.055, 0.08, 0.08, at=(sx * 0.32, -0.34, 0.22))
+    for sx in [-1, 1]
+]
+
+# Main rectifier cabinet body
+_cabinet = box(0.68, 0.86, 0.72, at=(0.0, -0.02, 0.63)) | bevel("all", 0.022, segs=1)
+_top_cap = box(0.72, 0.90, 0.05, at=(0.0, -0.02, 1.00)) | bevel("all", 0.012, segs=1)
+
+# Cooling louver slats along left & right sides (rotate at origin before moving)
+_louvers_l = [
+    box(0.032, 0.56, 0.028) | rot(0, -20, 0) | move(-0.346, -0.08, 0.44 + i * 0.075)
+    for i in range(6)
+]
+_louvers_r = [
+    box(0.032, 0.56, 0.028) | rot(0, 20, 0) | move(0.346, -0.08, 0.44 + i * 0.075)
+    for i in range(6)
+]
+
+# Sloped front control hood facing +Y with dual recessed analog meter dials (Volt & Amp)
+_panel_back = box(0.64, 0.28, 0.26, at=(0.0, 0.34, 1.06)) | bevel("all", 0.014, segs=1)
+_dial_bezels = [
+    cyl(0.095, 0.038, segs=22, axis=y, at=(sx * 0.165, 0.48, 1.07))
+    for sx in [-1, 1]
+]
+_dial_faces = [
+    cyl(0.078, 0.016, segs=20, axis=y, at=(sx * 0.165, 0.495, 1.07))
+    for sx in [-1, 1]
+]
+_dial_needles = [
+    box(0.008, 0.012, 0.058, at=(0.0, 0.0, 0.024)) | rot(0, ang, 0) | move(sx * 0.165, 0.506, 1.07)
+    for sx, ang in [(-1, -28), (1, 32)]
+]
+# Control knobs, switches & indicator lamp on front face
+_knob_main = cyl(0.042, 0.048, segs=12, axis=y, at=(0.0, 0.43, 0.78))
+_knob_l = cyl(0.028, 0.038, segs=10, axis=y, at=(-0.18, 0.43, 0.78))
+_knob_r = cyl(0.028, 0.038, segs=10, axis=y, at=(0.18, 0.43, 0.78))
+_lamp = sphere(0.022, segs=12) | move(0.0, 0.49, 1.11)
+_nameplate = box(0.32, 0.016, 0.09, at=(0.0, 0.415, 0.60))
+
+# Rear push handle bar
+_handle = tube([
+    (-0.28, -0.45, 0.90), (-0.28, -0.60, 1.04),
+    (0.28, -0.60, 1.04), (0.28, -0.45, 0.90)
+], r=0.020, segs=10)
+
+# Side cable-wrap horns & coiled red/black charging leads (positioned cleanly above/ahead of louvers)
+_horn_l = tube([(-0.34, 0.28, 0.78), (-0.43, 0.28, 0.80), (-0.43, 0.28, 0.90)], r=0.014, segs=8)
+_horn_r = tube([(0.34, 0.28, 0.78), (0.43, 0.28, 0.80), (0.43, 0.28, 0.90)], r=0.014, segs=8)
+_coil_red = torus(0.105, 0.018, segs=20, rings=8) | rot(0, 90, 0) | move(-0.40, 0.28, 0.74)
+_coil_blk = torus(0.105, 0.018, segs=20, rings=8) | rot(0, 90, 0) | move(0.40, 0.28, 0.74)
+_clamp_red = box(0.032, 0.085, 0.042, at=(-0.40, 0.36, 0.60))
+_clamp_blk = box(0.032, 0.085, 0.042, at=(0.40, 0.36, 0.60))
+
+chassis_body = (
+    (_deck_plate | add(_cabinet) | add(_top_cap) | add(_panel_back)
+     | add(_louvers_l) | add(_louvers_r) | m_grey())
+    | add((_bumper_f | add(_axle_r) | add(_axle_f) | add(_strut_f) | add(_strut_r)
+           | add(_handle) | add(_horn_l) | add(_horn_r) | add(_knob_main)
+           | add(_knob_l) | add(_knob_r) | add(_dial_needles) | m_iron()))
+    | add((_dial_bezels | add(_nameplate) | m_brass()))
+    | add((_dial_faces | m_dial()))
+    | add((_coil_red | add(_lamp) | add(_clamp_red) | m_red()))
+    | add((_coil_blk | add(_clamp_blk) | m_rubber()))
+)
+
+# 2. Four separate grounded wheel nodes (smaller front wheels r=0.16, larger rear wheels r=0.20)
+def make_wheel(px, py, outer_r, tube_r) = (torus(outer_r - tube_r, tube_r, segs=22, rings=10) | rot(0, 90, 0) | move(px, py, outer_r) | m_rubber()) | add((cyl(outer_r - tube_r * 1.45, tube_r * 1.4, segs=16, axis=x, at=(px, py, outer_r)) | m_armor())) | add((cyl(0.038, tube_r * 1.9, segs=10, axis=x, at=(px, py, outer_r)) | m_iron()))
+
+wheel_fl = make_wheel(-0.40, 0.36, 0.16, 0.046)
+wheel_fr = make_wheel(0.40, 0.36, 0.16, 0.046)
+wheel_rl = make_wheel(-0.42, -0.34, 0.20, 0.056)
+wheel_rr = make_wheel(0.42, -0.34, 0.20, 0.056)
+
+assert grounded(wheel_fl, z=0.0), "front left wheel must sit at z=0.0"
+assert grounded(wheel_rl, z=0.0), "rear left wheel must sit at z=0.0"

@@ -1,0 +1,79 @@
+# Aircraft Engine Oil Drip Pan (Sheet Steel)
+# Low ribbed sheet-metal tray with rolled lip rim, corner gussets, end handles, dark oil pool, and rag.
+# Grounded at z=0.0, +Y forward.
+
+units("m")
+
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_rim(g)    = g | mat("kure_naval_grey",    color=(0.38, 0.41, 0.45), metallic=0.68, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.48)
+def m_oil(g)    = g | mat("bridge_glass_dark",  color=(0.04, 0.035, 0.025), metallic=0.12, roughness=0.08)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.26)
+def m_rag(g)    = g | mat("blast_bag_canvas",   color=(0.64, 0.59, 0.49), metallic=0.00, roughness=0.95)
+
+# 1. Low Sheet-Steel Pan Body & Bottom Stiffener Skids (1.36m W x 0.92m D x 0.13m H)
+_skid_f = box(1.24, 0.055, 0.022, at=(0.0,  0.38, 0.011))
+_skid_m = box(1.24, 0.055, 0.022, at=(0.0,  0.00, 0.011))
+_skid_b = box(1.24, 0.055, 0.022, at=(0.0, -0.38, 0.011))
+
+_floor = box(1.30, 0.86, 0.024, at=(0.0, 0.0, 0.034)) | bevel("all", 0.004, segs=1)
+
+# Side walls forming recessed basin
+_wall_f = box(1.32, 0.032, 0.092, at=(0.0,  0.42, 0.072)) | bevel("all", 0.004, segs=1)
+_wall_b = box(1.32, 0.032, 0.092, at=(0.0, -0.42, 0.072)) | bevel("all", 0.004, segs=1)
+_wall_l = box(0.032, 0.87, 0.092, at=(-0.648, 0.0, 0.072)) | bevel("all", 0.004, segs=1)
+_wall_r = box(0.032, 0.87, 0.092, at=( 0.648, 0.0, 0.072)) | bevel("all", 0.004, segs=1)
+
+# Internal anti-slosh bottom stiffener ribs
+_ribs = [
+    box(0.028, 0.72, 0.022, at=(rx, 0.0, 0.052)) | bevel("all", 0.004, segs=1)
+    for rx in [-0.36, -0.12, 0.12, 0.36]
+]
+
+pan_body = (
+    _skid_f | add(_skid_m) | add(_skid_b) | add(_floor)
+    | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | add(_ribs)
+    | m_steel()
+)
+
+# 2. Rolled Top Lip Rim & Corner Gusset Plates
+_lip_f = box(1.38, 0.052, 0.022, at=(0.0,  0.434, 0.122)) | bevel("all", 0.006, segs=1)
+_lip_b = box(1.38, 0.052, 0.022, at=(0.0, -0.434, 0.122)) | bevel("all", 0.006, segs=1)
+_lip_l = box(0.052, 0.89, 0.022, at=(-0.664, 0.0, 0.122)) | bevel("all", 0.006, segs=1)
+_lip_r = box(0.052, 0.89, 0.022, at=( 0.664, 0.0, 0.122)) | bevel("all", 0.006, segs=1)
+_gussets = [
+    box(0.09, 0.09, 0.026, at=(sx * 0.635, sy * 0.405, 0.124)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+pan_rim = _lip_f | add(_lip_b) | add(_lip_l) | add(_lip_r) | add(_gussets) | m_rim()
+
+# 3. Forged iron carrying handles on both short ends
+_hdl_l = (
+    cyl(0.011, 0.24, segs=10, axis=y, at=(-0.73, 0.0, 0.088))
+    | add(cyl(0.010, 0.08, segs=8, axis=x, at=(-0.69,  0.11, 0.088)))
+    | add(cyl(0.010, 0.08, segs=8, axis=x, at=(-0.69, -0.11, 0.088)))
+)
+_hdl_r = (
+    cyl(0.011, 0.24, segs=10, axis=y, at=( 0.73, 0.0, 0.088))
+    | add(cyl(0.010, 0.08, segs=8, axis=x, at=( 0.69,  0.11, 0.088)))
+    | add(cyl(0.010, 0.08, segs=8, axis=x, at=( 0.69, -0.11, 0.088)))
+)
+pan_handles = _hdl_l | add(_hdl_r) | m_iron()
+
+# 4. Glossy dark engine oil pool inside basin
+_oil_main = box(1.22, 0.78, 0.014, at=(0.0, 0.0, 0.051))
+_oil_spot = cyl(0.24, 0.018, segs=20, at=(-0.08, 0.06, 0.054))
+oil_pool = _oil_main | add(_oil_spot) | m_oil()
+
+# 5. Brass hex drain plug & corner tag
+_drain_boss = cyl(0.032, 0.024, segs=12, axis=y, at=(0.48, 0.445, 0.066))
+_drain_hex  = cyl(0.020, 0.032, segs=6,  axis=y, at=(0.48, 0.464, 0.066))
+_tag        = box(0.18, 0.012, 0.042, at=(0.0, 0.442, 0.072))
+drain_plug = _drain_boss | add(_drain_hex) | add(_tag) | m_brass()
+
+# 6. Folded oily wiping rag draped over front-left corner rim (opposite drain plug)
+_rag_top  = box(0.19, 0.14, 0.026, at=(-0.46, 0.41, 0.140)) | bevel("all", 0.010, segs=1)
+_rag_drop = box(0.16, 0.028, 0.11, at=(-0.46, 0.47, 0.095)) | bevel("all", 0.008, segs=1)
+_rag_in   = box(0.15, 0.026, 0.07, at=(-0.46, 0.35, 0.105)) | bevel("all", 0.008, segs=1)
+oil_rag = _rag_top | add(_rag_drop) | add(_rag_in) | m_rag()

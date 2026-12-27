@@ -1,0 +1,104 @@
+# ==============================================================================
+# Tall Mechanical Tripod Aircraft Wing Jack (aircraft_wing_jack_tall)
+# High-visibility yellow tripod jack for Zero/carrier aircraft maintenance
+# ~1.36m footprint x 2.38m H | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.88, 0.66, 0.12), metallic=0.18, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.84, roughness=0.48)
+def m_chrome(g) = g | mat("machined_steel",     color=(0.68, 0.72, 0.75), metallic=0.92, roughness=0.22)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_rubber(g) = g | mat("rubber_pad",         color=(0.10, 0.10, 0.11), metallic=0.04, roughness=0.90)
+
+# Tripod geometry parameters
+_r_base = 0.68
+_r_top  = 0.14
+_z_top  = 1.48
+
+def _leg_pt(i, r, z) = (r * cos(i * 2.094395), r * sin(i * 2.094395), z)
+
+# 3 angled tubular steel tripod legs
+_legs = [
+    tube([_leg_pt(i, _r_base, 0.03), _leg_pt(i, _r_top, _z_top)], r=0.034, segs=12)
+    for i in range(3)
+]
+
+# 3 circular grounded foot pads seated cleanly at z=0.0
+_feet = [
+    cyl(0.095, 0.028, segs=18, at=(_r_base * cos(i * 2.094395), _r_base * sin(i * 2.094395), 0.014))
+    for i in range(3)
+]
+_foot_collars = [
+    cyl(0.052, 0.065, segs=14, at=(_r_base * cos(i * 2.094395), _r_base * sin(i * 2.094395), 0.050))
+    for i in range(3)
+]
+
+# Lower and mid triangular tie-brace struts
+_r_lo = _r_base + (_r_top - _r_base) * (0.28 / _z_top)
+_r_mi = _r_base + (_r_top - _r_base) * (0.86 / _z_top)
+
+_brace_lo = [
+    tube([_leg_pt(i, _r_lo, 0.28), _leg_pt((i + 1) % 3, _r_lo, 0.28)], r=0.020, segs=10)
+    for i in range(3)
+]
+_brace_mi = [
+    tube([_leg_pt(i, _r_mi, 0.86), _leg_pt((i + 1) % 3, _r_mi, 0.86)], r=0.018, segs=10)
+    for i in range(3)
+]
+
+# Central outer hydraulic/mechanical barrel cylinder
+_base_hub   = cyl(0.16, 0.08, segs=20, at=(0.0, 0.0, 0.26))
+_outer_cyl  = cyl(0.098, 1.38, segs=22, at=(0.0, 0.0, 0.94))
+_collar_mid = cyl(0.135, 0.11, segs=22, at=(0.0, 0.0, 0.86))
+_collar_top = cyl(0.145, 0.14, segs=22, at=(0.0, 0.0, 1.50))
+_radial_spokes = [
+    tube([(0.0, 0.0, 0.28), _leg_pt(i, _r_lo, 0.28)], r=0.018, segs=8)
+    for i in range(3)
+]
+_radial_spokes_mi = [
+    tube([(0.0, 0.0, 0.86), _leg_pt(i, _r_mi, 0.86)], r=0.016, segs=8)
+    for i in range(3)
+]
+
+# Telescoping screw/hydraulic inner ram & locking nut
+_lock_nut  = cyl(0.088, 0.09, segs=6, at=(0.0, 0.0, 1.62)) | m_brass()
+_inner_ram = cyl(0.056, 0.68, segs=20, at=(0.0, 0.0, 1.96)) | m_chrome()
+_ram_ring  = cyl(0.068, 0.032, segs=18, at=(0.0, 0.0, 2.26)) | m_iron()
+
+# Top cupped wing lifting saddle pad with rubber cushion
+_saddle_base = cyl(0.095, 0.048, segs=20, at=(0.0, 0.0, 2.30)) | m_iron()
+_saddle_cup  = cone(0.125, 0.095, 0.055, segs=20, at=(0.0, 0.0, 2.335)) | m_yellow()
+_saddle_pad  = cyl(0.112, 0.026, segs=20, at=(0.0, 0.0, 2.365)) | m_rubber()
+
+# Side-mounted hand pump cylinder, lever arm, pressure gauge & release valve
+_pump_body = cyl(0.042, 0.42, segs=14, at=(0.17, 0.06, 0.62)) | m_iron()
+_pump_cap  = cyl(0.048, 0.04, segs=14, at=(0.17, 0.06, 0.84)) | m_brass()
+_pump_link = box(0.09, 0.05, 0.06, at=(0.12, 0.04, 0.56)) | m_iron()
+_pump_lever = tube([(0.17, 0.06, 0.80), (0.48, 0.06, 1.12)], r=0.016, segs=8) | m_chrome()
+_pump_grip  = cyl(0.022, 0.16, segs=12) | rot(0, 45, 0) | move(0.51, 0.06, 1.15) | m_rubber()
+
+_gauge_stem = cyl(0.014, 0.08, segs=10, axis=x, at=(0.13, -0.05, 0.96)) | m_brass()
+_gauge_dial = cyl(0.048, 0.028, segs=18, axis=x, at=(0.18, -0.05, 0.96)) | m_iron()
+_gauge_face = cyl(0.040, 0.008, segs=18, axis=x, at=(0.194, -0.05, 0.96)) | m_chrome()
+_valve_knob = cyl(0.028, 0.04, segs=12, axis=y, at=(0.17, 0.13, 0.48)) | m_brass()
+
+# Small transport pull ring welded to front lower brace
+_tow_tab  = box(0.045, 0.09, 0.032, at=(0.0, 0.30, 0.28)) | m_yellow()
+_tow_ring = torus(0.046, 0.012, segs=18, rings=10) | move(0.0, 0.36, 0.28) | m_iron()
+
+wing_jack = (
+    _legs[0] | add(_legs[1]) | add(_legs[2])
+    | add(_brace_lo) | add(_brace_mi)
+    | add(_radial_spokes) | add(_radial_spokes_mi)
+    | add(_base_hub) | add(_outer_cyl) | add(_collar_mid) | add(_collar_top)
+    | add(_foot_collars) | m_yellow()
+    | add(_feet | m_iron())
+    | add(_lock_nut) | add(_pump_cap) | add(_gauge_stem) | add(_valve_knob)
+    | add(_inner_ram) | add(_pump_lever) | add(_gauge_face)
+    | add(_ram_ring) | add(_saddle_base) | add(_saddle_cup)
+    | add(_saddle_pad) | add(_pump_body) | add(_pump_link)
+    | add(_pump_grip) | add(_gauge_dial) | add(_tow_tab) | add(_tow_ring)
+)

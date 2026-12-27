@@ -1,0 +1,115 @@
+# Hangar Overhead Gantry Hoist Trolley Unit (Unit Troli Hoist Langit-Langit Hanggar)
+# Dimensions: ~2.76m wide (X) x ~1.36m deep (Y) x ~2.92m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0 via gantry end frames
+# Animated nodes: crane_hook
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_yellow(g) = g | mat("hook_hazard",        color=(0.82, 0.60, 0.12), metallic=0.35, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Twin flanged A-frame gantry end legs grounded at z = 0.0 (x = ±1.22)
+_base_skids = [
+    box(0.24, 1.32, 0.10, at=(sx * 1.22, 0.0, 0.05)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_anchor_pads = [
+    box(0.32, 0.24, 0.04, at=(sx * 1.22, sy * 0.56, 0.02)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_anchor_bolts = [
+    cyl(0.022, 0.045, segs=6, z0=0.035, at=(sx * 1.22, sy * 0.56, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_a_legs_f = [
+    tube([(sx * 1.22, 0.52, 0.10), (sx * 1.22, 0.08, 2.58)], r=0.055, segs=10)
+    for sx in [-1, 1]
+]
+_a_legs_r = [
+    tube([(sx * 1.22, -0.52, 0.10), (sx * 1.22, -0.08, 2.58)], r=0.055, segs=10)
+    for sx in [-1, 1]
+]
+_leg_cross_low = [
+    tube([(sx * 1.22, -0.38, 0.85), (sx * 1.22, 0.38, 0.85)], r=0.032, segs=8)
+    for sx in [-1, 1]
+]
+_leg_cross_hi = [
+    tube([(sx * 1.22, -0.22, 1.85), (sx * 1.22, 0.22, 1.85)], r=0.028, segs=8)
+    for sx in [-1, 1]
+]
+_knee_braces = [
+    tube([(sx * 1.22, 0.0, 2.02), (sx * 0.82, 0.0, 2.58)], r=0.036, segs=8)
+    for sx in [-1, 1]
+]
+
+# 2. Overhead steel I-beam monorail bridge (x = -1.38 -> +1.38, z = 2.54 -> 2.86)
+_ibeam_web = box(2.74, 0.06, 0.26, at=(0.0, 0.0, 2.70))
+_ibeam_bot = box(2.76, 0.24, 0.045, at=(0.0, 0.0, 2.56)) | bevel("all", 0.005, segs=1)
+_ibeam_top = box(2.76, 0.24, 0.045, at=(0.0, 0.0, 2.84)) | bevel("all", 0.005, segs=1)
+_end_stops = [
+    box(0.06, 0.26, 0.34, at=(sx * 1.36, 0.0, 2.70)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1]
+]
+
+# 3. Motorized trolley carriage riding beneath the I-beam
+_trolley_cheeks = [
+    box(0.54, 0.055, 0.42, at=(0.0, sy * 0.16, 2.48)) | bevel("all", 0.008, segs=1)
+    for sy in [-1, 1]
+]
+_trolley_wheels = [
+    cyl(0.068, 0.05, segs=16, axis=y, at=(sx * 0.18, sy * 0.11, 2.65))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_wheel_axles = [
+    cyl(0.024, 0.40, segs=10, axis=y, at=(sx * 0.18, 0.0, 2.65))
+    for sx in [-1, 1]
+]
+# Suspended electric winch drum & motor gearbox beneath trolley
+_winch_body = box(0.46, 0.34, 0.26, at=(0.0, 0.0, 2.26)) | bevel("all", 0.014, segs=1)
+_winch_drum = cyl(0.115, 0.32, segs=18, axis=x, at=(0.0, 0.0, 2.18))
+_motor_can = cyl(0.11, 0.26, segs=16, axis=x, at=(-0.34, 0.0, 2.26)) | bevel("all", 0.010, segs=1)
+_gearbox = box(0.12, 0.28, 0.24, at=(0.28, 0.0, 2.26)) | bevel("all", 0.010, segs=1)
+# Pendant control box hanging to the side
+_pendant_cable = tube([(0.24, 0.16, 2.18), (0.24, 0.16, 1.38)], r=0.010, segs=6)
+_pendant_box = box(0.09, 0.07, 0.22, at=(0.24, 0.16, 1.28)) | bevel("all", 0.010, segs=1)
+
+_gantry_steel = (
+    _ibeam_web | add(_base_skids) | add(_anchor_pads)
+    | add(_a_legs_f) | add(_a_legs_r) | add(_leg_cross_low) | add(_leg_cross_hi) | add(_knee_braces)
+    | add(_ibeam_bot) | add(_ibeam_top) | add(_end_stops)
+    | m_grey()
+)
+_trolley_armor = (
+    _winch_body | add(_trolley_cheeks) | add(_motor_can) | add(_gearbox)
+    | m_armor()
+)
+_trolley_iron = (
+    _winch_drum | add(_anchor_bolts) | add(_trolley_wheels) | add(_wheel_axles)
+    | add(_pendant_cable)
+    | m_iron()
+)
+_pendant_brass = _pendant_box | m_brass()
+
+gantry_frame = (
+    _gantry_steel | add(_trolley_armor) | add(_trolley_iron) | add(_pendant_brass)
+    | align_z0()
+)
+
+# 4. Separate animated node: crane_hook (twin wire cables + snatch block + forged hook)
+_cable_l = tube([(-0.075, 0.0, 2.14), (-0.075, 0.0, 1.18)], r=0.012, segs=8)
+_cable_r = tube([(0.075, 0.0, 2.14), (0.075, 0.0, 1.18)], r=0.012, segs=8)
+_block_body = box(0.24, 0.16, 0.28, at=(0.0, 0.0, 1.08)) | bevel("all", 0.020, segs=1)
+_block_pin = cyl(0.032, 0.20, segs=12, axis=y, at=(0.0, 0.0, 1.08))
+_hook_shank = cyl(0.036, 0.18, segs=12, z0=0.78, at=(0.0, 0.0, 0.0))
+_hook_curve = tube([
+    (0.0, 0.0, 0.80), (0.0, 0.0, 0.62), (0.0, 0.13, 0.54),
+    (0.0, 0.24, 0.60), (0.0, 0.25, 0.72), (0.0, 0.18, 0.77)
+], r=0.030, segs=10)
+
+_hook_iron = _cable_l | add(_cable_r) | add(_block_pin) | m_iron()
+_hook_yellow = _block_body | add(_hook_shank) | add(_hook_curve) | m_yellow()
+
+crane_hook = _hook_iron | add(_hook_yellow)

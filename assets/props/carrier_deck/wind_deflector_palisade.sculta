@@ -1,0 +1,77 @@
+# Carrier Forward Deck Wind Deflector Palisade (3.60m W x 0.98m L x 1.48m H)
+# Grounded at z=0.0, Z-up, +Y forward (wind-facing side)
+
+kure_grey    = (0.29, 0.33, 0.36)
+armor_grey   = (0.22, 0.25, 0.28)
+dark_iron    = (0.12, 0.14, 0.16)
+hazard_yel   = (0.88, 0.69, 0.10)
+hazard_blk   = (0.08, 0.09, 0.10)
+brass_col    = (0.76, 0.58, 0.25)
+
+# Heavy base sill beam & end shoes grounded at z=0.0
+_sill_front = box(3.60, 0.22, 0.085, at=(0.0, 0.12, 0.0425)) | bevel("all", 0.008, segs=1)
+_sill_rear  = box(3.60, 0.18, 0.065, at=(0.0, -0.76, 0.0325))
+_sill_ties  = [
+    box(0.14, 0.88, 0.055, at=(tx, -0.32, 0.0275))
+    for tx in [-1.62, -0.54, 0.54, 1.62]
+]
+# Top cap beam & mid horizontal cross-brace tying all palisade slats
+_top_beam = box(3.60, 0.14, 0.12, at=(0.0, -0.06, 1.42)) | bevel("all", 0.008, segs=1)
+_mid_beam = box(3.56, 0.09, 0.095, at=(0.0, -0.02, 0.72))
+_end_posts = [
+    box(0.10, 0.16, 1.40) | rot(10, 0, 0) | move(sx * 1.75, 0.04, 0.74)
+    for sx in [-1, 1]
+]
+base_frame = _sill_front | add(_sill_rear) | add(_sill_ties) | add(_top_beam) | add(_mid_beam) | add(_end_posts) | align_z0() | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.52)
+
+# Row of angled steel palisade wind-deflector slat blades across span
+_slat_xs = [-1.54, -1.32, -1.10, -0.88, -0.66, -0.44, -0.22, 0.0, 0.22, 0.44, 0.66, 0.88, 1.10, 1.32, 1.54]
+_slats = [
+    box(0.135, 0.038, 1.34) | rot(10, 0, 0) | move(sx, 0.04, 0.73)
+    for sx in _slat_xs
+]
+# Curved/angled upper wind-lip vanes deflecting air upward
+_lip_vanes = [
+    box(0.135, 0.036, 0.22) | rot(26, 0, 0) | move(sx, -0.04, 1.32)
+    for sx in _slat_xs
+]
+palisade_slats = _slats | add(_lip_vanes) | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.50)
+
+# Rear triangular A-frame support struts & diagonal braces
+_strut_xs = [-1.62, -0.54, 0.54, 1.62]
+_rear_diag = [
+    box(0.085, 0.095, 1.52) | rot(-30, 0, 0) | move(sx, -0.42, 0.70)
+    for sx in _strut_xs
+]
+_rear_low = [
+    box(0.075, 0.075, 0.90) | rot(-48, 0, 0) | move(sx, -0.34, 0.36)
+    for sx in _strut_xs
+]
+_hinge_pins = [
+    cyl(0.034, 0.16, segs=12, axis=x) | move(sx, -0.04, 1.36)
+    for sx in _strut_xs
+]
+rear_struts = _rear_diag | add(_rear_low) | add(_hinge_pins) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.45)
+
+# Alternating hazard warning stripe bands wrapping top header (front/top/back), mid-beam, and lower kick-plate
+_yel_xs = [-1.50, -0.90, -0.30, 0.30, 0.90, 1.50]
+_blk_xs = [-1.20, -0.60, 0.0, 0.60, 1.20]
+
+_yel_top_wrap = [box(0.30, 0.162, 0.125, at=(hx, -0.06, 1.425)) for hx in _yel_xs]
+_yel_mid = [box(0.30, 0.112, 0.095, at=(hx, -0.02, 0.72)) for hx in _yel_xs]
+_yel_bot = [box(0.30, 0.026, 0.080, at=(hx, 0.232, 0.044)) for hx in _yel_xs]
+hazard_yellow = _yel_top_wrap | add(_yel_mid) | add(_yel_bot) | mat("hazard_yellow", color=hazard_yel, metallic=0.08, roughness=0.58)
+
+_blk_top_wrap = [box(0.30, 0.162, 0.125, at=(hx, -0.06, 1.425)) for hx in _blk_xs]
+_blk_mid = [box(0.30, 0.112, 0.095, at=(hx, -0.02, 0.72)) for hx in _blk_xs]
+_blk_bot = [box(0.30, 0.026, 0.080, at=(hx, 0.232, 0.044)) for hx in _blk_xs]
+hazard_black = _blk_top_wrap | add(_blk_mid) | add(_blk_bot) | mat("hazard_black", color=hazard_blk, metallic=0.10, roughness=0.65)
+
+# Anchor deck bolts along front and rear sills
+_bolt_pts = [
+    (bx, 0.16) for bx in [-1.72, -1.08, -0.36, 0.36, 1.08, 1.72]
+] + [
+    (bx, -0.80) for bx in [-1.72, -0.54, 0.54, 1.72]
+]
+_bolts = [cyl(0.020, 0.024, segs=6, z0=0.062, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts]
+anchor_hardware = _bolts | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.30)

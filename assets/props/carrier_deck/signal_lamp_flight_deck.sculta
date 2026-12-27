@@ -1,0 +1,82 @@
+# Flight Deck Aldis Optical Signal Lamp on Tripod (~0.88m footprint x 1.50m H)
+# Grounded at z=0.0, optical lens facing +Y
+# Animated node: yaw_pivot (yoke + drum + hood + lens + handles rotate together)
+
+c_hull     = (0.28, 0.32, 0.35)
+c_iron     = (0.13, 0.15, 0.17)
+c_brass    = (0.80, 0.62, 0.26)
+c_lens     = (0.96, 0.92, 0.72)
+
+# Tripod fixed base: 3 bolted circular deck feet + angled tubular legs
+_leg_angles = [0, 120, 240]
+_feet = [
+    cyl(0.060, 0.022, segs=14, z0=0.0, at=(0.0, 0.42, 0.0)) | rot(0, 0, a)
+    for a in _leg_angles
+]
+_legs = [
+    cyl(0.022, 1.06, segs=14) | rot(22, 0, 0) | move(0.0, 0.21, 0.50) | rot(0, 0, a)
+    for a in _leg_angles
+]
+# Mid-height triangular spreader struts to central column
+_spreaders = [
+    box(0.022, 0.26, 0.022) | move(0.0, 0.13, 0.42) | rot(0, 0, a)
+    for a in _leg_angles
+]
+_collar_bot = cyl(0.056, 0.072, segs=16, z0=0.385, at=(0.0, 0.0, 0.0))
+_collar_top = cyl(0.068, 0.095, segs=18, z0=0.94, at=(0.0, 0.0, 0.0))
+_mast = cyl(0.036, 0.72, segs=16, z0=0.38, at=(0.0, 0.0, 0.0))
+
+tripod_base = (
+    _feet[0] | add(_feet[1:]) | add(_legs) | add(_spreaders)
+    | add(_collar_bot) | add(_collar_top) | add(_mast)
+    | mat("forged_anchor_iron", color=c_iron, metallic=0.72, roughness=0.52)
+)
+
+# Brass azimuth bearing ring & locking thumbscrew
+_bearing = cyl(0.074, 0.036, segs=24, z0=1.06, at=(0.0, 0.0, 0.0))
+_lock_knob = cyl(0.020, 0.058, segs=12, axis=x, at=(0.078, 0.0, 0.985))
+tripod_hardware = (
+    _bearing | add(_lock_knob)
+    | mat("naval_brass", color=c_brass, metallic=0.85, roughness=0.28)
+)
+
+# Animated lamp head assembly: yaw_pivot (yoke + drum + hood + handles + lens)
+_yoke_base = box(0.38, 0.088, 0.036, at=(0.0, 0.0, 1.115)) | bevel("all", 0.005, segs=1)
+_yoke_l = box(0.036, 0.078, 0.24, at=(-0.185, 0.0, 1.24)) | bevel("all", 0.005, segs=1)
+_yoke_r = box(0.036, 0.078, 0.24, at=(0.185, 0.0, 1.24)) | bevel("all", 0.005, segs=1)
+_trun_l = cyl(0.032, 0.055, segs=14, axis=x, at=(-0.21, 0.0, 1.32))
+_trun_r = cyl(0.032, 0.055, segs=14, axis=x, at=(0.21, 0.0, 1.32))
+
+# Main cylindrical signal lamp drum centered at (0.0, 0.0, 1.32) facing +Y
+_drum = cyl(0.155, 0.34, segs=28, axis=y, at=(0.0, -0.02, 1.32))
+_rear_cap = cyl(0.135, 0.052, segs=24, axis=y, at=(0.0, -0.205, 1.32))
+_bezel_ring = torus(0.158, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, 0.145, 1.32)
+
+# Front anti-glare snoot bezel & unobstructed Fresnel signal lens facing +Y
+_hood = cyl(0.172, 0.11, segs=28, axis=y, at=(0.0, 0.19, 1.32)) | bevel("all", 0.006, segs=1)
+_louver_ring = torus(0.162, 0.014, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, 0.258, 1.32)
+
+# Rear dual spade operator handles & top tubular optical sight
+_handle_l = cyl(0.016, 0.13, segs=12, at=(-0.11, -0.26, 1.30))
+_handle_r = cyl(0.016, 0.13, segs=12, at=(0.11, -0.26, 1.30))
+_h_bar_l = box(0.024, 0.068, 0.024, at=(-0.11, -0.225, 1.35))
+_h_bar_r = box(0.024, 0.068, 0.024, at=(0.11, -0.225, 1.35))
+_sight_mount = box(0.026, 0.09, 0.036, at=(0.0, -0.02, 1.485))
+_sight_tube = cyl(0.018, 0.22, segs=14, axis=y, at=(0.0, -0.02, 1.505))
+
+# Bright Fresnel signal lens plate sitting proud inside front bezel ring
+_lens = cyl(0.148, 0.024, segs=24, axis=y, at=(0.0, 0.250, 1.32))
+
+_drum_grp = (
+    _yoke_base | add(_yoke_l) | add(_yoke_r) | add(_trun_l) | add(_trun_r)
+    | add(_drum) | add(_rear_cap) | add(_bezel_ring)
+    | add(_hood) | add(_louver_ring)
+    | add(_handle_l) | add(_handle_r) | add(_h_bar_l) | add(_h_bar_r)
+    | add(_sight_mount) | add(_sight_tube)
+    | mat("kure_naval_grey", color=c_hull, metallic=0.66, roughness=0.44)
+)
+_lens_grp = _lens | mat("signal_lens_glow", color=c_lens, metallic=0.10, roughness=0.16)
+
+yaw_pivot = _drum_grp | add(_lens_grp)
+
+

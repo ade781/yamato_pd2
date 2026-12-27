@@ -1,0 +1,81 @@
+# ==============================================================================
+# Aircraft Tailwheel Lifting Dolly (aircraft_tail_dolly)
+# Compact carrier deck trolley for lifting & maneuvering Zero/fighter tailwheels
+# ~0.72m W x 1.68m L x 0.58m H | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes: wheel_fl, wheel_fr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.39), metallic=0.68, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.72, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.84, roughness=0.50)
+def m_rubber(g) = g | mat("rubber_tire",        color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.88)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.16, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.30)
+
+# Helper: compact solid rubber dolly wheel centered at (wx, wy, 0.11), bottom at z=0.0
+def _make_wheel(wx, wy) = (
+    cyl(0.11, 0.068, segs=22, axis=x, at=(wx, wy, 0.11)) | m_rubber()
+    | add(cyl(0.068, 0.074, segs=18, axis=x, at=(wx, wy, 0.11)) | m_grey())
+    | add(cyl(0.026, 0.088, segs=14, axis=x, at=(wx, wy, 0.11)) | m_iron())
+    | add([
+        cyl(0.008, 0.082, segs=8, axis=x,
+            at=(wx, wy + 0.044 * cos(i * 1.256637), 0.11 + 0.044 * sin(i * 1.256637))) | m_brass()
+        for i in range(5)
+    ])
+)
+
+wheel_fl = _make_wheel(-0.31, 0.34)
+wheel_fr = _make_wheel( 0.31, 0.34)
+
+# Heavy steel cross axle and wheel fork brackets
+_axle = cyl(0.024, 0.64, segs=12, axis=x, at=(0.0, 0.34, 0.11)) | m_iron()
+_brk_l = box(0.048, 0.08, 0.14, at=(-0.23, 0.34, 0.16))
+_brk_r = box(0.048, 0.08, 0.14, at=( 0.23, 0.34, 0.16))
+
+# U-shaped low-slung tailwheel scoop cradle (front +Y)
+_cradle_l = box(0.055, 0.56, 0.085, at=(-0.18, 0.38, 0.21)) | bevel("all", 0.008, segs=1)
+_cradle_r = box(0.055, 0.56, 0.085, at=( 0.18, 0.38, 0.21)) | bevel("all", 0.008, segs=1)
+_cradle_back = box(0.42, 0.065, 0.11, at=(0.0, 0.12, 0.22)) | bevel("all", 0.008, segs=1)
+_cradle_pan = box(0.32, 0.34, 0.024, at=(0.0, 0.30, 0.182))
+_cup_rib_l = box(0.032, 0.26, 0.12, at=(-0.13, 0.26, 0.24))
+_cup_rib_r = box(0.032, 0.26, 0.12, at=( 0.13, 0.26, 0.24))
+
+# Front wedge ramp tips painted hazard yellow (flush with front of cradle)
+_ramp_l = box(0.056, 0.16, 0.036) | rot(-14, 0, 0) | move(-0.18, 0.70, 0.19) | m_yellow()
+_ramp_r = box(0.056, 0.16, 0.036) | rot(-14, 0, 0) | move( 0.18, 0.70, 0.19) | m_yellow()
+_front_lip = box(0.32, 0.12, 0.024) | rot(-12, 0, 0) | move(0.0, 0.50, 0.174) | m_yellow()
+
+# Locking retention strap bar & latch pin
+_lock_bar = cyl(0.013, 0.44, segs=10, axis=x, at=(0.0, 0.44, 0.26)) | m_iron()
+_lock_knob = cyl(0.024, 0.04, segs=10, axis=x, at=(0.24, 0.44, 0.26)) | m_brass()
+
+# Rear parking rest leg grounded cleanly at z=0.0
+_stand_l = tube([(-0.12, -0.18, 0.26), (-0.14, -0.22, 0.018)], r=0.018, segs=8) | m_armor()
+_stand_r = tube([( 0.12, -0.18, 0.26), ( 0.14, -0.22, 0.018)], r=0.018, segs=8) | m_armor()
+_stand_foot = box(0.36, 0.08, 0.022, at=(0.0, -0.22, 0.011)) | m_iron()
+
+# Long angled twin-bar push/tow handle extending rearwards (-Y)
+_bar_l = tube([(-0.16, 0.12, 0.22), (-0.16, -0.18, 0.26), (-0.22, -0.96, 0.54)], r=0.020, segs=10)
+_bar_r = tube([( 0.16, 0.12, 0.22), ( 0.16, -0.18, 0.26), ( 0.22, -0.96, 0.54)], r=0.020, segs=10)
+_cross_mid = cyl(0.016, 0.36, segs=10, axis=x, at=(0.0, -0.18, 0.26))
+_cross_hi  = cyl(0.016, 0.42, segs=10, axis=x, at=(0.0, -0.66, 0.43))
+
+# Top handle T-grip wrapped in dark rubberized iron
+_grip = cyl(0.022, 0.54, segs=12, axis=x, at=(0.0, -0.96, 0.54)) | m_rubber()
+_grip_cap_l = sphere(0.024, segs=10) | move(-0.27, -0.96, 0.54) | m_yellow()
+_grip_cap_r = sphere(0.024, segs=10) | move( 0.27, -0.96, 0.54) | m_yellow()
+
+dolly_chassis = (
+    _brk_l | add(_brk_r) | add(_cradle_l) | add(_cradle_r)
+    | add(_cradle_back) | add(_cradle_pan) | add(_cup_rib_l) | add(_cup_rib_r)
+    | add(_bar_l) | add(_bar_r) | add(_cross_mid) | add(_cross_hi) | m_grey()
+    | add(_axle) | add(_lock_bar) | add(_stand_foot)
+    | add(_stand_l) | add(_stand_r)
+    | add(_ramp_l) | add(_ramp_r) | add(_front_lip)
+    | add(_grip_cap_l) | add(_grip_cap_r)
+    | add(_lock_knob)
+    | add(_grip)
+)

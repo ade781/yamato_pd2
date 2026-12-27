@@ -1,0 +1,106 @@
+# Aircraft Engine Oil Dispensing Cart (Wheeled Tank + Hand Pump + Hose)
+# Dimensions: ~0.78m W x ~1.18m L x ~1.14m H
+# Z-up, +Y forward, grounded at z = 0.0
+# Animated nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+units("m")
+
+def m_tank(g)   = g | mat("oil_tank_grey",      color=(0.24, 0.28, 0.30), metallic=0.58, roughness=0.46)
+def m_frame(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.42, 0.28, 0.16), metallic=0.04, roughness=0.72)
+def m_rubber(g) = g | mat("tire_rubber",        color=(0.09, 0.09, 0.10), metallic=0.04, roughness=0.82)
+def m_oil(g)    = g | mat("hazard_amber",       color=(0.68, 0.44, 0.12), metallic=0.18, roughness=0.34)
+
+# 1. Steel rectangular cart chassis (resting on 4 wheels r=0.14 at z=0.14)
+_ch_l = box(0.045, 0.96, 0.055, at=(-0.27, 0.0, 0.22)) | bevel("all", 0.003, segs=1)
+_ch_r = box(0.045, 0.96, 0.055, at=(0.27, 0.0, 0.22)) | bevel("all", 0.003, segs=1)
+_ch_f = box(0.58, 0.045, 0.055, at=(0.0, 0.46, 0.22)) | bevel("all", 0.003, segs=1)
+_ch_b = box(0.58, 0.045, 0.055, at=(0.0, -0.46, 0.22)) | bevel("all", 0.003, segs=1)
+_deck = box(0.54, 0.92, 0.020, at=(0.0, 0.0, 0.24))
+# Axle brackets + shafts
+_axle_f = cyl(0.017, 0.72, segs=12, axis=x, at=(0.0, 0.34, 0.14))
+_axle_r = cyl(0.017, 0.72, segs=12, axis=x, at=(0.0, -0.34, 0.14))
+_brkt = [
+    box(0.032, 0.075, 0.11, at=(sx * 0.27, sy * 0.34, 0.17))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Push handle bar at rear (-Y)
+_h_l = tube([(-0.26, -0.46, 0.24), (-0.26, -0.56, 0.96)], r=0.016, segs=10)
+_h_r = tube([(0.26, -0.46, 0.24), (0.26, -0.56, 0.96)], r=0.016, segs=10)
+_h_cross = cyl(0.016, 0.54, segs=12, axis=x, at=(0.0, -0.56, 0.96))
+_h_mid = cyl(0.012, 0.52, segs=10, axis=x, at=(0.0, -0.51, 0.60))
+
+# Front drip tray shelf (+Y)
+_drip_base = box(0.46, 0.20, 0.016, at=(0.0, 0.42, 0.26)) | bevel("all", 0.002, segs=1)
+_drip_f = box(0.46, 0.014, 0.048, at=(0.0, 0.515, 0.285))
+_drip_l = box(0.014, 0.20, 0.048, at=(-0.225, 0.42, 0.285))
+_drip_r = box(0.014, 0.20, 0.048, at=(0.225, 0.42, 0.285))
+
+_frame_all = (
+    _ch_l | add(_ch_r) | add(_ch_f) | add(_ch_b) | add(_deck)
+    | add(_brkt) | add(_h_l) | add(_h_r) | add(_h_cross) | add(_h_mid)
+    | add(_drip_base) | add(_drip_f) | add(_drip_l) | add(_drip_r)
+    | m_frame()
+)
+
+# 2. Ribbed cylindrical oil sump tank (horizontal along Y axis)
+_tank_main = cyl(0.245, 0.72, segs=28, axis=y, at=(0.0, -0.04, 0.56))
+_tank_cap_f = cone(0.245, 0.215, 0.048, segs=28) | rot(-90, 0, 0) | move(0.0, 0.320, 0.56)
+_tank_cap_b = cone(0.245, 0.215, 0.048, segs=28) | rot(90, 0, 0) | move(0.0, -0.400, 0.56)
+_tank_ribs = [
+    torus(0.246, 0.012, segs=30, rings=10) | rot(90, 0, 0) | move(0.0, ry, 0.56)
+    for ry in [-0.26, -0.04, 0.18]
+]
+# Tank cradle saddles
+_saddle_f = box(0.50, 0.08, 0.20, at=(0.0, 0.20, 0.34)) | bevel("all", 0.004, segs=1)
+_saddle_b = box(0.50, 0.08, 0.20, at=(0.0, -0.28, 0.34)) | bevel("all", 0.004, segs=1)
+_tank_all = (
+    _tank_main | add(_tank_cap_f) | add(_tank_cap_b) | add(_tank_ribs)
+    | add(_saddle_f) | add(_saddle_b)
+    | m_tank()
+)
+
+# 3. Hand-crank rotary brass oil pump mounted on top of tank
+_pump_riser = cyl(0.032, 0.12, segs=14, z0=0.78, at=(0.0, 0.14, 0.0))
+_pump_body = cyl(0.082, 0.095, segs=20, axis=x, at=(0.0, 0.14, 0.94))
+_pump_flange = box(0.11, 0.12, 0.025, at=(0.0, 0.14, 0.855)) | bevel("all", 0.003, segs=1)
+_pump_outlet = cyl(0.020, 0.11, segs=12, axis=y, at=(0.0, 0.24, 0.97))
+_filler_cap = cyl(0.052, 0.055, segs=16, z0=0.795, at=(0.0, -0.20, 0.0))
+_filler_lid = cyl(0.060, 0.018, segs=16, z0=0.848, at=(0.0, -0.20, 0.0))
+_sight_pipe = cyl(0.010, 0.26, segs=10, z0=0.43, at=(0.0, 0.378, 0.0))
+_sight_bot = cyl(0.016, 0.035, segs=10, axis=y, at=(0.0, 0.368, 0.43))
+_sight_top = cyl(0.016, 0.035, segs=10, axis=y, at=(0.0, 0.368, 0.69))
+_nozzle_tip = tube([(0.29, 0.06, 0.56), (0.31, 0.14, 0.64), (0.31, 0.22, 0.66)], r=0.013, segs=10)
+_brass_all = (
+    _pump_riser | add(_pump_body) | add(_pump_flange) | add(_pump_outlet)
+    | add(_filler_cap) | add(_filler_lid)
+    | add(_sight_bot) | add(_sight_top) | add(_nozzle_tip)
+    | m_brass()
+)
+_oil_level = _sight_pipe | m_oil()
+
+# Cast iron crank arm + wooden handle grip
+_crank_hub = cyl(0.022, 0.045, segs=12, axis=x, at=(0.072, 0.14, 0.94))
+_crank_arm = box(0.018, 0.036, 0.18, at=(0.095, 0.14, 1.02)) | bevel("all", 0.002, segs=1)
+_crank_pin = cyl(0.010, 0.035, segs=10, axis=x, at=(0.115, 0.14, 1.10))
+_hose_hook = torus(0.048, 0.009, segs=18, rings=8) | rot(90, 0, 0) | move(0.28, -0.08, 0.58)
+_iron_all = _axle_f | add(_axle_r) | add(_crank_hub) | add(_crank_arm) | add(_crank_pin) | add(_hose_hook) | m_iron()
+_crank_grip = cyl(0.018, 0.105, segs=12, axis=x, at=(0.155, 0.14, 1.10)) | m_wood()
+
+# Coiled dark rubber oil dispensing hose on right side of tank
+_hose_loop_1 = torus(0.14, 0.015, segs=26, rings=10) | rot(0, 90, 0) | move(0.295, -0.06, 0.48)
+_hose_loop_2 = torus(0.132, 0.015, segs=26, rings=10) | rot(0, 90, 0) | move(0.32, -0.07, 0.47)
+_hose_feed = tube([(0.0, 0.29, 0.97), (0.16, 0.30, 0.90), (0.295, 0.08, 0.56)], r=0.014, segs=10)
+_rubber_all = _hose_loop_1 | add(_hose_loop_2) | add(_hose_feed) | m_rubber()
+
+cart_body = _frame_all | add(_tank_all) | add(_brass_all) | add(_oil_level) | add(_iron_all) | add(_crank_grip) | add(_rubber_all)
+
+# 4. Animated wheel nodes (r=0.14 touching z=0.0)
+def make_wheel(wx, wy) = (torus(0.112, 0.028, segs=28, rings=12) | rot(0, 90, 0) | move(wx, wy, 0.14) | m_rubber()) | add((cyl(0.092, 0.044, segs=20, axis=x, at=(wx, wy, 0.14)) | add(cyl(0.030, 0.066, segs=14, axis=x, at=(wx, wy, 0.14))) | add(cyl(0.016, 0.076, segs=8, axis=x, at=(wx, wy, 0.14))) | m_iron()))
+
+wheel_fl = make_wheel(-0.34, 0.34)
+wheel_fr = make_wheel(0.34, 0.34)
+wheel_rl = make_wheel(-0.34, -0.34)
+wheel_rr = make_wheel(0.34, -0.34)

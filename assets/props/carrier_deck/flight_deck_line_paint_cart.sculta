@@ -1,0 +1,103 @@
+# Carrier Flight Deck Line-Painting Cart (0.76m W x 1.32m L x 0.98m H)
+# Grounded at z=0.0, Z-up, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+kure_grey    = (0.29, 0.33, 0.36)
+armor_grey   = (0.22, 0.25, 0.28)
+dark_iron    = (0.12, 0.14, 0.16)
+tire_rubber  = (0.09, 0.10, 0.11)
+paint_yel    = (0.88, 0.69, 0.12)
+brass_col    = (0.78, 0.59, 0.25)
+wood_grip    = (0.44, 0.30, 0.18)
+
+# Helper: build wheel centered at origin, axis X, outer radius 0.15m (fl/fr) or 0.18m (rl/rr)
+# Wait: use explicit geometry per wheel node so each wheel is a clean top-level named part
+
+# 4 separate animated wheel nodes grounded at z=0.0
+# Front wheels: radius=0.14m, center z=0.14, x=+-0.32, y=0.32
+_wf_tire_l = torus(0.106, 0.034, segs=24, rings=12) | rot(0, 90, 0) | move(-0.32, 0.32, 0.14)
+_wf_rim_l  = cyl(0.088, 0.044, segs=18, axis=x) | move(-0.32, 0.32, 0.14)
+_wf_hub_l  = cyl(0.030, 0.068, segs=12, axis=x) | move(-0.32, 0.32, 0.14)
+wheel_fl = _wf_tire_l | add(_wf_rim_l) | add(_wf_hub_l) | mat("tire_rubber", color=tire_rubber, metallic=0.08, roughness=0.82)
+
+_wf_tire_r = torus(0.106, 0.034, segs=24, rings=12) | rot(0, 90, 0) | move(0.32, 0.32, 0.14)
+_wf_rim_r  = cyl(0.088, 0.044, segs=18, axis=x) | move(0.32, 0.32, 0.14)
+_wf_hub_r  = cyl(0.030, 0.068, segs=12, axis=x) | move(0.32, 0.32, 0.14)
+wheel_fr = _wf_tire_r | add(_wf_rim_r) | add(_wf_hub_r) | mat("tire_rubber", color=tire_rubber, metallic=0.08, roughness=0.82)
+
+# Rear wheels: radius=0.16m, center z=0.16, x=+-0.32, y=-0.30
+_wr_tire_l = torus(0.124, 0.036, segs=24, rings=12) | rot(0, 90, 0) | move(-0.32, -0.30, 0.16)
+_wr_rim_l  = cyl(0.102, 0.048, segs=18, axis=x) | move(-0.32, -0.30, 0.16)
+_wr_hub_l  = cyl(0.032, 0.072, segs=12, axis=x) | move(-0.32, -0.30, 0.16)
+wheel_rl = _wr_tire_l | add(_wr_rim_l) | add(_wr_hub_l) | mat("tire_rubber", color=tire_rubber, metallic=0.08, roughness=0.82)
+
+_wr_tire_r = torus(0.124, 0.036, segs=24, rings=12) | rot(0, 90, 0) | move(0.32, -0.30, 0.16)
+_wr_rim_r  = cyl(0.102, 0.048, segs=18, axis=x) | move(0.32, -0.30, 0.16)
+_wr_hub_r  = cyl(0.032, 0.072, segs=12, axis=x) | move(0.32, -0.30, 0.16)
+wheel_rr = _wr_tire_r | add(_wr_rim_r) | add(_wr_hub_r) | mat("tire_rubber", color=tire_rubber, metallic=0.08, roughness=0.82)
+
+# Steel angle-iron chassis frame & axles
+_deck_plate = box(0.56, 0.86, 0.040, at=(0.0, 0.01, 0.21)) | bevel("all", 0.005, segs=1)
+_side_rails = [
+    box(0.042, 0.90, 0.056, at=(sx * 0.26, 0.01, 0.205)) for sx in [-1, 1]
+]
+_axle_f = cyl(0.020, 0.68, segs=14, axis=x) | move(0.0, 0.32, 0.14)
+_axle_r = cyl(0.020, 0.68, segs=14, axis=x) | move(0.0, -0.30, 0.16)
+_hangers_f = [box(0.038, 0.065, 0.095, at=(sx * 0.255, 0.32, 0.175)) for sx in [-1, 1]]
+_hangers_r = [box(0.038, 0.065, 0.075, at=(sx * 0.255, -0.30, 0.185)) for sx in [-1, 1]]
+_bumper_f = box(0.58, 0.045, 0.042, at=(0.0, 0.46, 0.20))
+# Forward line-guide pointer arm & sight tip (+Y)
+_guide_arm = box(0.032, 0.34, 0.024, at=(0.0, 0.62, 0.195))
+_guide_drop = box(0.024, 0.024, 0.15, at=(0.0, 0.78, 0.125))
+cart_chassis = _deck_plate | add(_side_rails) | add(_axle_f) | add(_axle_r) | add(_hangers_f) | add(_hangers_r) | add(_bumper_f) | add(_guide_arm) | add(_guide_drop) | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.52)
+
+# Pressurized cylindrical paint tank (revolved body with domed top & bottom flange)
+_tank_profile = [
+    (0.0, 0.0), (0.20, 0.0), (0.21, 0.02), (0.21, 0.46),
+    (0.195, 0.50), (0.155, 0.535), (0.09, 0.555), (0.0, 0.555)
+]
+_tank_body = revolve(_tank_profile, segs=24) | move(0.0, 0.04, 0.228)
+# Upper paint stripe stencil band
+_tank_band = cyl(0.214, 0.11, segs=24, z0=0.45, at=(0.0, 0.04, 0.0))
+_tank_straps = [
+    cyl(0.216, 0.024, segs=24, z0=hz, at=(0.0, 0.04, 0.0)) for hz in [0.27, 0.64]
+]
+# Tool / paint-can tray basket behind tank
+_tray_base = box(0.46, 0.22, 0.026, at=(0.0, -0.30, 0.242))
+_tray_walls = [
+    box(0.46, 0.018, 0.10, at=(0.0, -0.40, 0.295)),
+    box(0.018, 0.22, 0.10, at=(-0.22, -0.30, 0.295)),
+    box(0.018, 0.22, 0.10, at=(0.22, -0.30, 0.295)),
+]
+paint_tank = _tank_body | add(_tank_straps) | add(_tray_base) | add(_tray_walls) | mat("kure_naval_grey", color=kure_grey, metallic=0.58, roughness=0.50)
+
+# Yellow stripe band & front guide arrow tip
+_yel_tip = box(0.075, 0.075, 0.022, at=(0.0, 0.78, 0.055))
+_spray_nozzle_band = box(0.24, 0.08, 0.022, at=(0.0, 0.56, 0.145))
+paint_yellow = _tank_band | add(_yel_tip) | add(_spray_nozzle_band) | mat("hazard_yellow", color=paint_yel, metallic=0.10, roughness=0.58)
+
+# Front adjustable dual-plate paint spray shield hood (+Y, close to deck)
+_hood_l = box(0.022, 0.22, 0.115, at=(-0.115, 0.56, 0.088))
+_hood_r = box(0.022, 0.22, 0.115, at=(0.115, 0.56, 0.088))
+_hood_top = box(0.252, 0.22, 0.022, at=(0.0, 0.56, 0.142))
+_hood_brack = box(0.04, 0.14, 0.09, at=(0.0, 0.48, 0.175))
+spray_hood = _hood_l | add(_hood_r) | add(_hood_top) | add(_hood_brack) | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.46)
+
+# Brass tank fill lid, pressure gauge, shutoff valve, & feed hose
+_fill_cap = cyl(0.068, 0.042, segs=12, z0=0.765, at=(0.0, 0.04, 0.0))
+_gauge_stem = cyl(0.012, 0.09, segs=10, z0=0.745, at=(0.11, 0.08, 0.0))
+_gauge_dial = cyl(0.036, 0.022, segs=16, axis=y) | move(0.11, 0.08, 0.86)
+_valve_stem = cyl(0.016, 0.065, segs=10, axis=x) | move(0.21, 0.14, 0.42)
+_valve_wheel = torus(0.032, 0.008, segs=14, rings=8) | rot(0, 90, 0) | move(0.245, 0.14, 0.42)
+_hose = tube([
+    (0.0, 0.24, 0.34), (0.0, 0.38, 0.31), (0.0, 0.50, 0.24), (0.0, 0.56, 0.15)
+], r=0.016, segs=10)
+tank_fittings = _fill_cap | add(_gauge_stem) | add(_gauge_dial) | add(_valve_stem) | add(_valve_wheel) | add(_hose) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.30)
+
+# Dual rear push-handle frame & wood cross-grip
+_handle_l = tube([(-0.24, -0.40, 0.23), (-0.24, -0.56, 0.62), (-0.24, -0.66, 0.94)], r=0.016, segs=10)
+_handle_r = tube([(0.24, -0.40, 0.23), (0.24, -0.56, 0.62), (0.24, -0.66, 0.94)], r=0.016, segs=10)
+_handle_brace = cyl(0.014, 0.48, segs=10, axis=x) | move(0.0, -0.56, 0.62)
+_grip_bar = cyl(0.022, 0.52, segs=14, axis=x) | move(0.0, -0.66, 0.94)
+push_handle = _handle_l | add(_handle_r) | add(_handle_brace) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.48)
+handle_grip = _grip_bar | mat("wood_timber", color=wood_grip, metallic=0.04, roughness=0.74)

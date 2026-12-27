@@ -1,0 +1,139 @@
+# Flight Briefing Long Map Table (~2.80m L x 1.24m W x 0.80m H)
+# Grounded at z=0.0, compass/front edge oriented toward +Y
+
+c_steel     = (0.23, 0.27, 0.30)
+c_iron      = (0.13, 0.15, 0.17)
+c_teak      = (0.44, 0.29, 0.17)
+c_teak_dk   = (0.31, 0.20, 0.11)
+c_brass     = (0.78, 0.60, 0.26)
+c_ocean     = (0.32, 0.48, 0.56)
+c_parchment = (0.82, 0.77, 0.64)
+c_land      = (0.58, 0.55, 0.38)
+c_red       = (0.72, 0.18, 0.14)
+
+# Heavy twin trestle steel leg frames with bolted deck anchor shoes (z=0.0)
+_shoes = [
+    box(0.14, 1.06, 0.036, at=(sx * 1.05, 0.0, 0.018)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_shoe_bolts = [
+    cyl(0.012, 0.022, segs=6, z0=0.028, at=(sx * 1.05 + bx, sy * 0.46, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1] for bx in [-0.042, 0.042]
+]
+_leg_posts = [
+    box(0.080, 0.080, 0.71, at=(sx * 1.05, sy * 0.42, 0.38)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_leg_top_bars = [
+    box(0.10, 1.00, 0.068, at=(sx * 1.05, 0.0, 0.70)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_leg_mid_bars = [
+    box(0.060, 0.84, 0.055, at=(sx * 1.05, 0.0, 0.24))
+    for sx in [-1, 1]
+]
+# Central long steel stretcher beam & diagonal bracing struts
+_center_beam = box(2.12, 0.085, 0.070, at=(0.0, 0.0, 0.24)) | bevel("all", 0.005, segs=1)
+_apron_f = box(2.26, 0.045, 0.10, at=(0.0, 0.44, 0.69))
+_apron_b = box(2.26, 0.045, 0.10, at=(0.0, -0.44, 0.69))
+_diag_l = box(0.045, 0.045, 0.56) | rot(0, 42, 0) | move(-0.84, 0.0, 0.44)
+_diag_r = box(0.045, 0.045, 0.56) | rot(0, -42, 0) | move(0.84, 0.0, 0.44)
+
+# Under-table chart-roll drawer box
+_drawer_box = box(1.36, 0.68, 0.095, at=(0.0, 0.0, 0.675)) | bevel("all", 0.005, segs=1)
+
+table_legs = (
+    _shoes[0] | add(_shoes[1])
+    | add(_leg_posts) | add(_leg_top_bars) | add(_leg_mid_bars)
+    | add(_center_beam) | add(_apron_f) | add(_apron_b)
+    | add(_diag_l) | add(_diag_r) | add(_drawer_box)
+    | mat("armor_belt_grey", color=c_steel, metallic=0.66, roughness=0.50)
+)
+
+anchor_bolts = (
+    _shoe_bolts[0] | add(_shoe_bolts[1:])
+    | mat("forged_anchor_iron", color=c_iron, metallic=0.74, roughness=0.52)
+)
+
+# Thick beveled teak tabletop with raised perimeter rim framing the sea chart
+_slab_core = box(2.76, 1.20, 0.052, at=(0.0, 0.0, 0.752)) | bevel("all", 0.006, segs=1)
+_rim_f = box(2.80, 0.070, 0.032, at=(0.0, 0.585, 0.788)) | bevel("all", 0.005, segs=1)
+_rim_b = box(2.80, 0.070, 0.032, at=(0.0, -0.585, 0.788)) | bevel("all", 0.005, segs=1)
+_rim_l = box(0.070, 1.12, 0.032, at=(-1.365, 0.0, 0.788)) | bevel("all", 0.005, segs=1)
+_rim_r = box(0.070, 1.12, 0.032, at=(1.365, 0.0, 0.788)) | bevel("all", 0.005, segs=1)
+
+table_top = (
+    _slab_core | add(_rim_f) | add(_rim_b) | add(_rim_l) | add(_rim_r)
+    | mat("teak_deck_wood", color=c_teak, metallic=0.05, roughness=0.62)
+)
+
+# Recessed nautical sea chart sheet (parchment border + blue ocean area)
+_chart_border = box(2.58, 1.04, 0.008, at=(0.0, 0.0, 0.782))
+_chart_sea = box(2.42, 0.90, 0.009, at=(0.0, 0.0, 0.784))
+# Subtle longitude/latitude grid bars
+_grid_x = [box(0.007, 0.90, 0.004, at=(gx, 0.0, 0.789)) for gx in [-0.80, -0.40, 0.0, 0.40, 0.80]]
+_grid_y = [box(2.42, 0.007, 0.004, at=(0.0, gy, 0.789)) for gy in [-0.22, 0.0, 0.22]]
+
+map_border = (
+    _chart_border
+    | mat("chart_parchment", color=c_parchment, metallic=0.02, roughness=0.82)
+)
+map_ocean = (
+    _chart_sea | add(_grid_x) | add(_grid_y)
+    | mat("chart_ocean_blue", color=c_ocean, metallic=0.04, roughness=0.72)
+)
+
+# Raised miniature island contours & course line
+_isl_1 = cyl(0.18, 0.012, segs=14, z0=0.785, at=(-0.62, 0.14, 0.0))
+_isl_2 = cyl(0.11, 0.012, segs=12, z0=0.785, at=(-0.48, 0.24, 0.0))
+_isl_3 = cyl(0.22, 0.012, segs=16, z0=0.785, at=(0.56, -0.10, 0.0))
+_isl_4 = cyl(0.13, 0.012, segs=12, z0=0.785, at=(0.76, -0.18, 0.0))
+_isl_5 = cyl(0.08, 0.012, segs=10, z0=0.785, at=(0.18, 0.22, 0.0))
+map_islands = (
+    _isl_1 | add(_isl_2) | add(_isl_3) | add(_isl_4) | add(_isl_5)
+    | mat("chart_land_tan", color=c_land, metallic=0.03, roughness=0.78)
+)
+
+# Brass corner bumper brackets, chart weights, compass rose, drawer pulls & plotting ruler
+_corners = [
+    box(0.095, 0.095, 0.068, at=(sx * 1.365, sy * 0.585, 0.772))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_weights = [
+    cyl(0.042, 0.028, segs=16, z0=0.786, at=(wx, wy, 0.0))
+    for (wx, wy) in [(-1.14, 0.40), (1.14, 0.40), (-1.14, -0.40), (1.14, -0.40)]
+]
+_weight_knobs = [
+    cyl(0.014, 0.018, segs=12, z0=0.812, at=(wx, wy, 0.0))
+    for (wx, wy) in [(-1.14, 0.40), (1.14, 0.40), (-1.14, -0.40), (1.14, -0.40)]
+]
+_compass_ring = torus(0.095, 0.008, segs=24, rings=8) | move(-0.92, -0.18, 0.793)
+_compass_cross_n = box(0.012, 0.16, 0.006, at=(-0.92, -0.18, 0.792))
+_compass_cross_e = box(0.16, 0.012, 0.006, at=(-0.92, -0.18, 0.792))
+_drawer_pulls = [
+    box(0.12, 0.028, 0.022, at=(px, 0.355, 0.675))
+    for px in [-0.36, 0.36]
+]
+brass_trim = (
+    _corners[0] | add(_corners[1:])
+    | add(_weights) | add(_weight_knobs)
+    | add(_compass_ring) | add(_compass_cross_n) | add(_compass_cross_e)
+    | add(_drawer_pulls)
+    | mat("naval_brass", color=c_brass, metallic=0.84, roughness=0.28)
+)
+
+# Wooden plotting ruler & red course marker ribbon / token
+_ruler = box(0.58, 0.058, 0.014) | rot(0, 0, 18) | move(0.12, -0.14, 0.795)
+ruler_wood = (
+    _ruler
+    | mat("ruler_mahogany", color=c_teak_dk, metallic=0.05, roughness=0.55)
+)
+_course_line = box(0.92, 0.012, 0.006) | rot(0, 0, -14) | move(-0.02, 0.02, 0.792)
+_marker_a = cyl(0.022, 0.024, segs=12, z0=0.789, at=(-0.44, 0.12, 0.0))
+_marker_b = cyl(0.022, 0.024, segs=12, z0=0.789, at=(0.40, -0.08, 0.0))
+course_markers = (
+    _course_line | add(_marker_a) | add(_marker_b)
+    | mat("marker_red", color=c_red, metallic=0.12, roughness=0.42)
+)
+
+

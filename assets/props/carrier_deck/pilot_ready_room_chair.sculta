@@ -1,0 +1,116 @@
+# IJN Carrier Pilot Ready-Room Armchair (~0.66m W x 0.70m D x 0.90m H)
+# Grounded at z=0.0, front oriented toward +Y
+
+c_steel    = (0.24, 0.28, 0.31)
+c_iron     = (0.14, 0.16, 0.18)
+c_leather  = (0.28, 0.15, 0.09)
+c_leath_dk = (0.20, 0.10, 0.06)
+c_brass    = (0.76, 0.58, 0.25)
+
+# Bolted deck anchor pads & steel tubular frame (grounded z=0.0)
+_pads = [
+    cyl(0.042, 0.016, segs=12, z0=0.0, at=(sx * 0.26, sy * 0.25, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_pad_bolts = [
+    cyl(0.008, 0.022, segs=6, z0=0.008, at=(sx * 0.26 + bx, sy * 0.25 + by, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+    for (bx, by) in [(-0.022, 0.0), (0.022, 0.0)]
+]
+
+# 4 vertical steel legs (rear slightly angled back)
+_leg_fl = cyl(0.019, 0.62, segs=14, z0=0.012, at=(-0.26, 0.25, 0.0))
+_leg_fr = cyl(0.019, 0.62, segs=14, z0=0.012, at=(0.26, 0.25, 0.0))
+_leg_rl = cyl(0.019, 0.63, segs=14, z0=0.012, at=(-0.26, -0.25, 0.0))
+_leg_rr = cyl(0.019, 0.63, segs=14, z0=0.012, at=(0.26, -0.25, 0.0))
+
+# Lower stretchers & seat pan support frame
+_str_l = box(0.026, 0.50, 0.026, at=(-0.26, 0.0, 0.16))
+_str_r = box(0.026, 0.50, 0.026, at=(0.26, 0.0, 0.16))
+_str_f = box(0.52, 0.026, 0.026, at=(0.0, 0.25, 0.16))
+_str_b = box(0.52, 0.026, 0.026, at=(0.0, -0.25, 0.16))
+
+# Seat pan deck & perimeter angle-iron rail
+_seat_pan = box(0.54, 0.52, 0.036, at=(0.0, 0.01, 0.39)) | bevel("all", 0.005, segs=1)
+_rail_l = box(0.032, 0.52, 0.042, at=(-0.26, 0.0, 0.39))
+_rail_r = box(0.032, 0.52, 0.042, at=(0.26, 0.0, 0.39))
+_rail_f = box(0.54, 0.032, 0.042, at=(0.0, 0.25, 0.39))
+_rail_b = box(0.54, 0.032, 0.042, at=(0.0, -0.25, 0.39))
+
+# Rear backrest steel upright stanchions (angled back 12 deg)
+_back_st_l = box(0.028, 0.034, 0.54) | rot(12, 0, 0) | move(-0.22, -0.26, 0.62)
+_back_st_r = box(0.028, 0.034, 0.54) | rot(12, 0, 0) | move(0.22, -0.26, 0.62)
+
+# Curved/beveled armrest support bars
+_arm_sup_l = box(0.036, 0.54, 0.022, at=(-0.26, 0.0, 0.635)) | bevel("all", 0.004, segs=1)
+_arm_sup_r = box(0.036, 0.54, 0.022, at=(0.26, 0.0, 0.635)) | bevel("all", 0.004, segs=1)
+
+# Diagonal corner gussets bracing front leg up to seat rail
+_gus_l = box(0.020, 0.13, 0.020) | rot(-45, 0, 0) | move(-0.26, 0.20, 0.34)
+_gus_r = box(0.020, 0.13, 0.020) | rot(-45, 0, 0) | move(0.26, 0.20, 0.34)
+
+# Compact right-side steel clipboard writing tray bracket
+_tray_arm = box(0.030, 0.18, 0.020, at=(0.30, 0.16, 0.62))
+_tray_plate = box(0.18, 0.28, 0.016, at=(0.34, 0.18, 0.642)) | bevel("all", 0.003, segs=1)
+
+steel_frame = (
+    _leg_fl | add(_leg_fr) | add(_leg_rl) | add(_leg_rr)
+    | add(_str_l) | add(_str_r) | add(_str_f) | add(_str_b)
+    | add(_seat_pan) | add(_rail_l) | add(_rail_r) | add(_rail_f) | add(_rail_b)
+    | add(_back_st_l) | add(_back_st_r)
+    | add(_arm_sup_l) | add(_arm_sup_r)
+    | add(_gus_l) | add(_gus_r)
+    | add(_tray_arm) | add(_tray_plate)
+    | mat("kure_naval_grey", color=c_steel, metallic=0.68, roughness=0.46)
+)
+
+deck_anchors = (
+    _pads[0] | add(_pads[1:]) | add(_pad_bolts)
+    | mat("forged_anchor_iron", color=c_iron, metallic=0.72, roughness=0.54)
+)
+
+# Rear stamped steel backrest shell (authentic carrier anti-wear backing)
+_back_shell = box(0.50, 0.032, 0.44) | bevel("all", 0.008, segs=2) | rot(12, 0, 0) | move(0.0, -0.265, 0.67)
+_back_rib_l = box(0.024, 0.018, 0.36) | rot(12, 0, 0) | move(-0.14, -0.282, 0.67)
+_back_rib_r = box(0.024, 0.018, 0.36) | rot(12, 0, 0) | move(0.14, -0.282, 0.67)
+rear_shell = (
+    _back_shell | add(_back_rib_l) | add(_back_rib_r)
+    | mat("armor_belt_grey", color=c_steel, metallic=0.62, roughness=0.50)
+)
+
+# Thick tufted dark brown leather seat cushion, front roll, backrest & headrest
+_seat_cush = box(0.50, 0.48, 0.095, at=(0.0, 0.02, 0.455)) | bevel("all", 0.022, segs=2)
+_seat_roll = cyl(0.044, 0.46, segs=16, axis=x, at=(0.0, 0.25, 0.455))
+_seat_tuft_l = box(0.16, 0.014, 0.012, at=(-0.10, 0.02, 0.502))
+_seat_tuft_r = box(0.16, 0.014, 0.012, at=(0.10, 0.02, 0.502))
+
+_back_cush = box(0.49, 0.090, 0.42) | bevel("all", 0.022, segs=2) | rot(12, 0, 0) | move(0.0, -0.215, 0.68)
+_head_bolster = cyl(0.044, 0.44, segs=16, axis=x) | rot(12, 0, 0) | move(0.0, -0.228, 0.872)
+
+leather_cushions = (
+    _seat_cush | add(_seat_roll) | add(_seat_tuft_l) | add(_seat_tuft_r)
+    | add(_back_cush) | add(_head_bolster)
+    | mat("pilot_leather", color=c_leather, metallic=0.05, roughness=0.58)
+)
+
+# Darker leather padded armrests
+_arm_pad_l = box(0.072, 0.42, 0.036, at=(-0.26, 0.03, 0.662)) | bevel("all", 0.010, segs=2)
+_arm_pad_r = box(0.072, 0.42, 0.036, at=(0.26, 0.03, 0.662)) | bevel("all", 0.010, segs=2)
+arm_pads = (
+    _arm_pad_l | add(_arm_pad_r)
+    | mat("pilot_leather_dark", color=c_leath_dk, metallic=0.06, roughness=0.54)
+)
+
+# Brass rivets, clipboard spring clip & rear seat number plaque
+_plaque = box(0.12, 0.010, 0.050) | rot(12, 0, 0) | move(0.0, -0.285, 0.78)
+_clip_bar = box(0.11, 0.026, 0.014, at=(0.34, 0.30, 0.656))
+_rivets = [
+    cyl(0.008, 0.014, segs=8, axis=y, at=(rx, -0.282, rz))
+    for rx in [-0.20, 0.0, 0.20] for rz in [0.51, 0.82]
+]
+hardware_brass = (
+    _plaque | add(_clip_bar) | add(_rivets)
+    | mat("naval_brass", color=c_brass, metallic=0.84, roughness=0.30)
+)
+
+

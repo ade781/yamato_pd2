@@ -1,0 +1,115 @@
+# Open Wooden Shipping Crate with Spare 9-Cylinder Radial Aircraft Engine
+# Dimensions: ~1.36m W x ~1.16m D x ~1.32m H
+# Z-up, +Y forward (propeller shaft facing +Y), grounded at z = 0.0
+# Animated nodes: none (static cargo/hangar prop)
+
+units("m")
+
+def m_wood(g)   = g | mat("wood_timber",        color=(0.48, 0.34, 0.20), metallic=0.04, roughness=0.78)
+def m_darkw(g)  = g | mat("crate_plank_dark",   color=(0.36, 0.24, 0.14), metallic=0.04, roughness=0.80)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.82, roughness=0.45)
+def m_case(g)   = g | mat("engine_crankcase",   color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.44)
+def m_cyl(g)    = g | mat("engine_cylinder",    color=(0.20, 0.22, 0.25), metallic=0.78, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Open wooden crate with 3 base skids grounded at z=0.0
+_skids = [
+    box(0.11, 1.12, 0.085, at=(sx * 0.52, 0.0, 0.0425)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 0, 1]
+]
+# Deck floorboards on top of skids (z=0.085 -> 0.125)
+_floor_planks = [
+    box(1.30, 0.165, 0.040, at=(0.0, -0.44 + i * 0.176, 0.105)) | bevel("all", 0.003, segs=1)
+    for i in range(6)
+]
+# Four sturdy corner posts
+_posts = [
+    box(0.082, 0.082, 1.06, at=(sx * 0.61, sy * 0.52, 0.655)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Rear wall solid horizontal slats (-Y)
+_rear_planks = [
+    box(1.26, 0.032, 0.185, at=(0.0, -0.545, 0.22 + i * 0.205)) | bevel("all", 0.003, segs=1)
+    for i in range(5)
+]
+# Side low/mid horizontal rails (left & right, keeping upper half open for engine visibility)
+_side_low_l = [
+    box(0.032, 1.08, 0.175, at=(-0.635, 0.0, 0.22 + i * 0.195)) | bevel("all", 0.003, segs=1)
+    for i in range(3)
+]
+_side_low_r = [
+    box(0.032, 1.08, 0.175, at=(0.635, 0.0, 0.22 + i * 0.195)) | bevel("all", 0.003, segs=1)
+    for i in range(3)
+]
+# Top perimeter rim beams
+_rim_l = box(0.048, 1.12, 0.068, at=(-0.63, 0.0, 1.15))
+_rim_r = box(0.048, 1.12, 0.068, at=(0.63, 0.0, 1.15))
+_rim_b = box(1.30, 0.048, 0.068, at=(0.0, -0.54, 1.15))
+# Low front retaining plank (+Y) so engine is clearly visible
+_front_lip = box(1.26, 0.036, 0.20, at=(0.0, 0.545, 0.225)) | bevel("all", 0.003, segs=1)
+
+# Diagonal brace boards on sides (rot at origin before move, flush inside corners)
+_diag_l = box(0.026, 1.02, 0.082) | rot(38, 0, 0) | move(-0.652, 0.0, 0.65)
+_diag_r = box(0.026, 1.02, 0.082) | rot(-38, 0, 0) | move(0.652, 0.0, 0.65)
+
+_crate_light = (
+    add(_floor_planks) | add(_rear_planks) | add(_side_low_l) | add(_side_low_r)
+    | add(_rim_l) | add(_rim_r) | add(_rim_b) | add(_front_lip)
+    | m_wood()
+)
+_crate_dark = add(_skids) | add(_posts) | add(_diag_l) | add(_diag_r) | m_darkw()
+
+# Iron corner straps & bolts
+_straps = [
+    box(0.095, 0.095, 0.042, at=(sx * 0.615, sy * 0.525, sz))
+    for sx in [-1, 1] for sy in [-1, 1] for sz in [0.16, 1.15]
+]
+
+# 2. Steel engine mounting cradle bolted to crate floor (center of engine at (0, 0.02, 0.66))
+_mount_base = box(0.68, 0.56, 0.032, at=(0.0, -0.10, 0.141))
+_mount_l = tube([(-0.28, -0.18, 0.155), (-0.22, -0.16, 0.50)], r=0.024, segs=10)
+_mount_r = tube([(0.28, -0.18, 0.155), (0.22, -0.16, 0.50)], r=0.024, segs=10)
+_mount_lf = tube([(-0.28, 0.08, 0.155), (-0.22, -0.16, 0.50)], r=0.020, segs=8)
+_mount_rf = tube([(0.28, 0.08, 0.155), (0.22, -0.16, 0.50)], r=0.020, segs=8)
+_mount_ring = torus(0.24, 0.024, segs=26, rings=10) | rot(90, 0, 0) | move(0.0, -0.18, 0.66)
+
+_iron_all = add(_straps) | add(_mount_base) | add(_mount_l) | add(_mount_r) | add(_mount_lf) | add(_mount_rf) | add(_mount_ring) | m_iron()
+
+# 3. 9-Cylinder Radial Aircraft Engine facing +Y
+_crankcase_core = cyl(0.215, 0.28, segs=24, axis=y, at=(0.0, 0.0, 0.66))
+_nose_cone = cone(0.215, 0.115, 0.18, segs=22) | rot(-90, 0, 0) | move(0.0, 0.14, 0.66)
+_nose_dome = sphere(0.115, segs=18) | move(0.0, 0.30, 0.66)
+_prop_shaft = cyl(0.044, 0.22, segs=18, axis=y, at=(0.0, 0.42, 0.66))
+_prop_flange = cyl(0.082, 0.028, segs=18, axis=y, at=(0.0, 0.36, 0.66))
+_crank_all = _crankcase_core | add(_nose_cone) | add(_nose_dome) | add(_prop_shaft) | add(_prop_flange) | m_case()
+
+# 9 radially arranged finned cylinders + rocker boxes + pushrod tubes
+_cyl_barrels = [
+    cyl(0.064, 0.22, segs=16, z0=0.18) | rot(0, i * 40, 0) | move(0.0, 0.0, 0.66)
+    for i in range(9)
+]
+_cyl_fins_a = [
+    cyl(0.078, 0.022, segs=16, z0=0.23) | rot(0, i * 40, 0) | move(0.0, 0.0, 0.66)
+    for i in range(9)
+]
+_cyl_fins_b = [
+    cyl(0.078, 0.022, segs=16, z0=0.30) | rot(0, i * 40, 0) | move(0.0, 0.0, 0.66)
+    for i in range(9)
+]
+_cyl_heads = [
+    box(0.115, 0.135, 0.064) | move(0.0, 0.0, 0.425) | rot(0, i * 40, 0) | move(0.0, 0.0, 0.66)
+    for i in range(9)
+]
+# Rear collector exhaust ring
+_exhaust_ring = torus(0.295, 0.028, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -0.14, 0.66)
+_cyl_all = add(_cyl_barrels) | add(_cyl_fins_a) | add(_cyl_fins_b) | add(_cyl_heads) | add(_exhaust_ring) | m_cyl()
+
+# Twin brass pushrod tubes per cylinder + prop shaft nut
+_pushrods = [
+    cyl(0.009, 0.24, segs=8, z0=0.17) | move(sx * 0.030, 0.080, 0.0) | rot(0, i * 40, 0) | move(0.0, 0.0, 0.66)
+    for i in range(9) for sx in [-1, 1]
+]
+_shaft_nut = cyl(0.056, 0.032, segs=6, axis=y, at=(0.0, 0.515, 0.66))
+_brass_all = add(_pushrods) | add(_shaft_nut) | m_brass()
+
+spare_radial_engine_crate = _crate_light | add(_crate_dark) | add(_iron_all) | add(_crank_all) | add(_cyl_all) | add(_brass_all)

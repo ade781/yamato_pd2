@@ -1,0 +1,138 @@
+# WWII Carrier Flight Deck Arresting Wire & Hook Bar Unit (~6.0m W x 1.4m D x 0.34m H)
+# Grounded at z=0.0, incoming aircraft approach from -Y, cable spans X
+
+def m_kure_grey(m) = m | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.62, roughness=0.52)
+def m_armor_dark(m) = m | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.68, roughness=0.48)
+def m_iron(m) = m | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.80, roughness=0.44)
+def m_brass(m) = m | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_yellow(m) = m | mat("hazard_yellow", color=(0.82, 0.66, 0.12), metallic=0.12, roughness=0.58)
+def m_black(m) = m | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.66)
+
+# End heavy steel anchor housings / tension pads at X = ±2.62m
+_pad_l = box(0.76, 1.32, 0.06, at=(-2.62, 0.0, 0.03)) | bevel("all", 0.008, segs=1)
+_pad_r = box(0.76, 1.32, 0.06, at=(2.62, 0.0, 0.03)) | bevel("all", 0.008, segs=1)
+
+# Raised armored wire-guide fairlead blocks atop each end pad
+_blk_l = box(0.46, 0.58, 0.18, at=(-2.62, 0.0, 0.15)) | bevel("all", 0.012, segs=1)
+_blk_r = box(0.46, 0.58, 0.18, at=(2.62, 0.0, 0.15)) | bevel("all", 0.012, segs=1)
+_ribs_end = [
+    box(0.05, 0.22, 0.16, at=(sx * 2.62 + ox, sy * 0.36, 0.13))
+    for sx in [-1, 1] for ox in [-0.14, 0.14] for sy in [-1, 1]
+]
+
+# Anchor bolts on end deck pads
+_end_bolts = [
+    cyl(0.024, 0.032, segs=6, z0=0.055, at=(sx * 2.62 + bx, by, 0.0))
+    for sx in [-1, 1] for bx in [-0.30, 0.30] for by in [-0.54, 0.0, 0.54]
+]
+
+# Five intermediate bow-spring / fiddle-bridge cushion bases along the span
+_bridge_xs = [-1.72, -0.86, 0.0, 0.86, 1.72]
+_bridge_plates = [
+    box(0.32, 0.72, 0.036, at=(bx, 0.0, 0.018)) | bevel("all", 0.005, segs=1)
+    for bx in _bridge_xs
+]
+_bridge_bolts = [
+    cyl(0.016, 0.024, segs=6, z0=0.032, at=(bx + ox, oy, 0.0))
+    for bx in _bridge_xs for ox in [-0.11, 0.11] for oy in [-0.28, 0.28]
+]
+
+# Deck skid base rails running between end pads (-Y rear stop rail and +Y front edge rail)
+_stop_rail_b = box(5.00, 0.12, 0.045, at=(0.0, -0.44, 0.0225)) | bevel("all", 0.006, segs=1)
+_stop_rail_f = box(5.00, 0.10, 0.038, at=(0.0, 0.44, 0.019)) | bevel("all", 0.005, segs=1)
+
+# Leaf-spring bow saddles supporting the cable off the deck
+_leaf_bows = [
+    box(0.10, 0.52, 0.026) | rot(10.0, 0, 0) | move(bx, -0.10, 0.088)
+    for bx in _bridge_xs
+] + [
+    box(0.10, 0.52, 0.026) | rot(-10.0, 0, 0) | move(bx, 0.10, 0.088)
+    for bx in _bridge_xs
+]
+_saddle_caps = [
+    box(0.16, 0.14, 0.042, at=(bx, 0.0, 0.128)) | bevel("all", 0.005, segs=1)
+    for bx in _bridge_xs
+]
+
+deck_structure = _pad_l | add(_pad_r) | add(_blk_l) | add(_blk_r) | add(_ribs_end) | add(_end_bolts) | add(_bridge_plates) | add(_bridge_bolts) | add(_stop_rail_b) | add(_stop_rail_f) | add(_leaf_bows) | add(_saddle_caps) | m_kure_grey()
+
+# Raised forged-iron hook-bar dampener blocks and arresting wire spanning X
+_wire_pts = [
+    (-2.42, 0.0, 0.165),
+    (-1.72, 0.0, 0.178),
+    (-0.86, 0.0, 0.180),
+    (0.0,   0.0, 0.182),
+    (0.86,  0.0, 0.180),
+    (1.72,  0.0, 0.178),
+    (2.42,  0.0, 0.165),
+]
+_main_cable = tube(_wire_pts, r=0.030, segs=14)
+
+# Heavy hook-bar sleeve clamped across center section for tailhook engagement
+_hook_bar = cyl(0.044, 1.38, segs=14, axis=x, at=(0.0, 0.0, 0.182))
+_hook_collars = [
+    cyl(0.056, 0.08, segs=12, axis=x, at=(cx, 0.0, 0.182))
+    for cx in [-0.66, -0.22, 0.22, 0.66]
+]
+
+# End sheave rollers inside the anchor blocks
+_end_rollers = [
+    cyl(0.085, 0.14, segs=16, axis=x, at=(sx * 2.38, 0.0, 0.165))
+    for sx in [-1, 1]
+]
+# Parallel backup guide rods along the anchor pads
+_guide_rods = [
+    cyl(0.022, 0.44, segs=12, axis=y, at=(sx * 2.62, 0.0, 0.265))
+    for sx in [-1, 1]
+]
+_rod_brackets = [
+    box(0.08, 0.08, 0.08, at=(sx * 2.62, sy * 0.20, 0.255))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+cable_and_hook_bar = _main_cable | add(_hook_bar) | add(_hook_collars) | add(_end_rollers) | add(_guide_rods) | add(_rod_brackets) | m_iron()
+
+# Dark armored deck rub-strip cushion mats beneath the cable span
+_rub_mats = [
+    box(0.70, 0.56, 0.024, at=(mx, 0.0, 0.012)) | bevel("all", 0.004, segs=1)
+    for mx in [-2.16, -1.29, -0.43, 0.43, 1.29, 2.16]
+]
+rub_mats = _rub_mats | m_armor_dark()
+
+# Brass turnbuckle tension sleeves, clevis pins, and grease caps
+_turnbuckles = [
+    cyl(0.046, 0.22, segs=12, axis=x, at=(sx * 2.18, 0.0, 0.168))
+    for sx in [-1, 1]
+]
+_clevis_pins = [
+    cyl(0.032, 0.22, segs=12, z0=0.08, at=(sx * 2.38, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_grease_caps = [
+    cyl(0.022, 0.030, segs=8, z0=0.235, at=(sx * 2.62, sy * 0.16, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+brass_fittings = _turnbuckles | add(_clevis_pins) | add(_grease_caps) | m_brass()
+
+# Alternating yellow & black safety hazard plates along front/rear edges of end pads
+_y_plates = [
+    box(0.24, 0.08, 0.014, at=(sx * 2.62 + ox, sy * 0.60, 0.067))
+    for sx in [-1, 1] for sy in [-1, 1] for ox in [-0.22, 0.22]
+]
+_k_plates = [
+    box(0.20, 0.08, 0.014, at=(sx * 2.62, sy * 0.60, 0.067))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rail_y = [
+    box(0.40, 0.09, 0.010, at=(rx, -0.44, 0.050))
+    for rx in [-1.8, -0.9, 0.0, 0.9, 1.8]
+]
+_rail_k = [
+    box(0.40, 0.09, 0.010, at=(rx, -0.44, 0.050))
+    for rx in [-1.35, -0.45, 0.45, 1.35]
+]
+hazard_yellow = _y_plates | add(_rail_y) | m_yellow()
+hazard_black = _k_plates | add(_rail_k) | m_black()
+
+deck_structure = deck_structure | align_z0()
+assert grounded(deck_structure, z=0.0), "arresting wire unit must sit on z=0"

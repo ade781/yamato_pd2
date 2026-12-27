@@ -1,0 +1,97 @@
+# Small Portable Cockpit Access Step (Tangga Pijakan Kecil Portabel Akses Kokpit)
+# Dimensions: ~0.78m wide (X) x ~1.10m deep (Y) x ~1.44m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: none (static portable step)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.34, 0.22), metallic=0.05, roughness=0.78)
+def m_rubber(g) = g | mat("blast_bag_canvas",   color=(0.13, 0.13, 0.14), metallic=0.04, roughness=0.88)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.62, 0.12), metallic=0.18, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Rear small caster wheels (y = -0.44, radius 0.065m -> z=0.0..0.13) & front rubber feet (y = +0.42)
+_rear_wheels = [
+    cyl(0.065, 0.045, segs=16, axis=x, at=(sx * 0.32, -0.44, 0.065))
+    for sx in [-1, 1]
+]
+_rear_hubs = [
+    cyl(0.025, 0.058, segs=10, axis=x, at=(sx * 0.32, -0.44, 0.065))
+    for sx in [-1, 1]
+]
+_front_feet = [
+    cyl(0.042, 0.040, segs=12, z0=0.0, at=(sx * 0.32, 0.42, 0.0))
+    for sx in [-1, 1]
+]
+
+# 2. Tubular steel side frames (left and right)
+_front_legs = [
+    cyl(0.022, 0.90, segs=10, z0=0.03, at=(sx * 0.32, 0.42, 0.0))
+    for sx in [-1, 1]
+]
+_rear_legs = [
+    tube([(sx * 0.32, -0.44, 0.065), (sx * 0.32, 0.04, 0.92)], r=0.024, segs=10)
+    for sx in [-1, 1]
+]
+_side_bases = [
+    tube([(sx * 0.32, -0.44, 0.08), (sx * 0.32, 0.42, 0.08)], r=0.020, segs=8)
+    for sx in [-1, 1]
+]
+_top_rails_y = [
+    tube([(sx * 0.32, 0.04, 0.92), (sx * 0.32, 0.42, 0.92)], r=0.022, segs=8)
+    for sx in [-1, 1]
+]
+_cross_base_f = tube([(-0.32, 0.42, 0.08), (0.32, 0.42, 0.08)], r=0.020, segs=8)
+_cross_base_r = tube([(-0.32, -0.44, 0.08), (0.32, -0.44, 0.08)], r=0.020, segs=8)
+_cross_mid = tube([(-0.32, 0.42, 0.46), (0.32, 0.42, 0.46)], r=0.018, segs=8)
+_diag_braces = [
+    tube([(sx * 0.32, -0.22, 0.08), (sx * 0.32, 0.42, 0.46)], r=0.016, segs=8)
+    for sx in [-1, 1]
+]
+
+# 3. 3 non-slip wooden step treads + top standing platform (facing +Y)
+_tread_1 = box(0.60, 0.19, 0.035, at=(0.0, -0.34, 0.25)) | bevel("all", 0.005, segs=1)
+_tread_2 = box(0.60, 0.19, 0.035, at=(0.0, -0.20, 0.48)) | bevel("all", 0.005, segs=1)
+_tread_3 = box(0.60, 0.19, 0.035, at=(0.0, -0.06, 0.71)) | bevel("all", 0.005, segs=1)
+_top_plat = box(0.62, 0.42, 0.042, at=(0.0, 0.23, 0.94)) | bevel("all", 0.006, segs=1)
+
+# Yellow safety edge strips on treads & front platform edge
+_edge_1 = box(0.60, 0.03, 0.02, at=(0.0, -0.42, 0.268))
+_edge_2 = box(0.60, 0.03, 0.02, at=(0.0, -0.28, 0.498))
+_edge_3 = box(0.60, 0.03, 0.02, at=(0.0, -0.14, 0.728))
+_edge_top = box(0.62, 0.035, 0.022, at=(0.0, 0.425, 0.962))
+
+# 4. Left-side single grab handrail (leaving +X and +Y open for cockpit access)
+_rail_post_l = cyl(0.020, 0.50, segs=10, z0=0.92, at=(-0.32, 0.40, 0.0))
+_rail_post_r_stub = cyl(0.020, 0.50, segs=10, z0=0.92, at=(-0.32, 0.04, 0.0))
+_rail_post_low = cyl(0.020, 0.68, segs=10, z0=0.08, at=(-0.32, -0.42, 0.0))
+_rail_post_mid = cyl(0.018, 0.62, segs=8, z0=0.48, at=(-0.32, -0.19, 0.0))
+_rail_top_l = tube([(-0.32, -0.42, 0.74), (-0.32, 0.04, 1.42), (-0.32, 0.40, 1.42)], r=0.020, segs=10)
+_rail_grip_cap = cyl(0.026, 0.16, segs=12, axis=y, at=(-0.32, 0.22, 1.42))
+# Rear compact tilt-and-roll push handle across -Y under top step
+_push_handle = tube([(-0.26, -0.46, 0.14), (-0.26, -0.50, 0.16), (0.26, -0.50, 0.16), (0.26, -0.46, 0.14)], r=0.015, segs=8)
+
+_frame_part = (
+    _cross_base_f | add(_front_legs) | add(_rear_legs) | add(_side_bases) | add(_top_rails_y)
+    | add(_cross_base_r) | add(_cross_mid) | add(_diag_braces)
+    | m_grey()
+)
+_rail_part = (
+    _rail_post_l | add(_rail_post_r_stub) | add(_rail_post_low) | add(_rail_post_mid)
+    | add(_rail_top_l) | add(_push_handle)
+    | m_armor()
+)
+_wood_part = _tread_1 | add(_tread_2) | add(_tread_3) | add(_top_plat) | m_wood()
+_rubber_part = add(_rear_wheels) | add(_front_feet) | m_rubber()
+_iron_part = add(_rear_hubs) | m_iron()
+_yellow_part = _edge_1 | add(_edge_2) | add(_edge_3) | add(_edge_top) | m_yellow()
+_brass_part = _rail_grip_cap | m_brass()
+
+step_unit = (
+    _frame_part | add(_rail_part) | add(_wood_part)
+    | add(_rubber_part) | add(_iron_part) | add(_yellow_part) | add(_brass_part)
+    | align_z0()
+)

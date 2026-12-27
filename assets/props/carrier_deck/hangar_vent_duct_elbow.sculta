@@ -1,0 +1,114 @@
+# Hangar Steel Flanged Ventilation Duct Elbow
+# Dimensions: ~1.12m W (X) x ~1.14m D (Y) x ~1.21m H (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Static structural prop (no animated nodes)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Angle-iron floor support cradle (z = 0.0 -> 0.34)
+_foot_pads = [
+    box(0.18, 0.18, 0.03, at=(sx * 0.44, sy * 0.34, 0.015)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    box(0.06, 0.06, 0.30, at=(sx * 0.44, sy * 0.34, 0.16))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cross_x = [
+    box(0.94, 0.05, 0.05, at=(0.0, sy * 0.34, 0.14))
+    for sy in [-1, 1]
+]
+_cross_y = [
+    box(0.05, 0.74, 0.05, at=(sx * 0.44, 0.0, 0.26))
+    for sx in [-1, 1]
+]
+_top_saddles = [
+    box(0.94, 0.08, 0.06, at=(0.0, sy * 0.24, 0.30))
+    for sy in [-1, 1]
+]
+_pad_bolts = [
+    cyl(0.016, 0.025, segs=6, z0=0.028, at=(sx * 0.44, sy * 0.34, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# 2. Clean 90-degree rectangular steel duct elbow built as true quarter-circle arc
+# Arc pivot at (y = -0.16, z = 0.56), centerline radius R = 0.60...
+# Actually simpler: pivot at (y = -0.16, z = 1.16) with R = 0.56:
+#   angle 0 deg  -> straight horizontal +Y leg at y = +0.26..+0.48, z = 0.56
+#   angle 90 deg -> straight vertical +Z leg at y = -0.16, z = 0.98..1.18
+# For clean watertight geometry with exact tangent ribs, we place each segment at:
+#   y = -0.16 + 0.56 * sin(a), z = 1.12 - 0.56 * cos(a)
+_leg_fwd = box(0.76, 0.34, 0.54, at=(0.0, 0.31, 0.56))
+_leg_top = box(0.76, 0.54, 0.34, at=(0.0, -0.16, 1.00))
+
+_bend_1 = box(0.76, 0.30, 0.54) | rot(-18, 0, 0) | move(0.0, 0.28, 0.60)
+_bend_2 = box(0.76, 0.30, 0.54) | rot(-36, 0, 0) | move(0.0, 0.16, 0.68)
+_bend_3 = box(0.76, 0.30, 0.54) | rot(-54, 0, 0) | move(0.0, 0.02, 0.78)
+_bend_4 = box(0.76, 0.30, 0.54) | rot(-72, 0, 0) | move(0.0, -0.10, 0.92)
+
+# Clean concentric mitered stiffener seam bands wrapping tightly around bend joints
+_band_a = box(0.81, 0.045, 0.59) | rot(-27, 0, 0) | move(0.0, 0.22, 0.64)
+_band_b = box(0.81, 0.045, 0.59) | rot(-54, 0, 0) | move(0.0, 0.02, 0.78)
+
+# 3. Forward bolted flange (+Y face) with recessed dark damper louver interior
+_flange_fwd = box(0.92, 0.055, 0.70, at=(0.0, 0.48, 0.56)) | bevel("all", 0.008, segs=1)
+_inlet_dark_fwd = box(0.66, 0.02, 0.44, at=(0.0, 0.502, 0.56))
+_louvers_fwd = [
+    box(0.64, 0.025, 0.028) | rot(25, 0, 0) | move(0.0, 0.51, 0.40 + i * 0.08)
+    for i in range(5)
+]
+_bolts_fwd_tb = [
+    cyl(0.014, 0.075, segs=6, axis=y, at=(-0.38 + i * 0.19, 0.48, sz))
+    for i in range(5) for sz in [0.255, 0.865]
+]
+_bolts_fwd_lr = [
+    cyl(0.014, 0.075, segs=6, axis=y, at=(sx * 0.415, 0.48, 0.41 + i * 0.15))
+    for sx in [-1, 1] for i in range(3)
+]
+
+# 4. Top bolted flange (+Z face) with recessed dark damper louver interior
+_flange_top = box(0.92, 0.70, 0.055, at=(0.0, -0.16, 1.17)) | bevel("all", 0.008, segs=1)
+_inlet_dark_top = box(0.66, 0.44, 0.02, at=(0.0, -0.16, 1.192))
+_louvers_top = [
+    box(0.64, 0.028, 0.025, at=(0.0, -0.32 + i * 0.08, 1.20))
+    for i in range(5)
+]
+_bolts_top_fb = [
+    cyl(0.014, 0.075, segs=6, z0=1.135, at=(-0.38 + i * 0.19, sy, 0.0))
+    for i in range(5) for sy in [-0.465, 0.145]
+]
+_bolts_top_lr = [
+    cyl(0.014, 0.075, segs=6, z0=1.135, at=(sx * 0.415, -0.31 + i * 0.15, 0.0))
+    for sx in [-1, 1] for i in range(3)
+]
+
+# Side inspection hatch plate & brass spec placard
+_hatch_plate = box(0.03, 0.24, 0.22, at=(0.39, 0.26, 0.56)) | bevel("all", 0.006, segs=1)
+_spec_plate = box(0.018, 0.14, 0.07, at=(-0.388, 0.28, 0.56))
+
+duct_body = (
+    _leg_fwd | add(_leg_top)
+    | add(_bend_1) | add(_bend_2) | add(_bend_3) | add(_bend_4)
+    | m_grey()
+)
+duct_flanges = (
+    _flange_fwd | add(_flange_top)
+    | add(_band_a) | add(_band_b)
+    | add(_louvers_fwd) | add(_louvers_top)
+    | add(_hatch_plate)
+    | add(_foot_pads) | add(_legs) | add(_cross_x) | add(_cross_y) | add(_top_saddles)
+    | m_armor()
+)
+duct_iron = (
+    _inlet_dark_fwd | add(_inlet_dark_top)
+    | add(_pad_bolts)
+    | add(_bolts_fwd_tb) | add(_bolts_fwd_lr)
+    | add(_bolts_top_fb) | add(_bolts_top_lr)
+    | m_iron()
+)
+duct_brass = _spec_plate | m_brass()

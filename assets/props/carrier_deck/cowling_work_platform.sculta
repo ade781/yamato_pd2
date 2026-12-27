@@ -1,0 +1,200 @@
+# Aircraft Cowling Maintenance Work Platform (Tangga Platform Kerja Perawatan Kap Mesin)
+# Dimensions: ~2.10m wide (X) x ~3.05m deep (Y, stairs at -Y, cowling bumper at +Y) x ~2.92m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: none (static deck equipment)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.34, 0.22), metallic=0.05, roughness=0.78)
+def m_rubber(g) = g | mat("blast_bag_canvas",   color=(0.13, 0.13, 0.14), metallic=0.04, roughness=0.88)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.62, 0.12), metallic=0.18, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Heavy steel caster wheel assemblies (4 corners, wheel radius 0.11m -> z=0.0..0.22)
+_wheels = [
+    cyl(0.11, 0.075, segs=18, axis=x, at=(sx * 0.90, sy * 0.58, 0.11))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_wheel_hubs = [
+    cyl(0.042, 0.095, segs=12, axis=x, at=(sx * 0.90, sy * 0.58, 0.11))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_caster_forks = [
+    box(0.12, 0.10, 0.18, at=(sx * 0.90, sy * 0.58, 0.20)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Grounded base stabilizer pads at rear stair foot (z=0.0)
+_stair_feet = [
+    box(0.16, 0.18, 0.05, at=(sx * 0.50, -1.68, 0.025)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1]
+]
+
+# 2. Main steel undercarriage frame (z = 0.26 -> 0.34)
+_base_rails_x = [
+    box(1.94, 0.08, 0.08, at=(0.0, sy * 0.58, 0.30)) | bevel("all", 0.008, segs=1)
+    for sy in [-1, 1]
+]
+_base_rails_y = [
+    box(0.08, 1.24, 0.08, at=(sx * 0.90, 0.0, 0.30)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_base_cross_mid = box(1.80, 0.06, 0.06, at=(0.0, 0.0, 0.30))
+
+# 3. Vertical tubular stanchions (corners + intermediate) & diagonal cross-bracing
+_legs_front = [
+    cyl(0.036, 1.48, segs=12, z0=0.30, at=(sx * 0.90, 0.58, 0.0))
+    for sx in [-1, 1]
+]
+_legs_rear = [
+    cyl(0.036, 1.48, segs=12, z0=0.30, at=(sx * 0.90, -0.58, 0.0))
+    for sx in [-1, 1]
+]
+_legs_mid = [
+    cyl(0.030, 1.48, segs=10, z0=0.30, at=(sx * 0.90, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_braces_side = [
+    tube([(sx * 0.90, -0.58, 0.34), (sx * 0.90, 0.58, 1.72)], r=0.020, segs=8)
+    for sx in [-1, 1]
+]
+_braces_side_b = [
+    tube([(sx * 0.90, 0.58, 0.34), (sx * 0.90, -0.58, 1.72)], r=0.020, segs=8)
+    for sx in [-1, 1]
+]
+_brace_front_a = tube([(-0.90, 0.58, 0.34), (0.90, 0.58, 1.72)], r=0.020, segs=8)
+_brace_front_b = tube([(0.90, 0.58, 0.34), (-0.90, 0.58, 1.72)], r=0.020, segs=8)
+_brace_rear_bar = tube([(-0.90, -0.58, 0.95), (0.90, -0.58, 0.95)], r=0.022, segs=8)
+
+# 4. Upper deck frame & timber work platform (z = 1.74 -> 1.84)
+_deck_frame_x = [
+    box(2.04, 0.08, 0.10, at=(0.0, sy * 0.62, 1.76)) | bevel("all", 0.008, segs=1)
+    for sy in [-1, 1]
+]
+_deck_frame_y = [
+    box(0.08, 1.32, 0.10, at=(sx * 0.98, 0.0, 1.76)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_deck_planks = [
+    box(1.92, 0.18, 0.045, at=(0.0, -0.48 + i * 0.24, 1.82)) | bevel("all", 0.005, segs=1)
+    for i in range(5)
+]
+# Front cowling-access extension wings (+Y) with padded rubber bumper
+_wing_l = box(0.46, 0.42, 0.045, at=(-0.74, 0.80, 1.82)) | bevel("all", 0.006, segs=1)
+_wing_r = box(0.46, 0.42, 0.045, at=(0.74, 0.80, 1.82)) | bevel("all", 0.006, segs=1)
+_wing_frame_l = box(0.48, 0.44, 0.07, at=(-0.74, 0.80, 1.76)) | bevel("all", 0.006, segs=1)
+_wing_frame_r = box(0.48, 0.44, 0.07, at=(0.74, 0.80, 1.76)) | bevel("all", 0.006, segs=1)
+_bumper_mid = box(1.06, 0.10, 0.10, at=(0.0, 0.68, 1.82)) | bevel("all", 0.025, segs=2)
+_bumper_l = box(0.50, 0.09, 0.09, at=(-0.74, 1.03, 1.82)) | bevel("all", 0.022, segs=2)
+_bumper_r = box(0.50, 0.09, 0.09, at=(0.74, 1.03, 1.82)) | bevel("all", 0.022, segs=2)
+
+# 5. Guardrails & toe-boards (z = 1.84 -> 2.88)
+_toe_sides = [
+    box(0.03, 1.24, 0.12, at=(sx * 0.99, 0.0, 1.89))
+    for sx in [-1, 1]
+]
+_toe_rear_wings = [
+    box(0.50, 0.03, 0.12, at=(sx * 0.75, -0.63, 1.89))
+    for sx in [-1, 1]
+]
+_rail_posts_side = [
+    cyl(0.024, 1.06, segs=10, z0=1.82, at=(sx * 0.98, py, 0.0))
+    for sx in [-1, 1] for py in [-0.62, 0.0, 0.62]
+]
+_rail_posts_front = [
+    cyl(0.024, 1.06, segs=10, z0=1.82, at=(sx * 0.98, 0.98, 0.0))
+    for sx in [-1, 1]
+]
+_rail_posts_stair_top = [
+    cyl(0.024, 1.06, segs=10, z0=1.82, at=(sx * 0.50, -0.62, 0.0))
+    for sx in [-1, 1]
+]
+_rails_top_side = [
+    tube([(sx * 0.98, -0.62, 2.86), (sx * 0.98, 0.98, 2.86)], r=0.024, segs=10)
+    for sx in [-1, 1]
+]
+_rails_mid_side = [
+    tube([(sx * 0.98, -0.62, 2.36), (sx * 0.98, 0.98, 2.36)], r=0.020, segs=8)
+    for sx in [-1, 1]
+]
+_rails_rear_wing = [
+    tube([(sx * 0.50, -0.62, hz), (sx * 0.98, -0.62, hz)], r=0.022, segs=8)
+    for sx in [-1, 1] for hz in [2.36, 2.86]
+]
+# Side tool tray on +X railing
+_tool_tray_base = box(0.26, 0.72, 0.03, at=(1.12, 0.05, 2.30)) | bevel("all", 0.004, segs=1)
+_tool_tray_lips = [
+    box(0.025, 0.72, 0.07, at=(1.24, 0.05, 2.34)),
+    box(0.26, 0.025, 0.07, at=(1.12, -0.30, 2.34)),
+    box(0.26, 0.025, 0.07, at=(1.12, 0.40, 2.34)),
+]
+_tool_tray_braces = [
+    tube([(0.98, py, 2.12), (1.20, py, 2.29)], r=0.015, segs=8)
+    for py in [-0.22, 0.32]
+]
+
+# 6. Angled staircase from rear (-Y, y=-1.68, z=0.05) up to deck (y=-0.62, z=1.80)
+_stair_stringers = [
+    tube([(sx * 0.50, -1.68, 0.06), (sx * 0.50, -0.62, 1.76)], r=0.032, segs=8)
+    for sx in [-1, 1]
+]
+_stair_treads = [
+    box(0.94, 0.20, 0.038, at=(0.0, -1.60 + i * 0.16, 0.25 + i * 0.23)) | bevel("all", 0.005, segs=1)
+    for i in range(7)
+]
+_stair_handrails = [
+    tube([(sx * 0.50, -1.68, 0.98), (sx * 0.50, -0.62, 2.86)], r=0.024, segs=10)
+    for sx in [-1, 1]
+]
+_stair_handrail_mids = [
+    tube([(sx * 0.50, -1.68, 0.52), (sx * 0.50, -0.62, 2.36)], r=0.018, segs=8)
+    for sx in [-1, 1]
+]
+_stair_newel_posts = [
+    cyl(0.026, 0.96, segs=10, z0=0.04, at=(sx * 0.50, -1.68, 0.0))
+    for sx in [-1, 1]
+]
+_stair_mid_posts = [
+    cyl(0.020, 0.94, segs=8, z0=0.92, at=(sx * 0.50, -1.15, 0.0))
+    for sx in [-1, 1]
+]
+
+# Corner hazard bumper blocks on base
+_hazard_blocks = [
+    box(0.14, 0.10, 0.10, at=(sx * 0.96, 0.62, 0.30)) | bevel("all", 0.012, segs=1)
+    for sx in [-1, 1]
+]
+_hazard_top_strips = [
+    box(0.50, 0.04, 0.05, at=(sx * 0.74, 0.99, 1.87))
+    for sx in [-1, 1]
+]
+
+_steel_body = (
+    add(_base_rails_x) | add(_base_rails_y) | add(_base_cross_mid)
+    | add(_legs_front) | add(_legs_rear) | add(_legs_mid)
+    | add(_braces_side) | add(_braces_side_b) | add(_brace_front_a) | add(_brace_front_b) | add(_brace_rear_bar)
+    | add(_deck_frame_x) | add(_deck_frame_y) | add(_wing_frame_l) | add(_wing_frame_r)
+    | add(_stair_stringers) | add(_stair_feet)
+    | add(_tool_tray_base) | add(_tool_tray_lips) | add(_tool_tray_braces)
+    | m_grey()
+)
+_rails_part = (
+    add(_toe_sides) | add(_toe_rear_wings)
+    | add(_rail_posts_side) | add(_rail_posts_front) | add(_rail_posts_stair_top)
+    | add(_rails_top_side) | add(_rails_mid_side) | add(_rails_rear_wing)
+    | add(_stair_handrails) | add(_stair_handrail_mids) | add(_stair_newel_posts) | add(_stair_mid_posts)
+    | m_armor()
+)
+_wood_part = add(_deck_planks) | add(_wing_l) | add(_wing_r) | add(_stair_treads) | m_wood()
+_iron_part = add(_caster_forks) | add(_wheel_hubs) | m_iron()
+_rubber_part = add(_wheels) | add(_bumper_mid) | add(_bumper_l) | add(_bumper_r) | m_rubber()
+_yellow_part = add(_hazard_blocks) | add(_hazard_top_strips) | m_yellow()
+_clamp_pin = cyl(0.018, 0.10, segs=10, z0=0.22, at=(0.90, 0.58, 0.0)) | m_brass()
+
+platform = (
+    _steel_body | add(_rails_part) | add(_wood_part) | add(_iron_part)
+    | add(_rubber_part) | add(_yellow_part) | add(_clamp_pin)
+    | align_z0()
+)

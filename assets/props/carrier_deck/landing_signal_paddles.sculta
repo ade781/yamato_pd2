@@ -1,0 +1,85 @@
+# Rack Stand Holding a Pair of High-Visibility Orange-Red Landing Signal Paddles
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.22, 0.25, 0.28), metallic=0.72, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.64, roughness=0.52)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.0,  roughness=0.80)
+def m_orange(g) = g | mat("signal_orange_red",  color=(0.88, 0.22, 0.09), metallic=0.05, roughness=0.58)
+def m_white(g)  = g | mat("canvas_white_trim",  color=(0.88, 0.86, 0.78), metallic=0.0,  roughness=0.86)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.44)
+
+# 1. Heavy steel H-frame base skid & upright rack frame (z=0.0 -> 0.92)
+_skid_l = box(0.10, 0.56, 0.055, at=(-0.38, 0.0, 0.0275)) | bevel("all", 0.008, segs=1)
+_skid_r = box(0.10, 0.56, 0.055, at=( 0.38, 0.0, 0.0275)) | bevel("all", 0.008, segs=1)
+_cross_b = box(0.84, 0.10, 0.055, at=(0.0, -0.06, 0.0275))
+_cross_f = box(0.84, 0.07, 0.045, at=(0.0,  0.18, 0.0225))
+# Recessed timber tray board where paddle handles seat
+_tray_rim_f = box(0.76, 0.03, 0.07, at=(0.0,  0.12, 0.08))
+_tray_rim_b = box(0.76, 0.03, 0.07, at=(0.0, -0.10, 0.08))
+
+# Twin A-frame angled upright posts supporting upper retention bar
+_post_fl = box(0.05, 0.05, 0.92) | rot(8, 0, 0) | move(-0.36, 0.02, 0.48)
+_post_fr = box(0.05, 0.05, 0.92) | rot(8, 0, 0) | move( 0.36, 0.02, 0.48)
+_brace_l = box(0.04, 0.04, 0.56) | rot(-26, 0, 0) | move(-0.36, -0.14, 0.28)
+_brace_r = box(0.04, 0.04, 0.56) | rot(-26, 0, 0) | move( 0.36, -0.14, 0.28)
+
+_bar_mid = box(0.78, 0.055, 0.045, at=(0.0,  0.00, 0.52))
+_bar_top = box(0.80, 0.060, 0.050, at=(0.0, -0.04, 0.88))
+
+# Curved front retention clips cradling the paddle shafts
+_clip_l_f = box(0.09, 0.025, 0.04, at=(-0.21, 0.065, 0.88))
+_clip_r_f = box(0.09, 0.025, 0.04, at=( 0.21, 0.065, 0.88))
+_clip_l_s1 = box(0.02, 0.08, 0.04, at=(-0.25, 0.025, 0.88))
+_clip_l_s2 = box(0.02, 0.08, 0.04, at=(-0.17, 0.025, 0.88))
+_clip_r_s1 = box(0.02, 0.08, 0.04, at=( 0.17, 0.025, 0.88))
+_clip_r_s2 = box(0.02, 0.08, 0.04, at=( 0.25, 0.025, 0.88))
+
+rack_steel_frame = (
+    _skid_l | add(_skid_r) | add(_cross_b) | add(_cross_f)
+    | add(_tray_rim_f) | add(_tray_rim_b)
+    | add(_post_fl) | add(_post_fr) | add(_brace_l) | add(_brace_r)
+    | add(_bar_mid) | add(_bar_top)
+    | add(_clip_l_f) | add(_clip_r_f)
+    | add(_clip_l_s1) | add(_clip_l_s2) | add(_clip_r_s1) | add(_clip_r_s2)
+    | align_z0()
+    | m_steel()
+)
+
+# 2. Timber seat pad in base & wooden handles of both LSO paddles
+_seat_pad = box(0.70, 0.20, 0.045, at=(0.0, 0.01, 0.062)) | bevel("all", 0.006, segs=1)
+_handle_l = cyl(0.022, 0.90, segs=10, at=(-0.21, 0.015, 0.54))
+_handle_r = cyl(0.022, 0.90, segs=10, at=( 0.21, 0.015, 0.54))
+wood_parts = _seat_pad | add(_handle_l) | add(_handle_r) | m_wood()
+
+# 3. Paddle hand grips & iron neck reinforcement collars
+_grip_l = cyl(0.027, 0.18, segs=10, at=(-0.21, 0.015, 0.22))
+_grip_r = cyl(0.027, 0.18, segs=10, at=( 0.21, 0.015, 0.22))
+_neck_l = box(0.075, 0.046, 0.16, at=(-0.21, 0.015, 0.96)) | bevel("all", 0.006, segs=1)
+_neck_r = box(0.075, 0.046, 0.16, at=( 0.21, 0.015, 0.96)) | bevel("all", 0.006, segs=1)
+iron_grips_collars = _grip_l | add(_grip_r) | add(_neck_l) | add(_neck_r) | m_iron()
+
+# 4. Pair of round high-visibility orange-red signal paddle heads
+_head_l = cyl(0.185, 0.032, segs=32, axis=y, at=(-0.21, 0.015, 1.18)) | bevel("all", 0.005, segs=1)
+_head_r = cyl(0.185, 0.032, segs=32, axis=y, at=( 0.21, 0.015, 1.18)) | bevel("all", 0.005, segs=1)
+paddle_faces_orange = _head_l | add(_head_r) | m_orange()
+
+# 5. White high-contrast canvas outer rings & horizontal alignment stripes on paddles
+_ring_l = torus(0.188, 0.019, rings=32, segs=12) | rot(90, 0, 0) | move(-0.21, 0.015, 1.18)
+_ring_r = torus(0.188, 0.019, rings=32, segs=12) | rot(90, 0, 0) | move( 0.21, 0.015, 1.18)
+_stripe_l = box(0.31, 0.038, 0.034, at=(-0.21, 0.015, 1.18))
+_stripe_r = box(0.31, 0.038, 0.034, at=( 0.21, 0.015, 1.18))
+paddle_white_trim = _ring_l | add(_ring_r) | add(_stripe_l) | add(_stripe_r) | m_white()
+
+# 6. Brass nameplate on front middle bar & corner base bolts
+_plaque = box(0.28, 0.018, 0.06, at=(0.0, 0.038, 0.52)) | bevel("all", 0.004, segs=1)
+_bolts = [
+    cyl(0.012, 0.022, segs=6, at=(sx * 0.38, sy, 0.056))
+    for sx in [-1, 1] for sy in [-0.20, 0.20]
+] + [
+    cyl(0.010, 0.052, segs=6, axis=y, at=(px, 0.015, 0.99))
+    for px in [-0.21, 0.21]
+]
+brass_hardware = _plaque | add(_bolts) | m_brass()

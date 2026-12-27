@@ -1,0 +1,82 @@
+# Deck Marshaller Signal Wand & Flag Storage Rack
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.64, roughness=0.52)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.21, 0.24, 0.27), metallic=0.72, roughness=0.46)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.0,  roughness=0.80)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.44)
+def m_orange(g) = g | mat("signal_orange_red",  color=(0.90, 0.24, 0.08), metallic=0.04, roughness=0.45)
+def m_yellow(g) = g | mat("signal_yellow",      color=(0.92, 0.74, 0.14), metallic=0.02, roughness=0.68)
+def m_red(g)    = g | mat("signal_red",         color=(0.78, 0.12, 0.12), metallic=0.02, roughness=0.72)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+
+# 1. Heavy steel rack base & angled side uprights (z=0.0 -> 0.94)
+_base_l = box(0.08, 0.50, 0.05, at=(-0.50, 0.0, 0.025)) | bevel("all", 0.008, segs=1)
+_base_r = box(0.08, 0.50, 0.05, at=( 0.50, 0.0, 0.025)) | bevel("all", 0.008, segs=1)
+_base_plate = box(1.06, 0.36, 0.035, at=(0.0, -0.02, 0.032))
+_upright_l = box(0.055, 0.055, 0.92, at=(-0.50, -0.10, 0.48))
+_upright_r = box(0.055, 0.055, 0.92, at=( 0.50, -0.10, 0.48))
+_brace_l = box(0.04, 0.04, 0.50) | rot(30, 0, 0) | move(-0.50, 0.04, 0.24)
+_brace_r = box(0.04, 0.04, 0.50) | rot(30, 0, 0) | move( 0.50, 0.04, 0.24)
+_rail_low = box(1.04, 0.05, 0.05, at=(0.0, -0.10, 0.44))
+_rail_top = box(1.06, 0.06, 0.055, at=(0.0, -0.10, 0.88))
+
+# Front retaining socket cups & upper fork clips (4 slots)
+_cups = [
+    cyl(0.036, 0.075, segs=10, at=(-0.36 + i * 0.24, 0.02, 0.085))
+    for i in range(4)
+]
+_clips = [
+    box(0.075, 0.14, 0.035, at=(-0.36 + i * 0.24, -0.03, 0.88))
+    for i in range(4)
+]
+rack_frame = (
+    _base_l | add(_base_r) | add(_base_plate)
+    | add(_upright_l) | add(_upright_r) | add(_brace_l) | add(_brace_r)
+    | add(_rail_low) | add(_rail_top)
+    | add(_cups) | add(_clips)
+    | align_z0()
+    | m_steel()
+)
+
+# 2. Lower spare battery / flashlight ammo-style utility box mounted on rear
+_util_box = box(0.92, 0.18, 0.24, at=(0.0, -0.13, 0.21)) | bevel("all", 0.01, segs=1)
+_util_lid = box(0.95, 0.20, 0.045, at=(0.0, -0.13, 0.34)) | bevel("all", 0.008, segs=1)
+utility_storage_box = _util_box | add(_util_lid) | m_grey()
+
+# 3. Brass latches on utility box & base mounting bolts
+_latches = [
+    box(0.04, 0.025, 0.06, at=(-0.28, -0.035, 0.31)),
+    box(0.04, 0.025, 0.06, at=( 0.28, -0.035, 0.31)),
+]
+_bolts = [
+    cyl(0.012, 0.02, segs=6, at=(sx * 0.50, sy, 0.052))
+    for sx in [-1, 1] for sy in [-0.18, 0.18]
+]
+brass_hardware = _latches | add(_bolts) | m_brass()
+
+# 4. Pair of Illuminated Marshaller Wands (left two slots: x = -0.36, -0.12)
+_wand_h1 = cyl(0.020, 0.30, segs=10, at=(-0.36, 0.02, 0.22))
+_wand_h2 = cyl(0.020, 0.30, segs=10, at=(-0.12, 0.02, 0.22))
+_wand_ring1 = cyl(0.025, 0.03, segs=10, at=(-0.36, 0.02, 0.37))
+_wand_ring2 = cyl(0.025, 0.03, segs=10, at=(-0.12, 0.02, 0.37))
+wand_handles = _wand_h1 | add(_wand_h2) | add(_wand_ring1) | add(_wand_ring2) | m_iron()
+
+_wand_c1 = cyl(0.024, 0.64, segs=12, at=(-0.36, 0.02, 0.70))
+_wand_c2 = cyl(0.024, 0.64, segs=12, at=(-0.12, 0.02, 0.70))
+_wand_cap1 = sphere(0.024, segs=10, at=(-0.36, 0.02, 1.02))
+_wand_cap2 = sphere(0.024, segs=10, at=(-0.12, 0.02, 1.02))
+wand_cones_orange = _wand_c1 | add(_wand_c2) | add(_wand_cap1) | add(_wand_cap2) | m_orange()
+
+# 5. Pair of Wooden Flag Staffs (right two slots: x = +0.12, +0.36)
+_staff_1 = cyl(0.015, 1.16, segs=10, at=(0.12, 0.02, 0.64))
+_staff_2 = cyl(0.015, 1.16, segs=10, at=(0.36, 0.02, 0.64))
+flag_staffs = _staff_1 | add(_staff_2) | m_wood()
+
+# Signal Flags (one red, one yellow hanging cleanly within rack width)
+_flag_red = box(0.17, 0.014, 0.26, at=(0.205, 0.02, 1.07)) | bevel("all", 0.004, segs=1)
+_flag_yellow = box(0.17, 0.014, 0.26, at=(0.445, 0.02, 1.07)) | bevel("all", 0.004, segs=1)
+signal_flag_red = _flag_red | m_red()
+signal_flag_yellow = _flag_yellow | m_yellow()

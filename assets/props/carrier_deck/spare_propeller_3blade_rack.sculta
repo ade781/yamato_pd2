@@ -1,0 +1,96 @@
+# Spare 3-Blade Aircraft Propeller Storage Rack
+# Dimensions: ~1.65m (X) x ~1.40m (Y) x ~2.75m (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: prop_front, prop_rear
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.36, 0.25, 0.15), metallic=0.05, roughness=0.78)
+def m_blade(g)  = g | mat("prop_blade_dark",    color=(0.18, 0.20, 0.22), metallic=0.78, roughness=0.34)
+def m_yellow(g) = g | mat("prop_tip_yellow",    color=(0.86, 0.68, 0.12), metallic=0.18, roughness=0.48)
+
+# 1. Grounded heavy steel A-frame rack with bolted skids, cross-ties, wooden chocks & dual spindles
+_skid_l = box(0.14, 1.38, 0.08, at=(-0.62, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+_skid_r = box(0.14, 1.38, 0.08, at=(0.62, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+_foot_pads = [
+    box(0.22, 0.22, 0.025, at=(sx * 0.62, sy * 0.58, 0.0125))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_anchor_bolts = [
+    cyl(0.016, 0.032, segs=6, z0=0.025, at=(sx * 0.62, sy * 0.64, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cross_base_f = box(1.36, 0.10, 0.07, at=(0.0, 0.42, 0.06)) | bevel("all", 0.006, segs=1)
+_cross_base_r = box(1.36, 0.10, 0.07, at=(0.0, -0.42, 0.06)) | bevel("all", 0.006, segs=1)
+_cross_mid = box(1.36, 0.14, 0.09, at=(0.0, 0.0, 0.07)) | bevel("all", 0.006, segs=1)
+
+# Side A-frame uprights converging toward hub height z = 1.48
+_leg_fl = tube([(-0.62, 0.48, 0.08), (-0.52, 0.0, 1.56)], r=0.048, segs=10)
+_leg_rl = tube([(-0.62, -0.48, 0.08), (-0.52, 0.0, 1.56)], r=0.048, segs=10)
+_leg_fr = tube([(0.62, 0.48, 0.08), (0.52, 0.0, 1.56)], r=0.048, segs=10)
+_leg_rr = tube([(0.62, -0.48, 0.08), (0.52, 0.0, 1.56)], r=0.048, segs=10)
+
+# Side horizontal gusset struts
+_side_brace_l = box(0.06, 0.66, 0.06, at=(-0.58, 0.0, 0.68)) | bevel("all", 0.005, segs=1)
+_side_brace_r = box(0.06, 0.66, 0.06, at=(0.58, 0.0, 0.68)) | bevel("all", 0.005, segs=1)
+
+# Central heavy steel hub-carrier beam along X & fore/aft hub spindle sleeves along Y
+_hub_beam = box(1.16, 0.22, 0.20, at=(0.0, 0.0, 1.52)) | bevel("all", 0.015, segs=1)
+_cap_l = box(0.16, 0.28, 0.26, at=(-0.52, 0.0, 1.54)) | bevel("all", 0.012, segs=1)
+_cap_r = box(0.16, 0.28, 0.26, at=(0.52, 0.0, 1.54)) | bevel("all", 0.012, segs=1)
+
+# Upper tie bar & lifting eye lug at top of rack
+_top_post_l = cyl(0.036, 0.34, segs=10, z0=1.64, at=(-0.52, 0.0, 0.0))
+_top_post_r = cyl(0.036, 0.34, segs=10, z0=1.64, at=(0.52, 0.0, 0.0))
+_top_bar = cyl(0.034, 1.12, segs=12, axis=x, at=(0.0, 0.0, 1.98))
+_lift_ring = torus(0.065, 0.016, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 0.0, 2.06)
+
+# Center spindle shafts extending fore (+Y) and aft (-Y)
+_spindle_shaft = cyl(0.062, 1.06, segs=18, axis=y, at=(0.0, 0.0, 1.52))
+_spindle_collar_f = cyl(0.115, 0.06, segs=18, axis=y, at=(0.0, 0.16, 1.52))
+_spindle_collar_r = cyl(0.115, 0.06, segs=18, axis=y, at=(0.0, -0.16, 1.52))
+_lock_nut_f = cyl(0.078, 0.055, segs=6, axis=y, at=(0.0, 0.52, 1.52))
+_lock_nut_r = cyl(0.078, 0.055, segs=6, axis=y, at=(0.0, -0.52, 1.52))
+
+# Lower protective wood chock blocks & side nameplate
+_chock_f = box(0.92, 0.12, 0.09, at=(0.0, 0.42, 0.135)) | bevel("all", 0.008, segs=1)
+_chock_r = box(0.92, 0.12, 0.09, at=(0.0, -0.42, 0.135)) | bevel("all", 0.008, segs=1)
+_nameplate = box(0.24, 0.018, 0.11, at=(0.0, 0.118, 1.52))
+
+rack_frame = (
+    (_skid_l | add(_skid_r) | add(_foot_pads) | add(_cross_base_f) | add(_cross_base_r)
+     | add(_cross_mid) | add(_leg_fl) | add(_leg_rl) | add(_leg_fr) | add(_leg_rr)
+     | add(_side_brace_l) | add(_side_brace_r) | add(_hub_beam) | add(_cap_l) | add(_cap_r)
+     | add(_top_post_l) | add(_top_post_r) | add(_top_bar) | m_grey())
+    | add((_anchor_bolts | add(_spindle_shaft) | add(_spindle_collar_f) | add(_spindle_collar_r)
+           | add(_lock_nut_f) | add(_lock_nut_r) | add(_lift_ring) | m_iron()))
+    | add((_chock_f | add(_chock_r) | m_wood()))
+    | add((_nameplate | m_brass()))
+)
+
+# Helper: one-line macros for 3-blade propeller geometry (twist pitch around Z at origin before moving along Z)
+def make_blade(angle_deg, y_off) = ((cyl(0.055, 0.24, segs=12, z0=0.06) | m_iron()) | add((box(0.165, 0.036, 0.44) | rot(0, 0, 18) | move(0.0, 0.0, 0.42) | bevel("all", 0.009, segs=1) | m_blade())) | add((box(0.185, 0.028, 0.42) | rot(0, 0, 14) | move(0.0, 0.0, 0.80) | bevel("all", 0.007, segs=1) | m_blade())) | add((box(0.148, 0.021, 0.14) | rot(0, 0, 10) | move(0.0, 0.0, 1.06) | bevel("all", 0.005, segs=1) | m_yellow())) | add((box(0.118, 0.017, 0.07) | rot(0, 0, 8) | move(0.0, 0.0, 1.15) | bevel("all", 0.004, segs=1) | m_yellow()))) | rot(0, angle_deg, 0) | move(0.0, y_off, 1.52)
+
+def make_hub(y_off, dir_sign) = (cyl(0.135, 0.20, segs=20, axis=y, at=(0.0, y_off, 1.52)) | m_armor()) | add((cyl(0.165, 0.045, segs=20, axis=y, at=(0.0, y_off + dir_sign * 0.06, 1.52)) | m_iron())) | add((cyl(0.105, 0.055, segs=16, axis=y, at=(0.0, y_off + dir_sign * 0.11, 1.52)) | m_brass()))
+
+# 2. Animated node: prop_front (3-blade spare propeller on +Y side, blades at 0, 120, 240 deg)
+prop_front = (
+    make_hub(0.35, 1)
+    | add(make_blade(0, 0.35))
+    | add(make_blade(120, 0.35))
+    | add(make_blade(240, 0.35))
+)
+
+# 3. Animated node: prop_rear (3-blade spare propeller on -Y side, staggered 60 deg phase)
+prop_rear = (
+    make_hub(-0.35, -1)
+    | add(make_blade(60, -0.35))
+    | add(make_blade(180, -0.35))
+    | add(make_blade(300, -0.35))
+)
+
+assert grounded(rack_frame, z=0.0), "spare propeller rack frame must sit at z=0.0"

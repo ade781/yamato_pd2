@@ -1,0 +1,107 @@
+# Low Hinged Carrier Deck Prop-Wash / Jet Blast Deflector (~3.20m W x 1.65m D x 0.90m H raised)
+# Grounded at z=0.0, incoming prop/jet wash from -Y deflected upward toward +Y
+# Animated node: door_hinge
+
+def m_kure_grey(m) = m | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.62, roughness=0.52)
+def m_armor_dark(m) = m | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.68, roughness=0.48)
+def m_iron(m) = m | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.80, roughness=0.44)
+def m_brass(m) = m | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_yellow(m) = m | mat("hazard_yellow", color=(0.82, 0.66, 0.12), metallic=0.12, roughness=0.58)
+def m_black(m) = m | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.66)
+
+# Base welded deck anchor frame & recessed pit rails grounded at z=0.0
+_frame_f = box(3.20, 0.22, 0.085, at=(0.0, -0.71, 0.0425)) | bevel("all", 0.008, segs=1)
+_frame_b = box(3.20, 0.22, 0.085, at=(0.0,  0.71, 0.0425)) | bevel("all", 0.008, segs=1)
+_frame_l = box(0.22, 1.24, 0.085, at=(-1.49, 0.0, 0.0425)) | bevel("all", 0.008, segs=1)
+_frame_r = box(0.22, 1.24, 0.085, at=( 1.49, 0.0, 0.0425)) | bevel("all", 0.008, segs=1)
+_pan_floor = box(2.78, 1.24, 0.036, at=(0.0, 0.0, 0.018))
+
+# Front hinge clevis brackets along -Y edge
+_hinge_ears = [
+    box(0.085, 0.16, 0.14, at=(hx, -0.62, 0.11)) | bevel("all", 0.006, segs=1)
+    for hx in [-1.22, -0.44, 0.44, 1.22]
+]
+# Rear hydraulic strut socket brackets on base floor (+Y side)
+_strut_bases = [
+    box(0.14, 0.18, 0.12, at=(sx * 0.90, 0.46, 0.09)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1]
+]
+# Perimeter deck anchor bolts
+_bolts = [
+    cyl(0.022, 0.030, segs=6, z0=0.080, at=(bx, by, 0.0))
+    for bx in [-1.45, -0.88, -0.30, 0.30, 0.88, 1.45]
+    for by in [-0.74, 0.74]
+]
+base_frame = _frame_f | add(_frame_b) | add(_frame_l) | add(_frame_r) | add(_pan_floor) | add(_hinge_ears) | add(_strut_bases) | add(_bolts) | m_kure_grey()
+
+# Twin telescopic hydraulic support struts connecting base floor to raised deflector underside
+_strut_barrels = [
+    cyl(0.048, 0.42, segs=14) | rot(18, 0, 0) | move(sx * 0.90, 0.42, 0.30)
+    for sx in [-1, 1]
+]
+_strut_rods = [
+    cyl(0.028, 0.40, segs=12) | rot(18, 0, 0) | move(sx * 0.90, 0.35, 0.48)
+    for sx in [-1, 1]
+]
+support_struts = _strut_barrels | add(_strut_rods) | m_iron()
+
+# ANIMATED NODE: door_hinge (hinged blast deflector flap raised at 30 deg toward +Y)
+# Pivot edge near (0, -0.60, 0.13); plate length 1.42m tilted up at 30 deg
+_plate_main = box(2.74, 1.42, 0.075) | rot(30, 0, 0) | move(0.0, 0.02, 0.48)
+# Heavy front/rear rim beams on deflector panel
+_rim_low = box(2.78, 0.12, 0.105) | rot(30, 0, 0) | move(0.0, -0.58, 0.135)
+_rim_top = box(2.78, 0.12, 0.105) | rot(30, 0, 0) | move(0.0,  0.62, 0.825)
+# Vertical stiffening ribs on the rear/underside blast-bracing face
+_back_ribs = [
+    box(0.07, 1.32, 0.10) | rot(30, 0, 0) | move(rx, 0.04, 0.425)
+    for rx in [-1.18, -0.78, -0.39, 0.0, 0.39, 0.78, 1.18]
+]
+# Raised blast-diffuser louver slats on the deflection face (-Y/top face)
+_louvers = [
+    box(2.58, 0.09, 0.042) | rot(30, 0, 0) | move(0.0, ly, lz)
+    for (ly, lz) in [(-0.34, 0.32), (-0.10, 0.46), (0.14, 0.60), (0.38, 0.74)]
+]
+# Side containment cheek gussets along deflector ends
+_side_cheeks = [
+    box(0.06, 1.38, 0.14) | rot(30, 0, 0) | move(sx * 1.36, 0.02, 0.50)
+    for sx in [-1, 1]
+]
+door_hinge = _plate_main | add(_rim_low) | add(_rim_top) | add(_back_ribs) | add(_louvers) | add(_side_cheeks) | m_armor_dark()
+
+# Brass hinge axle pins, hydraulic strut glands, and upper locking latches
+_hinge_pins = [
+    cyl(0.032, 0.24, segs=12, axis=x, at=(hx, -0.62, 0.13))
+    for hx in [-1.22, -0.44, 0.44, 1.22]
+]
+_strut_glands = [
+    cyl(0.056, 0.05, segs=14) | rot(18, 0, 0) | move(sx * 0.90, 0.37, 0.44)
+    for sx in [-1, 1]
+]
+_lock_pins = [
+    cyl(0.024, 0.14, segs=10, axis=x, at=(sx * 1.40, 0.60, 0.82))
+    for sx in [-1, 1]
+]
+brass_hardware = _hinge_pins | add(_strut_glands) | add(_lock_pins) | m_brass()
+
+# Hazard yellow/black warning stripes on side frame rails & top deflector lip
+_hy_side = [
+    box(0.14, 0.34, 0.012, at=(sx * 1.49, sy * 0.34, 0.091))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_hk_side = [
+    box(0.14, 0.34, 0.012, at=(sx * 1.49, 0.0, 0.091))
+    for sx in [-1, 1]
+]
+_hy_top = [
+    box(0.42, 0.10, 0.016) | rot(30, 0, 0) | move(tx, 0.60, 0.878)
+    for tx in [-1.05, 0.0, 1.05]
+]
+_hk_top = [
+    box(0.42, 0.10, 0.016) | rot(30, 0, 0) | move(tx, 0.60, 0.878)
+    for tx in [-0.525, 0.525]
+]
+hazard_yellow = _hy_side | add(_hy_top) | m_yellow()
+hazard_black = _hk_side | add(_hk_top) | m_black()
+
+base_frame = base_frame | align_z0()
+assert grounded(base_frame, z=0.0), "jet blast deflector must sit on z=0"

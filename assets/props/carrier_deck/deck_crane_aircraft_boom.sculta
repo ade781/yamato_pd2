@@ -1,0 +1,220 @@
+# ==============================================================================
+# Deck Crane Aircraft Boom (deck_crane_aircraft_boom)
+# Heavy carrier/battleship deck crane for hoisting floatplanes & Zero fighters
+# ~3.6m base x 6.4m boom reach x 5.8m tall | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes: yaw_pivot, crane_boom
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.84, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.18, roughness=0.48)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.42, 0.28, 0.16), metallic=0.04, roughness=0.78)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.48, 0.44, 0.34), metallic=0.04, roughness=0.86)
+
+# 1. Fixed deck pedestal base (grounded at z=0.0)
+_base_plate = cyl(0.98, 0.08, segs=24, at=(0.0, 0.0, 0.04))
+_base_skirt = cone(0.86, 0.62, 0.28, segs=24, at=(0.0, 0.0, 0.22))
+_ped_drum   = cyl(0.58, 1.18, segs=24, at=(0.0, 0.0, 0.95))
+_ped_flange = cyl(0.70, 0.10, segs=24, at=(0.0, 0.0, 1.59))
+_hazard_band = cyl(0.60, 0.12, segs=24, at=(0.0, 0.0, 0.48)) | m_yellow()
+
+_base_bolts = [
+    cyl(0.032, 0.06, segs=8, at=(0.88 * cos(i * 0.523599), 0.88 * sin(i * 0.523599), 0.10))
+    for i in range(12)
+]
+_gussets = [
+    box(0.045, 0.28, 0.46) | move(0.0, 0.70, 0.31) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_slew_ring = cyl(0.66, 0.14, segs=24, at=(0.0, 0.0, 1.71)) | m_iron()
+_slew_bolts = [
+    cyl(0.022, 0.04, segs=8, at=(0.62 * cos(i * 0.392699), 0.62 * sin(i * 0.392699), 1.65))
+    for i in range(16)
+]
+
+pedestal_base = (
+    _base_plate | add(_base_skirt) | add(_ped_drum) | add(_ped_flange)
+    | add(_gussets) | m_grey()
+    | add(_base_bolts | m_iron())
+    | add(_slew_ring)
+    | add(_slew_bolts | m_brass())
+    | add(_hazard_band)
+)
+
+# 2. Rotating upper turret / winch house (animation node: yaw_pivot)
+_turret_deck = box(1.24, 1.72, 0.14, at=(0.0, -0.18, 1.85)) | bevel("all", 0.015, segs=1)
+_cheek_l = box(0.11, 1.18, 0.86, at=(-0.48, -0.06, 2.35)) | bevel("all", 0.012, segs=1)
+_cheek_r = box(0.11, 1.18, 0.86, at=( 0.48, -0.06, 2.35)) | bevel("all", 0.012, segs=1)
+_counterwt = box(1.22, 0.56, 0.68, at=(0.0, -0.82, 2.26)) | bevel("all", 0.025, segs=1) | m_armor()
+_cw_stripe = box(1.24, 0.58, 0.10, at=(0.0, -0.82, 2.02)) | m_yellow()
+
+# Hoist winch drum with flanges and coiled cable
+_winch_drum = cyl(0.24, 0.78, segs=20, axis=x, at=(0.0, -0.26, 2.28)) | m_iron()
+_winch_fl_l = cyl(0.34, 0.045, segs=20, axis=x, at=(-0.38, -0.26, 2.28)) | m_grey()
+_winch_fl_r = cyl(0.34, 0.045, segs=20, axis=x, at=( 0.38, -0.26, 2.28)) | m_grey()
+_winch_axle = cyl(0.06, 1.24, segs=14, axis=x, at=(0.0, -0.26, 2.28)) | m_iron()
+_gear_case  = box(0.22, 0.48, 0.52, at=(-0.60, -0.24, 2.26)) | bevel("all", 0.015, segs=1) | m_armor()
+
+# Upper A-frame mast (supports boom topping lift cable)
+_mast_l = tube([(-0.42, -0.28, 2.74), (-0.30, -0.14, 3.68)], r=0.055, segs=10)
+_mast_r = tube([( 0.42, -0.28, 2.74), ( 0.30, -0.14, 3.68)], r=0.055, segs=10)
+_mast_back_l = tube([(-0.42, -0.82, 2.60), (-0.30, -0.14, 3.68)], r=0.045, segs=10)
+_mast_back_r = tube([( 0.42, -0.82, 2.60), ( 0.30, -0.14, 3.68)], r=0.045, segs=10)
+_mast_top = cyl(0.065, 0.72, segs=14, axis=x, at=(0.0, -0.14, 3.68)) | m_iron()
+_top_sheave = cyl(0.18, 0.07, segs=18, axis=x, at=(0.0, -0.14, 3.68)) | m_brass()
+
+# Boom pivot pin brackets at front of turret
+_heel_brk_l = box(0.10, 0.34, 0.34, at=(-0.38, 0.46, 2.08))
+_heel_brk_r = box(0.10, 0.34, 0.34, at=( 0.38, 0.46, 2.08))
+_heel_pin   = cyl(0.055, 0.96, segs=14, axis=x, at=(0.0, 0.46, 2.12)) | m_iron()
+
+# Operator control platform, seat, levers & brass wheel on right side
+_op_plat = box(0.46, 0.68, 0.05, at=(0.82, -0.02, 1.88)) | m_armor()
+_op_seat_post = cyl(0.032, 0.34, segs=10, at=(0.82, -0.18, 2.07)) | m_iron()
+_op_seat = box(0.28, 0.28, 0.06, at=(0.82, -0.18, 2.26)) | m_wood()
+_op_ctrl_box = box(0.24, 0.22, 0.56, at=(0.78, 0.24, 2.18)) | m_grey()
+_op_lever_1 = tube([(0.72, 0.26, 2.46), (0.72, 0.34, 2.74)], r=0.015, segs=8) | m_iron()
+_op_lever_2 = tube([(0.84, 0.26, 2.46), (0.84, 0.18, 2.74)], r=0.015, segs=8) | m_iron()
+_op_knob_1 = sphere(0.028, segs=10) | move(0.72, 0.34, 2.75) | m_yellow()
+_op_knob_2 = sphere(0.028, segs=10) | move(0.84, 0.18, 2.75) | m_brass()
+_op_rail = tube([
+    (1.03, -0.34, 1.90),
+    (1.03, -0.34, 2.58),
+    (1.03,  0.30, 2.58),
+    (1.03,  0.30, 1.90),
+], r=0.020, segs=8) | m_grey()
+
+# Topping lift dual cable from mast apex to boom tip
+_top_cable_l = tube([(-0.18, -0.14, 3.68), (-0.18, 4.35, 5.42)], r=0.016, segs=8) | m_iron()
+_top_cable_r = tube([( 0.18, -0.14, 3.68), ( 0.18, 4.35, 5.42)], r=0.016, segs=8) | m_iron()
+
+yaw_pivot = (
+    _turret_deck | add(_cheek_l) | add(_cheek_r)
+    | add(_mast_l) | add(_mast_r) | add(_mast_back_l) | add(_mast_back_r)
+    | add(_heel_brk_l) | add(_heel_brk_r) | add(_op_ctrl_box) | add(_op_rail)
+    | add(_winch_fl_l) | add(_winch_fl_r) | m_grey()
+    | add(_counterwt) | add(_gear_case) | add(_op_plat)
+    | add(_cw_stripe)
+    | add(_winch_drum) | add(_winch_axle) | add(_mast_top) | add(_heel_pin)
+    | add(_op_seat_post) | add(_op_lever_1) | add(_op_lever_2)
+    | add(_top_cable_l) | add(_top_cable_r)
+    | add(_top_sheave) | add(_op_knob_2)
+    | add(_op_seat)
+    | add(_op_knob_1)
+)
+
+# 3. Articulated lattice crane boom + pulley + hook (animation node: crane_boom)
+# Boom runs from heel (y=0.46, z=2.12) to tip (y=4.42, z=5.42)
+_heel_y = 0.46
+_heel_z = 2.12
+_tip_y  = 4.42
+_tip_z  = 5.42
+
+def _bx(t) = 0.36 * (1.0 - 0.58 * t)
+def _by(t) = _heel_y + (_tip_y - _heel_y) * t
+def _bz(t) = _heel_z + (_tip_z - _heel_z) * t
+
+# 4 main longitudinal lattice chords (offset in local perpendicular direction)
+_du_y = -0.14
+_du_z =  0.17
+
+def _chord(sx, sgn) = tube([
+    (sx * _bx(0.0), _by(0.0) + sgn * _du_y, _bz(0.0) + sgn * _du_z),
+    (sx * _bx(0.5), _by(0.5) + sgn * _du_y, _bz(0.5) + sgn * _du_z),
+    (sx * _bx(1.0), _by(1.0) + sgn * _du_y, _bz(1.0) + sgn * _du_z),
+], r=0.042, segs=10)
+
+_chords = [
+    _chord(-1,  1), _chord(1,  1),
+    _chord(-1, -1), _chord(1, -1),
+]
+
+# Lattice cross-braces & diagonals (6 bays)
+_n_bays = 6
+_lacing_vert_l = [
+    tube([
+        (-_bx(i/_n_bays), _by(i/_n_bays) + _du_y, _bz(i/_n_bays) + _du_z),
+        (-_bx(i/_n_bays), _by(i/_n_bays) - _du_y, _bz(i/_n_bays) - _du_z),
+    ], r=0.022, segs=8)
+    for i in range(1, _n_bays)
+]
+_lacing_vert_r = [
+    tube([
+        ( _bx(i/_n_bays), _by(i/_n_bays) + _du_y, _bz(i/_n_bays) + _du_z),
+        ( _bx(i/_n_bays), _by(i/_n_bays) - _du_y, _bz(i/_n_bays) - _du_z),
+    ], r=0.022, segs=8)
+    for i in range(1, _n_bays)
+]
+_lacing_top = [
+    tube([
+        (-_bx(i/_n_bays), _by(i/_n_bays) + _du_y, _bz(i/_n_bays) + _du_z),
+        ( _bx(i/_n_bays), _by(i/_n_bays) + _du_y, _bz(i/_n_bays) + _du_z),
+    ], r=0.022, segs=8)
+    for i in range(1, _n_bays)
+]
+_lacing_bot = [
+    tube([
+        (-_bx(i/_n_bays), _by(i/_n_bays) - _du_y, _bz(i/_n_bays) - _du_z),
+        ( _bx(i/_n_bays), _by(i/_n_bays) - _du_y, _bz(i/_n_bays) - _du_z),
+    ], r=0.022, segs=8)
+    for i in range(1, _n_bays)
+]
+_diag_l = [
+    tube([
+        (-_bx(i/_n_bays), _by(i/_n_bays) - _du_y, _bz(i/_n_bays) - _du_z),
+        (-_bx((i+1)/_n_bays), _by((i+1)/_n_bays) + _du_y, _bz((i+1)/_n_bays) + _du_z),
+    ], r=0.018, segs=8)
+    for i in range(_n_bays)
+]
+_diag_r = [
+    tube([
+        ( _bx(i/_n_bays), _by(i/_n_bays) - _du_y, _bz(i/_n_bays) - _du_z),
+        ( _bx((i+1)/_n_bays), _by((i+1)/_n_bays) + _du_y, _bz((i+1)/_n_bays) + _du_z),
+    ], r=0.018, segs=8)
+    for i in range(_n_bays)
+]
+_diag_top = [
+    tube([
+        (-_bx(i/_n_bays), _by(i/_n_bays) + _du_y, _bz(i/_n_bays) + _du_z),
+        ( _bx((i+1)/_n_bays), _by((i+1)/_n_bays) + _du_y, _bz((i+1)/_n_bays) + _du_z),
+    ], r=0.017, segs=8)
+    for i in range(_n_bays)
+]
+
+# Boom heel cross-block & tip sheave head
+_heel_box = box(0.76, 0.24, 0.34) | rot(40, 0, 0) | move(0.0, _heel_y, _heel_z) | m_armor()
+_tip_head_l = box(0.07, 0.44, 0.44) | rot(40, 0, 0) | move(-0.18, _tip_y, _tip_z) | m_yellow()
+_tip_head_r = box(0.07, 0.44, 0.44) | rot(40, 0, 0) | move( 0.18, _tip_y, _tip_z) | m_yellow()
+_tip_pin = cyl(0.048, 0.50, segs=14, axis=x, at=(0.0, _tip_y + 0.08, _tip_z + 0.04)) | m_iron()
+_tip_sheave = cyl(0.21, 0.08, segs=20, axis=x, at=(0.0, _tip_y + 0.08, _tip_z + 0.04)) | m_brass()
+
+# Hoist cable down from tip sheave to weighted headache ball & forged hook
+_hoist_line = tube([
+    (0.0, _tip_y + 0.24, _tip_z + 0.04),
+    (0.0, _tip_y + 0.24, 3.22),
+], r=0.018, segs=8) | m_iron()
+_ball_body = sphere(0.14, segs=16) | move(0.0, _tip_y + 0.24, 3.06) | m_yellow()
+_ball_collar = cyl(0.06, 0.14, segs=12, at=(0.0, _tip_y + 0.24, 3.20)) | m_iron()
+_hook_shank = cyl(0.028, 0.16, segs=10, at=(0.0, _tip_y + 0.24, 2.86)) | m_iron()
+_hook_arc = tube([
+    (0.0, _tip_y + 0.24, 2.80),
+    (0.0, _tip_y + 0.34, 2.70),
+    (0.0, _tip_y + 0.30, 2.55),
+    (0.0, _tip_y + 0.18, 2.52),
+    (0.0, _tip_y + 0.11, 2.61),
+    (0.0, _tip_y + 0.14, 2.69),
+], r=0.024, segs=10) | m_iron()
+
+crane_boom = (
+    _chords[0] | add(_chords[1]) | add(_chords[2]) | add(_chords[3])
+    | add(_lacing_vert_l) | add(_lacing_vert_r) | add(_lacing_top) | add(_lacing_bot)
+    | add(_diag_l) | add(_diag_r) | add(_diag_top) | m_grey()
+    | add(_heel_box) | add(_tip_head_l) | add(_tip_head_r)
+    | add(_tip_pin) | add(_tip_sheave) | add(_hoist_line)
+    | add(_ball_body) | add(_ball_collar) | add(_hook_shank) | add(_hook_arc)
+)

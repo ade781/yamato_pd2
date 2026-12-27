@@ -1,0 +1,126 @@
+# Hangar Steel Curtain Winch Motor Box
+# Dimensions: ~1.28m W (X) x ~0.86m D (Y) x ~1.18m H (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: hatch_lid
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_hazard(g) = g | mat("hook_hazard",        color=(0.72, 0.48, 0.12), metallic=0.35, roughness=0.55)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.18), metallic=0.15, roughness=0.18)
+
+# 1. Floor base plinth & anchor bolts (z = 0.0 -> 0.09)
+_base_plate = box(1.24, 0.84, 0.06, at=(0.0, 0.0, 0.03)) | bevel("all", 0.01, segs=1)
+_base_riser = box(1.06, 0.70, 0.06, at=(-0.06, 0.0, 0.08)) | bevel("all", 0.008, segs=1)
+_anchor_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.055, at=(sx * 0.56, sy * 0.36, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_mid_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.055, at=(0.0, sy * 0.36, 0.0))
+    for sy in [-1, 1]
+]
+
+# 2. Main steel winch enclosure housing
+_body_main = box(0.84, 0.64, 0.78, at=(-0.14, 0.0, 0.49)) | bevel("all", 0.018, segs=1)
+_top_cap = box(0.88, 0.68, 0.08, at=(-0.14, 0.0, 0.90)) | bevel("all", 0.015, segs=1)
+_side_ribs = [
+    box(0.04, 0.66, 0.68, at=(-0.56, 0.0, 0.49)),
+    box(0.04, 0.66, 0.68, at=(0.28, 0.0, 0.49)),
+]
+_back_ribs = [
+    box(0.04, 0.05, 0.66, at=(-0.40 + i * 0.26, -0.33, 0.49))
+    for i in range(3)
+]
+# Top cable exit shroud & guide rollers (+Y side)
+_exit_hood = box(0.56, 0.26, 0.20, at=(-0.14, 0.14, 1.02)) | bevel("all", 0.014, segs=1)
+_exit_lip = box(0.60, 0.08, 0.06, at=(-0.14, 0.26, 1.10)) | bevel("all", 0.008, segs=1)
+_roller_top = cyl(0.042, 0.48, segs=14, axis=x, at=(-0.14, 0.23, 0.99))
+_roller_bot = cyl(0.042, 0.48, segs=14, axis=x, at=(-0.14, 0.23, 0.89))
+
+# Interior drum visible inside recessed front opening
+_drum_recess = box(0.58, 0.08, 0.48, at=(-0.14, 0.30, 0.56))
+_front_frame_l = box(0.06, 0.08, 0.62, at=(-0.45, 0.33, 0.54)) | bevel("all", 0.008, segs=1)
+_front_frame_r = box(0.06, 0.08, 0.62, at=(0.17, 0.33, 0.54)) | bevel("all", 0.008, segs=1)
+_front_frame_t = box(0.68, 0.08, 0.06, at=(-0.14, 0.33, 0.82)) | bevel("all", 0.008, segs=1)
+_front_frame_b = box(0.68, 0.08, 0.06, at=(-0.14, 0.33, 0.26)) | bevel("all", 0.008, segs=1)
+
+# 3. Side-mounted electric drive motor + cooling fins (+X side)
+_gearbox = box(0.20, 0.42, 0.42, at=(0.36, 0.0, 0.48)) | bevel("all", 0.014, segs=1)
+_motor_mount = box(0.32, 0.36, 0.26, at=(0.44, 0.0, 0.20)) | bevel("all", 0.01, segs=1)
+_motor_body = cyl(0.165, 0.34, segs=20, axis=x, at=(0.56, 0.0, 0.48))
+_motor_cap_end = cone(0.16, 0.08, 0.08, segs=20) | rot(0, 90, 0) | move(0.73, 0.0, 0.48)
+_motor_fins = [
+    cyl(0.19, 0.018, segs=20, axis=x, at=(0.44 + i * 0.048, 0.0, 0.48))
+    for i in range(6)
+]
+_junction_box = box(0.14, 0.14, 0.16, at=(0.55, 0.0, 0.69)) | bevel("all", 0.008, segs=1)
+_conduit = tube([(0.55, -0.06, 0.68), (0.34, -0.18, 0.68), (0.28, -0.18, 0.68)], r=0.018, segs=8)
+
+# 4. Left-side emergency hand crank wheel (-X side)
+_crank_shaft = cyl(0.032, 0.14, segs=12, axis=x, at=(-0.60, 0.0, 0.56))
+_crank_wheel = torus(0.17, 0.022, segs=20, rings=10) | rot(0, 90, 0) | move(-0.66, 0.0, 0.56)
+_crank_spokes = [
+    cyl(0.014, 0.34, segs=8) | rot(i * 60, 0, 0) | move(-0.66, 0.0, 0.56)
+    for i in range(3)
+]
+_crank_handle = cyl(0.018, 0.11, segs=10, axis=x, at=(-0.71, 0.16, 0.56))
+
+# 5. Front-side control placard & gauge
+_ctrl_panel = box(0.14, 0.06, 0.24, at=(-0.14, -0.35, 0.68)) | bevel("all", 0.006, segs=1)
+_warn_strip = box(0.84, 0.02, 0.06, at=(-0.14, 0.325, 0.16))
+_placard = box(0.16, 0.015, 0.08, at=(0.36, 0.215, 0.56))
+_gauge_bezel = cyl(0.042, 0.03, segs=16, axis=y, at=(-0.44, 0.33, 0.90))
+_gauge_face = cyl(0.032, 0.015, segs=16, axis=y, at=(-0.44, 0.342, 0.90))
+
+# Static body assemblies
+winch_housing = (
+    _base_plate | add(_base_riser) | add(_body_main) | add(_top_cap)
+    | add(_side_ribs) | add(_back_ribs)
+    | add(_exit_hood) | add(_exit_lip)
+    | add(_front_frame_l) | add(_front_frame_r) | add(_front_frame_t) | add(_front_frame_b)
+    | add(_gearbox) | add(_motor_mount) | add(_junction_box)
+    | m_grey()
+)
+winch_motor = (
+    _motor_body | add(_motor_cap_end) | add(_motor_fins) | add(_conduit)
+    | m_armor()
+)
+winch_iron = (
+    _drum_recess | add(_anchor_bolts) | add(_mid_bolts)
+    | add(_roller_top) | add(_roller_bot)
+    | add(_crank_shaft) | add(_crank_wheel) | add(_crank_spokes) | add(_crank_handle)
+    | add(_ctrl_panel)
+    | m_iron()
+)
+winch_brass = (
+    _placard | add(_gauge_bezel) | m_brass()
+)
+winch_hazard = _warn_strip | m_hazard()
+winch_glass = _gauge_face | m_glass()
+
+# 6. Animated node: hatch_lid (hinged inspection cover on front +Y face)
+_lid_plate = box(0.56, 0.045, 0.50, at=(-0.14, 0.365, 0.54)) | bevel("all", 0.008, segs=1)
+_lid_frame_v = [
+    box(0.035, 0.025, 0.42, at=(-0.36, 0.39, 0.54)),
+    box(0.035, 0.025, 0.42, at=(0.08, 0.39, 0.54)),
+]
+_lid_frame_h = [
+    box(0.48, 0.025, 0.035, at=(-0.14, 0.39, 0.73)),
+    box(0.48, 0.025, 0.035, at=(-0.14, 0.39, 0.35)),
+]
+_lid_hinges = [
+    cyl(0.020, 0.09, segs=10, z0=0.38, at=(-0.425, 0.365, 0.0)),
+    cyl(0.020, 0.09, segs=10, z0=0.61, at=(-0.425, 0.365, 0.0)),
+]
+_lid_handle = tube([(0.06, 0.39, 0.48), (0.06, 0.44, 0.48), (0.06, 0.44, 0.60), (0.06, 0.39, 0.60)], r=0.012, segs=8)
+_lid_latch = box(0.04, 0.03, 0.06, at=(0.12, 0.395, 0.54)) | bevel("all", 0.005, segs=1)
+
+hatch_lid = (
+    (_lid_plate | add(_lid_frame_v) | add(_lid_frame_h) | m_armor())
+    | add((_lid_hinges | add(_lid_handle) | m_iron()))
+    | add((_lid_latch | m_brass()))
+)

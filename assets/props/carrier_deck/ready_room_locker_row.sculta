@@ -1,0 +1,114 @@
+# Pilot Ready-Room Steel Locker Row (4 Bays, ~1.84m W x 0.56m D x 1.92m H)
+# Grounded at z=0.0, front doors oriented toward +Y
+# Animated node: door_hinge (bay 2 front door, separate mesh for hinging open)
+
+c_hull     = (0.28, 0.32, 0.35)
+c_armor    = (0.20, 0.24, 0.27)
+c_interior = (0.14, 0.16, 0.18)
+c_iron     = (0.12, 0.14, 0.16)
+c_brass    = (0.78, 0.60, 0.26)
+
+# Plinth base with bolted floor flanges (grounded z=0.0)
+_plinth = box(1.82, 0.54, 0.11, at=(0.0, 0.0, 0.055)) | bevel("all", 0.005, segs=1)
+_flanges = [
+    box(0.12, 0.09, 0.022, at=(fx, 0.285, 0.011))
+    for fx in [-0.82, -0.28, 0.28, 0.82]
+]
+_flange_bolts = [
+    cyl(0.010, 0.020, segs=6, z0=0.016, at=(fx, 0.292, 0.0))
+    for fx in [-0.82, -0.28, 0.28, 0.82]
+]
+
+# Outer shell walls, back panel, sloped top hood & vertical bay dividers
+# Bay centers: -0.675, -0.225, 0.225, 0.675 (each 0.45m wide)
+_back_wall = box(1.84, 0.045, 1.72, at=(0.0, -0.248, 0.97))
+_back_ribs = [
+    box(0.040, 0.022, 1.66, at=(rx, -0.278, 0.97))
+    for rx in [-0.675, -0.225, 0.225, 0.675]
+]
+_back_band_top = box(1.84, 0.020, 0.055, at=(0.0, -0.276, 1.74))
+_back_band_bot = box(1.84, 0.020, 0.055, at=(0.0, -0.276, 0.22))
+_side_l = box(0.040, 0.54, 1.72, at=(-0.90, 0.0, 0.97))
+_side_r = box(0.040, 0.54, 1.72, at=(0.90, 0.0, 0.97))
+_div_1 = box(0.032, 0.51, 1.70, at=(-0.45, -0.01, 0.96))
+_div_2 = box(0.032, 0.51, 1.70, at=(0.0, -0.01, 0.96))
+_div_3 = box(0.032, 0.51, 1.70, at=(0.45, -0.01, 0.96))
+_top_deck = box(1.86, 0.56, 0.048, at=(0.0, 0.0, 1.835)) | bevel("all", 0.005, segs=1)
+_top_slope = box(1.86, 0.56, 0.072) | rot(6, 0, 0) | move(0.0, -0.005, 1.855)
+_bot_shelf = box(1.80, 0.52, 0.038, at=(0.0, -0.01, 0.13))
+_mid_shelves = [
+    box(0.418, 0.44, 0.026, at=(bx, -0.04, 1.46))
+    for bx in [-0.675, -0.225, 0.225, 0.675]
+]
+_coat_hooks = [
+    box(0.024, 0.055, 0.030, at=(bx, -0.20, 1.38))
+    for bx in [-0.675, -0.225, 0.225, 0.675]
+]
+
+locker_body = (
+    _plinth | add(_side_l) | add(_side_r) | add(_back_wall)
+    | add(_back_ribs) | add(_back_band_top) | add(_back_band_bot)
+    | add(_div_1) | add(_div_2) | add(_div_3)
+    | add(_top_deck) | add(_top_slope) | add(_bot_shelf)
+    | add(_mid_shelves)
+    | mat("kure_naval_grey", color=c_hull, metallic=0.64, roughness=0.48)
+)
+
+deck_flanges = (
+    _flanges[0] | add(_flanges[1:]) | add(_flange_bolts) | add(_coat_hooks)
+    | mat("forged_anchor_iron", color=c_iron, metallic=0.72, roughness=0.52)
+)
+
+# Fixed closed doors for Bays 1, 3, and 4 (front face at y = +0.268)
+_fixed_bays = [-0.675, 0.225, 0.675]
+_fixed_panels = [
+    box(0.410, 0.028, 1.66, at=(bx, 0.264, 0.975)) | bevel("all", 0.004, segs=1)
+    for bx in _fixed_bays
+]
+_fixed_louvers = [
+    box(0.28, 0.016, 0.016, at=(bx, 0.282, lz))
+    for bx in _fixed_bays
+    for lz in [1.62, 1.58, 1.54, 1.50, 0.34, 0.30, 0.26, 0.22]
+]
+locker_doors_fixed = (
+    _fixed_panels[0] | add(_fixed_panels[1:]) | add(_fixed_louvers)
+    | mat("armor_belt_grey", color=c_armor, metallic=0.60, roughness=0.50)
+)
+
+# Animated locker door on Bay 2 (center x=-0.225) as separate node: door_hinge
+_dh_panel = box(0.410, 0.028, 1.66, at=(-0.225, 0.264, 0.975)) | bevel("all", 0.004, segs=1)
+_dh_louvers = [
+    box(0.28, 0.016, 0.016, at=(-0.225, 0.282, lz))
+    for lz in [1.62, 1.58, 1.54, 1.50, 0.34, 0.30, 0.26, 0.22]
+]
+_dh_hinges = [
+    cyl(0.012, 0.068, segs=10, z0=hz, at=(-0.432, 0.278, 0.0))
+    for hz in [0.32, 0.96, 1.58]
+]
+_dh_handle = box(0.026, 0.042, 0.13, at=(-0.065, 0.292, 0.98))
+_dh_plate = box(0.11, 0.010, 0.046, at=(-0.225, 0.282, 1.34))
+door_hinge = (
+    _dh_panel | add(_dh_louvers) | add(_dh_hinges) | add(_dh_handle) | add(_dh_plate)
+    | mat("armor_belt_grey", color=c_armor, metallic=0.60, roughness=0.50)
+)
+
+# Brass latch handles, name-card plates & hinge barrels for fixed bays
+_handles = [
+    box(0.026, 0.042, 0.13, at=(bx + 0.16, 0.292, 0.98))
+    for bx in _fixed_bays
+]
+_plates = [
+    box(0.11, 0.010, 0.046, at=(bx, 0.282, 1.34))
+    for bx in _fixed_bays
+]
+_hinges_fixed = [
+    cyl(0.012, 0.068, segs=10, z0=hz, at=(bx - 0.207, 0.278, 0.0))
+    for bx in _fixed_bays
+    for hz in [0.32, 0.96, 1.58]
+]
+locker_hardware = (
+    _handles[0] | add(_handles[1:]) | add(_plates) | add(_hinges_fixed)
+    | mat("naval_brass", color=c_brass, metallic=0.84, roughness=0.28)
+)
+
+

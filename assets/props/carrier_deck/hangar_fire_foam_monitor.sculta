@@ -1,0 +1,112 @@
+# Hangar Fire Suppression Foam Monitor Cannon
+# Dimensions: ~0.78m base x ~1.40m reach x ~1.36m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: yaw_pivot
+
+units("m")
+
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.14, 0.11), metallic=0.35, roughness=0.42)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.18), metallic=0.15, roughness=0.18)
+
+# 1. Fixed deck pedestal & bolted flange base (z = 0.0 -> 0.62)
+_base_flange = cyl(0.36, 0.06, segs=24, z0=0.0) | bevel("all", 0.008, segs=1)
+_base_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.055) | move(0.0, 0.295, 0.0) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_gussets = [
+    box(0.035, 0.14, 0.26) | move(0.0, 0.20, 0.18) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+_riser_pipe = cyl(0.115, 0.50, segs=20, z0=0.06)
+_mid_flange = cyl(0.19, 0.055, segs=20, z0=0.54)
+_mid_bolts = [
+    cyl(0.014, 0.08, segs=6, z0=0.53) | move(0.0, 0.155, 0.0) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+
+# Side shutoff valve body + handwheel (+X side)
+_valve_stem = cyl(0.055, 0.20, segs=14, axis=x, at=(0.16, 0.0, 0.34))
+_valve_body = box(0.12, 0.14, 0.14, at=(0.24, 0.0, 0.34)) | bevel("all", 0.012, segs=1)
+_wheel_shaft = cyl(0.018, 0.10, segs=10, axis=x, at=(0.31, 0.0, 0.34))
+_wheel_rim = torus(0.12, 0.016, segs=20, rings=10) | rot(0, 90, 0) | move(0.35, 0.0, 0.34)
+_wheel_spokes = [
+    cyl(0.010, 0.24, segs=8) | rot(i * 60, 0, 0) | move(0.35, 0.0, 0.34)
+    for i in range(3)
+]
+
+# Side pressure gauge (-X side)
+_gauge_stem = cyl(0.016, 0.11, segs=8, axis=x, at=(-0.15, 0.0, 0.40))
+_gauge_body = cyl(0.058, 0.038, segs=18, axis=y, at=(-0.21, 0.02, 0.44))
+_gauge_face = cyl(0.044, 0.018, segs=18, axis=y, at=(-0.21, 0.036, 0.44))
+_gauge_elbow = cyl(0.020, 0.055, segs=8, z0=0.39, at=(-0.21, 0.0, 0.0))
+
+monitor_pedestal = (
+    _base_flange | add(_gussets) | add(_riser_pipe) | add(_mid_flange) | add(_valve_body)
+    | m_red()
+)
+pedestal_iron = (
+    _base_bolts | add(_mid_bolts) | add(_valve_stem) | add(_wheel_shaft)
+    | add(_wheel_rim) | add(_wheel_spokes)
+    | m_iron()
+)
+pedestal_brass = (
+    _gauge_stem | add(_gauge_elbow) | add(_gauge_body) | m_brass()
+)
+pedestal_glass = _gauge_face | m_glass()
+
+# 2. Animated node: yaw_pivot (swivel collar, swan-neck pipe, yoke, cohesive cannon barrel & T-handle)
+_swivel_collar = cyl(0.145, 0.13, segs=20, z0=0.595)
+_swivel_ring = torus(0.15, 0.022, segs=20, rings=10) | move(0.0, 0.0, 0.63)
+
+# Smooth swan-neck water/foam manifold curving cleanly into the breech block at (0, -0.02, 1.15)
+_manifold = tube([
+    (0.0, 0.0, 0.66),
+    (0.0, -0.04, 0.78),
+    (0.0, -0.14, 0.90),
+    (0.0, -0.18, 1.02),
+    (0.0, -0.12, 1.11),
+    (0.0, 0.0, 1.15),
+], r=0.068, segs=16)
+
+# Elevation trunnion yoke brackets
+_yoke_base = box(0.32, 0.14, 0.06, at=(0.0, 0.0, 0.76)) | bevel("all", 0.01, segs=1)
+_yoke_l = box(0.045, 0.12, 0.44, at=(-0.15, 0.0, 0.97)) | bevel("all", 0.008, segs=1)
+_yoke_r = box(0.045, 0.12, 0.44, at=(0.15, 0.0, 0.97)) | bevel("all", 0.008, segs=1)
+_trunnion_l = cyl(0.036, 0.07, segs=12, axis=x, at=(-0.175, 0.0, 1.15))
+_trunnion_r = cyl(0.036, 0.07, segs=12, axis=x, at=(0.175, 0.0, 1.15))
+_breech_block = sphere(0.095, segs=16) | move(0.0, 0.0, 1.15)
+
+# Build cohesive barrel assembly straight along +Y axis around (0,0,0), then tilt 12 deg up & move to (0,0,1.15)
+_b_rear = cyl(0.082, 0.24, segs=18, axis=y, at=(0.0, 0.10, 0.0))
+_b_mid = cyl(0.064, 0.50, segs=18, axis=y, at=(0.0, 0.44, 0.0))
+_b_collar_a = cyl(0.092, 0.045, segs=18, axis=y, at=(0.0, 0.21, 0.0))
+_b_collar_b = cyl(0.082, 0.045, segs=18, axis=y, at=(0.0, 0.66, 0.0))
+_b_sleeve = cone(0.072, 0.125, 0.28, segs=20, z0=0.66) | rot(-90, 0, 0)
+_b_tip = cyl(0.125, 0.055, segs=20, axis=y, at=(0.0, 0.955, 0.0))
+_b_lip = torus(0.122, 0.014, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.985, 0.0)
+
+# Rear operator aiming T-bar handle (-Y side in same tilted frame)
+_h_stem = cyl(0.018, 0.34, segs=10, axis=y, at=(0.0, -0.22, 0.0))
+_h_cross = cyl(0.018, 0.42, segs=10, axis=x, at=(0.0, -0.39, 0.0))
+_h_grip_l = cyl(0.024, 0.11, segs=10, axis=x, at=(-0.18, -0.39, 0.0))
+_h_grip_r = cyl(0.024, 0.11, segs=10, axis=x, at=(0.18, -0.39, 0.0))
+
+_barrel_group = (
+    ((_b_rear | add(_b_mid) | m_red())
+     | add((_b_collar_a | add(_b_collar_b) | m_grey()))
+     | add((_b_sleeve | add(_b_tip) | add(_b_lip) | m_brass()))
+     | add((_h_stem | add(_h_cross) | add(_h_grip_l) | add(_h_grip_r) | m_iron())))
+    | rot(12, 0, 0)
+    | move(0.0, 0.0, 1.15)
+)
+
+yaw_pivot = (
+    (_swivel_collar | add(_manifold) | add(_breech_block) | m_red())
+    | add((_yoke_base | add(_yoke_l) | add(_yoke_r) | m_grey()))
+    | add((_swivel_ring | add(_trunnion_l) | add(_trunnion_r) | m_brass()))
+    | add(_barrel_group)
+)

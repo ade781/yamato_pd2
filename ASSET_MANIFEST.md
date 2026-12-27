@@ -747,3 +747,53 @@
 | Fase 16 | `assets/props/naval_ordnance/ordnance_warning_sign.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Papan peringatan bahan peledak merah-kuning, grounding `z=0.0` |
 | Fase 16 | `assets/props/naval_ordnance/shell_cleaning_brush_rack.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Rak penyimpan sikat & tongkat pembersih laras, grounding `z=0.0` |
 | Fase 16 | `assets/props/naval_ordnance/ordnance_fire_blanket_box.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Kotak merah penyimpan selimut tahan api, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/arresting_wire_hook_bar.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Kabel & batang penahan pendaratan pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/arresting_sheave_box.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Kotak puli/katrol tepi dek kabel penahan, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/crash_barrier_stanchion.sculta` | `WT=ok NM=0 B=0` | 7 | `boom_pivot` | Tiang penghalang jaring pendaratan darurat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/deck_elevator_edge_lip.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bibir pengaman lift pesawat dek terbang 4m, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/jet_blast_deflector_low.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pelat deflektor semburan baling-baling berengsel, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/tie_down_padeye_grid.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Kisi pelat dek 3×3 titik kait padeye, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/deck_floodlight_recess.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Lampu sorot dek terbang berpelindung kisi, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/flight_deck_line_paint_cart.sculta` | `WT=ok NM=0 B=0` | 11 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Gerobak pengecat garis marka dek terbang, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/wind_deflector_palisade.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Pagar penahan angin dek depan (palisade), grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/catapult_shuttle_block.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Blok shuttle peluncur katapel pesawat di rel, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/deck_crane_aircraft_boom.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_pivot`, `crane_boom` | Derek dek kisi pengangkat pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/aircraft_tail_dolly.sculta` | `WT=ok NM=0 B=0` | 3 | `wheel_fl`, `wheel_fr` | Troli pengangkat roda ekor pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/aircraft_wing_jack_tall.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Dongkrak sayap tripod tinggi kuning pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/aircraft_engine_hoist_aframe.sculta` | `WT=ok NM=0 B=0` | 6 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Derek gantry A-frame mesin radial beroda, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/aircraft_boarding_ladder.sculta` | `WT=ok NM=0 B=0` | 2 | - (statis) | Tangga naik kokpit pesawat baja/kayu, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/cowling_work_platform.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Tangga platform kerja perawatan cowling mesin, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/propeller_balancer_stand.sculta` | `WT=ok NM=0 B=0` | 2 | `propeller` | Dudukan baja penyeimbang baling-baling 3 bilah, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/fuselage_cradle_trestle.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Kuda-kuda penyangga badan pesawat saat servis, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/cockpit_access_step_sm.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Tangga pijakan kecil portabel akses kokpit, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/hangar_gantry_hoist_unit.sculta` | `WT=ok NM=0 B=0` | 2 | `crane_hook` | Unit troli hoist langit-langit hanggar pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/lso_signal_platform_box.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Platform kecil petugas LSO tepi dek, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/lso_wind_screen_frame.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rangka pelindung angin berjaring platform LSO, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/landing_signal_paddles.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rak sepasang dayung sinyal pendaratan LSO, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/deck_marshaller_wand_rack.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rak tongkat & bendera pemandu parkir pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/flight_ops_chalkboard.sculta` | `WT=ok NM=0 B=0` | 11 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Papan tulis kayu jadwal sortie beroda, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/pilot_ready_room_chair.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Kursi ruang siaga pilot berlengan kulit, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/briefing_table_map_top.sculta` | `WT=ok NM=0 B=0` | 9 | - (statis) | Meja briefing penerbangan jati berpeta laut, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/ready_room_locker_row.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Deretan 4 lemari loker pilot baja, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/signal_lamp_flight_deck.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_pivot` | Lampu sinyal Aldis dek di atas tripod, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/deck_status_light_pole.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Tiang lampu status merah-kuning-hijau dek, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/oxygen_cart_twin_bottle.sculta` | `WT=ok NM=0 B=0` | 3 | `wheel_rl`, `wheel_rr` | Troli dua tabung oksigen penerbang biru, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/nitrogen_bottle_trolley.sculta` | `WT=ok NM=0 B=0` | 3 | `wheel_rl`, `wheel_rr` | Troli tabung gas nitrogen hidrolik pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/oil_dispensing_cart.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Gerobak pompa oli mesin pesawat beroda, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/coolant_drum_stand.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Rak baja drum cairan pendingin pesawat + keran, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/spare_radial_engine_crate.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Peti kayu terbuka isi mesin radial cadangan (brace samping agak menjorok), grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/spare_propeller_3blade_rack.sculta` | `WT=ok NM=0 B=0` | 3 | `prop_front`, `prop_rear` | Rak baja 2 baling-baling cadangan 3 bilah, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/spare_drop_tank_rack_4.sculta` | `WT=ok NM=0 B=0` | 5 | `tank_lower_l`, `tank_lower_r`, `tank_upper_l`, `tank_upper_r` | Rak kayu/baja 2×2 isi 4 tangki drop tank, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/spare_tail_wheel_bin.sculta` | `WT=ok NM=0 B=0` | 3 | `hatch_lid` | Peti/bak besi berisi 6 roda ekor cadangan, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/aviation_battery_charger.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Unit pengisi daya aki pesawat beroda, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/spark_plug_test_bench.sculta` | `WT=ok NM=0 B=0` | 3 | `pump_lever` | Meja uji busi mesin pesawat & gauge, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/hangar_curtain_winch_box.sculta` | `WT=ok NM=0 B=0` | 7 | `hatch_lid` | Kotak mesin winch tirai baja hanggar, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/hangar_fire_foam_monitor.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Nozel meriam busa pemadam kebakaran hanggar, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/hangar_vent_duct_elbow.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Siku saluran ventilasi udara hanggar berflange, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/hangar_workbench_vise.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Meja kerja mekanik hanggar lengkap dengan ragum, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/hangar_parts_bin_cabinet.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Lemari kabinet laci suku cadang pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/parachute_drying_rack.sculta` | `WT=ok NM=0 B=0` | 8 | `canopy_sway` | Rak gantung pengering 2 parasut kanvas putih, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/life_vest_hangar_rack.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rak kayu gantungan 4 rompi pelampung pilot, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/deck_push_broom_rack.sculta` | `WT=ok NM=0 B=0` | 12 | - (statis) | Rak kayu penyimpan sapu dorong & pel dek, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/drip_pan_oil_sheet.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Baki besi rendah penampung tetesan oli pesawat, grounding `z=0.0` |
+| Fase 17 | `assets/props/carrier_deck/aircraft_canvas_engine_cover.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Penutup kanvas pelindung cowling mesin di rak, grounding `z=0.0` |

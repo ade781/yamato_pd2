@@ -1,0 +1,112 @@
+# WWII Carrier Deck-Edge Arresting Wire Sheave/Pulley Box (~1.60m W x 1.18m L x 0.56m H)
+# Grounded at z=0.0, wire entry fairlead facing +Y
+# Animated node: hatch_lid
+
+def m_kure_grey(m) = m | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.62, roughness=0.52)
+def m_armor_dark(m) = m | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.68, roughness=0.48)
+def m_iron(m) = m | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.80, roughness=0.44)
+def m_brass(m) = m | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_yellow(m) = m | mat("hazard_yellow", color=(0.82, 0.66, 0.12), metallic=0.12, roughness=0.58)
+def m_black(m) = m | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.66)
+
+# Base mounting flange skirt grounded at z=0.0
+_skirt = box(1.62, 1.18, 0.055, at=(0.0, 0.0, 0.0275)) | bevel("all", 0.008, segs=1)
+_skirt_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.050, at=(bx, by, 0.0))
+    for bx in [-0.72, -0.36, 0.0, 0.36, 0.72]
+    for by in [-0.51, 0.51]
+]
+
+# Outer armored box coaming with hollowed central sheave pit
+_outer_box = box(1.44, 1.00, 0.44, at=(0.0, 0.0, 0.275)) | bevel("all", 0.014, segs=1)
+_pit_cut = box(1.16, 0.74, 0.36, at=(0.0, 0.04, 0.35))
+_front_chute_cut = box(0.42, 0.34, 0.24, at=(0.0, 0.46, 0.30))
+_box_shell = _outer_box | sub(_pit_cut) | sub(_front_chute_cut)
+
+# Side stiffening ribs & rear gussets
+_side_ribs = [
+    box(0.055, 0.08, 0.38, at=(sx * 0.74, ry, 0.245))
+    for sx in [-1, 1] for ry in [-0.30, 0.0, 0.30]
+]
+_rear_ribs = [
+    box(0.08, 0.055, 0.38, at=(rx, -0.52, 0.245))
+    for rx in [-0.46, 0.0, 0.46]
+]
+# Angled steel fairlead cheek plates at +Y wire entry
+_cheek_l = box(0.10, 0.28, 0.32) | rot(0, 0, -14) | move(-0.26, 0.46, 0.25)
+_cheek_r = box(0.10, 0.28, 0.32) | rot(0, 0, 14) | move(0.26, 0.46, 0.25)
+
+sheave_housing = _skirt | add(_skirt_bolts) | add(_box_shell) | add(_side_ribs) | add(_rear_ribs) | add(_cheek_l) | add(_cheek_r) | m_kure_grey()
+
+# Internal grooved sheave pulley wheel built with revolve() (closed hollow ring)
+_pulley_profile = [
+    (0.04, -0.065),
+    (0.32, -0.065),
+    (0.36, -0.042),
+    (0.29,  0.000),
+    (0.36,  0.042),
+    (0.32,  0.065),
+    (0.04,  0.065),
+    (0.04, -0.065),
+]
+_pulley_wheel = revolve(_pulley_profile, segs=24) | move(0.0, -0.02, 0.24)
+_axle_post = cyl(0.055, 0.30, segs=16, z0=0.06, at=(0.0, -0.02, 0.0))
+_wire_stub = tube([
+    (-0.30, -0.02, 0.24),
+    (-0.22,  0.22, 0.24),
+    ( 0.00,  0.48, 0.24),
+    ( 0.00,  0.64, 0.24),
+], r=0.026, segs=12)
+# Twin vertical fairlead guide rollers at +Y mouth
+_roller_l = cyl(0.048, 0.26, segs=14, z0=0.12, at=(-0.15, 0.50, 0.0))
+_roller_r = cyl(0.048, 0.26, segs=14, z0=0.12, at=( 0.15, 0.50, 0.0))
+
+sheave_pulley = _pulley_wheel | add(_axle_post) | add(_wire_stub) | add(_roller_l) | add(_roller_r) | m_iron()
+
+# ANIMATED NODE: hatch_lid (hinged top inspection cover sitting on box rim)
+_lid_slab = box(1.24, 0.56, 0.048, at=(0.0, -0.14, 0.515)) | bevel("all", 0.008, segs=1)
+_lid_ribs = [
+    box(0.045, 0.44, 0.026, at=(lx, -0.14, 0.548))
+    for lx in [-0.46, -0.16, 0.16, 0.46]
+]
+_lid_hinges = [
+    cyl(0.024, 0.14, segs=12, axis=x, at=(hx, -0.44, 0.51))
+    for hx in [-0.42, 0.0, 0.42]
+]
+_lid_handle = tube([
+    (-0.14, 0.06, 0.538),
+    (-0.14, 0.06, 0.595),
+    ( 0.14, 0.06, 0.595),
+    ( 0.14, 0.06, 0.538),
+], r=0.015, segs=10)
+hatch_lid = _lid_slab | add(_lid_ribs) | add(_lid_hinges) | add(_lid_handle) | m_armor_dark()
+
+# Brass roller caps, axle grease cap, and latch dog pins
+_roller_caps = [
+    cyl(0.056, 0.032, segs=14, z0=0.38, at=(sx * 0.15, 0.50, 0.0))
+    for sx in [-1, 1]
+]
+_axle_cap = cyl(0.072, 0.042, segs=14, z0=0.36, at=(0.0, -0.02, 0.0))
+_dog_latches = [
+    box(0.065, 0.055, 0.042, at=(sx * 0.44, 0.16, 0.505))
+    for sx in [-1, 1]
+]
+_plaque = box(0.28, 0.018, 0.11, at=(0.0, -0.51, 0.28))
+brass_hardware = _roller_caps | add(_axle_cap) | add(_dog_latches) | add(_plaque) | m_brass()
+
+# Hazard yellow/black stripes along front deck-edge skirt
+_hy = [
+    box(0.24, 0.08, 0.012, at=(sx * 0.52, 0.55, 0.062)) for sx in [-1, 1]
+] + [
+    box(0.24, 0.018, 0.10, at=(sx * 0.52, 0.508, 0.15)) for sx in [-1, 1]
+]
+_hk = [
+    box(0.22, 0.08, 0.012, at=(sx * 0.28, 0.55, 0.062)) for sx in [-1, 1]
+] + [
+    box(0.22, 0.018, 0.10, at=(sx * 0.28, 0.508, 0.15)) for sx in [-1, 1]
+]
+hazard_yellow = _hy | m_yellow()
+hazard_black = _hk | m_black()
+
+sheave_housing = sheave_housing | align_z0()
+assert grounded(sheave_housing, z=0.0), "sheave box must sit on z=0"

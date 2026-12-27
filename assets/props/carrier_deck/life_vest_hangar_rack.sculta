@@ -1,0 +1,117 @@
+# Life Vest Hangar Rack (IJN Naval Aviator Kapok Life Jackets)
+# Wooden rack with lower helmet/boot shelf and four padded pilot life vests hanging on pegs.
+# Grounded at z=0.0, +Y forward.
+
+units("m")
+
+def m_timber(g)  = g | mat("wood_timber",        color=(0.36, 0.24, 0.14), metallic=0.00, roughness=0.82)
+def m_teak(g)    = g | mat("teak_deck_wood",     color=(0.48, 0.35, 0.22), metallic=0.00, roughness=0.78)
+def m_vest_y(g)  = g | mat("vest_ochre_canvas",  color=(0.76, 0.58, 0.18), metallic=0.00, roughness=0.88)
+def m_vest_o(g)  = g | mat("olive_drab",         color=(0.33, 0.36, 0.24), metallic=0.00, roughness=0.88)
+def m_strap(g)   = g | mat("leather_dark",       color=(0.24, 0.16, 0.10), metallic=0.00, roughness=0.76)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.46)
+
+# 1. Sturdy Wooden Rack Frame (1.96m W x 0.68m D x 1.72m H)
+_foot_l = box(0.09, 0.68, 0.065, at=(-0.88, 0.0, 0.0325)) | bevel("all", 0.008, segs=1)
+_foot_r = box(0.09, 0.68, 0.065, at=( 0.88, 0.0, 0.0325)) | bevel("all", 0.008, segs=1)
+_post_l = box(0.075, 0.075, 1.56, at=(-0.88, 0.0, 0.84)) | bevel("all", 0.006, segs=1)
+_post_r = box(0.075, 0.075, 1.56, at=( 0.88, 0.0, 0.84)) | bevel("all", 0.006, segs=1)
+
+# Knee braces front/back
+_br_fl = box(0.045, 0.045, 0.36) | rot( 42, 0, 0) | move(-0.88,  0.14, 0.17)
+_br_bl = box(0.045, 0.045, 0.36) | rot(-42, 0, 0) | move(-0.88, -0.14, 0.17)
+_br_fr = box(0.045, 0.045, 0.36) | rot( 42, 0, 0) | move( 0.88,  0.14, 0.17)
+_br_br = box(0.045, 0.045, 0.36) | rot(-42, 0, 0) | move( 0.88, -0.14, 0.17)
+
+# Upper header rail, hanging dowel bar, and lower shelf frame
+_top_rail = box(1.96, 0.09, 0.08, at=(0.0, 0.0, 1.62)) | bevel("all", 0.008, segs=1)
+_header   = box(1.52, 0.04, 0.14, at=(0.0, 0.0, 1.69)) | bevel("all", 0.006, segs=1)
+_bar      = cyl(0.022, 1.82, segs=14, axis=x, at=(0.0, 0.0, 1.48))
+_low_f    = box(1.80, 0.055, 0.05, at=(0.0,  0.19, 0.24))
+_low_b    = box(1.80, 0.055, 0.05, at=(0.0, -0.19, 0.24))
+
+wood_rack_frame = (
+    _foot_l | add(_foot_r) | add(_post_l) | add(_post_r)
+    | add(_br_fl) | add(_br_bl) | add(_br_fr) | add(_br_br)
+    | add(_top_rail) | add(_header) | add(_bar)
+    | add(_low_f) | add(_low_b)
+    | m_timber()
+)
+
+# Lower slatted teak shelf planks
+_slats = [
+    box(1.74, 0.09, 0.024, at=(0.0, sy, 0.275)) | bevel("all", 0.003, segs=1)
+    for sy in [-0.15, -0.05, 0.05, 0.15]
+]
+shelf_slats = add(_slats) | m_teak()
+
+# 2. Hardware: brass hangers, vest hooks, corner brackets, nameplate
+_hooks = [
+    cyl(0.012, 0.10, segs=8, at=(hx, 0.0, 1.43))
+    | add(torus(0.032, 0.008, segs=8, rings=12) | rot(90, 0, 0) | move(hx, 0.0, 1.48))
+    for hx in [-0.63, -0.21, 0.21, 0.63]
+]
+_plate = box(0.46, 0.018, 0.085, at=(0.0, 0.028, 1.69))
+rack_hardware = add(_hooks) | add(_plate) | m_brass()
+
+# Helper: build a padded pilot life vest (front + back lobes + horseshoe collar)
+def make_vest(x0, tilt) = (
+    # Left & right front kapok flotation lobes
+    box(0.16, 0.10, 0.44, at=(-0.095,  0.055, 1.12)) | bevel("all", 0.032, segs=2)
+    | add(box(0.16, 0.10, 0.44, at=( 0.095,  0.055, 1.12)) | bevel("all", 0.032, segs=2))
+    # Rear flotation panel
+    | add(box(0.32, 0.085, 0.42, at=(0.0, -0.055, 1.13)) | bevel("all", 0.028, segs=2))
+    # Padded horseshoe collar wrapping neck opening
+    | add(torus(0.115, 0.044, segs=10, rings=18) | move(0.0, 0.0, 1.36))
+    # Shoulder pads joining front & back
+    | add(box(0.11, 0.18, 0.06, at=(-0.105, 0.0, 1.35)) | bevel("all", 0.018, segs=1))
+    | add(box(0.11, 0.18, 0.06, at=( 0.105, 0.0, 1.35)) | bevel("all", 0.018, segs=1))
+    # Slight lower taper pouches
+    | add(box(0.14, 0.08, 0.12, at=(-0.095, 0.058, 0.87)) | bevel("all", 0.022, segs=1))
+    | add(box(0.14, 0.08, 0.12, at=( 0.095, 0.058, 0.87)) | bevel("all", 0.022, segs=1))
+    | rot(0, tilt, 0)
+    | move(x0, 0.0, 0.0)
+)
+
+def make_vest_straps(x0, tilt) = (
+    # Waist cinch belt & vertical tie webbing
+    box(0.37, 0.22, 0.042, at=(0.0, 0.0, 0.99)) | bevel("all", 0.006, segs=1)
+    | add(box(0.045, 0.11, 0.032, at=(0.0, 0.06, 1.18)))
+    | rot(0, tilt, 0)
+    | move(x0, 0.0, 0.0)
+)
+
+def make_vest_buckles(x0, tilt) = (
+    box(0.05, 0.022, 0.055, at=(0.0, 0.118, 0.99))
+    | rot(0, tilt, 0)
+    | move(x0, 0.0, 0.0)
+)
+
+life_vests_ochre = (
+    make_vest(-0.63, 1.2)
+    | add(make_vest(-0.21, -0.8))
+    | add(make_vest(0.63, 1.0))
+    | m_vest_y()
+)
+life_vest_olive = make_vest(0.21, -1.2) | m_vest_o()
+vest_straps = (
+    make_vest_straps(-0.63, 1.2)
+    | add(make_vest_straps(-0.21, -0.8))
+    | add(make_vest_straps(0.21, -1.2))
+    | add(make_vest_straps(0.63, 1.0))
+    | m_strap()
+)
+vest_buckles = (
+    make_vest_buckles(-0.63, 1.2)
+    | add(make_vest_buckles(-0.21, -0.8))
+    | add(make_vest_buckles(0.21, -1.2))
+    | add(make_vest_buckles(0.63, 1.0))
+    | m_iron()
+)
+
+# 3. Pilot leather flying cap resting on lower shelf for hangar storytelling
+_cap_dome = sphere(0.115, segs=16) | scale(1.0, 1.12, 0.85) | move(-0.48, 0.0, 0.365)
+_goggle_l = cyl(0.034, 0.036, segs=12, axis=y, at=(-0.520, 0.112, 0.405))
+_goggle_r = cyl(0.034, 0.036, segs=12, axis=y, at=(-0.440, 0.112, 0.405))
+flying_cap = _cap_dome | add(_goggle_l) | add(_goggle_r) | m_strap()

@@ -1,0 +1,88 @@
+# WWII Carrier Emergency Crash Barrier Net Stanchion (~0.92m W x 1.08m L x 2.38m H)
+# Grounded at z=0.0, incoming aircraft face +Y
+# Animated node: boom_pivot
+
+def m_kure_grey(m) = m | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.62, roughness=0.52)
+def m_armor_dark(m) = m | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.68, roughness=0.48)
+def m_iron(m) = m | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.80, roughness=0.44)
+def m_brass(m) = m | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_yellow(m) = m | mat("hazard_yellow", color=(0.82, 0.66, 0.12), metallic=0.12, roughness=0.58)
+def m_black(m) = m | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.66)
+
+# Base anchor plate & twin trunnion clevis lugs grounded at z=0.0
+_base_plate = box(0.92, 1.08, 0.065, at=(0.0, 0.0, 0.0325)) | bevel("all", 0.008, segs=1)
+_base_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.060, at=(bx, by, 0.0))
+    for bx in [-0.36, 0.0, 0.36]
+    for by in [-0.44, 0.44]
+]
+# Twin vertical clevis hinge ears at front-center supporting boom_pivot
+_clevis_l = box(0.08, 0.48, 0.34, at=(-0.18, 0.08, 0.23)) | bevel("all", 0.008, segs=1)
+_clevis_r = box(0.08, 0.48, 0.34, at=( 0.18, 0.08, 0.23)) | bevel("all", 0.008, segs=1)
+# Rear hydraulic cylinder base bracket
+_cyl_mount_l = box(0.06, 0.20, 0.22, at=(-0.09, -0.34, 0.17)) | bevel("all", 0.006, segs=1)
+_cyl_mount_r = box(0.06, 0.20, 0.22, at=( 0.09, -0.34, 0.17)) | bevel("all", 0.006, segs=1)
+# Diagonal side gussets reinforcing the clevis ears (rearward bracing)
+_gussets = [
+    box(0.055, 0.24, 0.16, at=(sx * 0.245, -0.04, 0.145)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+base_socket = _base_plate | add(_base_bolts) | add(_clevis_l) | add(_clevis_r) | add(_cyl_mount_l) | add(_cyl_mount_r) | add(_gussets) | m_kure_grey()
+
+# Hydraulic actuator barrel mounted from base (-Y) forward & up to stanchion back (-0.04)
+_hyd_barrel = cyl(0.062, 0.48, segs=16) | rot(-25, 0, 0) | move(0.0, -0.24, 0.42)
+_hyd_rod = cyl(0.034, 0.44, segs=14) | rot(-25, 0, 0) | move(0.0, -0.13, 0.67)
+hydraulic_ram = _hyd_barrel | add(_hyd_rod) | m_iron()
+
+# ANIMATED NODE: boom_pivot (tall tapered steel crash barrier stanchion post)
+_post_lower = box(0.26, 0.24, 1.15, at=(0.0, 0.08, 0.86)) | bevel("all", 0.012, segs=1)
+_post_upper = box(0.20, 0.18, 0.96, at=(0.0, 0.08, 1.82)) | bevel("all", 0.010, segs=1)
+# Side flange ribs forming a heavy H-section silhouette
+_flange_ribs = [
+    box(0.036, 0.28, 1.98, at=(sx * 0.115, 0.08, 1.30))
+    for sx in [-1, 1]
+]
+# Cross stiffener diaphragm plates along post
+_cross_ribs = [
+    box(0.24, 0.27, 0.032, at=(0.0, 0.08, rz))
+    for rz in [0.65, 1.05, 1.45, 1.85, 2.22]
+]
+# Upper pulley housing head / cap block
+_head_cap = box(0.28, 0.30, 0.18, at=(0.0, 0.10, 2.30)) | bevel("all", 0.010, segs=1)
+_sheave_wheel = cyl(0.11, 0.09, segs=18, axis=x, at=(0.0, 0.12, 2.30))
+# Side net-cable attachment lug ears along X
+_net_lugs = [
+    box(0.10, 0.08, 0.06, at=(sx * 0.17, 0.12, lz))
+    for sx in [-1, 1] for lz in [0.85, 1.25, 1.65, 2.05]
+]
+boom_pivot = _post_lower | add(_post_upper) | add(_flange_ribs) | add(_cross_ribs) | add(_head_cap) | add(_sheave_wheel) | add(_net_lugs) | m_armor_dark()
+
+# Emergency net horizontal cable stubs protruding neatly from side lugs
+_net_stubs = [
+    cyl(0.018, 0.34, segs=10, axis=x, at=(sx * 0.30, 0.12, lz))
+    for sx in [-1, 1] for lz in [0.85, 1.25, 1.65, 2.05]
+]
+barrier_cables = _net_stubs | m_iron()
+
+# Brass pivot trunnion pin, hydraulic gland collar, and upper pulley axle
+_pivot_pin = cyl(0.048, 0.50, segs=16, axis=x, at=(0.0, 0.08, 0.31))
+_cyl_pin_low = cyl(0.032, 0.28, segs=12, axis=x, at=(0.0, -0.34, 0.21))
+_cyl_gland = cyl(0.072, 0.06, segs=16) | rot(-25, 0, 0) | move(0.0, -0.145, 0.635)
+_top_pin = cyl(0.034, 0.34, segs=14, axis=x, at=(0.0, 0.12, 2.30))
+brass_fittings = _pivot_pin | add(_cyl_pin_low) | add(_cyl_gland) | add(_top_pin) | m_brass()
+
+# High-visibility yellow/black safety bands on upper post & base collar
+_hy = [
+    box(0.29, 0.29, 0.12, at=(0.0, 0.08, 0.52)),
+    box(0.24, 0.22, 0.14, at=(0.0, 0.08, 1.98)),
+    box(0.24, 0.22, 0.10, at=(0.0, 0.08, 2.18)),
+]
+_hk = [
+    box(0.29, 0.29, 0.10, at=(0.0, 0.08, 0.63)),
+    box(0.24, 0.22, 0.10, at=(0.0, 0.08, 2.09)),
+]
+hazard_yellow = _hy | m_yellow()
+hazard_black = _hk | m_black()
+
+base_socket = base_socket | align_z0()
+assert grounded(base_socket, z=0.0), "crash barrier stanchion must sit on z=0"

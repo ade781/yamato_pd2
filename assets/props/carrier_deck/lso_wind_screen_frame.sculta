@@ -1,0 +1,121 @@
+# LSO Platform Mesh Wind Screen Frame (3-Panel Angled Steel & Canvas Windbreak)
+# Grounded at z=0.0, facing +Y (windward forward face)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.66, roughness=0.50)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.20, 0.23, 0.26), metallic=0.74, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.44)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.56, 0.53, 0.44), metallic=0.0,  roughness=0.88)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_mesh(g)   = g | mat("wind_mesh_dark",     color=(0.24, 0.26, 0.25), metallic=0.42, roughness=0.72)
+
+# 1. Grounded heavy steel foot skids & gusset plates (z=0.0 -> 0.06)
+_foot_c_l = box(0.24, 0.62, 0.045, at=(-0.62, -0.08, 0.0225)) | bevel("all", 0.008, segs=1)
+_foot_c_r = box(0.24, 0.62, 0.045, at=( 0.62, -0.08, 0.0225)) | bevel("all", 0.008, segs=1)
+_foot_o_l = box(0.22, 0.54, 0.045, at=(-1.16, -0.26, 0.0225)) | bevel("all", 0.008, segs=1)
+_foot_o_r = box(0.22, 0.54, 0.045, at=( 1.16, -0.26, 0.0225)) | bevel("all", 0.008, segs=1)
+_tie_low  = box(1.36, 0.06, 0.05, at=(0.0, 0.0, 0.045))
+
+# Diagonal rear support braces (rot BEFORE move)
+_diag_cl = box(0.045, 0.045, 0.72) | rot(-32, 0, 0) | move(-0.62, -0.18, 0.34)
+_diag_cr = box(0.045, 0.045, 0.72) | rot(-32, 0, 0) | move( 0.62, -0.18, 0.34)
+_diag_ol = box(0.042, 0.042, 0.64) | rot(-32, 0, 0) | move(-1.16, -0.34, 0.30)
+_diag_or = box(0.042, 0.042, 0.64) | rot(-32, 0, 0) | move( 1.16, -0.34, 0.30)
+
+base_skids = (
+    _foot_c_l | add(_foot_c_r) | add(_foot_o_l) | add(_foot_o_r) | add(_tie_low)
+    | add(_diag_cl) | add(_diag_cr) | add(_diag_ol) | add(_diag_or)
+    | align_z0()
+    | m_steel()
+)
+
+# 2. Main 3-panel tubular steel frame (center flat, left & right wings angled backward)
+# Center panel: X in [-0.62, 0.62], Y = 0.0, Z in [0.05, 1.92]
+_c_post_l = box(0.06, 0.06, 1.90, at=(-0.62, 0.0, 0.99))
+_c_post_r = box(0.06, 0.06, 1.90, at=( 0.62, 0.0, 0.99))
+_c_post_m = box(0.04, 0.04, 1.84, at=( 0.00, 0.0, 0.99))
+_c_top    = box(1.30, 0.06, 0.06, at=( 0.00, 0.0, 1.92))
+_c_mid_hi = box(1.24, 0.04, 0.045, at=(0.00, 0.0, 1.32))
+_c_mid_lo = box(1.24, 0.05, 0.05, at=( 0.00, 0.0, 0.66))
+_c_bot    = box(1.26, 0.06, 0.055, at=(0.00, 0.0, 0.14))
+
+# Left wing panel: pivots at (-0.62, 0.0), extends 0.62m outward & backward (+28 deg around Z)
+# Center of wing = (-0.62 - 0.31*cos28, -0.31*sin28) = (-0.894, -0.145)
+# Outer post = (-0.62 - 0.62*cos28, -0.62*sin28) = (-1.167, -0.291)
+_lw_top    = box(0.64, 0.055, 0.055) | rot(0, 0,  28) | move(-0.894, -0.145, 1.88)
+_lw_mid_hi = box(0.62, 0.038, 0.04)  | rot(0, 0,  28) | move(-0.894, -0.145, 1.30)
+_lw_mid_lo = box(0.62, 0.045, 0.045) | rot(0, 0,  28) | move(-0.894, -0.145, 0.66)
+_lw_bot    = box(0.64, 0.055, 0.05)  | rot(0, 0,  28) | move(-0.894, -0.145, 0.14)
+_lw_outer  = box(0.055, 0.055, 1.86, at=(-1.167, -0.291, 0.98))
+
+# Right wing panel: mirrored (-28 deg around Z)
+_rw_top    = box(0.64, 0.055, 0.055) | rot(0, 0, -28) | move( 0.894, -0.145, 1.88)
+_rw_mid_hi = box(0.62, 0.038, 0.04)  | rot(0, 0, -28) | move( 0.894, -0.145, 1.30)
+_rw_mid_lo = box(0.62, 0.045, 0.045) | rot(0, 0, -28) | move( 0.894, -0.145, 0.66)
+_rw_bot    = box(0.64, 0.055, 0.05)  | rot(0, 0, -28) | move( 0.894, -0.145, 0.14)
+_rw_outer  = box(0.055, 0.055, 1.86, at=( 1.167, -0.291, 0.98))
+
+# Small top wind-deflector lip angled slightly forward
+_top_lip = box(1.30, 0.14, 0.035) | rot(24, 0, 0) | move(0.0, 0.05, 1.96)
+
+screen_frame = (
+    _c_post_l | add(_c_post_r) | add(_c_post_m)
+    | add(_c_top) | add(_c_mid_hi) | add(_c_mid_lo) | add(_c_bot)
+    | add(_lw_top) | add(_lw_mid_hi) | add(_lw_mid_lo) | add(_lw_bot) | add(_lw_outer)
+    | add(_rw_top) | add(_rw_mid_hi) | add(_rw_mid_lo) | add(_rw_bot) | add(_rw_outer)
+    | add(_top_lip)
+    | m_grey()
+)
+
+# 3. Upper solid mesh louver grid (center + wings, watertight lattice bars)
+_c_mesh_v = [
+    box(0.016, 0.016, 1.22, at=(-0.50 + i * 0.125, 0.0, 1.28))
+    for i in range(9)
+]
+_c_mesh_h = [
+    box(1.20, 0.016, 0.016, at=(0.0, 0.0, 0.80 + i * 0.16))
+    for i in range(7)
+]
+_lw_mesh_v = [
+    box(0.016, 0.016, 1.18, at=(-0.74 - i * 0.11, -0.06 - i * 0.06, 1.27))
+    for i in range(4)
+]
+_rw_mesh_v = [
+    box(0.016, 0.016, 1.18, at=( 0.74 + i * 0.11, -0.06 - i * 0.06, 1.27))
+    for i in range(4)
+]
+_lw_mesh_h = [
+    box(0.58, 0.016, 0.016) | rot(0, 0,  28) | move(-0.894, -0.145, 0.82 + i * 0.22)
+    for i in range(5)
+]
+_rw_mesh_h = [
+    box(0.58, 0.016, 0.016) | rot(0, 0, -28) | move( 0.894, -0.145, 0.82 + i * 0.22)
+    for i in range(5)
+]
+wind_mesh_grid = (
+    _c_mesh_v | add(_c_mesh_h)
+    | add(_lw_mesh_v) | add(_rw_mesh_v)
+    | add(_lw_mesh_h) | add(_rw_mesh_h)
+    | m_mesh()
+)
+
+# 4. Lower canvas wind-skirt panels (blocking deck-level crosswind)
+_canvas_c  = box(1.18, 0.028, 0.48, at=(0.0, 0.0, 0.40)) | bevel("all", 0.008, segs=1)
+_canvas_lw = box(0.56, 0.028, 0.48) | rot(0, 0,  28) | move(-0.894, -0.145, 0.40)
+_canvas_rw = box(0.56, 0.028, 0.48) | rot(0, 0, -28) | move( 0.894, -0.145, 0.40)
+canvas_skirt = _canvas_c | add(_canvas_lw) | add(_canvas_rw) | m_canvas()
+
+# 5. Brass hinge knuckles & anchor bolts
+_hinges = [
+    cyl(0.024, 0.11, segs=8, at=(sx * 0.62, 0.0, hz))
+    for sx in [-1, 1] for hz in [0.40, 1.00, 1.62]
+]
+_bolts = [
+    cyl(0.014, 0.028, segs=6, at=(bx, by, 0.055))
+    for bx, by in [
+        (-0.62, 0.16), (-0.62, -0.32), (0.62, 0.16), (0.62, -0.32),
+        (-1.16, -0.05), (-1.16, -0.46), (1.16, -0.05), (1.16, -0.46)
+    ]
+]
+brass_fittings = _hinges | add(_bolts) | m_brass()

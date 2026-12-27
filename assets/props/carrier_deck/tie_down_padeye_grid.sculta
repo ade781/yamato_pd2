@@ -1,0 +1,92 @@
+# Carrier Deck Tie-Down Padeye Grid Plate (2.40m x 2.40m x 0.08m)
+# Grounded at z=0.0, Z-up, +Y forward
+
+kure_grey    = (0.28, 0.32, 0.35)
+armor_grey   = (0.22, 0.25, 0.28)
+dark_iron    = (0.12, 0.14, 0.16)
+brass_col    = (0.76, 0.58, 0.24)
+hazard_yel   = (0.86, 0.67, 0.12)
+
+# Heavy base deck plate with beveled outer frame skirt
+_base_slab = box(2.36, 2.36, 0.042, at=(0.0, 0.0, 0.021)) | bevel("all", 0.008, segs=1)
+_outer_rim = [
+    box(2.42, 0.06, 0.056, at=(0.0, sy * 1.18, 0.028)) for sy in [-1, 1]
+] + [
+    box(0.06, 2.30, 0.056, at=(sx * 1.18, 0.0, 0.028)) for sx in [-1, 1]
+]
+# Drainage / grid channel ribs forming 3x3 bays
+_grid_ribs_x = [
+    box(0.045, 2.30, 0.050, at=(rx, 0.0, 0.025)) for rx in [-0.36, 0.36]
+]
+_grid_ribs_y = [
+    box(2.30, 0.045, 0.050, at=(0.0, ry, 0.025)) for ry in [-0.36, 0.36]
+]
+# Anti-slip tread bars across each bay
+_treads = [
+    box(0.56, 0.018, 0.048, at=(bx, by + dy, 0.024))
+    for bx in [-0.72, 0.0, 0.72]
+    for by in [-0.72, 0.0, 0.72]
+    for dy in [-0.24, 0.24]
+]
+# Corner anchor flange tabs
+_corner_tabs = [
+    box(0.22, 0.22, 0.032, at=(sx * 1.12, sy * 1.12, 0.016))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+deck_plate = _base_slab | add(_outer_rim) | add(_grid_ribs_x) | add(_grid_ribs_y) | add(_treads) | add(_corner_tabs) | align_z0() | mat("kure_naval_grey", color=kure_grey, metallic=0.58, roughness=0.56)
+
+# 3x3 recessed padeye cup collars & dark inner wells
+_pts = [-0.72, 0.0, 0.72]
+_cups = [
+    cyl(0.115, 0.060, segs=20, z0=0.0, at=(px, py, 0.0))
+    for px in _pts for py in _pts
+]
+_cup_rings = [
+    torus(0.105, 0.018, segs=20, rings=10, at=(px, py, 0.054))
+    for px in _pts for py in _pts
+]
+padeye_cups = _cups | add(_cup_rings) | align_z0() | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.50)
+
+# Recessed dark wells & forged cross-pin tie-down bars (45 deg alternating pattern)
+_wells = [
+    cyl(0.082, 0.063, segs=16, z0=0.0, at=(px, py, 0.0))
+    for px in _pts for py in _pts
+]
+_cross_bars = [
+    box(0.175, 0.026, 0.028) | rot(0, 0, 45 if ((ix + iy) % 2 == 0) else -45) | move(_pts[ix], _pts[iy], 0.058)
+    for ix in [0, 1, 2] for iy in [0, 1, 2]
+]
+_bar_lugs = [
+    box(0.036, 0.036, 0.044) | rot(0, 0, 45 if ((ix + iy) % 2 == 0) else -45) | move(_pts[ix] + (0.062 if ((ix + iy) % 2 == 0) else -0.062) * 0.707, _pts[iy] + 0.062 * 0.707, 0.054)
+    for ix in [0, 1, 2] for iy in [0, 1, 2]
+]
+_bar_lugs2 = [
+    box(0.036, 0.036, 0.044) | rot(0, 0, 45 if ((ix + iy) % 2 == 0) else -45) | move(_pts[ix] - (0.062 if ((ix + iy) % 2 == 0) else -0.062) * 0.707, _pts[iy] - 0.062 * 0.707, 0.054)
+    for ix in [0, 1, 2] for iy in [0, 1, 2]
+]
+padeye_bars = _wells | add(_cross_bars) | add(_bar_lugs) | add(_bar_lugs2) | mat("forged_anchor_iron", color=dark_iron, metallic=0.80, roughness=0.42)
+
+# High-visibility painted yellow marker rings around each padeye cup
+_yel_rings = [
+    torus(0.132, 0.012, segs=20, rings=8, at=(px, py, 0.044))
+    for px in _pts for py in _pts
+]
+# Corner stencil ticks (+Y forward indicator bar)
+_fwd_arrow = box(0.42, 0.045, 0.008, at=(0.0, 1.06, 0.046))
+hazard_rings = _yel_rings | add(_fwd_arrow) | mat("hazard_yellow", color=hazard_yel, metallic=0.10, roughness=0.62)
+
+# Perimeter hex anchor bolts & brass inspection plaque
+_bolt_pos = [
+    (sx * 1.18, sy * 1.18) for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    (sx * 1.18, 0.0) for sx in [-1, 1]
+] + [
+    (0.0, sy * 1.18) for sy in [-1, 1]
+] + [
+    (sx * 0.62, sy * 1.18) for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    (sx * 1.18, sy * 0.62) for sx in [-1, 1] for sy in [-1, 1]
+]
+_bolts = [cyl(0.018, 0.020, segs=6, z0=0.052, at=(bx, by, 0.0)) for (bx, by) in _bolt_pos]
+_plaque = box(0.18, 0.08, 0.010, at=(0.94, 1.04, 0.046))
+corner_bolts = _bolts | add(_plaque) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.30)

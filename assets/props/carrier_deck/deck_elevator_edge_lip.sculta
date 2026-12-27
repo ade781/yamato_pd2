@@ -1,0 +1,105 @@
+# Modular Carrier Flight-Deck Elevator Safety Edge Lip (~4.0m W x 0.86m D x 0.32m H)
+# Grounded at z=0.0, open elevator shaft drop edge facing +Y
+
+def m_kure_grey(m) = m | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.62, roughness=0.52)
+def m_armor_dark(m) = m | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.68, roughness=0.48)
+def m_iron(m) = m | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.80, roughness=0.44)
+def m_brass(m) = m | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_yellow(m) = m | mat("hazard_yellow", color=(0.82, 0.66, 0.12), metallic=0.12, roughness=0.58)
+def m_black(m) = m | mat("boot_topping_dark", color=(0.10, 0.11, 0.12), metallic=0.18, roughness=0.66)
+
+# Base welded deck tie-down skirt flange grounded at z=0.0
+_base_plate = box(4.00, 0.86, 0.045, at=(0.0, 0.0, 0.0225)) | bevel("all", 0.006, segs=1)
+_base_bolts = [
+    cyl(0.020, 0.028, segs=6, z0=0.040, at=(bx, -0.36, 0.0))
+    for bx in [-1.80, -1.20, -0.60, 0.0, 0.60, 1.20, 1.80]
+]
+
+# Main sloped anti-trip steel curb profile extruded along X [-1.98, 1.98]
+# Start in (X_height, Y_depth) and rotate (0, -90, 0) -> X'=Z, Y'=Y, Z'=X
+_curb_body = extrude2d([
+    (0.042, -0.38),
+    (0.095, -0.38),
+    (0.245, -0.02),
+    (0.245,  0.34),
+    (0.042,  0.34),
+], -1.98, 1.98) | rot(0, -90, 0)
+
+# Heavy overhanging shaft-side vertical lip beam at +Y
+_lip_beam = box(4.00, 0.12, 0.28, at=(0.0, 0.35, 0.14)) | bevel("all", 0.010, segs=1)
+
+# Vertical stiffening gusset ribs on the +Y shaft face
+_shaft_ribs = [
+    box(0.065, 0.065, 0.22, at=(rx, 0.41, 0.14))
+    for rx in [-1.65, -1.10, -0.55, 0.0, 0.55, 1.10, 1.65]
+]
+
+# Side end-cap interlock flanges for modular tiling along X
+_end_caps = [
+    box(0.06, 0.80, 0.24, at=(sx * 1.97, -0.02, 0.12)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1]
+]
+
+lip_frame = _base_plate | add(_base_bolts) | add(_curb_body) | add(_lip_beam) | add(_shaft_ribs) | add(_end_caps) | m_kure_grey()
+
+# Alternating yellow & black safety warning stripes along top flat curb and +Y face
+_stripe_xs_y = [-1.60, -0.80, 0.0, 0.80, 1.60]
+_stripe_xs_k = [-1.20, -0.40, 0.40, 1.20]
+
+_top_yellow = [
+    box(0.40, 0.30, 0.018, at=(sx, 0.18, 0.256)) | bevel("all", 0.003, segs=1)
+    for sx in _stripe_xs_y
+]
+_face_yellow = [
+    box(0.40, 0.018, 0.16, at=(sx, 0.414, 0.175))
+    for sx in _stripe_xs_y
+]
+_slope_yellow = [
+    box(0.36, 0.28, 0.014) | rot(22.6, 0, 0) | move(sx, -0.18, 0.188)
+    for sx in _stripe_xs_y
+]
+
+_top_black = [
+    box(0.40, 0.30, 0.018, at=(sx, 0.18, 0.256)) | bevel("all", 0.003, segs=1)
+    for sx in _stripe_xs_k
+]
+_face_black = [
+    box(0.40, 0.018, 0.16, at=(sx, 0.414, 0.175))
+    for sx in _stripe_xs_k
+]
+_slope_black = [
+    box(0.36, 0.28, 0.014) | rot(22.6, 0, 0) | move(sx, -0.18, 0.188)
+    for sx in _stripe_xs_k
+]
+
+hazard_yellow = _top_yellow | add(_face_yellow) | add(_slope_yellow) | m_yellow()
+hazard_black = _top_black | add(_face_black) | add(_slope_black) | m_black()
+
+# Forged-iron anti-roll wheel chock cleats & recessed lifting rings
+_cleats = [
+    box(0.18, 0.12, 0.055, at=(cx, 0.18, 0.292)) | bevel("all", 0.006, segs=1)
+    for cx in [-1.40, 0.0, 1.40]
+]
+_rubber_bumpers = [
+    box(0.34, 0.048, 0.095, at=(bx, 0.434, 0.09)) | bevel("all", 0.008, segs=1)
+    for bx in [-1.375, -0.275, 0.275, 1.375]
+]
+guard_cleats = _cleats | add(_rubber_bumpers) | m_iron()
+
+# Flush brass deck edge marker lamps / guide bosses
+_marker_bezels = [
+    cyl(0.052, 0.022, segs=14, z0=0.252, at=(mx, 0.06, 0.0))
+    for mx in [-1.82, -0.60, 0.60, 1.82]
+]
+_guide_pins = [
+    cyl(0.026, 0.085, segs=12, z0=0.245, at=(sx * 1.92, 0.32, 0.0))
+    for sx in [-1, 1]
+]
+brass_markers = _marker_bezels | add(_guide_pins) | m_brass()
+
+# Dark deck drain channel strips along -Y seam
+_drain_strip = box(3.96, 0.06, 0.016, at=(0.0, -0.31, 0.068))
+drain_channel = _drain_strip | m_armor_dark()
+
+lip_frame = lip_frame | align_z0()
+assert grounded(lip_frame, z=0.0), "elevator edge lip must sit on z=0"

@@ -216,7 +216,7 @@
 ---
 
 ## Fase 17 — Aircraft Hangar & Carrier Deck Equipment *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/carrier_deck/`
 - **Node Animasi Wajib:** `crane_boom`, `wheel_fl/fr/rl/rr`, `propeller`, `door_hinge`, `hatch_lid`, `yaw_pivot`.
 - **Aset (10 grup × 5):**
@@ -342,4 +342,5 @@
 | `2026-12-27T11:37Z` | Fase 13 | `49/50 OK, 1 SKIP` | 49 vegetasi, tebing & medan `assets/island_nature/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview; `tall_grass_tuft_group.sculta` SKIPPED karena coplanar boolean setelah 2× retry) | `7395a35` |
 | `2026-12-27T11:56Z` | Fase 14 | `50/50 OK` | 50 rintangan laut, ranjau, ponton & properti pantai `assets/props/sea_obstacles/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `7fb2b41` |
 | `2026-12-27T12:15Z` | Fase 15 | `50/50 OK` | 50 infrastruktur berat galangan & drydock `assets/shipyard_heavy/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `977128d` |
-| `2026-12-27T12:38Z` | Fase 16 | `50/50 OK` | 50 aset amunisi, peluru, torpedo & bom laut `assets/props/naval_ordnance/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-16` |
+| `2026-12-27T12:38Z` | Fase 16 | `50/50 OK` | 50 aset amunisi, peluru, torpedo & bom laut `assets/props/naval_ordnance/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3623b07` |
+| `2026-12-27T12:58Z` | Fase 17 | `50/50 OK` | 50 peralatan hanggar & dek terbang `assets/props/carrier_deck/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-17` |

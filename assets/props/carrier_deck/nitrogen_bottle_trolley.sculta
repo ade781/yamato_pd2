@@ -1,0 +1,110 @@
+# High-Pressure Nitrogen Bottle Trolley (Hydraulic Servicing)
+# Dimensions: ~0.62m W x ~0.92m D x ~1.34m H
+# Z-up, +Y forward, grounded at z = 0.0
+# Animated nodes: wheel_rl, wheel_rr
+
+units("m")
+
+def m_n2(g)     = g | mat("nitrogen_olive",     color=(0.30, 0.36, 0.28), metallic=0.38, roughness=0.44)
+def m_band(g)   = g | mat("hazard_yellow",      color=(0.76, 0.62, 0.16), metallic=0.22, roughness=0.46)
+def m_frame(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_rubber(g) = g | mat("tire_rubber",        color=(0.09, 0.09, 0.10), metallic=0.04, roughness=0.82)
+def m_dial(g)   = g | mat("gauge_face",         color=(0.86, 0.84, 0.78), metallic=0.05, roughness=0.35)
+
+# 1. Four-point heavy welded steel trolley frame (grounded on rear wheels r=0.14 & front casters r=0.07)
+_deck_plate = box(0.46, 0.62, 0.022, at=(0.0, 0.04, 0.09)) | bevel("all", 0.003, segs=1)
+_deck_rail_l = box(0.032, 0.64, 0.048, at=(-0.225, 0.04, 0.105)) | bevel("all", 0.002, segs=1)
+_deck_rail_r = box(0.032, 0.64, 0.048, at=(0.225, 0.04, 0.105)) | bevel("all", 0.002, segs=1)
+_deck_rail_f = box(0.48, 0.032, 0.048, at=(0.0, 0.345, 0.105)) | bevel("all", 0.002, segs=1)
+_deck_rail_b = box(0.48, 0.032, 0.048, at=(0.0, -0.265, 0.105)) | bevel("all", 0.002, segs=1)
+
+# Bottle well ring welded to deck
+_well_ring = cyl(0.145, 0.075, segs=22, z0=0.095, at=(0.0, 0.10, 0.0))
+
+# Vertical rear A-frame & push handle
+_upright_l = cyl(0.017, 0.96, segs=10, z0=0.10, at=(-0.20, -0.21, 0.0))
+_upright_r = cyl(0.017, 0.96, segs=10, z0=0.10, at=(0.20, -0.21, 0.0))
+_brace_l = tube([(-0.20, -0.21, 0.68), (-0.20, 0.24, 0.11)], r=0.014, segs=8)
+_brace_r = tube([(0.20, -0.21, 0.68), (0.20, 0.24, 0.11)], r=0.014, segs=8)
+_handle_arm_l = tube([(-0.20, -0.21, 1.04), (-0.20, -0.40, 1.12)], r=0.016, segs=10)
+_handle_arm_r = tube([(0.20, -0.21, 1.04), (0.20, -0.40, 1.12)], r=0.016, segs=10)
+_handle_bar = cyl(0.016, 0.42, segs=12, axis=x, at=(0.0, -0.40, 1.12))
+
+# Wrench & hydraulic adapter tool tray behind upright
+_tool_tray = box(0.38, 0.18, 0.018, at=(0.0, -0.29, 0.66)) | bevel("all", 0.002, segs=1)
+_tray_lip_f = box(0.38, 0.014, 0.055, at=(0.0, -0.205, 0.685))
+_tray_lip_b = box(0.38, 0.014, 0.055, at=(0.0, -0.375, 0.685))
+_tray_lip_l = box(0.014, 0.18, 0.055, at=(-0.185, -0.29, 0.685))
+_tray_lip_r = box(0.014, 0.18, 0.055, at=(0.185, -0.29, 0.685))
+
+# Collar clamp holding nitrogen bottle tightly at z=0.72
+_clamp_ring = torus(0.132, 0.014, segs=26, rings=10) | move(0.0, 0.10, 0.72)
+_clamp_tie_l = tube([(-0.20, -0.21, 0.72), (-0.12, 0.04, 0.72)], r=0.012, segs=8)
+_clamp_tie_r = tube([(0.20, -0.21, 0.72), (0.12, 0.04, 0.72)], r=0.012, segs=8)
+
+# Front twin fixed casters (resting cleanly at z=0.0)
+def make_caster(cx) = (box(0.052, 0.056, 0.055, at=(cx, 0.28, 0.068)) | m_iron()) | add(cyl(0.055, 0.030, segs=16, axis=x, at=(cx, 0.28, 0.055)) | m_rubber())
+
+_casters = make_caster(-0.16) | add(make_caster(0.16))
+_rear_axle = cyl(0.016, 0.62, segs=12, axis=x, at=(0.0, -0.18, 0.14))
+_axle_brkt_l = box(0.030, 0.08, 0.065, at=(-0.21, -0.18, 0.115))
+_axle_brkt_r = box(0.030, 0.08, 0.065, at=(0.21, -0.18, 0.115))
+
+_frame_all = (
+    _deck_plate | add(_deck_rail_l) | add(_deck_rail_r) | add(_deck_rail_f) | add(_deck_rail_b)
+    | add(_well_ring)
+    | add(_upright_l) | add(_upright_r) | add(_brace_l) | add(_brace_r)
+    | add(_handle_arm_l) | add(_handle_arm_r) | add(_handle_bar)
+    | add(_tool_tray) | add(_tray_lip_f) | add(_tray_lip_b) | add(_tray_lip_l) | add(_tray_lip_r)
+    | add(_clamp_ring) | add(_clamp_tie_l) | add(_clamp_tie_r)
+    | add(_axle_brkt_l) | add(_axle_brkt_r)
+    | m_frame()
+)
+
+# 2. Tall nitrogen gas cylinder with yellow identification shoulder band
+_cyl_body = cyl(0.125, 0.88, segs=26, z0=0.10, at=(0.0, 0.10, 0.0))
+_cyl_band = cyl(0.127, 0.11, segs=26, z0=0.80, at=(0.0, 0.10, 0.0)) | m_band()
+_cyl_shldr = cone(0.125, 0.072, 0.13, segs=24, z0=0.98, at=(0.0, 0.10, 0.0))
+_cyl_dome = sphere(0.072, segs=18) | move(0.0, 0.10, 1.11)
+_cyl_neck = cyl(0.036, 0.075, segs=16, z0=1.14, at=(0.0, 0.10, 0.0))
+_bottle = (_cyl_body | add(_cyl_shldr) | add(_cyl_dome) | add(_cyl_neck) | m_n2()) | add(_cyl_band)
+
+# Protective valve cage collar around neck
+_guard_ring = torus(0.068, 0.009, segs=20, rings=8) | move(0.0, 0.10, 1.27)
+_guard_post_l = cyl(0.008, 0.14, segs=8, z0=1.135, at=(-0.068, 0.10, 0.0))
+_guard_post_r = cyl(0.008, 0.14, segs=8, z0=1.135, at=(0.068, 0.10, 0.0))
+_iron_all = _rear_axle | add(_guard_ring) | add(_guard_post_l) | add(_guard_post_r) | m_iron()
+
+# Dual-stage brass regulator & twin gauges
+_valve = cyl(0.018, 0.09, segs=12, z0=1.20, at=(0.0, 0.10, 0.0))
+_valve_knob = cyl(0.032, 0.018, segs=12, z0=1.29, at=(0.0, 0.10, 0.0))
+_reg = cyl(0.036, 0.065, segs=16, axis=y, at=(0.0, 0.165, 1.23))
+_g_stem_l = cyl(0.007, 0.06, segs=8, z0=1.235, at=(-0.045, 0.175, 0.0))
+_g_stem_r = cyl(0.007, 0.06, segs=8, z0=1.235, at=(0.045, 0.175, 0.0))
+_g_l = cyl(0.030, 0.018, segs=16, axis=y, at=(-0.045, 0.175, 1.30))
+_g_r = cyl(0.030, 0.018, segs=16, axis=y, at=(0.045, 0.175, 1.30))
+_hose_fit = cyl(0.011, 0.042, segs=10, axis=x, at=(0.048, 0.175, 1.23))
+_brass_all = _valve | add(_valve_knob) | add(_reg) | add(_g_stem_l) | add(_g_stem_r) | add(_g_l) | add(_g_r) | add(_hose_fit) | m_brass()
+
+_dials = (
+    cyl(0.023, 0.006, segs=14, axis=y, at=(-0.045, 0.185, 1.30))
+    | add(cyl(0.023, 0.006, segs=14, axis=y, at=(0.045, 0.185, 1.30)))
+    | m_dial()
+)
+
+# High-pressure servicing hose coiled on right frame hook
+_h_hook = torus(0.048, 0.009, segs=18, rings=8) | rot(90, 0, 0) | move(0.24, -0.05, 0.68) | m_frame()
+_hose_1 = torus(0.115, 0.011, segs=24, rings=10) | rot(0, 90, 0) | move(0.255, -0.04, 0.56)
+_hose_2 = torus(0.108, 0.011, segs=24, rings=10) | rot(0, 90, 0) | move(0.275, -0.05, 0.55)
+_hose_lead = tube([(0.068, 0.175, 1.23), (0.20, 0.14, 1.05), (0.255, 0.04, 0.67)], r=0.010, segs=8)
+_rubber_all = _hose_1 | add(_hose_2) | add(_hose_lead) | m_rubber()
+
+trolley_body = _frame_all | add(_casters) | add(_bottle) | add(_iron_all) | add(_brass_all) | add(_dials) | add(_h_hook) | add(_rubber_all)
+
+# 3. Animated rear main wheels (r=0.14 touching z=0.0)
+def make_wheel(wx) = (torus(0.112, 0.028, segs=28, rings=12) | rot(0, 90, 0) | move(wx, -0.18, 0.14) | m_rubber()) | add((cyl(0.092, 0.044, segs=20, axis=x, at=(wx, -0.18, 0.14)) | add(cyl(0.032, 0.068, segs=14, axis=x, at=(wx, -0.18, 0.14))) | add(cyl(0.018, 0.078, segs=8, axis=x, at=(wx, -0.18, 0.14))) | m_iron()))
+
+wheel_rl = make_wheel(-0.29)
+wheel_rr = make_wheel(0.29)

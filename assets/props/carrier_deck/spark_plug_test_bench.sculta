@@ -1,0 +1,134 @@
+# Aviation Spark Plug Test Bench with Tool Rack & Pressure Gauges
+# Dimensions: ~1.52m (X) x ~0.82m (Y) x ~1.52m (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: pump_lever
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.40, 0.27, 0.16), metallic=0.05, roughness=0.76)
+def m_dial(g)   = g | mat("gauge_dial_cream",   color=(0.86, 0.84, 0.76), metallic=0.04, roughness=0.60)
+def m_ceramic(g)= g | mat("spark_ceramic",      color=(0.88, 0.88, 0.85), metallic=0.05, roughness=0.25)
+def m_red(g)    = g | mat("handle_red",         color=(0.66, 0.18, 0.14), metallic=0.12, roughness=0.55)
+
+# 1. Grounded heavy steel-framed workbench with thick wood top, lower shelf & raised instrument backboard
+_feet = [
+    box(0.12, 0.12, 0.025, at=(sx * 0.68, sy * 0.32, 0.0125))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    box(0.065, 0.065, 0.82, at=(sx * 0.68, sy * 0.32, 0.435)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_lower_shelf = box(1.36, 0.66, 0.036, at=(0.0, 0.0, 0.24)) | bevel("all", 0.005, segs=1)
+_shelf_lip_f = box(1.38, 0.026, 0.055, at=(0.0, 0.32, 0.265))
+_shelf_lip_b = box(1.38, 0.026, 0.055, at=(0.0, -0.32, 0.265))
+_apron_f = box(1.34, 0.04, 0.12, at=(0.0, 0.31, 0.76))
+_apron_b = box(1.34, 0.04, 0.12, at=(0.0, -0.31, 0.76))
+_apron_l = box(0.04, 0.62, 0.12, at=(-0.66, 0.0, 0.76))
+_apron_r = box(0.04, 0.62, 0.12, at=(0.66, 0.0, 0.76))
+
+# Hardwood butcher-block tabletop
+_tabletop = box(1.50, 0.78, 0.06, at=(0.0, 0.0, 0.865)) | bevel("all", 0.008, segs=1)
+
+# Raised rear steel instrument backboard & top protective visor hood
+_back_posts = [
+    box(0.05, 0.05, 0.62, at=(sx * 0.68, -0.33, 1.20))
+    for sx in [-1, 1]
+]
+_backboard = box(1.42, 0.045, 0.56, at=(0.0, -0.32, 1.18)) | bevel("all", 0.006, segs=1)
+_top_visor = box(1.46, 0.22, 0.036, at=(0.0, -0.23, 1.48)) | bevel("all", 0.006, segs=1)
+
+# Under-shelf spare parts box
+_parts_box = box(0.46, 0.38, 0.22, at=(-0.34, 0.0, 0.37)) | bevel("all", 0.008, segs=1)
+_air_tank = cyl(0.115, 0.56, segs=20, axis=x, at=(0.28, -0.02, 0.39))
+_tank_caps = [
+    sphere(0.115, segs=16) | move(0.28 + sx * 0.28, -0.02, 0.39)
+    for sx in [-1, 1]
+]
+
+bench_frame = (
+    (_feet | add(_legs) | add(_lower_shelf) | add(_shelf_lip_f) | add(_shelf_lip_b)
+     | add(_apron_f) | add(_apron_b) | add(_apron_l) | add(_apron_r)
+     | add(_back_posts) | add(_backboard) | add(_top_visor) | m_grey())
+    | add((_tabletop | m_wood()))
+    | add((_parts_box | m_armor()))
+    | add((_air_tank | add(_tank_caps) | m_iron()))
+)
+
+# 2. Spark plug pressure test chamber, twin analog gauges, piping, tool rack & ceramic spark plug tray
+_chamber_base = box(0.24, 0.22, 0.07, at=(-0.36, 0.02, 0.93)) | bevel("all", 0.006, segs=1)
+_chamber_cyl = cyl(0.088, 0.24, segs=20, z0=0.96, at=(-0.36, 0.02, 0.0))
+_chamber_cap = cyl(0.098, 0.045, segs=20, z0=1.20, at=(-0.36, 0.02, 0.0))
+_chamber_fins = [
+    cyl(0.104, 0.016, segs=20, z0=0.99 + i * 0.045, at=(-0.36, 0.02, 0.0))
+    for i in range(4)
+]
+_copper_pipe = tube([
+    (-0.36, -0.08, 1.08), (-0.36, -0.26, 1.08), (-0.22, -0.26, 1.24)
+], r=0.014, segs=8)
+_air_feed = tube([
+    (0.28, -0.14, 0.42), (0.28, -0.34, 0.42), (0.28, -0.34, 0.98), (-0.36, -0.34, 0.98)
+], r=0.014, segs=8)
+
+# Twin circular gauges on backboard facing +Y (Pressure & Continuity)
+_gauge_bezels = [
+    cyl(0.092, 0.036, segs=22, axis=y, at=(gx, -0.285, 1.24))
+    for gx in [-0.22, 0.12]
+]
+_gauge_faces = [
+    cyl(0.076, 0.016, segs=20, axis=y, at=(gx, -0.270, 1.24))
+    for gx in [-0.22, 0.12]
+]
+_gauge_needles = [
+    box(0.007, 0.012, 0.056, at=(0.0, 0.0, 0.022)) | rot(0, ang, 0) | move(gx, -0.259, 1.24)
+    for gx, ang in [(-0.22, -32), (0.12, 26)]
+]
+_valve_wheel = torus(0.042, 0.009, segs=16, rings=8) | rot(90, 0, 0) | move(-0.05, -0.24, 1.12)
+_valve_stem = cyl(0.012, 0.07, segs=8, axis=y, at=(-0.05, -0.27, 1.12))
+
+# Spare spark plug drilled hardwood tray holding 10 plugs (2 rows of 5)
+_plug_tray = box(0.36, 0.18, 0.045, at=(0.12, 0.12, 0.9175)) | bevel("all", 0.005, segs=1)
+_plug_hexes = [
+    cyl(0.016, 0.024, segs=6, z0=0.94, at=(-0.02 + ix * 0.07, 0.08 + iy * 0.08, 0.0))
+    for ix in range(5) for iy in range(2)
+]
+_plug_insulators = [
+    cyl(0.010, 0.052, segs=10, z0=0.962, at=(-0.02 + ix * 0.07, 0.08 + iy * 0.08, 0.0))
+    for ix in range(5) for iy in range(2)
+]
+
+# Right-side mounted tool rack bar with 4 wrenches & screwdrivers
+_tool_bar = box(0.36, 0.045, 0.045, at=(0.46, -0.275, 1.32))
+_tool_shafts = [
+    cyl(0.009, 0.22, segs=8, z0=1.10, at=(0.33 + i * 0.085, -0.255, 0.0))
+    for i in range(4)
+]
+_tool_handles = [
+    cyl(0.018, 0.095, segs=10, z0=1.30, at=(0.33 + i * 0.085, -0.255, 0.0))
+    for i in range(4)
+]
+
+test_rig = (
+    (_chamber_base | add(_chamber_cyl) | add(_chamber_cap) | add(_chamber_fins)
+     | add(_tool_bar) | add(_tool_shafts) | add(_plug_hexes) | add(_gauge_needles) | m_iron())
+    | add((_gauge_bezels | add(_copper_pipe) | add(_air_feed) | add(_valve_stem) | m_brass()))
+    | add((_gauge_faces | m_dial()))
+    | add((_valve_wheel | add(_tool_handles) | m_red()))
+    | add((_plug_tray | m_wood()))
+    | add((_plug_insulators | m_ceramic()))
+)
+
+# 3. Animated node: pump_lever (hand-pump / magneto crank lever beside chamber)
+_lever_pivot = cyl(0.028, 0.09, segs=12, axis=x, at=(-0.18, 0.06, 0.94))
+_lever_arm = tube([(-0.18, 0.06, 0.94), (-0.18, 0.22, 1.18)], r=0.012, segs=8)
+_lever_grip = cyl(0.022, 0.11, segs=10, axis=x, at=(-0.18, 0.22, 1.18))
+pump_lever = (
+    (_lever_pivot | add(_lever_arm) | m_iron())
+    | add((_lever_grip | m_red()))
+)
+
+assert grounded(bench_frame, z=0.0), "spark plug test bench must sit at z=0.0"

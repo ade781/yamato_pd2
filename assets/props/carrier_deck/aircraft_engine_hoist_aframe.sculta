@@ -1,0 +1,115 @@
+# ==============================================================================
+# A-Frame Radial Engine Hoist Gantry (aircraft_engine_hoist_aframe)
+# Rolling shipyard/hangar deck gantry for lifting radial aircraft engines
+# ~2.46m W x 1.44m D x 3.22m H | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.74, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.84, roughness=0.48)
+def m_rubber(g) = g | mat("rubber_tire",        color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.88)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.18, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.30)
+
+# Helper: heavy steel-rimmed caster wheel centered at (wx, wy, 0.095), bottom at z=0.0
+def _make_wheel(wx, wy) = (
+    cyl(0.095, 0.062, segs=20, axis=x, at=(wx, wy, 0.095)) | m_rubber()
+    | add(cyl(0.060, 0.068, segs=16, axis=x, at=(wx, wy, 0.095)) | m_iron())
+    | add(cyl(0.022, 0.082, segs=12, axis=x, at=(wx, wy, 0.095)) | m_brass())
+)
+
+wheel_fl = _make_wheel(-1.12,  0.58)
+wheel_fr = _make_wheel( 1.12,  0.58)
+wheel_rl = _make_wheel(-1.12, -0.58)
+wheel_rr = _make_wheel( 1.12, -0.58)
+
+# 1. Caster forks & longitudinal base skids
+_forks = [
+    box(0.096, 0.072, 0.13, at=(sx * 1.12, sy * 0.58, 0.16))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_fork_plates = [
+    box(0.14, 0.16, 0.024, at=(sx * 1.12, sy * 0.58, 0.228))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+_skid_l = box(0.12, 1.38, 0.11, at=(-1.12, 0.0, 0.295)) | bevel("all", 0.008, segs=1)
+_skid_r = box(0.12, 1.38, 0.11, at=( 1.12, 0.0, 0.295)) | bevel("all", 0.008, segs=1)
+
+# 2. Left & right A-frame gantry legs converging toward apex under I-beam
+def _aframe(sx) = (
+    tube([(sx * 1.12,  0.52, 0.34), (sx * 1.12,  0.04, 2.94)], r=0.048, segs=10)
+    | add(tube([(sx * 1.12, -0.52, 0.34), (sx * 1.12, -0.04, 2.94)], r=0.048, segs=10))
+    | add(box(0.095, 0.72, 0.065, at=(sx * 1.12, 0.0, 1.18)))
+    | add(box(0.095, 0.48, 0.060, at=(sx * 1.12, 0.0, 2.02)))
+    | add(box(0.14, 0.32, 0.26, at=(sx * 1.12, 0.0, 2.86)))
+)
+
+# Angled upper knee gusset braces connecting legs to overhead beam
+_knee_l = tube([(-1.12, 0.0, 2.38), (-0.64, 0.0, 2.92)], r=0.032, segs=8)
+_knee_r = tube([( 1.12, 0.0, 2.38), ( 0.64, 0.0, 2.92)], r=0.032, segs=8)
+
+# 3. Overhead horizontal I-beam lifting rail + yellow hazard end-stops
+_beam_web = box(2.44, 0.042, 0.24, at=(0.0, 0.0, 3.06))
+_beam_top = box(2.46, 0.16,  0.036, at=(0.0, 0.0, 3.19)) | bevel("all", 0.004, segs=1)
+_beam_bot = box(2.46, 0.16,  0.036, at=(0.0, 0.0, 2.93)) | bevel("all", 0.004, segs=1)
+_stop_l   = box(0.04, 0.20,  0.28, at=(-1.23, 0.0, 3.06)) | m_yellow()
+_stop_r   = box(0.04, 0.20,  0.28, at=( 1.23, 0.0, 3.06)) | m_yellow()
+
+gantry_frame = (
+    _skid_l | add(_skid_r)
+    | add(_aframe(-1)) | add(_aframe(1))
+    | add(_knee_l) | add(_knee_r)
+    | add(_beam_web) | add(_beam_top) | add(_beam_bot) | m_grey()
+    | add(_forks | add(_fork_plates) | m_iron())
+    | add(_stop_l) | add(_stop_r)
+)
+
+# 4. Rolling trolley carriage, differential chain block & lifting hook
+_tr_plate_f = box(0.32, 0.028, 0.24, at=(0.0,  0.11, 2.94)) | m_armor()
+_tr_plate_b = box(0.32, 0.028, 0.24, at=(0.0, -0.11, 2.94)) | m_armor()
+_tr_pin     = cyl(0.024, 0.28, segs=10, axis=y, at=(0.0, 0.0, 2.83)) | m_iron()
+_tr_rollers = [
+    cyl(0.042, 0.04, segs=14, axis=y, at=(sx * 0.11, sy * 0.075, 2.98)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Differential chain hoist drum housing
+_hoist_body  = cyl(0.15, 0.22, segs=20, axis=y, at=(0.0, 0.0, 2.60)) | m_armor()
+_hoist_cover = cyl(0.16, 0.045, segs=20, axis=y, at=(0.0, 0.11, 2.60)) | m_yellow()
+_hoist_gear  = cyl(0.13, 0.04, segs=18, axis=y, at=(0.0, -0.11, 2.60)) | m_brass()
+_hoist_hanger = box(0.06, 0.08, 0.16, at=(0.0, 0.0, 2.76)) | m_iron()
+
+# Twin vertical load chains descending to lifting crossbar & forged hook
+_chain_l = tube([(-0.045, 0.0, 2.48), (-0.045, 0.0, 1.56)], r=0.013, segs=8) | m_iron()
+_chain_r = tube([( 0.045, 0.0, 2.48), ( 0.045, 0.0, 1.56)], r=0.013, segs=8) | m_iron()
+_pull_chain = tube([
+    (0.14, 0.09, 2.58),
+    (0.18, 0.09, 1.72),
+    (0.14, 0.09, 1.18),
+    (0.10, 0.09, 1.72),
+    (0.12, 0.09, 2.58),
+], r=0.008, segs=6) | m_iron()
+
+# Lower pulley block & heavy forged swivel engine hook
+_hook_blk = box(0.14, 0.09, 0.16, at=(0.0, 0.0, 1.52)) | bevel("all", 0.012, segs=1) | m_yellow()
+_hook_shank = cyl(0.022, 0.10, segs=10, at=(0.0, 0.0, 1.40)) | m_iron()
+_hook_arc = tube([
+    (0.0, 0.0, 1.36),
+    (0.065, 0.0, 1.29),
+    (0.048, 0.0, 1.17),
+    (-0.042, 0.0, 1.15),
+    (-0.082, 0.0, 1.23),
+    (-0.056, 0.0, 1.30),
+], r=0.018, segs=10) | m_iron()
+
+hoist_trolley_and_chain = (
+    _tr_plate_f | add(_tr_plate_b) | add(_tr_pin) | add(_tr_rollers)
+    | add(_hoist_body) | add(_hoist_cover) | add(_hoist_gear) | add(_hoist_hanger)
+    | add(_chain_l) | add(_chain_r) | add(_pull_chain)
+    | add(_hook_blk) | add(_hook_shank) | add(_hook_arc)
+)

@@ -1,0 +1,112 @@
+# ==============================================================================
+# Lightweight Aircraft Cockpit Boarding Ladder (aircraft_boarding_ladder)
+# Steel tubular frame with teak wood non-slip step treads & fuselage bumper pads
+# ~0.64m W x 1.26m D x 2.38m H | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.66, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.48, 0.34, 0.20), metallic=0.04, roughness=0.74)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.50, 0.45, 0.34), metallic=0.04, roughness=0.86)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.16, roughness=0.48)
+
+# Main inclined climbing side rails: bottom (-0.54, 0.02) up to top platform (0.28, 2.00)
+_y0 = -0.54
+_z0 =  0.02
+_y1 =  0.28
+_z1 =  2.00
+
+_rail_l = tube([(-0.27, _y0, _z0), (-0.27, _y1, _z1)], r=0.022, segs=10)
+_rail_r = tube([( 0.27, _y0, _z0), ( 0.27, _y1, _z1)], r=0.022, segs=10)
+
+# Vertical rear support legs under top platform (classic aircraft rolling/deck boarding ladder)
+_ly = _y1 + 0.06
+_leg_l = tube([(-0.27, _ly, _z1), (-0.27, _ly, 0.02)], r=0.022, segs=10)
+_leg_r = tube([( 0.27, _ly, _z1), ( 0.27, _ly, 0.02)], r=0.022, segs=10)
+
+# Exact mid-height rails intersection helper
+def _ry(z) = _y0 + (_y1 - _y0) * ((z - _z0) / (_z1 - _z0))
+
+# Horizontal side ties & rear cross braces (every joint lands squarely on the legs/rails)
+_tie_lo_l = tube([(-0.27, _ry(0.36), 0.36), (-0.27, _ly, 0.36)], r=0.015, segs=8)
+_tie_lo_r = tube([( 0.27, _ry(0.36), 0.36), ( 0.27, _ly, 0.36)], r=0.015, segs=8)
+_tie_mi_l = tube([(-0.27, _ry(1.12), 1.12), (-0.27, _ly, 1.12)], r=0.015, segs=8)
+_tie_mi_r = tube([( 0.27, _ry(1.12), 1.12), ( 0.27, _ly, 1.12)], r=0.015, segs=8)
+
+_brace_low = cyl(0.016, 0.56, segs=10, axis=x, at=(0.0, _ly, 0.36))
+_brace_mid = cyl(0.016, 0.56, segs=10, axis=x, at=(0.0, _ly, 1.12))
+_diag_back_1 = tube([(-0.27, _ly, 0.36), ( 0.27, _ly, 1.12)], r=0.012, segs=8)
+_diag_back_2 = tube([( 0.27, _ly, 1.12), (-0.27, _ly, 1.88)], r=0.012, segs=8)
+
+# Grounded non-slip steel foot pads at all 4 leg bottoms (z=0.0)
+_feet = [
+    box(0.095, 0.11, 0.024, at=(sx * 0.27, fy, 0.012))
+    for sx in [-1, 1] for fy in [_y0, _ly]
+]
+
+# Top padded fuselage rest hooks extending slightly forward (+Y)
+_hook_l = tube([
+    (-0.27, _ly, _z1),
+    (-0.27, _ly + 0.22, _z1 + 0.02),
+    (-0.27, _ly + 0.30, _z1 - 0.10),
+], r=0.020, segs=10)
+_hook_r = tube([
+    ( 0.27, _ly, _z1),
+    ( 0.27, _ly + 0.22, _z1 + 0.02),
+    ( 0.27, _ly + 0.30, _z1 - 0.10),
+], r=0.020, segs=10)
+
+_bumper_l = cyl(0.032, 0.16, segs=12, axis=y, at=(-0.27, _ly + 0.18, _z1 + 0.02)) | m_canvas()
+_bumper_r = cyl(0.032, 0.16, segs=12, axis=y, at=( 0.27, _ly + 0.18, _z1 + 0.02)) | m_canvas()
+
+# Tubular side safety handrails attached cleanly to climbing rails & vertical legs
+_hand_l = tube([
+    (-0.27, _ry(0.86), 0.86),
+    (-0.27, _ry(0.86) - 0.02, 1.32),
+    (-0.27, _y1, 2.34),
+    (-0.27, _ly, 2.34),
+    (-0.27, _ly, _z1),
+], r=0.015, segs=8)
+_hand_r = tube([
+    ( 0.27, _ry(0.86), 0.86),
+    ( 0.27, _ry(0.86) - 0.02, 1.32),
+    ( 0.27, _y1, 2.34),
+    ( 0.27, _ly, 2.34),
+    ( 0.27, _ly, _z1),
+], r=0.015, segs=8)
+
+ladder_frame = (
+    _rail_l | add(_rail_r) | add(_leg_l) | add(_leg_r)
+    | add(_tie_lo_l) | add(_tie_lo_r) | add(_tie_mi_l) | add(_tie_mi_r)
+    | add(_brace_low) | add(_brace_mid) | add(_diag_back_1) | add(_diag_back_2)
+    | add(_hook_l) | add(_hook_r) | add(_hand_l) | add(_hand_r) | m_grey()
+    | add(_feet | m_iron())
+    | add(_bumper_l) | add(_bumper_r)
+)
+
+# 7 teak wood step treads with steel angle mounting brackets
+def _step_y(i) = _y0 + (_y1 - _y0) * ((i + 1) / 8.0)
+def _step_z(i) = _z0 + (_z1 - _z0) * ((i + 1) / 8.0)
+
+_treads = [
+    box(0.52, 0.145, 0.030, at=(0.0, _step_y(i) + 0.01, _step_z(i))) | bevel("all", 0.004, segs=1)
+    for i in range(7)
+]
+_top_plat = box(0.54, 0.28, 0.032, at=(0.0, _y1 - 0.06, _z1)) | bevel("all", 0.004, segs=1)
+_top_edge = box(0.54, 0.03, 0.036, at=(0.0, _y1 + 0.08, _z1)) | m_yellow()
+
+_step_brks = [
+    box(0.030, 0.12, 0.048, at=(sx * 0.245, _step_y(i), _step_z(i) - 0.018))
+    for sx in [-1, 1] for i in range(7)
+]
+
+ladder_steps = (
+    _treads[0] | add(_treads[1]) | add(_treads[2]) | add(_treads[3])
+    | add(_treads[4]) | add(_treads[5]) | add(_treads[6])
+    | add(_top_plat) | m_wood()
+    | add(_step_brks | m_iron())
+    | add(_top_edge)
+)

@@ -1,0 +1,117 @@
+# Aircraft 3-Blade Propeller Balancer Stand (Dudukan Baja Penyeimbang Baling-Baling)
+# Dimensions: ~1.55m wide (X) x ~1.15m deep (Y) x ~2.26m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: propeller
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_blade(g)  = g | mat("prop_blade_dark",    color=(0.18, 0.19, 0.21), metallic=0.78, roughness=0.36)
+def m_yellow(g) = g | mat("tip_warning_yellow", color=(0.86, 0.66, 0.12), metallic=0.20, roughness=0.48)
+def m_alu(g)    = g | mat("spinner_aluminum",   color=(0.64, 0.67, 0.70), metallic=0.85, roughness=0.28)
+
+# 1. Heavy H-frame welded steel base with 4 leveling feet (z = 0.0 -> 0.14)
+_feet = [
+    cyl(0.068, 0.045, segs=14, z0=0.0, at=(sx * 0.54, sy * 0.38, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_foot_screws = [
+    cyl(0.022, 0.075, segs=10, z0=0.04, at=(sx * 0.54, sy * 0.38, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_base_skids = [
+    box(0.11, 0.90, 0.09, at=(sx * 0.54, 0.0, 0.115)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_base_cross_f = box(1.18, 0.10, 0.085, at=(0.0, 0.22, 0.115)) | bevel("all", 0.008, segs=1)
+_base_cross_b = box(1.18, 0.10, 0.085, at=(0.0, -0.22, 0.115)) | bevel("all", 0.008, segs=1)
+_base_spine = box(0.12, 0.54, 0.08, at=(0.0, 0.0, 0.115)) | bevel("all", 0.008, segs=1)
+
+# 2. Twin tapered A-frame stanchions spaced along Y so balancing mandrel runs along Y
+# Front stanchion at y = +0.18, rear stanchion at y = -0.28
+_leg_fl = tube([(-0.46, 0.22, 0.14), (-0.08, 0.18, 1.32)], r=0.036, segs=10)
+_leg_fr = tube([(0.46, 0.22, 0.14), (0.08, 0.18, 1.32)], r=0.036, segs=10)
+_leg_rl = tube([(-0.46, -0.22, 0.14), (-0.08, -0.28, 1.32)], r=0.036, segs=10)
+_leg_rr = tube([(0.46, -0.22, 0.14), (0.08, -0.28, 1.32)], r=0.036, segs=10)
+
+# Horizontal tie beams & diagonal bracing
+_mid_tie_f = tube([(-0.34, 0.21, 0.56), (0.34, 0.21, 0.56)], r=0.024, segs=8)
+_mid_tie_r = tube([(-0.34, -0.23, 0.56), (0.34, -0.23, 0.56)], r=0.024, segs=8)
+_side_tie_l = tube([(-0.34, -0.23, 0.56), (-0.34, 0.21, 0.56)], r=0.022, segs=8)
+_side_tie_r = tube([(0.34, -0.23, 0.56), (0.34, 0.21, 0.56)], r=0.022, segs=8)
+_upper_tie_l = tube([(-0.18, -0.26, 1.02), (-0.18, 0.19, 1.02)], r=0.018, segs=8)
+_upper_tie_r = tube([(0.18, -0.26, 1.02), (0.18, 0.19, 1.02)], r=0.018, segs=8)
+
+# Lower tool & counterweight shelf between uprights at z = 0.57
+_tray = box(0.62, 0.42, 0.035, at=(0.0, -0.01, 0.58)) | bevel("all", 0.005, segs=1)
+_weights = [
+    cyl(0.038, 0.065, segs=12, z0=0.595, at=(-0.18 + i * 0.11, -0.04, 0.0))
+    for i in range(3)
+]
+
+# Top bearing saddles & knife-edge roller cradles (z = 1.32 -> 1.44)
+_head_f = box(0.24, 0.16, 0.12, at=(0.0, 0.18, 1.36)) | bevel("all", 0.010, segs=1)
+_head_r = box(0.24, 0.16, 0.12, at=(0.0, -0.28, 1.36)) | bevel("all", 0.010, segs=1)
+_roller_fl = cyl(0.046, 0.055, segs=16, axis=y, at=(-0.055, 0.18, 1.44))
+_roller_fr = cyl(0.046, 0.055, segs=16, axis=y, at=(0.055, 0.18, 1.44))
+_roller_rl = cyl(0.046, 0.055, segs=16, axis=y, at=(-0.055, -0.28, 1.44))
+_roller_rr = cyl(0.046, 0.055, segs=16, axis=y, at=(0.055, -0.28, 1.44))
+
+# Precision balancing mandrel shaft running along Y through both roller cradles
+_mandrel = cyl(0.036, 0.88, segs=18, axis=y, at=(0.0, 0.05, 1.44))
+_rear_collar = cyl(0.062, 0.065, segs=16, axis=y, at=(0.0, -0.35, 1.44))
+_level_bar = box(0.32, 0.045, 0.040, at=(0.0, 0.25, 0.18)) | bevel("all", 0.004, segs=1)
+
+_stand_steel = (
+    _base_cross_f | add(_base_skids) | add(_base_cross_b) | add(_base_spine)
+    | add(_leg_fl) | add(_leg_fr) | add(_leg_rl) | add(_leg_rr)
+    | add(_mid_tie_f) | add(_mid_tie_r) | add(_side_tie_l) | add(_side_tie_r)
+    | add(_upper_tie_l) | add(_upper_tie_r)
+    | add(_tray) | add(_head_f) | add(_head_r)
+    | m_grey()
+)
+_stand_iron = (
+    _mandrel | add(_feet) | add(_foot_screws) | add(_rear_collar)
+    | m_iron()
+)
+_stand_brass = (
+    _roller_fl | add(_roller_fr) | add(_roller_rl) | add(_roller_rr)
+    | add(_weights) | add(_level_bar)
+    | m_brass()
+)
+
+balancer_stand = _stand_steel | add(_stand_iron) | add(_stand_brass) | align_z0()
+
+# 3. Separate animated node: propeller (3-blade aircraft propeller facing +Y at y = 0.42, z = 1.44)
+_hub_body = cyl(0.115, 0.18, segs=20, axis=y, at=(0.0, 0.42, 1.44)) | bevel("all", 0.014, segs=1)
+_spinner_cone = cone(0.118, 0.018, 0.26, segs=20) | rot(-90, 0, 0) | move(0.0, 0.50, 1.44)
+_hub_flange = cyl(0.135, 0.032, segs=20, axis=y, at=(0.0, 0.34, 1.44))
+_hub_bolts = [
+    cyl(0.013, 0.030, segs=6, axis=y, at=(0.0, 0.33, 1.44 + 0.095))
+    | rot(0, i * 60, 0)
+    for i in range(6)
+]
+# 3 blades built in XZ plane around (0, 0, 0) then moved to (0.0, 0.42, 1.44)
+_blade_roots = [
+    (cyl(0.042, 0.16, segs=12, z0=0.06) | rot(0, i * 120, 0) | move(0.0, 0.42, 1.44))
+    for i in range(3)
+]
+_blade_main = [
+    (box(0.135, 0.022, 0.56, at=(0.0, 0.0, 0.46)) | bevel("all", 0.008, segs=1)
+     | rot(0, 0, 16) | rot(0, i * 120, 0) | move(0.0, 0.42, 1.44))
+    for i in range(3)
+]
+_blade_tips = [
+    (box(0.112, 0.018, 0.12, at=(0.0, 0.0, 0.78)) | bevel("all", 0.006, segs=1)
+     | rot(0, 0, 16) | rot(0, i * 120, 0) | move(0.0, 0.42, 1.44))
+    for i in range(3)
+]
+
+_prop_alu = _hub_body | add(_spinner_cone) | add(_hub_flange) | m_alu()
+_prop_blades = add(_blade_roots) | add(_blade_main) | m_blade()
+_prop_tips = add(_blade_tips) | m_yellow()
+
+propeller = _prop_alu | add(_prop_blades) | add(_prop_tips)

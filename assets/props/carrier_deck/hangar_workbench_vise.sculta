@@ -1,0 +1,104 @@
+# Hangar Mechanic Workbench with Cast-Iron Vise & Tool Drawers
+# Dimensions: ~1.88m W (X) x ~0.82m D (Y) x ~1.18m H (Z)
+# Z-up, +Y forward (mechanic stands at -Y side facing +Y backsplash), grounded cleanly at z = 0.0
+# Static equipment prop (no animated nodes)
+
+units("m")
+
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.45, 0.31, 0.18), metallic=0.05, roughness=0.72)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.14, 0.11), metallic=0.35, roughness=0.42)
+
+# 1. Heavy steel leg frame & floor foot pads (z = 0.0 -> 0.84)
+_foot_pads = [
+    box(0.12, 0.12, 0.025, at=(sx * 0.86, sy * 0.34, 0.0125)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    box(0.065, 0.065, 0.83, at=(sx * 0.86, sy * 0.34, 0.43))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_stretcher_x = box(1.72, 0.05, 0.05, at=(0.0, 0.34, 0.22))
+_stretcher_y = [
+    box(0.05, 0.68, 0.05, at=(sx * 0.86, 0.0, 0.22))
+    for sx in [-1, 1]
+]
+_apron_top = [
+    box(1.72, 0.05, 0.07, at=(0.0, sy * 0.34, 0.81))
+    for sy in [-1, 1]
+]
+_lower_shelf = box(1.12, 0.66, 0.035, at=(-0.30, 0.0, 0.245)) | bevel("all", 0.006, segs=1)
+_shelf_lip = box(1.12, 0.025, 0.05, at=(-0.30, 0.32, 0.265))
+
+# 2. Right-side steel 3-drawer cabinet pedestal
+_drawer_shell = box(0.60, 0.70, 0.64, at=(0.56, 0.0, 0.48)) | bevel("all", 0.01, segs=1)
+_drawer_faces = [
+    box(0.54, 0.03, 0.165, at=(0.56, -0.36, 0.28 + i * 0.195)) | bevel("all", 0.006, segs=1)
+    for i in range(3)
+]
+_drawer_pulls = [
+    box(0.16, 0.032, 0.024, at=(0.56, -0.382, 0.295 + i * 0.195)) | bevel("all", 0.004, segs=1)
+    for i in range(3)
+]
+_drawer_labels = [
+    box(0.09, 0.012, 0.035, at=(0.56, -0.376, 0.34 + i * 0.195))
+    for i in range(3)
+]
+
+# 3. Thick hardwood butcher-block top + steel trim + backsplash rail
+_table_top = box(1.86, 0.78, 0.065, at=(0.0, 0.0, 0.875)) | bevel("all", 0.01, segs=1)
+_edge_trim = box(1.87, 0.02, 0.05, at=(0.0, -0.39, 0.875))
+_backsplash = box(1.86, 0.035, 0.24, at=(0.0, 0.372, 1.02)) | bevel("all", 0.006, segs=1)
+_tool_lip = box(1.86, 0.09, 0.025, at=(0.0, 0.335, 1.135)) | bevel("all", 0.005, segs=1)
+_tool_rack_bars = [
+    cyl(0.010, 0.84, segs=8, axis=x, at=(-0.42, 0.335, 1.03)),
+    cyl(0.010, 0.84, segs=8, axis=x, at=(0.42, 0.335, 1.03)),
+]
+
+# 4. Heavy cast-iron mechanic bench vise (front-left corner)
+_vise_base = cyl(0.11, 0.035, segs=18, z0=0.905, at=(-0.64, -0.24, 0.0))
+_vise_bolts = [
+    cyl(0.012, 0.02, segs=6, z0=0.935, at=(-0.64 + sx * 0.08, -0.24, 0.0))
+    for sx in [-1, 1]
+]
+_vise_fixed = box(0.16, 0.19, 0.15, at=(-0.64, -0.20, 1.00)) | bevel("all", 0.01, segs=1)
+_vise_anvil = box(0.11, 0.09, 0.045, at=(-0.64, -0.09, 1.03)) | bevel("all", 0.006, segs=1)
+_vise_slide = box(0.09, 0.24, 0.065, at=(-0.64, -0.32, 0.965)) | bevel("all", 0.006, segs=1)
+_vise_jaw_mov = box(0.16, 0.055, 0.135, at=(-0.64, -0.38, 1.02)) | bevel("all", 0.008, segs=1)
+_vise_jaw_fix = box(0.16, 0.045, 0.125, at=(-0.64, -0.28, 1.025)) | bevel("all", 0.006, segs=1)
+_vise_screw = cyl(0.024, 0.10, segs=12, axis=y, at=(-0.64, -0.43, 0.995))
+_vise_tbar = cyl(0.011, 0.28, segs=10) | rot(0, 72, 0) | move(-0.64, -0.465, 0.995)
+_vise_balls = [
+    sphere(0.018, segs=10) | move(-0.64 + sx * 0.13, -0.465, 0.995 + sx * 0.042)
+    for sx in [-1, 1]
+]
+
+# 5. Secondary workbench props (oil can, spare tray, wrench)
+_parts_tray = box(0.32, 0.22, 0.055, at=(-0.48, 0.02, 0.29)) | bevel("all", 0.006, segs=1)
+_oil_can_body = cone(0.062, 0.048, 0.12, segs=16, z0=0.905, at=(0.56, 0.08, 0.0))
+_oil_can_spout = cone(0.016, 0.005, 0.14, segs=10, z0=1.02, at=(0.56, 0.08, 0.0))
+_wrench_shaft = box(0.28, 0.030, 0.014) | rot(0, 0, 22) | move(0.12, -0.10, 0.914)
+_wrench_head_a = cyl(0.034, 0.014, segs=6, z0=0.907) | move(0.25, -0.048, 0.0)
+_wrench_head_b = cyl(0.028, 0.014, segs=6, z0=0.907) | move(-0.01, -0.152, 0.0)
+_wrench = _wrench_shaft | add(_wrench_head_a) | add(_wrench_head_b)
+
+bench_wood = _table_top | m_wood()
+bench_frame = (
+    _foot_pads | add(_legs) | add(_stretcher_x) | add(_stretcher_y)
+    | add(_apron_top) | add(_lower_shelf) | add(_shelf_lip)
+    | add(_drawer_shell) | add(_backsplash) | add(_tool_lip)
+    | m_grey()
+)
+bench_drawers = _drawer_faces | add(_edge_trim) | add(_parts_tray) | m_armor()
+bench_iron = (
+    _vise_base | add(_vise_bolts) | add(_vise_fixed) | add(_vise_anvil)
+    | add(_vise_slide) | add(_vise_jaw_mov) | add(_vise_jaw_fix)
+    | add(_vise_screw) | add(_vise_tbar) | add(_vise_balls)
+    | add(_tool_rack_bars) | add(_wrench)
+    | m_iron()
+)
+bench_brass = _drawer_pulls | add(_drawer_labels) | m_brass()
+bench_oilcan = _oil_can_body | add(_oil_can_spout) | m_red()

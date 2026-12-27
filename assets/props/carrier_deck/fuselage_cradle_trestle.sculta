@@ -1,0 +1,108 @@
+# Aircraft Fuselage Cradle Trestle (Kuda-Kuda Kayu/Baja Penyangga Badan Pesawat)
+# Dimensions: ~2.16m wide (X) x ~0.92m deep (Y) x ~1.48m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: none (static service equipment)
+
+units("m")
+
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.34, 0.22), metallic=0.05, roughness=0.78)
+def m_timber(g) = g | mat("wood_timber",        color=(0.38, 0.27, 0.16), metallic=0.04, roughness=0.84)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_pad(g)    = g | mat("blast_bag_canvas",   color=(0.16, 0.15, 0.14), metallic=0.04, roughness=0.90)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Twin heavy timber floor skids along Y with steel corner shoes (z = 0.0 -> 0.12)
+_skids = [
+    box(0.16, 0.88, 0.11, at=(sx * 0.88, 0.0, 0.055)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_skid_shoes = [
+    box(0.18, 0.14, 0.09, at=(sx * 0.88, sy * 0.39, 0.045)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Transverse steel floor tie bars connecting left & right skids
+_floor_ties = [
+    box(1.86, 0.065, 0.065, at=(0.0, sy * 0.30, 0.08)) | bevel("all", 0.006, segs=1)
+    for sy in [-1, 1]
+]
+
+# 2. Angled heavy timber A-frame legs (4 legs rising from skids to main saddle beam)
+_leg_fl = tube([(-0.88, 0.26, 0.09), (-0.60, 0.18, 0.96)], r=0.065, segs=8)
+_leg_fr = tube([(0.88, 0.26, 0.09), (0.60, 0.18, 0.96)], r=0.065, segs=8)
+_leg_rl = tube([(-0.88, -0.26, 0.09), (-0.60, -0.18, 0.96)], r=0.065, segs=8)
+_leg_rr = tube([(0.88, -0.26, 0.09), (0.60, -0.18, 0.96)], r=0.065, segs=8)
+
+# Diagonal timber cross-braces between front and rear legs
+_cross_l = tube([(-0.76, -0.22, 0.42), (-0.68, 0.20, 0.78)], r=0.036, segs=8)
+_cross_r = tube([(0.76, -0.22, 0.42), (0.68, 0.20, 0.78)], r=0.036, segs=8)
+_center_brace_a = tube([(-0.74, 0.0, 0.38), (0.74, 0.0, 0.38)], r=0.044, segs=8)
+_center_diag_l = tube([(-0.48, 0.0, 0.38), (-0.18, 0.0, 0.94)], r=0.036, segs=8)
+_center_diag_r = tube([(0.48, 0.0, 0.38), (0.18, 0.0, 0.94)], r=0.036, segs=8)
+
+# 3. Main horizontal load-bearing beam (z = 0.92 -> 1.08)
+_main_beam = box(1.56, 0.38, 0.16, at=(0.0, 0.0, 1.00)) | bevel("all", 0.010, segs=1)
+_beam_bands = [
+    box(0.06, 0.42, 0.20, at=(sx * 0.62, 0.0, 1.00)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1]
+]
+# Bolted steel gusset plates at upper leg joints
+_gussets = [
+    box(0.18, 0.03, 0.18, at=(sx * 0.58, sy * 0.20, 0.88)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# 4. Curved U-shaped fuselage cradle saddle (z = 1.06 -> 1.48) built from faceted blocks
+_saddle_mid = box(0.62, 0.34, 0.12, at=(0.0, 0.0, 1.09)) | bevel("all", 0.010, segs=1)
+_saddle_l1 = box(0.40, 0.34, 0.12, at=(0.0, 0.0, 0.0)) | bevel("all", 0.010, segs=1) | rot(0, 26, 0) | move(-0.46, 0.0, 1.19)
+_saddle_r1 = box(0.40, 0.34, 0.12, at=(0.0, 0.0, 0.0)) | bevel("all", 0.010, segs=1) | rot(0, -26, 0) | move(0.46, 0.0, 1.19)
+_saddle_l2 = box(0.34, 0.34, 0.12, at=(0.0, 0.0, 0.0)) | bevel("all", 0.010, segs=1) | rot(0, 56, 0) | move(-0.74, 0.0, 1.37)
+_saddle_r2 = box(0.34, 0.34, 0.12, at=(0.0, 0.0, 0.0)) | bevel("all", 0.010, segs=1) | rot(0, -56, 0) | move(0.74, 0.0, 1.37)
+
+# Dark canvas/felt protective liner pads seated along inner curve of U-saddle
+_pad_mid = box(0.60, 0.36, 0.055, at=(0.0, 0.0, 1.16)) | bevel("all", 0.014, segs=1)
+_pad_l1 = box(0.38, 0.36, 0.055, at=(0.0, 0.0, 0.0)) | bevel("all", 0.014, segs=1) | rot(0, 26, 0) | move(-0.43, 0.0, 1.25)
+_pad_r1 = box(0.38, 0.36, 0.055, at=(0.0, 0.0, 0.0)) | bevel("all", 0.014, segs=1) | rot(0, -26, 0) | move(0.43, 0.0, 1.25)
+_pad_l2 = box(0.32, 0.36, 0.055, at=(0.0, 0.0, 0.0)) | bevel("all", 0.014, segs=1) | rot(0, 56, 0) | move(-0.68, 0.0, 1.40)
+_pad_r2 = box(0.32, 0.36, 0.055, at=(0.0, 0.0, 0.0)) | bevel("all", 0.014, segs=1) | rot(0, -56, 0) | move(0.68, 0.0, 1.40)
+
+# 5. Side steel adjustment screw-jacks supporting the upper saddle horns
+_jack_screws = [
+    cyl(0.026, 0.34, segs=12, z0=1.00, at=(sx * 0.72, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_jack_collars = [
+    cyl(0.048, 0.06, segs=12, z0=1.12, at=(sx * 0.72, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_jack_knobs = [
+    cyl(0.036, 0.032, segs=8, axis=x, at=(sx * 0.79, 0.0, 1.15))
+    for sx in [-1, 1]
+]
+
+# Outer tie-down rings on beam ends
+_rings = [
+    torus(0.042, 0.012, segs=16, rings=10) | rot(90, 0, 0) | move(sx * 0.80, 0.0, 0.98)
+    for sx in [-1, 1]
+]
+
+_timber_part = (
+    _leg_fl | add(_skids) | add(_leg_fr) | add(_leg_rl) | add(_leg_rr)
+    | add(_cross_l) | add(_cross_r) | add(_center_brace_a) | add(_center_diag_l) | add(_center_diag_r)
+    | m_timber()
+)
+_saddle_wood = (
+    _main_beam | add(_saddle_mid) | add(_saddle_l1) | add(_saddle_r1)
+    | add(_saddle_l2) | add(_saddle_r2)
+    | m_wood()
+)
+_steel_part = add(_floor_ties) | add(_beam_bands) | add(_gussets) | add(_skid_shoes) | m_grey()
+_iron_part = add(_jack_screws) | add(_jack_collars) | add(_rings) | m_iron()
+_pad_part = _pad_mid | add(_pad_l1) | add(_pad_r1) | add(_pad_l2) | add(_pad_r2) | m_pad()
+_brass_part = add(_jack_knobs) | m_brass()
+
+trestle = (
+    _timber_part | add(_saddle_wood) | add(_steel_part)
+    | add(_iron_part) | add(_pad_part) | add(_brass_part)
+    | align_z0()
+)

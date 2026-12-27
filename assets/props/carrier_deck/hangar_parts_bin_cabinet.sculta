@@ -1,0 +1,108 @@
+# Hangar Aircraft Spare Parts Bin Cabinet
+# Dimensions: ~1.28m W (X) x ~0.68m D (Y) x ~1.88m H (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: door_hinge
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.30, 0.34, 0.22), metallic=0.28, roughness=0.64)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Bolted plinth base & main cabinet body (z = 0.0 -> 1.86)
+_plinth = box(1.24, 0.62, 0.10, at=(0.0, 0.0, 0.05)) | bevel("all", 0.008, segs=1)
+_top_cap = box(1.28, 0.66, 0.06, at=(0.0, 0.0, 1.84)) | bevel("all", 0.01, segs=1)
+
+# Cabinet shell walls (hollow front bay on +Y side)
+_back_wall = box(1.24, 0.08, 1.72, at=(0.0, -0.27, 0.96)) | bevel("all", 0.008, segs=1)
+_back_ribs = [
+    box(0.04, 0.024, 1.56, at=(-0.44 + i * 0.44, -0.315, 0.96))
+    for i in range(3)
+]
+_back_plate = box(0.26, 0.018, 0.14, at=(0.0, -0.315, 1.38)) | bevel("all", 0.004, segs=1)
+_side_l = box(0.06, 0.62, 1.72, at=(-0.59, 0.0, 0.96)) | bevel("all", 0.008, segs=1)
+_side_r = box(0.06, 0.62, 1.72, at=(0.59, 0.0, 0.96)) | bevel("all", 0.008, segs=1)
+_center_div = box(0.045, 0.56, 1.70, at=(0.02, 0.0, 0.96))
+
+# Side grab handles & louver vents
+_side_handles = [
+    tube([(sx * 0.62, -0.10, 1.04), (sx * 0.66, -0.10, 1.04), (sx * 0.66, 0.10, 1.04), (sx * 0.62, 0.10, 1.04)], r=0.012, segs=8)
+    for sx in [-1, 1]
+]
+_side_louvers = [
+    box(0.022, 0.34, 0.022) | move(sx * 0.62, 0.0, 1.48 + i * 0.06)
+    for sx in [-1, 1] for i in range(4)
+]
+
+# 2. Interior shelves (both bays)
+_shelves_l = [
+    box(0.56, 0.54, 0.032, at=(-0.28, 0.01, 0.42 + i * 0.34))
+    for i in range(4)
+]
+_shelves_r = [
+    box(0.52, 0.52, 0.032, at=(0.30, 0.0, 0.48 + i * 0.42))
+    for i in range(3)
+]
+
+# 3. Left bay: 4x3 grid of categorized aircraft spare parts bins with pull handles & brass label plates
+_bins = [
+    box(0.165, 0.50, 0.23, at=(-0.47 + c * 0.19, 0.045, 0.24 + r * 0.34)) | bevel("all", 0.006, segs=1)
+    for r in range(5) for c in range(3)
+]
+_bin_pulls = [
+    box(0.075, 0.024, 0.018, at=(-0.47 + c * 0.19, 0.302, 0.22 + r * 0.34)) | bevel("all", 0.003, segs=1)
+    for r in range(5) for c in range(3)
+]
+_bin_labels = [
+    box(0.065, 0.012, 0.028, at=(-0.47 + c * 0.19, 0.296, 0.285 + r * 0.34))
+    for r in range(5) for c in range(3)
+]
+
+# Right bay interior spare boxes (visible behind ajar door)
+_right_boxes = [
+    box(0.24, 0.32, 0.18, at=(0.24, -0.02, 0.585)) | bevel("all", 0.006, segs=1),
+    box(0.20, 0.28, 0.16, at=(0.40, -0.04, 1.00)) | bevel("all", 0.006, segs=1),
+    box(0.38, 0.30, 0.20, at=(0.28, -0.02, 1.44)) | bevel("all", 0.006, segs=1),
+]
+
+cabinet_shell = (
+    _plinth | add(_top_cap) | add(_back_wall) | add(_back_ribs) | add(_back_plate)
+    | add(_side_l) | add(_side_r) | add(_center_div)
+    | add(_shelves_l) | add(_shelves_r)
+    | m_grey()
+)
+cabinet_bins = _bins | add(_right_boxes) | m_olive()
+cabinet_iron = _side_handles | add(_side_louvers) | add(_bin_pulls) | m_iron()
+cabinet_brass = _bin_labels | m_brass()
+
+# 4. Animated node: door_hinge (right-bay steel door pivoted at its right hinge edge x=0.58, y=0.30)
+_door_panel = box(0.55, 0.036, 1.66, at=(-0.275, 0.0, 0.96)) | bevel("all", 0.007, segs=1)
+_door_stiff_v = [
+    box(0.032, 0.02, 1.54, at=(-0.49, 0.022, 0.96)),
+    box(0.032, 0.02, 1.54, at=(-0.06, 0.022, 0.96)),
+]
+_door_stiff_h = [
+    box(0.46, 0.02, 0.032, at=(-0.275, 0.022, 1.71)),
+    box(0.46, 0.02, 0.032, at=(-0.275, 0.022, 0.21)),
+]
+_door_louvers = [
+    box(0.32, 0.02, 0.022, at=(-0.275, 0.022, 1.42 + i * 0.055))
+    for i in range(4)
+]
+_door_hinges = [
+    cyl(0.018, 0.10, segs=10, z0=0.30 + i * 0.60, at=(0.0, 0.0, 0.0))
+    for i in range(3)
+]
+_door_handle = tube([(-0.46, 0.02, 0.90), (-0.46, 0.068, 0.90), (-0.46, 0.068, 1.04), (-0.46, 0.02, 1.04)], r=0.012, segs=8)
+_door_latch = box(0.055, 0.03, 0.10, at=(-0.46, 0.028, 0.97)) | bevel("all", 0.005, segs=1)
+_door_placard = box(0.14, 0.012, 0.065, at=(-0.275, 0.024, 1.24))
+
+door_hinge = (
+    ((_door_panel | add(_door_stiff_v) | add(_door_stiff_h) | add(_door_louvers) | m_armor())
+     | add((_door_hinges | add(_door_handle) | m_iron()))
+     | add((_door_latch | add(_door_placard) | m_brass())))
+    | rot(0, 0, -28)
+    | move(0.58, 0.30, 0.0)
+)

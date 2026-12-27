@@ -1,0 +1,139 @@
+# Parachute Drying Rack (IJN Aircraft Hangar)
+# Tall steel-and-timber A-frame rack with two hanging pleated white canvas parachutes.
+# Grounded at z=0.0, +Y forward.
+
+units("m")
+
+def m_steel(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.38), metallic=0.55, roughness=0.52)
+def m_frame(g)   = g | mat("forecastle_steel",   color=(0.23, 0.26, 0.29), metallic=0.65, roughness=0.50)
+def m_timber(g)  = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.00, roughness=0.84)
+def m_canvas(g)  = g | mat("blast_bag_canvas",   color=(0.88, 0.86, 0.80), metallic=0.00, roughness=0.90)
+def m_seam(g)    = g | mat("concrete_grey",      color=(0.68, 0.65, 0.59), metallic=0.00, roughness=0.92)
+def m_olive(g)   = g | mat("olive_drab",         color=(0.32, 0.34, 0.23), metallic=0.00, roughness=0.88)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.82, roughness=0.45)
+
+# 1. Grounded Heavy Steel Base Skids & Braced Upright Frame (2.56m W x 1.06m D x 3.24m H)
+_skid_l = box(0.10, 1.06, 0.08, at=(-1.18, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+_skid_r = box(0.10, 1.06, 0.08, at=( 1.18, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+_foot_pads = [
+    box(0.16, 0.18, 0.025, at=(sx * 1.18, sy * 0.44, 0.0125))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cross_low_f = box(2.38, 0.07, 0.06, at=(0.0,  0.34, 0.12))
+_cross_low_b = box(2.38, 0.07, 0.06, at=(0.0, -0.34, 0.12))
+
+# Twin vertical steel I-posts
+_post_l = box(0.09, 0.09, 3.10, at=(-1.18, 0.0, 1.62)) | bevel("all", 0.006, segs=1)
+_post_r = box(0.09, 0.09, 3.10, at=( 1.18, 0.0, 1.62)) | bevel("all", 0.006, segs=1)
+
+# Fore-aft A-frame knee braces (rot BEFORE move)
+_brace_fl = box(0.055, 0.055, 0.92) | rot( 34, 0, 0) | move(-1.18,  0.24, 0.46)
+_brace_bl = box(0.055, 0.055, 0.92) | rot(-34, 0, 0) | move(-1.18, -0.24, 0.46)
+_brace_fr = box(0.055, 0.055, 0.92) | rot( 34, 0, 0) | move( 1.18,  0.24, 0.46)
+_brace_br = box(0.055, 0.055, 0.92) | rot(-34, 0, 0) | move( 1.18, -0.24, 0.46)
+
+# Upper longitudinal diagonal gussets
+_ubrace_l = box(0.05, 0.05, 0.62) | rot(0,  45, 0) | move(-0.98, 0.0, 2.86)
+_ubrace_r = box(0.05, 0.05, 0.62) | rot(0, -45, 0) | move( 0.98, 0.0, 2.86)
+
+# Top hanging crossbar beam & timber drying rail caps
+_top_beam = box(2.58, 0.11, 0.12, at=(0.0, 0.0, 3.18)) | bevel("all", 0.008, segs=1)
+_mid_tie  = box(2.38, 0.045, 0.045, at=(0.0, -0.14, 0.22))
+
+rack_frame = (
+    _skid_l | add(_skid_r) | add(_foot_pads)
+    | add(_cross_low_f) | add(_cross_low_b)
+    | add(_post_l) | add(_post_r)
+    | add(_brace_fl) | add(_brace_bl) | add(_brace_fr) | add(_brace_br)
+    | add(_ubrace_l) | add(_ubrace_r)
+    | add(_top_beam) | add(_mid_tie)
+    | m_steel()
+)
+
+# Timber cap sleeves on lower rails and upper spreader bars
+_timber_cap_t = box(2.44, 0.13, 0.035, at=(0.0, 0.0, 3.255)) | bevel("all", 0.006, segs=1)
+_timber_slat_l = box(2.26, 0.14, 0.03, at=(0.0,  0.22, 0.10))
+_timber_slat_r = box(2.26, 0.14, 0.03, at=(0.0, -0.22, 0.10))
+rack_timber = _timber_cap_t | add(_timber_slat_l) | add(_timber_slat_r) | m_timber()
+
+# 2. Brass pulley rings & forged iron hanging hooks
+_hook_l = torus(0.055, 0.012, segs=12, rings=16) | rot(90, 0, 0) | move(-0.56, 0.0, 3.08)
+_hook_r = torus(0.055, 0.012, segs=12, rings=16) | rot(90, 0, 0) | move( 0.56, 0.0, 3.08)
+_collar_l = cyl(0.035, 0.14, segs=12, axis=y, at=(-0.56, 0.0, 3.18))
+_collar_r = cyl(0.035, 0.14, segs=12, axis=y, at=( 0.56, 0.0, 3.18))
+rack_hardware = _hook_l | add(_hook_r) | add(_collar_l) | add(_collar_r) | m_brass()
+
+# Helper: build a draped white canvas parachute hanging from hook at x0, z=3.06
+def make_canopy(x0, tilt_deg) = (
+    # Central crown + main pleated flared canopy body via revolve (watertight r=0 ends)
+    revolve([
+        (0.00,  0.00),
+        (0.07, -0.02),
+        (0.16, -0.30),
+        (0.28, -0.66),
+        (0.36, -1.12),
+        (0.40, -1.56),
+        (0.37, -1.67),
+        (0.31, -1.67),
+        (0.29, -1.50),
+        (0.00, -1.46)
+    ], segs=20)
+    | add([
+        revolve([
+            (0.00,  0.48),
+            (0.03,  0.46),
+            (0.075, 0.10),
+            (0.095, -0.58),
+            (0.075, -0.64),
+            (0.00, -0.64)
+        ], segs=10)
+        | rot(0, -10, ang)
+        | move(0.23 * cos(ang * 3.14159 / 180), 0.23 * sin(ang * 3.14159 / 180), -1.04)
+        for ang in [0, 60, 120, 180, 240, 300]
+    ])
+    # Hemmed bottom skirt flare
+    | add(torus(0.38, 0.032, segs=10, rings=24, at=(0.0, 0.0, -1.66)))
+    | rot(0, tilt_deg, 0)
+    | move(x0, 0.0, 3.04)
+)
+
+def make_seams(x0, tilt_deg) = (
+    torus(0.17, 0.012, segs=8, rings=18, at=(0.0, 0.0, -0.52))
+    | add(torus(0.28, 0.012, segs=8, rings=18, at=(0.0, 0.0, -0.96)))
+    | add(torus(0.34, 0.012, segs=8, rings=18, at=(0.0, 0.0, -1.36)))
+    | rot(0, tilt_deg, 0)
+    | move(x0, 0.0, 3.04)
+)
+
+def make_lines(x0, tilt_deg) = (
+    add([
+        cyl(0.008, 0.90, segs=6)
+        | rot(14 * sin(ang * 3.14159 / 180), -14 * cos(ang * 3.14159 / 180), 0)
+        | move(0.18 * cos(ang * 3.14159 / 180), 0.18 * sin(ang * 3.14159 / 180), -2.02)
+        for ang in [0, 60, 120, 180, 240, 300]
+    ])
+    | rot(0, tilt_deg, 0)
+    | move(x0, 0.0, 3.04)
+)
+
+def make_pack(x0, tilt_deg) = (
+    box(0.26, 0.18, 0.34, at=(0.0, 0.0, -2.54)) | bevel("all", 0.025, segs=1)
+    | add(box(0.05, 0.21, 0.36, at=(-0.08, 0.0, -2.54)))
+    | add(box(0.05, 0.21, 0.36, at=( 0.08, 0.0, -2.54)))
+    | rot(0, tilt_deg, 0)
+    | move(x0, 0.0, 3.04)
+)
+
+# Animated swaying canopy node (left) + companion canopy (right)
+canopy_sway = make_canopy(-0.56, 2.5) | add(make_canopy(0.56, -1.8)) | m_canvas()
+canopy_seams = make_seams(-0.56, 2.5) | add(make_seams(0.56, -1.8)) | m_seam()
+suspension_lines = make_lines(-0.56, 2.5) | add(make_lines(0.56, -1.8)) | m_iron()
+harness_packs = make_pack(-0.56, 2.5) | add(make_pack(0.56, -1.8)) | m_olive()
+
+# Buckles on harness packs
+_buckles = [
+    box(0.06, 0.02, 0.05, at=(x0, 0.108, 0.56))
+    for x0 in [-0.56, 0.56]
+]
+pack_buckles = add(_buckles) | m_brass()

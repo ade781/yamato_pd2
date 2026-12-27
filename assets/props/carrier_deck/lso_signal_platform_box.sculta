@@ -1,0 +1,156 @@
+# LSO (Landing Signal Officer) Deck-Edge Signal Platform Box
+# Grounded at z=0.0, facing +Y (outboard/forward deck view)
+
+units("m")
+
+def m_grey(g)     = g | mat("kure_naval_grey",     color=(0.30, 0.33, 0.36), metallic=0.65, roughness=0.52)
+def m_steel(g)    = g | mat("forecastle_steel",    color=(0.21, 0.24, 0.27), metallic=0.72, roughness=0.46)
+def m_armor(g)    = g | mat("armor_belt_grey",     color=(0.24, 0.25, 0.27), metallic=0.68, roughness=0.56)
+def m_teak(g)     = g | mat("teak_deck_wood",      color=(0.46, 0.35, 0.22), metallic=0.0,  roughness=0.82)
+def m_iron(g)     = g | mat("forged_anchor_iron",  color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.44)
+def m_brass(g)    = g | mat("naval_brass",         color=(0.78, 0.60, 0.25), metallic=0.88, roughness=0.28)
+def m_yellow(g)   = g | mat("warning_yellow",      color=(0.86, 0.68, 0.14), metallic=0.08, roughness=0.58)
+def m_red(g)      = g | mat("signal_red",          color=(0.76, 0.14, 0.12), metallic=0.10, roughness=0.42)
+def m_green(g)    = g | mat("signal_green",        color=(0.14, 0.68, 0.28), metallic=0.10, roughness=0.42)
+def m_glass(g)    = g | mat("bridge_glass_dark",   color=(0.08, 0.14, 0.16), metallic=0.35, roughness=0.16)
+
+# 1. Heavy steel sub-frame base skids & cross I-beams (z=0.0 -> 0.22)
+_skid_l = box(0.18, 1.76, 0.22, at=(-0.98, 0.0, 0.11))
+_skid_r = box(0.18, 1.76, 0.22, at=( 0.98, 0.0, 0.11))
+_skid_m = box(0.14, 1.72, 0.20, at=( 0.00, 0.0, 0.10))
+_beam_f = box(2.18, 0.18, 0.22, at=(0.0,  0.80, 0.11))
+_beam_c = box(2.10, 0.14, 0.18, at=(0.0,  0.00, 0.09))
+_beam_b = box(2.18, 0.18, 0.22, at=(0.0, -0.80, 0.11))
+_corner_pads = [
+    box(0.28, 0.28, 0.04, at=(sx * 0.98, sy * 0.80, 0.02))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Steel rim curb around deck platform
+_curb_f = box(2.22, 0.08, 0.10, at=(0.0,  0.87, 0.27))
+_curb_b = box(2.22, 0.08, 0.10, at=(0.0, -0.87, 0.27))
+_curb_l = box(0.08, 1.82, 0.10, at=(-1.07, 0.0, 0.27))
+_curb_r = box(0.08, 1.82, 0.10, at=( 1.07, 0.0, 0.27))
+# Rear access step lip (at -Y)
+_step = box(0.84, 0.24, 0.11, at=(0.0, -1.00, 0.055)) | bevel("all", 0.01, segs=1)
+
+platform_steel_base = (
+    _skid_l | add(_skid_r) | add(_skid_m)
+    | add(_beam_f) | add(_beam_c) | add(_beam_b)
+    | add(_corner_pads)
+    | add(_curb_f) | add(_curb_b) | add(_curb_l) | add(_curb_r)
+    | add(_step)
+    | align_z0()
+    | m_steel()
+)
+
+# 2. Teak wood slatted grating deck floor (z=0.22 -> 0.275)
+_deck_core = box(2.06, 1.66, 0.045, at=(0.0, 0.0, 0.2425))
+_planks = [
+    box(2.04, 0.115, 0.022, at=(0.0, -0.74 + i * 0.135, 0.271)) | bevel("all", 0.005, segs=1)
+    for i in range(12)
+]
+platform_teak_deck = _deck_core | add(_planks) | m_teak()
+
+# 3. Safety perimeter railings (3 sides + half rear wings leaving center entry open)
+_posts = [
+    # Front (+Y) posts
+    cyl(0.028, 1.02, segs=10, at=(-1.04,  0.84, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=(-0.36,  0.84, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=( 0.36,  0.84, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=( 1.04,  0.84, 0.78)),
+    # Side mid posts
+    cyl(0.028, 1.02, segs=10, at=(-1.04,  0.00, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=( 1.04,  0.00, 0.78)),
+    # Rear corner & entry posts
+    cyl(0.028, 1.02, segs=10, at=(-1.04, -0.84, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=(-0.44, -0.84, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=( 0.44, -0.84, 0.78)),
+    cyl(0.028, 1.02, segs=10, at=( 1.04, -0.84, 0.78)),
+]
+# Top and middle horizontal rails
+_rails_h = [
+    # Front top & mid
+    cyl(0.025, 2.12, segs=10, axis=x, at=(0.0,  0.84, 1.28)),
+    cyl(0.020, 2.12, segs=10, axis=x, at=(0.0,  0.84, 0.80)),
+    # Left side top & mid
+    cyl(0.025, 1.72, segs=10, axis=y, at=(-1.04, 0.0, 1.28)),
+    cyl(0.020, 1.72, segs=10, axis=y, at=(-1.04, 0.0, 0.80)),
+    # Right side top & mid
+    cyl(0.025, 1.72, segs=10, axis=y, at=( 1.04, 0.0, 1.28)),
+    cyl(0.020, 1.72, segs=10, axis=y, at=( 1.04, 0.0, 0.80)),
+    # Rear side wings top & mid
+    cyl(0.025, 0.62, segs=10, axis=x, at=(-0.74, -0.84, 1.28)),
+    cyl(0.020, 0.62, segs=10, axis=x, at=(-0.74, -0.84, 0.80)),
+    cyl(0.025, 0.62, segs=10, axis=x, at=( 0.74, -0.84, 1.28)),
+    cyl(0.020, 0.62, segs=10, axis=x, at=( 0.74, -0.84, 0.80)),
+]
+# Toe-boards (kick plates) on front and sides
+_toe_f = box(2.08, 0.025, 0.14, at=(0.0,  0.84, 0.36))
+_toe_l = box(0.025, 1.68, 0.14, at=(-1.04, 0.0, 0.36))
+_toe_r = box(0.025, 1.68, 0.14, at=( 1.04, 0.0, 0.36))
+
+# Gusset base collars on railing posts
+_post_collars = [
+    cyl(0.055, 0.05, segs=8, at=(px, py, 0.30))
+    for px, py in [
+        (-1.04, 0.84), (-0.36, 0.84), (0.36, 0.84), (1.04, 0.84),
+        (-1.04, 0.0), (1.04, 0.0),
+        (-1.04, -0.84), (-0.44, -0.84), (0.44, -0.84), (1.04, -0.84)
+    ]
+]
+safety_railings = _posts | add(_rails_h) | add(_toe_f) | add(_toe_l) | add(_toe_r) | add(_post_collars) | m_grey()
+
+# 4. Warning stripe kick-apron plates on front outer edge (+Y) and rear step edge (-Y)
+_warn_bars = [
+    box(0.24, 0.025, 0.12, at=(-0.84 + i * 0.42, 0.905, 0.11))
+    for i in range(5)
+] + [
+    box(0.24, 0.025, 0.12, at=(-0.84 + i * 0.42, -0.905, 0.11))
+    for i in [0, 4]
+]
+_warn_strip_top = (
+    box(2.14, 0.025, 0.045, at=(0.0,  0.905, 0.27))
+    | add(box(2.14, 0.025, 0.045, at=(0.0, -0.905, 0.27)))
+)
+warning_trim = _warn_bars | add(_warn_strip_top) | m_yellow()
+
+# 5. Front-left LSO communication & signal control box mounted on railing
+_comms_box = box(0.38, 0.22, 0.44, at=(-0.72, 0.68, 0.96)) | bevel("all", 0.012, segs=1)
+_comms_mount = box(0.30, 0.14, 0.08, at=(-0.72, 0.78, 0.96))
+_comms_hood = box(0.40, 0.16, 0.03, at=(-0.72, 0.66, 1.19))
+_comms_handset = cyl(0.028, 0.18, segs=8, axis=z, at=(-0.50, 0.68, 0.98))
+_comms_cradle = box(0.06, 0.06, 0.05, at=(-0.53, 0.68, 0.98))
+# Status gauge & pedestal post on right side for paddle/light hook (dual-facing lenses)
+_light_mast = cyl(0.030, 0.46, segs=10, at=(0.82, 0.72, 1.50))
+_light_bar  = box(0.36, 0.14, 0.16, at=(0.82, 0.72, 1.72)) | bevel("all", 0.01, segs=1)
+_hood_l = cyl(0.062, 0.18, segs=12, axis=y, at=(0.73, 0.72, 1.72))
+_hood_r = cyl(0.062, 0.18, segs=12, axis=y, at=(0.91, 0.72, 1.72))
+comms_and_signal_housing = (
+    _comms_box | add(_comms_mount) | add(_comms_hood) | add(_comms_handset) | add(_comms_cradle)
+    | add(_light_mast) | add(_light_bar) | add(_hood_l) | add(_hood_r)
+    | m_armor()
+)
+
+# Signal lenses (Red & Green visible both forward and aft for deck-edge safety)
+signal_lens_red = (
+    cyl(0.048, 0.03, segs=12, axis=y, at=(0.73,  0.81, 1.72))
+    | add(cyl(0.048, 0.03, segs=12, axis=y, at=(0.73,  0.63, 1.72)))
+    | m_red()
+)
+signal_lens_green = (
+    cyl(0.048, 0.03, segs=12, axis=y, at=(0.91,  0.81, 1.72))
+    | add(cyl(0.048, 0.03, segs=12, axis=y, at=(0.91,  0.63, 1.72)))
+    | m_green()
+)
+
+# Brass hinges, latches, corner bolts & gauge bezel
+_hinges = [
+    box(0.03, 0.025, 0.06, at=(-0.90, 0.565, 0.86)),
+    box(0.03, 0.025, 0.06, at=(-0.90, 0.565, 1.06)),
+    box(0.04, 0.03, 0.05, at=(-0.55, 0.565, 0.96)),
+]
+_deck_bolts = [
+    cyl(0.016, 0.025, segs=6, at=(sx * 0.98, sy * 0.80, 0.045))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+brass_hardware = _hinges | add(_deck_bolts) | m_brass()

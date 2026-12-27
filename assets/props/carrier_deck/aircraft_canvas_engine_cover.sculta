@@ -1,0 +1,88 @@
+# Aircraft Canvas Engine Cover on Storage Rack
+# Protective olive-drab canvas radial engine cowling shroud held upright on a naval steel & timber cradle stand.
+# Grounded at z=0.0, +Y forward.
+
+units("m")
+
+def m_steel(g)   = g | mat("forecastle_steel",   color=(0.26, 0.29, 0.32), metallic=0.68, roughness=0.48)
+def m_timber(g)  = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.00, roughness=0.84)
+def m_canvas(g)  = g | mat("olive_drab",         color=(0.34, 0.37, 0.26), metallic=0.00, roughness=0.90)
+def m_trim(g)    = g | mat("blast_bag_canvas",   color=(0.56, 0.53, 0.43), metallic=0.00, roughness=0.92)
+def m_leather(g) = g | mat("leather_dark",       color=(0.22, 0.15, 0.09), metallic=0.00, roughness=0.78)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+
+# 1. Grounded Welded Steel Storage Rack (1.44m W x 1.04m D x 1.68m H)
+_skid_l = box(0.085, 1.04, 0.065, at=(-0.62, 0.0, 0.0325)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.085, 1.04, 0.065, at=( 0.62, 0.0, 0.0325)) | bevel("all", 0.006, segs=1)
+_cross_f = box(1.30, 0.075, 0.06, at=(0.0,  0.34, 0.09))
+_cross_b = box(1.30, 0.075, 0.06, at=(0.0, -0.34, 0.09))
+
+# Side vertical cradle posts & slanted braces
+_post_l = box(0.065, 0.065, 0.94, at=(-0.62, 0.0, 0.52)) | bevel("all", 0.005, segs=1)
+_post_r = box(0.065, 0.065, 0.94, at=( 0.62, 0.0, 0.52)) | bevel("all", 0.005, segs=1)
+_br_fl  = box(0.045, 0.045, 0.56) | rot( 36, 0, 0) | move(-0.62,  0.18, 0.28)
+_br_bl  = box(0.045, 0.045, 0.56) | rot(-36, 0, 0) | move(-0.62, -0.18, 0.28)
+_br_fr  = box(0.045, 0.045, 0.56) | rot( 36, 0, 0) | move( 0.62,  0.18, 0.28)
+_br_br  = box(0.045, 0.045, 0.56) | rot(-36, 0, 0) | move( 0.62, -0.18, 0.28)
+_bar_mid = box(1.24, 0.06, 0.06, at=(0.0, 0.0, 0.36))
+
+support_rack = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_b)
+    | add(_post_l) | add(_post_r)
+    | add(_br_fl) | add(_br_bl) | add(_br_fr) | add(_br_br)
+    | add(_bar_mid)
+    | m_steel()
+)
+
+# Curved/notched timber saddle blocks holding the canvas shroud upright
+_saddle_l = box(0.10, 0.44, 0.14, at=(-0.36, 0.0, 0.49)) | rot(0, -18, 0) | bevel("all", 0.012, segs=1)
+_saddle_r = box(0.10, 0.44, 0.14, at=( 0.36, 0.0, 0.49)) | rot(0,  18, 0) | bevel("all", 0.012, segs=1)
+_saddle_b = box(0.84, 0.46, 0.06, at=(0.0, 0.0, 0.42)) | bevel("all", 0.008, segs=1)
+rack_timber = _saddle_l | add(_saddle_r) | add(_saddle_b) | m_timber()
+
+# 2. Radial-Engine Canvas Cowling Cover (centered at z=1.02, facing +Y)
+# Main ribbed cylindrical shroud + tapered nose ring
+_shroud_main = revolve([
+    (0.00, -0.33),
+    (0.54, -0.33),
+    (0.54,  0.04),
+    (0.51,  0.29),
+    (0.40,  0.44),
+    (0.16,  0.44),
+    (0.11,  0.56),
+    (0.00,  0.56)
+], segs=32) | rot(-90, 0, 0) | move(0.0, 0.0, 1.02)
+_nose_lip    = torus(0.405, 0.038, segs=12, rings=32) | rot(90, 0, 0) | move(0.0, 0.43, 1.02)
+_rear_cinch  = torus(0.550, 0.034, segs=12, rings=32) | rot(90, 0, 0) | move(0.0, -0.31, 1.02)
+
+# Subtle draped skirt flaps hugging lower edge of the cover
+_skirt_l = box(0.22, 0.50, 0.13, at=(-0.34, -0.04, 0.56)) | rot(0, -16, 0) | bevel("all", 0.028, segs=1)
+_skirt_r = box(0.22, 0.50, 0.13, at=( 0.34, -0.04, 0.56)) | rot(0,  16, 0) | bevel("all", 0.028, segs=1)
+
+engine_cover = (
+    _shroud_main | add(_nose_lip) | add(_rear_cinch)
+    | add(_skirt_l) | add(_skirt_r)
+    | m_canvas()
+)
+
+# Reinforced stitched canvas seam bands & front closure flap (proud of shroud radius)
+_seam_m = torus(0.552, 0.015, segs=10, rings=32) | rot(90, 0, 0) | move(0.0,  0.02, 1.02)
+_seam_f = torus(0.528, 0.015, segs=10, rings=32) | rot(90, 0, 0) | move(0.0,  0.24, 1.02)
+_front_flap = box(0.16, 0.045, 0.32, at=(0.0, 0.452, 0.80)) | bevel("all", 0.010, segs=1)
+cover_trim = _seam_m | add(_seam_f) | add(_front_flap) | m_trim()
+
+# 3. Leather cinch straps securing cover to cradle rack (proud of shroud radius)
+_strap_1 = torus(0.556, 0.016, segs=10, rings=32) | rot(90, 0, 0) | move(0.0, -0.18, 1.02)
+_strap_2 = torus(0.542, 0.016, segs=10, rings=32) | rot(90, 0, 0) | move(0.0,  0.14, 1.02)
+_tie_l   = box(0.035, 0.022, 0.32, at=(-0.56, -0.18, 0.50))
+_tie_r   = box(0.035, 0.022, 0.32, at=( 0.56, -0.18, 0.50))
+tie_straps = _strap_1 | add(_strap_2) | add(_tie_l) | add(_tie_r) | m_leather()
+
+# 4. Brass grommets, buckles & front rack stencil tag
+_buckles = [
+    box(0.05, 0.028, 0.045, at=(-0.56, -0.18, 0.62)),
+    box(0.05, 0.028, 0.045, at=( 0.56, -0.18, 0.62)),
+    box(0.055, 0.025, 0.045, at=(0.0, 0.468, 0.82)),
+]
+_tag = box(0.32, 0.016, 0.075, at=(0.0, 0.382, 0.09))
+hardware_brass = add(_buckles) | add(_tag) | m_brass()

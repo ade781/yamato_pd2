@@ -1,0 +1,93 @@
+# Flight Deck Status Light Pole (Red-Amber-Green, ~0.56m base x 3.16m H)
+# Grounded at z=0.0, signal lenses facing +Y
+
+c_hull     = (0.28, 0.32, 0.35)
+c_armor    = (0.20, 0.24, 0.27)
+c_iron     = (0.12, 0.14, 0.16)
+c_brass    = (0.78, 0.60, 0.26)
+c_red      = (0.90, 0.16, 0.12)
+c_amber    = (0.94, 0.68, 0.14)
+c_green    = (0.16, 0.78, 0.28)
+
+# Heavy octagonal bolted steel deck baseplate (grounded z=0.0) & welded gussets
+_base_plate = cyl(0.27, 0.042, segs=8, z0=0.0, at=(0.0, 0.0, 0.0))
+_base_collar = cyl(0.115, 0.11, segs=16, z0=0.04, at=(0.0, 0.0, 0.0))
+_gussets = [
+    box(0.022, 0.12, 0.18) | rot(26, 0, 0) | move(0.0, 0.145, 0.135) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_anchor_bolts = [
+    cyl(0.014, 0.032, segs=6, z0=0.038, at=(0.0, 0.215, 0.0)) | rot(0, 0, a)
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+
+pole_base = (
+    _base_plate | add(_base_collar) | add(_gussets)
+    | mat("armor_belt_grey", color=c_armor, metallic=0.68, roughness=0.52)
+)
+
+# Tapered two-stage steel mast with bolted collar ring & side power conduit
+_mast_lo = cyl(0.068, 1.42, segs=18, z0=0.14, at=(0.0, 0.0, 0.0))
+_mast_collar = cyl(0.088, 0.056, segs=18, z0=1.54, at=(0.0, 0.0, 0.0))
+_mast_hi = cyl(0.052, 0.68, segs=18, z0=1.58, at=(0.0, 0.0, 0.0))
+_conduit = cyl(0.014, 1.92, segs=10, z0=0.16, at=(-0.072, -0.02, 0.0))
+# Mid-height weatherproof junction/switch box
+_jbox = box(0.20, 0.14, 0.26, at=(0.0, 0.095, 1.24)) | bevel("all", 0.006, segs=1)
+_jbox_lid = box(0.18, 0.022, 0.24, at=(0.0, 0.172, 1.24))
+
+pole_mast = (
+    _mast_lo | add(_mast_collar) | add(_mast_hi) | add(_conduit)
+    | add(_jbox) | add(_jbox_lid)
+    | mat("kure_naval_grey", color=c_hull, metallic=0.66, roughness=0.46)
+)
+
+# Signal head armored housing at top (z = 2.18..3.06m) facing +Y
+_head_box = box(0.32, 0.28, 0.88, at=(0.0, 0.04, 2.62)) | bevel("all", 0.010, segs=1)
+_head_cap = box(0.36, 0.34, 0.038, at=(0.0, 0.05, 3.075)) | bevel("all", 0.005, segs=1)
+_head_bot = box(0.34, 0.30, 0.034, at=(0.0, 0.04, 2.165))
+_finial = cyl(0.032, 0.085, segs=12, z0=3.09, at=(0.0, 0.04, 0.0))
+
+# Protective bezel rings & top sun/glare visor hoods for Red, Amber, Green lamps
+_lamp_zs = [2.88, 2.62, 2.36]
+_bezels = [
+    torus(0.102, 0.014, segs=24, rings=8) | rot(90, 0, 0) | move(0.0, 0.182, lz)
+    for lz in _lamp_zs
+]
+_visors = [
+    box(0.22, 0.15, 0.024, at=(0.0, 0.245, lz + 0.105)) | bevel("all", 0.004, segs=1)
+    for lz in _lamp_zs
+]
+# Rear service louvers
+_rear_louvers = [
+    box(0.20, 0.016, 0.016, at=(0.0, -0.108, lz))
+    for lz in [2.42, 2.48, 2.54, 2.60, 2.66, 2.72]
+]
+
+light_housing = (
+    _head_box | add(_head_cap) | add(_head_bot) | add(_finial)
+    | add(_bezels) | add(_visors) | add(_rear_louvers)
+    | mat("armor_belt_grey", color=c_armor, metallic=0.68, roughness=0.46)
+)
+
+# 3 Distinct signal light lenses pointing +Y
+lamp_red = (
+    cyl(0.094, 0.036, segs=22, axis=y, at=(0.0, 0.192, 2.88))
+    | mat("status_lamp_red", color=c_red, metallic=0.08, roughness=0.18)
+)
+lamp_amber = (
+    cyl(0.094, 0.036, segs=22, axis=y, at=(0.0, 0.192, 2.62))
+    | mat("status_lamp_amber", color=c_amber, metallic=0.08, roughness=0.18)
+)
+lamp_green = (
+    cyl(0.094, 0.036, segs=22, axis=y, at=(0.0, 0.192, 2.36))
+    | mat("status_lamp_green", color=c_green, metallic=0.08, roughness=0.18)
+)
+
+# Anchor bolts & switch-box brass latch
+_latch = box(0.024, 0.022, 0.056, at=(0.082, 0.186, 1.24))
+pole_hardware = (
+    _anchor_bolts[0] | add(_anchor_bolts[1:]) | add(_latch)
+    | mat("naval_brass", color=c_brass, metallic=0.80, roughness=0.34)
+)
+
+
