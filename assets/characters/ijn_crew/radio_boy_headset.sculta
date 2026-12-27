@@ -1,0 +1,110 @@
+# ==============================================================================
+# Young Naval Radio Telegrapher (radio_boy_headset)
+# ~1.72m tall | Z-up, +Y front, grounded cleanly at z=0.0
+# Articulated: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_navy(g)    = g | mat("ijn_navy_blue",     color=(0.11, 0.14, 0.22), metallic=0.04, roughness=0.84)
+def m_white(g)   = g | mat("sailor_white",      color=(0.86, 0.85, 0.80), metallic=0.02, roughness=0.82)
+def m_skin(g)    = g | mat("crew_skin",         color=(0.78, 0.60, 0.45), metallic=0.02, roughness=0.76)
+def m_boot(g)    = g | mat("deck_boot_black",   color=(0.10, 0.10, 0.11), metallic=0.14, roughness=0.58)
+def m_hair(g)    = g | mat("hair_dark",         color=(0.10, 0.09, 0.08), metallic=0.04, roughness=0.80)
+def m_bake(g)    = g | mat("bakelite_black",    color=(0.08, 0.08, 0.09), metallic=0.22, roughness=0.38)
+def m_brass(g)   = g | mat("naval_brass",       color=(0.78, 0.62, 0.26), metallic=0.85, roughness=0.30)
+def m_satchel(g) = g | mat("leather_satchel",   color=(0.36, 0.23, 0.13), metallic=0.06, roughness=0.74)
+def m_paper(g)   = g | mat("notepad_paper",     color=(0.90, 0.88, 0.78), metallic=0.01, roughness=0.90)
+def m_red(g)     = g | mat("scarf_crimson",     color=(0.62, 0.14, 0.14), metallic=0.04, roughness=0.80)
+def m_clip(g)    = g | mat("wood_clipboard",    color=(0.44, 0.30, 0.18), metallic=0.05, roughness=0.76)
+
+# 1. Legs (articulated, grounded flat at z=0.0)
+_shoe_l = (
+    box(0.096, 0.20, 0.072, at=(-0.105, 0.035, 0.036)) | bevel(top_rim, 0.014, segs=1)
+    | add(cyl(0.052, 0.12, segs=12, z0=0.03, at=(-0.105, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_l = tube([(-0.105, -0.015, 0.14), (-0.11, 0.005, 0.46), (-0.095, 0.0, 0.82)], r=0.074, segs=12) | m_navy()
+_cuff_l = cyl(0.078, 0.035, segs=12, z0=0.12, at=(-0.105, -0.015, 0.0)) | m_navy()
+leg_left = _shoe_l | add(_pant_l) | add(_cuff_l)
+
+_shoe_r = (
+    box(0.096, 0.20, 0.072, at=(0.11, 0.025, 0.036)) | bevel(top_rim, 0.014, segs=1)
+    | add(cyl(0.052, 0.12, segs=12, z0=0.03, at=(0.11, -0.025, 0.0)))
+    | m_boot()
+)
+_pant_r = tube([(0.11, -0.025, 0.14), (0.115, -0.005, 0.46), (0.095, 0.0, 0.82)], r=0.074, segs=12) | m_navy()
+_cuff_r = cyl(0.078, 0.035, segs=12, z0=0.12, at=(0.11, -0.025, 0.0)) | m_navy()
+leg_right = _shoe_r | add(_pant_r) | add(_cuff_r)
+
+# 2. Torso (sailor jumper, iconic white collar flap, neckerchief, satchel & strap)
+_pelvis = box(0.30, 0.19, 0.16, at=(0.0, 0.0, 0.82)) | bevel(sharp, 0.032, segs=1) | m_navy()
+_chest  = box(0.34, 0.20, 0.44, at=(0.0, 0.0, 1.11)) | bevel(sharp, 0.044, segs=1) | m_navy()
+_collar_back = box(0.28, 0.04, 0.18, at=(0.0, -0.105, 1.24)) | bevel(sharp, 0.008, segs=1) | m_white()
+_collar_stripe = box(0.26, 0.044, 0.020, at=(0.0, -0.110, 1.18)) | m_navy()
+_flap_l = box(0.075, 0.045, 0.15, at=(0.0, 0.0, 0.0)) | rot(0, -14, 0) | move(-0.095, 0.095, 1.25) | m_white()
+_flap_r = box(0.075, 0.045, 0.15, at=(0.0, 0.0, 0.0)) | rot(0,  14, 0) | move( 0.095, 0.095, 1.25) | m_white()
+_necker = box(0.056, 0.048, 0.12, at=(0.0, 0.102, 1.22)) | bevel(sharp, 0.01, segs=1) | m_red()
+_belt   = box(0.33, 0.21, 0.052, at=(0.0, 0.0, 0.90)) | bevel(sharp, 0.01, segs=1) | m_boot()
+_buckle = box(0.062, 0.025, 0.046, at=(0.0, 0.108, 0.90)) | m_brass()
+# Cross-body leather satchel on left hip (-X)
+_strap  = tube([(0.13, 0.08, 1.32), (0.01, 0.11, 1.09), (-0.17, 0.06, 0.89)], r=0.016, segs=8) | m_satchel()
+_strap_b = tube([(0.13, -0.07, 1.32), (0.0, -0.11, 1.10), (-0.17, -0.05, 0.89)], r=0.016, segs=8) | m_satchel()
+_satchel_bag = box(0.095, 0.20, 0.18, at=(-0.21, 0.0, 0.83)) | bevel(sharp, 0.015, segs=1) | m_satchel()
+_satchel_flap = box(0.105, 0.206, 0.075, at=(-0.214, 0.0, 0.895)) | bevel(sharp, 0.01, segs=1) | m_satchel()
+_satchel_note = box(0.020, 0.13, 0.09, at=(-0.212, 0.01, 0.93)) | m_paper()
+_satchel_clasp = box(0.020, 0.032, 0.032, at=(-0.264, 0.0, 0.865)) | m_brass()
+torso_pivot = (
+    _pelvis | add(_chest) | add(_collar_back) | add(_collar_stripe)
+    | add(_flap_l) | add(_flap_r) | add(_necker) | add(_belt) | add(_buckle)
+    | add(_strap) | add(_strap_b) | add(_satchel_bag) | add(_satchel_flap)
+    | add(_satchel_note) | add(_satchel_clasp)
+)
+
+# 3. Head (youthful face, sailor cap, Bakelite dual-cup radio headset & boom mic)
+_neck = cyl(0.054, 0.095, segs=12, z0=1.32, at=(0.0, 0.0, 0.0)) | m_skin()
+_head = sphere(0.108, segs=18, rings=14) | scale(0.91, 0.98, 1.09) | move(0.0, 0.01, 1.51) | m_skin()
+_nose = box(0.034, 0.048, 0.040, at=(0.0, 0.112, 1.50)) | bevel(sharp, 0.008, segs=1) | m_skin()
+_hair = sphere(0.105, segs=16, rings=12) | scale(0.94, 0.96, 0.86) | move(0.0, -0.018, 1.54) | m_hair()
+_eye_l = sphere(0.012, segs=8, rings=6) | move(-0.036, 0.099, 1.525) | m_hair()
+_eye_r = sphere(0.012, segs=8, rings=6) | move( 0.036, 0.099, 1.525) | m_hair()
+# Classic IJN white flat sailor cap
+_cap_band = cyl(0.108, 0.038, segs=18, z0=1.59, at=(0.0, 0.005, 0.0)) | m_navy()
+_cap_top  = cyl(0.128, 0.052, segs=18, z0=1.622, at=(0.0, 0.002, 0.0)) | bevel(top_rim, 0.014, segs=1) | m_white()
+_cap_emblem = box(0.032, 0.016, 0.024, at=(0.0, 0.112, 1.610)) | m_brass()
+# Dual-cup headset + overhead band + boom microphone
+_hs_band = torus(0.118, 0.012, segs=18, rings=8) | rot(0, 90, 0) | move(0.0, 0.005, 1.535) | m_bake()
+_cup_l = cyl(0.042, 0.034, segs=14, axis=x, at=(-0.116, 0.005, 1.515)) | m_bake()
+_cup_r = cyl(0.042, 0.034, segs=14, axis=x, at=( 0.116, 0.005, 1.515)) | m_bake()
+_cup_ring_l = cyl(0.022, 0.042, segs=10, axis=x, at=(-0.122, 0.005, 1.515)) | m_brass()
+_cup_ring_r = cyl(0.022, 0.042, segs=10, axis=x, at=( 0.122, 0.005, 1.515)) | m_brass()
+_mic_boom = tube([(-0.125, 0.01, 1.50), (-0.11, 0.095, 1.465), (-0.035, 0.122, 1.455)], r=0.008, segs=8) | m_bake()
+_mic_tip  = sphere(0.018, segs=10, rings=8) | move(-0.028, 0.126, 1.455) | m_bake()
+head_pivot = (
+    _neck | add(_head) | add(_nose) | add(_hair) | add(_eye_l) | add(_eye_r)
+    | add(_cap_band) | add(_cap_top) | add(_cap_emblem)
+    | add(_hs_band) | add(_cup_l) | add(_cup_r) | add(_cup_ring_l) | add(_cup_ring_r)
+    | add(_mic_boom) | add(_mic_tip)
+)
+
+# 4. Left arm holding wooden notepad clipboard
+_sh_l         = sphere(0.056, segs=10, rings=8) | move(-0.20, 0.0, 1.26) | m_navy()
+_arm_l_sleeve = tube([(-0.20, 0.0, 1.26), (-0.23, 0.11, 1.07), (-0.14, 0.25, 1.08)], r=0.052, segs=12) | m_navy()
+_arm_l_cuff   = cyl(0.054, 0.028, segs=10, axis=y, at=(-0.15, 0.23, 1.08)) | m_white()
+_hand_l       = sphere(0.042, segs=10, rings=8) | move(-0.12, 0.28, 1.085) | m_skin()
+_board        = box(0.16, 0.016, 0.22, at=(0.0, 0.0, 0.0)) | m_clip()
+_sheet        = box(0.14, 0.010, 0.19, at=(0.0, -0.008, 0.0)) | m_paper()
+_clip_top     = box(0.06, 0.022, 0.024, at=(0.0, 0.0, 0.105)) | m_brass()
+_clipboard    = _board | add(_sheet) | add(_clip_top) | rot(-18, 0, -12) | move(-0.10, 0.30, 1.13)
+arm_left = _sh_l | add(_arm_l_sleeve) | add(_arm_l_cuff) | add(_hand_l) | add(_clipboard)
+
+# 5. Right arm raised tuning headset earcup
+_sh_r         = sphere(0.056, segs=10, rings=8) | move(0.20, 0.0, 1.26) | m_navy()
+_arm_r_sleeve = tube([(0.20, 0.0, 1.26), (0.29, 0.06, 1.24), (0.22, 0.03, 1.48)], r=0.052, segs=12) | m_navy()
+_arm_r_cuff   = cyl(0.054, 0.028, segs=10, z0=1.45, at=(0.22, 0.03, 0.0)) | m_white()
+_hand_r       = sphere(0.042, segs=10, rings=8) | move(0.165, 0.015, 1.505) | m_skin()
+arm_right = _sh_r | add(_arm_r_sleeve) | add(_arm_r_cuff) | add(_hand_r)
+
+assert grounded(leg_left, z=0.0), "radio_boy leg_left must rest at z=0.0"
+assert grounded(leg_right, z=0.0), "radio_boy leg_right must rest at z=0.0"

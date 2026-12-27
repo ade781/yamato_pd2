@@ -1,0 +1,157 @@
+# IJN Bridge Officer (Pointing) — Stylized WWII Low-Poly Articulated Figure (~1.72m)
+# Sculta Z-up, +Y = Forward, Boots grounded at z = 0.0
+# Parts: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right, prop_satchel
+
+units("m")
+
+# --- Material Macros ---
+def m_navy(g)    = g | mat("ijn_navy_dark",    color=(0.09, 0.12, 0.20), metallic=0.05, roughness=0.72)
+def m_coat(g)    = g | mat("ijn_slate_navy",   color=(0.12, 0.16, 0.25), metallic=0.05, roughness=0.68)
+def m_skin(g)    = g | mat("ijn_skin_tone",    color=(0.82, 0.65, 0.52), metallic=0.02, roughness=0.62)
+def m_gold(g)    = g | mat("imperial_gold",    color=(0.88, 0.70, 0.18), metallic=0.82, roughness=0.28)
+def m_brass(g)   = g | mat("naval_brass",      color=(0.76, 0.58, 0.20), metallic=0.78, roughness=0.32)
+def m_boot(g)    = g | mat("boot_leather",     color=(0.07, 0.07, 0.08), metallic=0.14, roughness=0.40)
+def m_leather(g) = g | mat("satchel_leather",  color=(0.30, 0.21, 0.12), metallic=0.08, roughness=0.58)
+def m_hair(g)    = g | mat("dark_hair",        color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.74)
+
+def oval(rx, ry, segs=12) = [(rx * cos(i * 2 * pi / segs), ry * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# ==============================================================================
+# LEGS (staggered dynamic stance, grounded at z = 0.0)
+# ==============================================================================
+def make_leg_offset(sx, sy_foot) = (
+    box(0.094, 0.222, 0.030) | bevel("all", 0.006, segs=1) | move(sx, sy_foot + 0.045, 0.015) | m_boot()
+    | add(box(0.086, 0.084, 0.045) | bevel("all", 0.005, segs=1) | move(sx, sy_foot - 0.025, 0.0225) | m_boot())
+    | add(loft([
+        (0.025, oval(0.045, 0.094, 10)),
+        (0.075, oval(0.047, 0.068, 10)),
+        (0.145, oval(0.051, 0.054, 10)),
+    ]) | move(sx, sy_foot + 0.020, 0.0) | m_boot())
+    | add(loft([
+        (0.135, oval(0.054, 0.058, 10)),
+        (0.320, oval(0.063, 0.065, 10)),
+        (0.450, oval(0.067, 0.069, 10)),
+        (0.640, oval(0.070, 0.074, 10)),
+        (0.830, oval(0.074, 0.076, 10)),
+    ]) | move(sx, sy_foot * 0.55, 0.0) | m_navy())
+)
+
+leg_left  = make_leg_offset(-0.106,  0.055) | pivot((-0.106, 0.02, 0.80))
+leg_right = make_leg_offset( 0.106, -0.055) | pivot(( 0.106, -0.02, 0.80))
+
+# ==============================================================================
+# TORSO (service uniform + Sam Browne cross-belt)
+# ==============================================================================
+_pelvis = (
+    loft([
+        (0.66, oval(0.212, 0.146, 14)),
+        (0.80, oval(0.196, 0.132, 14)),
+        (0.94, oval(0.162, 0.112, 14)),
+    ])
+    | m_coat()
+)
+
+_chest = (
+    loft([
+        (0.92, oval(0.154, 0.108, 14)),
+        (1.08, oval(0.174, 0.118, 14)),
+        (1.24, oval(0.200, 0.126, 14)),
+        (1.36, oval(0.204, 0.114, 14)),
+        (1.42, oval(0.138, 0.086, 12)),
+    ])
+    | m_coat()
+)
+
+_collar = cyl(0.078, 0.058, segs=12, axis=z, at=(0, 0, 1.434)) | m_coat()
+
+# Officer belt & buckle
+_belt = (
+    cyl(0.163, 0.046, segs=14, axis=z) | scale(1.02, 0.72, 1.0) | move(0, 0, 0.945) | m_leather()
+    | add(box(0.062, 0.024, 0.050) | bevel("all", 0.004, segs=1) | move(0, 0.116, 0.945) | m_brass())
+)
+
+# Diagonal Sam Browne strap across chest (right shoulder -> left hip)
+_strap_front = box(0.034, 0.016, 0.44) | rot(0, -32, 0) | move(0.008, 0.116, 1.168) | m_leather()
+_strap_back  = box(0.034, 0.016, 0.44) | rot(0, -32, 0) | move(0.008, -0.116, 1.168) | m_leather()
+_strap_top   = box(0.036, 0.195, 0.018) | rot(0, 10, 0) | move(0.128, 0.0, 1.388) | m_leather()
+
+_buttons = union([
+    cyl(0.010, 0.016, segs=8, axis=y, at=(0.0, 0.118 + row * 0.004, 1.02 + row * 0.085))
+    for row in range(4)
+]) | m_gold()
+
+# Simple officer shoulder tabs
+_tab_r = box(0.098, 0.056, 0.018) | bevel("all", 0.003, segs=1) | rot(0, 10, 0) | move(0.166, 0.0, 1.396) | m_navy()
+_tab_l = _tab_r | mirror("x")
+
+torso_pivot = (
+    _pelvis
+    | add(_chest)
+    | add(_collar)
+    | add(_belt)
+    | add(_strap_front)
+    | add(_strap_back)
+    | add(_strap_top)
+    | add(_buttons)
+    | add(_tab_r)
+    | add(_tab_l)
+    | pivot((0.0, 0.0, 0.86))
+)
+
+# ==============================================================================
+# HEAD & NAVY OFFICER CAP (looking slightly up forward +Y)
+# ==============================================================================
+_head_grp = (
+    cyl(0.056, 0.075, segs=10, axis=z, at=(0, 0, 1.455)) | m_skin()
+    | add(sphere(0.106, segs=14, rings=10) | scale(0.92, 1.00, 1.12) | move(0, 0.006, 1.565) | m_skin())
+    | add(box(0.024, 0.036, 0.038) | bevel("all", 0.005, segs=1) | move(0, 0.106, 1.552) | m_skin())
+    | add(cyl(0.018, 0.018, segs=8, axis=x, at=(0.096, -0.005, 1.558)) | m_skin())
+    | add(cyl(0.018, 0.018, segs=8, axis=x, at=(-0.096, -0.005, 1.558)) | m_skin())
+    | add(sphere(0.096, segs=12, rings=8) | scale(0.92, 0.85, 0.90) | move(0, -0.022, 1.582) | m_hair())
+    | add(cyl(0.112, 0.042, segs=16, axis=z, at=(0, 0.004, 1.635)) | m_navy())
+    | add(loft([
+        (1.652, oval(0.114, 0.120, 16)),
+        (1.686, oval(0.132, 0.140, 16)),
+        (1.712, oval(0.118, 0.126, 16)),
+        (1.720, oval(0.062, 0.068, 12)),
+    ]) | move(0, 0.004, 0.0) | m_coat())
+    | add(cyl(0.104, 0.014, segs=14, axis=z) | scale(1.02, 0.90, 1.0) | rot(14, 0, 0) | move(0, 0.088, 1.612) | m_boot())
+    | add(cyl(0.018, 0.016, segs=10, axis=y, at=(0, 0.118, 1.648)) | m_gold())
+)
+
+head_pivot = _head_grp | pivot((0.0, 0.0, 1.44))
+
+# ==============================================================================
+# ARMS (right arm pointing strongly forward +Y & slightly up)
+# ==============================================================================
+arm_right = (
+    sphere(0.060, segs=10, rings=8) | move(0.218, 0.0, 1.355) | m_coat()
+    # Extended straight forward +Y, angled slightly upward
+    | add(cyl(0.052, 0.27, segs=10, axis=y) | rot(12, 0, 0) | move(0.220, 0.130, 1.384) | m_coat())
+    | add(cyl(0.044, 0.25, segs=10, axis=y) | rot(10, 0, 0) | move(0.220, 0.375, 1.430) | m_coat())
+    # Cuff gold stripe
+    | add(torus(0.045, 0.005, segs=10, rings=6) | rot(100, 0, 0) | move(0.220, 0.455, 1.444) | m_gold())
+    # Hand & extended pointing index finger
+    | add(sphere(0.036, segs=10, rings=8) | scale(0.85, 1.15, 0.85) | move(0.220, 0.525, 1.458) | m_skin())
+    | add(cyl(0.011, 0.072, segs=8, axis=y) | rot(10, 0, 0) | move(0.220, 0.578, 1.470) | m_skin())
+    | pivot((0.215, 0.0, 1.37))
+)
+
+arm_left = (
+    sphere(0.060, segs=10, rings=8) | move(-0.218, 0.0, 1.355) | m_coat()
+    | add(cyl(0.054, 0.28, segs=10, axis=z) | rot(6, 8, 0) | move(-0.238, 0.012, 1.220) | m_coat())
+    | add(cyl(0.046, 0.24, segs=10, axis=z) | rot(22, -6, 0) | move(-0.242, 0.072, 0.988) | m_coat())
+    | add(torus(0.047, 0.005, segs=10, rings=6) | rot(22, -6, 0) | move(-0.232, 0.104, 0.908) | m_gold())
+    | add(sphere(0.038, segs=10, rings=8) | scale(0.82, 1.0, 1.12) | move(-0.222, 0.128, 0.865) | m_skin())
+    | pivot((-0.215, 0.0, 1.37))
+)
+
+# ==============================================================================
+# PROP: OFFICER LEATHER SATCHEL (resting cleanly on left hip)
+# ==============================================================================
+prop_satchel = (
+    box(0.078, 0.205, 0.155) | bevel("all", 0.012, segs=1) | move(-0.198, -0.025, 0.855) | m_leather()
+    | add(box(0.084, 0.210, 0.068) | bevel("all", 0.010, segs=1) | move(-0.200, -0.025, 0.906) | m_leather())
+    | add(box(0.018, 0.028, 0.032) | move(-0.240, -0.025, 0.870) | m_brass())
+    | pivot((-0.198, -0.025, 0.855))
+)

@@ -1,0 +1,215 @@
+# IJN Admiral (Standing) — Stylized WWII Low-Poly Articulated Figure (~1.72m)
+# Sculta Z-up, +Y = Forward, Boots grounded at z = 0.0
+# Parts: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right, prop_sword
+
+units("m")
+
+# --- Material Macros ---
+def m_navy(g)    = g | mat("ijn_navy_dark",    color=(0.08, 0.11, 0.19), metallic=0.05, roughness=0.72)
+def m_coat(g)    = g | mat("ijn_navy_coat",    color=(0.10, 0.13, 0.22), metallic=0.06, roughness=0.68)
+def m_white(g)   = g | mat("ijn_white_cap",    color=(0.90, 0.89, 0.84), metallic=0.02, roughness=0.58)
+def m_skin(g)    = g | mat("ijn_skin_tone",    color=(0.82, 0.65, 0.52), metallic=0.02, roughness=0.62)
+def m_gold(g)    = g | mat("imperial_gold",    color=(0.88, 0.70, 0.18), metallic=0.82, roughness=0.28)
+def m_brass(g)   = g | mat("naval_brass",      color=(0.76, 0.58, 0.20), metallic=0.78, roughness=0.32)
+def m_boot(g)    = g | mat("boot_leather",     color=(0.07, 0.07, 0.08), metallic=0.14, roughness=0.40)
+def m_belt(g)    = g | mat("belt_leather",     color=(0.14, 0.10, 0.07), metallic=0.10, roughness=0.48)
+def m_red(g)     = g | mat("medal_red",        color=(0.72, 0.14, 0.14), metallic=0.05, roughness=0.52)
+def m_blue(g)    = g | mat("medal_blue",       color=(0.16, 0.34, 0.68), metallic=0.05, roughness=0.52)
+def m_steel(g)   = g | mat("sword_steel",      color=(0.70, 0.72, 0.75), metallic=0.88, roughness=0.22)
+def m_hair(g)    = g | mat("dark_hair",        color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.74)
+
+def oval(rx, ry, segs=12) = [(rx * cos(i * 2 * pi / segs), ry * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# ==============================================================================
+# LEGS (grounded at z = 0.0)
+# ==============================================================================
+def make_leg(sx) = (
+    # Sole (z: 0.00 -> 0.03)
+    box(0.096, 0.225, 0.030) | bevel("all", 0.006, segs=1) | move(sx, 0.045, 0.015) | m_boot()
+    # Heel block (z: 0.00 -> 0.045)
+    | add(box(0.088, 0.085, 0.045) | bevel("all", 0.005, segs=1) | move(sx, -0.025, 0.0225) | m_boot())
+    # Upper boot vamp & ankle
+    | add(loft([
+        (0.025, oval(0.046, 0.095, 10)),
+        (0.075, oval(0.048, 0.068, 10)),
+        (0.145, oval(0.052, 0.054, 10)),
+    ]) | move(sx, 0.020, 0.0) | m_boot())
+    # Trouser lower & upper leg (tapered loft)
+    | add(loft([
+        (0.135, oval(0.055, 0.058, 10)),
+        (0.320, oval(0.064, 0.066, 10)),
+        (0.450, oval(0.068, 0.070, 10)),
+        (0.640, oval(0.072, 0.076, 10)),
+        (0.830, oval(0.076, 0.078, 10)),
+    ]) | move(sx, 0.0, 0.0) | m_navy())
+)
+
+leg_left  = make_leg(-0.098) | pivot((-0.098, 0.0, 0.80))
+leg_right = make_leg( 0.098) | pivot(( 0.098, 0.0, 0.80))
+
+# ==============================================================================
+# TORSO (double-breasted Admiral dress coat, skirt, epaulettes, medals)
+# ==============================================================================
+_pelvis_skirt = (
+    loft([
+        (0.56, oval(0.205, 0.145, 14)),
+        (0.72, oval(0.188, 0.132, 14)),
+        (0.84, oval(0.172, 0.120, 14)),
+        (0.95, oval(0.156, 0.110, 14)),
+    ])
+    | m_coat()
+)
+
+_chest = (
+    loft([
+        (0.93, oval(0.156, 0.110, 14)),
+        (1.08, oval(0.176, 0.118, 14)),
+        (1.24, oval(0.202, 0.126, 14)),
+        (1.36, oval(0.208, 0.116, 14)),
+        (1.42, oval(0.140, 0.088, 12)),
+    ])
+    | m_coat()
+)
+
+# High standing naval collar with gold trim
+_collar = (
+    cyl(0.080, 0.062, segs=12, axis=z, at=(0, 0, 1.435)) | m_coat()
+    | add(torus(0.078, 0.008, segs=12, rings=6) | move(0, 0, 1.458) | m_gold())
+)
+
+# Gold waist belt & buckle
+_belt = (
+    cyl(0.165, 0.046, segs=14, axis=z) | scale(1.02, 0.72, 1.0) | move(0, 0, 0.945) | m_belt()
+    | add(box(0.064, 0.024, 0.052) | bevel("all", 0.004, segs=1) | move(0, 0.118, 0.945) | m_gold())
+)
+
+# Double-breasted gold buttons (2 cols x 4 rows)
+_buttons = union([
+    cyl(0.011, 0.016, segs=8, axis=y, at=(sx * 0.058, 0.116 + row * 0.004, 1.01 + row * 0.085))
+    for sx in [-1, 1]
+    for row in range(4)
+]) | m_gold()
+
+# Gold Admiral shoulder boards (epaulettes)
+_ep_r = (
+    box(0.118, 0.068, 0.022) | bevel("all", 0.005, segs=1) | rot(0, 10, 0) | move(0.175, 0.0, 1.398) | m_gold()
+    | add(cyl(0.014, 0.018, segs=8, axis=z, at=(0.132, 0.0, 1.412)) | m_red())
+)
+_ep_l = _ep_r | mirror("x")
+
+# Medal ribbon bar on left chest (-X side facing +Y)
+_medals = (
+    box(0.068, 0.018, 0.022) | bevel("all", 0.002, segs=1) | move(-0.088, 0.125, 1.255) | m_red()
+    | add(box(0.022, 0.020, 0.022) | move(-0.088, 0.126, 1.255) | m_blue())
+    | add(box(0.014, 0.021, 0.022) | move(-0.066, 0.126, 1.255) | m_gold())
+    | add(cyl(0.016, 0.014, segs=8, axis=y, at=(-0.095, 0.128, 1.210)) | m_gold())
+)
+
+torso_pivot = (
+    _pelvis_skirt
+    | add(_chest)
+    | add(_collar)
+    | add(_belt)
+    | add(_buttons)
+    | add(_ep_r)
+    | add(_ep_l)
+    | add(_medals)
+    | pivot((0.0, 0.0, 0.86))
+)
+
+# ==============================================================================
+# HEAD & ADMIRAL PEAKED CAP
+# ==============================================================================
+_neck = cyl(0.056, 0.075, segs=10, axis=z, at=(0, 0, 1.455)) | m_skin()
+_head = sphere(0.108, segs=14, rings=10) | scale(0.92, 1.00, 1.12) | move(0, 0.006, 1.565) | m_skin()
+_nose = box(0.024, 0.036, 0.038) | bevel("all", 0.005, segs=1) | move(0, 0.108, 1.552) | m_skin()
+_ear_r = cyl(0.018, 0.018, segs=8, axis=x, at=(0.098, -0.005, 1.558)) | m_skin()
+_ear_l = _ear_r | mirror("x")
+_hair_back = sphere(0.098, segs=12, rings=8) | scale(0.92, 0.85, 0.90) | move(0, -0.022, 1.582) | m_hair()
+
+# Admiral peaked cap (dark navy band, white top crown, black visor + gold badge)
+_cap_band = cyl(0.114, 0.044, segs=16, axis=z, at=(0, 0.004, 1.635)) | m_navy()
+_cap_gold_band = torus(0.113, 0.007, segs=16, rings=6) | move(0, 0.004, 1.622) | m_gold()
+_cap_crown = (
+    loft([
+        (1.652, oval(0.116, 0.122, 16)),
+        (1.688, oval(0.138, 0.146, 16)),
+        (1.716, oval(0.124, 0.130, 16)),
+        (1.724, oval(0.065, 0.070, 12)),
+    ])
+    | move(0, 0.004, 0.0)
+    | m_white()
+)
+_cap_visor = (
+    cyl(0.106, 0.014, segs=14, axis=z)
+    | scale(1.02, 0.90, 1.0)
+    | rot(14, 0, 0)
+    | move(0, 0.088, 1.612)
+    | m_boot()
+)
+_cap_badge = (
+    cyl(0.020, 0.016, segs=10, axis=y, at=(0, 0.120, 1.650)) | m_gold()
+)
+
+head_pivot = (
+    _neck
+    | add(_head)
+    | add(_nose)
+    | add(_ear_r)
+    | add(_ear_l)
+    | add(_hair_back)
+    | add(_cap_band)
+    | add(_cap_gold_band)
+    | add(_cap_crown)
+    | add(_cap_visor)
+    | add(_cap_badge)
+    | pivot((0.0, 0.0, 1.44))
+)
+
+# ==============================================================================
+# ARMS (dignified standing pose, left hand near sword hilt)
+# ==============================================================================
+# Right arm (+X): hanging down slightly relaxed forward
+arm_right = (
+    sphere(0.062, segs=10, rings=8) | move(0.222, 0.0, 1.355) | m_coat()
+    | add(cyl(0.056, 0.28, segs=10, axis=z) | rot(6, -5, 0) | move(0.236, 0.012, 1.220) | m_coat())
+    | add(cyl(0.048, 0.24, segs=10, axis=z) | rot(18, 6, 0) | move(0.238, 0.060, 0.985) | m_coat())
+    # Gold admiral cuff rings
+    | add(torus(0.049, 0.006, segs=10, rings=6) | rot(18, 6, 0) | move(0.228, 0.086, 0.905) | m_gold())
+    | add(torus(0.049, 0.005, segs=10, rings=6) | rot(18, 6, 0) | move(0.231, 0.079, 0.925) | m_gold())
+    # Hand
+    | add(sphere(0.040, segs=10, rings=8) | scale(0.82, 1.0, 1.15) | move(0.218, 0.105, 0.855) | m_skin())
+    | pivot((0.215, 0.0, 1.37))
+)
+
+# Left arm (-X): hanging resting on sword hilt at left hip
+arm_left = (
+    sphere(0.062, segs=10, rings=8) | move(-0.222, 0.0, 1.355) | m_coat()
+    | add(cyl(0.056, 0.28, segs=10, axis=z) | rot(4, 6, 0) | move(-0.238, 0.008, 1.220) | m_coat())
+    | add(cyl(0.048, 0.24, segs=10, axis=z) | rot(16, -6, 0) | move(-0.238, 0.052, 0.985) | m_coat())
+    # Gold admiral cuff rings
+    | add(torus(0.049, 0.006, segs=10, rings=6) | rot(16, -6, 0) | move(-0.228, 0.078, 0.905) | m_gold())
+    | add(torus(0.049, 0.005, segs=10, rings=6) | rot(16, -6, 0) | move(-0.231, 0.071, 0.925) | m_gold())
+    # Hand gripping sword hilt
+    | add(sphere(0.040, segs=10, rings=8) | scale(0.82, 1.0, 1.15) | move(-0.218, 0.095, 0.855) | m_skin())
+    | pivot((-0.215, 0.0, 1.37))
+)
+
+# ==============================================================================
+# PROP: CEREMONIAL IJN NAVAL SWORD (slung at left hip)
+# ==============================================================================
+prop_sword = (
+    # Scabbard angled down and backward along left leg
+    cyl(0.015, 0.72, segs=10, axis=z) | rot(-32, 4, 0) | move(-0.215, -0.095, 0.560) | m_boot()
+    # Brass chape tip & throat mounts
+    | add(cyl(0.017, 0.06, segs=10, axis=z) | rot(-32, 4, 0) | move(-0.225, -0.275, 0.265) | m_brass())
+    | add(cyl(0.018, 0.05, segs=10, axis=z) | rot(-32, 4, 0) | move(-0.205, 0.082, 0.840) | m_brass())
+    # Crossguard (tsuba) & grip
+    | add(box(0.045, 0.068, 0.016) | bevel("all", 0.003, segs=1) | rot(-32, 4, 0) | move(-0.202, 0.105, 0.875) | m_gold())
+    | add(cyl(0.016, 0.15, segs=10, axis=z) | rot(-32, 4, 0) | move(-0.197, 0.145, 0.940) | m_gold())
+    # Curved guard bow
+    | add(torus(0.042, 0.006, segs=10, rings=6) | rot(0, 90, 0) | move(-0.198, 0.132, 0.915) | m_brass())
+    # Pommel cap
+    | add(sphere(0.020, segs=8, rings=6) | move(-0.193, 0.184, 1.004) | m_gold())
+    | pivot((-0.205, 0.082, 0.840))
+)

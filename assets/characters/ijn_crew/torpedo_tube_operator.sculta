@@ -1,0 +1,87 @@
+# ==============================================================================
+# IJN Torpedo Tube Operator (torpedo_tube_operator)
+# Torpedo crewman crouching slightly turning valve/wheel pose, helmet & tool belt
+# Stylized WWII low-poly articulated figure (~1.72 m nominal stature, crouched ~1.58m)
+# Z-up, +Y forward, grounded at z=0.0
+# Articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_dungaree(g) = g | mat("olive_drab",       color=(0.30, 0.34, 0.24), metallic=0.04, roughness=0.82)
+def m_trousers(g) = g | mat("olive_trousers",   color=(0.25, 0.28, 0.20), metallic=0.04, roughness=0.85)
+def m_skin(g)     = g | mat("skin_tone",        color=(0.82, 0.65, 0.50), metallic=0.0,  roughness=0.68)
+def m_helmet(g)   = g | mat("helmet_steel",     color=(0.22, 0.25, 0.22), metallic=0.38, roughness=0.50)
+def m_leather(g)  = g | mat("boot_topping_dark",color=(0.14, 0.10, 0.07), metallic=0.06, roughness=0.58)
+def m_rubber(g)   = g | mat("rubber_sole",      color=(0.07, 0.07, 0.08), metallic=0.06, roughness=0.68)
+def m_steel(g)    = g | mat("armor_belt_grey",  color=(0.48, 0.50, 0.54), metallic=0.80, roughness=0.34)
+def m_brass(g)    = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.28)
+def m_canvas(g)   = g | mat("blast_bag_canvas", color=(0.56, 0.52, 0.42), metallic=0.0,  roughness=0.86)
+
+# --- LEGS (crouching bent knees stance) ---
+_l_sole = box(0.118, 0.25, 0.025) | move(-0.14, 0.05, 0.0125) | m_rubber()
+_l_boot = box(0.11, 0.24, 0.09) | bevel("all", 0.02, 2) | move(-0.14, 0.05, 0.045) | m_leather()
+_l_shin = cyl(0.056, 0.35, segs=12) | rot(-18, 0, 0) | move(-0.14, 0.055, 0.24) | m_trousers()
+_l_gait = cyl(0.062, 0.13, segs=12) | rot(-18, 0, 0) | move(-0.14, 0.035, 0.16) | m_canvas()
+_l_knee = sphere(0.060, segs=12, rings=8) | move(-0.14, 0.105, 0.40) | m_trousers()
+_l_thig = cyl(0.074, 0.38, segs=12) | rot(26, 0, 0) | move(-0.135, 0.025, 0.56) | m_trousers()
+leg_left = add([_l_sole, _l_boot, _l_gait, _l_shin, _l_knee, _l_thig]) | pivot((-0.12, -0.05, 0.72))
+
+_r_sole = box(0.118, 0.25, 0.025) | move(0.14, 0.02, 0.0125) | m_rubber()
+_r_boot = box(0.11, 0.24, 0.09) | bevel("all", 0.02, 2) | move(0.14, 0.02, 0.045) | m_leather()
+_r_shin = cyl(0.056, 0.35, segs=12) | rot(-16, 0, 0) | move(0.14, 0.025, 0.24) | m_trousers()
+_r_gait = cyl(0.062, 0.13, segs=12) | rot(-16, 0, 0) | move(0.14, 0.005, 0.16) | m_canvas()
+_r_knee = sphere(0.060, segs=12, rings=8) | move(0.14, 0.075, 0.40) | m_trousers()
+_r_thig = cyl(0.074, 0.38, segs=12) | rot(24, 0, 0) | move(0.135, 0.00, 0.56) | m_trousers()
+leg_right = add([_r_sole, _r_boot, _r_gait, _r_shin, _r_knee, _r_thig]) | pivot((0.12, -0.05, 0.72))
+
+# --- TORSO (leaned forward over valve, chunky tool belt with wrench & pouches) ---
+_pelvis   = box(0.32, 0.20, 0.14) | bevel("all", 0.035, 2) | move(0, -0.04, 0.74) | m_trousers()
+_belt     = box(0.34, 0.22, 0.062) | bevel("all", 0.012, 1) | move(0, -0.035, 0.815) | m_leather()
+_buckle   = box(0.068, 0.026, 0.055) | move(0, 0.08, 0.815) | m_brass()
+_pouch_l  = box(0.075, 0.06, 0.10) | bevel("all", 0.012, 1) | move(-0.18, -0.02, 0.80) | m_leather()
+_pouch_r  = box(0.075, 0.06, 0.10) | bevel("all", 0.012, 1) | move(0.18, -0.02, 0.80) | m_leather()
+_pouch_bk = box(0.14, 0.065, 0.09) | bevel("all", 0.012, 1) | move(0, -0.155, 0.80) | m_canvas()
+_wrench_s = box(0.025, 0.016, 0.20) | rot(10, -14, 0) | move(-0.20, 0.025, 0.73) | m_steel()
+_wrench_h = cyl(0.032, 0.022, segs=8, axis="y") | rot(10, -14, 0) | move(-0.185, 0.04, 0.825) | m_steel()
+_chest    = box(0.36, 0.22, 0.44) | bevel("all", 0.045, 2) | rot(16, 0, 0) | move(0, 0.025, 1.035) | m_dungaree()
+_pocket_l = box(0.09, 0.025, 0.09) | rot(16, 0, 0) | move(-0.095, 0.145, 1.11) | m_trousers()
+_pocket_r = box(0.09, 0.025, 0.09) | rot(16, 0, 0) | move(0.095, 0.145, 1.11) | m_trousers()
+_collar   = cyl(0.085, 0.07, segs=14) | rot(16, 0, 0) | move(0, 0.085, 1.25) | m_dungaree()
+torso_pivot = add([_pelvis, _belt, _buckle, _pouch_l, _pouch_r, _pouch_bk, _wrench_s, _wrench_h, _chest, _pocket_l, _pocket_r, _collar]) | pivot((0, -0.04, 0.78))
+
+# --- HEAD (Type 90 helmet looking down/forward at valve) ---
+_neck     = cyl(0.058, 0.11, segs=12) | rot(14, 0, 0) | move(0, 0.10, 1.295) | m_skin()
+_head     = sphere(0.105, segs=16, rings=12) | scale(0.92, 1.02, 1.12) | move(0, 0.12, 1.415) | m_skin()
+_nose     = box(0.028, 0.04, 0.038) | bevel("all", 0.008, 1) | move(0, 0.22, 1.405) | m_skin()
+_helm_cup = revolve([
+    (0.0,   0.115),
+    (0.055, 0.108),
+    (0.102, 0.080),
+    (0.126, 0.032),
+    (0.132, -0.012),
+    (0.148, -0.024),
+    (0.144, -0.032),
+    (0.120, -0.018),
+    (0.112, 0.022),
+    (0.0,   0.022),
+], segs=20) | rot(12, 0, 0) | scale(0.98, 1.08, 1.0) | move(0, 0.122, 1.472) | m_helmet() | smooth(38)
+_helm_star = cyl(0.018, 0.012, segs=5, axis="y") | rot(12, 0, 0) | move(0, 0.258, 1.465) | m_brass()
+_strap_l  = box(0.016, 0.02, 0.13) | rot(0, -10, 0) | move(-0.088, 0.15, 1.38) | m_leather()
+_strap_r  = box(0.016, 0.02, 0.13) | rot(0, 10, 0) | move(0.088, 0.15, 1.38) | m_leather()
+head_pivot = add([_neck, _head, _nose, _helm_cup, _helm_star, _strap_l, _strap_r]) | pivot((0, 0.085, 1.27))
+
+# --- LEFT ARM (lower grip turning valve wheel clockwise) ---
+_la_sh  = sphere(0.062, segs=12, rings=8) | move(-0.21, 0.065, 1.20) | m_dungaree()
+_la_up  = cyl(0.052, 0.26, segs=12) | rot(0, 127.5, 0) | rot(0, 0, 87.1) | move(-0.205, 0.163, 1.125) | m_dungaree()
+_la_el  = sphere(0.050, segs=10, rings=8) | move(-0.20, 0.26, 1.05) | m_dungaree()
+_la_lo  = cyl(0.045, 0.26, segs=12) | rot(0, 101.4, 0) | rot(0, 0, 68.6) | move(-0.155, 0.375, 1.025) | m_dungaree()
+_la_hnd = box(0.068, 0.082, 0.062) | bevel("all", 0.018, 2) | move(-0.11, 0.49, 1.00) | m_skin()
+arm_left = add([_la_sh, _la_up, _la_el, _la_lo, _la_hnd]) | pivot((-0.21, 0.065, 1.20))
+
+# --- RIGHT ARM (upper grip turning valve wheel clockwise) ---
+_ra_sh  = sphere(0.062, segs=12, rings=8) | move(0.21, 0.065, 1.20) | m_dungaree()
+_ra_up  = cyl(0.052, 0.24, segs=12) | rot(0, 105.6, 0) | rot(0, 0, 92.7) | move(0.205, 0.173, 1.170) | m_dungaree()
+_ra_el  = sphere(0.050, segs=10, rings=8) | move(0.20, 0.28, 1.14) | m_dungaree()
+_ra_lo  = cyl(0.045, 0.27, segs=12) | rot(0, 62.7, 0) | rot(0, 0, 115.5) | move(0.150, 0.385, 1.200) | m_dungaree()
+_ra_hnd = box(0.068, 0.082, 0.062) | bevel("all", 0.018, 2) | move(0.10, 0.49, 1.26) | m_skin()
+arm_right = add([_ra_sh, _ra_up, _ra_el, _ra_lo, _ra_hnd]) | pivot((0.21, 0.065, 1.20))

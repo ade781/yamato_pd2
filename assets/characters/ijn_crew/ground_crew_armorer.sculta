@@ -1,0 +1,190 @@
+# Ground Crew Armorer — WWII IJN Airfield Armorer (~1.72 m tall)
+# Stylized low-poly articulated figure carrying an olive aircraft ammo/bomb box.
+# Sculta Z-up, +Y = forward, +X = right, -X = left, grounded at z = 0.0.
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right.
+
+units("m")
+
+# --- Material Macros ---
+def m_khaki(g)   = g | mat("ijn_khaki_coverall", color=(0.56, 0.50, 0.34), metallic=0.04, roughness=0.78)
+def m_khaki_d(g) = g | mat("ijn_khaki_dark",     color=(0.42, 0.37, 0.25), metallic=0.04, roughness=0.80)
+def m_skin(g)    = g | mat("skin_warm",          color=(0.76, 0.58, 0.44), metallic=0.02, roughness=0.68)
+def m_leather(g) = g | mat("boot_leather",       color=(0.16, 0.12, 0.09), metallic=0.08, roughness=0.58)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.78, roughness=0.30)
+def m_olive(g)   = g | mat("olive_drab",         color=(0.28, 0.33, 0.20), metallic=0.14, roughness=0.64)
+def m_steel(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.22), metallic=0.68, roughness=0.45)
+def m_yellow(g)  = g | mat("stencil_yellow",     color=(0.82, 0.68, 0.20), metallic=0.06, roughness=0.54)
+def m_hair(g)    = g | mat("hair_dark",          color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.76)
+
+# --- Helper for limb segment aligned along Z ---
+def capsule_z(r1, r2, h, segs=12) = cyl(r1, r2, h, segs=segs)
+
+# ==============================================================================
+# 1. LEG LEFT (-X side, grounded at z = 0.0)
+# ==============================================================================
+_l_sole = box(0.115, 0.245, 0.040) | move(-0.115, 0.045, 0.020) | m_leather()
+_l_boot = box(0.105, 0.185, 0.110) | move(-0.115, 0.025, 0.090) | m_leather()
+_l_toe  = cyl(0.050, 0.075, segs=12) | rot(90, 0, 0) | move(-0.115, 0.110, 0.070) | m_leather()
+_l_cuff = cone(0.068, 0.066, 0.045, segs=12) | move(-0.115, 0.005, 0.165) | m_khaki_d()
+_l_shin = cone(0.066, 0.078, 0.295, segs=12) | move(-0.115, 0.002, 0.325) | m_khaki()
+_l_knee = sphere(0.076, segs=12) | scale(0.95, 1.0, 0.90) | move(-0.115, 0.008, 0.470) | m_khaki()
+_l_thigh = cone(0.082, 0.096, 0.390, segs=12) | move(-0.115, -0.004, 0.665) | m_khaki()
+
+leg_left = (
+    _l_sole
+    | add(_l_boot)
+    | add(_l_toe)
+    | add(_l_cuff)
+    | add(_l_shin)
+    | add(_l_knee)
+    | add(_l_thigh)
+    | pivot((-0.115, 0.0, 0.85))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 2. LEG RIGHT (+X side, grounded at z = 0.0)
+# ==============================================================================
+_r_sole = box(0.115, 0.245, 0.040) | move(0.115, 0.045, 0.020) | m_leather()
+_r_boot = box(0.105, 0.185, 0.110) | move(0.115, 0.025, 0.090) | m_leather()
+_r_toe  = cyl(0.050, 0.075, segs=12) | rot(90, 0, 0) | move(0.115, 0.110, 0.070) | m_leather()
+_r_cuff = cone(0.068, 0.066, 0.045, segs=12) | move(0.115, 0.005, 0.165) | m_khaki_d()
+_r_shin = cone(0.066, 0.078, 0.295, segs=12) | move(0.115, 0.002, 0.325) | m_khaki()
+_r_knee = sphere(0.076, segs=12) | scale(0.95, 1.0, 0.90) | move(0.115, 0.008, 0.470) | m_khaki()
+_r_thigh = cone(0.082, 0.096, 0.390, segs=12) | move(0.115, -0.004, 0.665) | m_khaki()
+
+leg_right = (
+    _r_sole
+    | add(_r_boot)
+    | add(_r_toe)
+    | add(_r_cuff)
+    | add(_r_shin)
+    | add(_r_knee)
+    | add(_r_thigh)
+    | pivot((0.115, 0.0, 0.85))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 3. TORSO PIVOT (pelvis, belt, khaki coveralls, chest pockets, harness)
+# ==============================================================================
+_pelvis   = box(0.350, 0.220, 0.160) | move(0.0, 0.0, 0.880) | m_khaki()
+_waist    = box(0.330, 0.205, 0.160) | move(0.0, 0.0, 1.020) | m_khaki()
+_chest    = box(0.410, 0.230, 0.280) | move(0.0, 0.0, 1.240) | m_khaki()
+_sh_bar   = cyl(0.094, 0.440, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 1.350) | m_khaki()
+_collar   = cone(0.082, 0.074, 0.060, segs=12) | move(0.0, 0.0, 1.405) | m_khaki_d()
+_belt     = box(0.365, 0.236, 0.055) | move(0.0, 0.0, 0.945) | m_leather()
+_buckle   = box(0.062, 0.022, 0.060) | move(0.0, 0.122, 0.945) | m_brass()
+_pouch_l  = box(0.075, 0.048, 0.085) | move(-0.125, 0.125, 0.945) | m_khaki_d()
+_pouch_r  = box(0.075, 0.048, 0.085) | move( 0.125, 0.125, 0.945) | m_khaki_d()
+_pocket_l = box(0.090, 0.025, 0.095) | move(-0.105, 0.118, 1.245) | m_khaki_d()
+_pocket_r = box(0.090, 0.025, 0.095) | move( 0.105, 0.118, 1.245) | m_khaki_d()
+_placket  = box(0.042, 0.018, 0.380) | move(0.0, 0.118, 1.180) | m_khaki_d()
+_strap_l  = box(0.042, 0.244, 0.420) | move(-0.115, 0.0, 1.170) | m_khaki_d()
+_strap_r  = box(0.042, 0.244, 0.420) | move( 0.115, 0.0, 1.170) | m_khaki_d()
+
+torso_pivot = (
+    _pelvis
+    | add(_waist)
+    | add(_chest)
+    | add(_sh_bar)
+    | add(_collar)
+    | add(_belt)
+    | add(_buckle)
+    | add(_pouch_l)
+    | add(_pouch_r)
+    | add(_pocket_l)
+    | add(_pocket_r)
+    | add(_placket)
+    | add(_strap_l)
+    | add(_strap_r)
+    | pivot((0.0, 0.0, 0.94))
+    | smooth(30)
+)
+
+# ==============================================================================
+# 4. HEAD PIVOT (neck, head, khaki field cap with visor & badge)
+# ==============================================================================
+_neck     = cyl(0.056, 0.085, segs=12) | move(0.0, 0.005, 1.445) | m_skin()
+_head     = sphere(0.112, segs=16) | scale(0.92, 1.02, 1.12) | move(0.0, 0.010, 1.565) | m_skin()
+_nose     = box(0.028, 0.036, 0.042) | move(0.0, 0.118, 1.555) | m_skin()
+_ear_l    = box(0.026, 0.042, 0.055) | move(-0.106, 0.0, 1.560) | m_skin()
+_ear_r    = box(0.026, 0.042, 0.055) | move( 0.106, 0.0, 1.560) | m_skin()
+_hair_bk  = box(0.175, 0.080, 0.095) | move(0.0, -0.068, 1.555) | m_hair()
+_cap_body = cone(0.116, 0.106, 0.090, segs=16) | move(0.0, 0.005, 1.640) | m_khaki()
+_cap_top  = sphere(0.108, segs=16) | scale(0.96, 1.06, 0.42) | move(0.0, 0.005, 1.678) | m_khaki()
+_cap_band = cyl(0.119, 0.026, segs=16) | move(0.0, 0.005, 1.608) | m_khaki_d()
+_visor    = cyl(0.102, 0.014, segs=14) | scale(1.0, 0.72, 1.0) | rot(10, 0, 0) | move(0.0, 0.095, 1.606) | m_khaki_d()
+_badge    = box(0.028, 0.014, 0.028) | move(0.0, 0.120, 1.648) | m_brass()
+
+head_pivot = (
+    _neck
+    | add(_head)
+    | add(_nose)
+    | add(_ear_l)
+    | add(_ear_r)
+    | add(_hair_bk)
+    | add(_cap_body)
+    | add(_cap_top)
+    | add(_cap_band)
+    | add(_visor)
+    | add(_badge)
+    | pivot((0.0, 0.0, 1.44))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 5. ARM LEFT (-X side, bent forward holding left side of ammo/bomb box)
+# ==============================================================================
+_la_sh   = sphere(0.068, segs=12) | move(-0.245, 0.000, 1.335) | m_khaki()
+_la_up   = cone(0.056, 0.064, 0.270, segs=12) | rot(-28, 0, 0) | move(-0.248, 0.062, 1.215) | m_khaki()
+_la_el   = sphere(0.056, segs=12) | move(-0.248, 0.125, 1.095) | m_khaki()
+_la_fore = cone(0.048, 0.054, 0.255, segs=12) | rot(-76, 0, 0) | move(-0.228, 0.250, 1.125) | m_khaki()
+_la_hand = box(0.052, 0.088, 0.068) | move(-0.212, 0.375, 1.148) | m_skin()
+
+arm_left = (
+    _la_sh
+    | add(_la_up)
+    | add(_la_el)
+    | add(_la_fore)
+    | add(_la_hand)
+    | pivot((-0.245, 0.0, 1.335))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 6. ARM RIGHT (+X side, bent forward carrying olive aircraft ammo/bomb box)
+# ==============================================================================
+_ra_sh   = sphere(0.068, segs=12) | move(0.245, 0.000, 1.335) | m_khaki()
+_ra_up   = cone(0.056, 0.064, 0.270, segs=12) | rot(-28, 0, 0) | move(0.248, 0.062, 1.215) | m_khaki()
+_ra_el   = sphere(0.056, segs=12) | move(0.248, 0.125, 1.095) | m_khaki()
+_ra_fore = cone(0.048, 0.054, 0.255, segs=12) | rot(-76, 0, 0) | move(0.228, 0.250, 1.125) | m_khaki()
+_ra_hand = box(0.052, 0.088, 0.068) | move(0.212, 0.375, 1.148) | m_skin()
+
+# Olive aircraft ammo / small bomb crate carried in front of chest
+_crate_body  = box(0.390, 0.230, 0.195) | move(0.0, 0.355, 1.155) | m_olive()
+_crate_lid   = box(0.404, 0.242, 0.032) | move(0.0, 0.355, 1.260) | m_olive()
+_crate_band1 = box(0.028, 0.244, 0.212) | move(-0.120, 0.355, 1.160) | m_steel()
+_crate_band2 = box(0.028, 0.244, 0.212) | move( 0.120, 0.355, 1.160) | m_steel()
+_crate_clasp = box(0.046, 0.020, 0.040) | move(0.0, 0.474, 1.242) | m_brass()
+_crate_mark  = box(0.110, 0.012, 0.045) | move(0.0, 0.472, 1.155) | m_yellow()
+_crate_hdl_l = box(0.022, 0.095, 0.024) | move(-0.205, 0.355, 1.190) | m_steel()
+_crate_hdl_r = box(0.022, 0.095, 0.024) | move( 0.205, 0.355, 1.190) | m_steel()
+
+arm_right = (
+    _ra_sh
+    | add(_ra_up)
+    | add(_ra_el)
+    | add(_ra_fore)
+    | add(_ra_hand)
+    | add(_crate_body)
+    | add(_crate_lid)
+    | add(_crate_band1)
+    | add(_crate_band2)
+    | add(_crate_clasp)
+    | add(_crate_mark)
+    | add(_crate_hdl_l)
+    | add(_crate_hdl_r)
+    | pivot((0.245, 0.0, 1.335))
+    | smooth(32)
+)

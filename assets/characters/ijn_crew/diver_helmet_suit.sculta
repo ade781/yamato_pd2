@@ -1,0 +1,135 @@
+# ==============================================================================
+# Vintage 1940s Naval Salvage Diver — Brass Mark V Helmet, Canvas Suit & Lead Boots
+# ~1.72m tall (~1.78m top of helmet) | Z-up, +Y forward, grounded at z=0.0
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right,
+#                              leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_brass(g)     = g | mat("naval_brass",     color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.30)
+def m_brass_dk(g)  = g | mat("aged_bronze",     color=(0.46, 0.34, 0.16), metallic=0.84, roughness=0.40)
+def m_glass(g)     = g | mat("bridge_glass_dark", color=(0.06, 0.15, 0.20), metallic=0.28, roughness=0.08)
+def m_canvas(g)    = g | mat("diver_canvas",    color=(0.46, 0.44, 0.36), metallic=0.02, roughness=0.88)
+def m_canvas_dk(g) = g | mat("diver_canvas_dk", color=(0.33, 0.31, 0.25), metallic=0.02, roughness=0.90)
+def m_rubber(g)    = g | mat("rubber_seal",     color=(0.11, 0.11, 0.12), metallic=0.06, roughness=0.68)
+def m_lead(g)      = g | mat("lead_ballast",    color=(0.28, 0.30, 0.32), metallic=0.72, roughness=0.52)
+def m_leather(g)   = g | mat("harness_leather", color=(0.22, 0.14, 0.09), metallic=0.06, roughness=0.62)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (joint at helmet neck ring: 0, 0, 1.40) — Brass Hard-Hat Helmet
+# ==============================================================================
+_neck_ring = cyl(0.150, 0.044, segs=22, axis="z") | move(0, 0, 1.412) | m_brass_dk()
+_helmet_dome = revolve([
+    (0.0,   0.0),
+    (0.146, 0.0),
+    (0.164, 0.090),
+    (0.168, 0.175),
+    (0.152, 0.265),
+    (0.106, 0.325),
+    (0.044, 0.354),
+    (0.0,   0.360),
+], segs=24) | move(0, 0, 1.428) | m_brass() | smooth(44)
+
+# Front circular faceplate + dark glass + protective brass cross-bars
+_fp_rim = cyl(0.088, 0.046, segs=20, axis="y") | move(0, 0.156, 1.592) | m_brass_dk()
+_fp_glass = cyl(0.066, 0.018, segs=18, axis="y") | move(0, 0.174, 1.592) | m_glass()
+_fp_bar_v = box(0.012, 0.014, 0.132) | move(0, 0.186, 1.592) | m_brass()
+_fp_bar_h = box(0.132, 0.014, 0.012) | move(0, 0.186, 1.592) | m_brass()
+
+# Side viewing ports + exhaust valve + rear air-hose gooseneck
+_sp_l = cyl(0.056, 0.040, segs=16, axis="x") | move(-0.152, 0.022, 1.592) | m_brass_dk()
+_sp_l_gl = cyl(0.040, 0.016, segs=14, axis="x") | move(-0.168, 0.022, 1.592) | m_glass()
+_sp_l_b = box(0.012, 0.080, 0.010) | move(-0.178, 0.022, 1.592) | m_brass()
+_sp_r = cyl(0.056, 0.040, segs=16, axis="x") | move(0.152, 0.022, 1.592) | m_brass_dk()
+_sp_r_gl = cyl(0.040, 0.016, segs=14, axis="x") | move(0.168, 0.022, 1.592) | m_glass()
+_sp_r_b = box(0.012, 0.080, 0.010) | move(0.178, 0.022, 1.592) | m_brass()
+
+# Top viewing port
+_top_rim = cyl(0.058, 0.032, segs=16, axis="z") | rot(36, 0, 0) | move(0, 0.088, 1.720) | m_brass_dk()
+_top_gl = cyl(0.042, 0.014, segs=14, axis="z") | rot(36, 0, 0) | move(0, 0.098, 1.734) | m_glass()
+
+# Exhaust knob + rear air hose fitting
+_valve = cyl(0.022, 0.042, segs=12, axis="x") | move(0.158, -0.055, 1.525) | m_brass_dk()
+_goose = cyl(0.022, 0.14, segs=10, axis="z") | rot(-24, 0, 0) | move(0, -0.175, 1.515) | m_rubber()
+
+head_pivot = add([
+    _neck_ring, _helmet_dome, _fp_rim, _fp_glass, _fp_bar_v, _fp_bar_h,
+    _sp_l, _sp_l_gl, _sp_l_b, _sp_r, _sp_r_gl, _sp_r_b,
+    _top_rim, _top_gl, _valve, _goose
+]) | pivot((0, 0, 1.40))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (joint at waist/pelvis: 0, 0, 0.84) — Corselet & Weight Belt
+# ==============================================================================
+_pelvis = box(0.36, 0.25, 0.19) | bevel("all", 0.055, 2) | move(0, 0, 0.885) | m_canvas()
+_suit_torso = box(0.42, 0.27, 0.42) | bevel("all", 0.068, 2) | move(0, 0, 1.155) | m_canvas()
+
+# Riveted brass corselet / breastplate wrapping shoulders
+_corselet = box(0.43, 0.28, 0.14) | bevel("all", 0.046, 2) | move(0, 0, 1.355) | m_brass()
+_c_bolts = [
+    cyl(0.011, 0.022, segs=8, axis="y") | move(-0.14 + i * 0.07, 0.138, 1.305) | m_brass_dk()
+    for i in range(5)
+]
+_c_bolts_b = [
+    cyl(0.011, 0.022, segs=8, axis="y") | move(-0.14 + i * 0.07, -0.138, 1.305) | m_brass_dk()
+    for i in range(5)
+]
+
+# Heavy leather weight belt + rectangular lead ballast blocks
+_w_belt = box(0.40, 0.285, 0.068) | bevel("all", 0.014, 1) | move(0, 0, 0.960) | m_leather()
+_w_buckle = box(0.076, 0.028, 0.078) | bevel("all", 0.006, 1) | move(0, 0.148, 0.960) | m_brass()
+_lead_fl = box(0.072, 0.048, 0.082) | bevel("all", 0.008, 1) | move(-0.105, 0.146, 0.958) | m_lead()
+_lead_fr = _lead_fl | mirror("x")
+_lead_sl = box(0.048, 0.082, 0.082) | bevel("all", 0.008, 1) | move(-0.205, 0.0, 0.958) | m_lead()
+_lead_sr = _lead_sl | mirror("x")
+_lead_bk = box(0.14, 0.048, 0.082) | bevel("all", 0.008, 1) | move(0, -0.148, 0.958) | m_lead()
+
+# Diver's brass knife sheath on left hip
+_knife = cyl(0.022, 0.22, segs=10, axis="z") | move(-0.225, 0.065, 0.855) | m_brass_dk()
+_knife_grip = cyl(0.018, 0.09, segs=10, axis="z") | move(-0.225, 0.065, 1.000) | m_leather()
+
+# Cross chest harness straps
+_h_strap_l = box(0.042, 0.292, 0.36) | bevel("all", 0.010, 1) | move(-0.125, 0, 1.155) | m_leather()
+_h_strap_r = _h_strap_l | mirror("x")
+
+torso_pivot = add([
+    _pelvis, _suit_torso, _corselet,
+    _w_belt, _w_buckle, _lead_fl, _lead_fr, _lead_sl, _lead_sr, _lead_bk,
+    _knife, _knife_grip, _h_strap_l, _h_strap_r
+] + _c_bolts + _c_bolts_b) | pivot((0, 0, 0.84))
+
+# ==============================================================================
+# 3. ARM_LEFT (shoulder pivot: -0.255, 0, 1.31) — Bulky Canvas Sleeve + Cuff
+# ==============================================================================
+_l_sh = sphere(0.088, segs=12) | move(-0.252, 0, 1.31) | m_canvas() | smooth(30)
+_l_up = cyl(0.078, 0.24, segs=14, axis="z") | rot(8, 14, 0) | move(-0.285, 0.018, 1.195) | m_canvas() | smooth(30)
+_l_fore = cyl(0.072, 0.23, segs=14, axis="z") | rot(18, 10, 0) | move(-0.312, 0.068, 1.03) | m_canvas_dk() | smooth(30)
+_l_cuff = cyl(0.064, 0.065, segs=14, axis="z") | rot(18, 10, 0) | move(-0.326, 0.096, 0.925) | m_rubber()
+_l_glove = sphere(0.062, segs=12) | scale(0.86, 1.02, 1.12) | move(-0.334, 0.118, 0.855) | m_rubber()
+
+arm_left = add([_l_sh, _l_up, _l_fore, _l_cuff, _l_glove]) | pivot((-0.255, 0, 1.31))
+
+# ==============================================================================
+# 4. ARM_RIGHT (shoulder pivot: +0.255, 0, 1.31) — Heavy Canvas Arm + Wrench
+# ==============================================================================
+_r_sh = sphere(0.088, segs=12) | move(0.252, 0, 1.31) | m_canvas() | smooth(30)
+_r_up = cyl(0.078, 0.24, segs=14, axis="z") | rot(12, -14, 0) | move(0.285, 0.025, 1.195) | m_canvas() | smooth(30)
+_r_fore = cyl(0.072, 0.23, segs=14, axis="z") | rot(36, -8, 0) | move(0.310, 0.105, 1.05) | m_canvas_dk() | smooth(30)
+_r_cuff = cyl(0.064, 0.065, segs=14, axis="z") | rot(36, -8, 0) | move(0.322, 0.165, 0.960) | m_rubber()
+_r_glove = sphere(0.062, segs=12) | scale(0.86, 1.02, 1.12) | move(0.328, 0.205, 0.905) | m_rubber()
+
+# Heavy brass salvage wrench built as one connected piece in right glove
+_wrench = add([
+    box(0.028, 0.022, 0.36) | bevel("all", 0.005, 1) | move(0, 0, 0.10) | m_brass(),
+    box(0.078, 0.026, 0.068) | bevel("all", 0.006, 1) | move(0, 0, 0.275) | m_brass_dk(),
+]) | rot(-18, 0, 0) | move(0.328, 0.205, 0.905)
+
+arm_right = add([_r_sh, _r_up, _r_fore, _r_cuff, _r_glove, _wrench]) | pivot((0.255, 0, 1.31))
+
+# ==============================================================================
+# 5. LEG_LEFT & LEG_RIGHT (hip pivots: ±0.115, 0, 0.84) — Heavy Lead Boots z=0.0
+# ==============================================================================
+def make_leg(sx) = add([cyl(0.104, 0.41, segs=14, axis="z") | move(sx * 0.118, 0, 0.640) | m_canvas() | smooth(30), box(0.122, 0.048, 0.132) | bevel("all", 0.020, 1) | move(sx * 0.118, 0.088, 0.440) | m_canvas_dk(), cyl(0.094, 0.32, segs=14, axis="z") | move(sx * 0.118, -0.004, 0.285) | m_canvas() | smooth(30), cyl(0.086, 0.10, segs=14, axis="z") | move(sx * 0.118, 0, 0.135) | m_leather(), box(0.156, 0.285, 0.108) | bevel("all", 0.026, 2) | move(sx * 0.118, 0.052, 0.072) | m_leather(), sphere(0.074, segs=12) | scale(1.06, 0.86, 0.64) | move(sx * 0.118, 0.162, 0.068) | m_brass(), box(0.166, 0.298, 0.042) | bevel("all", 0.008, 1) | move(sx * 0.118, 0.052, 0.021) | m_lead(), box(0.164, 0.036, 0.095) | bevel("all", 0.006, 1) | move(sx * 0.118, 0.065, 0.086) | m_rubber()]) | pivot((sx * 0.115, 0, 0.84))
+
+leg_left = make_leg(-1)
+leg_right = make_leg(1)

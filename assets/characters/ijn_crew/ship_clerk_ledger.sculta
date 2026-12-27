@@ -1,0 +1,104 @@
+# ==============================================================================
+# Naval Ship Clerk Holding Red-Bound Log Ledger (ship_clerk_ledger)
+# ~1.71m tall | Z-up, +Y front, grounded cleanly at z=0.0
+# Articulated: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_khaki(g)   = g | mat("ijn_clerk_khaki",   color=(0.66, 0.60, 0.44), metallic=0.03, roughness=0.84)
+def m_navy(g)    = g | mat("ijn_navy_trousers", color=(0.12, 0.14, 0.21), metallic=0.04, roughness=0.84)
+def m_skin(g)    = g | mat("crew_skin",         color=(0.79, 0.62, 0.47), metallic=0.02, roughness=0.76)
+def m_boot(g)    = g | mat("oxford_shoe_black", color=(0.09, 0.09, 0.10), metallic=0.18, roughness=0.46)
+def m_leather(g) = g | mat("belt_brown",        color=(0.30, 0.19, 0.11), metallic=0.08, roughness=0.68)
+def m_brass(g)   = g | mat("naval_brass",       color=(0.80, 0.64, 0.26), metallic=0.86, roughness=0.28)
+def m_hair(g)    = g | mat("hair_dark",         color=(0.11, 0.10, 0.09), metallic=0.04, roughness=0.80)
+def m_red_book(g)= g | mat("ledger_red_cloth",  color=(0.56, 0.12, 0.12), metallic=0.06, roughness=0.72)
+def m_pages(g)   = g | mat("ledger_cream_pages",color=(0.90, 0.86, 0.72), metallic=0.01, roughness=0.92)
+def m_glass(g)   = g | mat("spectacle_wire",    color=(0.72, 0.70, 0.60), metallic=0.88, roughness=0.24)
+def m_pen(g)     = g | mat("fountain_pen_dark", color=(0.10, 0.12, 0.16), metallic=0.35, roughness=0.35)
+
+# 1. Legs (neat pressed trousers, polished oxford shoes grounded at z=0.0)
+_shoe_l = (
+    box(0.092, 0.20, 0.070, at=(-0.095, 0.035, 0.035)) | bevel(top_rim, 0.014, segs=1)
+    | add(cyl(0.050, 0.12, segs=12, z0=0.03, at=(-0.095, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_l = tube([(-0.095, -0.015, 0.14), (-0.095, 0.002, 0.46), (-0.090, 0.0, 0.82)], r=0.072, segs=12) | m_navy()
+leg_left = _shoe_l | add(_pant_l)
+
+_shoe_r = (
+    box(0.092, 0.20, 0.070, at=(0.095, 0.035, 0.035)) | bevel(top_rim, 0.014, segs=1)
+    | add(cyl(0.050, 0.12, segs=12, z0=0.03, at=(0.095, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_r = tube([(0.095, -0.015, 0.14), (0.095, 0.002, 0.46), (0.090, 0.0, 0.82)], r=0.072, segs=12) | m_navy()
+leg_right = _shoe_r | add(_pant_r)
+
+# 2. Torso (tidy khaki service tunic, dark shoulder boards, pens in breast pocket)
+_pelvis = box(0.30, 0.19, 0.16, at=(0.0, 0.0, 0.82)) | bevel(sharp, 0.030, segs=1) | m_navy()
+_chest  = box(0.35, 0.20, 0.44, at=(0.0, 0.0, 1.11)) | bevel(sharp, 0.044, segs=1) | m_khaki()
+_skirt  = box(0.35, 0.205, 0.12, at=(0.0, 0.0, 0.86)) | bevel(sharp, 0.025, segs=1) | m_khaki()
+_collar = cyl(0.088, 0.070, segs=14, z0=1.30, at=(0.0, 0.0, 0.0)) | m_khaki()
+_belt   = box(0.355, 0.21, 0.046, at=(0.0, 0.0, 0.90)) | bevel(sharp, 0.008, segs=1) | m_leather()
+_buckle = box(0.058, 0.024, 0.042, at=(0.0, 0.108, 0.90)) | m_brass()
+_ep_l   = box(0.085, 0.048, 0.018, at=(-0.135, 0.0, 1.325)) | m_navy()
+_ep_r   = box(0.085, 0.048, 0.018, at=( 0.135, 0.0, 1.325)) | m_navy()
+_buttons = [
+    sphere(0.013, segs=8, rings=6) | move(0.0, 0.104, bz) | m_brass()
+    for bz in [0.99, 1.07, 1.15, 1.23]
+]
+_pocket_l = box(0.078, 0.018, 0.085, at=(-0.095, 0.100, 1.18)) | m_khaki()
+_pocket_pen = cyl(0.007, 0.068, segs=8, z0=1.20, at=(-0.08, 0.112, 0.0)) | m_pen()
+_pocket_pen2 = cyl(0.007, 0.062, segs=8, z0=1.20, at=(-0.102, 0.112, 0.0)) | m_brass()
+torso_pivot = (
+    _pelvis | add(_chest) | add(_skirt) | add(_collar) | add(_belt) | add(_buckle)
+    | add(_ep_l) | add(_ep_r) | add(_buttons) | add(_pocket_l) | add(_pocket_pen) | add(_pocket_pen2)
+)
+
+# 3. Head (neat face, round wire-rimmed spectacles, visor cap)
+_neck = cyl(0.054, 0.092, segs=12, z0=1.32, at=(0.0, 0.0, 0.0)) | m_skin()
+_head = sphere(0.106, segs=18, rings=14) | scale(0.91, 0.98, 1.08) | move(0.0, 0.01, 1.505) | m_skin()
+_nose = box(0.032, 0.048, 0.040, at=(0.0, 0.110, 1.50)) | bevel(sharp, 0.008, segs=1) | m_skin()
+_hair = sphere(0.102, segs=16, rings=12) | scale(0.94, 0.96, 0.82) | move(0.0, -0.018, 1.535) | m_hair()
+_eye_l = sphere(0.011, segs=8, rings=6) | move(-0.035, 0.098, 1.522) | m_hair()
+_eye_r = sphere(0.011, segs=8, rings=6) | move( 0.035, 0.098, 1.522) | m_hair()
+# Wire-rimmed spectacles
+_spec_l = torus(0.024, 0.004, segs=12, rings=6) | rot(90, 0, 0) | move(-0.036, 0.110, 1.522) | m_glass()
+_spec_r = torus(0.024, 0.004, segs=12, rings=6) | rot(90, 0, 0) | move( 0.036, 0.110, 1.522) | m_glass()
+_spec_b = box(0.028, 0.006, 0.006, at=(0.0, 0.112, 1.522)) | m_glass()
+# Neat service cap
+_cap_band  = cyl(0.106, 0.038, segs=18, z0=1.582, at=(0.0, 0.004, 0.0)) | m_navy()
+_cap_crown = cyl(0.130, 0.048, segs=18, z0=1.616, at=(0.0, -0.002, 0.0)) | bevel(top_rim, 0.014, segs=1) | m_khaki()
+_cap_visor = cyl(0.098, 0.012, segs=16, z0=-0.006, at=(0.0, 0.0, 0.0)) | rot(-8, 0, 0) | move(0.0, 0.068, 1.584) | m_boot()
+_cap_badge = box(0.032, 0.014, 0.026, at=(0.0, 0.112, 1.606)) | m_brass()
+head_pivot = (
+    _neck | add(_head) | add(_nose) | add(_hair) | add(_eye_l) | add(_eye_r)
+    | add(_spec_l) | add(_spec_r) | add(_spec_b)
+    | add(_cap_band) | add(_cap_crown) | add(_cap_visor) | add(_cap_badge)
+)
+
+# 4. Left arm cradling thick red-bound naval log ledger book
+_sh_l         = sphere(0.054, segs=10, rings=8) | move(-0.20, 0.0, 1.26) | m_khaki()
+_arm_l_sleeve = tube([(-0.20, 0.0, 1.26), (-0.23, 0.11, 1.07), (-0.11, 0.25, 1.02)], r=0.050, segs=12) | m_khaki()
+_hand_l       = sphere(0.042, segs=10, rings=8) | move(-0.08, 0.27, 1.01) | m_skin()
+# Thick red-bound ledger with cream pages & gold spine bands built at origin then placed
+_ledger_cov   = box(0.24, 0.072, 0.31, at=(0.0, 0.0, 0.0)) | bevel(sharp, 0.008, segs=1) | m_red_book()
+_ledger_pages = box(0.218, 0.052, 0.285, at=(0.010, 0.002, 0.0)) | m_pages()
+_ledger_band1 = box(0.036, 0.078, 0.022, at=(-0.105, 0.0, 0.08)) | m_brass()
+_ledger_band2 = box(0.036, 0.078, 0.022, at=(-0.105, 0.0, -0.08)) | m_brass()
+_ledger       = _ledger_cov | add(_ledger_pages) | add(_ledger_band1) | add(_ledger_band2) | rot(-16, 0, 8) | move(0.0, 0.26, 1.12)
+arm_left = _sh_l | add(_arm_l_sleeve) | add(_hand_l) | add(_ledger)
+
+# 5. Right arm poised holding fountain pen to write in ledger
+_sh_r         = sphere(0.054, segs=10, rings=8) | move(0.20, 0.0, 1.26) | m_khaki()
+_arm_r_sleeve = tube([(0.20, 0.0, 1.26), (0.24, 0.10, 1.10), (0.12, 0.25, 1.13)], r=0.050, segs=12) | m_khaki()
+_hand_r       = sphere(0.042, segs=10, rings=8) | move(0.095, 0.27, 1.14) | m_skin()
+_write_pen    = cyl(0.008, 0.15, segs=8, axis=y, at=(0.0, 0.0, 0.0)) | m_pen()
+_pen_nib      = cyl(0.006, 0.026, segs=8, axis=y, at=(0.0, -0.08, 0.0)) | m_brass()
+_fountain_pen = _write_pen | add(_pen_nib) | rot(18, 0, 38) | move(0.075, 0.275, 1.14)
+arm_right = _sh_r | add(_arm_r_sleeve) | add(_hand_r) | add(_fountain_pen)
+
+assert grounded(leg_left, z=0.0), "ship_clerk leg_left must rest at z=0.0"
+assert grounded(leg_right, z=0.0), "ship_clerk leg_right must rest at z=0.0"

@@ -1,0 +1,109 @@
+# ==============================================================================
+# IJN 46cm Main Turret Heavy Gunner — ~1.73m tall
+# Sculta Z-up, +Y = forward, round steel helmet, ear guards, heat gloves, sturdy stance
+# Articulated Nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_uniform(g) = g | mat("ijn_grey",     color=(0.31, 0.35, 0.39), metallic=0.06, roughness=0.78)
+def m_vest(g)    = g | mat("ijn_slate",    color=(0.22, 0.25, 0.30), metallic=0.08, roughness=0.74)
+def m_helmet(g)  = g | mat("steel_helmet", color=(0.22, 0.25, 0.28), metallic=0.45, roughness=0.42)
+def m_skin(g)    = g | mat("skin_tone",    color=(0.76, 0.59, 0.46), metallic=0.02, roughness=0.68)
+def m_boot(g)    = g | mat("boot_leather", color=(0.11, 0.09, 0.08), metallic=0.12, roughness=0.56)
+def m_glove(g)   = g | mat("glove_heat",   color=(0.60, 0.55, 0.46), metallic=0.04, roughness=0.86)
+def m_brass(g)   = g | mat("naval_brass",  color=(0.78, 0.64, 0.24), metallic=0.82, roughness=0.30)
+def m_iron(g)    = g | mat("forged_iron",  color=(0.16, 0.18, 0.20), metallic=0.68, roughness=0.40)
+
+def limb(x0, y0, z0, x1, y1, z1, r, s=14) = (
+    cyl(r, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)), segs=s)
+    | rot(atan2(-(y1-y0), z1-z0) * 180 / pi, 0, 0)
+    | rot(0, atan2(x1-x0, sqrt((y1-y0)*(y1-y0) + (z1-z0)*(z1-z0))) * 180 / pi, 0)
+    | move((x0+x1)*0.5, (y0+y1)*0.5, (z0+z1)*0.5)
+    | smooth(42)
+)
+
+# ==============================================================================
+# 1. TORSO (Broad heavy turret gunner chest & padded flash collar)
+# ==============================================================================
+_pelvis     = box(0.32, 0.21, 0.14) | move(0, 0, 0.06) | m_uniform()
+_belt       = box(0.34, 0.226, 0.054) | move(0, 0, 0.125) | m_boot()
+_buckle     = box(0.064, 0.024, 0.048) | move(0, 0.114, 0.125) | m_brass()
+_pouch_l    = box(0.078, 0.056, 0.095) | move(-0.125, 0.09, 0.13) | m_boot()
+_pouch_r    = box(0.078, 0.056, 0.095) | move(0.125, 0.09, 0.13) | m_boot()
+_abdomen    = loft([
+    (0.12, [(-0.150, -0.094), (0.150, -0.094), (0.156, 0.098), (-0.156, 0.098)]),
+    (0.30, [(-0.172, -0.104), (0.172, -0.104), (0.178, 0.112), (-0.178, 0.112)]),
+    (0.50, [(-0.205, -0.112), (0.205, -0.112), (0.205, 0.112), (-0.205, 0.112)]),
+]) | m_uniform()
+_vest_f     = box(0.31, 0.052, 0.24) | move(0, 0.102, 0.36) | m_vest()
+_vest_b     = box(0.29, 0.048, 0.24) | move(0, -0.102, 0.36) | m_vest()
+_pad_l      = box(0.072, 0.228, 0.044) | move(-0.11, 0, 0.495) | m_vest()
+_pad_r      = box(0.072, 0.228, 0.044) | move(0.11, 0, 0.495) | m_vest()
+_flash_col  = cyl(0.096, 0.08, segs=18) | move(0, 0, 0.52) | m_vest() | smooth(40)
+
+torso_pivot = add([
+    _pelvis, _belt, _buckle, _pouch_l, _pouch_r,
+    _abdomen, _vest_f, _vest_b, _pad_l, _pad_r, _flash_col
+]) | move(0, 0, 0.88) | pivot((0, 0, 0.88))
+
+# ==============================================================================
+# 2. HEAD & ROUND TURRET HELMET WITH EAR GUARDS (Top ~1.73m)
+# ==============================================================================
+_neck       = cyl(0.060, 0.08, segs=14) | move(0, 0, 0.03) | m_skin() | smooth(40)
+_head_skull = sphere(0.105, segs=18) | scale(0.94, 1.00, 1.08) | move(0, 0.006, 0.135) | m_skin() | smooth(40)
+_nose       = box(0.024, 0.034, 0.038) | move(0, 0.102, 0.125) | m_skin()
+_helmet_rnd = revolve([
+    (0.00,  0.112),
+    (0.075, 0.104),
+    (0.118, 0.072),
+    (0.138, 0.022),
+    (0.146, -0.020),
+    (0.136, -0.032),
+    (0.00,  -0.012),
+], segs=24) | move(0, -0.002, 0.168) | m_helmet() | smooth(40)
+_ear_r      = cyl(0.056, 0.044, segs=16) | rot(0, 90, 0) | move(0.126, 0.0, 0.138) | m_iron() | smooth(40)
+_ear_l      = cyl(0.056, 0.044, segs=16) | rot(0, 90, 0) | move(-0.126, 0.0, 0.138) | m_iron() | smooth(40)
+_ear_band   = torus(0.136, 0.012, segs=22, rings=8) | move(0, -0.002, 0.150) | m_helmet() | smooth(40)
+_chinstrap  = box(0.195, 0.018, 0.020) | move(0, 0.052, 0.065) | m_boot()
+_badge      = box(0.028, 0.012, 0.028) | rot(0, 45, 0) | move(0, 0.130, 0.195) | m_brass()
+
+head_pivot = add([
+    _neck, _head_skull, _nose, _helmet_rnd,
+    _ear_r, _ear_l, _ear_band, _chinstrap, _badge
+]) | move(0, 0, 1.42) | pivot((0, 0, 1.42))
+
+# ==============================================================================
+# 3. ARMS (Sturdy heavy ready stance with oversized asbestos heat gloves)
+# ==============================================================================
+_sh_r    = sphere(0.062, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_u_arm_r = limb(0, 0, 0, 0.06, 0.05, -0.25, 0.056) | m_uniform()
+_el_r    = sphere(0.054, segs=12) | move(0.06, 0.05, -0.25) | m_uniform() | smooth(40)
+_f_arm_r = limb(0.06, 0.05, -0.25, 0.04, 0.21, -0.37, 0.048) | m_uniform()
+_cuff_r  = limb(0.04, 0.21, -0.37, 0.035, 0.27, -0.415, 0.058) | m_glove()
+_glove_r = box(0.088, 0.115, 0.092) | move(0.035, 0.295, -0.435) | m_glove()
+arm_right = add([_sh_r, _u_arm_r, _el_r, _f_arm_r, _cuff_r, _glove_r]) | move(0.22, 0, 1.36) | pivot((0.22, 0, 1.36))
+
+_sh_l    = sphere(0.062, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_u_arm_l = limb(0, 0, 0, -0.06, 0.05, -0.25, 0.056) | m_uniform()
+_el_l    = sphere(0.054, segs=12) | move(-0.06, 0.05, -0.25) | m_uniform() | smooth(40)
+_f_arm_l = limb(-0.06, 0.05, -0.25, -0.04, 0.21, -0.37, 0.048) | m_uniform()
+_cuff_l  = limb(-0.04, 0.21, -0.37, -0.035, 0.27, -0.415, 0.058) | m_glove()
+_glove_l = box(0.088, 0.115, 0.092) | move(-0.035, 0.295, -0.435) | m_glove()
+arm_left = add([_sh_l, _u_arm_l, _el_l, _f_arm_l, _cuff_l, _glove_l]) | move(-0.22, 0, 1.36) | pivot((-0.22, 0, 1.36))
+
+# ==============================================================================
+# 4. LEGS (Wide planted sturdy gun-deck stance, boots flat on z=0.0)
+# ==============================================================================
+_hip_r   = sphere(0.078, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_thigh_r = limb(0, 0, 0, 0.045, 0.01, -0.41, 0.076) | m_uniform()
+_knee_r  = sphere(0.068, segs=12) | move(0.045, 0.01, -0.41) | m_uniform() | smooth(40)
+_shin_r  = limb(0.045, 0.01, -0.41, 0.055, 0.0, -0.79, 0.062) | m_uniform()
+_boot_r  = box(0.114, 0.245, 0.098) | move(0.055, 0.055, -0.831) | m_boot()
+leg_right = add([_hip_r, _thigh_r, _knee_r, _shin_r, _boot_r]) | move(0.115, 0, 0.88) | pivot((0.115, 0, 0.88))
+
+_hip_l   = sphere(0.078, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_thigh_l = limb(0, 0, 0, -0.045, 0.01, -0.41, 0.076) | m_uniform()
+_knee_l  = sphere(0.068, segs=12) | move(-0.045, 0.01, -0.41) | m_uniform() | smooth(40)
+_shin_l  = limb(-0.045, 0.01, -0.41, -0.055, 0.0, -0.79, 0.062) | m_uniform()
+_boot_l  = box(0.114, 0.245, 0.098) | move(-0.055, 0.055, -0.831) | m_boot()
+leg_left = add([_hip_l, _thigh_l, _knee_l, _shin_l, _boot_l]) | move(-0.115, 0, 0.88) | pivot((-0.115, 0, 0.88))

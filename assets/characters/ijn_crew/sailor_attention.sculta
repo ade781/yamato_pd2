@@ -1,0 +1,126 @@
+# IJN Sailor — Standing at Crisp Attention (~1.72 m tall)
+# Sculta Z-up, +Y = forward (Godot -Z), grounded at z = 0.0
+# Top-level articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+
+units("m")
+
+# --- Material Macros ---
+def m_white(g)  = g | mat("ijn_uniform_white", color=(0.90, 0.89, 0.85), metallic=0.02, roughness=0.72)
+def m_navy(g)   = g | mat("ijn_uniform_navy",  color=(0.08, 0.11, 0.20), metallic=0.03, roughness=0.76)
+def m_skin(g)   = g | mat("ijn_skin_tone",     color=(0.82, 0.65, 0.52), metallic=0.02, roughness=0.62)
+def m_hair(g)   = g | mat("ijn_hair_dark",     color=(0.09, 0.08, 0.07), metallic=0.04, roughness=0.70)
+def m_boot(g)   = g | mat("ijn_boot_leather",  color=(0.06, 0.06, 0.07), metallic=0.14, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.76, 0.62, 0.26), metallic=0.82, roughness=0.28)
+def m_stripe(g) = g | mat("ijn_collar_stripe", color=(0.95, 0.95, 0.93), metallic=0.02, roughness=0.68)
+
+# --- HEAD (pivot at neck base z=1.42) ---
+_neck = cyl(0.056, 0.10, segs=12, axis=z) | move(0, 0.0, 1.43) | m_skin() | smooth(32)
+_skull = sphere(0.102, segs=14, rings=10) | scale(0.92, 1.00, 1.12) | move(0, 0.01, 1.545) | m_skin() | smooth(36)
+_nose = box(0.024, 0.042, 0.036) | bevel("all", 0.008, segs=1) | move(0, 0.106, 1.535) | m_skin()
+_ear_l = sphere(0.020, segs=8, rings=6) | scale(0.55, 0.85, 1.25) | move(-0.092, -0.005, 1.54) | m_skin()
+_ear_r = sphere(0.020, segs=8, rings=6) | scale(0.55, 0.85, 1.25) | move( 0.092, -0.005, 1.54) | m_skin()
+_eye_l = sphere(0.010, segs=8, rings=6) | move(-0.036, 0.094, 1.562) | m_hair()
+_eye_r = sphere(0.010, segs=8, rings=6) | move( 0.036, 0.094, 1.562) | m_hair()
+_hair_back = sphere(0.100, segs=12, rings=8) | scale(0.94, 0.96, 0.86) | move(0, -0.018, 1.572) | m_hair()
+
+_cap_band = cyl(0.103, 0.044, segs=18, axis=z) | scale(0.95, 1.03, 1.0) | move(0, 0.005, 1.630) | m_navy() | smooth(36)
+_cap_crown = (
+    loft([
+        (0.000, [(0.100 * cos(i * 2 * pi / 18), 0.108 * sin(i * 2 * pi / 18)) for i in range(18)]),
+        (0.032, [(0.132 * cos(i * 2 * pi / 18), 0.140 * sin(i * 2 * pi / 18)) for i in range(18)]),
+        (0.048, [(0.126 * cos(i * 2 * pi / 18), 0.134 * sin(i * 2 * pi / 18)) for i in range(18)]),
+    ])
+    | move(0, 0.004, 1.650)
+    | m_white()
+    | smooth(32)
+)
+_cap_badge = box(0.042, 0.010, 0.020) | move(0, 0.108, 1.630) | m_brass()
+_ribbon_l = box(0.018, 0.008, 0.105) | rot(-14, 0, -10) | move(-0.022, -0.108, 1.575) | m_navy()
+_ribbon_r = box(0.018, 0.008, 0.105) | rot(-14, 0, 10)  | move( 0.022, -0.108, 1.575) | m_navy()
+
+head_pivot = (
+    _neck | add([_skull, _nose, _ear_l, _ear_r, _eye_l, _eye_r, _hair_back,
+                 _cap_band, _cap_crown, _cap_badge, _ribbon_l, _ribbon_r])
+    | pivot((0, 0, 1.42))
+)
+
+# --- TORSO (pivot at waist/hips z=0.88) ---
+_pelvis = box(0.30, 0.19, 0.14) | bevel("all", 0.032, segs=2) | move(0, 0, 0.89) | m_navy() | smooth(30)
+_belt = box(0.312, 0.200, 0.040) | bevel("all", 0.008, segs=1) | move(0, 0, 0.945) | m_boot()
+_buckle = box(0.056, 0.018, 0.042) | move(0, 0.102, 0.945) | m_brass()
+
+_chest = (
+    loft([
+        (0.94, [(0.145 * cos(i * 2 * pi / 16), 0.095 * sin(i * 2 * pi / 16)) for i in range(16)]),
+        (1.12, [(0.165 * cos(i * 2 * pi / 16), 0.112 * sin(i * 2 * pi / 16)) for i in range(16)]),
+        (1.30, [(0.200 * cos(i * 2 * pi / 16), 0.115 * sin(i * 2 * pi / 16)) for i in range(16)]),
+        (1.38, [(0.185 * cos(i * 2 * pi / 16), 0.100 * sin(i * 2 * pi / 16)) for i in range(16)]),
+    ])
+    | m_white()
+    | smooth(32)
+)
+_shld_l = sphere(0.082, segs=12, rings=8) | scale(0.84, 0.98, 0.88) | move(-0.185, 0, 1.310) | m_white()
+_shld_r = sphere(0.082, segs=12, rings=8) | scale(0.84, 0.98, 0.88) | move( 0.185, 0, 1.310) | m_white()
+
+_collar_back = box(0.28, 0.028, 0.19) | bevel("all", 0.008, segs=1) | move(0, -0.104, 1.29) | m_navy()
+_collar_top = box(0.29, 0.18, 0.024) | bevel("all", 0.008, segs=1) | move(0, -0.015, 1.382) | m_navy()
+_collar_flap_l = box(0.082, 0.026, 0.175) | rot(6, 0, 22) | move(-0.068, 0.095, 1.295) | m_navy()
+_collar_flap_r = box(0.082, 0.026, 0.175) | rot(6, 0, -22) | move( 0.068, 0.095, 1.295) | m_navy()
+_collar_stripe = box(0.255, 0.010, 0.016) | move(0, -0.118, 1.215) | m_stripe()
+_neckerchief = box(0.042, 0.026, 0.16) | bevel("all", 0.008, segs=1) | move(0, 0.112, 1.225) | m_navy()
+_chest_pocket = box(0.068, 0.014, 0.072) | move(-0.088, 0.110, 1.20) | m_white()
+
+torso_pivot = (
+    _pelvis | add([_belt, _buckle, _chest, _shld_l, _shld_r,
+                   _collar_back, _collar_top, _collar_flap_l, _collar_flap_r,
+                   _collar_stripe, _neckerchief, _chest_pocket])
+    | pivot((0, 0, 0.88))
+)
+
+# --- LEFT ARM (explicit -X, pivot at shoulder (-0.22, 0, 1.31)) ---
+_upper_al = cyl(0.055, 0.28, segs=12, axis=z) | move(-0.22, 0, 1.17) | m_white() | smooth(30)
+_elbow_al = sphere(0.050, segs=10, rings=8) | move(-0.22, 0.004, 1.03) | m_white()
+_fore_al  = cyl(0.045, 0.26, segs=12, axis=z) | move(-0.22, 0.008, 0.91) | m_white() | smooth(30)
+_cuff_al  = cyl(0.048, 0.036, segs=12, axis=z) | move(-0.22, 0.008, 0.79) | m_navy()
+_hand_al  = box(0.042, 0.072, 0.105) | bevel("all", 0.014, segs=1) | move(-0.22, 0.012, 0.725) | m_skin()
+
+arm_left = (
+    _upper_al | add([_elbow_al, _fore_al, _cuff_al, _hand_al])
+    | pivot((-0.22, 0, 1.31))
+)
+
+# --- RIGHT ARM (explicit +X, pivot at shoulder (0.22, 0, 1.31)) ---
+_upper_ar = cyl(0.055, 0.28, segs=12, axis=z) | move(0.22, 0, 1.17) | m_white() | smooth(30)
+_elbow_ar = sphere(0.050, segs=10, rings=8) | move(0.22, 0.004, 1.03) | m_white()
+_fore_ar  = cyl(0.045, 0.26, segs=12, axis=z) | move(0.22, 0.008, 0.91) | m_white() | smooth(30)
+_cuff_ar  = cyl(0.048, 0.036, segs=12, axis=z) | move(0.22, 0.008, 0.79) | m_navy()
+_hand_ar  = box(0.042, 0.072, 0.105) | bevel("all", 0.014, segs=1) | move(0.22, 0.012, 0.725) | m_skin()
+
+arm_right = (
+    _upper_ar | add([_elbow_ar, _fore_ar, _cuff_ar, _hand_ar])
+    | pivot((0.22, 0, 1.31))
+)
+
+# --- LEFT LEG (explicit -X, flat boot sole at z=0.0) ---
+_thigh_l = cyl(0.076, 0.42, segs=12, axis=z) | move(-0.095, 0, 0.65) | m_navy() | smooth(30)
+_knee_l  = sphere(0.068, segs=10, rings=8) | move(-0.095, 0, 0.46) | m_navy()
+_calf_l  = cyl(0.065, 0.36, segs=12, axis=z) | move(-0.095, 0, 0.28) | m_navy() | smooth(30)
+_boot_shaft_l = cyl(0.060, 0.10, segs=12, axis=z) | move(-0.095, 0.005, 0.095) | m_boot()
+_boot_foot_l  = box(0.096, 0.245, 0.088) | bevel("all", 0.018, segs=1) | rot(0, 0, 8) | move(-0.095, 0.055, 0.044) | m_boot()
+
+leg_left = (
+    _thigh_l | add([_knee_l, _calf_l, _boot_shaft_l, _boot_foot_l])
+    | pivot((-0.095, 0, 0.86))
+)
+
+# --- RIGHT LEG (explicit +X, flat boot sole at z=0.0) ---
+_thigh_r = cyl(0.076, 0.42, segs=12, axis=z) | move(0.095, 0, 0.65) | m_navy() | smooth(30)
+_knee_r  = sphere(0.068, segs=10, rings=8) | move(0.095, 0, 0.46) | m_navy()
+_calf_r  = cyl(0.065, 0.36, segs=12, axis=z) | move(0.095, 0, 0.28) | m_navy() | smooth(30)
+_boot_shaft_r = cyl(0.060, 0.10, segs=12, axis=z) | move(0.095, 0.005, 0.095) | m_boot()
+_boot_foot_r  = box(0.096, 0.245, 0.088) | bevel("all", 0.018, segs=1) | rot(0, 0, -8) | move(0.095, 0.055, 0.044) | m_boot()
+
+leg_right = (
+    _thigh_r | add([_knee_r, _calf_r, _boot_shaft_r, _boot_foot_r])
+    | pivot((0.095, 0, 0.86))
+)

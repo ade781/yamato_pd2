@@ -1,0 +1,99 @@
+# ==============================================================================
+# Senior Boatswain Petty Officer Blowing Brass Pipe (boatswain_pipe_call)
+# ~1.73m tall | Z-up, +Y front, grounded cleanly at z=0.0
+# Articulated: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_navy(g)    = g | mat("ijn_officer_navy",  color=(0.10, 0.12, 0.19), metallic=0.05, roughness=0.82)
+def m_brass(g)   = g | mat("naval_brass",       color=(0.82, 0.65, 0.25), metallic=0.88, roughness=0.26)
+def m_gold(g)    = g | mat("imperial_gold",     color=(0.86, 0.70, 0.28), metallic=0.72, roughness=0.38)
+def m_skin(g)    = g | mat("crew_skin",         color=(0.76, 0.56, 0.42), metallic=0.02, roughness=0.78)
+def m_boot(g)    = g | mat("deck_boot_black",   color=(0.09, 0.09, 0.10), metallic=0.18, roughness=0.50)
+def m_visor(g)   = g | mat("cap_visor_lacquer", color=(0.06, 0.06, 0.07), metallic=0.35, roughness=0.28)
+def m_white(g)   = g | mat("lanyard_white",     color=(0.86, 0.84, 0.78), metallic=0.02, roughness=0.84)
+def m_hair(g)    = g | mat("hair_salt_pepper",  color=(0.24, 0.22, 0.20), metallic=0.04, roughness=0.82)
+def m_red(g)     = g | mat("rank_badge_red",    color=(0.68, 0.15, 0.15), metallic=0.06, roughness=0.74)
+
+# 1. Legs (wide planted deck stance, grounded flat at z=0.0)
+_shoe_l = (
+    box(0.106, 0.215, 0.078, at=(-0.125, 0.035, 0.039)) | bevel(top_rim, 0.015, segs=1)
+    | add(cyl(0.058, 0.14, segs=12, z0=0.03, at=(-0.125, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_l = tube([(-0.125, -0.015, 0.15), (-0.12, 0.005, 0.47), (-0.105, 0.0, 0.82)], r=0.080, segs=12) | m_navy()
+leg_left = _shoe_l | add(_pant_l)
+
+_shoe_r = (
+    box(0.106, 0.215, 0.078, at=(0.125, 0.035, 0.039)) | bevel(top_rim, 0.015, segs=1)
+    | add(cyl(0.058, 0.14, segs=12, z0=0.03, at=(0.125, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_r = tube([(0.125, -0.015, 0.15), (0.12, 0.005, 0.47), (0.105, 0.0, 0.82)], r=0.080, segs=12) | m_navy()
+leg_right = _shoe_r | add(_pant_r)
+
+# 2. Torso (sturdy double-breasted petty officer pea-coat, brass buttons, white lanyard)
+_pelvis = box(0.34, 0.21, 0.18, at=(0.0, 0.0, 0.83)) | bevel(sharp, 0.036, segs=1) | m_navy()
+_chest  = box(0.40, 0.23, 0.45, at=(0.0, 0.0, 1.11)) | bevel(sharp, 0.050, segs=1) | m_navy()
+_coat_skirt = box(0.40, 0.22, 0.16, at=(0.0, 0.0, 0.84)) | bevel(sharp, 0.032, segs=1) | m_navy()
+_collar = cyl(0.098, 0.075, segs=14, z0=1.30, at=(0.0, 0.0, 0.0)) | m_navy()
+_belt   = box(0.40, 0.235, 0.056, at=(0.0, 0.0, 0.90)) | bevel(sharp, 0.01, segs=1) | m_boot()
+_buckle = box(0.070, 0.028, 0.050, at=(0.0, 0.122, 0.90)) | m_brass()
+_buttons = [
+    sphere(0.015, segs=8, rings=6) | move(bx, 0.118, bz) | m_brass()
+    for bx in [-0.055, 0.055]
+    for bz in [1.00, 1.10, 1.20]
+]
+# White bosun pipe lanyard looped around neck to chest pocket
+_lanyard = tube([(-0.08, 0.04, 1.35), (-0.09, 0.118, 1.22), (0.01, 0.126, 1.16), (0.10, 0.120, 1.24), (0.08, 0.04, 1.35)], r=0.009, segs=8) | m_white()
+_lanyard_drop = tube([(0.01, 0.128, 1.16), (0.08, 0.130, 1.28), (0.09, 0.11, 1.38)], r=0.007, segs=8) | m_white()
+_pouch = box(0.068, 0.050, 0.086, at=(0.18, 0.08, 0.90)) | bevel(sharp, 0.01, segs=1) | m_boot()
+torso_pivot = (
+    _pelvis | add(_chest) | add(_coat_skirt) | add(_collar)
+    | add(_belt) | add(_buckle) | add(_buttons) | add(_lanyard) | add(_lanyard_drop) | add(_pouch)
+)
+
+# 3. Head (stern face, mustache, IJN peaked visor cap with gold badge)
+_neck = cyl(0.060, 0.095, segs=12, z0=1.32, at=(0.0, 0.0, 0.0)) | m_skin()
+_head = sphere(0.112, segs=18, rings=14) | scale(0.93, 1.0, 1.09) | move(0.0, 0.01, 1.51) | m_skin()
+_nose = box(0.038, 0.052, 0.042, at=(0.0, 0.118, 1.505)) | bevel(sharp, 0.008, segs=1) | m_skin()
+_stache = box(0.072, 0.026, 0.022, at=(0.0, 0.112, 1.468)) | bevel(sharp, 0.006, segs=1) | m_hair()
+_eye_l = sphere(0.012, segs=8, rings=6) | move(-0.036, 0.104, 1.530) | m_hair()
+_eye_r = sphere(0.012, segs=8, rings=6) | move( 0.036, 0.104, 1.530) | m_hair()
+_hair = sphere(0.106, segs=16, rings=12) | scale(0.95, 0.96, 0.80) | move(0.0, -0.02, 1.545) | m_hair()
+# Peaked visor cap
+_cap_band = cyl(0.112, 0.042, segs=18, z0=1.59, at=(0.0, 0.005, 0.0)) | m_navy()
+_cap_crown = cyl(0.138, 0.054, segs=18, z0=1.628, at=(0.0, -0.002, 0.0)) | bevel(top_rim, 0.015, segs=1) | m_navy()
+_cap_visor = cyl(0.102, 0.014, segs=16, z0=-0.007, at=(0.0, 0.0, 0.0)) | rot(-10, 0, 0) | move(0.0, 0.072, 1.592) | m_visor()
+_cap_badge = box(0.038, 0.016, 0.030, at=(0.0, 0.118, 1.615)) | m_gold()
+_cap_strap = box(0.18, 0.014, 0.012, at=(0.0, 0.108, 1.595)) | m_gold()
+head_pivot = (
+    _neck | add(_head) | add(_nose) | add(_stache) | add(_eye_l) | add(_eye_r)
+    | add(_hair) | add(_cap_band) | add(_cap_crown) | add(_cap_visor)
+    | add(_cap_badge) | add(_cap_strap)
+)
+
+# 4. Left arm (commanding stance resting near hip/belt, red rank patch)
+_sh_l         = sphere(0.062, segs=10, rings=8) | move(-0.22, 0.0, 1.26) | m_navy()
+_arm_l_sleeve = tube([(-0.22, 0.0, 1.26), (-0.28, -0.02, 1.07), (-0.21, 0.06, 0.92)], r=0.058, segs=12) | m_navy()
+_rank_patch   = box(0.020, 0.055, 0.062, at=(-0.278, -0.01, 1.15)) | m_red()
+_rank_stripe  = box(0.024, 0.048, 0.014, at=(-0.280, -0.01, 1.15)) | m_gold()
+_hand_l       = sphere(0.046, segs=10, rings=8) | move(-0.20, 0.08, 0.91) | m_skin()
+arm_left = _sh_l | add(_arm_l_sleeve) | add(_rank_patch) | add(_rank_stripe) | add(_hand_l)
+
+# 5. Right arm raised blowing brass bosun's pipe whistle
+_sh_r         = sphere(0.062, segs=10, rings=8) | move(0.22, 0.0, 1.26) | m_navy()
+_arm_r_sleeve = tube([(0.22, 0.0, 1.26), (0.30, 0.11, 1.22), (0.14, 0.21, 1.42)], r=0.058, segs=12) | m_navy()
+_arm_r_cuff   = cyl(0.056, 0.022, segs=10, axis=y, at=(0.15, 0.19, 1.41)) | m_gold()
+_hand_r       = sphere(0.045, segs=10, rings=8) | move(0.095, 0.215, 1.44) | m_skin()
+# Brass bosun's pipe (mouthpiece gun + pea buoy bulb + keel) built at origin then placed
+_pipe_gun     = cyl(0.012, 0.135, segs=10, axis=y, at=(0.0, 0.0, 0.007)) | m_brass()
+_pipe_buoy    = sphere(0.028, segs=12, rings=10) | move(0.0, 0.065, 0.0) | m_brass()
+_pipe_keel    = box(0.012, 0.068, 0.022, at=(0.0, 0.032, -0.008)) | m_brass()
+_bosun_pipe   = _pipe_gun | add(_pipe_buoy) | add(_pipe_keel) | rot(0, 0, -28) | move(0.055, 0.185, 1.448)
+arm_right = _sh_r | add(_arm_r_sleeve) | add(_arm_r_cuff) | add(_hand_r) | add(_bosun_pipe)
+
+assert grounded(leg_left, z=0.0), "boatswain leg_left must rest at z=0.0"
+assert grounded(leg_right, z=0.0), "boatswain leg_right must rest at z=0.0"

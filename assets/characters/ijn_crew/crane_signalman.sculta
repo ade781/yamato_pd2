@@ -1,0 +1,89 @@
+# ==============================================================================
+# IJN Deck Crane Signalman — White Helmet & Raised Signal Paddles
+# ~1.73 m tall (head top ~1.73 m, paddles ~2.12 m) | Sculta Z-up, +Y = forward, z = 0.0
+# Articulated parts: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("skin_tone",       color=(0.82, 0.64, 0.50), metallic=0.0,  roughness=0.72)
+def m_shirt(g)     = g | mat("sailor_white",    color=(0.88, 0.87, 0.82), metallic=0.0,  roughness=0.80)
+def m_navy(g)      = g | mat("navy_uniform",    color=(0.11, 0.14, 0.22), metallic=0.0,  roughness=0.78)
+def m_helmet_w(g)  = g | mat("helmet_white",    color=(0.92, 0.92, 0.90), metallic=0.18, roughness=0.34)
+def m_boot(g)      = g | mat("boot_black",      color=(0.08, 0.08, 0.09), metallic=0.10, roughness=0.45)
+def m_leather(g)   = g | mat("leather_brown",   color=(0.30, 0.19, 0.11), metallic=0.05, roughness=0.58)
+def m_orange(g)    = g | mat("signal_orange",   color=(0.90, 0.34, 0.08), metallic=0.05, roughness=0.52)
+def m_yellow(g)    = g | mat("paddle_yellow",   color=(0.95, 0.80, 0.12), metallic=0.05, roughness=0.46)
+def m_red(g)       = g | mat("paddle_red",      color=(0.82, 0.16, 0.12), metallic=0.05, roughness=0.46)
+def m_wood(g)      = g | mat("wood_timber",     color=(0.46, 0.31, 0.18), metallic=0.0,  roughness=0.76)
+def m_brass(g)     = g | mat("naval_brass",     color=(0.78, 0.62, 0.26), metallic=0.85, roughness=0.30)
+
+# --- HEAD with White Painted Steel Helmet (looking upward, pivot at neck z=1.40) ---
+_head_cranium = sphere(0.110, segs=16, rings=12) | scale(0.92, 1.00, 1.12) | move(0.0, 0.01, 0.135) | m_skin() | smooth(42)
+_nose         = box(0.032, 0.042, 0.046) | bevel("all", 0.010, 1) | move(0.0, 0.110, 0.132) | m_skin()
+_ears         = [sphere(0.023, segs=8, rings=6) | scale(0.6, 0.85, 1.2) | move(sx * 0.100, -0.005, 0.134) | m_skin() for sx in (-1, 1)]
+_helm_dome    = sphere(0.132, segs=18, rings=12) | scale(0.98, 1.08, 0.90) | move(0.0, 0.005, 0.205) | m_helmet_w() | smooth(42)
+_helm_brim    = revolve([(0.0, 0.0), (0.158, 0.0), (0.132, 0.048), (0.0, 0.048)], segs=18) | scale(0.98, 1.10, 1.0) | move(0.0, 0.002, 0.164) | m_helmet_w() | smooth(42)
+_helm_stripe  = box(0.042, 0.220, 0.030) | bevel("all", 0.008, 1) | move(0.0, 0.006, 0.292) | m_orange()
+_chinstrap    = torus(0.106, 0.008, segs=18, rings=6) | rot(76, 0, 0) | move(0.0, 0.020, 0.105) | m_leather()
+head_pivot    = add([_head_cranium, _nose, _helm_dome, _helm_brim, _helm_stripe, _chinstrap] + _ears) | rot(10, 0, 0) | move(0.0, 0.0, 1.40) | pivot((0.0, 0.0, 1.40))
+
+# --- TORSO (white work shirt + high-vis orange signal sash) ---
+_pelvis       = box(0.32, 0.20, 0.15) | bevel("all", 0.035, 2) | move(0.0, 0.0, 0.03) | m_navy()
+_belt         = box(0.335, 0.214, 0.046) | bevel("all", 0.010, 1) | move(0.0, 0.0, 0.105) | m_leather()
+_buckle       = box(0.062, 0.024, 0.048) | move(0.0, 0.112, 0.105) | m_brass()
+_chest        = loft([
+    (0.10, [(-0.146, -0.092), (0.146, -0.092), (0.152, 0.088), (-0.152, 0.088)]),
+    (0.30, [(-0.170, -0.098), (0.170, -0.098), (0.176, 0.106), (-0.176, 0.106)]),
+    (0.49, [(-0.208, -0.102), (0.208, -0.102), (0.208, 0.098), (-0.208, 0.098)]),
+    (0.54, [(-0.136, -0.072), (0.136, -0.072), (0.136, 0.068), (-0.136, 0.068)]),
+]) | bevel("all", 0.012, 1) | m_shirt()
+_sash         = box(0.068, 0.224, 0.44) | rot(0, 32, 0) | move(0.0, 0.002, 0.31) | m_orange()
+_waist_band   = box(0.332, 0.218, 0.045) | bevel("all", 0.008, 1) | move(0.0, 0.0, 0.21) | m_orange()
+_neck         = cyl(0.056, 0.095, segs=12) | move(0.0, 0.005, 0.56) | m_skin() | smooth(42)
+torso_pivot   = add([_pelvis, _belt, _buckle, _chest, _sash, _waist_band, _neck]) | move(0.0, 0.0, 0.84) | pivot((0.0, 0.0, 0.84))
+
+# --- ARM LEFT (raised high in hoist signal pose, pivot at (-0.21, 0.0, 1.32)) ---
+_al_shoulder  = sphere(0.064, segs=10, rings=8) | m_shirt() | smooth(42)
+# Upper arm raised outward/upward 42 deg from vertical (+Z): elbow at (-0.187, 0, 0.208)
+_al_upper     = cyl(0.054, 0.28, segs=12) | rot(0, -42, 0) | move(-0.094, 0.0, 0.104) | m_shirt() | smooth(42)
+_al_armband   = cyl(0.058, 0.055, segs=12) | rot(0, -42, 0) | move(-0.102, 0.0, 0.114) | m_orange() | smooth(42)
+_al_elbow     = sphere(0.048, segs=10, rings=8) | move(-0.187, 0.0, 0.208) | m_skin() | smooth(42)
+# Forearm raised straight up & slightly out 16 deg: hand at (-0.256, 0, 0.448)
+_al_forearm   = cyl(0.042, 0.25, segs=12) | rot(0, -16, 0) | move(-0.222, 0.0, 0.328) | m_skin() | smooth(42)
+_al_hand      = sphere(0.044, segs=10, rings=8) | move(-0.256, 0.0, 0.448) | m_skin() | smooth(42)
+# Signal paddle left (wooden handle + bright yellow/red paddle)
+_pl_handle    = cyl(0.015, 0.26, segs=8) | rot(0, -10, 0) | move(-0.272, 0.0, 0.545) | m_wood() | smooth(42)
+_pl_paddle    = box(0.20, 0.024, 0.22) | bevel("all", 0.008, 1) | rot(0, -10, 0) | move(-0.296, 0.0, 0.700) | m_yellow()
+_pl_stripe    = box(0.202, 0.028, 0.060) | rot(0, -10, 0) | move(-0.296, 0.0, 0.700) | m_red()
+arm_left      = add([_al_shoulder, _al_upper, _al_armband, _al_elbow, _al_forearm, _al_hand,
+                     _pl_handle, _pl_paddle, _pl_stripe]) | move(-0.21, 0.0, 1.32) | pivot((-0.21, 0.0, 1.32))
+
+# --- ARM RIGHT (raised high in hoist signal pose, pivot at (0.21, 0.0, 1.32)) ---
+_ar_shoulder  = sphere(0.064, segs=10, rings=8) | m_shirt() | smooth(42)
+_ar_upper     = cyl(0.054, 0.28, segs=12) | rot(0, 42, 0) | move(0.094, 0.0, 0.104) | m_shirt() | smooth(42)
+_ar_armband   = cyl(0.058, 0.055, segs=12) | rot(0, 42, 0) | move(0.102, 0.0, 0.114) | m_orange() | smooth(42)
+_ar_elbow     = sphere(0.048, segs=10, rings=8) | move(0.187, 0.0, 0.208) | m_skin() | smooth(42)
+_ar_forearm   = cyl(0.042, 0.25, segs=12) | rot(0, 16, 0) | move(0.222, 0.0, 0.328) | m_skin() | smooth(42)
+_ar_hand      = sphere(0.044, segs=10, rings=8) | move(0.256, 0.0, 0.448) | m_skin() | smooth(42)
+# Signal paddle right
+_pr_handle    = cyl(0.015, 0.26, segs=8) | rot(0, 10, 0) | move(0.272, 0.0, 0.545) | m_wood() | smooth(42)
+_pr_paddle    = box(0.20, 0.024, 0.22) | bevel("all", 0.008, 1) | rot(0, 10, 0) | move(0.296, 0.0, 0.700) | m_red()
+_pr_stripe    = box(0.202, 0.028, 0.060) | rot(0, 10, 0) | move(0.296, 0.0, 0.700) | m_yellow()
+arm_right     = add([_ar_shoulder, _ar_upper, _ar_armband, _ar_elbow, _ar_forearm, _ar_hand,
+                     _pr_handle, _pr_paddle, _pr_stripe]) | move(0.21, 0.0, 1.32) | pivot((0.21, 0.0, 1.32))
+
+# --- LEG LEFT (firm shoulder-width stance, pivot at (-0.110, 0.0, 0.84), z=0.0) ---
+_ll_thigh     = cyl(0.078, 0.39, segs=12) | rot(0, 4, 0) | move(-0.014, 0.0, -0.19) | m_navy() | smooth(42)
+_ll_knee      = sphere(0.068, segs=10, rings=8) | move(-0.028, 0.0, -0.38) | m_navy() | smooth(42)
+_ll_shin      = cyl(0.065, 0.36, segs=12) | rot(0, 2, 0) | move(-0.034, 0.0, -0.555) | m_navy() | smooth(42)
+_ll_boot_up   = cyl(0.056, 0.11, segs=12) | move(-0.040, 0.0, -0.735) | m_boot() | smooth(42)
+_ll_boot_foot = box(0.106, 0.240, 0.088) | bevel("all", 0.018, 2) | move(-0.040, 0.056, -0.796) | m_boot()
+leg_left      = add([_ll_thigh, _ll_knee, _ll_shin, _ll_boot_up, _ll_boot_foot]) | move(-0.110, 0.0, 0.84) | pivot((-0.110, 0.0, 0.84))
+
+# --- LEG RIGHT (firm shoulder-width stance, pivot at (0.110, 0.0, 0.84), z=0.0) ---
+_lr_thigh     = cyl(0.078, 0.39, segs=12) | rot(0, -4, 0) | move(0.014, 0.0, -0.19) | m_navy() | smooth(42)
+_lr_knee      = sphere(0.068, segs=10, rings=8) | move(0.028, 0.0, -0.38) | m_navy() | smooth(42)
+_lr_shin      = cyl(0.065, 0.36, segs=12) | rot(0, -2, 0) | move(0.034, 0.0, -0.555) | m_navy() | smooth(42)
+_lr_boot_up   = cyl(0.056, 0.11, segs=12) | move(0.040, 0.0, -0.735) | m_boot() | smooth(42)
+_lr_boot_foot = box(0.106, 0.240, 0.088) | bevel("all", 0.018, 2) | move(0.040, 0.056, -0.796) | m_boot()
+leg_right     = add([_lr_thigh, _lr_knee, _lr_shin, _lr_boot_up, _lr_boot_foot]) | move(0.110, 0.0, 0.84) | pivot((0.110, 0.0, 0.84))

@@ -1,0 +1,143 @@
+# IJN Deck Sailor — Leaning Back Pulling Mooring Rope w/ Life Vest (~1.66 m posed height)
+# Sculta Z-up, +Y = forward (Godot -Z), grounded at z = 0.0
+# Top-level articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+
+units("m")
+
+# --- Material Macros ---
+def m_white(g)  = g | mat("ijn_uniform_white", color=(0.88, 0.87, 0.83), metallic=0.02, roughness=0.74)
+def m_navy(g)   = g | mat("ijn_uniform_navy",  color=(0.08, 0.11, 0.20), metallic=0.03, roughness=0.76)
+def m_skin(g)   = g | mat("ijn_skin_tone",     color=(0.82, 0.65, 0.52), metallic=0.02, roughness=0.62)
+def m_hair(g)   = g | mat("ijn_hair_dark",     color=(0.09, 0.08, 0.07), metallic=0.04, roughness=0.70)
+def m_boot(g)   = g | mat("ijn_boot_leather",  color=(0.06, 0.06, 0.07), metallic=0.14, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.76, 0.62, 0.26), metallic=0.82, roughness=0.28)
+def m_vest(g)   = g | mat("blast_bag_canvas",  color=(0.56, 0.50, 0.36), metallic=0.02, roughness=0.84)
+def m_strap(g)  = g | mat("olive_drab",        color=(0.24, 0.26, 0.18), metallic=0.04, roughness=0.80)
+def m_rope(g)   = g | mat("wood_timber",       color=(0.64, 0.50, 0.30), metallic=0.02, roughness=0.88)
+
+# --- HEAD (leaning back with torso, eyes fixed forward +Y, neck seated in shoulders) ---
+_neck = cyl(0.056, 0.13, segs=12, axis=z) | move(0, -0.15, 1.275) | m_skin() | smooth(32)
+_skull = sphere(0.102, segs=14, rings=10) | scale(0.92, 1.00, 1.12) | move(0, -0.14, 1.395) | m_skin() | smooth(36)
+_nose = box(0.024, 0.042, 0.036) | bevel("all", 0.008, segs=1) | move(0, -0.044, 1.385) | m_skin()
+_ear_l = sphere(0.020, segs=8, rings=6) | scale(0.55, 0.85, 1.25) | move(-0.092, -0.155, 1.39) | m_skin()
+_ear_r = sphere(0.020, segs=8, rings=6) | scale(0.55, 0.85, 1.25) | move( 0.092, -0.155, 1.39) | m_skin()
+_eye_l = sphere(0.010, segs=8, rings=6) | move(-0.036, -0.056, 1.412) | m_hair()
+_eye_r = sphere(0.010, segs=8, rings=6) | move( 0.036, -0.056, 1.412) | m_hair()
+_hair_back = sphere(0.100, segs=12, rings=8) | scale(0.94, 0.96, 0.86) | move(0, -0.168, 1.422) | m_hair()
+
+_cap_band = cyl(0.103, 0.044, segs=18, axis=z) | scale(0.95, 1.03, 1.0) | move(0, -0.145, 1.480) | m_navy() | smooth(36)
+_cap_crown = (
+    loft([
+        (0.000, [(0.100 * cos(i * 2 * pi / 18), 0.108 * sin(i * 2 * pi / 18)) for i in range(18)]),
+        (0.032, [(0.132 * cos(i * 2 * pi / 18), 0.140 * sin(i * 2 * pi / 18)) for i in range(18)]),
+        (0.048, [(0.126 * cos(i * 2 * pi / 18), 0.134 * sin(i * 2 * pi / 18)) for i in range(18)]),
+    ])
+    | move(0, -0.146, 1.500)
+    | m_white()
+    | smooth(32)
+)
+_cap_badge = box(0.042, 0.010, 0.020) | move(0, -0.042, 1.480) | m_brass()
+_ribbon_l = box(0.018, 0.008, 0.105) | rot(-14, 0, -10) | move(-0.022, -0.258, 1.425) | m_navy()
+_ribbon_r = box(0.018, 0.008, 0.105) | rot(-14, 0, 10)  | move( 0.022, -0.258, 1.425) | m_navy()
+
+head_pivot = (
+    _neck | add([_skull, _nose, _ear_l, _ear_r, _eye_l, _eye_r, _hair_back,
+                 _cap_band, _cap_crown, _cap_badge, _ribbon_l, _ribbon_r])
+    | pivot((0, -0.15, 1.27))
+)
+
+# --- TORSO (leaning back ~20 deg w/ bulky kapok life vest) ---
+_pelvis = box(0.31, 0.19, 0.14) | bevel("all", 0.032, segs=2) | move(0, -0.02, 0.80) | m_navy() | smooth(30)
+
+_chest = (
+    loft([
+        (0.84, [(0.148 * cos(i * 2 * pi / 16), 0.098 * sin(i * 2 * pi / 16)) for i in range(16)]),
+        (1.02, [(0.168 * cos(i * 2 * pi / 16), 0.115 * sin(i * 2 * pi / 16)) for i in range(16)]),
+        (1.20, [(0.200 * cos(i * 2 * pi / 16), 0.116 * sin(i * 2 * pi / 16)) for i in range(16)]),
+        (1.28, [(0.185 * cos(i * 2 * pi / 16), 0.100 * sin(i * 2 * pi / 16)) for i in range(16)]),
+    ])
+    | m_white()
+    | smooth(32)
+)
+_shld_l = sphere(0.082, segs=12, rings=8) | scale(0.84, 0.98, 0.88) | move(-0.185, 0, 1.210) | m_white()
+_shld_r = sphere(0.082, segs=12, rings=8) | scale(0.84, 0.98, 0.88) | move( 0.185, 0, 1.210) | m_white()
+
+# Bulky ribbed kapok deck life vest
+_vest_front_l = box(0.115, 0.068, 0.34) | bevel("all", 0.022, segs=2) | move(-0.082, 0.118, 1.06) | m_vest()
+_vest_front_r = box(0.115, 0.068, 0.34) | bevel("all", 0.022, segs=2) | move( 0.082, 0.118, 1.06) | m_vest()
+_vest_back    = box(0.285, 0.072, 0.34) | bevel("all", 0.024, segs=2) | move(0, -0.118, 1.06) | m_vest()
+_vest_shld_l  = box(0.088, 0.24, 0.048) | bevel("all", 0.015, segs=1) | move(-0.105, 0, 1.25) | m_vest()
+_vest_shld_r  = box(0.088, 0.24, 0.048) | bevel("all", 0.015, segs=1) | move( 0.105, 0, 1.25) | m_vest()
+_vest_strap_1 = box(0.32, 0.30, 0.036) | bevel("all", 0.008, segs=1) | move(0, 0, 0.98) | m_strap()
+_vest_strap_2 = box(0.32, 0.30, 0.032) | bevel("all", 0.008, segs=1) | move(0, 0, 1.12) | m_strap()
+_vest_buckle  = box(0.056, 0.022, 0.046) | move(0, 0.155, 0.98) | m_brass()
+
+_upper_tilted = (
+    _chest | add([_shld_l, _shld_r, _vest_front_l, _vest_front_r, _vest_back,
+                  _vest_shld_l, _vest_shld_r, _vest_strap_1, _vest_strap_2, _vest_buckle])
+    | move(0, 0, -0.84)
+    | rot(20, 0, 0)
+    | move(0, -0.02, 0.84)
+)
+
+torso_pivot = (
+    _pelvis | add([_upper_tilted])
+    | pivot((0, -0.02, 0.80))
+)
+
+# --- LEFT ARM (reaching FORWARD +Y gripping mooring rope) ---
+_upper_al = cyl(0.054, 0.28, segs=12, axis=z) | move(0, 0, -0.14) | m_white() | smooth(30)
+_elbow_al = sphere(0.050, segs=10, rings=8) | move(0, 0, -0.27) | m_white()
+_fore_al  = cyl(0.045, 0.28, segs=12, axis=z) | move(0, 0, -0.40) | m_white() | smooth(30)
+_cuff_al  = cyl(0.048, 0.036, segs=12, axis=z) | move(0, 0, -0.53) | m_navy()
+_hand_al  = box(0.064, 0.068, 0.084) | bevel("all", 0.016, segs=1) | move(0, 0, -0.58) | m_skin()
+
+arm_left = (
+    _upper_al | add([_elbow_al, _fore_al, _cuff_al, _hand_al])
+    | rot(86, 0, -18)
+    | move(-0.20, -0.11, 1.21)
+    | pivot((-0.20, -0.11, 1.21))
+)
+
+# --- RIGHT ARM (reaching FORWARD +Y gripping thick mooring rope segment) ---
+_upper_ar = cyl(0.054, 0.28, segs=12, axis=z) | move(0, 0, -0.14) | m_white() | smooth(30)
+_elbow_ar = sphere(0.050, segs=10, rings=8) | move(0, 0, -0.27) | m_white()
+_fore_ar  = cyl(0.045, 0.28, segs=12, axis=z) | move(0, 0, -0.40) | m_white() | smooth(30)
+_cuff_ar  = cyl(0.048, 0.036, segs=12, axis=z) | move(0, 0, -0.53) | m_navy()
+_hand_ar  = box(0.064, 0.068, 0.084) | bevel("all", 0.016, segs=1) | move(0, 0, -0.58) | m_skin()
+
+# Thick mooring rope running horizontally forward along +Y right through both hands
+_rope_main = cyl(0.028, 1.15, segs=10, axis=y) | move(0.0, 0.80, 1.17) | m_rope()
+_rope_knot = torus(0.030, 0.014, segs=10, rings=8) | rot(90, 0, 0) | move(0.0, 0.56, 1.17) | m_rope()
+
+arm_right = (
+    (_upper_ar | add([_elbow_ar, _fore_ar, _cuff_ar, _hand_ar]) | rot(86, 0, 18) | move(0.20, -0.11, 1.21))
+    | add([_rope_main, _rope_knot])
+    | pivot((0.20, -0.11, 1.21))
+)
+
+# --- LEFT LEG (joint-aligned braced forward digging heel in, flat at z=0.0) ---
+# Hip=(-0.125, -0.02, 0.80) -> Knee=(-0.125, 0.16, 0.43) -> Ankle=(-0.125, 0.24, 0.095)
+_thigh_l = cyl(0.076, 0.42, segs=12, axis=z) | rot(26, 0, 0) | move(-0.125, 0.070, 0.615) | m_navy() | smooth(30)
+_knee_l  = sphere(0.070, segs=10, rings=8) | move(-0.125, 0.160, 0.430) | m_navy()
+_calf_l  = cyl(0.065, 0.36, segs=12, axis=z) | rot(13, 0, 0) | move(-0.125, 0.200, 0.262) | m_navy() | smooth(30)
+_boot_shaft_l = cyl(0.060, 0.10, segs=12, axis=z) | move(-0.125, 0.240, 0.095) | m_boot()
+_boot_foot_l  = box(0.096, 0.245, 0.088) | bevel("all", 0.018, segs=1) | rot(0, 0, 8) | move(-0.125, 0.295, 0.044) | m_boot()
+
+leg_left = (
+    _thigh_l | add([_knee_l, _calf_l, _boot_shaft_l, _boot_foot_l])
+    | pivot((-0.125, -0.02, 0.80))
+)
+
+# --- RIGHT LEG (joint-aligned braced back wider for leverage, flat at z=0.0) ---
+# Hip=(0.135, -0.02, 0.80) -> Knee=(0.135, -0.10, 0.43) -> Ankle=(0.135, -0.16, 0.095)
+_thigh_r = cyl(0.076, 0.39, segs=12, axis=z) | rot(-12, 0, 0) | move(0.135, -0.060, 0.615) | m_navy() | smooth(30)
+_knee_r  = sphere(0.070, segs=10, rings=8) | move(0.135, -0.100, 0.430) | m_navy()
+_calf_r  = cyl(0.065, 0.35, segs=12, axis=z) | rot(-10, 0, 0) | move(0.135, -0.130, 0.262) | m_navy() | smooth(30)
+_boot_shaft_r = cyl(0.060, 0.10, segs=12, axis=z) | move(0.135, -0.160, 0.095) | m_boot()
+_boot_foot_r  = box(0.096, 0.245, 0.088) | bevel("all", 0.018, segs=1) | rot(0, 0, -14) | move(0.135, -0.105, 0.044) | m_boot()
+
+leg_right = (
+    _thigh_r | add([_knee_r, _calf_r, _boot_shaft_r, _boot_foot_r])
+    | pivot((0.135, -0.02, 0.80))
+)

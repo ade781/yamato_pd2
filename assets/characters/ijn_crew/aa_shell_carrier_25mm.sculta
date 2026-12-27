@@ -1,0 +1,117 @@
+# ==============================================================================
+# IJN 25mm AA Shell Carrier — ~1.72m tall
+# Sculta Z-up, +Y = forward, carrying rectangular 25mm ammo clip box with both arms
+# Articulated Nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# Prop Node: ammo_box_25mm
+# ==============================================================================
+
+# --- Materials ---
+def m_uniform(g) = g | mat("ijn_khaki",    color=(0.48, 0.46, 0.37), metallic=0.04, roughness=0.80)
+def m_strap(g)   = g | mat("ijn_slate",    color=(0.24, 0.28, 0.33), metallic=0.06, roughness=0.78)
+def m_helmet(g)  = g | mat("steel_helmet", color=(0.24, 0.27, 0.29), metallic=0.35, roughness=0.46)
+def m_skin(g)    = g | mat("skin_tone",    color=(0.76, 0.59, 0.46), metallic=0.02, roughness=0.68)
+def m_boot(g)    = g | mat("boot_leather", color=(0.12, 0.10, 0.09), metallic=0.10, roughness=0.58)
+def m_brass(g)   = g | mat("naval_brass",  color=(0.78, 0.64, 0.24), metallic=0.82, roughness=0.30)
+def m_ammo(g)    = g | mat("ammo_olive",   color=(0.27, 0.33, 0.22), metallic=0.28, roughness=0.58)
+def m_iron(g)    = g | mat("forged_iron",  color=(0.16, 0.18, 0.20), metallic=0.65, roughness=0.42)
+
+def limb(x0, y0, z0, x1, y1, z1, r, s=14) = (
+    cyl(r, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)), segs=s)
+    | rot(atan2(-(y1-y0), z1-z0) * 180 / pi, 0, 0)
+    | rot(0, atan2(x1-x0, sqrt((y1-y0)*(y1-y0) + (z1-z0)*(z1-z0))) * 180 / pi, 0)
+    | move((x0+x1)*0.5, (y0+y1)*0.5, (z0+z1)*0.5)
+    | smooth(42)
+)
+
+# ==============================================================================
+# 1. TORSO (Slight backward brace counterbalancing heavy ammo box)
+# ==============================================================================
+_pelvis     = box(0.30, 0.19, 0.14) | move(0, 0, 0.06) | m_uniform()
+_belt       = box(0.318, 0.208, 0.048) | move(0, 0, 0.125) | m_boot()
+_buckle     = box(0.056, 0.022, 0.044) | move(0, 0.104, 0.125) | m_brass()
+_abdomen    = loft([
+    (0.12, [(-0.138, -0.088), (0.138, -0.088), (0.142, 0.090), (-0.142, 0.090)]),
+    (0.30, [(-0.158, -0.096), (0.158, -0.096), (0.162, 0.102), (-0.162, 0.102)]),
+    (0.50, [(-0.188, -0.102), (0.188, -0.102), (0.188, 0.102), (-0.188, 0.102)]),
+]) | m_uniform()
+_suspend_l  = box(0.046, 0.215, 0.042) | move(-0.095, 0, 0.495) | m_strap()
+_suspend_r  = box(0.046, 0.215, 0.042) | move(0.095, 0, 0.495) | m_strap()
+_collar     = cyl(0.082, 0.064, segs=16) | move(0, 0, 0.52) | m_uniform() | smooth(40)
+
+torso_pivot = add([
+    _pelvis, _belt, _buckle, _abdomen, _suspend_l, _suspend_r, _collar
+]) | rot(6, 0, 0) | move(0, 0, 0.88) | pivot((0, 0, 0.88))
+
+# ==============================================================================
+# 2. HEAD & TYPE 90 STEEL HELMET (Top ~1.72m)
+# ==============================================================================
+_neck       = cyl(0.056, 0.08, segs=14) | move(0, 0, 0.03) | m_skin() | smooth(40)
+_head_skull = sphere(0.104, segs=18) | scale(0.92, 1.00, 1.08) | move(0, 0.005, 0.135) | m_skin() | smooth(40)
+_nose       = box(0.024, 0.034, 0.036) | move(0, 0.10, 0.125) | m_skin()
+_helmet_cap = revolve([
+    (0.00,  0.105),
+    (0.068, 0.098),
+    (0.108, 0.068),
+    (0.124, 0.020),
+    (0.138, -0.015),
+    (0.128, -0.025),
+    (0.00,  -0.010),
+], segs=22) | move(0, -0.002, 0.165) | m_helmet() | smooth(40)
+_helmet_brim = torus(0.126, 0.012, segs=22, rings=8) | move(0, -0.002, 0.155) | m_helmet() | smooth(40)
+_star       = box(0.026, 0.012, 0.026) | rot(0, 45, 0) | move(0, 0.118, 0.19) | m_brass()
+_chinstrap  = box(0.184, 0.016, 0.018) | move(0, 0.052, 0.065) | m_boot()
+
+head_pivot = add([
+    _neck, _head_skull, _nose, _helmet_cap, _helmet_brim, _star, _chinstrap
+]) | move(0, -0.055, 1.42) | pivot((0, -0.055, 1.42))
+
+# ==============================================================================
+# 3. ARMS (Wrapped forward holding rectangular ammo clip box side handles)
+# ==============================================================================
+_sh_r    = sphere(0.056, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_u_arm_r = limb(0, 0, 0, 0.04, 0.12, -0.21, 0.050) | m_uniform()
+_el_r    = sphere(0.048, segs=12) | move(0.04, 0.12, -0.21) | m_uniform() | smooth(40)
+_f_arm_r = limb(0.04, 0.12, -0.21, 0.015, 0.32, -0.19, 0.043) | m_uniform()
+_hand_r  = box(0.064, 0.088, 0.068) | move(0.01, 0.33, -0.19) | m_skin()
+arm_right = add([_sh_r, _u_arm_r, _el_r, _f_arm_r, _hand_r]) | move(0.20, -0.04, 1.36) | pivot((0.20, -0.04, 1.36))
+
+_sh_l    = sphere(0.056, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_u_arm_l = limb(0, 0, 0, -0.04, 0.12, -0.21, 0.050) | m_uniform()
+_el_l    = sphere(0.048, segs=12) | move(-0.04, 0.12, -0.21) | m_uniform() | smooth(40)
+_f_arm_l = limb(-0.04, 0.12, -0.21, -0.015, 0.32, -0.19, 0.043) | m_uniform()
+_hand_l  = box(0.064, 0.088, 0.068) | move(-0.01, 0.33, -0.19) | m_skin()
+arm_left = add([_sh_l, _u_arm_l, _el_l, _f_arm_l, _hand_l]) | move(-0.20, -0.04, 1.36) | pivot((-0.20, -0.04, 1.36))
+
+# ==============================================================================
+# 4. 25mm AMMO CLIP BOX (Rectangular olive crate with latches & handles)
+# ==============================================================================
+_box_body   = box(0.39, 0.26, 0.22) | move(0, 0.29, 1.15) | m_ammo()
+_box_lid    = box(0.405, 0.272, 0.038) | move(0, 0.29, 1.26) | m_ammo()
+_band_l     = box(0.026, 0.276, 0.24) | move(-0.14, 0.29, 1.155) | m_iron()
+_band_r     = box(0.026, 0.276, 0.24) | move(0.14, 0.29, 1.155) | m_iron()
+_latch_l    = box(0.028, 0.022, 0.055) | move(-0.11, 0.425, 1.225) | m_brass()
+_latch_r    = box(0.028, 0.022, 0.055) | move(0.11, 0.425, 1.225) | m_brass()
+_handle_l   = box(0.028, 0.11, 0.026) | move(-0.21, 0.29, 1.17) | m_iron()
+_handle_r   = box(0.028, 0.11, 0.026) | move(0.21, 0.29, 1.17) | m_iron()
+_stripe     = box(0.22, 0.012, 0.048) | move(0, 0.424, 1.15) | m_brass()
+ammo_box_25mm = add([
+    _box_body, _box_lid, _band_l, _band_r,
+    _latch_l, _latch_r, _handle_l, _handle_r, _stripe
+]) | pivot((0, 0.29, 1.15))
+
+# ==============================================================================
+# 5. LEGS (Braced walking stance, boots flat on z=0.0)
+# ==============================================================================
+_hip_r   = sphere(0.072, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_thigh_r = limb(0, 0, 0, 0.02, -0.04, -0.41, 0.070) | m_uniform()
+_knee_r  = sphere(0.062, segs=12) | move(0.02, -0.04, -0.41) | m_uniform() | smooth(40)
+_shin_r  = limb(0.02, -0.04, -0.41, 0.025, -0.04, -0.79, 0.056) | m_uniform()
+_boot_r  = box(0.105, 0.235, 0.095) | move(0.025, 0.02, -0.8325) | m_boot()
+leg_right = add([_hip_r, _thigh_r, _knee_r, _shin_r, _boot_r]) | move(0.105, 0, 0.88) | pivot((0.105, 0, 0.88))
+
+_hip_l   = sphere(0.072, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_thigh_l = limb(0, 0, 0, -0.02, 0.04, -0.41, 0.070) | m_uniform()
+_knee_l  = sphere(0.062, segs=12) | move(-0.02, 0.04, -0.41) | m_uniform() | smooth(40)
+_shin_l  = limb(-0.02, 0.04, -0.41, -0.025, 0.04, -0.79, 0.056) | m_uniform()
+_boot_l  = box(0.105, 0.235, 0.095) | move(-0.025, 0.095, -0.8325) | m_boot()
+leg_left = add([_hip_l, _thigh_l, _knee_l, _shin_l, _boot_l]) | move(-0.105, 0, 0.88) | pivot((-0.105, 0, 0.88))

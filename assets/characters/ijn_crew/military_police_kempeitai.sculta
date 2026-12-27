@@ -1,0 +1,123 @@
+# ==============================================================================
+# IJN/IJA Military Police (Kempeitai) — White Armband, Visor Cap & Holster Belt
+# ~1.72m tall (~1.77m top of cap) | Z-up, +Y forward, grounded at z=0.0
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right,
+#                              leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("mp_skin",         color=(0.82, 0.65, 0.52), metallic=0.0,  roughness=0.66)
+def m_hair(g)      = g | mat("mp_hair",         color=(0.08, 0.07, 0.06), metallic=0.04, roughness=0.78)
+def m_olive(g)     = g | mat("olive_drab",      color=(0.32, 0.31, 0.21), metallic=0.02, roughness=0.82)
+def m_olive_dk(g)  = g | mat("olive_shade",     color=(0.24, 0.23, 0.15), metallic=0.02, roughness=0.84)
+def m_leather(g)   = g | mat("officer_leather", color=(0.24, 0.11, 0.06), metallic=0.14, roughness=0.34)
+def m_gold(g)      = g | mat("imperial_gold",   color=(0.88, 0.70, 0.24), metallic=0.88, roughness=0.26)
+def m_white(g)     = g | mat("armband_white",   color=(0.93, 0.92, 0.90), metallic=0.0,  roughness=0.78)
+def m_red(g)       = g | mat("armband_red",     color=(0.76, 0.12, 0.10), metallic=0.02, roughness=0.74)
+def m_visor(g)     = g | mat("visor_gloss",     color=(0.06, 0.05, 0.05), metallic=0.22, roughness=0.18)
+def m_eye(g)       = g | mat("eye_dark",        color=(0.06, 0.05, 0.05), metallic=0.08, roughness=0.25)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (joint at neck base: 0, 0, 1.42) — Stern Face + Visor Cap
+# ==============================================================================
+_neck = cyl(0.056, 0.095, segs=14, axis="z") | move(0, 0, 1.435) | m_skin() | smooth(36)
+_head = sphere(0.114, segs=18) | scale(0.92, 0.98, 1.08) | move(0, 0.004, 1.564) | m_skin() | smooth(38)
+_nose = box(0.030, 0.044, 0.048) | bevel("all", 0.012, 2) | move(0, 0.102, 1.554) | m_skin()
+_ear_l = sphere(0.024, segs=10) | scale(0.55, 0.85, 1.12) | move(-0.102, 0, 1.562) | m_skin()
+_ear_r = _ear_l | mirror("x")
+_eye_l = sphere(0.011, segs=8) | move(-0.038, 0.098, 1.580) | m_eye()
+_eye_r = _eye_l | mirror("x")
+_brow_l = box(0.036, 0.013, 0.010) | rot(0, 8, 0) | move(-0.040, 0.102, 1.604) | m_hair()
+_brow_r = box(0.036, 0.013, 0.010) | rot(0, -8, 0) | move(0.040, 0.102, 1.604) | m_hair()
+_hair_back = sphere(0.110, segs=14) | scale(0.92, 0.80, 0.78) | move(0, -0.028, 1.588) | m_hair() | smooth(30)
+
+# Structured officer visor cap with red band, glossy brim & gold emblem
+_cap_band = cyl(0.118, 0.044, segs=22, axis="z") | move(0, -0.004, 1.648) | m_red()
+_cap_crown = revolve([
+    (0.0,   0.0),
+    (0.116, 0.0),
+    (0.144, 0.042),
+    (0.148, 0.068),
+    (0.088, 0.082),
+    (0.0,   0.084),
+], segs=22) | move(0, -0.006, 1.670) | m_olive() | smooth(36)
+_cap_visor = box(0.185, 0.105, 0.014) | bevel("all", 0.005, 1) | rot(14, 0, 0) | move(0, 0.116, 1.630) | m_visor()
+_chin_strap = box(0.168, 0.018, 0.012) | move(0, 0.118, 1.640) | m_visor()
+_cap_emblem = cyl(0.018, 0.014, segs=10, axis="y") | move(0, 0.122, 1.688) | m_gold()
+
+head_pivot = add([
+    _neck, _head, _nose, _ear_l, _ear_r, _eye_l, _eye_r,
+    _brow_l, _brow_r, _hair_back,
+    _cap_band, _cap_crown, _cap_visor, _chin_strap, _cap_emblem
+]) | pivot((0, 0, 1.42))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (joint at waist/pelvis: 0, 0, 0.84) — Tunic, Sam Browne & Holster
+# ==============================================================================
+_pelvis = box(0.31, 0.20, 0.17) | bevel("all", 0.042, 2) | move(0, 0, 0.885) | m_olive()
+_tunic = box(0.37, 0.22, 0.44) | bevel("all", 0.052, 2) | move(0, 0, 1.195) | m_olive()
+_tunic_skirt = box(0.35, 0.23, 0.16) | bevel("all", 0.036, 2) | move(0, 0, 0.895) | m_olive_dk()
+_collar = cyl(0.072, 0.046, segs=16, axis="z") | move(0, 0.0, 1.412) | m_olive_dk()
+_tab_l = box(0.028, 0.012, 0.020) | move(-0.042, 0.070, 1.412) | m_red()
+_tab_r = _tab_l | mirror("x")
+
+# Chest pockets & center gold buttons
+_pkt_l = box(0.088, 0.022, 0.095) | bevel("all", 0.006, 1) | move(-0.092, 0.112, 1.245) | m_olive_dk()
+_pkt_r = _pkt_l | mirror("x")
+_btns = [cyl(0.009, 0.014, segs=10, axis="y") | move(0, 0.114, 1.04 + i * 0.078) | m_gold() for i in range(4)]
+
+# Glossy brown leather Sam Browne waist belt + diagonal cross-strap
+_belt = box(0.365, 0.245, 0.052) | bevel("all", 0.012, 1) | move(0, 0, 0.968) | m_leather()
+_buckle = box(0.064, 0.024, 0.058) | bevel("all", 0.005, 1) | move(0, 0.128, 0.968) | m_gold()
+_xstrap_f = box(0.032, 0.022, 0.48) | bevel("all", 0.005, 1) | rot(0, -32, 0) | move(-0.015, 0.120, 1.185) | m_leather()
+_xstrap_b = box(0.032, 0.022, 0.48) | bevel("all", 0.005, 1) | rot(0, 32, 0) | move(-0.015, -0.116, 1.185) | m_leather()
+
+# Side leather pistol holster (Nambu-style) on right hip + ammo pouch on left
+_holster = box(0.066, 0.115, 0.185) | bevel("all", 0.016, 1) | rot(8, -8, 0) | move(0.205, 0.012, 0.875) | m_leather()
+_holster_flap = box(0.072, 0.120, 0.068) | bevel("all", 0.012, 1) | rot(8, -8, 0) | move(0.212, 0.016, 0.945) | m_leather()
+_pouch = box(0.056, 0.095, 0.090) | bevel("all", 0.010, 1) | move(-0.196, 0.035, 0.935) | m_leather()
+
+torso_pivot = add([
+    _pelvis, _tunic, _tunic_skirt, _collar, _tab_l, _tab_r,
+    _pkt_l, _pkt_r, _belt, _buckle, _xstrap_f, _xstrap_b,
+    _holster, _holster_flap, _pouch
+] + _btns) | pivot((0, 0, 0.84))
+
+# ==============================================================================
+# 3. ARM_LEFT (shoulder pivot: -0.232, 0, 1.33) — Prominent White Kempeitai Armband
+# ==============================================================================
+_l_sh = sphere(0.068, segs=12) | move(-0.228, 0, 1.33) | m_olive() | smooth(30)
+_l_up = cyl(0.056, 0.25, segs=14, axis="z") | rot(6, 10, 0) | move(-0.246, 0.010, 1.215) | m_olive() | smooth(30)
+# Iconic white Kempeitai armband with crisp red stripe emblem
+_armband = cyl(0.064, 0.095, segs=16, axis="z") | rot(6, 10, 0) | move(-0.246, 0.010, 1.225) | m_white()
+_armband_emblem = box(0.030, 0.058, 0.052) | rot(6, 10, 0) | move(-0.300, 0.018, 1.225) | m_red()
+_l_fore = cyl(0.048, 0.25, segs=12, axis="z") | rot(10, 6, 0) | move(-0.268, 0.036, 1.005) | m_olive() | smooth(30)
+_l_cuff = cyl(0.050, 0.036, segs=12, axis="z") | rot(10, 6, 0) | move(-0.278, 0.055, 0.905) | m_olive_dk()
+_l_hand = sphere(0.046, segs=12) | scale(0.80, 1.02, 1.12) | move(-0.284, 0.068, 0.850) | m_skin()
+
+arm_left = add([_l_sh, _l_up, _armband, _armband_emblem, _l_fore, _l_cuff, _l_hand]) | pivot((-0.232, 0, 1.33))
+
+# ==============================================================================
+# 4. ARM_RIGHT (shoulder pivot: +0.232, 0, 1.33) — Officer Hand + Baton
+# ==============================================================================
+_r_sh = sphere(0.068, segs=12) | move(0.228, 0, 1.33) | m_olive() | smooth(30)
+_r_up = cyl(0.056, 0.25, segs=14, axis="z") | rot(12, -10, 0) | move(0.248, 0.022, 1.215) | m_olive() | smooth(30)
+_r_fore = cyl(0.048, 0.25, segs=12, axis="z") | rot(38, -6, 0) | move(0.268, 0.105, 1.045) | m_olive() | smooth(30)
+_r_cuff = cyl(0.050, 0.036, segs=12, axis="z") | rot(38, -6, 0) | move(0.276, 0.172, 0.960) | m_olive_dk()
+_r_hand = sphere(0.046, segs=12) | scale(0.82, 1.04, 1.10) | move(0.280, 0.205, 0.915) | m_skin()
+
+# Short officer inspection baton built as one connected piece angled forward
+_baton = add([
+    cyl(0.013, 0.36, segs=10, axis="z") | move(0, 0, 0.14) | m_leather(),
+    sphere(0.017, segs=8) | move(0, 0, 0.32) | m_gold(),
+]) | rot(-64, 0, 0) | move(0.280, 0.205, 0.915)
+
+arm_right = add([_r_sh, _r_up, _r_fore, _r_cuff, _r_hand, _baton]) | pivot((0.232, 0, 1.33))
+
+# ==============================================================================
+# 5. LEG_LEFT & LEG_RIGHT (hip pivots: ±0.105, 0, 0.84) — Tall Officer Boots z=0.0
+# ==============================================================================
+def make_leg(sx) = add([cyl(0.092, 0.42, segs=14, axis="z") | scale(1.06, 1.0, 1.0) | move(sx * 0.104, 0, 0.640) | m_olive() | smooth(30), sphere(0.076, segs=12) | move(sx * 0.104, 0.008, 0.440) | m_olive() | smooth(30), cyl(0.068, 0.35, segs=14, axis="z") | move(sx * 0.104, -0.004, 0.265) | m_leather() | smooth(34), torus(0.069, 0.009, segs=16, rings=6) | move(sx * 0.104, -0.004, 0.432) | m_leather(), box(0.114, 0.238, 0.086) | bevel("all", 0.022, 2) | move(sx * 0.104, 0.045, 0.048) | m_leather(), box(0.118, 0.244, 0.022) | bevel("all", 0.005, 1) | move(sx * 0.104, 0.045, 0.011) | m_visor()]) | pivot((sx * 0.105, 0, 0.84))
+
+leg_left = make_leg(-1)
+leg_right = make_leg(1)

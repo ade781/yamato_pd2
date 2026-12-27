@@ -1,0 +1,187 @@
+# Engineer Clipboard — WWII IJN Base/Ship Engineer Officer (~1.72 m tall)
+# Stylized low-poly articulated officer in dark navy tunic & peaked visor cap,
+# holding a wooden inspection clipboard & pencil.
+# Sculta Z-up, +Y = forward, +X = right, -X = left, grounded at z = 0.0.
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right.
+
+units("m")
+
+# --- Material Macros ---
+def m_navy(g)    = g | mat("ijn_officer_navy",   color=(0.12, 0.14, 0.19), metallic=0.06, roughness=0.68)
+def m_navy_d(g)  = g | mat("ijn_navy_dark",      color=(0.08, 0.09, 0.12), metallic=0.10, roughness=0.58)
+def m_skin(g)    = g | mat("skin_warm",          color=(0.76, 0.58, 0.44), metallic=0.02, roughness=0.68)
+def m_leather(g) = g | mat("boot_leather",       color=(0.11, 0.09, 0.08), metallic=0.18, roughness=0.42)
+def m_gold(g)    = g | mat("imperial_gold",      color=(0.86, 0.68, 0.24), metallic=0.84, roughness=0.26)
+def m_white(g)   = g | mat("officer_cap_white",  color=(0.90, 0.89, 0.86), metallic=0.04, roughness=0.52)
+def m_wood(g)    = g | mat("wood_timber",        color=(0.48, 0.32, 0.18), metallic=0.02, roughness=0.70)
+def m_paper(g)   = g | mat("inspection_paper",   color=(0.92, 0.90, 0.82), metallic=0.02, roughness=0.85)
+def m_pencil(g)  = g | mat("pencil_yellow",      color=(0.88, 0.72, 0.18), metallic=0.05, roughness=0.48)
+def m_steel(g)   = g | mat("clip_steel",         color=(0.64, 0.66, 0.68), metallic=0.82, roughness=0.28)
+def m_hair(g)    = g | mat("hair_dark",          color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.76)
+
+# ==============================================================================
+# 1. LEG LEFT (-X side, grounded at z = 0.0)
+# ==============================================================================
+_l_sole  = box(0.112, 0.245, 0.036) | move(-0.106, 0.046, 0.018) | m_leather()
+_l_shoe  = box(0.102, 0.185, 0.095) | move(-0.106, 0.026, 0.078) | m_leather()
+_l_toe   = cyl(0.048, 0.075, segs=12) | rot(90, 0, 0) | move(-0.106, 0.112, 0.062) | m_leather()
+_l_shin  = cone(0.068, 0.076, 0.335, segs=12) | move(-0.106, 0.002, 0.290) | m_navy()
+_l_knee  = sphere(0.074, segs=12) | scale(0.95, 1.0, 0.90) | move(-0.106, 0.008, 0.465) | m_navy()
+_l_thigh = cone(0.080, 0.092, 0.395, segs=12) | move(-0.106, -0.004, 0.665) | m_navy()
+
+leg_left = (
+    _l_sole
+    | add(_l_shoe)
+    | add(_l_toe)
+    | add(_l_shin)
+    | add(_l_knee)
+    | add(_l_thigh)
+    | pivot((-0.106, 0.0, 0.85))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 2. LEG RIGHT (+X side, grounded at z = 0.0)
+# ==============================================================================
+_r_sole  = box(0.112, 0.245, 0.036) | move(0.106, 0.046, 0.018) | m_leather()
+_r_shoe  = box(0.102, 0.185, 0.095) | move(0.106, 0.026, 0.078) | m_leather()
+_r_toe   = cyl(0.048, 0.075, segs=12) | rot(90, 0, 0) | move(0.106, 0.112, 0.062) | m_leather()
+_r_shin  = cone(0.068, 0.076, 0.335, segs=12) | move(0.106, 0.002, 0.290) | m_navy()
+_r_knee  = sphere(0.074, segs=12) | scale(0.95, 1.0, 0.90) | move(0.106, 0.008, 0.465) | m_navy()
+_r_thigh = cone(0.080, 0.092, 0.395, segs=12) | move(0.106, -0.004, 0.665) | m_navy()
+
+leg_right = (
+    _r_sole
+    | add(_r_shoe)
+    | add(_r_toe)
+    | add(_r_shin)
+    | add(_r_knee)
+    | add(_r_thigh)
+    | pivot((0.106, 0.0, 0.85))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 3. TORSO PIVOT (officer navy tunic, gold buttons, shoulder boards, belt)
+# ==============================================================================
+_pelvis   = box(0.342, 0.214, 0.165) | move(0.0, 0.0, 0.875) | m_navy()
+_skirt    = box(0.365, 0.230, 0.095) | move(0.0, 0.0, 0.840) | m_navy()
+_waist    = box(0.318, 0.198, 0.165) | move(0.0, 0.0, 1.020) | m_navy()
+_chest    = box(0.400, 0.226, 0.280) | move(0.0, 0.0, 1.240) | m_navy()
+_sh_bar   = cyl(0.094, 0.428, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 1.350) | m_navy()
+_collar   = cone(0.080, 0.072, 0.056, segs=12) | move(0.0, 0.0, 1.405) | m_navy_d()
+_belt     = box(0.352, 0.228, 0.048) | move(0.0, 0.0, 0.955) | m_leather()
+_buckle   = box(0.054, 0.020, 0.052) | move(0.0, 0.120, 0.955) | m_gold()
+# Shoulder boards & gold buttons
+_epau_l   = box(0.115, 0.058, 0.020) | move(-0.155, 0.0, 1.405) | m_gold()
+_epau_r   = box(0.115, 0.058, 0.020) | move( 0.155, 0.0, 1.405) | m_gold()
+_btns     = [sphere(0.014, segs=8) | move(0.0, 0.118, 1.08 + i * 0.085) | m_gold() for i in range(4)]
+_tab_l    = box(0.038, 0.018, 0.024) | move(-0.048, 0.078, 1.405) | m_gold()
+_tab_r    = box(0.038, 0.018, 0.024) | move( 0.048, 0.078, 1.405) | m_gold()
+
+torso_pivot = (
+    _pelvis
+    | add(_skirt)
+    | add(_waist)
+    | add(_chest)
+    | add(_sh_bar)
+    | add(_collar)
+    | add(_belt)
+    | add(_buckle)
+    | add(_epau_l)
+    | add(_epau_r)
+    | add(_btns)
+    | add(_tab_l)
+    | add(_tab_r)
+    | pivot((0.0, 0.0, 0.94))
+    | smooth(30)
+)
+
+# ==============================================================================
+# 4. HEAD PIVOT (neck, head, white-topped IJN officer peaked cap w/ gold badge)
+# ==============================================================================
+_neck     = cyl(0.054, 0.085, segs=12) | move(0.0, 0.005, 1.445) | m_skin()
+_head     = sphere(0.110, segs=16) | scale(0.92, 1.02, 1.12) | move(0.0, 0.010, 1.565) | m_skin()
+_nose     = box(0.026, 0.036, 0.040) | move(0.0, 0.116, 1.555) | m_skin()
+_ear_l    = box(0.024, 0.040, 0.052) | move(-0.104, 0.0, 1.558) | m_skin()
+_ear_r    = box(0.024, 0.040, 0.052) | move( 0.104, 0.0, 1.558) | m_skin()
+_hair_bk  = box(0.170, 0.078, 0.090) | move(0.0, -0.066, 1.555) | m_hair()
+# Peaked officer cap
+_cap_band = cyl(0.118, 0.046, segs=18) | move(0.0, 0.005, 1.622) | m_navy_d()
+_cap_crwn = cone(0.118, 0.146, 0.056, segs=18) | move(0.0, 0.005, 1.668) | m_white()
+_cap_top  = sphere(0.142, segs=18) | scale(1.0, 1.06, 0.18) | move(0.0, 0.005, 1.696) | m_white()
+_visor    = cyl(0.108, 0.014, segs=16) | scale(1.0, 0.72, 1.0) | rot(10, 0, 0) | move(0.0, 0.100, 1.606) | m_leather()
+_cap_bdg  = sphere(0.024, segs=10) | scale(0.95, 0.45, 1.15) | move(0.0, 0.128, 1.652) | m_gold()
+
+head_pivot = (
+    _neck
+    | add(_head)
+    | add(_nose)
+    | add(_ear_l)
+    | add(_ear_r)
+    | add(_hair_bk)
+    | add(_cap_band)
+    | add(_cap_crwn)
+    | add(_cap_top)
+    | add(_visor)
+    | add(_cap_bdg)
+    | pivot((0.0, 0.0, 1.44))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 5. ARM LEFT (-X side, holding wooden inspection clipboard)
+# ==============================================================================
+_la_sh   = sphere(0.066, segs=12) | move(-0.238, 0.0, 1.335) | m_navy()
+_la_up   = cone(0.054, 0.062, 0.265, segs=12) | rot(-18, -6, 0) | move(-0.246, 0.042, 1.210) | m_navy()
+_la_el   = sphere(0.054, segs=12) | move(-0.252, 0.082, 1.088) | m_navy()
+_la_fore = cone(0.046, 0.052, 0.245, segs=12) | rot(-78, 0, -24) | move(-0.188, 0.192, 1.120) | m_navy()
+_la_cuff = cyl(0.050, 0.014, segs=12) | rot(-78, 0, -24) | move(-0.145, 0.285, 1.142) | m_gold()
+_la_hand = box(0.050, 0.072, 0.062) | move(-0.118, 0.308, 1.148) | m_skin()
+
+# Wooden clipboard with paper sheet & steel clip
+_cb_wood  = box(0.220, 0.290, 0.016) | rot(36, 0, -10) | move(-0.072, 0.355, 1.185) | m_wood()
+_cb_paper = box(0.194, 0.254, 0.010) | rot(36, 0, -10) | move(-0.072, 0.349, 1.196) | m_paper()
+_cb_clip  = box(0.078, 0.036, 0.022) | rot(36, 0, -10) | move(-0.052, 0.448, 1.268) | m_steel()
+
+arm_left = (
+    _la_sh
+    | add(_la_up)
+    | add(_la_el)
+    | add(_la_fore)
+    | add(_la_cuff)
+    | add(_la_hand)
+    | add(_cb_wood)
+    | add(_cb_paper)
+    | add(_cb_clip)
+    | pivot((-0.238, 0.0, 1.335))
+    | smooth(32)
+)
+
+# ==============================================================================
+# 6. ARM RIGHT (+X side, holding yellow inspection pencil poised over clipboard)
+# ==============================================================================
+_ra_sh   = sphere(0.066, segs=12) | move(0.238, 0.0, 1.335) | m_navy()
+_ra_up   = cone(0.054, 0.062, 0.265, segs=12) | rot(-22, 6, 0) | move(0.246, 0.050, 1.210) | m_navy()
+_ra_el   = sphere(0.054, segs=12) | move(0.252, 0.098, 1.088) | m_navy()
+_ra_fore = cone(0.046, 0.052, 0.255, segs=12) | rot(-82, 0, 32) | move(0.172, 0.212, 1.148) | m_navy()
+_ra_cuff = cyl(0.050, 0.014, segs=12) | rot(-82, 0, 32) | move(0.116, 0.300, 1.186) | m_gold()
+_ra_hand = box(0.050, 0.072, 0.060) | move(0.088, 0.326, 1.202) | m_skin()
+# Yellow pencil held between fingers (assembled at origin, then rotated & placed)
+_pen_unit = (
+    (cyl(0.008, 0.165, segs=8) | m_pencil())
+    | add(cone(0.008, 0.001, 0.024, segs=8) | move(0.0, 0.0, 0.094) | m_wood())
+)
+_pencil_placed = _pen_unit | rot(58, 0, 38) | move(0.042, 0.336, 1.215)
+
+arm_right = (
+    _ra_sh
+    | add(_ra_up)
+    | add(_ra_el)
+    | add(_ra_fore)
+    | add(_ra_cuff)
+    | add(_ra_hand)
+    | add(_pencil_placed)
+    | pivot((0.238, 0.0, 1.335))
+    | smooth(32)
+)

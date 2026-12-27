@@ -1,0 +1,101 @@
+# ==============================================================================
+# IJN Bridge Wing Lookout — Windbreaker, Steel Helmet & Binoculars
+# (lookout_bridge_wing)
+# ~1.72m tall | Z-up, +Y front, grounded cleanly at z=0.0
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right,
+#                              leg_left, leg_right
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_coat(g)   = g | mat("blast_bag_canvas",   color=(0.30, 0.32, 0.28), metallic=0.03, roughness=0.88)
+def m_navy(g)   = g | mat("ijn_navy_serge",     color=(0.10, 0.14, 0.23), metallic=0.04, roughness=0.84)
+def m_helm(g)   = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.45, roughness=0.48)
+def m_boot(g)   = g | mat("forged_anchor_iron", color=(0.10, 0.10, 0.11), metallic=0.18, roughness=0.48)
+def m_skin(g)   = g | mat("ijn_skin",           color=(0.78, 0.61, 0.46), metallic=0.02, roughness=0.76)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.84, 0.68, 0.26), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.12, 0.18), metallic=0.20, roughness=0.10)
+
+def _boot(bx, by, yaw_deg) = (
+    box(0.105, 0.225, 0.085, at=(0.0, 0.04, 0.0425)) | bevel(top_rim, 0.016, segs=1)
+    | add(cyl(0.056, 0.14, segs=12, z0=0.03, at=(0.0, -0.02, 0.0)))
+    | rot(0, 0, yaw_deg)
+    | move(bx, by, 0.0)
+    | m_boot()
+)
+
+# 1. Left & Right Legs (wide steady bridge-wing watch stance)
+_leg_l_boot = _boot(-0.14, 0.02, -6)
+_leg_l_pant = tube([(-0.14, 0.0, 0.13), (-0.13, 0.01, 0.48), (-0.11, 0.0, 0.85)], r=0.080, segs=12) | m_navy()
+leg_left = _leg_l_boot | add(_leg_l_pant)
+
+_leg_r_boot = _boot(0.14, -0.02, 6)
+_leg_r_pant = tube([(0.14, -0.04, 0.13), (0.13, -0.01, 0.48), (0.11, 0.0, 0.85)], r=0.080, segs=12) | m_navy()
+leg_right = _leg_r_boot | add(_leg_r_pant)
+
+# 2. Bulky windbreaker watch coat with upturned wind collar & waist belt
+_pelvis = box(0.35, 0.22, 0.17, at=(0.0, 0.0, 0.85)) | bevel(sharp, 0.038, segs=1) | m_coat()
+_coat = box(0.41, 0.25, 0.46, at=(0.0, 0.0, 1.13)) | bevel(sharp, 0.052, segs=1) | m_coat()
+_collar = revolve([(0.0, 0.0), (0.102, 0.0), (0.112, 0.085), (0.0, 0.085)], segs=14) | move(0.0, 0.0, 1.32) | m_coat()
+_belt = box(0.40, 0.26, 0.052, at=(0.0, 0.0, 0.96)) | bevel(sharp, 0.012, segs=1) | m_boot()
+_buckle = box(0.054, 0.020, 0.050, at=(0.0, 0.138, 0.96)) | m_gold()
+_flap = box(0.075, 0.022, 0.34, at=(0.0, 0.128, 1.14)) | bevel(sharp, 0.008, segs=1) | m_coat()
+_strap_l = box(0.038, 0.018, 0.26, at=(0.0, 0.0, 0.0)) | rot(0, -14, 0) | move(-0.09, 0.130, 1.24) | m_boot()
+_strap_r = box(0.038, 0.018, 0.26, at=(0.0, 0.0, 0.0)) | rot(0,  14, 0) | move( 0.09, 0.130, 1.24) | m_boot()
+torso_pivot = (
+    _pelvis | add(_coat) | add(_collar) | add(_belt) | add(_buckle)
+    | add(_flap) | add(_strap_l) | add(_strap_r)
+)
+
+# 3. Head + Flared IJN Type 90 Steel Helmet (total peak ~1.72m)
+_neck = cyl(0.056, 0.085, segs=12, z0=0.0, at=(0.0, 0.0, 0.0)) | m_skin()
+_head = sphere(0.108, segs=16, rings=12) | scale(0.90, 1.0, 1.08) | move(0.0, 0.01, 0.145) | m_skin()
+_nose = box(0.032, 0.048, 0.038, at=(0.0, 0.112, 0.140)) | bevel(sharp, 0.008, segs=1) | m_skin()
+_helm_prof = [
+    (0.0,   0.20),
+    (0.068, 0.19),
+    (0.118, 0.155),
+    (0.146, 0.085),
+    (0.154, 0.025),
+    (0.186, 0.004),
+    (0.168, -0.008),
+    (0.136, 0.028),
+    (0.124, 0.098),
+    (0.0,   0.145),
+]
+_helmet = revolve(_helm_prof, segs=22) | rot(-5, 0, 0) | move(0.0, 0.005, 0.17) | m_helm()
+_badge = cyl(0.016, 0.012, segs=10, axis=y, at=(0.0, 0.152, 0.245)) | m_gold()
+_chin_l = tube([(-0.105, 0.02, 0.165), (-0.085, 0.05, 0.065), (0.0, 0.075, 0.050)], r=0.009, segs=6) | m_boot()
+_chin_r = tube([( 0.105, 0.02, 0.165), ( 0.085, 0.05, 0.065), (0.0, 0.075, 0.050)], r=0.009, segs=6) | m_boot()
+head_pivot = (
+    _neck | add(_head) | add(_nose) | add(_helmet) | add(_badge)
+    | add(_chin_l) | add(_chin_r)
+    | move(0.0, 0.0, 1.35)
+)
+
+# 4. Left arm raised holding left barrel of binoculars at chest level
+_al_sleeve = tube([(-0.22, 0.0, 1.30), (-0.25, 0.14, 1.15), (-0.085, 0.24, 1.245)], r=0.056, segs=10) | m_coat()
+_al_hand = sphere(0.042, segs=10, rings=8) | move(-0.065, 0.255, 1.255) | m_skin()
+arm_left = _al_sleeve | add(_al_hand)
+
+# 5. Right arm raised holding right barrel + twin prism binoculars at chest aiming +Y
+_ar_sleeve = tube([(0.22, 0.0, 1.30), (0.25, 0.14, 1.15), (0.085, 0.24, 1.245)], r=0.056, segs=10) | m_coat()
+_ar_hand = sphere(0.042, segs=10, rings=8) | move(0.065, 0.255, 1.255) | m_skin()
+
+_bino_l = cyl(0.032, 0.14, segs=12, axis=y, at=(-0.038, 0.265, 1.275)) | m_boot()
+_bino_r = cyl(0.032, 0.14, segs=12, axis=y, at=( 0.038, 0.265, 1.275)) | m_boot()
+_bino_br = box(0.078, 0.038, 0.028, at=(0.0, 0.245, 1.275)) | m_boot()
+_bino_lens_l = cyl(0.028, 0.014, segs=12, axis=y, at=(-0.038, 0.335, 1.275)) | m_glass()
+_bino_lens_r = cyl(0.028, 0.014, segs=12, axis=y, at=( 0.038, 0.335, 1.275)) | m_glass()
+_bino_ring_l = torus(0.031, 0.004, segs=12, rings=8) | rot(90, 0, 0) | move(-0.038, 0.325, 1.275) | m_gold()
+_bino_ring_r = torus(0.031, 0.004, segs=12, rings=8) | rot(90, 0, 0) | move( 0.038, 0.325, 1.275) | m_gold()
+arm_right = (
+    _ar_sleeve | add(_ar_hand)
+    | add(_bino_l) | add(_bino_r) | add(_bino_br)
+    | add(_bino_lens_l) | add(_bino_lens_r)
+    | add(_bino_ring_l) | add(_bino_ring_r)
+)
+
+assert grounded(leg_left, z=0.0), "lookout left leg must rest at z=0.0"
+assert grounded(leg_right, z=0.0), "lookout right leg must rest at z=0.0"

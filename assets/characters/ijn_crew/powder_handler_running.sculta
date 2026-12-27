@@ -1,0 +1,116 @@
+# ==============================================================================
+# IJN Powder Handler (Running/Striding) — ~1.70m striding height
+# Sculta Z-up, +Y = forward, leaning forward clutching cylindrical silk powder charge bag
+# Articulated Nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# Prop Node: powder_charge_bag
+# ==============================================================================
+
+# --- Materials ---
+def m_uniform(g) = g | mat("ijn_khaki",    color=(0.56, 0.51, 0.39), metallic=0.04, roughness=0.82)
+def m_strap(g)   = g | mat("ijn_grey",     color=(0.35, 0.39, 0.42), metallic=0.06, roughness=0.78)
+def m_helmet(g)  = g | mat("steel_helmet", color=(0.24, 0.27, 0.29), metallic=0.35, roughness=0.46)
+def m_skin(g)    = g | mat("skin_tone",    color=(0.76, 0.59, 0.46), metallic=0.02, roughness=0.68)
+def m_boot(g)    = g | mat("boot_leather", color=(0.12, 0.10, 0.09), metallic=0.10, roughness=0.58)
+def m_brass(g)   = g | mat("naval_brass",  color=(0.78, 0.64, 0.24), metallic=0.82, roughness=0.30)
+def m_silk(g)    = g | mat("silk_bag",     color=(0.85, 0.80, 0.69), metallic=0.02, roughness=0.88)
+def m_band(g)    = g | mat("bag_red_band", color=(0.68, 0.18, 0.14), metallic=0.04, roughness=0.76)
+
+def limb(x0, y0, z0, x1, y1, z1, r, s=14) = (
+    cyl(r, sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0) + (z1-z0)*(z1-z0)), segs=s)
+    | rot(atan2(-(y1-y0), z1-z0) * 180 / pi, 0, 0)
+    | rot(0, atan2(x1-x0, sqrt((y1-y0)*(y1-y0) + (z1-z0)*(z1-z0))) * 180 / pi, 0)
+    | move((x0+x1)*0.5, (y0+y1)*0.5, (z0+z1)*0.5)
+    | smooth(42)
+)
+
+# ==============================================================================
+# 1. TORSO (Forward running lean ~20 deg)
+# ==============================================================================
+_pelvis     = box(0.29, 0.19, 0.14) | move(0, 0, 0.06) | m_uniform()
+_belt       = box(0.31, 0.206, 0.046) | move(0, 0, 0.125) | m_boot()
+_buckle     = box(0.054, 0.022, 0.042) | move(0, 0.103, 0.125) | m_brass()
+_abdomen    = loft([
+    (0.12, [(-0.135, -0.086), (0.135, -0.086), (0.140, 0.088), (-0.140, 0.088)]),
+    (0.30, [(-0.155, -0.094), (0.155, -0.094), (0.160, 0.100), (-0.160, 0.100)]),
+    (0.49, [(-0.184, -0.100), (0.184, -0.100), (0.184, 0.100), (-0.184, 0.100)]),
+]) | m_uniform()
+_strap_l    = box(0.046, 0.212, 0.036) | move(-0.09, 0, 0.485) | m_strap()
+_strap_r    = box(0.046, 0.212, 0.036) | move(0.09, 0, 0.485) | m_strap()
+_collar     = cyl(0.082, 0.066, segs=16) | move(0, 0, 0.51) | m_uniform() | smooth(40)
+
+torso_pivot = add([
+    _pelvis, _belt, _buckle, _abdomen, _strap_l, _strap_r, _collar
+]) | rot(-20, 0, 0) | move(0, 0.02, 0.84) | pivot((0, 0.02, 0.84))
+
+# ==============================================================================
+# 2. HEAD & STEEL HELMET (Raised forward looking along stride)
+# ==============================================================================
+_neck       = cyl(0.056, 0.08, segs=14) | move(0, 0, 0.03) | m_skin() | smooth(40)
+_head_skull = sphere(0.104, segs=18) | scale(0.92, 1.00, 1.08) | move(0, 0.006, 0.135) | m_skin() | smooth(40)
+_nose       = box(0.024, 0.034, 0.036) | move(0, 0.10, 0.125) | m_skin()
+_helmet_cap = revolve([
+    (0.00,  0.105),
+    (0.068, 0.098),
+    (0.108, 0.068),
+    (0.124, 0.020),
+    (0.138, -0.015),
+    (0.128, -0.025),
+    (0.00,  -0.010),
+], segs=22) | move(0, -0.002, 0.165) | m_helmet() | smooth(40)
+_helmet_brim = torus(0.126, 0.012, segs=22, rings=8) | move(0, -0.002, 0.155) | m_helmet() | smooth(40)
+_star       = box(0.026, 0.012, 0.026) | rot(0, 45, 0) | move(0, 0.118, 0.19) | m_brass()
+_chinstrap  = box(0.184, 0.016, 0.018) | move(0, 0.052, 0.065) | m_boot()
+
+head_pivot = add([
+    _neck, _head_skull, _nose, _helmet_cap, _helmet_brim, _star, _chinstrap
+]) | rot(6, 0, 0) | move(0, 0.20, 1.34) | pivot((0, 0.20, 1.34))
+
+# ==============================================================================
+# 3. ARMS (Clutching cylindrical silk powder charge bag tightly to chest)
+# ==============================================================================
+_sh_r    = sphere(0.056, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_u_arm_r = limb(0, 0, 0, 0.04, 0.12, -0.19, 0.050) | m_uniform()
+_el_r    = sphere(0.048, segs=12) | move(0.04, 0.12, -0.19) | m_uniform() | smooth(40)
+_f_arm_r = limb(0.04, 0.12, -0.19, -0.04, 0.29, -0.15, 0.043) | m_uniform()
+_hand_r  = box(0.064, 0.088, 0.068) | move(-0.04, 0.31, -0.15) | m_skin()
+arm_right = add([_sh_r, _u_arm_r, _el_r, _f_arm_r, _hand_r]) | move(0.20, 0.16, 1.28) | pivot((0.20, 0.16, 1.28))
+
+_sh_l    = sphere(0.056, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_u_arm_l = limb(0, 0, 0, -0.04, 0.12, -0.19, 0.050) | m_uniform()
+_el_l    = sphere(0.048, segs=12) | move(-0.04, 0.12, -0.19) | m_uniform() | smooth(40)
+_f_arm_l = limb(-0.04, 0.12, -0.19, 0.04, 0.29, -0.15, 0.043) | m_uniform()
+_hand_l  = box(0.064, 0.088, 0.068) | move(0.04, 0.31, -0.15) | m_skin()
+arm_left = add([_sh_l, _u_arm_l, _el_l, _f_arm_l, _hand_l]) | move(-0.20, 0.16, 1.28) | pivot((-0.20, 0.16, 1.28))
+
+# ==============================================================================
+# 4. CYLINDRICAL SILK POWDER CHARGE BAG (Clutched horizontally across chest)
+# ==============================================================================
+_bag_body   = cyl(0.118, 0.46, segs=20) | rot(0, 90, 0) | move(0, 0.40, 1.12) | m_silk() | smooth(40)
+_bag_cap_l  = sphere(0.118, segs=16) | scale(0.42, 1.0, 1.0) | move(-0.23, 0.40, 1.12) | m_silk() | smooth(40)
+_bag_cap_r  = sphere(0.118, segs=16) | scale(0.42, 1.0, 1.0) | move(0.23, 0.40, 1.12) | m_silk() | smooth(40)
+_band_l     = cyl(0.123, 0.040, segs=20) | rot(0, 90, 0) | move(-0.14, 0.40, 1.12) | m_band() | smooth(40)
+_band_r     = cyl(0.123, 0.040, segs=20) | rot(0, 90, 0) | move(0.14, 0.40, 1.12) | m_band() | smooth(40)
+_igniter    = cyl(0.045, 0.025, segs=14) | rot(0, 90, 0) | move(0.272, 0.40, 1.12) | m_band() | smooth(40)
+_lace_mid   = torus(0.121, 0.008, segs=20, rings=8) | rot(0, 90, 0) | move(0, 0.40, 1.12) | m_strap() | smooth(40)
+powder_charge_bag = add([
+    _bag_body, _bag_cap_l, _bag_cap_r, _band_l, _band_r, _igniter, _lace_mid
+]) | pivot((0, 0.40, 1.12))
+
+# ==============================================================================
+# 5. LEGS (Dynamic running stride, front boot flat on z=0.0, rear toe low)
+# ==============================================================================
+# Front leg (left) planted firmly forward at z=0.0
+_hip_l   = sphere(0.072, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_thigh_l = limb(0, 0, 0, 0, 0.21, -0.34, 0.070) | m_uniform()
+_knee_l  = sphere(0.062, segs=12) | move(0, 0.21, -0.34) | m_uniform() | smooth(40)
+_shin_l  = limb(0, 0.21, -0.34, 0, 0.17, -0.75, 0.056) | m_uniform()
+_boot_l  = box(0.105, 0.235, 0.095) | move(0, 0.23, -0.7925) | m_boot()
+leg_left = add([_hip_l, _thigh_l, _knee_l, _shin_l, _boot_l]) | move(-0.10, 0.02, 0.84) | pivot((-0.10, 0.02, 0.84))
+
+# Rear leg (right) driving back mid-stride
+_hip_r   = sphere(0.072, segs=12) | move(0, 0, 0) | m_uniform() | smooth(40)
+_thigh_r = limb(0, 0, 0, 0, -0.18, -0.35, 0.070) | m_uniform()
+_knee_r  = sphere(0.062, segs=12) | move(0, -0.18, -0.35) | m_uniform() | smooth(40)
+_shin_r  = limb(0, -0.18, -0.35, 0, -0.38, -0.66, 0.056) | m_uniform()
+_boot_r  = box(0.105, 0.225, 0.095) | rot(30, 0, 0) | move(0, -0.42, -0.69) | m_boot()
+leg_right = add([_hip_r, _thigh_r, _knee_r, _shin_r, _boot_r]) | move(0.10, 0.02, 0.84) | pivot((0.10, 0.02, 0.84))

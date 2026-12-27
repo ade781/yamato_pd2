@@ -1,0 +1,188 @@
+# Medic Stretcher Bearer — WWII IJN Corpsman (~1.72 m tall)
+# Stylized low-poly articulated figure with white helmet, red cross armband,
+# medical satchel, and folded stretcher bar.
+# Sculta Z-up, +Y = forward, +X = right, -X = left, grounded at z = 0.0.
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right.
+
+units("m")
+
+# --- Material Macros ---
+def m_uniform(g) = g | mat("ijn_olive_khaki",    color=(0.45, 0.44, 0.31), metallic=0.04, roughness=0.78)
+def m_dark_k(g)  = g | mat("ijn_khaki_dark",     color=(0.33, 0.32, 0.22), metallic=0.04, roughness=0.80)
+def m_skin(g)    = g | mat("skin_warm",          color=(0.76, 0.58, 0.44), metallic=0.02, roughness=0.68)
+def m_leather(g) = g | mat("boot_leather",       color=(0.15, 0.11, 0.08), metallic=0.08, roughness=0.58)
+def m_white(g)   = g | mat("medic_white",        color=(0.90, 0.89, 0.86), metallic=0.06, roughness=0.48)
+def m_red(g)     = g | mat("medic_red_cross",    color=(0.78, 0.12, 0.12), metallic=0.04, roughness=0.50)
+def m_canvas(g)  = g | mat("blast_bag_canvas",   color=(0.66, 0.62, 0.52), metallic=0.03, roughness=0.82)
+def m_wood(g)    = g | mat("wood_timber",        color=(0.44, 0.30, 0.18), metallic=0.02, roughness=0.76)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.78, roughness=0.30)
+def m_hair(g)    = g | mat("hair_dark",          color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.76)
+
+# ==============================================================================
+# 1. LEG LEFT (-X side, grounded at z = 0.0)
+# ==============================================================================
+_l_sole  = box(0.115, 0.245, 0.040) | move(-0.112, 0.045, 0.020) | m_leather()
+_l_boot  = box(0.105, 0.185, 0.110) | move(-0.112, 0.025, 0.090) | m_leather()
+_l_toe   = cyl(0.050, 0.075, segs=12) | rot(90, 0, 0) | move(-0.112, 0.110, 0.070) | m_leather()
+_l_putt  = cone(0.065, 0.074, 0.285, segs=12) | move(-0.112, 0.002, 0.305) | m_dark_k()
+_l_knee  = sphere(0.074, segs=12) | scale(0.95, 1.0, 0.90) | move(-0.112, 0.008, 0.465) | m_uniform()
+_l_thigh = cone(0.080, 0.094, 0.395, segs=12) | move(-0.112, -0.004, 0.665) | m_uniform()
+
+leg_left = (
+    _l_sole
+    | add(_l_boot)
+    | add(_l_toe)
+    | add(_l_putt)
+    | add(_l_knee)
+    | add(_l_thigh)
+    | pivot((-0.112, 0.0, 0.85))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 2. LEG RIGHT (+X side, grounded at z = 0.0)
+# ==============================================================================
+_r_sole  = box(0.115, 0.245, 0.040) | move(0.112, 0.045, 0.020) | m_leather()
+_r_boot  = box(0.105, 0.185, 0.110) | move(0.112, 0.025, 0.090) | m_leather()
+_r_toe   = cyl(0.050, 0.075, segs=12) | rot(90, 0, 0) | move(0.112, 0.110, 0.070) | m_leather()
+_r_putt  = cone(0.065, 0.074, 0.285, segs=12) | move(0.112, 0.002, 0.305) | m_dark_k()
+_r_knee  = sphere(0.074, segs=12) | scale(0.95, 1.0, 0.90) | move(0.112, 0.008, 0.465) | m_uniform()
+_r_thigh = cone(0.080, 0.094, 0.395, segs=12) | move(0.112, -0.004, 0.665) | m_uniform()
+
+leg_right = (
+    _r_sole
+    | add(_r_boot)
+    | add(_r_toe)
+    | add(_r_putt)
+    | add(_r_knee)
+    | add(_r_thigh)
+    | pivot((0.112, 0.0, 0.85))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 3. TORSO PIVOT (tunic, belt, cross-strap & red-cross medical satchel)
+# ==============================================================================
+_pelvis   = box(0.340, 0.215, 0.160) | move(0.0, 0.0, 0.880) | m_uniform()
+_waist    = box(0.320, 0.200, 0.160) | move(0.0, 0.0, 1.020) | m_uniform()
+_chest    = box(0.398, 0.225, 0.280) | move(0.0, 0.0, 1.240) | m_uniform()
+_sh_bar   = cyl(0.094, 0.428, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 1.350) | m_uniform()
+_collar   = cone(0.080, 0.072, 0.058, segs=12) | move(0.0, 0.0, 1.405) | m_dark_k()
+_belt     = box(0.356, 0.230, 0.052) | move(0.0, 0.0, 0.950) | m_leather()
+_buckle   = box(0.058, 0.020, 0.058) | move(0.0, 0.120, 0.950) | m_brass()
+# Diagonal satchel strap across torso
+_strap_f  = box(0.036, 0.018, 0.560) | rot(0, -34, 0) | move(0.0, 0.118, 1.135) | m_leather()
+_strap_b  = box(0.036, 0.018, 0.560) | rot(0, -34, 0) | move(0.0, -0.118, 1.135) | m_leather()
+# Medical satchel at left hip (-X side)
+_satchel  = box(0.088, 0.205, 0.175) | move(-0.208, 0.020, 0.895) | m_canvas()
+_sat_flap = box(0.096, 0.212, 0.068) | move(-0.212, 0.020, 0.955) | m_white()
+_sat_cx   = box(0.014, 0.085, 0.024) | move(-0.256, 0.020, 0.880) | m_red()
+_sat_cz   = box(0.014, 0.024, 0.085) | move(-0.256, 0.020, 0.880) | m_red()
+
+torso_pivot = (
+    _pelvis
+    | add(_waist)
+    | add(_chest)
+    | add(_sh_bar)
+    | add(_collar)
+    | add(_belt)
+    | add(_buckle)
+    | add(_strap_f)
+    | add(_strap_b)
+    | add(_satchel)
+    | add(_sat_flap)
+    | add(_sat_cx)
+    | add(_sat_cz)
+    | pivot((0.0, 0.0, 0.94))
+    | smooth(30)
+)
+
+# ==============================================================================
+# 4. HEAD PIVOT (neck, head, white painted Type 90 medic helmet with red cross)
+# ==============================================================================
+_neck     = cyl(0.055, 0.085, segs=12) | move(0.0, 0.005, 1.445) | m_skin()
+_head     = sphere(0.110, segs=16) | scale(0.92, 1.02, 1.12) | move(0.0, 0.010, 1.565) | m_skin()
+_nose     = box(0.026, 0.036, 0.040) | move(0.0, 0.116, 1.555) | m_skin()
+_ear_l    = box(0.024, 0.040, 0.052) | move(-0.104, 0.0, 1.558) | m_skin()
+_ear_r    = box(0.024, 0.040, 0.052) | move( 0.104, 0.0, 1.558) | m_skin()
+_hair_bk  = box(0.170, 0.078, 0.090) | move(0.0, -0.066, 1.555) | m_hair()
+# White medic helmet dome & flared rim
+_hlm_dome = sphere(0.132, segs=18) | scale(0.98, 1.08, 0.80) | move(0.0, 0.002, 1.622) | m_white()
+_hlm_rim  = cone(0.144, 0.130, 0.032, segs=18) | scale(0.98, 1.09, 1.0) | move(0.0, 0.002, 1.602) | m_white()
+_chin_l   = box(0.016, 0.024, 0.125) | rot(10, -14, 0) | move(-0.088, 0.032, 1.535) | m_leather()
+_chin_r   = box(0.016, 0.024, 0.125) | rot(10,  14, 0) | move( 0.088, 0.032, 1.535) | m_leather()
+_hlm_cx   = box(0.064, 0.014, 0.020) | move(0.0, 0.138, 1.648) | m_red()
+_hlm_cz   = box(0.020, 0.014, 0.064) | move(0.0, 0.138, 1.648) | m_red()
+
+head_pivot = (
+    _neck
+    | add(_head)
+    | add(_nose)
+    | add(_ear_l)
+    | add(_ear_r)
+    | add(_hair_bk)
+    | add(_hlm_dome)
+    | add(_hlm_rim)
+    | add(_chin_l)
+    | add(_chin_r)
+    | add(_hlm_cx)
+    | add(_hlm_cz)
+    | pivot((0.0, 0.0, 1.44))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 5. ARM LEFT (-X side, white armband w/ red cross, hand steadying satchel)
+# ==============================================================================
+_la_sh   = sphere(0.066, segs=12) | move(-0.238, 0.0, 1.335) | m_uniform()
+_la_up   = cone(0.055, 0.062, 0.270, segs=12) | rot(-10, -8, 0) | move(-0.254, 0.020, 1.205) | m_uniform()
+_la_band = cyl(0.065, 0.068, segs=14) | rot(-10, -8, 0) | move(-0.256, 0.022, 1.215) | m_white()
+_la_bcx  = box(0.014, 0.044, 0.016) | move(-0.320, 0.022, 1.215) | m_red()
+_la_bcz  = box(0.014, 0.016, 0.044) | move(-0.320, 0.022, 1.215) | m_red()
+_la_el   = sphere(0.054, segs=12) | move(-0.268, 0.042, 1.072) | m_uniform()
+_la_fore = cone(0.046, 0.052, 0.250, segs=12) | rot(-32, 8, 0) | move(-0.255, 0.105, 0.968) | m_uniform()
+_la_hand = box(0.048, 0.072, 0.078) | move(-0.242, 0.165, 0.858) | m_skin()
+
+arm_left = (
+    _la_sh
+    | add(_la_up)
+    | add(_la_band)
+    | add(_la_bcx)
+    | add(_la_bcz)
+    | add(_la_el)
+    | add(_la_fore)
+    | add(_la_hand)
+    | pivot((-0.238, 0.0, 1.335))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 6. ARM RIGHT (+X side, holding folded stretcher bar)
+# ==============================================================================
+_ra_sh   = sphere(0.066, segs=12) | move(0.238, 0.0, 1.335) | m_uniform()
+_ra_up   = cone(0.055, 0.062, 0.270, segs=12) | rot(-8, 10, 0) | move(0.254, 0.018, 1.205) | m_uniform()
+_ra_el   = sphere(0.054, segs=12) | move(0.272, 0.036, 1.072) | m_uniform()
+_ra_fore = cone(0.046, 0.052, 0.250, segs=12) | rot(-20, 6, 0) | move(0.285, 0.076, 0.955) | m_uniform()
+_ra_hand = box(0.052, 0.072, 0.078) | move(0.296, 0.112, 0.840) | m_skin()
+
+# Folded canvas & timber stretcher carried vertically along right side
+_str_pole1 = cyl(0.018, 1.480, segs=10) | rot(26, 0, 0) | move(0.328, 0.080, 0.920) | m_wood()
+_str_pole2 = cyl(0.018, 1.480, segs=10) | rot(26, 0, 0) | move(0.376, 0.080, 0.920) | m_wood()
+_str_roll  = cyl(0.036, 1.040, segs=12) | rot(26, 0, 0) | move(0.352, 0.080, 0.920) | m_canvas()
+_str_tie1  = box(0.088, 0.084, 0.024) | rot(26, 0, 0) | move(0.352, -0.047, 1.181) | m_leather()
+_str_tie2  = box(0.088, 0.084, 0.024) | rot(26, 0, 0) | move(0.352,  0.207, 0.659) | m_leather()
+
+arm_right = (
+    _ra_sh
+    | add(_ra_up)
+    | add(_ra_el)
+    | add(_ra_fore)
+    | add(_ra_hand)
+    | add(_str_pole1)
+    | add(_str_pole2)
+    | add(_str_roll)
+    | add(_str_tie1)
+    | add(_str_tie2)
+    | pivot((0.238, 0.0, 1.335))
+    | smooth(32)
+)

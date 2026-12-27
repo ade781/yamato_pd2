@@ -1,0 +1,92 @@
+# ==============================================================================
+# IJN Gun Captain with Signal Flag (gun_captain_flag)
+# Gun captain raising red/white command signal flag in right hand, whistle lanyard & cap
+# Stylized WWII low-poly articulated figure (~1.72 m tall, flag rises to ~2.25m)
+# Z-up, +Y forward, grounded at z=0.0
+# Articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_uniform(g)  = g | mat("kure_naval_grey",  color=(0.12, 0.15, 0.22), metallic=0.05, roughness=0.76)
+def m_trousers(g) = g | mat("ijn_trousers",     color=(0.10, 0.13, 0.19), metallic=0.04, roughness=0.80)
+def m_skin(g)     = g | mat("skin_tone",        color=(0.82, 0.65, 0.50), metallic=0.0,  roughness=0.68)
+def m_cap(g)      = g | mat("ijn_cap_dark",     color=(0.13, 0.16, 0.23), metallic=0.05, roughness=0.74)
+def m_leather(g)  = g | mat("boot_topping_dark",color=(0.10, 0.08, 0.07), metallic=0.08, roughness=0.55)
+def m_rubber(g)   = g | mat("rubber_sole",      color=(0.07, 0.07, 0.08), metallic=0.06, roughness=0.68)
+def m_brass(g)    = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.28)
+def m_lanyard(g)  = g | mat("lanyard_white",    color=(0.90, 0.88, 0.80), metallic=0.0,  roughness=0.82)
+def m_wood(g)     = g | mat("wood_timber",      color=(0.48, 0.32, 0.18), metallic=0.0,  roughness=0.72)
+def m_flag_r(g)   = g | mat("flag_red",         color=(0.82, 0.12, 0.11), metallic=0.0,  roughness=0.78)
+def m_flag_w(g)   = g | mat("flag_white",       color=(0.92, 0.91, 0.88), metallic=0.0,  roughness=0.78)
+
+# --- LEGS (commanding wide stance) ---
+_l_sole = box(0.118, 0.25, 0.025) | move(-0.13, 0.03, 0.0125) | m_rubber()
+_l_boot = box(0.11, 0.24, 0.09) | bevel("all", 0.02, 2) | move(-0.13, 0.03, 0.045) | m_leather()
+_l_shin = cyl(0.056, 0.39, segs=12) | rot(0, 3, 0) | move(-0.125, -0.005, 0.265) | m_trousers()
+_l_knee = sphere(0.056, segs=12, rings=8) | move(-0.12, -0.005, 0.44) | m_trousers()
+_l_thig = cyl(0.072, 0.40, segs=12) | rot(0, -2, 0) | move(-0.115, -0.005, 0.63) | m_trousers()
+leg_left = add([_l_sole, _l_boot, _l_shin, _l_knee, _l_thig]) | pivot((-0.11, -0.005, 0.80))
+
+_r_sole = box(0.118, 0.25, 0.025) | move(0.13, 0.01, 0.0125) | m_rubber()
+_r_boot = box(0.11, 0.24, 0.09) | bevel("all", 0.02, 2) | move(0.13, 0.01, 0.045) | m_leather()
+_r_shin = cyl(0.056, 0.39, segs=12) | rot(0, -3, 0) | move(0.125, -0.02, 0.265) | m_trousers()
+_r_knee = sphere(0.056, segs=12, rings=8) | move(0.12, -0.015, 0.44) | m_trousers()
+_r_thig = cyl(0.072, 0.40, segs=12) | rot(0, 2, 0) | move(0.115, -0.01, 0.63) | m_trousers()
+leg_right = add([_r_sole, _r_boot, _r_shin, _r_knee, _r_thig]) | pivot((0.11, -0.005, 0.80))
+
+# --- TORSO (gun captain tunic, rank cuff/epaulette, white whistle lanyard + brass whistle) ---
+_pelvis   = box(0.32, 0.20, 0.14) | bevel("all", 0.035, 2) | move(0, -0.005, 0.84) | m_trousers()
+_belt     = box(0.335, 0.215, 0.055) | bevel("all", 0.01, 1) | move(0, -0.005, 0.91) | m_leather()
+_buckle   = box(0.068, 0.026, 0.052) | move(0, 0.105, 0.91) | m_brass()
+_chest    = box(0.36, 0.22, 0.45) | bevel("all", 0.045, 2) | move(0, 0.0, 1.135) | m_uniform()
+_collar   = cyl(0.088, 0.072, segs=14) | move(0, 0.005, 1.355) | m_uniform()
+_ep_l     = box(0.095, 0.05, 0.022) | rot(0, -8, 0) | move(-0.145, 0.0, 1.355) | m_brass()
+_ep_r     = box(0.095, 0.05, 0.022) | rot(0, 8, 0) | move(0.145, 0.0, 1.355) | m_brass()
+_btn_1    = cyl(0.012, 0.016, segs=8, axis="y") | move(-0.045, 0.115, 1.06) | m_brass()
+_btn_2    = cyl(0.012, 0.016, segs=8, axis="y") | move(0.045, 0.115, 1.06) | m_brass()
+_btn_3    = cyl(0.012, 0.016, segs=8, axis="y") | move(-0.045, 0.115, 1.19) | m_brass()
+_btn_4    = cyl(0.012, 0.016, segs=8, axis="y") | move(0.045, 0.115, 1.19) | m_brass()
+_lanyard  = torus(0.085, 0.011, segs=16, rings=8) | rot(10, 0, 0) | move(0, 0.05, 1.335) | m_lanyard()
+_lan_drop = cyl(0.009, 0.21, segs=8) | rot(-6, 16, 0) | move(0.055, 0.115, 1.245) | m_lanyard()
+_whistle  = cyl(0.016, 0.045, segs=10) | rot(0, 90, 0) | move(0.085, 0.125, 1.145) | m_brass()
+_patch_r  = cyl(0.032, 0.018, segs=10, axis="x") | move(-0.185, 0.0, 1.22) | m_flag_r()
+torso_pivot = add([_pelvis, _belt, _buckle, _chest, _collar, _ep_l, _ep_r, _btn_1, _btn_2, _btn_3, _btn_4, _lanyard, _lan_drop, _whistle, _patch_r]) | pivot((0, 0.0, 0.88))
+
+# --- HEAD (IJN peaked officer/petty-officer cap) ---
+_neck     = cyl(0.058, 0.11, segs=12) | move(0, 0.005, 1.40) | m_skin()
+_head     = sphere(0.105, segs=16, rings=12) | scale(0.92, 1.02, 1.12) | move(0, 0.015, 1.525) | m_skin()
+_nose     = box(0.028, 0.04, 0.038) | bevel("all", 0.008, 1) | move(0, 0.115, 1.52) | m_skin()
+_cap_band = cyl(0.110, 0.048, segs=18) | move(0, 0.015, 1.605) | m_leather()
+_cap_crwn = revolve([
+    (0.0,   0.095),
+    (0.085, 0.090),
+    (0.135, 0.072),
+    (0.146, 0.044),
+    (0.114, 0.012),
+    (0.0,   0.012),
+], segs=20) | scale(1.0, 1.06, 1.0) | move(0, 0.02, 1.615) | m_cap() | smooth(34)
+_cap_vis  = box(0.16, 0.095, 0.018) | bevel("all", 0.008, 1) | rot(16, 0, 0) | move(0, 0.135, 1.585) | m_leather()
+_cap_bdg  = cyl(0.020, 0.014, segs=6, axis="y") | move(0, 0.125, 1.62) | m_brass()
+head_pivot = add([_neck, _head, _nose, _cap_band, _cap_crwn, _cap_vis, _cap_bdg]) | pivot((0, 0.005, 1.38))
+
+# --- LEFT ARM (bent at hip in authoritative stance) ---
+_la_sh  = sphere(0.062, segs=12, rings=8) | move(-0.21, 0.0, 1.30) | m_uniform()
+_la_up  = cyl(0.052, 0.25, segs=12) | rot(0, 154.1, 0) | rot(0, 0, -168.7) | move(-0.260, -0.010, 1.195) | m_uniform()
+_la_el  = sphere(0.050, segs=10, rings=8) | move(-0.31, -0.02, 1.09) | m_uniform()
+_la_lo  = cyl(0.045, 0.24, segs=12) | rot(0, 131.3, 0) | rot(0, 0, 37.9) | move(-0.243, 0.033, 1.015) | m_uniform()
+_la_hnd = box(0.066, 0.078, 0.062) | bevel("all", 0.018, 2) | move(-0.175, 0.085, 0.94) | m_skin()
+arm_left = add([_la_sh, _la_up, _la_el, _la_lo, _la_hnd]) | pivot((-0.21, 0.0, 1.30))
+
+# --- RIGHT ARM (raised high holding red/white command signal flag) ---
+_ra_sh   = sphere(0.062, segs=12, rings=8) | move(0.21, 0.0, 1.30) | m_uniform()
+_ra_up   = cyl(0.052, 0.26, segs=12) | rot(0, 35.6, 0) | rot(0, 0, 24.8) | move(0.275, 0.030, 1.400) | m_uniform()
+_ra_el   = sphere(0.050, segs=10, rings=8) | move(0.34, 0.06, 1.50) | m_uniform()
+_ra_lo   = cyl(0.045, 0.28, segs=12) | rot(0, 16.7, 0) | rot(0, 0, 50.2) | move(0.365, 0.090, 1.630) | m_uniform()
+_ra_cuff = cyl(0.048, 0.024, segs=12) | rot(0, 16.7, 0) | rot(0, 0, 50.2) | move(0.380, 0.108, 1.71) | m_brass()
+_ra_hnd  = sphere(0.044, segs=10, rings=8) | move(0.39, 0.12, 1.76) | m_skin()
+# Signal flag pole + split red/white naval signal flag
+_pole    = cyl(0.014, 0.68, segs=10) | rot(0, -10, 0) | move(0.34, 0.12, 2.02) | m_wood()
+_finial  = sphere(0.022, segs=10, rings=8) | move(0.28, 0.12, 2.355) | m_brass()
+_flag_r  = box(0.32, 0.016, 0.17) | rot(0, -10, 0) | move(0.455, 0.12, 2.24) | m_flag_r()
+_flag_w  = box(0.32, 0.016, 0.17) | rot(0, -10, 0) | move(0.485, 0.12, 2.07) | m_flag_w()
+arm_right = add([_ra_sh, _ra_up, _ra_el, _ra_lo, _ra_cuff, _ra_hnd, _pole, _finial, _flag_r, _flag_w]) | pivot((0.21, 0.0, 1.30))

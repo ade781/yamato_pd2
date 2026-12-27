@@ -1,0 +1,188 @@
+# IJN Admiral (Saluting) — Stylized WWII Low-Poly Articulated Figure (~1.72m)
+# Sculta Z-up, +Y = Forward, Boots grounded at z = 0.0
+# Parts: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+
+units("m")
+
+# --- Material Macros ---
+def m_navy(g)    = g | mat("ijn_navy_dark",    color=(0.08, 0.11, 0.19), metallic=0.05, roughness=0.72)
+def m_coat(g)    = g | mat("ijn_navy_coat",    color=(0.10, 0.13, 0.22), metallic=0.06, roughness=0.68)
+def m_white(g)   = g | mat("ijn_white_cap",    color=(0.90, 0.89, 0.84), metallic=0.02, roughness=0.58)
+def m_skin(g)    = g | mat("ijn_skin_tone",    color=(0.82, 0.65, 0.52), metallic=0.02, roughness=0.62)
+def m_gold(g)    = g | mat("imperial_gold",    color=(0.88, 0.70, 0.18), metallic=0.82, roughness=0.28)
+def m_boot(g)    = g | mat("boot_leather",     color=(0.07, 0.07, 0.08), metallic=0.14, roughness=0.40)
+def m_belt(g)    = g | mat("belt_leather",     color=(0.14, 0.10, 0.07), metallic=0.10, roughness=0.48)
+def m_red(g)     = g | mat("medal_red",        color=(0.72, 0.14, 0.14), metallic=0.05, roughness=0.52)
+def m_blue(g)    = g | mat("medal_blue",       color=(0.16, 0.34, 0.68), metallic=0.05, roughness=0.52)
+def m_hair(g)    = g | mat("dark_hair",        color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.74)
+
+def oval(rx, ry, segs=12) = [(rx * cos(i * 2 * pi / segs), ry * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# ==============================================================================
+# LEGS (formal attention stance, grounded at z = 0.0)
+# ==============================================================================
+def make_leg(sx) = (
+    box(0.094, 0.222, 0.030) | bevel("all", 0.006, segs=1) | move(sx, 0.045, 0.015) | m_boot()
+    | add(box(0.086, 0.084, 0.045) | bevel("all", 0.005, segs=1) | move(sx, -0.025, 0.0225) | m_boot())
+    | add(loft([
+        (0.025, oval(0.045, 0.094, 10)),
+        (0.075, oval(0.047, 0.068, 10)),
+        (0.145, oval(0.051, 0.054, 10)),
+    ]) | move(sx, 0.020, 0.0) | m_boot())
+    | add(loft([
+        (0.135, oval(0.054, 0.058, 10)),
+        (0.320, oval(0.064, 0.066, 10)),
+        (0.450, oval(0.068, 0.070, 10)),
+        (0.640, oval(0.072, 0.076, 10)),
+        (0.830, oval(0.076, 0.078, 10)),
+    ]) | move(sx, 0.0, 0.0) | m_navy())
+)
+
+leg_left  = make_leg(-0.088) | pivot((-0.088, 0.0, 0.80))
+leg_right = make_leg( 0.088) | pivot(( 0.088, 0.0, 0.80))
+
+# ==============================================================================
+# TORSO (dress coat, white inner collar, epaulettes, prominent medal bar)
+# ==============================================================================
+_pelvis_skirt = (
+    loft([
+        (0.57, oval(0.200, 0.142, 14)),
+        (0.72, oval(0.184, 0.130, 14)),
+        (0.84, oval(0.170, 0.118, 14)),
+        (0.95, oval(0.154, 0.108, 14)),
+    ])
+    | m_coat()
+)
+
+_chest = (
+    loft([
+        (0.93, oval(0.154, 0.108, 14)),
+        (1.08, oval(0.176, 0.118, 14)),
+        (1.24, oval(0.204, 0.128, 14)),
+        (1.36, oval(0.210, 0.118, 14)),
+        (1.42, oval(0.142, 0.088, 12)),
+    ])
+    | m_coat()
+)
+
+_collar = (
+    cyl(0.080, 0.060, segs=12, axis=z, at=(0, 0, 1.434)) | m_coat()
+    | add(cyl(0.072, 0.022, segs=12, axis=z, at=(0, 0, 1.460)) | m_white())
+    | add(torus(0.079, 0.007, segs=12, rings=6) | move(0, 0, 1.452) | m_gold())
+)
+
+_belt = (
+    cyl(0.163, 0.046, segs=14, axis=z) | scale(1.02, 0.72, 1.0) | move(0, 0, 0.945) | m_belt()
+    | add(box(0.064, 0.024, 0.052) | bevel("all", 0.004, segs=1) | move(0, 0.116, 0.945) | m_gold())
+)
+
+_buttons = union([
+    cyl(0.011, 0.016, segs=8, axis=y, at=(sx * 0.058, 0.118 + row * 0.004, 1.01 + row * 0.085))
+    for sx in [-1, 1]
+    for row in range(4)
+]) | m_gold()
+
+_ep_r = (
+    box(0.124, 0.072, 0.024) | bevel("all", 0.005, segs=1) | rot(0, 10, 0) | move(0.178, 0.0, 1.399) | m_gold()
+    | add(cyl(0.016, 0.020, segs=8, axis=z, at=(0.132, 0.0, 1.415)) | m_red())
+    | add(cyl(0.012, 0.020, segs=8, axis=z, at=(0.166, 0.0, 1.410)) | m_red())
+)
+_ep_l = _ep_r | mirror("x")
+
+# Double row of Admiral medals + imperial star badge
+_medals = (
+    box(0.074, 0.018, 0.020) | move(-0.088, 0.126, 1.268) | m_red()
+    | add(box(0.024, 0.020, 0.020) | move(-0.088, 0.127, 1.268) | m_blue())
+    | add(box(0.074, 0.018, 0.020) | move(-0.088, 0.126, 1.242) | m_gold())
+    | add(box(0.024, 0.020, 0.020) | move(-0.106, 0.127, 1.242) | m_red())
+    | add(cyl(0.018, 0.016, segs=8, axis=y, at=(-0.095, 0.130, 1.198)) | m_gold())
+    | add(cyl(0.010, 0.018, segs=8, axis=y, at=(-0.095, 0.131, 1.198)) | m_red())
+)
+
+torso_pivot = (
+    _pelvis_skirt
+    | add(_chest)
+    | add(_collar)
+    | add(_belt)
+    | add(_buttons)
+    | add(_ep_r)
+    | add(_ep_l)
+    | add(_medals)
+    | pivot((0.0, 0.0, 0.86))
+)
+
+# ==============================================================================
+# HEAD & VISOR CAP
+# ==============================================================================
+_neck = cyl(0.056, 0.075, segs=10, axis=z, at=(0, 0, 1.455)) | m_skin()
+_head = sphere(0.108, segs=14, rings=10) | scale(0.92, 1.00, 1.12) | move(0, 0.006, 1.565) | m_skin()
+_nose = box(0.024, 0.036, 0.038) | bevel("all", 0.005, segs=1) | move(0, 0.108, 1.552) | m_skin()
+_ear_r = cyl(0.018, 0.018, segs=8, axis=x, at=(0.098, -0.005, 1.558)) | m_skin()
+_ear_l = _ear_r | mirror("x")
+_hair_back = sphere(0.098, segs=12, rings=8) | scale(0.92, 0.85, 0.90) | move(0, -0.022, 1.582) | m_hair()
+
+_cap_band = cyl(0.114, 0.044, segs=16, axis=z, at=(0, 0.004, 1.635)) | m_navy()
+_cap_gold_band = torus(0.113, 0.007, segs=16, rings=6) | move(0, 0.004, 1.622) | m_gold()
+_cap_crown = (
+    loft([
+        (1.652, oval(0.116, 0.122, 16)),
+        (1.688, oval(0.138, 0.146, 16)),
+        (1.716, oval(0.124, 0.130, 16)),
+        (1.724, oval(0.065, 0.070, 12)),
+    ])
+    | move(0, 0.004, 0.0)
+    | m_white()
+)
+_cap_visor = (
+    cyl(0.108, 0.014, segs=14, axis=z)
+    | scale(1.02, 0.92, 1.0)
+    | rot(14, 0, 0)
+    | move(0, 0.090, 1.612)
+    | m_boot()
+)
+_cap_badge = cyl(0.020, 0.016, segs=10, axis=y, at=(0, 0.120, 1.650)) | m_gold()
+
+head_pivot = (
+    _neck
+    | add(_head)
+    | add(_nose)
+    | add(_ear_r)
+    | add(_ear_l)
+    | add(_hair_back)
+    | add(_cap_band)
+    | add(_cap_gold_band)
+    | add(_cap_crown)
+    | add(_cap_visor)
+    | add(_cap_badge)
+    | pivot((0.0, 0.0, 1.44))
+)
+
+# ==============================================================================
+# ARMS (right arm crisp salute to cap visor, left arm straight down)
+# ==============================================================================
+# Right arm (+X): upper arm raised sideways & slightly forward, forearm angled sharply up to visor
+arm_right = (
+    sphere(0.062, segs=10, rings=8) | move(0.222, 0.0, 1.355) | m_coat()
+    # Upper arm from shoulder (0.22,0,1.36) -> elbow (0.37,0.12,1.36)
+    | add(cyl(0.054, 0.25, segs=10, axis=x) | rot(0, 0, 38) | move(0.298, 0.062, 1.360) | m_coat())
+    | add(sphere(0.050, segs=8, rings=6) | move(0.372, 0.125, 1.362) | m_coat())
+    # Forearm from elbow (0.37,0.125,1.36) -> wrist (0.145,0.125,1.595)
+    | add(cyl(0.046, 0.30, segs=10, axis=z) | rot(0, -44, 0) | move(0.258, 0.125, 1.480) | m_coat())
+    # Gold admiral cuff rings near wrist
+    | add(torus(0.047, 0.006, segs=10, rings=6) | rot(0, -44, 0) | move(0.188, 0.125, 1.552) | m_gold())
+    | add(torus(0.047, 0.005, segs=10, rings=6) | rot(0, -44, 0) | move(0.204, 0.125, 1.536) | m_gold())
+    # Flat saluting hand blade at brow/visor edge
+    | add(box(0.088, 0.022, 0.052) | bevel("all", 0.006, segs=1) | rot(0, -28, 12) | move(0.124, 0.126, 1.608) | m_skin())
+    | pivot((0.215, 0.0, 1.37))
+)
+
+# Left arm (-X): straight down formal attention pose
+arm_left = (
+    sphere(0.062, segs=10, rings=8) | move(-0.222, 0.0, 1.355) | m_coat()
+    | add(cyl(0.055, 0.28, segs=10, axis=z) | rot(0, 4, 0) | move(-0.232, 0.0, 1.220) | m_coat())
+    | add(cyl(0.047, 0.24, segs=10, axis=z) | rot(4, 2, 0) | move(-0.238, 0.012, 0.985) | m_coat())
+    | add(torus(0.048, 0.006, segs=10, rings=6) | rot(4, 2, 0) | move(-0.235, 0.018, 0.905) | m_gold())
+    | add(torus(0.048, 0.005, segs=10, rings=6) | rot(4, 2, 0) | move(-0.236, 0.016, 0.925) | m_gold())
+    | add(sphere(0.039, segs=10, rings=8) | scale(0.80, 1.0, 1.15) | move(-0.232, 0.024, 0.855) | m_skin())
+    | pivot((-0.215, 0.0, 1.37))
+)

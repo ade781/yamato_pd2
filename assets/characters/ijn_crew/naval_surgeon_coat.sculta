@@ -1,0 +1,111 @@
+# ==============================================================================
+# IJN Naval Medical Surgeon in Long White Coat (naval_surgeon_coat)
+# ~1.73m tall | Z-up, +Y front, grounded cleanly at z=0.0
+# Articulated: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_white(g)   = g | mat("surgeon_white_coat",color=(0.90, 0.90, 0.87), metallic=0.02, roughness=0.80)
+def m_navy(g)    = g | mat("ijn_navy_trousers", color=(0.11, 0.13, 0.20), metallic=0.04, roughness=0.84)
+def m_skin(g)    = g | mat("crew_skin",         color=(0.79, 0.61, 0.46), metallic=0.02, roughness=0.76)
+def m_boot(g)    = g | mat("oxford_shoe_black", color=(0.09, 0.09, 0.10), metallic=0.18, roughness=0.46)
+def m_visor(g)   = g | mat("cap_visor_lacquer", color=(0.06, 0.06, 0.07), metallic=0.36, roughness=0.28)
+def m_hair(g)    = g | mat("hair_dark",         color=(0.12, 0.11, 0.10), metallic=0.04, roughness=0.80)
+def m_red(g)     = g | mat("medical_red_cross", color=(0.78, 0.10, 0.10), metallic=0.04, roughness=0.72)
+def m_steel(g)   = g | mat("stethoscope_steel", color=(0.74, 0.76, 0.80), metallic=0.90, roughness=0.22)
+def m_rubber(g)  = g | mat("stethoscope_rubber",color=(0.10, 0.10, 0.12), metallic=0.08, roughness=0.62)
+def m_gold(g)    = g | mat("imperial_gold",     color=(0.86, 0.70, 0.28), metallic=0.76, roughness=0.34)
+def m_bag(g)     = g | mat("doctor_bag_leather",color=(0.28, 0.15, 0.10), metallic=0.10, roughness=0.58)
+
+# 1. Legs (pressed dark navy trousers beneath long white coat, grounded at z=0.0)
+_shoe_l = (
+    box(0.094, 0.205, 0.072, at=(-0.10, 0.035, 0.036)) | bevel(top_rim, 0.014, segs=1)
+    | add(cyl(0.052, 0.12, segs=12, z0=0.03, at=(-0.10, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_l = tube([(-0.10, -0.015, 0.14), (-0.10, 0.002, 0.46), (-0.095, 0.0, 0.82)], r=0.074, segs=12) | m_navy()
+leg_left = _shoe_l | add(_pant_l)
+
+_shoe_r = (
+    box(0.094, 0.205, 0.072, at=(0.10, 0.035, 0.036)) | bevel(top_rim, 0.014, segs=1)
+    | add(cyl(0.052, 0.12, segs=12, z0=0.03, at=(0.10, -0.015, 0.0)))
+    | m_boot()
+)
+_pant_r = tube([(0.10, -0.015, 0.14), (0.10, 0.002, 0.46), (0.095, 0.0, 0.82)], r=0.074, segs=12) | m_navy()
+leg_right = _shoe_r | add(_pant_r)
+
+# 2. Torso (long white surgeon coat down to mid-thigh + stethoscope draped around neck)
+_chest  = box(0.37, 0.22, 0.44, at=(0.0, 0.0, 1.11)) | bevel(sharp, 0.046, segs=1) | m_white()
+_skirt_mid = box(0.39, 0.24, 0.36, at=(0.0, 0.0, 0.78)) | bevel(sharp, 0.040, segs=1) | m_white()
+_skirt_hem = box(0.41, 0.26, 0.14, at=(0.0, 0.0, 0.57)) | bevel(sharp, 0.030, segs=1) | m_white()
+_collar = cyl(0.092, 0.070, segs=14, z0=1.30, at=(0.0, 0.0, 0.0)) | m_navy()
+_belt   = box(0.38, 0.225, 0.042, at=(0.0, 0.0, 0.92)) | bevel(sharp, 0.008, segs=1) | m_white()
+_buttons = [
+    sphere(0.014, segs=8, rings=6) | move(bx, 0.114, bz) | m_gold()
+    for bx in [-0.045, 0.045]
+    for bz in [0.98, 1.07, 1.16]
+]
+# Draped medical stethoscope (rubber tube + metallic chestpiece)
+_steth_l = tube([(-0.075, 0.03, 1.35), (-0.09, 0.118, 1.24), (-0.06, 0.125, 1.13)], r=0.010, segs=8) | m_rubber()
+_steth_r = tube([( 0.075, 0.03, 1.35), ( 0.09, 0.118, 1.24), ( 0.04, 0.126, 1.10)], r=0.010, segs=8) | m_rubber()
+_steth_disk = cyl(0.026, 0.016, segs=12, axis=y, at=(0.04, 0.130, 1.08)) | m_steel()
+_steth_bell = cyl(0.012, 0.024, segs=10, axis=y, at=(-0.06, 0.128, 1.12)) | m_steel()
+_pen_pocket = cyl(0.007, 0.064, segs=8, z0=1.20, at=(0.105, 0.116, 0.0)) | m_red()
+torso_pivot = (
+    _chest | add(_skirt_mid) | add(_skirt_hem) | add(_collar) | add(_belt)
+    | add(_buttons) | add(_steth_l) | add(_steth_r) | add(_steth_disk) | add(_steth_bell)
+    | add(_pen_pocket)
+)
+
+# 3. Head (calm face, tall IJN officer visor cap with white summer cover & gold emblem)
+_neck = cyl(0.056, 0.094, segs=12, z0=1.32, at=(0.0, 0.0, 0.0)) | m_skin()
+_head = sphere(0.108, segs=18, rings=14) | scale(0.92, 0.98, 1.09) | move(0.0, 0.01, 1.51) | m_skin()
+_nose = box(0.034, 0.048, 0.040, at=(0.0, 0.112, 1.505)) | bevel(sharp, 0.008, segs=1) | m_skin()
+_hair = sphere(0.104, segs=16, rings=12) | scale(0.94, 0.96, 0.80) | move(0.0, -0.02, 1.54) | m_hair()
+_eye_l = sphere(0.011, segs=8, rings=6) | move(-0.035, 0.100, 1.526) | m_hair()
+_eye_r = sphere(0.011, segs=8, rings=6) | move( 0.035, 0.100, 1.526) | m_hair()
+# Officer white-topped visor cap
+_cap_band  = cyl(0.110, 0.042, segs=18, z0=1.59, at=(0.0, 0.004, 0.0)) | m_navy()
+_cap_crown = cyl(0.136, 0.052, segs=18, z0=1.628, at=(0.0, -0.002, 0.0)) | bevel(top_rim, 0.015, segs=1) | m_white()
+_cap_visor = cyl(0.104, 0.014, segs=16, z0=-0.007, at=(0.0, 0.0, 0.0)) | rot(-9, 0, 0) | move(0.0, 0.070, 1.590) | m_visor()
+_cap_badge = box(0.036, 0.016, 0.028, at=(0.0, 0.116, 1.614)) | m_gold()
+_cap_cross = box(0.018, 0.018, 0.008, at=(0.0, 0.118, 1.614)) | m_red()
+_cap_strap = box(0.175, 0.014, 0.012, at=(0.0, 0.106, 1.594)) | m_gold()
+head_pivot = (
+    _neck | add(_head) | add(_nose) | add(_hair) | add(_eye_l) | add(_eye_r)
+    | add(_cap_band) | add(_cap_crown) | add(_cap_visor)
+    | add(_cap_badge) | add(_cap_cross) | add(_cap_strap)
+)
+
+# 4. Left arm (bold red cross armband + carrying brown leather doctor's medical bag)
+_sh_l         = sphere(0.058, segs=10, rings=8) | move(-0.21, 0.0, 1.26) | m_white()
+_arm_l_sleeve = tube([(-0.21, 0.0, 1.26), (-0.25, 0.0, 1.04), (-0.26, 0.02, 0.84)], r=0.054, segs=12) | m_white()
+_armband      = cyl(0.062, 0.082, segs=12, z0=1.12, at=(-0.23, 0.0, 0.0)) | m_white()
+_cross_v      = box(0.016, 0.022, 0.062, at=(-0.292, 0.0, 1.161)) | m_red()
+_cross_h      = box(0.016, 0.062, 0.022, at=(-0.292, 0.0, 1.161)) | m_red()
+_hand_l       = sphere(0.044, segs=10, rings=8) | move(-0.265, 0.03, 0.82) | m_skin()
+# Brown leather doctor's medical bag with brass clasp & handle
+_bag_body     = box(0.125, 0.28, 0.21, at=(-0.295, 0.04, 0.67)) | bevel(sharp, 0.020, segs=1) | m_bag()
+_bag_clasp    = box(0.028, 0.044, 0.032, at=(-0.355, 0.04, 0.76)) | m_gold()
+_bag_handle   = torus(0.052, 0.010, segs=12, rings=6) | rot(0, 90, 0) | move(-0.295, 0.04, 0.785) | m_bag()
+_bag_cross_v  = box(0.014, 0.022, 0.068, at=(-0.360, 0.04, 0.665)) | m_red()
+_bag_cross_h  = box(0.014, 0.068, 0.022, at=(-0.360, 0.04, 0.665)) | m_red()
+arm_left = (
+    _sh_l | add(_arm_l_sleeve) | add(_armband) | add(_cross_v) | add(_cross_h) | add(_hand_l)
+    | add(_bag_body) | add(_bag_clasp) | add(_bag_handle) | add(_bag_cross_v) | add(_bag_cross_h)
+)
+
+# 5. Right arm bent slightly forward holding white medical chart
+_sh_r         = sphere(0.058, segs=10, rings=8) | move(0.21, 0.0, 1.26) | m_white()
+_arm_r_sleeve = tube([(0.21, 0.0, 1.26), (0.25, 0.08, 1.07), (0.19, 0.22, 1.05)], r=0.054, segs=12) | m_white()
+_hand_r       = sphere(0.044, segs=10, rings=8) | move(0.18, 0.25, 1.055) | m_skin()
+_chart        = box(0.16, 0.014, 0.22, at=(0.0, 0.0, 0.0)) | m_navy()
+_chart_paper  = box(0.14, 0.010, 0.19, at=(0.0, -0.007, 0.002)) | m_white()
+_chart_clip   = box(0.055, 0.020, 0.022, at=(0.0, 0.0, 0.105)) | m_steel()
+_med_chart    = _chart | add(_chart_paper) | add(_chart_clip) | rot(-14, 0, -18) | move(0.16, 0.27, 1.11)
+arm_right = _sh_r | add(_arm_r_sleeve) | add(_hand_r) | add(_med_chart)
+
+assert grounded(leg_left, z=0.0), "naval_surgeon leg_left must rest at z=0.0"
+assert grounded(leg_right, z=0.0), "naval_surgeon leg_right must rest at z=0.0"

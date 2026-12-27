@@ -1,0 +1,130 @@
+# ==============================================================================
+# IJN Airfield Ground Crew — Taxi Marshaller with Bright Wands
+# ~1.72 m tall | Sculta Z-up, +Y = forward, grounded at z = 0.0
+# Articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("skin_warm",       color=(0.86, 0.67, 0.54), metallic=0.02, roughness=0.72)
+def m_coverall(g)  = g | mat("crew_coverall",   color=(0.24, 0.30, 0.25), metallic=0.04, roughness=0.86)
+def m_cov_dk(g)    = g | mat("crew_coverall_dk",color=(0.17, 0.22, 0.18), metallic=0.04, roughness=0.88)
+def m_cap(g)       = g | mat("ijn_field_cap",   color=(0.28, 0.27, 0.19), metallic=0.04, roughness=0.86)
+def m_boot(g)      = g | mat("boot_dark",       color=(0.12, 0.11, 0.10), metallic=0.08, roughness=0.58)
+def m_wand_y(g)    = g | mat("wand_yellow",     color=(0.98, 0.86, 0.10), emissive=(0.48, 0.38, 0.04), roughness=0.26)
+def m_wand_r(g)    = g | mat("wand_red",        color=(0.94, 0.14, 0.10), emissive=(0.46, 0.05, 0.03), roughness=0.26)
+def m_armband(g)   = g | mat("signal_white",    color=(0.92, 0.90, 0.85), metallic=0.02, roughness=0.70)
+def m_leather(g)   = g | mat("forged_leather",  color=(0.22, 0.15, 0.10), metallic=0.06, roughness=0.62)
+def m_brass(g)     = g | mat("naval_brass",     color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.30)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (z_pivot = 1.41) — IJN field cap with visor
+# ==============================================================================
+_neck = cyl(r=0.056, h=0.09, segs=12) | move(0, 0, 1.445) | m_skin() | smooth(30)
+_head = sphere(r=0.112, segs=16, rings=12) | scale(0.92, 1.00, 1.12) | move(0, 0.01, 1.565) | m_skin() | smooth(36)
+_nose = box(0.026, 0.036, 0.040) | rot(14, 0, 0) | move(0, 0.112, 1.555) | m_skin()
+_brow = box(0.112, 0.020, 0.014) | move(0, 0.098, 1.588) | m_boot()
+
+_cap_crown = cyl(r=0.108, h=0.095, segs=16) | move(0, -0.004, 1.648) | m_cap() | smooth(25)
+_cap_band = cyl(r=0.115, h=0.026, segs=16) | move(0, -0.004, 1.618) | m_wand_y()
+_cap_visor = box(0.162, 0.088, 0.016) | rot(-10, 0, 0) | move(0, 0.112, 1.608) | m_cap()
+_cap_badge = cyl(r=0.016, h=0.010, segs=8) | rot(90, 0, 0) | move(0, 0.112, 1.650) | m_brass()
+
+head_pivot = add([
+    _neck, _head, _nose, _brow, _cap_crown, _cap_band, _cap_visor, _cap_badge
+]) | pivot((0, 0, 1.41))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (z_pivot = 0.88) — Work coveralls & utility belt
+# ==============================================================================
+_pelvis = loft([
+    (0.84, [(-0.155, -0.090), (0.155, -0.090), (0.165, 0.088), (-0.165, 0.088)]),
+    (0.95, [(-0.160, -0.095), (0.160, -0.095), (0.168, 0.092), (-0.168, 0.092)]),
+]) | m_cov_dk() | smooth(25)
+
+_chest = loft([
+    (0.95, [(-0.158, -0.094), (0.158, -0.094), (0.166, 0.092), (-0.166, 0.092)]),
+    (1.16, [(-0.195, -0.106), (0.195, -0.106), (0.205, 0.112), (-0.205, 0.112)]),
+    (1.36, [(-0.215, -0.100), (0.215, -0.100), (0.210, 0.106), (-0.210, 0.106)]),
+    (1.42, [(-0.125, -0.075), (0.125, -0.075), (0.120, 0.078), (-0.120, 0.078)]),
+]) | m_coverall() | smooth(28)
+
+_collar = torus(R=0.102, r=0.022, segs=18, rings=8) | move(0, 0.0, 1.408) | m_cov_dk()
+_belt = loft([
+    (0.915, [(-0.168, -0.100), (0.168, -0.100), (0.175, 0.102), (-0.175, 0.102)]),
+    (0.965, [(-0.168, -0.100), (0.168, -0.100), (0.175, 0.102), (-0.175, 0.102)]),
+]) | m_leather()
+_buckle = box(0.056, 0.024, 0.044) | move(0, 0.108, 0.940) | m_brass()
+_pouch = box(0.088, 0.056, 0.095) | move(0.162, 0.040, 0.920) | m_leather()
+
+# Signal vest/cross-strap accent for visibility on deck/airfield
+_x_band_1 = box(0.042, 0.228, 0.44) | rot(0, 26, 0) | move(0, 0.004, 1.175) | m_armband()
+_x_band_2 = box(0.042, 0.228, 0.44) | rot(0, -26, 0) | move(0, 0.004, 1.175) | m_armband()
+
+torso_pivot = add([
+    _pelvis, _chest, _collar, _belt, _buckle, _pouch, _x_band_1, _x_band_2
+]) | pivot((0, 0, 0.88))
+
+# ==============================================================================
+# 3. ARM_LEFT (raised out & up holding RED marshalling wand) — exact rot signs
+# ==============================================================================
+# Local +Z cylinder rotated by rot(0, -68, 0) points along (-sin68, 0, cos68) = (-0.927, 0, +0.375)
+_al_shoulder = sphere(r=0.066, segs=12, rings=8) | move(-0.225, 0.0, 1.335) | m_coverall() | smooth(30)
+_al_upper = cyl(r=0.057, h=0.30, segs=12) | rot(0, -68, 0) | move(-0.355, 0.0, 1.388) | m_coverall() | smooth(25)
+_al_band = cyl(r=0.061, h=0.055, segs=12) | rot(0, -68, 0) | move(-0.320, 0.0, 1.374) | m_wand_r()
+_al_elbow = sphere(r=0.054, segs=10, rings=8) | move(-0.485, 0.0, 1.440) | m_cov_dk() | smooth(25)
+# Forearm rotated by rot(0, -24, 0) points along (-sin24, 0, cos24) = (-0.407, 0, +0.914)
+_al_lower = cyl(r=0.047, h=0.28, segs=12) | rot(0, -24, 0) | move(-0.538, 0.0, 1.562) | m_coverall() | smooth(25)
+_al_hand = box(0.062, 0.076, 0.080) | rot(0, -24, 0) | move(-0.592, 0.0, 1.682) | m_skin()
+
+# Red marshalling wand attached seamlessly to hand along (-0.407, 0, +0.914)
+_wand_l_grip = cyl(r=0.017, h=0.12, segs=10) | rot(0, -24, 0) | move(-0.612, 0.0, 1.728) | m_boot()
+_wand_l_tube = cyl(r=0.025, h=0.36, segs=12) | rot(0, -24, 0) | move(-0.706, 0.0, 1.938) | m_wand_r()
+_wand_l_tip  = sphere(r=0.030, segs=10, rings=8) | move(-0.780, 0.0, 2.104) | m_wand_r()
+
+arm_left = add([
+    _al_shoulder, _al_upper, _al_band, _al_elbow, _al_lower, _al_hand,
+    _wand_l_grip, _wand_l_tube, _wand_l_tip
+]) | pivot((-0.225, 0.0, 1.34))
+
+# ==============================================================================
+# 4. ARM_RIGHT (raised out & up holding YELLOW marshalling wand) — exact rot signs
+# ==============================================================================
+# Local +Z cylinder rotated by rot(0, +68, 0) points along (+0.927, 0, +0.375)
+_ar_shoulder = sphere(r=0.066, segs=12, rings=8) | move(0.225, 0.0, 1.335) | m_coverall() | smooth(30)
+_ar_upper = cyl(r=0.057, h=0.30, segs=12) | rot(0, 68, 0) | move(0.355, 0.0, 1.388) | m_coverall() | smooth(25)
+_ar_elbow = sphere(r=0.054, segs=10, rings=8) | move(0.485, 0.0, 1.440) | m_cov_dk() | smooth(25)
+# Forearm rotated by rot(0, +24, 0) points along (+0.407, 0, +0.914)
+_ar_lower = cyl(r=0.047, h=0.28, segs=12) | rot(0, 24, 0) | move(0.538, 0.0, 1.562) | m_coverall() | smooth(25)
+_ar_hand = box(0.062, 0.076, 0.080) | rot(0, 24, 0) | move(0.592, 0.0, 1.682) | m_skin()
+
+# Yellow marshalling wand attached seamlessly to hand along (+0.407, 0, +0.914)
+_wand_r_grip = cyl(r=0.017, h=0.12, segs=10) | rot(0, 24, 0) | move(0.612, 0.0, 1.728) | m_boot()
+_wand_r_tube = cyl(r=0.025, h=0.36, segs=12) | rot(0, 24, 0) | move(0.706, 0.0, 1.938) | m_wand_y()
+_wand_r_tip  = sphere(r=0.030, segs=10, rings=8) | move(0.780, 0.0, 2.104) | m_wand_y()
+
+arm_right = add([
+    _ar_shoulder, _ar_upper, _ar_elbow, _ar_lower, _ar_hand,
+    _wand_r_grip, _wand_r_tube, _wand_r_tip
+]) | pivot((0.225, 0.0, 1.34))
+
+# ==============================================================================
+# 5. LEG_LEFT (grounded z=0.0)
+# ==============================================================================
+_ll_thigh = cyl(r=0.080, h=0.40, segs=12) | rot(0, 6, 0) | move(-0.118, 0.0, 0.66) | m_coverall() | smooth(25)
+_ll_knee = sphere(r=0.070, segs=10, rings=8) | move(-0.138, 0.012, 0.46) | m_cov_dk() | smooth(25)
+_ll_shin = cyl(r=0.066, h=0.36, segs=12) | rot(0, 3, 0) | move(-0.148, 0.0, 0.27) | m_coverall() | smooth(25)
+_ll_foot = box(0.108, 0.235, 0.078) | move(-0.154, 0.056, 0.054) | m_boot()
+_ll_sole = box(0.112, 0.242, 0.022) | move(-0.154, 0.056, 0.011) | m_boot()
+
+leg_left = add([_ll_thigh, _ll_knee, _ll_shin, _ll_foot, _ll_sole]) | pivot((-0.10, 0.0, 0.86))
+
+# ==============================================================================
+# 6. LEG_RIGHT (grounded z=0.0)
+# ==============================================================================
+_lr_thigh = cyl(r=0.080, h=0.40, segs=12) | rot(0, -6, 0) | move(0.118, 0.0, 0.66) | m_coverall() | smooth(25)
+_lr_knee = sphere(r=0.070, segs=10, rings=8) | move(0.138, 0.012, 0.46) | m_cov_dk() | smooth(25)
+_lr_shin = cyl(r=0.066, h=0.36, segs=12) | rot(0, -3, 0) | move(0.148, 0.0, 0.27) | m_coverall() | smooth(25)
+_lr_foot = box(0.108, 0.235, 0.078) | move(0.154, 0.056, 0.054) | m_boot()
+_lr_sole = box(0.112, 0.242, 0.022) | move(0.154, 0.056, 0.011) | m_boot()
+
+leg_right = add([_lr_thigh, _lr_knee, _lr_shin, _lr_foot, _lr_sole]) | pivot((0.10, 0.0, 0.86))

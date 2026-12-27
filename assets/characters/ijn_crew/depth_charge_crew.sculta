@@ -1,0 +1,82 @@
+# ==============================================================================
+# IJN Depth Charge Crewman (depth_charge_crew)
+# ASW sailor bracing with both hands outstretched in release-lever stance, life vest
+# Stylized WWII low-poly articulated figure (~1.72 m tall)
+# Z-up, +Y forward, grounded at z=0.0
+# Articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_uniform(g)  = g | mat("ijn_sailor_blue",  color=(0.12, 0.16, 0.25), metallic=0.04, roughness=0.80)
+def m_white(g)    = g | mat("sailor_white",     color=(0.90, 0.89, 0.84), metallic=0.0,  roughness=0.78)
+def m_vest(g)     = g | mat("blast_bag_canvas", color=(0.76, 0.68, 0.46), metallic=0.0,  roughness=0.86)
+def m_vest_st(g)  = g | mat("vest_strap_olive", color=(0.30, 0.33, 0.23), metallic=0.0,  roughness=0.84)
+def m_skin(g)     = g | mat("skin_tone",        color=(0.82, 0.65, 0.50), metallic=0.0,  roughness=0.68)
+def m_leather(g)  = g | mat("boot_topping_dark",color=(0.10, 0.08, 0.07), metallic=0.08, roughness=0.55)
+def m_rubber(g)   = g | mat("rubber_sole",      color=(0.07, 0.07, 0.08), metallic=0.06, roughness=0.68)
+def m_brass(g)    = g | mat("naval_brass",      color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.28)
+def m_cap_band(g) = g | mat("cap_band_black",   color=(0.06, 0.06, 0.08), metallic=0.05, roughness=0.72)
+
+# --- LEGS (wide braced stance against rolling deck) ---
+_l_sole = box(0.118, 0.25, 0.025) | move(-0.15, 0.05, 0.0125) | m_rubber()
+_l_boot = box(0.11, 0.24, 0.09) | bevel("all", 0.02, 2) | move(-0.15, 0.05, 0.045) | m_leather()
+_l_shin = cyl(0.058, 0.38, segs=12) | rot(-8, 6, 0) | move(-0.145, 0.01, 0.26) | m_uniform()
+_l_knee = sphere(0.058, segs=12, rings=8) | move(-0.13, -0.01, 0.44) | m_uniform()
+_l_thig = cyl(0.073, 0.40, segs=12) | rot(8, -4, 0) | move(-0.12, -0.02, 0.63) | m_uniform()
+leg_left = add([_l_sole, _l_boot, _l_shin, _l_knee, _l_thig]) | pivot((-0.11, -0.02, 0.80))
+
+_r_sole = box(0.118, 0.25, 0.025) | move(0.15, -0.02, 0.0125) | m_rubber()
+_r_boot = box(0.11, 0.24, 0.09) | bevel("all", 0.02, 2) | move(0.15, -0.02, 0.045) | m_leather()
+_r_shin = cyl(0.058, 0.38, segs=12) | rot(6, -6, 0) | move(0.145, -0.05, 0.26) | m_uniform()
+_r_knee = sphere(0.058, segs=12, rings=8) | move(0.13, -0.04, 0.44) | m_uniform()
+_r_thig = cyl(0.073, 0.40, segs=12) | rot(4, 4, 0) | move(0.12, -0.03, 0.63) | m_uniform()
+leg_right = add([_r_sole, _r_boot, _r_shin, _r_knee, _r_thig]) | pivot((0.11, -0.02, 0.80))
+
+# --- TORSO (sailor middy blouse + bulky kapok life vest + sailor collar) ---
+_pelvis   = box(0.32, 0.20, 0.14) | bevel("all", 0.035, 2) | move(0, -0.01, 0.84) | m_uniform()
+_belt     = box(0.335, 0.215, 0.055) | bevel("all", 0.01, 1) | move(0, -0.01, 0.91) | m_leather()
+_buckle   = box(0.065, 0.025, 0.05) | move(0, 0.10, 0.91) | m_brass()
+_chest    = box(0.35, 0.21, 0.44) | bevel("all", 0.045, 2) | rot(7, 0, 0) | move(0, 0.01, 1.13) | m_uniform()
+_vest_fl  = box(0.13, 0.095, 0.34) | bevel("all", 0.025, 2) | rot(7, 0, 0) | move(-0.095, 0.13, 1.14) | m_vest()
+_vest_fr  = box(0.13, 0.095, 0.34) | bevel("all", 0.025, 2) | rot(7, 0, 0) | move(0.095, 0.13, 1.14) | m_vest()
+_vest_bk  = box(0.30, 0.10, 0.32) | bevel("all", 0.025, 2) | rot(7, 0, 0) | move(0, -0.105, 1.16) | m_vest()
+_vest_sl  = box(0.085, 0.19, 0.05) | rot(7, 0, 0) | move(-0.105, 0.03, 1.35) | m_vest()
+_vest_sr  = box(0.085, 0.19, 0.05) | rot(7, 0, 0) | move(0.105, 0.03, 1.35) | m_vest()
+_v_tie1   = box(0.075, 0.02, 0.028) | rot(7, 0, 0) | move(0, 0.175, 1.07) | m_vest_st()
+_v_tie2   = box(0.075, 0.02, 0.028) | rot(7, 0, 0) | move(0, 0.18, 1.20) | m_vest_st()
+_v_belt   = box(0.38, 0.28, 0.032) | rot(7, 0, 0) | move(0, 0.015, 0.99) | m_vest_st()
+_s_collar = box(0.24, 0.14, 0.03) | rot(-18, 0, 0) | move(0, -0.095, 1.355) | m_white()
+torso_pivot = add([_pelvis, _belt, _buckle, _chest, _vest_fl, _vest_fr, _vest_bk, _vest_sl, _vest_sr, _v_tie1, _v_tie2, _v_belt, _s_collar]) | pivot((0, -0.01, 0.88))
+
+# --- HEAD (IJN sailor flat cap with black tally ribbon) ---
+_neck     = cyl(0.058, 0.11, segs=12) | rot(6, 0, 0) | move(0, 0.05, 1.40) | m_skin()
+_head     = sphere(0.105, segs=16, rings=12) | scale(0.92, 1.02, 1.12) | move(0, 0.06, 1.525) | m_skin()
+_nose     = box(0.028, 0.04, 0.038) | bevel("all", 0.008, 1) | move(0, 0.16, 1.52) | m_skin()
+_cap_band = cyl(0.112, 0.048, segs=18) | rot(4, 0, 0) | move(0, 0.055, 1.605) | m_cap_band()
+_cap_top  = revolve([
+    (0.0,   0.088),
+    (0.08,  0.086),
+    (0.132, 0.070),
+    (0.144, 0.042),
+    (0.118, 0.015),
+    (0.0,   0.015),
+], segs=20) | rot(4, 0, 0) | scale(1.0, 1.04, 1.0) | move(0, 0.055, 1.612) | m_white() | smooth(32)
+_ribbon_l = box(0.022, 0.008, 0.09) | rot(-18, 0, -10) | move(-0.028, -0.068, 1.57) | m_cap_band()
+_ribbon_r = box(0.022, 0.008, 0.08) | rot(-14, 0, 12) | move(0.025, -0.068, 1.575) | m_cap_band()
+head_pivot = add([_neck, _head, _nose, _cap_band, _cap_top, _ribbon_l, _ribbon_r]) | pivot((0, 0.045, 1.38))
+
+# --- LEFT ARM (outstretched forward gripping release-lever bar) ---
+_la_sh  = sphere(0.062, segs=12, rings=8) | move(-0.21, 0.03, 1.30) | m_uniform()
+_la_up  = cyl(0.052, 0.26, segs=12) | rot(0, 119.7, 0) | rot(0, 0, 87.3) | move(-0.205, 0.135, 1.240) | m_uniform()
+_la_el  = sphere(0.050, segs=10, rings=8) | move(-0.20, 0.24, 1.18) | m_uniform()
+_la_lo  = cyl(0.046, 0.27, segs=12) | rot(0, 76.7, 0) | rot(0, 0, 79.8) | move(-0.178, 0.365, 1.210) | m_uniform()
+_la_hnd = box(0.068, 0.082, 0.062) | bevel("all", 0.018, 2) | move(-0.155, 0.49, 1.24) | m_skin()
+arm_left = add([_la_sh, _la_up, _la_el, _la_lo, _la_hnd]) | pivot((-0.21, 0.03, 1.30))
+
+# --- RIGHT ARM (outstretched forward matching release-lever stance) ---
+_ra_sh  = sphere(0.062, segs=12, rings=8) | move(0.21, 0.03, 1.30) | m_uniform()
+_ra_up  = cyl(0.052, 0.26, segs=12) | rot(0, 119.7, 0) | rot(0, 0, 92.7) | move(0.205, 0.135, 1.240) | m_uniform()
+_ra_el  = sphere(0.050, segs=10, rings=8) | move(0.20, 0.24, 1.18) | m_uniform()
+_ra_lo  = cyl(0.046, 0.27, segs=12) | rot(0, 76.7, 0) | rot(0, 0, 100.2) | move(0.178, 0.365, 1.210) | m_uniform()
+_ra_hnd = box(0.068, 0.082, 0.062) | bevel("all", 0.018, 2) | move(0.155, 0.49, 1.24) | m_skin()
+arm_right = add([_ra_sh, _ra_up, _ra_el, _ra_lo, _ra_hnd]) | pivot((0.21, 0.03, 1.30))

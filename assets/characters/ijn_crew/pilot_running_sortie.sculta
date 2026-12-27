@@ -1,0 +1,118 @@
+# ==============================================================================
+# IJN Fighter Pilot — Running Sortie (Dynamic Sprint Pose)
+# ~1.68 m tall crouching forward (+Y) | Sculta Z-up, grounded at z = 0.0
+# Articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("skin_warm",       color=(0.86, 0.67, 0.54), metallic=0.02, roughness=0.72)
+def m_leather(g)   = g | mat("flight_leather",  color=(0.27, 0.16, 0.10), metallic=0.06, roughness=0.58)
+def m_boot(g)      = g | mat("boot_dark",       color=(0.14, 0.09, 0.06), metallic=0.08, roughness=0.52)
+def m_suit(g)      = g | mat("flight_suit",     color=(0.33, 0.27, 0.19), metallic=0.04, roughness=0.82)
+def m_suit_dk(g)   = g | mat("flight_suit_dk",  color=(0.24, 0.19, 0.13), metallic=0.04, roughness=0.85)
+def m_scarf(g)     = g | mat("silk_white",      color=(0.94, 0.92, 0.88), metallic=0.02, roughness=0.64)
+def m_brass(g)     = g | mat("naval_brass",     color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.30)
+def m_glass(g)     = g | mat("bridge_glass_dark", color=(0.06, 0.11, 0.16), metallic=0.25, roughness=0.08)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.75, roughness=0.45)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (leaning forward, looking straight ahead)
+# ==============================================================================
+_neck = cyl(r=0.056, h=0.09, segs=12) | rot(-18, 0, 0) | move(0, 0.18, 1.38) | m_skin() | smooth(30)
+_head = sphere(r=0.112, segs=16, rings=12) | scale(0.92, 1.00, 1.12) | move(0, 0.21, 1.495) | m_skin() | smooth(36)
+_nose = box(0.026, 0.036, 0.040) | rot(12, 0, 0) | move(0, 0.312, 1.488) | m_skin()
+
+_helmet_top = sphere(r=0.122, segs=16, rings=12) | scale(0.96, 1.02, 1.04) | move(0, 0.195, 1.520) | m_leather() | smooth(36)
+_helmet_back = box(0.188, 0.10, 0.17) | move(0, 0.135, 1.475) | m_leather() | smooth(25)
+_ear_l = box(0.044, 0.105, 0.135) | rot(0, -8, 0) | move(-0.108, 0.195, 1.475) | m_leather()
+_ear_r = box(0.044, 0.105, 0.135) | rot(0,  8, 0) | move( 0.108, 0.195, 1.475) | m_leather()
+_chin_strap = torus(R=0.102, r=0.014, segs=18, rings=8) | rot(76, 0, 0) | move(0, 0.212, 1.425) | m_leather()
+
+_gog_strap = torus(R=0.116, r=0.013, segs=20, rings=8) | rot(8, 0, 0) | move(0, 0.198, 1.552) | m_boot()
+_gog_rim_l = torus(R=0.032, r=0.009, segs=14, rings=8) | rot(78, 0, -14) | move(-0.044, 0.305, 1.560) | m_brass()
+_gog_rim_r = torus(R=0.032, r=0.009, segs=14, rings=8) | rot(78, 0,  14) | move( 0.044, 0.305, 1.560) | m_brass()
+_gog_lens_l = cyl(r=0.028, h=0.012, segs=12) | rot(78, 0, -14) | move(-0.044, 0.308, 1.561) | m_glass()
+_gog_lens_r = cyl(r=0.028, h=0.012, segs=12) | rot(78, 0,  14) | move( 0.044, 0.308, 1.561) | m_glass()
+
+head_pivot = add([
+    _neck, _head, _nose, _helmet_top, _helmet_back, _ear_l, _ear_r, _chin_strap,
+    _gog_strap, _gog_rim_l, _gog_rim_r, _gog_lens_l, _gog_lens_r
+]) | pivot((0, 0.17, 1.35))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (pitched forward ~22° sprinting) + trailing white scarf
+# ==============================================================================
+_pelvis = loft([
+    (-0.06, [(-0.155, -0.090), (0.155, -0.090), (0.165, 0.088), (-0.165, 0.088)]),
+    ( 0.06, [(-0.160, -0.095), (0.160, -0.095), (0.168, 0.092), (-0.168, 0.092)]),
+]) | rot(-18, 0, 0) | move(0, 0.00, 0.84) | m_suit_dk() | smooth(25)
+
+_chest_raw = loft([
+    (0.00, [(-0.158, -0.094), (0.158, -0.094), (0.166, 0.092), (-0.166, 0.092)]),
+    (0.21, [(-0.195, -0.106), (0.195, -0.106), (0.205, 0.112), (-0.205, 0.112)]),
+    (0.41, [(-0.215, -0.100), (0.215, -0.100), (0.210, 0.106), (-0.210, 0.106)]),
+    (0.47, [(-0.125, -0.075), (0.125, -0.075), (0.120, 0.078), (-0.120, 0.078)]),
+]) | m_suit() | smooth(28)
+
+_chest = _chest_raw | rot(-22, 0, 0) | move(0, 0.00, 0.88)
+
+_belt = loft([
+    (-0.025, [(-0.170, -0.102), (0.170, -0.102), (0.176, 0.104), (-0.176, 0.104)]),
+    ( 0.025, [(-0.170, -0.102), (0.170, -0.102), (0.176, 0.104), (-0.176, 0.104)]),
+]) | rot(-22, 0, 0) | move(0, 0.00, 0.89) | m_leather()
+
+_buckle = box(0.058, 0.024, 0.046) | rot(-22, 0, 0) | move(0, 0.106, 0.928) | m_brass()
+_collar = torus(R=0.105, r=0.028, segs=18, rings=8) | rot(-22, 0, 0) | move(0, 0.170, 1.330) | m_leather()
+
+# Scarf ring + dramatic trailing ribbons streaming back (-Y)
+_scarf_ring = torus(R=0.096, r=0.026, segs=18, rings=8) | rot(-18, 0, 0) | move(0, 0.172, 1.355) | m_scarf()
+_scarf_trail_1 = box(0.072, 0.56, 0.020) | rot(-8, 0, -10) | move(0.055, -0.16, 1.335) | m_scarf() | smooth(20)
+_scarf_trail_2 = box(0.058, 0.42, 0.018) | rot(-14, 0, 12) | move(-0.045, -0.10, 1.305) | m_scarf() | smooth(20)
+
+torso_pivot = add([
+    _pelvis, _chest, _belt, _buckle, _collar, _scarf_ring, _scarf_trail_1, _scarf_trail_2
+]) | pivot((0, 0, 0.85))
+
+# ==============================================================================
+# 3. ARM_LEFT (pumping BACK, elbow bent)
+# ==============================================================================
+_al_shoulder = sphere(r=0.066, segs=12, rings=8) | move(-0.220, 0.145, 1.285) | m_suit() | smooth(30)
+_al_upper = cyl(r=0.059, h=0.28, segs=12) | rot(-38, 12, 0) | move(-0.252, 0.062, 1.175) | m_suit() | smooth(25)
+_al_elbow = sphere(r=0.054, segs=10, rings=8) | move(-0.278, -0.022, 1.072) | m_suit_dk() | smooth(25)
+_al_lower = cyl(r=0.048, h=0.24, segs=12) | rot(58, 6, 0) | move(-0.286, 0.074, 1.015) | m_suit() | smooth(25)
+_al_glove = box(0.064, 0.088, 0.082) | rot(52, 6, 0) | move(-0.292, 0.185, 0.960) | m_leather()
+
+arm_left = add([_al_shoulder, _al_upper, _al_elbow, _al_lower, _al_glove]) | pivot((-0.220, 0.145, 1.285))
+
+# ==============================================================================
+# 4. ARM_RIGHT (pumping FORWARD & UP, elbow bent)
+# ==============================================================================
+_ar_shoulder = sphere(r=0.066, segs=12, rings=8) | move(0.220, 0.145, 1.285) | m_suit() | smooth(30)
+_ar_upper = cyl(r=0.059, h=0.28, segs=12) | rot(46, -12, 0) | move(0.248, 0.245, 1.195) | m_suit() | smooth(25)
+_ar_elbow = sphere(r=0.054, segs=10, rings=8) | move(0.268, 0.340, 1.105) | m_suit_dk() | smooth(25)
+_ar_lower = cyl(r=0.048, h=0.24, segs=12) | rot(108, -8, 0) | move(0.262, 0.445, 1.148) | m_suit() | smooth(25)
+_ar_glove = box(0.064, 0.088, 0.082) | rot(102, -8, 0) | move(0.254, 0.558, 1.192) | m_leather()
+
+arm_right = add([_ar_shoulder, _ar_upper, _ar_elbow, _ar_lower, _ar_glove]) | pivot((0.220, 0.145, 1.285))
+
+# ==============================================================================
+# 5. LEG_LEFT (driving FORWARD, knee bent, grounded boot heel/flat z=0.0)
+# ==============================================================================
+_ll_thigh = cyl(r=0.080, h=0.40, segs=12) | rot(38, 0, 0) | move(-0.105, 0.125, 0.675) | m_suit() | smooth(25)
+_ll_knee = sphere(r=0.070, segs=10, rings=8) | move(-0.105, 0.255, 0.515) | m_suit_dk() | smooth(25)
+_ll_shin = cyl(r=0.065, h=0.45, segs=12) | rot(-14, 0, 0) | move(-0.105, 0.202, 0.285) | m_boot() | smooth(25)
+_ll_foot = box(0.108, 0.235, 0.086) | move(-0.105, 0.215, 0.060) | m_boot()
+_ll_sole = box(0.112, 0.242, 0.022) | move(-0.105, 0.215, 0.011) | m_iron()
+
+leg_left = add([_ll_thigh, _ll_knee, _ll_shin, _ll_foot, _ll_sole]) | pivot((-0.105, 0.0, 0.83))
+
+# ==============================================================================
+# 6. LEG_RIGHT (trailing BACK pushing off toe)
+# ==============================================================================
+_lr_thigh = cyl(r=0.080, h=0.40, segs=12) | rot(-32, 0, 0) | move(0.105, -0.108, 0.675) | m_suit() | smooth(25)
+_lr_knee = sphere(r=0.070, segs=10, rings=8) | move(0.105, -0.218, 0.505) | m_suit_dk() | smooth(25)
+_lr_shin = cyl(r=0.065, h=0.42, segs=12) | rot(-48, 0, 0) | move(0.105, -0.365, 0.365) | m_boot() | smooth(25)
+_lr_foot = box(0.108, 0.235, 0.084) | rot(-45, 0, 0) | move(0.105, -0.495, 0.228) | m_boot()
+_lr_sole = box(0.112, 0.242, 0.022) | rot(-45, 0, 0) | move(0.105, -0.515, 0.208) | m_iron()
+
+leg_right = add([_lr_thigh, _lr_knee, _lr_shin, _lr_foot, _lr_sole]) | pivot((0.105, 0.0, 0.83))

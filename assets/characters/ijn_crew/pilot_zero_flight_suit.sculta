@@ -1,0 +1,151 @@
+# ==============================================================================
+# IJN Zero Pilot — Flight Suit, Kapok Life Vest & Parachute Harness
+# ~1.72 m tall | Sculta Z-up, +Y = forward, grounded at z = 0.0
+# Articulated nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("skin_warm",       color=(0.86, 0.67, 0.54), metallic=0.02, roughness=0.72)
+def m_leather(g)   = g | mat("flight_leather",  color=(0.27, 0.16, 0.10), metallic=0.06, roughness=0.58)
+def m_boot(g)      = g | mat("boot_dark",       color=(0.14, 0.09, 0.06), metallic=0.08, roughness=0.52)
+def m_suit(g)      = g | mat("flight_suit",     color=(0.31, 0.26, 0.18), metallic=0.04, roughness=0.84)
+def m_kapok(g)     = g | mat("kapok_vest_tan",  color=(0.64, 0.52, 0.24), metallic=0.02, roughness=0.88)
+def m_kapok_dk(g)  = g | mat("kapok_rib_dk",    color=(0.50, 0.40, 0.18), metallic=0.02, roughness=0.88)
+def m_harness(g)   = g | mat("blast_bag_canvas",color=(0.80, 0.76, 0.65), metallic=0.02, roughness=0.86)
+def m_scarf(g)     = g | mat("silk_white",      color=(0.93, 0.91, 0.87), metallic=0.02, roughness=0.68)
+def m_steel(g)     = g | mat("buckle_steel",    color=(0.66, 0.68, 0.70), metallic=0.88, roughness=0.30)
+def m_glass(g)     = g | mat("bridge_glass_dark", color=(0.06, 0.11, 0.16), metallic=0.25, roughness=0.08)
+def m_brass(g)     = g | mat("naval_brass",     color=(0.76, 0.60, 0.24), metallic=0.85, roughness=0.30)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (z_pivot = 1.40)
+# ==============================================================================
+_neck = cyl(r=0.056, h=0.09, segs=12) | move(0, 0, 1.445) | m_skin() | smooth(30)
+_head = sphere(r=0.112, segs=16, rings=12) | scale(0.92, 1.00, 1.12) | move(0, 0.01, 1.565) | m_skin() | smooth(36)
+_nose = box(0.026, 0.036, 0.040) | rot(14, 0, 0) | move(0, 0.112, 1.555) | m_skin()
+
+_helmet_top = sphere(r=0.122, segs=16, rings=12) | scale(0.96, 1.02, 1.04) | move(0, -0.005, 1.590) | m_leather() | smooth(36)
+_helmet_back = box(0.188, 0.10, 0.17) | move(0, -0.065, 1.545) | m_leather() | smooth(25)
+_ear_l = box(0.044, 0.105, 0.135) | rot(0, -8, 0) | move(-0.108, -0.005, 1.545) | m_leather()
+_ear_r = box(0.044, 0.105, 0.135) | rot(0,  8, 0) | move( 0.108, -0.005, 1.545) | m_leather()
+_chin_strap = torus(R=0.102, r=0.014, segs=18, rings=8) | rot(76, 0, 0) | move(0, 0.012, 1.495) | m_leather()
+
+# Goggles positioned down slightly near brow (alert stance)
+_gog_strap = torus(R=0.116, r=0.013, segs=20, rings=8) | rot(4, 0, 0) | move(0, -0.002, 1.595) | m_boot()
+_gog_rim_l = torus(R=0.034, r=0.009, segs=14, rings=8) | rot(86, 0, -14) | move(-0.044, 0.106, 1.595) | m_brass()
+_gog_rim_r = torus(R=0.034, r=0.009, segs=14, rings=8) | rot(86, 0,  14) | move( 0.044, 0.106, 1.595) | m_brass()
+_gog_lens_l = cyl(r=0.029, h=0.012, segs=12) | rot(86, 0, -14) | move(-0.044, 0.109, 1.595) | m_glass()
+_gog_lens_r = cyl(r=0.029, h=0.012, segs=12) | rot(86, 0,  14) | move( 0.044, 0.109, 1.595) | m_glass()
+_gog_bridge = box(0.034, 0.016, 0.016) | move(0, 0.112, 1.595) | m_leather()
+
+head_pivot = add([
+    _neck, _head, _nose, _helmet_top, _helmet_back, _ear_l, _ear_r, _chin_strap,
+    _gog_strap, _gog_rim_l, _gog_rim_r, _gog_lens_l, _gog_lens_r, _gog_bridge
+]) | pivot((0, 0, 1.41))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (z_pivot = 0.88) — Bulky Kapok Vest + Chute Harness
+# ==============================================================================
+_pelvis = loft([
+    (0.84, [(-0.155, -0.095), (0.155, -0.095), (0.165, 0.092), (-0.165, 0.092)]),
+    (0.96, [(-0.162, -0.098), (0.162, -0.098), (0.172, 0.096), (-0.172, 0.096)]),
+]) | m_suit() | smooth(25)
+
+_chest = loft([
+    (0.96, [(-0.162, -0.098), (0.162, -0.098), (0.172, 0.096), (-0.172, 0.096)]),
+    (1.16, [(-0.200, -0.108), (0.200, -0.108), (0.210, 0.114), (-0.210, 0.114)]),
+    (1.36, [(-0.218, -0.102), (0.218, -0.102), (0.212, 0.108), (-0.212, 0.108)]),
+    (1.42, [(-0.125, -0.075), (0.125, -0.075), (0.120, 0.078), (-0.120, 0.078)]),
+]) | m_suit() | smooth(28)
+
+# Bulky segmented kapok life vest (front & back panels + neck bolster)
+_vest_col = torus(R=0.115, r=0.042, segs=18, rings=10) | rot(6, 0, 0) | move(0, -0.008, 1.385) | m_kapok()
+_scarf_tuck = torus(R=0.088, r=0.022, segs=16, rings=8) | move(0, 0.008, 1.430) | m_scarf()
+
+_vest_rib_f1 = box(0.36, 0.072, 0.072) | move(0, 0.122, 1.295) | m_kapok() | smooth(22)
+_vest_rib_f2 = box(0.35, 0.076, 0.072) | move(0, 0.126, 1.205) | m_kapok_dk() | smooth(22)
+_vest_rib_f3 = box(0.33, 0.072, 0.072) | move(0, 0.122, 1.115) | m_kapok() | smooth(22)
+_vest_rib_f4 = box(0.31, 0.068, 0.068) | move(0, 0.118, 1.028) | m_kapok_dk() | smooth(22)
+
+_vest_rib_b1 = box(0.35, 0.068, 0.076) | move(0, -0.118, 1.290) | m_kapok()
+_vest_rib_b2 = box(0.34, 0.072, 0.076) | move(0, -0.120, 1.198) | m_kapok_dk()
+_vest_rib_b3 = box(0.32, 0.068, 0.076) | move(0, -0.116, 1.106) | m_kapok()
+
+# Rear seat-pack parachute resting behind lower back/hips
+_chute_pack = box(0.28, 0.145, 0.25) | rot(-8, 0, 0) | move(0, -0.175, 0.945) | m_harness() | smooth(22)
+_chute_flap = box(0.26, 0.025, 0.065) | rot(-8, 0, 0) | move(0, -0.248, 1.025) | m_kapok_dk()
+
+# Parachute webbing harness straps + chest buckle + steel D-rings
+_strap_l = box(0.044, 0.295, 0.026) | rot(4, 0, 0) | move(-0.105, 0.015, 1.375) | m_harness()
+_strap_r = box(0.044, 0.295, 0.026) | rot(4, 0, 0) | move( 0.105, 0.015, 1.375) | m_harness()
+_strap_vf_l = box(0.044, 0.024, 0.44) | move(-0.105, 0.166, 1.160) | m_harness()
+_strap_vf_r = box(0.044, 0.024, 0.44) | move( 0.105, 0.166, 1.160) | m_harness()
+_strap_chest = box(0.25, 0.026, 0.044) | move(0, 0.172, 1.180) | m_harness()
+_chest_buckle = box(0.062, 0.032, 0.056) | move(0, 0.180, 1.180) | m_steel()
+_d_ring_l = torus(R=0.022, r=0.006, segs=12, rings=6) | rot(90, 0, 0) | move(-0.105, 0.176, 1.285) | m_steel()
+_d_ring_r = torus(R=0.022, r=0.006, segs=12, rings=6) | rot(90, 0, 0) | move( 0.105, 0.176, 1.285) | m_steel()
+
+_belt = loft([
+    (0.915, [(-0.174, -0.106), (0.174, -0.106), (0.182, 0.125), (-0.182, 0.125)]),
+    (0.965, [(-0.174, -0.106), (0.174, -0.106), (0.182, 0.125), (-0.182, 0.125)]),
+]) | m_leather()
+_buckle = box(0.058, 0.024, 0.046) | move(0, 0.130, 0.940) | m_brass()
+
+torso_pivot = add([
+    _pelvis, _chest, _vest_col, _scarf_tuck,
+    _vest_rib_f1, _vest_rib_f2, _vest_rib_f3, _vest_rib_f4,
+    _vest_rib_b1, _vest_rib_b2, _vest_rib_b3,
+    _chute_pack, _chute_flap,
+    _strap_l, _strap_r, _strap_vf_l, _strap_vf_r, _strap_chest, _chest_buckle,
+    _d_ring_l, _d_ring_r, _belt, _buckle
+]) | pivot((0, 0, 0.88))
+
+# ==============================================================================
+# 3. ARM_LEFT (pivot at x=-0.235, y=0, z=1.34) — Alert clenched pose
+# ==============================================================================
+_al_shoulder = sphere(r=0.068, segs=12, rings=8) | move(-0.235, 0.0, 1.335) | m_suit() | smooth(30)
+_al_upper = cyl(r=0.061, h=0.28, segs=12) | rot(8, 16, 0) | move(-0.268, 0.018, 1.20) | m_suit() | smooth(25)
+_al_elbow = sphere(r=0.056, segs=10, rings=8) | move(-0.300, 0.036, 1.07) | m_suit() | smooth(25)
+_al_lower = cyl(r=0.050, h=0.24, segs=12) | rot(32, 6, 0) | move(-0.306, 0.095, 0.97) | m_suit() | smooth(25)
+_al_cuff = cyl(r=0.052, h=0.036, segs=12) | rot(32, 6, 0) | move(-0.312, 0.148, 0.88) | m_leather()
+_al_glove = box(0.066, 0.088, 0.084) | rot(26, 6, 0) | move(-0.314, 0.175, 0.835) | m_leather()
+
+arm_left = add([_al_shoulder, _al_upper, _al_elbow, _al_lower, _al_cuff, _al_glove]) | pivot((-0.235, 0.0, 1.34))
+
+# ==============================================================================
+# 4. ARM_RIGHT (pivot at x=+0.235, y=0, z=1.34)
+# ==============================================================================
+_ar_shoulder = sphere(r=0.068, segs=12, rings=8) | move(0.235, 0.0, 1.335) | m_suit() | smooth(30)
+_ar_upper = cyl(r=0.061, h=0.28, segs=12) | rot(8, -16, 0) | move(0.268, 0.018, 1.20) | m_suit() | smooth(25)
+_ar_elbow = sphere(r=0.056, segs=10, rings=8) | move(0.300, 0.036, 1.07) | m_suit() | smooth(25)
+_ar_lower = cyl(r=0.050, h=0.24, segs=12) | rot(32, -6, 0) | move(0.306, 0.095, 0.97) | m_suit() | smooth(25)
+_ar_cuff = cyl(r=0.052, h=0.036, segs=12) | rot(32, -6, 0) | move(0.312, 0.148, 0.88) | m_leather()
+_ar_glove = box(0.066, 0.088, 0.084) | rot(26, -6, 0) | move(0.314, 0.175, 0.835) | m_leather()
+
+arm_right = add([_ar_shoulder, _ar_upper, _ar_elbow, _ar_lower, _ar_cuff, _ar_glove]) | pivot((0.235, 0.0, 1.34))
+
+# ==============================================================================
+# 5. LEG_LEFT (wider alert stance, grounded z=0.0) + leg harness strap
+# ==============================================================================
+_ll_thigh = cyl(r=0.082, h=0.40, segs=12) | rot(0, 6, 0) | move(-0.118, 0.0, 0.66) | m_suit() | smooth(25)
+_ll_strap = torus(R=0.084, r=0.013, segs=14, rings=6) | rot(0, 6, 0) | move(-0.114, 0.0, 0.70) | m_harness()
+_ll_knee = sphere(r=0.072, segs=10, rings=8) | move(-0.138, 0.012, 0.46) | m_suit() | smooth(25)
+_ll_shin = cyl(r=0.067, h=0.36, segs=12) | rot(0, 3, 0) | move(-0.148, 0.0, 0.27) | m_boot() | smooth(25)
+_ll_cuff = torus(R=0.070, r=0.014, segs=14, rings=8) | move(-0.144, 0.0, 0.425) | m_leather()
+_ll_foot = box(0.110, 0.238, 0.078) | move(-0.154, 0.056, 0.054) | m_boot()
+_ll_sole = box(0.114, 0.244, 0.022) | move(-0.154, 0.056, 0.011) | m_steel()
+
+leg_left = add([_ll_thigh, _ll_strap, _ll_knee, _ll_shin, _ll_cuff, _ll_foot, _ll_sole]) | pivot((-0.105, 0.0, 0.86))
+
+# ==============================================================================
+# 6. LEG_RIGHT (wider alert stance, grounded z=0.0) + leg harness strap
+# ==============================================================================
+_lr_thigh = cyl(r=0.082, h=0.40, segs=12) | rot(0, -6, 0) | move(0.118, 0.0, 0.66) | m_suit() | smooth(25)
+_lr_strap = torus(R=0.084, r=0.013, segs=14, rings=6) | rot(0, -6, 0) | move(0.114, 0.0, 0.70) | m_harness()
+_lr_knee = sphere(r=0.072, segs=10, rings=8) | move(0.138, 0.012, 0.46) | m_suit() | smooth(25)
+_lr_shin = cyl(r=0.067, h=0.36, segs=12) | rot(0, -3, 0) | move(0.148, 0.0, 0.27) | m_boot() | smooth(25)
+_lr_cuff = torus(R=0.070, r=0.014, segs=14, rings=8) | move(0.144, 0.0, 0.425) | m_leather()
+_lr_foot = box(0.110, 0.238, 0.078) | move(0.154, 0.056, 0.054) | m_boot()
+_lr_sole = box(0.114, 0.244, 0.022) | move(0.154, 0.056, 0.011) | m_steel()
+
+leg_right = add([_lr_thigh, _lr_strap, _lr_knee, _lr_shin, _lr_cuff, _lr_foot, _lr_sole]) | pivot((0.105, 0.0, 0.86))

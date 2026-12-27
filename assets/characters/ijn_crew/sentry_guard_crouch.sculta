@@ -1,0 +1,176 @@
+# Sentry Guard Crouch — WWII IJN Alert Guard (~1.36 m crouched, ~1.72 m standing scale)
+# Stylized low-poly articulated guard crouching alertly, aiming bolt-action rifle forward (+Y).
+# Sculta Z-up, +Y = forward, +X = right, -X = left, grounded at z = 0.0.
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right.
+
+units("m")
+
+# --- Material Macros ---
+def m_uniform(g) = g | mat("ijn_olive_khaki",    color=(0.43, 0.41, 0.27), metallic=0.04, roughness=0.78)
+def m_puttee(g)  = g | mat("ijn_khaki_dark",     color=(0.31, 0.29, 0.19), metallic=0.04, roughness=0.82)
+def m_skin(g)    = g | mat("skin_warm",          color=(0.76, 0.58, 0.44), metallic=0.02, roughness=0.68)
+def m_leather(g) = g | mat("boot_leather",       color=(0.14, 0.10, 0.07), metallic=0.08, roughness=0.56)
+def m_helmet(g)  = g | mat("helmet_olive_steel", color=(0.24, 0.27, 0.20), metallic=0.38, roughness=0.52)
+def m_canvas(g)  = g | mat("blast_bag_canvas",   color=(0.56, 0.52, 0.40), metallic=0.03, roughness=0.84)
+def m_wood(g)    = g | mat("rifle_walnut",       color=(0.34, 0.20, 0.11), metallic=0.04, roughness=0.62)
+def m_gun(g)     = g | mat("gun_blued_steel",    color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.36)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.78, roughness=0.30)
+def m_hair(g)    = g | mat("hair_dark",          color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.76)
+
+# ==============================================================================
+# 1. LEG LEFT (-X side, stepped forward in crouching guard stance, z = 0.0)
+# ==============================================================================
+_l_sole  = box(0.115, 0.245, 0.040) | move(-0.145, 0.255, 0.020) | m_leather()
+_l_boot  = box(0.105, 0.185, 0.110) | move(-0.145, 0.235, 0.090) | m_leather()
+_l_toe   = cyl(0.050, 0.075, segs=12) | rot(90, 0, 0) | move(-0.145, 0.320, 0.070) | m_leather()
+_l_putt  = cone(0.065, 0.074, 0.300, segs=12) | rot(-14, 0, 0) | move(-0.145, 0.245, 0.285) | m_puttee()
+_l_knee  = sphere(0.076, segs=12) | scale(0.95, 1.0, 0.90) | move(-0.145, 0.275, 0.435) | m_uniform()
+_l_thigh = cone(0.080, 0.094, 0.370, segs=12) | rot(62, 0, 0) | move(-0.145, 0.120, 0.520) | m_uniform()
+
+leg_left = (
+    _l_sole
+    | add(_l_boot)
+    | add(_l_toe)
+    | add(_l_putt)
+    | add(_l_knee)
+    | add(_l_thigh)
+    | pivot((-0.145, -0.020, 0.595))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 2. LEG RIGHT (+X side, kneeling back supporting crouch, grounded at z = 0.0)
+# ==============================================================================
+_r_sole  = box(0.115, 0.115, 0.210) | move(0.135, -0.455, 0.105) | m_leather()
+_r_boot  = box(0.105, 0.145, 0.108) | move(0.135, -0.390, 0.054) | m_leather()
+_r_putt  = cone(0.064, 0.074, 0.360, segs=12) | rot(86, 0, 0) | move(0.135, -0.215, 0.078) | m_puttee()
+_r_knee  = sphere(0.076, segs=12) | move(0.135, -0.045, 0.076) | m_uniform()
+_r_thigh = cone(0.082, 0.095, 0.520, segs=12) | rot(-6, 0, 0) | move(0.135, -0.025, 0.335) | m_uniform()
+
+leg_right = (
+    _r_sole
+    | add(_r_boot)
+    | add(_r_putt)
+    | add(_r_knee)
+    | add(_r_thigh)
+    | pivot((0.135, -0.020, 0.595))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 3. TORSO PIVOT (leaned forward alertly, ammo pouches & canvas pack)
+# ==============================================================================
+_pelvis   = box(0.340, 0.215, 0.155) | move(0.0, -0.030, 0.610) | m_uniform()
+_waist    = box(0.320, 0.200, 0.160) | rot(-18, 0, 0) | move(0.0, 0.005, 0.745) | m_uniform()
+_chest    = box(0.402, 0.228, 0.285) | rot(-20, 0, 0) | move(0.0, 0.068, 0.945) | m_uniform()
+_sh_bar   = cyl(0.094, 0.432, segs=12) | rot(0, 90, 0) | move(0.0, 0.108, 1.048) | m_uniform()
+_collar   = cone(0.080, 0.072, 0.058, segs=12) | rot(-18, 0, 0) | move(0.0, 0.125, 1.105) | m_puttee()
+_belt     = box(0.358, 0.232, 0.054) | rot(-16, 0, 0) | move(0.0, -0.015, 0.680) | m_leather()
+_buckle   = box(0.058, 0.020, 0.058) | rot(-16, 0, 0) | move(0.0, 0.105, 0.655) | m_brass()
+_pouch_l  = box(0.078, 0.054, 0.088) | rot(-16, 0, 0) | move(-0.125, 0.108, 0.660) | m_leather()
+_pouch_r  = box(0.078, 0.054, 0.088) | rot(-16, 0, 0) | move( 0.125, 0.108, 0.660) | m_leather()
+_pack     = box(0.285, 0.115, 0.265) | rot(-20, 0, 0) | move(0.0, -0.092, 0.935) | m_canvas()
+_bedroll  = cyl(0.050, 0.310, segs=10) | rot(0, 90, 0) | move(0.0, -0.068, 1.080) | m_canvas()
+
+torso_pivot = (
+    _pelvis
+    | add(_waist)
+    | add(_chest)
+    | add(_sh_bar)
+    | add(_collar)
+    | add(_belt)
+    | add(_buckle)
+    | add(_pouch_l)
+    | add(_pouch_r)
+    | add(_pack)
+    | add(_bedroll)
+    | pivot((0.0, -0.020, 0.65))
+    | smooth(30)
+)
+
+# ==============================================================================
+# 4. HEAD PIVOT (neck, head pitched forward looking down sights, Type 90 helmet)
+# ==============================================================================
+_neck     = cyl(0.055, 0.085, segs=12) | rot(-12, 0, 0) | move(0.0, 0.130, 1.145) | m_skin()
+_head     = sphere(0.110, segs=16) | scale(0.92, 1.02, 1.12) | move(0.0, 0.148, 1.258) | m_skin()
+_nose     = box(0.026, 0.036, 0.040) | move(0.0, 0.254, 1.248) | m_skin()
+_ear_l    = box(0.024, 0.040, 0.052) | move(-0.104, 0.138, 1.252) | m_skin()
+_ear_r    = box(0.024, 0.040, 0.052) | move( 0.104, 0.138, 1.252) | m_skin()
+_hair_bk  = box(0.170, 0.078, 0.090) | move(0.0, 0.072, 1.248) | m_hair()
+_hlm_dome = sphere(0.132, segs=18) | scale(0.98, 1.08, 0.80) | move(0.0, 0.142, 1.312) | m_helmet()
+_hlm_rim  = cone(0.144, 0.130, 0.032, segs=18) | scale(0.98, 1.09, 1.0) | move(0.0, 0.142, 1.292) | m_helmet()
+_star     = box(0.030, 0.014, 0.030) | rot(0, 45, 0) | move(0.0, 0.278, 1.332) | m_brass()
+_chin_l   = box(0.016, 0.024, 0.125) | rot(10, -14, 0) | move(-0.088, 0.170, 1.228) | m_leather()
+_chin_r   = box(0.016, 0.024, 0.125) | rot(10,  14, 0) | move( 0.088, 0.170, 1.228) | m_leather()
+
+head_pivot = (
+    _neck
+    | add(_head)
+    | add(_nose)
+    | add(_ear_l)
+    | add(_ear_r)
+    | add(_hair_bk)
+    | add(_hlm_dome)
+    | add(_hlm_rim)
+    | add(_star)
+    | add(_chin_l)
+    | add(_chin_r)
+    | pivot((0.0, 0.130, 1.14))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 5. ARM LEFT (-X side, reaching forward to support rifle fore-end)
+# ==============================================================================
+_la_sh   = sphere(0.066, segs=12) | move(-0.238, 0.105, 1.038) | m_uniform()
+_la_up   = cone(0.055, 0.062, 0.255, segs=12) | rot(-58, 0, -28) | move(-0.185, 0.220, 0.968) | m_uniform()
+_la_el   = sphere(0.054, segs=12) | move(-0.132, 0.332, 0.902) | m_uniform()
+_la_fore = cone(0.046, 0.052, 0.265, segs=12) | rot(-112, 0, -34) | move(-0.020, 0.440, 0.958) | m_uniform()
+_la_hand = box(0.052, 0.072, 0.064) | move(0.085, 0.545, 1.010) | m_skin()
+
+arm_left = (
+    _la_sh
+    | add(_la_up)
+    | add(_la_el)
+    | add(_la_fore)
+    | add(_la_hand)
+    | pivot((-0.238, 0.105, 1.038))
+    | smooth(35)
+)
+
+# ==============================================================================
+# 6. ARM RIGHT (+X side, aiming bolt-action rifle forward along +Y)
+# ==============================================================================
+_ra_sh   = sphere(0.066, segs=12) | move(0.238, 0.105, 1.038) | m_uniform()
+_ra_up   = cone(0.055, 0.062, 0.255, segs=12) | rot(-44, 0, 14) | move(0.225, 0.195, 0.955) | m_uniform()
+_ra_el   = sphere(0.054, segs=12) | move(0.205, 0.285, 0.878) | m_uniform()
+_ra_fore = cone(0.046, 0.052, 0.220, segs=12) | rot(-128, 0, 26) | move(0.155, 0.345, 0.962) | m_uniform()
+_ra_hand = box(0.052, 0.072, 0.068) | move(0.115, 0.320, 1.025) | m_skin()
+
+# Rifle aimed horizontally forward (+Y) from right shoulder
+_rf_butt  = box(0.042, 0.285, 0.088) | move(0.110, 0.190, 1.045) | m_wood()
+_rf_plate = box(0.044, 0.022, 0.092) | move(0.110, 0.048, 1.045) | m_gun()
+_rf_stock = box(0.036, 0.560, 0.054) | move(0.104, 0.560, 1.045) | m_wood()
+_rf_recv  = box(0.038, 0.160, 0.046) | move(0.106, 0.375, 1.062) | m_gun()
+_rf_bolt  = cyl(0.008, 0.054, segs=8) | rot(0, 90, 0) | move(0.136, 0.365, 1.062) | m_gun()
+_rf_brl   = cyl(0.012, 0.720, segs=10) | rot(90, 0, 0) | move(0.102, 0.785, 1.066) | m_gun()
+_rf_band  = box(0.040, 0.030, 0.060) | move(0.102, 0.775, 1.056) | m_gun()
+_rf_sight = box(0.012, 0.024, 0.026) | move(0.102, 1.125, 1.080) | m_gun()
+
+arm_right = (
+    _ra_sh
+    | add(_ra_up)
+    | add(_ra_el)
+    | add(_ra_fore)
+    | add(_ra_hand)
+    | add(_rf_butt)
+    | add(_rf_plate)
+    | add(_rf_stock)
+    | add(_rf_recv)
+    | add(_rf_bolt)
+    | add(_rf_brl)
+    | add(_rf_band)
+    | add(_rf_sight)
+    | pivot((0.238, 0.105, 1.038))
+    | smooth(32)
+)

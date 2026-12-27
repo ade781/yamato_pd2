@@ -1,0 +1,161 @@
+# IJN Officer (Chart Reading) — Stylized WWII Low-Poly Articulated Figure (~1.72m)
+# Sculta Z-up, +Y = Forward, Boots grounded at z = 0.0
+# Parts: head_pivot, torso_pivot, arm_left, arm_right, leg_left, leg_right, prop_chart
+
+units("m")
+
+# --- Material Macros ---
+def m_navy(g)      = g | mat("ijn_navy_dark",    color=(0.09, 0.12, 0.20), metallic=0.05, roughness=0.72)
+def m_coat(g)      = g | mat("ijn_slate_navy",   color=(0.12, 0.16, 0.25), metallic=0.05, roughness=0.68)
+def m_skin(g)      = g | mat("ijn_skin_tone",    color=(0.82, 0.65, 0.52), metallic=0.02, roughness=0.62)
+def m_gold(g)      = g | mat("imperial_gold",    color=(0.88, 0.70, 0.18), metallic=0.82, roughness=0.28)
+def m_brass(g)     = g | mat("naval_brass",      color=(0.76, 0.58, 0.20), metallic=0.78, roughness=0.32)
+def m_boot(g)      = g | mat("boot_leather",     color=(0.07, 0.07, 0.08), metallic=0.14, roughness=0.40)
+def m_belt(g)      = g | mat("belt_leather",     color=(0.14, 0.10, 0.07), metallic=0.10, roughness=0.48)
+def m_chart(g)     = g | mat("chart_parchment",  color=(0.88, 0.82, 0.66), metallic=0.02, roughness=0.78)
+def m_chart_ink(g) = g | mat("chart_ink_line",   color=(0.24, 0.30, 0.38), metallic=0.02, roughness=0.82)
+def m_khaki(g)     = g | mat("officer_khaki",    color=(0.50, 0.44, 0.30), metallic=0.04, roughness=0.72)
+def m_hair(g)      = g | mat("dark_hair",        color=(0.11, 0.09, 0.08), metallic=0.04, roughness=0.74)
+
+def oval(rx, ry, segs=12) = [(rx * cos(i * 2 * pi / segs), ry * sin(i * 2 * pi / segs)) for i in range(segs)]
+
+# ==============================================================================
+# LEGS (grounded cleanly at z = 0.0)
+# ==============================================================================
+def make_leg(sx) = (
+    box(0.094, 0.222, 0.030) | bevel("all", 0.006, segs=1) | move(sx, 0.045, 0.015) | m_boot()
+    | add(box(0.086, 0.084, 0.045) | bevel("all", 0.005, segs=1) | move(sx, -0.025, 0.0225) | m_boot())
+    | add(loft([
+        (0.025, oval(0.045, 0.094, 10)),
+        (0.075, oval(0.047, 0.068, 10)),
+        (0.145, oval(0.051, 0.054, 10)),
+    ]) | move(sx, 0.020, 0.0) | m_boot())
+    | add(loft([
+        (0.135, oval(0.054, 0.058, 10)),
+        (0.320, oval(0.063, 0.065, 10)),
+        (0.450, oval(0.067, 0.069, 10)),
+        (0.640, oval(0.070, 0.074, 10)),
+        (0.830, oval(0.074, 0.076, 10)),
+    ]) | move(sx, 0.0, 0.0) | m_navy())
+)
+
+leg_left  = make_leg(-0.098) | pivot((-0.098, 0.0, 0.80))
+leg_right = make_leg( 0.098) | pivot(( 0.098, 0.0, 0.80))
+
+# ==============================================================================
+# TORSO (service uniform jacket w/ khaki rank tabs)
+# ==============================================================================
+_pelvis = (
+    loft([
+        (0.66, oval(0.210, 0.144, 14)),
+        (0.80, oval(0.194, 0.130, 14)),
+        (0.94, oval(0.160, 0.110, 14)),
+    ])
+    | m_coat()
+)
+
+_chest = (
+    loft([
+        (0.92, oval(0.155, 0.108, 14)),
+        (1.08, oval(0.174, 0.118, 14)),
+        (1.24, oval(0.200, 0.126, 14)),
+        (1.36, oval(0.204, 0.114, 14)),
+        (1.42, oval(0.138, 0.086, 12)),
+    ])
+    | m_coat()
+)
+
+_collar = cyl(0.078, 0.058, segs=12, axis=z, at=(0, 0, 1.434)) | m_coat()
+
+_belt = (
+    cyl(0.164, 0.046, segs=14, axis=z) | scale(1.02, 0.72, 1.0) | move(0, 0, 0.945) | m_belt()
+    | add(box(0.062, 0.024, 0.050) | bevel("all", 0.004, segs=1) | move(0, 0.116, 0.945) | m_brass())
+)
+
+_buttons = union([
+    cyl(0.010, 0.016, segs=8, axis=y, at=(0.0, 0.118 + row * 0.004, 1.02 + row * 0.085))
+    for row in range(4)
+]) | m_gold()
+
+_tab_r = box(0.098, 0.056, 0.018) | bevel("all", 0.003, segs=1) | rot(0, 10, 0) | move(0.166, 0.0, 1.396) | m_khaki()
+_tab_l = _tab_r | mirror("x")
+
+torso_pivot = (
+    _pelvis
+    | add(_chest)
+    | add(_collar)
+    | add(_belt)
+    | add(_buttons)
+    | add(_tab_r)
+    | add(_tab_l)
+    | pivot((0.0, 0.0, 0.86))
+)
+
+# ==============================================================================
+# HEAD & CAP (tilted downward ~22 deg reading chart)
+# ==============================================================================
+_neck = cyl(0.056, 0.078, segs=10, axis=z, at=(0, 0, 1.455)) | m_skin()
+_head_raw = (
+    sphere(0.106, segs=14, rings=10) | scale(0.92, 1.00, 1.12) | move(0, 0.006, 0.125) | m_skin()
+    | add(box(0.024, 0.036, 0.038) | bevel("all", 0.005, segs=1) | move(0, 0.106, 0.112) | m_skin())
+    | add(cyl(0.018, 0.018, segs=8, axis=x, at=(0.096, -0.005, 0.118)) | m_skin())
+    | add(cyl(0.018, 0.018, segs=8, axis=x, at=(-0.096, -0.005, 0.118)) | m_skin())
+    | add(sphere(0.096, segs=12, rings=8) | scale(0.92, 0.85, 0.90) | move(0, -0.022, 0.142) | m_hair())
+    | add(cyl(0.112, 0.042, segs=16, axis=z, at=(0, 0.004, 0.195)) | m_navy())
+    | add(loft([
+        (0.212, oval(0.114, 0.120, 16)),
+        (0.246, oval(0.132, 0.140, 16)),
+        (0.272, oval(0.118, 0.126, 16)),
+        (0.280, oval(0.062, 0.068, 12)),
+    ]) | move(0, 0.004, 0.0) | m_coat())
+    | add(cyl(0.104, 0.014, segs=14, axis=z) | scale(1.02, 0.90, 1.0) | rot(14, 0, 0) | move(0, 0.088, 0.172) | m_boot())
+    | add(cyl(0.018, 0.016, segs=10, axis=y, at=(0, 0.118, 0.208)) | m_gold())
+)
+
+head_pivot = (
+    _neck
+    | add(_head_raw | rot(-22, 0, 0) | move(0, 0, 1.44))
+    | pivot((0.0, 0.0, 1.44))
+)
+
+# ==============================================================================
+# ARMS (holding open rolled chart in front of chest)
+# ==============================================================================
+def make_chart_arm(sx) = (
+    sphere(0.060, segs=10, rings=8) | move(sx * 0.218, 0.0, 1.355) | m_coat()
+    # Upper arm angled down and slightly forward
+    | add(cyl(0.052, 0.27, segs=10, axis=z) | rot(18, -sx * 8, 0) | move(sx * 0.232, 0.042, 1.230) | m_coat())
+    | add(sphere(0.046, segs=8, rings=6) | move(sx * 0.244, 0.085, 1.112) | m_coat())
+    # Forearm angled forward and slightly up to grip chart roll
+    | add(cyl(0.044, 0.26, segs=10, axis=y) | rot(18, 0, sx * 10) | move(sx * 0.220, 0.205, 1.152) | m_coat())
+    | add(torus(0.045, 0.005, segs=10, rings=6) | rot(108, 0, sx * 10) | move(sx * 0.208, 0.280, 1.176) | m_gold())
+    # Hand gripping rolled chart edge
+    | add(sphere(0.036, segs=10, rings=8) | scale(0.82, 1.15, 0.90) | move(sx * 0.194, 0.335, 1.192) | m_skin())
+)
+
+arm_right = make_chart_arm( 1) | pivot(( 0.215, 0.0, 1.37))
+arm_left  = make_chart_arm(-1) | pivot((-0.215, 0.0, 1.37))
+
+# ==============================================================================
+# PROP: OPEN ROLLED NAVAL CHART / MAP (tilted toward officer's face)
+# ==============================================================================
+_chart_local = (
+    # Main parchment sheet
+    box(0.380, 0.280, 0.010) | bevel("all", 0.002, segs=1) | m_chart()
+    # Left & right rolled cylinder edges
+    | add(cyl(0.022, 0.292, segs=12, axis=y, at=(-0.195, 0.0, 0.016)) | m_chart())
+    | add(cyl(0.022, 0.292, segs=12, axis=y, at=( 0.195, 0.0, 0.016)) | m_chart())
+    # Subtle dark ink nautical map grid / island contour accents on top face
+    | add(box(0.300, 0.008, 0.004) | move(0.0,  0.045, 0.007) | m_chart_ink())
+    | add(box(0.300, 0.008, 0.004) | move(0.0, -0.045, 0.007) | m_chart_ink())
+    | add(box(0.008, 0.210, 0.004) | move(-0.075, 0.0, 0.007) | m_chart_ink())
+    | add(box(0.008, 0.210, 0.004) | move( 0.075, 0.0, 0.007) | m_chart_ink())
+    | add(cyl(0.024, 0.004, segs=10, axis=z, at=(0.015, 0.010, 0.007)) | m_chart_ink())
+)
+
+prop_chart = (
+    _chart_local
+    | rot(28, 0, 0)
+    | move(0.0, 0.335, 1.202)
+    | pivot((0.0, 0.335, 1.202))
+)

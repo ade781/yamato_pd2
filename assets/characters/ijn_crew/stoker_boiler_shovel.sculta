@@ -1,0 +1,125 @@
+# ==============================================================================
+# IJN Boiler-Room Stoker — Dark Singlet, Cap w/ Goggles & Steel Coal Shovel
+# ~1.72m tall | Z-up, +Y forward, grounded at z=0.0
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right,
+#                              leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("stoker_skin",     color=(0.76, 0.58, 0.45), metallic=0.0,  roughness=0.64)
+def m_soot(g)      = g | mat("soot_smudge",     color=(0.20, 0.18, 0.16), metallic=0.04, roughness=0.92)
+def m_singlet(g)   = g | mat("singlet_dark",    color=(0.13, 0.14, 0.16), metallic=0.02, roughness=0.88)
+def m_pants(g)     = g | mat("dungaree_navy",   color=(0.14, 0.17, 0.21), metallic=0.04, roughness=0.86)
+def m_cap(g)       = g | mat("work_cap_dark",   color=(0.15, 0.16, 0.18), metallic=0.02, roughness=0.84)
+def m_towel(g)     = g | mat("sweat_rag",       color=(0.74, 0.71, 0.64), metallic=0.0,  roughness=0.90)
+def m_leather(g)   = g | mat("heavy_leather",   color=(0.14, 0.10, 0.08), metallic=0.08, roughness=0.52)
+def m_brass(g)     = g | mat("naval_brass",     color=(0.78, 0.60, 0.24), metallic=0.86, roughness=0.32)
+def m_steel(g)     = g | mat("shovel_steel",    color=(0.44, 0.46, 0.49), metallic=0.82, roughness=0.40)
+def m_glass(g)     = g | mat("bridge_glass_dark", color=(0.08, 0.14, 0.18), metallic=0.22, roughness=0.14)
+def m_wood(g)      = g | mat("wood_timber",     color=(0.46, 0.30, 0.17), metallic=0.0,  roughness=0.72)
+def m_coal(g)      = g | mat("coal_black",      color=(0.06, 0.06, 0.07), metallic=0.16, roughness=0.70)
+def m_eye(g)       = g | mat("eye_dark",        color=(0.06, 0.05, 0.05), metallic=0.08, roughness=0.25)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (joint at neck base: 0, 0, 1.42)
+# ==============================================================================
+_neck = cyl(0.062, 0.095, segs=14, axis="z") | move(0, 0, 1.435) | m_skin() | smooth(36)
+_head = sphere(0.116, segs=18) | scale(0.93, 0.99, 1.07) | move(0, 0.004, 1.562) | m_skin() | smooth(38)
+_nose = box(0.032, 0.044, 0.048) | bevel("all", 0.012, 2) | move(0, 0.104, 1.552) | m_skin()
+_ear_l = sphere(0.025, segs=10) | scale(0.55, 0.85, 1.12) | move(-0.104, 0, 1.560) | m_skin()
+_ear_r = _ear_l | mirror("x")
+_eye_l = sphere(0.012, segs=8) | move(-0.039, 0.098, 1.578) | m_eye()
+_eye_r = _eye_l | mirror("x")
+_brow_l = box(0.038, 0.014, 0.012) | rot(0, 8, 0) | move(-0.041, 0.102, 1.602) | m_soot()
+_brow_r = box(0.038, 0.014, 0.012) | rot(0, -8, 0) | move(0.041, 0.102, 1.602) | m_soot()
+_cheek_soot = box(0.044, 0.014, 0.026) | bevel("all", 0.005, 1) | rot(0, 0, 18) | move(0.056, 0.090, 1.540) | m_soot()
+
+# Dark IJN boiler utility cap with short visor + brass goggles on forehead
+_cap_crown = revolve([
+    (0.0,   0.0),
+    (0.118, 0.0),
+    (0.124, 0.040),
+    (0.116, 0.085),
+    (0.072, 0.104),
+    (0.0,   0.108),
+], segs=20) | move(0, -0.006, 1.622) | m_cap() | smooth(34)
+_cap_bill = box(0.155, 0.092, 0.018) | bevel("all", 0.006, 1) | rot(10, 0, 0) | move(0, 0.110, 1.630) | m_cap()
+_goggle_strap = torus(0.120, 0.011, segs=22, rings=6) | move(0, -0.004, 1.664) | m_leather()
+_gog_l = cyl(0.030, 0.034, segs=14, axis="y") | move(-0.038, 0.118, 1.668) | m_brass()
+_gog_r = _gog_l | mirror("x")
+_lens_l = cyl(0.022, 0.010, segs=12, axis="y") | move(-0.038, 0.132, 1.668) | m_glass()
+_lens_r = _lens_l | mirror("x")
+
+head_pivot = add([
+    _neck, _head, _nose, _ear_l, _ear_r, _eye_l, _eye_r,
+    _brow_l, _brow_r, _cheek_soot,
+    _cap_crown, _cap_bill, _goggle_strap, _gog_l, _gog_r, _lens_l, _lens_r
+]) | pivot((0, 0, 1.42))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (joint at waist/pelvis: 0, 0, 0.84)
+# ==============================================================================
+_pelvis = box(0.32, 0.21, 0.17) | bevel("all", 0.042, 2) | move(0, 0, 0.885) | m_pants()
+# Muscular singlet torso (dark tank top with bare shoulder/collarbone upper edge)
+_torso_main = box(0.37, 0.225, 0.38) | bevel("all", 0.052, 2) | move(0, 0, 1.150) | m_singlet()
+_upper_chest = box(0.36, 0.20, 0.12) | bevel("all", 0.040, 2) | move(0, 0, 1.355) | m_skin()
+_strap_l = box(0.068, 0.212, 0.11) | bevel("all", 0.018, 1) | move(-0.118, 0.0, 1.365) | m_singlet()
+_strap_r = _strap_l | mirror("x")
+
+# Sweaty rag towel draped around neck
+_rag_ring = torus(0.086, 0.022, segs=18, rings=8) | move(0, 0.008, 1.402) | m_towel() | smooth(30)
+_rag_l = box(0.048, 0.024, 0.16) | bevel("all", 0.009, 1) | rot(10, 8, 0) | move(-0.072, 0.114, 1.320) | m_towel()
+_rag_r = box(0.048, 0.024, 0.12) | bevel("all", 0.009, 1) | rot(10, -8, 0) | move(0.072, 0.114, 1.340) | m_towel()
+
+# Heavy work belt + brass buckle + tool pouch
+_belt = box(0.35, 0.24, 0.052) | bevel("all", 0.012, 1) | move(0, 0, 0.960) | m_leather()
+_buckle = box(0.068, 0.026, 0.062) | bevel("all", 0.006, 1) | move(0, 0.122, 0.960) | m_brass()
+_pouch = box(0.085, 0.055, 0.105) | bevel("all", 0.010, 1) | move(-0.185, 0.015, 0.910) | m_leather()
+
+torso_pivot = add([
+    _pelvis, _torso_main, _upper_chest, _strap_l, _strap_r,
+    _rag_ring, _rag_l, _rag_r, _belt, _buckle, _pouch
+]) | pivot((0, 0, 0.84))
+
+# ==============================================================================
+# 3. ARM_LEFT (shoulder pivot: -0.235, 0, 1.33) — Bare muscular arm poised forward
+# ==============================================================================
+_l_deltoid = sphere(0.072, segs=12) | move(-0.232, 0, 1.33) | m_skin() | smooth(30)
+_l_upper = cyl(0.056, 0.24, segs=12, axis="z") | rot(16, 8, 0) | move(-0.252, 0.032, 1.22) | m_skin() | smooth(30)
+_l_fore = cyl(0.048, 0.26, segs=12, axis="z") | rot(44, 6, 0) | move(-0.264, 0.135, 1.07) | m_skin() | smooth(30)
+_l_glove = box(0.078, 0.095, 0.085) | bevel("all", 0.022, 2) | move(-0.272, 0.225, 0.98) | m_leather()
+
+arm_left = add([_l_deltoid, _l_upper, _l_fore, _l_glove]) | pivot((-0.235, 0, 1.33))
+
+# ==============================================================================
+# 4. ARM_RIGHT (shoulder pivot: +0.235, 0, 1.33) — Holding steel coal shovel
+# ==============================================================================
+_r_deltoid = sphere(0.072, segs=12) | move(0.232, 0, 1.33) | m_skin() | smooth(30)
+_r_upper = cyl(0.056, 0.24, segs=12, axis="z") | rot(14, -8, 0) | move(0.250, 0.028, 1.22) | m_skin() | smooth(30)
+_r_fore = cyl(0.048, 0.26, segs=12, axis="z") | rot(38, -4, 0) | move(0.262, 0.118, 1.06) | m_skin() | smooth(30)
+_r_glove = box(0.080, 0.098, 0.088) | bevel("all", 0.022, 2) | move(0.266, 0.195, 0.96) | m_leather()
+
+# Steel coal shovel built in local space then tilted smoothly into right hand
+_shovel = add([
+    cyl(0.017, 0.96, segs=10, axis="z") | move(0, 0, -0.09) | m_wood() | smooth(24),
+    box(0.018, 0.024, 0.085) | move(-0.038, 0, 0.415) | m_steel(),
+    box(0.018, 0.024, 0.085) | move(0.038, 0, 0.415) | m_steel(),
+    cyl(0.016, 0.096, segs=10, axis="x") | move(0, 0, 0.455) | m_wood(),
+    cyl(0.025, 0.115, segs=10, axis="z") | move(0, 0, -0.56) | m_steel(),
+    box(0.22, 0.022, 0.25) | bevel("all", 0.008, 1) | rot(-8, 0, 0) | move(0, 0.018, -0.71) | m_steel(),
+    box(0.018, 0.042, 0.23) | rot(-8, 0, 0) | move(-0.102, 0.028, -0.71) | m_steel(),
+    box(0.018, 0.042, 0.23) | rot(-8, 0, 0) | move(0.102, 0.028, -0.71) | m_steel(),
+    sphere(0.060, segs=10) | scale(1.22, 0.65, 0.85) | rot(-8, 0, 0) | move(0, 0.046, -0.72) | m_coal(),
+]) | rot(18, 0, 0) | move(0.266, 0.195, 0.96)
+
+arm_right = add([
+    _r_deltoid, _r_upper, _r_fore, _r_glove, _shovel
+]) | pivot((0.235, 0, 1.33))
+
+# ==============================================================================
+# 5. LEG_LEFT & LEG_RIGHT (hip pivots: ±0.105, 0, 0.84) — boots at z = 0.0
+# ==============================================================================
+def make_leg(sx) = add([cyl(0.088, 0.42, segs=14, axis="z") | move(sx * 0.108, 0, 0.640) | m_pants() | smooth(30), box(0.102, 0.042, 0.112) | bevel("all", 0.016, 1) | move(sx * 0.108, 0.072, 0.440) | m_soot(), cyl(0.076, 0.34, segs=14, axis="z") | move(sx * 0.108, -0.004, 0.275) | m_pants() | smooth(30), cyl(0.072, 0.12, segs=12, axis="z") | move(sx * 0.108, 0.0, 0.115) | m_leather(), box(0.124, 0.245, 0.095) | bevel("all", 0.022, 2) | move(sx * 0.108, 0.048, 0.052) | m_leather(), box(0.128, 0.252, 0.024) | bevel("all", 0.006, 1) | move(sx * 0.108, 0.048, 0.012) | m_soot()]) | pivot((sx * 0.105, 0, 0.84))
+
+leg_left = make_leg(-1)
+leg_right = make_leg(1)

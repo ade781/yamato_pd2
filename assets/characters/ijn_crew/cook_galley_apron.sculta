@@ -1,0 +1,146 @@
+# ==============================================================================
+# IJN Ship Galley Cook — White Apron, Pleated Chef Toque & Wooden Ladle
+# ~1.72m head height (~1.90m w/ toque) | Z-up, +Y forward, grounded at z=0.0
+# Articulated top-level nodes: head_pivot, torso_pivot, arm_left, arm_right,
+#                              leg_left, leg_right
+# ==============================================================================
+
+# --- Materials ---
+def m_skin(g)      = g | mat("cook_skin",       color=(0.82, 0.65, 0.52), metallic=0.0,  roughness=0.68)
+def m_hair(g)      = g | mat("cook_hair",       color=(0.09, 0.08, 0.07), metallic=0.04, roughness=0.78)
+def m_white(g)     = g | mat("apron_white",     color=(0.91, 0.90, 0.87), metallic=0.0,  roughness=0.80)
+def m_white_dim(g) = g | mat("apron_shade",     color=(0.80, 0.79, 0.76), metallic=0.0,  roughness=0.84)
+def m_navy(g)      = g | mat("ijn_navy_cloth",  color=(0.12, 0.16, 0.24), metallic=0.02, roughness=0.82)
+def m_leather(g)   = g | mat("shoe_leather",    color=(0.11, 0.09, 0.08), metallic=0.08, roughness=0.45)
+def m_wood(g)      = g | mat("wood_timber",     color=(0.56, 0.37, 0.20), metallic=0.0,  roughness=0.68)
+def m_wood_dk(g)   = g | mat("wood_handle_dk",  color=(0.40, 0.25, 0.13), metallic=0.0,  roughness=0.72)
+def m_steel(g)     = g | mat("steel_utensil",   color=(0.66, 0.69, 0.72), metallic=0.84, roughness=0.30)
+def m_towel(g)     = g | mat("galley_towel",    color=(0.76, 0.26, 0.22), metallic=0.0,  roughness=0.86)
+def m_eye(g)       = g | mat("eye_dark",        color=(0.06, 0.05, 0.05), metallic=0.08, roughness=0.25)
+
+# ==============================================================================
+# 1. HEAD_PIVOT (joint at neck base: 0, 0, 1.42)
+# ==============================================================================
+_neck = cyl(0.058, 0.095, segs=14, axis="z") | move(0, 0, 1.435) | m_skin() | smooth(36)
+_head = sphere(0.118, segs=18) | scale(0.92, 0.98, 1.08) | move(0, 0.005, 1.565) | m_skin() | smooth(38)
+_nose = box(0.032, 0.044, 0.048) | bevel("all", 0.012, 2) | move(0, 0.105, 1.555) | m_skin()
+_ear_l = sphere(0.026, segs=10) | scale(0.55, 0.85, 1.15) | move(-0.105, 0.0, 1.562) | m_skin()
+_ear_r = _ear_l | mirror("x")
+_eye_l = sphere(0.012, segs=8) | move(-0.040, 0.100, 1.582) | m_eye()
+_eye_r = _eye_l | mirror("x")
+_brow_l = box(0.038, 0.014, 0.010) | rot(0, -6, 0) | move(-0.042, 0.104, 1.608) | m_hair()
+_brow_r = box(0.038, 0.014, 0.010) | rot(0, 6, 0) | move(0.042, 0.104, 1.608) | m_hair()
+_stache = box(0.068, 0.018, 0.014) | bevel("all", 0.004, 1) | move(0, 0.106, 1.520) | m_hair()
+_hair_back = sphere(0.114, segs=14) | scale(0.94, 0.82, 0.80) | move(0, -0.026, 1.592) | m_hair() | smooth(30)
+
+# Tall chef toque hat (headband + pleated billowing crown)
+_toque_band = revolve([
+    (0.0,   0.0),
+    (0.116, 0.0),
+    (0.120, 0.075),
+    (0.116, 0.092),
+    (0.0,   0.092),
+], segs=22) | move(0, -0.006, 1.640) | m_white_dim() | smooth(30)
+
+_toque_puff = revolve([
+    (0.0,   0.0),
+    (0.116, 0.0),
+    (0.145, 0.045),
+    (0.156, 0.105),
+    (0.132, 0.158),
+    (0.072, 0.184),
+    (0.0,   0.188),
+], segs=22) | move(0, -0.008, 1.720) | m_white() | smooth(40)
+
+_toque_pleats = [
+    box(0.022, 0.024, 0.115) | bevel("all", 0.006, 1) | move(0, 0.138, 0.075) | rot(0, 0, i * 45) | move(0, -0.008, 1.718) | m_white_dim()
+    for i in range(8)
+]
+
+head_pivot = add([
+    _neck, _head, _nose, _ear_l, _ear_r, _eye_l, _eye_r,
+    _brow_l, _brow_r, _stache, _hair_back,
+    _toque_band, _toque_puff
+] + _toque_pleats) | pivot((0, 0, 1.42))
+
+# ==============================================================================
+# 2. TORSO_PIVOT (joint at waist/pelvis: 0, 0, 0.84)
+# ==============================================================================
+_pelvis = box(0.32, 0.21, 0.17) | bevel("all", 0.042, 2) | move(0, 0, 0.885) | m_navy()
+_chest = box(0.38, 0.23, 0.45) | bevel("all", 0.055, 2) | move(0, 0.0, 1.195) | m_white()
+_belly = sphere(0.175, segs=16) | scale(1.02, 0.82, 0.92) | move(0, 0.068, 1.055) | m_white() | smooth(34)
+
+# Double-breasted cook jacket buttons
+_btn_l = [cyl(0.011, 0.014, segs=10, axis="y") | move(-0.048, 0.122, 1.18 + i * 0.068) | m_white_dim() for i in range(3)]
+_btn_r = [cyl(0.011, 0.014, segs=10, axis="y") | move(0.048, 0.122, 1.18 + i * 0.068) | m_white_dim() for i in range(3)]
+
+# Navy neckerchief around collar
+_scarf_ring = torus(0.088, 0.022, segs=20, rings=10) | move(0, 0.008, 1.402) | m_navy() | smooth(36)
+_scarf_tail = box(0.065, 0.030, 0.10) | bevel("all", 0.009, 1) | rot(18, 0, 0) | move(0, 0.108, 1.355) | m_navy()
+
+# Crisp white galley apron: bib + waist sash + long front skirt + rear bow
+_apron_bib = box(0.24, 0.036, 0.28) | bevel("all", 0.010, 1) | move(0, 0.132, 1.215) | m_white()
+_apron_strap_l = box(0.028, 0.15, 0.016) | rot(20, 0, 0) | move(-0.095, 0.065, 1.372) | m_white_dim()
+_apron_strap_r = _apron_strap_l | mirror("x")
+_apron_sash = box(0.36, 0.26, 0.048) | bevel("all", 0.014, 2) | move(0, 0.015, 0.990) | m_white_dim()
+_apron_skirt = loft([
+    (0.00, [(-0.165, -0.025), (0.165, -0.025), (0.175, 0.018), (-0.175, 0.018)]),
+    (0.36, [(-0.172, -0.024), (0.172, -0.024), (0.180, 0.018), (-0.180, 0.018)]),
+    (0.56, [(-0.160, -0.020), (0.160, -0.020), (0.168, 0.016), (-0.168, 0.016)]),
+]) | rot(180, 0, 0) | move(0, 0.140, 0.995) | m_white()
+
+# Side towel tucked in waist sash
+_towel = box(0.046, 0.088, 0.24) | bevel("all", 0.012, 1) | rot(0, -10, 0) | move(-0.192, 0.032, 0.885) | m_towel()
+_towel_stripe = box(0.050, 0.092, 0.022) | rot(0, -10, 0) | move(-0.204, 0.032, 0.790) | m_white()
+
+# Rear apron tie bow
+_bow_knot = box(0.056, 0.042, 0.042) | bevel("all", 0.012, 1) | move(0, -0.128, 0.990) | m_white_dim()
+_bow_l = box(0.090, 0.026, 0.048) | bevel("all", 0.008, 1) | rot(0, 22, -14) | move(-0.062, -0.132, 0.985) | m_white()
+_bow_r = box(0.090, 0.026, 0.048) | bevel("all", 0.008, 1) | rot(0, -22, 14) | move(0.062, -0.132, 0.985) | m_white()
+_pocket = box(0.11, 0.024, 0.11) | bevel("all", 0.006, 1) | move(0.068, 0.158, 0.880) | m_white_dim()
+
+torso_pivot = add([
+    _pelvis, _chest, _belly, _scarf_ring, _scarf_tail,
+    _apron_bib, _apron_strap_l, _apron_strap_r, _apron_sash, _apron_skirt,
+    _towel, _towel_stripe, _bow_knot, _bow_l, _bow_r, _pocket
+] + _btn_l + _btn_r) | pivot((0, 0, 0.84))
+
+# ==============================================================================
+# 3. ARM_LEFT (shoulder pivot: -0.235, 0, 1.33) — Rolled sleeve + hand poised
+# ==============================================================================
+_l_shoulder = sphere(0.072, segs=12) | move(-0.230, 0, 1.33) | m_white() | smooth(30)
+_l_sleeve = cyl(0.064, 0.20, segs=14, axis="z") | rot(6, 10, 0) | move(-0.252, 0.012, 1.24) | m_white() | smooth(30)
+_l_cuff = torus(0.064, 0.016, segs=16, rings=8) | rot(6, 10, 0) | move(-0.270, 0.022, 1.145) | m_white_dim()
+_l_fore = cyl(0.048, 0.25, segs=12, axis="z") | rot(18, 6, 0) | move(-0.282, 0.060, 1.03) | m_skin() | smooth(30)
+_l_hand = sphere(0.050, segs=12) | scale(0.82, 1.05, 1.12) | move(-0.292, 0.105, 0.905) | m_skin() | smooth(30)
+
+arm_left = add([_l_shoulder, _l_sleeve, _l_cuff, _l_fore, _l_hand]) | pivot((-0.235, 0, 1.33))
+
+# ==============================================================================
+# 4. ARM_RIGHT (shoulder pivot: +0.235, 0, 1.33) — Holding wooden ladle/paddle
+# ==============================================================================
+_r_shoulder = sphere(0.072, segs=12) | move(0.230, 0, 1.33) | m_white() | smooth(30)
+_r_sleeve = cyl(0.064, 0.20, segs=14, axis="z") | rot(14, -10, 0) | move(0.250, 0.025, 1.24) | m_white() | smooth(30)
+_r_cuff = torus(0.064, 0.016, segs=16, rings=8) | rot(14, -10, 0) | move(0.268, 0.052, 1.150) | m_white_dim()
+_r_fore = cyl(0.048, 0.26, segs=12, axis="z") | rot(62, -6, 0) | move(0.278, 0.165, 1.095) | m_skin() | smooth(30)
+_r_hand = sphere(0.050, segs=12) | scale(0.85, 1.08, 1.08) | move(0.282, 0.282, 1.045) | m_skin() | smooth(30)
+
+# Wooden ladle / shamoji rice paddle built in local space then posed inside hand
+_ladle = add([
+    cyl(0.015, 0.56, segs=10, axis="z") | move(0, 0, 0.14) | m_wood_dk() | smooth(24),
+    sphere(0.021, segs=10) | move(0, 0, -0.14) | m_wood_dk(),
+    box(0.115, 0.028, 0.165) | bevel("all", 0.012, 2) | move(0, 0, 0.46) | m_wood(),
+    torus(0.044, 0.010, segs=14, rings=6) | rot(90, 0, 0) | move(0, 0.010, 0.46) | m_wood_dk(),
+]) | rot(-26, 0, 0) | move(0.282, 0.282, 1.045)
+
+arm_right = add([
+    _r_shoulder, _r_sleeve, _r_cuff, _r_fore, _r_hand, _ladle
+]) | pivot((0.235, 0, 1.33))
+
+# ==============================================================================
+# 5. LEG_LEFT & LEG_RIGHT (hip pivots: ±0.105, 0, 0.84) — soles at z = 0.0
+# ==============================================================================
+def make_leg(sx) = add([cyl(0.088, 0.42, segs=14, axis="z") | move(sx * 0.108, 0, 0.640) | m_navy() | smooth(30), sphere(0.084, segs=12) | move(sx * 0.108, 0.008, 0.440) | m_navy() | smooth(30), cyl(0.072, 0.36, segs=14, axis="z") | move(sx * 0.108, -0.004, 0.265) | m_navy() | smooth(30), cyl(0.064, 0.07, segs=12, axis="z") | move(sx * 0.108, 0.0, 0.095) | m_leather(), box(0.118, 0.235, 0.086) | bevel("all", 0.022, 2) | move(sx * 0.108, 0.045, 0.048) | m_leather(), box(0.122, 0.242, 0.024) | bevel("all", 0.006, 1) | move(sx * 0.108, 0.046, 0.012) | m_wood_dk()]) | pivot((sx * 0.105, 0, 0.84))
+
+leg_left = make_leg(-1)
+leg_right = make_leg(1)
