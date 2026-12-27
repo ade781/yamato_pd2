@@ -229,7 +229,7 @@
 ---
 
 ## Fase 18 — Submarine Base & Undersea Warfare *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `IN_PROGRESS (2026-12-27T13:01Z)`
 - **Folder:** `assets/props/sub_base/`
 - **Node Animasi Wajib:** `yaw_pivot`, `hatch_lid`, `door_hinge`, `crane_boom`, `propeller`, `rudder`, `wheel_fl/fr/rl/rr`.
 - **Aset (10 grup × 5):**
@@ -343,4 +343,4 @@
 | `2026-12-27T11:56Z` | Fase 14 | `50/50 OK` | 50 rintangan laut, ranjau, ponton & properti pantai `assets/props/sea_obstacles/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `7fb2b41` |
 | `2026-12-27T12:15Z` | Fase 15 | `50/50 OK` | 50 infrastruktur berat galangan & drydock `assets/shipyard_heavy/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `977128d` |
 | `2026-12-27T12:38Z` | Fase 16 | `50/50 OK` | 50 aset amunisi, peluru, torpedo & bom laut `assets/props/naval_ordnance/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3623b07` |
-| `2026-12-27T12:58Z` | Fase 17 | `50/50 OK` | 50 peralatan hanggar & dek terbang `assets/props/carrier_deck/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-17` |
+| `2026-12-27T12:58Z` | Fase 17 | `50/50 OK` | 50 peralatan hanggar & dek terbang `assets/props/carrier_deck/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `2d0818d` |

@@ -1,0 +1,142 @@
+# Ventilation Blower Drum (Submarine Hull Ventilation Unit)
+# Cylindrical hull blower fan on welded steel skid with front intake bellmouth
+# Grounded at z=0.0, +Y forward (air intake faces +Y)
+# Animation node: propeller (6-blade impeller spinning about Y axis)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+brass_col  = (0.76, 0.58, 0.25)
+blade_col  = (0.52, 0.54, 0.56)
+
+def m_kure(m)  = m | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.48)
+def m_armor(m) = m | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+def m_iron(m)  = m | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+def m_brass(m) = m | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+def m_blade(m) = m | mat("steel_machined", color=blade_col, metallic=0.82, roughness=0.34)
+
+# Drum centerline height
+cz = 0.60
+
+# Base skid and mounting bolts grounded at z=0.0
+_skid_rails = [
+    box(0.11, 1.06, 0.08, at=(sx * 0.36, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_cross_bars = [
+    box(0.84, 0.10, 0.06, at=(0.0, sy * 0.38, 0.04))
+    for sy in [-1, 1]
+]
+_base_plate = box(0.88, 1.10, 0.032, at=(0.0, 0.0, 0.016)) | bevel("all", 0.005, segs=1)
+_bolt_pts = [
+    (-0.39, -0.49), (0.39, -0.49),
+    (-0.39,  0.00), (0.39,  0.00),
+    (-0.39,  0.49), (0.39,  0.49),
+]
+_bolts = [cyl(0.022, 0.028, segs=6, z0=0.032, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+
+# Two curved saddle pedestals supporting the blower drum
+_saddles = [
+    box(0.76, 0.08, 0.34, at=(0.0, sy * 0.28, 0.25)) | bevel("all", 0.006, segs=1)
+    for sy in [-1, 1]
+]
+_gussets = [
+    box(0.05, 0.22, 0.24, at=(sx * 0.31, sy * 0.28, 0.20))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+base_skid = (
+    _base_plate
+    | add(_skid_rails)
+    | add(_cross_bars)
+    | add(_saddles)
+    | add(_gussets)
+    | add(_bolts)
+    | m_armor()
+    | align_z0()
+)
+
+# Main cylindrical blower housing with hollow intake cavity (revolved thick-walled shell)
+_drum_body = (
+    cyl(0.41, 0.70, segs=32, axis="y", at=(0.0, -0.04, cz))
+    | add(torus(0.365, 0.055, segs=32, rings=12) | rot(90, 0, 0) | move(0.0, 0.36, cz))
+)
+_intake_recess = cyl(0.34, 0.025, segs=32, axis="y", at=(0.0, 0.322, cz))
+_drum_ribs = [
+    torus(0.422, 0.018, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, ry, cz)
+    for ry in [-0.28, 0.0, 0.28]
+]
+# Rear discharge flange
+_rear_flange = (
+    cyl(0.47, 0.045, segs=32, axis="y", at=(0.0, -0.405, cz))
+    | add(cyl(0.37, 0.08, segs=24, axis="y", at=(0.0, -0.46, cz)))
+)
+_rear_bolts = [
+    cyl(0.016, 0.028, segs=6) | rot(90, 0, 0) | move(0.44 * cos(a * 0.5235988), -0.435, cz + 0.44 * sin(a * 0.5235988))
+    for a in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+]
+# Front intake flange & flared bellmouth facing +Y
+_front_flange = torus(0.425, 0.042, segs=32, rings=12) | rot(90, 0, 0) | move(0.0, 0.405, cz)
+_front_bolts = [
+    cyl(0.016, 0.028, segs=6) | rot(90, 0, 0) | move(0.44 * cos(a * 0.5235988), 0.445, cz + 0.44 * sin(a * 0.5235988))
+    for a in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+]
+# Hollow bellmouth ring built from torus + frustum collar
+_bellmouth = (
+    torus(0.415, 0.042, segs=32, rings=12) | rot(90, 0, 0) | move(0.0, 0.47, cz)
+)
+# Top lifting eye lug
+_lift_lug = (
+    box(0.04, 0.14, 0.11, at=(0.0, 0.0, cz + 0.44))
+    | add(torus(0.045, 0.016, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, 0.0, cz + 0.51))
+)
+
+drum_housing = (
+    _drum_body
+    | add(_drum_ribs)
+    | add(_rear_flange)
+    | add(_front_flange)
+    | add(_bellmouth)
+    | add(_lift_lug)
+    | m_kure()
+)
+
+# Protective concentric guard rings + crossbars on front intake (+Y)
+_guard = (
+    torus(0.32, 0.008, segs=24, rings=8) | rot(90, 0, 0) | move(0.0, 0.495, cz)
+    | add(torus(0.20, 0.008, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.495, cz))
+    | add(box(0.80, 0.014, 0.016, at=(0.0, 0.495, cz)))
+    | add(box(0.016, 0.014, 0.80, at=(0.0, 0.495, cz)))
+    | add(_front_bolts)
+    | add(_rear_bolts)
+)
+
+# Side electrical terminal box & armored conduit
+_jbox = (
+    box(0.14, 0.22, 0.18, at=(0.45, -0.05, cz + 0.04)) | bevel("all", 0.008, segs=1)
+    | add(cyl(0.022, 0.24, segs=12, at=(0.45, -0.05, cz - 0.16)))
+)
+
+iron_fittings = _guard | add(_jbox) | add(_intake_recess) | m_iron()
+
+# Brass manufacturer nameplate & oil sight cap
+brass_trim = (
+    box(0.018, 0.18, 0.09, at=(-0.415, 0.0, cz + 0.08))
+    | add(cyl(0.024, 0.04, segs=12, at=(0.0, -0.34, cz + 0.42)))
+    | m_brass()
+)
+
+# Separate animation node: propeller impeller inside intake (axis=y)
+_hub = (
+    cyl(0.10, 0.20, segs=20, axis="y", at=(0.0, 0.36, cz))
+    | add(sphere(0.10, segs=16, rings=10) | move(0.0, 0.44, cz))
+)
+_blades = [
+    box(0.022, 0.085, 0.27)
+    | rot(0, 28, 0)
+    | move(0.0, 0.40, 0.205)
+    | rot(0, a * 60, 0)
+    | move(0.0, 0.0, cz)
+    for a in [0, 1, 2, 3, 4, 5]
+]
+propeller = _hub | add(_blades) | m_blade()

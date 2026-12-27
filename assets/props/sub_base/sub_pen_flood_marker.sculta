@@ -1,0 +1,72 @@
+# Submarine Pen Concrete Wall Water-Level Flood Marker Gauge Board
+# Grounded at z=0.0, facing +Y (scale face points toward +Y)
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.13), metallic=0.40, roughness=0.58)
+def m_enamel(g)   = g | mat("gauge_enamel_cream", color=(0.86, 0.84, 0.77), metallic=0.04, roughness=0.36)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.15, 0.12), metallic=0.12, roughness=0.55)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.26)
+
+# 1. Grounded concrete quay backing buttress (z=0.0 -> 3.40m)
+_footing = box(1.18, 0.74, 0.26, at=(0.0, -0.14, 0.13)) | bevel("all", 0.025, segs=1)
+_wall_pier = box(0.92, 0.50, 3.08, at=(0.0, -0.22, 1.74)) | bevel("all", 0.025, segs=1)
+_back_rib_l = box(0.16, 0.12, 2.98, at=(-0.28, -0.46, 1.74)) | bevel("all", 0.015, segs=1)
+_back_rib_r = box(0.16, 0.12, 2.98, at=( 0.28, -0.46, 1.74)) | bevel("all", 0.015, segs=1)
+_cap_slab = box(1.04, 0.62, 0.16, at=(0.0, -0.22, 3.34)) | bevel("all", 0.02, segs=1)
+concrete_backing = _footing | add(_wall_pier) | add(_back_rib_l) | add(_back_rib_r) | add(_cap_slab) | m_concrete()
+
+# 2. Heavy steel gauge frame, side guard rails & top drip hood
+_back_plate = box(0.68, 0.06, 2.98, at=(0.0, 0.05, 1.74)) | bevel("all", 0.01, segs=1)
+_frame_l = box(0.065, 0.10, 3.04, at=(-0.34, 0.075, 1.74)) | bevel("all", 0.008, segs=1)
+_frame_r = box(0.065, 0.10, 3.04, at=( 0.34, 0.075, 1.74)) | bevel("all", 0.008, segs=1)
+_frame_b = box(0.75, 0.11, 0.08, at=(0.0, 0.08, 0.25)) | bevel("all", 0.008, segs=1)
+_frame_t = box(0.78, 0.16, 0.08, at=(0.0, 0.105, 3.24)) | bevel("all", 0.01, segs=1)
+_drip_hood = box(0.80, 0.20, 0.04) | rot(18, 0, 0) | move(0.0, 0.14, 3.28)
+_guard_l = cyl(0.018, 2.86, segs=10, z0=0.31, at=(-0.38, 0.14, 0.0))
+_guard_r = cyl(0.018, 2.86, segs=10, z0=0.31, at=( 0.38, 0.14, 0.0))
+_guard_stays = [
+    box(0.05, 0.09, 0.04, at=(sx * 0.38, 0.09, sz))
+    for sx in [-1, 1] for sz in [0.48, 1.28, 2.08, 2.92]
+]
+steel_frame = (
+    _back_plate | add(_frame_l) | add(_frame_r) | add(_frame_b) | add(_frame_t)
+    | add(_drip_hood) | add(_guard_l) | add(_guard_r) | add(_guard_stays)
+    | m_steel()
+)
+
+# 3. Recessed cream enamel scale plate
+scale_plate = box(0.61, 0.035, 2.92, at=(0.0, 0.092, 1.74)) | m_enamel()
+
+# 4. Raised dark graduation tick bars (major every 0.45m, minor every 0.15m) & center spine
+_major_ticks = [
+    box(0.46, 0.018, 0.036, at=(-0.05, 0.114, 0.40 + i * 0.45))
+    for i in range(6)
+]
+_minor_ticks = [
+    box(0.24, 0.016, 0.020, at=(-0.16, 0.113, 0.55 + i * 0.15))
+    for i in range(17)
+]
+_side_bar_l = box(0.045, 0.018, 2.74, at=(-0.27, 0.113, 1.74))
+_num_blocks = [
+    box(0.10, 0.018, 0.09, at=(0.22, 0.114, 0.40 + i * 0.45))
+    for i in range(6)
+]
+scale_markings = add(_major_ticks) | add(_minor_ticks) | add(_side_bar_l) | add(_num_blocks) | m_dark()
+
+# 5. Oxide-red high-water flood danger band near top of board
+_danger_band = box(0.60, 0.016, 0.42, at=(0.0, 0.111, 2.98))
+_danger_pointer = box(0.28, 0.028, 0.045, at=(0.14, 0.122, 2.77))
+flood_danger_band = _danger_band | add(_danger_pointer) | m_oxide()
+
+# 6. Brass corner bolts & bottom datum plate
+_bolts = [
+    cyl(0.020, 0.032, segs=6, axis=y, at=(bx, 0.125, bz))
+    for bx in [-0.34, 0.34] for bz in [0.40, 1.08, 1.74, 2.42, 3.08]
+]
+_datum_plaque = box(0.32, 0.024, 0.10, at=(0.0, 0.135, 0.25))
+brass_bolts = add(_bolts) | add(_datum_plaque) | m_brass()
+
+assert grounded(concrete_backing, z=0.0), "concrete_backing must sit at z=0.0"

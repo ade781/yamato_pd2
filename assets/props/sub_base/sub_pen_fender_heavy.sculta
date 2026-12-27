@@ -1,0 +1,110 @@
+# ==============================================================================
+# Heavy Submarine Pen Dockside Timber & Rubber Fender (sub_pen_fender_heavy)
+# Massive vertical rubbing timbers, vulcanized rubber shock blocks & steel frame
+# ~2.20m W x 0.90m D x 2.80m H | Z-up, +Y forward (toward sub), grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.40, 0.27, 0.15), metallic=0.04, roughness=0.80)
+def m_rubber(g) = g | mat("boot_topping_dark",  color=(0.10, 0.11, 0.12), metallic=0.08, roughness=0.82)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.16, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.86, roughness=0.34)
+
+# Concrete/steel pen-wall mounting backplate & vertical I-beam steel backing frame
+_back_plate = box(2.16, 0.10, 2.74, at=(0.0, -0.37, 1.39)) | bevel("all", 0.015, segs=1)
+_base_shoe  = box(2.22, 0.88, 0.08, at=(0.0, -0.02, 0.04)) | bevel("all", 0.010, segs=1)
+_top_cap    = box(2.20, 0.82, 0.08, at=(0.0, -0.04, 2.76)) | bevel("all", 0.010, segs=1)
+
+_i_webs = [
+    box(0.08, 0.24, 2.66, at=(x, -0.22, 1.40))
+    for x in [-0.96, -0.48, 0.0, 0.48, 0.96]
+]
+_i_flanges = [
+    box(0.18, 0.04, 2.66, at=(x, -0.10, 1.40))
+    for x in [-0.96, -0.48, 0.0, 0.48, 0.96]
+]
+_side_gussets = [
+    box(0.08, 0.72, 0.14, at=(sx * 1.07, -0.04, z))
+    for sx in [-1, 1] for z in [0.42, 1.38, 2.34]
+]
+_wall_bolts = [
+    cyl(0.028, 0.06, segs=6, axis=y, at=(x, -0.43, z))
+    for x in [-0.96, -0.48, 0.48, 0.96] for z in [0.30, 1.02, 1.74, 2.46]
+]
+
+# Horizontal heavy iron clamping straps & hex nuts holding the timber face
+_straps = [
+    box(2.14, 0.06, 0.16, at=(0.0, 0.36, z)) | bevel("all", 0.008, segs=1)
+    for z in [0.42, 1.38, 2.34]
+]
+_strap_bolts = [
+    cyl(0.024, 0.06, segs=6, axis=y, at=(x, 0.40, z))
+    for x in [-0.88, -0.44, 0.0, 0.44, 0.88] for z in [0.42, 1.38, 2.34]
+]
+_side_plates = [
+    box(0.06, 0.46, 0.16, at=(sx * 1.06, 0.15, z))
+    for sx in [-1, 1] for z in [0.42, 1.38, 2.34]
+]
+
+# Top mooring/lifting padeyes & safety yellow corner warning strips
+_padeyes = [
+    box(0.05, 0.22, 0.20, at=(sx * 0.78, -0.18, 2.86)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_shackles = [
+    torus(0.065, 0.018, segs=14, rings=10) | rot(90, 0, 0) | move(sx * 0.78, -0.18, 2.94)
+    for sx in [-1, 1]
+]
+_yellow_strips = [
+    box(0.05, 0.08, 2.66, at=(sx * 1.08, 0.33, 1.39))
+    for sx in [-1, 1]
+]
+_yellow_top = box(2.18, 0.08, 0.05, at=(0.0, 0.36, 2.76))
+
+fender_frame = (
+    _back_plate | add(_base_shoe) | add(_top_cap)
+    | add(_i_webs) | add(_i_flanges) | add(_side_gussets) | m_grey()
+    | add(_straps | m_iron()) | add(_side_plates | m_iron())
+    | add(_wall_bolts | m_iron()) | add(_strap_bolts | m_brass())
+    | add(_padeyes | m_iron()) | add(_shackles | m_iron())
+    | add(_yellow_strips | m_yellow()) | add(_yellow_top | m_yellow())
+) | align_z0()
+
+# 5 massive vertical heavy oak rubbing timbers facing the submarine (+Y)
+_timbers = [
+    box(0.36, 0.22, 2.62, at=(x, 0.26, 1.40)) | bevel("all", 0.024, segs=2)
+    for x in [-0.84, -0.42, 0.0, 0.42, 0.84]
+]
+_cross_walings = [
+    box(2.04, 0.14, 0.22, at=(0.0, 0.11, z)) | bevel("all", 0.016, segs=1)
+    for z in [0.42, 1.38, 2.34]
+]
+
+fender_timbers = (
+    _timbers[0] | add(_timbers[1]) | add(_timbers[2]) | add(_timbers[3]) | add(_timbers[4])
+    | add(_cross_walings) | m_wood()
+)
+
+# Thick vulcanized rubber shock-absorber cylinders & side bumper pads
+_rubber_cyls = [
+    cyl(0.14, 1.96, segs=16, axis=x, at=(0.0, 0.01, z))
+    for z in [0.42, 0.90, 1.38, 1.86, 2.34]
+]
+_rubber_front_pads = [
+    box(0.28, 0.08, 0.54, at=(x, 0.39, z)) | bevel("all", 0.020, segs=2)
+    for x in [-0.63, 0.0, 0.63] for z in [0.90, 1.86]
+]
+_rubber_corner_bumper = [
+    box(0.12, 0.26, 2.60, at=(sx * 1.07, 0.24, 1.40)) | bevel("all", 0.020, segs=1)
+    for sx in [-1, 1]
+]
+
+fender_rubber = (
+    _rubber_cyls[0] | add(_rubber_cyls[1]) | add(_rubber_cyls[2])
+    | add(_rubber_cyls[3]) | add(_rubber_cyls[4])
+    | add(_rubber_front_pads) | add(_rubber_corner_bumper) | m_rubber()
+)

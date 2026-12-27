@@ -1,0 +1,113 @@
+# Spherical Observation Diving Bell in Protective Steel Cage Frame
+# Thick dark-grey pressure sphere with multiple bolted brass glass viewports,
+# enclosed inside an open tubular/angle-iron steel crash frame with corner
+# ballast weights, base bumper skids, umbilical cable drum, and top hoist shackle.
+# Grounded at z=0.0.
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.38), metallic=0.60, roughness=0.48)
+def m_frame(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.29), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.15), metallic=0.45, roughness=0.66)
+def m_yellow(g) = g | mat("rescue_yellow",      color=(0.86, 0.68, 0.16), metallic=0.22, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.42)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.16, 0.22), metallic=0.14, roughness=0.10)
+
+# 1. Protective steel crash cage frame (skid base grounded at z=0.0)
+_base_rails_x = [
+    box(1.96, 0.12, 0.10, at=(0.0, sy * 0.90, 0.05))
+    for sy in [-1, 1]
+]
+_base_rails_y = [
+    box(0.12, 1.92, 0.10, at=(sx * 0.90, 0.0, 0.05))
+    for sx in [-1, 1]
+]
+_base_cross = [
+    box(1.80, 0.10, 0.08, at=(0.0, 0.0, 0.05)),
+    box(0.10, 1.80, 0.08, at=(0.0, 0.0, 0.05)),
+]
+_posts = [
+    cyl(0.052, 2.08, segs=12, z0=0.08, at=(sx * 0.88, sy * 0.88, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_top_rails_x = [
+    box(1.88, 0.10, 0.10, at=(0.0, sy * 0.88, 2.16))
+    for sy in [-1, 1]
+]
+_top_rails_y = [
+    box(0.10, 1.88, 0.10, at=(sx * 0.88, 0.0, 2.16))
+    for sx in [-1, 1]
+]
+_mid_hoop = [
+    box(1.84, 0.065, 0.065, at=(0.0, sy * 0.88, 1.12)) for sy in [-1, 1]
+] + [
+    box(0.065, 1.84, 0.065, at=(sx * 0.88, 0.0, 1.12)) for sx in [-1, 1]
+]
+# Diagonal struts supporting the spherical bell at mid-height
+_diagonals = [
+    tube([(sx * 0.88, sy * 0.88, 0.22), (sx * 0.56, sy * 0.56, 0.72)], r=0.036, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    tube([(sx * 0.88, sy * 0.88, 2.12), (sx * 0.52, sy * 0.52, 1.62)], r=0.036, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+cage_frame = (
+    add(_base_rails_x) | add(_base_rails_y) | add(_base_cross)
+    | add(_posts) | add(_top_rails_x) | add(_top_rails_y)
+    | add(_mid_hoop) | add(_diagonals)
+    | m_frame() | align_z0()
+)
+
+# 2. Corner lead/iron ballast weight blocks resting on base frame
+_ballast = [
+    box(0.36, 0.36, 0.22, at=(sx * 0.68, sy * 0.68, 0.19)) | bevel("all", 0.015, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+ballast_blocks = add(_ballast) | m_dark()
+
+# 3. Spherical steel pressure bell suspended inside the cage
+_sphere_bell = sphere(0.76, segs=32, rings=24) | move(0.0, 0.0, 1.16)
+_top_neck = cyl(0.28, 0.24, segs=24, z0=1.82, at=(0.0, 0.0, 0.0))
+_bot_collar = cyl(0.24, 0.14, segs=24, z0=0.36, at=(0.0, 0.0, 0.0))
+bell_sphere = _sphere_bell | add(_top_neck) | add(_bot_collar) | m_grey()
+
+# 4. Yellow high-visibility bumper corners / top frame cap stripe
+_top_bumpers = [
+    box(0.24, 0.24, 0.08, at=(sx * 0.88, sy * 0.88, 2.22))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_equator_band = pipe(0.785, 0.750, 0.10, segs=32) | move(0.0, 0.0, 1.16)
+yellow_trim = add(_top_bumpers) | add(_equator_band) | m_yellow()
+
+# 5. Four equatorial brass viewport bezels + recessed dark domed glass
+_vp_bezels = [
+    pipe(0.22, 0.155, 0.16, segs=24) | rot(90, 0, 0) | move(0.0, 0.73, 1.16) | rot(0, 0, ang)
+    for ang in [0, 90, 180, 270]
+]
+_vp_glass = [
+    sphere(0.165, segs=18, rings=12) | move(0.0, 0.73, 1.16) | rot(0, 0, ang)
+    for ang in [0, 90, 180, 270]
+]
+# Lower downward observation viewport
+_bot_bezel = pipe(0.18, 0.12, 0.08, segs=20) | move(0.0, 0.0, 0.34)
+_bot_glass = sphere(0.125, segs=16, rings=10) | move(0.0, 0.0, 0.34)
+brass_bezels = add(_vp_bezels) | add(_bot_bezel) | m_brass()
+viewport_glass = add(_vp_glass) | add(_bot_glass) | m_glass()
+
+# 6. Top hoisting bail, central cross-beam, umbilical cable coil & shackles
+_hoist_beam = box(1.82, 0.14, 0.12, at=(0.0, 0.0, 2.18))
+_hoist_lug = box(0.12, 0.24, 0.28, at=(0.0, 0.0, 2.34)) | bevel("all", 0.016, segs=1)
+_hoist_ring = torus(0.13, 0.028, segs=18, rings=10) | rot(90, 0, 0) | move(0.0, 0.0, 2.54)
+_umbilical_coil = torus(0.20, 0.045, segs=20, rings=10) | rot(0, 90, 0) | move(0.95, -0.36, 1.32)
+_coil_bracket = box(0.18, 0.08, 0.28, at=(0.88, -0.36, 1.26))
+_coil_peg = cyl(0.036, 0.22, segs=12, axis=x, at=(0.94, -0.36, 1.48))
+_hatch_lid_cap = cyl(0.30, 0.07, segs=24, z0=2.04, at=(0.0, 0.0, 0.0))
+iron_hardware = (
+    _hoist_beam | add(_hoist_lug) | add(_hoist_ring)
+    | add(_umbilical_coil) | add(_coil_bracket) | add(_coil_peg)
+    | add(_hatch_lid_cap)
+    | m_iron()
+)
+
+assert grounded(cage_frame, z=0.0), "cage_frame must sit on z=0.0"

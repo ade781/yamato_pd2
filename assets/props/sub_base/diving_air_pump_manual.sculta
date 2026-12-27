@@ -1,0 +1,121 @@
+# Manual Twin-Wheel Diving Air Pump (~1.28m x 0.84m x 1.22m)
+# Grounded at z=0.0, front (+Y) brass plaque & gauge facing forward
+
+c_wood  = (0.36, 0.24, 0.14)
+c_iron  = (0.14, 0.16, 0.18)
+c_brass = (0.79, 0.60, 0.24)
+c_dark  = (0.11, 0.12, 0.14)
+c_glass = (0.08, 0.12, 0.15)
+
+# Heavy timber skid runners grounded at z=0.0
+_skid_l = box(0.11, 0.82, 0.08, at=(-0.36, 0.0, 0.04)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.11, 0.82, 0.08, at=(0.36, 0.0, 0.04)) | bevel("all", 0.006, segs=1)
+_skid_c = box(0.10, 0.78, 0.08, at=(0.0, 0.0, 0.04))
+# Oak chest cabinet body (houses base valves & ballast)
+_chest = box(0.84, 0.62, 0.44, at=(0.0, 0.0, 0.30)) | bevel("all", 0.008, segs=1)
+_chest_lid = box(0.88, 0.66, 0.05, at=(0.0, 0.0, 0.545)) | bevel("all", 0.007, segs=1)
+# Plank groove battens on front/back
+_battens = [
+    box(0.85, 0.014, 0.028, at=(0.0, sy * 0.315, bz))
+    for sy in [-1, 1] for bz in [0.22, 0.36, 0.48]
+]
+# Wooden crank handles (on left & right flywheels)
+_grip_l = cyl(0.024, 0.15, segs=14, axis=x, at=(-0.62, 0.22, 0.90))
+_grip_r = cyl(0.024, 0.15, segs=14, axis=x, at=(0.62, -0.22, 0.90))
+chest_wood = _skid_l | add(_skid_r) | add(_skid_c) | add(_chest) | add(_chest_lid) | add(_battens) | add(_grip_l) | add(_grip_r) | align_z0() | mat("wood_timber", color=c_wood, metallic=0.04, roughness=0.78)
+
+# Cast iron base straps, corner brackets, A-frame stanchions, flywheels & crankshaft
+_straps_v = [
+    box(0.055, 0.065, 0.46, at=(sx * 0.415, sy * 0.285, 0.30))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_corner_bot = [
+    box(0.09, 0.09, 0.05, at=(sx * 0.40, sy * 0.29, 0.105))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_corner_top = [
+    box(0.09, 0.09, 0.05, at=(sx * 0.40, sy * 0.29, 0.51))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Cast-iron side carrying handles
+_carry_l = tube([(-0.44, -0.13, 0.36), (-0.50, -0.13, 0.36), (-0.50, 0.13, 0.36), (-0.44, 0.13, 0.36)], r=0.013, segs=10)
+_carry_r = tube([(0.44, -0.13, 0.36), (0.50, -0.13, 0.36), (0.50, 0.13, 0.36), (0.44, 0.13, 0.36)], r=0.013, segs=10)
+# Top deck bedplate
+_bedplate = box(0.76, 0.48, 0.036, at=(0.0, 0.0, 0.588)) | bevel("all", 0.005, segs=1)
+# Twin cast-iron A-frame crank stanchions aligned to axle z=0.90
+_stan_l = box(0.055, 0.08, 0.33, at=(-0.34, 0.0, 0.755))
+_stan_r = box(0.055, 0.08, 0.33, at=(0.34, 0.0, 0.755))
+_braces = [
+    tube([(sx * 0.34, sy * 0.18, 0.595), (sx * 0.34, 0.0, 0.90)], r=0.020, segs=12)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Horizontal crankshaft
+_axle = cyl(0.026, 1.06, segs=16, axis=x, at=(0.0, 0.0, 0.90))
+# Twin large flywheels at x = ±0.48
+_rim_l = torus(0.32, 0.032, segs=32, rings=14) | rot(0, 90, 0) | move(-0.48, 0.0, 0.90)
+_rim_r = torus(0.32, 0.032, segs=32, rings=14) | rot(0, 90, 0) | move(0.48, 0.0, 0.90)
+_hub_l = cyl(0.062, 0.085, segs=16, axis=x, at=(-0.48, 0.0, 0.90))
+_hub_r = cyl(0.062, 0.085, segs=16, axis=x, at=(0.48, 0.0, 0.90))
+_spokes_l = [
+    tube([(-0.48, 0.0, 0.90), (-0.48, 0.31 * cos(a * 60), 0.90 + 0.31 * sin(a * 60))], r=0.015, segs=10)
+    for a in range(6)
+]
+_spokes_r = [
+    tube([(0.48, 0.0, 0.90), (0.48, 0.31 * cos(a * 60), 0.90 + 0.31 * sin(a * 60))], r=0.015, segs=10)
+    for a in range(6)
+]
+# Outer flywheel rim crank arms & pins (opposite phases)
+_pin_l = cyl(0.018, 0.09, segs=12, axis=x, at=(-0.53, 0.22, 0.90))
+_pin_r = cyl(0.018, 0.09, segs=12, axis=x, at=(0.53, -0.22, 0.90))
+_arm_l = tube([(-0.48, 0.0, 0.90), (-0.48, 0.22, 0.90)], r=0.018, segs=10)
+_arm_r = tube([(0.48, 0.0, 0.90), (0.48, -0.22, 0.90)], r=0.018, segs=10)
+# Crosshead connecting rods down into cylinders
+_rod_l = tube([(-0.15, 0.0, 0.90), (-0.15, 0.0, 0.76)], r=0.016, segs=12)
+_rod_r = tube([(0.15, 0.0, 0.90), (0.15, 0.0, 0.76)], r=0.016, segs=12)
+pump_iron = (
+    _straps_v | add(_corner_bot) | add(_corner_top) | add(_carry_l) | add(_carry_r)
+    | add(_bedplate) | add(_stan_l) | add(_stan_r) | add(_braces) | add(_axle)
+    | add(_rim_l) | add(_rim_r) | add(_hub_l) | add(_hub_r)
+    | add(_spokes_l) | add(_spokes_r) | add(_pin_l) | add(_pin_r)
+    | add(_arm_l) | add(_arm_r) | add(_rod_l) | add(_rod_r)
+    | mat("forged_anchor_iron", color=c_iron, metallic=0.76, roughness=0.46)
+)
+
+# Twin vertical brass air compression cylinders & manifold
+_cyl_l = cyl(0.088, 0.26, segs=24, z0=0.60, at=(-0.15, 0.0, 0.0))
+_cyl_r = cyl(0.088, 0.26, segs=24, z0=0.60, at=(0.15, 0.0, 0.0))
+_cap_l = cyl(0.102, 0.028, segs=24, z0=0.84, at=(-0.15, 0.0, 0.0))
+_cap_r = cyl(0.102, 0.028, segs=24, z0=0.84, at=(0.15, 0.0, 0.0))
+_base_l = cyl(0.106, 0.024, segs=24, z0=0.60, at=(-0.15, 0.0, 0.0))
+_base_r = cyl(0.106, 0.024, segs=24, z0=0.60, at=(0.15, 0.0, 0.0))
+# Cross manifold pipe & air reservoir dome
+_manifold = tube([(-0.15, 0.10, 0.66), (0.0, 0.14, 0.66), (0.15, 0.10, 0.66)], r=0.024, segs=12)
+_dome = cyl(0.068, 0.16, segs=20, z0=0.61, at=(0.0, 0.14, 0.0)) | add(sphere(0.068, segs=20, rings=10, at=(0.0, 0.14, 0.77)))
+# Front (+Y) pressure gauge stalk & brass bezel
+_gauge_stem = cyl(0.014, 0.12, segs=12, z0=0.82, at=(0.0, 0.14, 0.0))
+_gauge_body = cyl(0.062, 0.036, segs=20, axis=y, at=(0.0, 0.14, 0.96))
+# Hose outlet valve cock on +Y side
+_outlet = cyl(0.024, 0.09, segs=14, axis=y, at=(0.0, 0.21, 0.66))
+_valve_t = cyl(0.008, 0.075, segs=10, axis=x, at=(0.0, 0.23, 0.71))
+# Front brass nameplate plaque
+_plaque = box(0.28, 0.012, 0.095, at=(0.0, 0.315, 0.30)) | bevel("all", 0.003, segs=1)
+# Crank bearing caps
+_bearing_l = cyl(0.044, 0.07, segs=16, axis=x, at=(-0.34, 0.0, 0.90))
+_bearing_r = cyl(0.044, 0.07, segs=16, axis=x, at=(0.34, 0.0, 0.90))
+pump_brass = (
+    _cyl_l | add(_cyl_r) | add(_cap_l) | add(_cap_r) | add(_base_l) | add(_base_r)
+    | add(_manifold) | add(_dome) | add(_gauge_stem) | add(_gauge_body)
+    | add(_outlet) | add(_valve_t) | add(_plaque) | add(_bearing_l) | add(_bearing_r)
+    | mat("naval_brass", color=c_brass, metallic=0.88, roughness=0.28)
+)
+
+# Dark pressure gauge dial glass (+Y face)
+gauge_glass = cyl(0.048, 0.008, segs=20, axis=y, at=(0.0, 0.160, 0.96)) | mat("bridge_glass_dark", color=c_glass, metallic=0.10, roughness=0.12)
+
+# Coiled dark air hose stub hanging neatly off front valve
+air_hose = tube([
+    (0.0, 0.25, 0.66), (0.04, 0.33, 0.60), (0.10, 0.35, 0.48),
+    (0.06, 0.34, 0.36), (-0.02, 0.33, 0.34)
+], r=0.018, segs=12) | mat("boot_topping_dark", color=c_dark, metallic=0.25, roughness=0.68)
+
+assert grounded(chest_wood, z=0.0), "diving air pump must sit on z=0"

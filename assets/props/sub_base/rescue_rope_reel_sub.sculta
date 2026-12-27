@@ -1,0 +1,82 @@
+# Submarine Dockside Steel Rescue Rope Reel (~1.42m x 1.00m x 1.24m)
+# Grounded at z=0.0, +Y front, separate animation node: winch_drum
+
+c_grey  = (0.30, 0.34, 0.37)
+c_iron  = (0.14, 0.16, 0.18)
+c_brass = (0.78, 0.59, 0.24)
+c_rope  = (0.48, 0.42, 0.30)
+
+# Base welded deck frame grounded at z=0.0
+_skid_l = box(0.14, 0.96, 0.075, at=(-0.56, 0.0, 0.0375)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.14, 0.96, 0.075, at=(0.56, 0.0, 0.0375)) | bevel("all", 0.006, segs=1)
+_cross_f = box(1.24, 0.10, 0.075, at=(0.0, 0.41, 0.0375))
+_cross_b = box(1.24, 0.10, 0.075, at=(0.0, -0.41, 0.0375))
+# A-frame side stanchions rising to axle height z = 0.72
+_leg_fl = tube([(-0.56, 0.36, 0.07), (-0.56, 0.0, 0.72)], r=0.042, segs=12)
+_leg_bl = tube([(-0.56, -0.36, 0.07), (-0.56, 0.0, 0.72)], r=0.042, segs=12)
+_leg_fr = tube([(0.56, 0.36, 0.07), (0.56, 0.0, 0.72)], r=0.042, segs=12)
+_leg_br = tube([(0.56, -0.36, 0.07), (0.56, 0.0, 0.72)], r=0.042, segs=12)
+# Horizontal stiffener struts between A-frame legs
+_mid_l = box(0.065, 0.42, 0.055, at=(-0.56, 0.0, 0.34))
+_mid_r = box(0.065, 0.42, 0.055, at=(0.56, 0.0, 0.34))
+# Bearing housing pedestals at top of A-frames
+_ped_l = box(0.11, 0.15, 0.12, at=(-0.56, 0.0, 0.72)) | bevel("all", 0.008, segs=1)
+_ped_r = box(0.11, 0.15, 0.12, at=(0.56, 0.0, 0.72)) | bevel("all", 0.008, segs=1)
+# Front rope fairlead roller guide frame on +Y
+_fair_l = box(0.045, 0.045, 0.24, at=(-0.36, 0.41, 0.19))
+_fair_r = box(0.045, 0.045, 0.24, at=(0.36, 0.41, 0.19))
+_fair_top = box(0.76, 0.05, 0.04, at=(0.0, 0.41, 0.30))
+# Bolted anchor pads at four corners
+_pads = [
+    box(0.18, 0.16, 0.025, at=(sx * 0.56, sy * 0.40, 0.0125))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+reel_stand = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_b)
+    | add(_leg_fl) | add(_leg_bl) | add(_leg_fr) | add(_leg_br)
+    | add(_mid_l) | add(_mid_r) | add(_ped_l) | add(_ped_r)
+    | add(_fair_l) | add(_fair_r) | add(_fair_top) | add(_pads)
+    | align_z0() | mat("kure_naval_grey", color=c_grey, metallic=0.60, roughness=0.52)
+)
+
+# Dark iron hardware: ratchet brake lever, anchor bolts, fairlead roller
+_bolts = [
+    cyl(0.016, 0.024, segs=6, z0=0.020, at=(sx * 0.56, sy * 0.40, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_brake_pivot = box(0.08, 0.08, 0.06, at=(0.56, -0.18, 0.085))
+_brake_lever = tube([(0.56, -0.18, 0.08), (0.60, -0.32, 0.42), (0.60, -0.35, 0.56)], r=0.016, segs=10)
+_ratchet_pawl = box(0.16, 0.08, 0.036, at=(-0.50, 0.14, 0.62))
+_fair_roller = cyl(0.028, 0.68, segs=16, axis=x, at=(0.0, 0.41, 0.22))
+stand_iron = _bolts | add(_brake_pivot) | add(_brake_lever) | add(_ratchet_pawl) | add(_fair_roller) | mat("forged_anchor_iron", color=c_iron, metallic=0.76, roughness=0.46)
+
+# Brass grease cups on bearing blocks & front instruction plaque
+_cup_l = cyl(0.022, 0.045, segs=12, z0=0.78, at=(-0.56, 0.0, 0.0))
+_cup_r = cyl(0.022, 0.045, segs=12, z0=0.78, at=(0.56, 0.0, 0.0))
+_plaque = box(0.24, 0.012, 0.065, at=(0.0, 0.462, 0.045)) | bevel("all", 0.002, segs=1)
+stand_brass = _cup_l | add(_cup_r) | add(_plaque) | mat("naval_brass", color=c_brass, metallic=0.86, roughness=0.30)
+
+# Separate animation node: winch_drum (rotates around X axis at (0, 0, 0.72))
+_shaft = cyl(0.038, 1.32, segs=18, axis=x, at=(0.0, 0.0, 0.72))
+_flange_l = cyl(0.46, 0.036, segs=32, axis=x, at=(-0.40, 0.0, 0.72))
+_flange_r = cyl(0.46, 0.036, segs=32, axis=x, at=(0.40, 0.0, 0.72))
+_rim_l = torus(0.46, 0.022, segs=32, rings=10) | rot(0, 90, 0) | move(-0.40, 0.0, 0.72)
+_rim_r = torus(0.46, 0.022, segs=32, rings=10) | rot(0, 90, 0) | move(0.40, 0.0, 0.72)
+_core = cyl(0.26, 0.78, segs=24, axis=x, at=(0.0, 0.0, 0.72))
+# Manual winding crank handle attached to +X side of drum shaft
+_crank_arm = box(0.032, 0.045, 0.28, at=(0.66, 0.0, 0.84)) | bevel("all", 0.004, segs=1)
+_crank_grip = cyl(0.022, 0.16, segs=12, axis=x, at=(0.74, 0.0, 0.96))
+_ratchet_gear = cyl(0.18, 0.03, segs=16, axis=x, at=(-0.45, 0.0, 0.72))
+# Coiled heavy rescue cable rings wrapped on drum
+_rope_xs = [-0.34, -0.27, -0.20, -0.13, -0.06, 0.01, 0.08, 0.15, 0.22, 0.29, 0.35]
+_rope_coils = [
+    torus(0.35, 0.034, segs=28, rings=12) | rot(0, 90, 0) | move(rx, 0.0, 0.72)
+    for rx in _rope_xs
+]
+winch_drum = (
+    _shaft | add(_flange_l) | add(_flange_r) | add(_rim_l) | add(_rim_r)
+    | add(_core) | add(_crank_arm) | add(_crank_grip) | add(_ratchet_gear)
+    | add(_rope_coils) | mat("manila_cable", color=c_rope, metallic=0.08, roughness=0.86)
+)
+
+assert grounded(reel_stand, z=0.0), "rescue rope reel must sit on z=0"

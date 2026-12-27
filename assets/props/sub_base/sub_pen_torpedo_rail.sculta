@@ -1,0 +1,97 @@
+# ==============================================================================
+# Submarine Pen Torpedo Loading Rail Track (sub_pen_torpedo_rail)
+# Recessed concrete apron, twin steel rails, sleeper ties & heavy buffer stop
+# ~1.70m W x 4.80m L x 0.40m H | Z-up, +Y forward (toward hatch), grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.48, 0.49, 0.47), metallic=0.05, roughness=0.88)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.70, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.46)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.15), metallic=0.04, roughness=0.82)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.16, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.86, roughness=0.34)
+
+# Heavy concrete bunker floor apron slab with side raised curb edges
+_slab = box(1.66, 4.76, 0.10, at=(0.0, 0.0, 0.05)) | bevel("all", 0.015, segs=1)
+_curb_l = box(0.18, 4.76, 0.08, at=(-0.74, 0.0, 0.14)) | bevel("all", 0.012, segs=1)
+_curb_r = box(0.18, 4.76, 0.08, at=( 0.74, 0.0, 0.14)) | bevel("all", 0.012, segs=1)
+
+# Hazard yellow edge warning stripes along both outer rail curbs
+_warn_l = box(0.10, 4.66, 0.016, at=(-0.74, 0.0, 0.185))
+_warn_r = box(0.10, 4.66, 0.016, at=( 0.74, 0.0, 0.185))
+
+# Hardwood sleeper cross-ties embedded along the track bed
+_sleepers = [
+    box(1.26, 0.18, 0.06, at=(0.0, y, 0.12)) | bevel("all", 0.008, segs=1)
+    for y in [-2.10, -1.50, -0.90, -0.30, 0.30, 0.90, 1.50, 2.10]
+]
+
+# Center recessed oil/water drain grate strip
+_grate_frame = box(0.32, 1.24, 0.024, at=(0.0, -0.30, 0.112))
+_grate_bars = [
+    box(0.28, 0.032, 0.032, at=(0.0, y, 0.12))
+    for y in [-0.82, -0.68, -0.54, -0.40, -0.26, -0.12, 0.02, 0.16]
+]
+
+rail_base = (
+    _slab | add(_curb_l) | add(_curb_r) | m_conc()
+    | add(_warn_l | m_yellow()) | add(_warn_r | m_yellow())
+    | add(_sleepers | m_wood())
+    | add(_grate_frame | m_iron()) | add(_grate_bars | m_grey())
+)
+
+# Twin flanged torpedo-trolley steel rails (gauge 0.92m) + tie plates & rail spikes
+_rail_base_l = box(0.13, 4.72, 0.024, at=(-0.46, 0.0, 0.162))
+_rail_web_l  = box(0.036, 4.72, 0.070, at=(-0.46, 0.0, 0.205))
+_rail_head_l = box(0.078, 4.72, 0.036, at=(-0.46, 0.0, 0.254)) | bevel("all", 0.008, segs=1)
+
+_rail_base_r = box(0.13, 4.72, 0.024, at=( 0.46, 0.0, 0.162))
+_rail_web_r  = box(0.036, 4.72, 0.070, at=( 0.46, 0.0, 0.205))
+_rail_head_r = box(0.078, 4.72, 0.036, at=( 0.46, 0.0, 0.254)) | bevel("all", 0.008, segs=1)
+
+_tie_plates = [
+    box(0.22, 0.16, 0.016, at=(sx * 0.46, y, 0.152))
+    for sx in [-1, 1] for y in [-2.10, -1.50, -0.90, -0.30, 0.30, 0.90, 1.50, 2.10]
+]
+_rail_bolts = [
+    cyl(0.012, 0.026, segs=6, at=(sx * 0.46 + ox, y, 0.164))
+    for sx in [-1, 1] for ox in [-0.085, 0.085] for y in [-2.10, -1.50, -0.90, -0.30, 0.30, 0.90, 1.50, 2.10]
+]
+
+# Center rack-guide flat steel bar with alignment holes/stops
+_center_guide_l = box(0.04, 4.66, 0.04, at=(-0.18, 0.0, 0.125))
+_center_guide_r = box(0.04, 4.66, 0.04, at=( 0.18, 0.0, 0.125))
+
+rail_tracks = (
+    _rail_base_l | add(_rail_web_l) | add(_rail_head_l)
+    | add(_rail_base_r) | add(_rail_web_r) | add(_rail_head_r)
+    | add(_center_guide_l) | add(_center_guide_r) | m_iron()
+    | add(_tie_plates | m_grey()) | add(_rail_bolts | m_brass())
+)
+
+# Forward heavy wheel buffer stop & side tie-down lashing rings at +Y end
+_stop_upright_l = box(0.09, 0.14, 0.24, at=(-0.46, 2.16, 0.26)) | bevel("all", 0.010, segs=1)
+_stop_upright_r = box(0.09, 0.14, 0.24, at=( 0.46, 2.16, 0.26)) | bevel("all", 0.010, segs=1)
+_stop_strut_l   = tube([(-0.46, 2.16, 0.34), (-0.46, 1.84, 0.17)], r=0.028, segs=8)
+_stop_strut_r   = tube([( 0.46, 2.16, 0.34), ( 0.46, 1.84, 0.17)], r=0.028, segs=8)
+_stop_bar       = box(1.14, 0.10, 0.12, at=(0.0, 2.10, 0.31)) | bevel("all", 0.010, segs=1)
+_stop_stripe    = box(1.10, 0.02, 0.08, at=(0.0, 2.04, 0.31))
+
+_d_mounts = [
+    box(0.08, 0.08, 0.04, at=(sx * 0.74, y, 0.20))
+    for sx in [-1, 1] for y in [-1.60, 0.0, 1.60]
+]
+_d_rings = [
+    torus(0.042, 0.011, segs=12, rings=8) | rot(0, 90, 0) | move(sx * 0.74, y, 0.22)
+    for sx in [-1, 1] for y in [-1.60, 0.0, 1.60]
+]
+
+rail_stops = (
+    _stop_upright_l | add(_stop_upright_r) | add(_stop_strut_l) | add(_stop_strut_r)
+    | add(_stop_bar) | m_iron()
+    | add(_stop_stripe | m_yellow())
+    | add(_d_mounts | m_grey()) | add(_d_rings | m_brass())
+)

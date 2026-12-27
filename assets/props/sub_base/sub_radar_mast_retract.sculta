@@ -1,0 +1,105 @@
+# ==============================================================================
+# IJN Submarine Retractable Lattice Radar Mast (sub_radar_mast_retract)
+# Telescoping pressure-hull radar mast, folding hinge yoke, waveguide elbow &
+# curved lattice radar dish | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: radar_dish
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.50, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.22, 0.26, 0.29), metallic=0.72, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.15), metallic=0.38, roughness=0.60)
+
+# 1. Heavy deck well coaming, base flange & telescoping outer mast sleeve (z=0.0)
+_base_plate = cyl(0.42, 0.075, segs=24, z0=0.0) | bevel("all", 0.010, segs=1)
+_base_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.068, at=(0.35 * cos(i * pi / 4), 0.35 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.16, 0.036, 0.28) | rot(0, -14, i * 60) | move(0.24 * cos(i * pi / 3), 0.24 * sin(i * pi / 3), 0.18)
+    for i in range(6)
+]
+_outer_sleeve = revolve([
+    (0.0, 0.065), (0.23, 0.065), (0.21, 0.42), (0.19, 1.15),
+    (0.22, 1.18), (0.22, 1.28), (0.185, 1.32), (0.0, 1.32)
+], segs=24)
+# Guide rails flanking outer sleeve
+_rail_l = box(0.042, 0.055, 1.18, at=(-0.215, 0.0, 0.66)) | bevel("all", 0.005, segs=1)
+_rail_r = box(0.042, 0.055, 1.18, at=( 0.215, 0.0, 0.66)) | bevel("all", 0.005, segs=1)
+mast_base = (
+    _base_plate | add(_base_bolts) | add(_gussets) | add(_outer_sleeve)
+    | add(_rail_l) | add(_rail_r) | m_grey()
+)
+
+# 2. Inner telescoping steel tube, folding hinge yoke & actuator strut
+_inner_tube = cyl(0.135, 1.38, segs=22, z0=1.28)
+_collar_mid = cyl(0.165, 0.08, segs=22, z0=1.92) | bevel("all", 0.008, segs=1)
+# Folding hinge knuckle at top of retractable mast
+_yoke_l = box(0.045, 0.16, 0.22, at=(-0.135, 0.0, 2.72)) | bevel("all", 0.008, segs=1)
+_yoke_r = box(0.045, 0.16, 0.22, at=( 0.135, 0.0, 2.72)) | bevel("all", 0.008, segs=1)
+_hinge_pin = cyl(0.036, 0.34, segs=14, axis=x, at=(0.0, 0.0, 2.74))
+_act_cyl = cyl(0.038, 0.42, segs=12) | rot(-22, 0, 0) | move(0.0, -0.22, 2.38)
+_act_lug = box(0.09, 0.08, 0.09, at=(0.0, -0.17, 2.34))
+# Waveguide trunk running down rear (-Y) side as its own clean part
+_wg = tube([
+    (0.0, -0.15, 2.66), (0.0, -0.26, 2.55), (0.0, -0.26, 1.35), (0.0, -0.28, 1.15), (0.0, -0.28, 0.06)
+], r=0.034, segs=10)
+mast_upper = (
+    _inner_tube | add(_collar_mid) | add(_yoke_l) | add(_yoke_r)
+    | add(_hinge_pin) | add(_act_cyl) | add(_act_lug)
+    | m_iron()
+)
+waveguide_trunk = _wg | m_iron()
+
+# 3. Brass hydraulic seal & waveguide flange rings
+_seal = cyl(0.195, 0.055, segs=24, z0=1.28)
+_wg_flange_1 = box(0.095, 0.095, 0.035, at=(0.0, -0.25, 1.95))
+_wg_flange_2 = box(0.095, 0.095, 0.035, at=(0.0, -0.25, 1.48))
+_wg_flange_b = cyl(0.068, 0.045, segs=14, z0=0.06, at=(0.0, -0.28, 0.0))
+brass_fittings = _seal | add(_wg_flange_1) | add(_wg_flange_2) | add(_wg_flange_b) | m_brass()
+
+# 4. Rotating lattice/grid radar dish assembly (radar_dish) facing +Y
+_gearbox = box(0.28, 0.30, 0.24, at=(0.0, 0.0, 2.94)) | bevel("all", 0.014, segs=1)
+_ped_neck = cyl(0.095, 0.14, segs=18, z0=2.76)
+_arm_fwd = box(0.075, 0.22, 0.085, at=(0.0, 0.22, 2.98)) | bevel("all", 0.008, segs=1)
+_counterwt = box(0.22, 0.16, 0.14, at=(0.0, -0.22, 2.96)) | bevel("all", 0.010, segs=1)
+# Curved lattice radar dish frame (width ~1.36m, height ~0.68m)
+_dish_back = box(0.96, 0.045, 0.065, at=(0.0, 0.33, 3.22))
+_dish_strut_l = box(0.042, 0.18, 0.048) | rot(-28, 0, -24) | move(-0.26, 0.24, 3.12)
+_dish_strut_r = box(0.042, 0.18, 0.048) | rot(-28, 0,  24) | move( 0.26, 0.24, 3.12)
+# Horizontal curved ribs using thin angled boxes
+_h_ribs = [
+    box(0.46, 0.024, 0.024, at=(0.0, 0.36, rz))
+    | add(box(0.44, 0.024, 0.024) | rot(0, 0, -18) | move(-0.42, 0.43, rz))
+    | add(box(0.44, 0.024, 0.024) | rot(0, 0,  18) | move( 0.42, 0.43, rz))
+    for rz in [2.98, 3.14, 3.30, 3.46, 3.62]
+]
+# Vertical lattice bars spanning the dish height
+_v_xs = [-0.62, -0.46, -0.30, -0.15, 0.0, 0.15, 0.30, 0.46, 0.62]
+_v_bars = [
+    box(0.024, 0.026, 0.66, at=(vx, 0.36 + 0.16 * (abs(vx) / 0.62) * (abs(vx) / 0.62), 3.30))
+    for vx in _v_xs
+]
+# Central dipole feed horn boom projecting +Y from dish center
+_feed_boom = cyl(0.018, 0.38, segs=10, axis=y, at=(0.0, 0.55, 3.30))
+_feed_horn = box(0.095, 0.065, 0.12, at=(0.0, 0.74, 3.30)) | bevel("all", 0.008, segs=1)
+_feed_cross = cyl(0.010, 0.34, segs=8, axis=x, at=(0.0, 0.76, 3.30))
+
+radar_dish = (
+    _gearbox | add(_ped_neck) | add(_arm_fwd) | add(_counterwt)
+    | add(_dish_back) | add(_dish_strut_l) | add(_dish_strut_r)
+    | add(_h_ribs) | add(_v_bars)
+    | add(_feed_boom) | add(_feed_horn) | add(_feed_cross)
+    | m_steel()
+)
+
+# 5. Dark base seal skirt
+_skirt = cyl(0.435, 0.022, segs=24, z0=0.0)
+deck_seal = _skirt | m_dark()
+
+assert grounded(mast_base, z=0.0), "sub_radar_mast_retract mast_base must rest at z=0.0"

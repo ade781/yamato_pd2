@@ -1,0 +1,79 @@
+# Submarine Compact Navigation Chart Desk with Drawers (~1.26m W x 0.70m D x 1.18m H)
+# Grounded at z=0.0, front drawer/chart face oriented toward +Y
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.20, 0.24, 0.27)
+dark_iron  = (0.11, 0.13, 0.15)
+brass_col  = (0.76, 0.58, 0.25)
+copper_col = (0.72, 0.42, 0.24)
+wood_col   = (0.40, 0.27, 0.16)
+chart_col  = (0.90, 0.87, 0.77)
+
+# Right-hand 4-drawer steel pedestal cabinet & left kneehole side leg (grounded at z=0.0)
+_base_plinth_r = box(0.56, 0.62, 0.068, at=(0.30, 0.0, 0.034)) | bevel("all", 0.005, segs=1)
+_pedestal_r = box(0.58, 0.64, 0.72, at=(0.30, 0.0, 0.42)) | bevel("all", 0.008, segs=1)
+_leg_l_foot = box(0.10, 0.64, 0.048, at=(-0.55, 0.0, 0.024)) | bevel("all", 0.004, segs=1)
+_leg_l_panel = box(0.064, 0.60, 0.74, at=(-0.55, 0.0, 0.41)) | bevel("all", 0.006, segs=1)
+_back_modesty = box(1.12, 0.048, 0.74, at=(-0.02, -0.29, 0.41))
+_kneehole_bar = cyl(0.018, 0.56, segs=12, axis=x, at=(-0.27, -0.06, 0.16))
+_top_apron = box(1.18, 0.62, 0.14, at=(0.0, 0.0, 0.77)) | bevel("all", 0.006, segs=1)
+
+# 4 shallow chart drawer fronts protruding on +Y face
+_drawer_zs = [0.20, 0.36, 0.52, 0.67]
+_drawers = [
+    box(0.51, 0.032, 0.125, at=(0.30, 0.328, dz)) | bevel("all", 0.005, segs=1)
+    for dz in _drawer_zs
+]
+# Rear backsplash rail housing for chart tools & lamp base (seated solidly on cabinet)
+_backsplash = box(1.24, 0.088, 0.32, at=(0.0, -0.295, 0.91)) | bevel("all", 0.006, segs=1)
+_shelf_top = box(1.24, 0.16, 0.028, at=(0.0, -0.26, 1.07)) | bevel("all", 0.004, segs=1)
+
+desk_body = (
+    _base_plinth_r | add(_pedestal_r) | add(_leg_l_foot) | add(_leg_l_panel)
+    | add(_back_modesty) | add(_kneehole_bar) | add(_top_apron)
+    | add(_drawers) | add(_backsplash) | add(_shelf_top)
+    | align_z0()
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.46)
+)
+
+# Sloped teak chart plotting desktop
+_desktop_slab = box(1.26, 0.70, 0.042) | rot(-8, 0, 0) | move(0.0, 0.02, 0.835) | bevel("all", 0.006, segs=1)
+desktop_wood = _desktop_slab | mat("teak_deck_wood", color=wood_col, metallic=0.04, roughness=0.68)
+
+# Brass anti-roll fiddle rails, drawer pulls, label holders & parallel ruler
+_fiddle_l = box(0.022, 0.68, 0.036) | rot(-8, 0, 0) | move(-0.62, 0.02, 0.865)
+_fiddle_r = box(0.022, 0.68, 0.036) | rot(-8, 0, 0) | move(0.62, 0.02, 0.865)
+_fiddle_f = box(1.26, 0.022, 0.032) | rot(-8, 0, 0) | move(0.0, 0.355, 0.818)
+_pulls = [
+    box(0.11, 0.026, 0.024, at=(0.30, 0.352, dz)) | bevel("all", 0.003, segs=1)
+    for dz in _drawer_zs
+]
+_labels = [
+    box(0.075, 0.012, 0.032, at=(0.30, 0.348, dz + 0.038))
+    for dz in _drawer_zs
+]
+_ruler = box(0.36, 0.032, 0.010) | rot(-8, 0, 18) | move(0.24, 0.04, 0.870)
+_lamp_base = cyl(0.048, 0.038, segs=16, z0=1.08, at=(-0.38, -0.25, 0.0))
+_lamp_shade = cone(0.082, 0.028, 0.086, segs=18) | rot(16, 0, 0) | move(-0.38, -0.02, 1.15)
+brass_trim = (
+    _fiddle_l | add(_fiddle_r) | add(_fiddle_f)
+    | add(_pulls) | add(_labels) | add(_ruler)
+    | add(_lamp_base) | add(_lamp_shade)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+)
+
+# Curved copper gooseneck arm for chart lamp
+_gooseneck = tube([(-0.38, -0.25, 1.10), (-0.38, -0.24, 1.24), (-0.38, -0.10, 1.25), (-0.38, -0.03, 1.19)], r=0.012, segs=10)
+lamp_arm = _gooseneck | mat("copper_tubing", color=copper_col, metallic=0.86, roughness=0.30)
+
+# Cream nautical chart sheet resting flat on sloped desktop
+_chart_sheet = box(0.76, 0.48, 0.008) | rot(-8, 0, 0) | move(-0.08, 0.02, 0.862)
+chart_paper = _chart_sheet | mat("nautical_chart_paper", color=chart_col, metallic=0.02, roughness=0.78)
+
+# Small chronometer/compass instrument box on rear shelf & deck bolts
+_chrono_box = box(0.20, 0.14, 0.095, at=(0.36, -0.25, 1.125)) | bevel("all", 0.005, segs=1)
+_deck_bolts = [
+    cyl(0.012, 0.022, segs=6, z0=0.044, at=(bx, by, 0.0))
+    for (bx, by) in [(-0.55, -0.26), (-0.55, 0.26), (0.08, -0.26), (0.52, -0.26), (0.08, 0.26), (0.52, 0.26)]
+]
+iron_details = _chrono_box | add(_deck_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)

@@ -1,0 +1,108 @@
+# Submarine Rescue Marker / Telephone Buoy (Yellow)
+# Tapered cylindrical-dome steel buoy with dark anti-fouling base collar,
+# recessed top telephone hatch compartment, protective guard ring,
+# lifting pad-eyes, beacon strobe lens, and heavy mooring bridle.
+# Grounded at z=0.0. Animated node: `hatch_lid`.
+
+units("m")
+
+def m_yellow(g) = g | mat("rescue_yellow",      color=(0.88, 0.72, 0.14), metallic=0.22, roughness=0.46)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.66, 0.15, 0.12), metallic=0.25, roughness=0.52)
+def m_grey(g)   = g | mat("armor_belt_grey",    color=(0.29, 0.31, 0.34), metallic=0.62, roughness=0.48)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.15), metallic=0.40, roughness=0.66)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.32)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.20), metallic=0.10, roughness=0.14)
+
+# 1. Grounded bottom ballast skirt ring (rests flat at z=0.0)
+_base_prof = [
+    (0.00, 0.00),
+    (0.56, 0.00),
+    (0.58, 0.06),
+    (0.52, 0.18),
+    (0.46, 0.26),
+    (0.00, 0.26),
+]
+base_collar = revolve(_base_prof, segs=32) | m_dark() | align_z0()
+
+# 2. Main yellow rescue buoy hull (tapered drum with rounded shoulder)
+_buoy_prof = [
+    (0.00, 0.24),
+    (0.48, 0.24),
+    (0.62, 0.42),
+    (0.64, 0.62),
+    (0.62, 0.86),
+    (0.54, 1.04),
+    (0.42, 1.16),
+    (0.34, 1.20),
+    (0.00, 1.20),
+]
+buoy_hull = revolve(_buoy_prof, segs=32) | m_yellow()
+
+# 3. Red high-visibility equatorial warning band & stiffening lip
+_red_band = pipe(0.652, 0.618, 0.14, segs=32) | move(0.0, 0.0, 0.66)
+_top_coaming = pipe(0.35, 0.29, 0.11, segs=28) | move(0.0, 0.0, 1.18)
+warning_trim = _red_band | add(_top_coaming) | m_red()
+
+# 4. Rubber/dark steel bumper fender ring & top hinge boss
+_fender = torus(0.635, 0.042, segs=32, rings=12) | move(0.0, 0.0, 0.50)
+_hinge_pin = cyl(0.028, 0.16, segs=12, axis=x, at=(0.0, -0.345, 1.225))
+_hinge_lugs = [
+    box(0.04, 0.07, 0.08, at=(sx * 0.06, -0.33, 1.20))
+    for sx in [-1, 1]
+]
+fender_trim = _fender | add(_hinge_pin) | add(_hinge_lugs) | m_dark()
+
+# 5. Animated `hatch_lid`: Domed yellow-and-brass telephone access cover
+_lid_prof = [
+    (0.00, 0.00),
+    (0.34, 0.00),
+    (0.34, 0.038),
+    (0.28, 0.082),
+    (0.16, 0.106),
+    (0.00, 0.114),
+]
+_lid_dome = revolve(_lid_prof, segs=28) | move(0.0, 0.0, 1.23)
+_lid_handle = tube([
+    (-0.08, 0.06, 1.325),
+    (-0.08, 0.06, 1.385),
+    (0.08, 0.06, 1.385),
+    (0.08, 0.06, 1.325),
+], r=0.016, segs=10)
+_lid_latch = box(0.06, 0.07, 0.055, at=(0.0, 0.335, 1.24))
+hatch_lid = _lid_dome | add(_lid_handle) | add(_lid_latch) | m_yellow()
+
+# 6. Forged iron guard arch, lifting pad-eyes & side handhold grabs
+_arch_l = tube([
+    (-0.42, 0.0, 1.12), (-0.48, 0.0, 1.42), (-0.28, 0.0, 1.62), (0.0, 0.0, 1.66),
+    (0.28, 0.0, 1.62), (0.48, 0.0, 1.42), (0.42, 0.0, 1.12)
+], r=0.026, segs=10)
+_side_handles = [
+    tube([
+        (sx * 0.62, -0.14, 0.80),
+        (sx * 0.72, -0.14, 0.80),
+        (sx * 0.72,  0.14, 0.80),
+        (sx * 0.62,  0.14, 0.80),
+    ], r=0.020, segs=10)
+    for sx in [-1, 1]
+]
+_padeyes = [
+    torus(0.075, 0.020, segs=16, rings=10) | rot(90, 0, 0) | move(0.0, sy * 0.56, 0.40)
+    for sy in [-1, 1]
+]
+_anchor_ring = torus(0.095, 0.024, segs=18, rings=10) | rot(0, 90, 0) | move(0.0, 0.54, 0.14)
+iron_fittings = _arch_l | add(_side_handles) | add(_padeyes) | add(_anchor_ring) | m_iron()
+
+# 7. Brass identification plaque, dog bolts & beacon collar
+_plaque = box(0.24, 0.024, 0.11, at=(0.0, 0.635, 0.84)) | bevel("all", 0.004, segs=1)
+_dogs = [
+    cyl(0.018, 0.04, segs=8, z0=1.24, at=(dx, dy, 0.0))
+    for (dx, dy) in [(0.22, 0.22), (-0.22, 0.22), (0.24, -0.18), (-0.24, -0.18)]
+]
+_beacon_base = cyl(0.068, 0.055, segs=16, z0=1.66, at=(0.0, 0.0, 0.0))
+brass_hardware = _plaque | add(_dogs) | add(_beacon_base) | m_brass()
+
+# 8. Small marker beacon dome lens atop guard arch
+beacon_lens = sphere(0.055, segs=16, rings=12) | move(0.0, 0.0, 1.735) | m_glass()
+
+assert grounded(base_collar, z=0.0), "base_collar must sit on z=0.0"

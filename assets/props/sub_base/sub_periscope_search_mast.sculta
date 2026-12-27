@@ -1,0 +1,78 @@
+# IJN Submarine Search / Night Observation Periscope Mast (~3.65m tall)
+# Grounded at z=0.0, +Y forward
+# Animation node: yaw_pivot (wide armored observation head, glare hood, radar stub, twin handles)
+
+kure_gray = (0.24, 0.28, 0.32)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+steel_col = (0.48, 0.52, 0.56)
+optic_col = (0.10, 0.34, 0.54)
+rubber_col = (0.10, 0.10, 0.11)
+
+# Heavy armored deck base flange & ribbed stuffing box (grounded at z=0.0)
+_base_plate = cyl(0.42, 0.075, segs=32, z0=0.0) | bevel("all", 0.010, segs=2)
+_base_body = revolve([
+    (0.0, 0.065), (0.31, 0.065), (0.31, 0.20), (0.265, 0.27),
+    (0.265, 0.44), (0.295, 0.46), (0.295, 0.53), (0.225, 0.58),
+    (0.225, 0.64), (0.0, 0.64)
+], segs=28)
+_base_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.068, at=(0.365 * cos(i * pi / 4), 0.365 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_ribs = [
+    box(0.115, 0.036, 0.32, at=(0.255, 0.0, 0.23)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+base_stuffing_box = _base_plate | add(_base_body) | add(_base_bolts) | add(_ribs) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.50)
+
+# Rubber gland seal
+seal_ring = torus(0.195, 0.032, segs=28, rings=12, at=(0.0, 0.0, 0.648)) | mat("rubber_seal", color=rubber_col, metallic=0.05, roughness=0.84)
+
+# Heavy thicker search periscope mast shaft with dual guide rings
+_shaft_low = cyl(0.172, 1.55, segs=32, z0=0.64)
+_ring_1 = cyl(0.205, 0.065, segs=32, z0=1.32) | bevel("all", 0.008, segs=2)
+_shaft_up = cyl(0.148, 1.18, segs=28, z0=2.15)
+_ring_2 = revolve([
+    (0.0, 2.12), (0.185, 2.12), (0.185, 2.20), (0.155, 2.28), (0.148, 2.34), (0.0, 2.34)
+], segs=28)
+mast_shaft = _shaft_low | add(_ring_1) | add(_shaft_up) | add(_ring_2) | mat("periscope_steel", color=steel_col, metallic=0.76, roughness=0.30)
+
+# Brass clamping ring & side drain valve
+_brass_band = cyl(0.272, 0.042, segs=32, z0=0.45)
+_valve_stem = cyl(0.020, 0.085, segs=12, axis=x, at=(0.285, 0.0, 0.32))
+_valve_wheel = torus(0.052, 0.010, segs=18, rings=10) | rot(0, 90, 0) | move(0.335, 0.0, 0.32)
+brass_fittings = _brass_band | add(_valve_stem) | add(_valve_wheel) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Separate animation node: yaw_pivot (wide armored observation head + hood + counterweight + handles)
+_head_collar = cyl(0.160, 0.14, segs=28, z0=3.26) | bevel("all", 0.010, segs=2)
+_head_housing = box(0.28, 0.29, 0.24, at=(0.0, 0.02, 3.49)) | bevel("all", 0.022, segs=2)
+_rear_cw = box(0.24, 0.14, 0.20, at=(0.0, -0.17, 3.48)) | bevel("all", 0.018, segs=2)
+# Wide glare hood framing large search window (+Y)
+_hood_top = box(0.26, 0.14, 0.024) | rot(-12, 0, 0) | move(0.0, 0.205, 3.575)
+_hood_bot = box(0.24, 0.09, 0.020, at=(0.0, 0.185, 3.405))
+_hood_l = box(0.024, 0.12, 0.175, at=(-0.122, 0.195, 3.49))
+_hood_r = box(0.024, 0.12, 0.175, at=(0.122, 0.195, 3.49))
+# Small DF / radar warning stub mast on top
+_top_cap = cyl(0.105, 0.045, segs=20, z0=3.60) | bevel("all", 0.008, segs=2)
+_stub_mast = cyl(0.014, 0.22, segs=10, z0=3.64, at=(0.0, -0.06, 0.0))
+_stub_cross = cyl(0.009, 0.14, segs=8, axis=x, at=(0.0, -0.06, 3.81))
+# Twin operating handles near bottom
+_h_collar = cyl(0.192, 0.088, segs=28, z0=1.12) | bevel("all", 0.010, segs=2)
+_h_arm_l = cyl(0.019, 0.26, segs=12, axis=x, at=(-0.27, 0.0, 1.164))
+_h_arm_r = cyl(0.019, 0.26, segs=12, axis=x, at=(0.27, 0.0, 1.164))
+_h_grip_l = cyl(0.025, 0.14, segs=14, axis=y, at=(-0.39, 0.06, 1.164)) | bevel("all", 0.0045, segs=1)
+_h_grip_r = cyl(0.025, 0.14, segs=14, axis=y, at=(0.39, 0.06, 1.164)) | bevel("all", 0.0045, segs=1)
+
+_yaw_body = (
+    _head_collar | add(_head_housing) | add(_rear_cw)
+    | add(_hood_top) | add(_hood_bot) | add(_hood_l) | add(_hood_r)
+    | add(_top_cap) | add(_stub_mast) | add(_stub_cross)
+    | add(_h_collar) | add(_h_arm_l) | add(_h_arm_r) | add(_h_grip_l) | add(_h_grip_r)
+)
+yaw_pivot = _yaw_body | mat("search_head_iron", color=dark_iron, metallic=0.72, roughness=0.36)
+
+# Wide tinted glass observation window
+search_window = box(0.21, 0.024, 0.145, at=(0.0, 0.165, 3.49)) | mat("optic_glass", color=optic_col, metallic=0.22, roughness=0.05)
+
+assert grounded(base_stuffing_box, z=0.0), "sub_periscope_search_mast must sit on z=0"

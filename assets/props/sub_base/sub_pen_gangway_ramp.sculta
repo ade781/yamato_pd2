@@ -1,0 +1,119 @@
+# ==============================================================================
+# Submarine Pen Access Gangway Ramp (sub_pen_gangway_ramp)
+# Inclined steel truss bridge, teak tread walkway & bright yellow safety rails
+# ~1.28m W x 4.60m L x 1.72m H | Z-up, +Y forward (toward sub), grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.68, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.32, 0.18), metallic=0.04, roughness=0.76)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.88, 0.68, 0.12), metallic=0.16, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.86, roughness=0.34)
+
+# Ramp geometry parameters: bottom end y=-2.20, z=0.06; top end y=+2.10, z=0.62
+_y0 = -2.20
+_z0 =  0.06
+_y1 =  2.10
+_z1 =  0.62
+
+def _rz(y) = _z0 + (_z1 - _z0) * ((y - _y0) / (_y1 - _y0))
+
+# Support undercarriage: dockside wheel roller axle (y=-2.05) + forward landing stand legs (y=+1.90)
+_rear_wheel_l = cyl(0.065, 0.08, segs=16, axis=x, at=(-0.56, -2.02, 0.065))
+_rear_wheel_r = cyl(0.065, 0.08, segs=16, axis=x, at=( 0.56, -2.02, 0.065))
+_rear_axle    = cyl(0.025, 1.24, segs=10, axis=x, at=( 0.0,  -2.02, 0.065))
+_toe_wedge    = box(1.16, 0.34, 0.036) | bevel("all", 0.005, segs=1) | rot(6, 0, 0) | move(0.0, -2.26, 0.036)
+
+# Forward grounded steel trestle feet under the +Y end so the entire gangway sits solidly at z=0.0
+_front_leg_l  = box(0.07, 0.09, _rz(1.88) - 0.03, at=(-0.54, 1.88, (_rz(1.88) - 0.03) * 0.5 + 0.03))
+_front_leg_r  = box(0.07, 0.09, _rz(1.88) - 0.03, at=( 0.54, 1.88, (_rz(1.88) - 0.03) * 0.5 + 0.03))
+_front_foot_l = box(0.18, 0.24, 0.035, at=(-0.54, 1.88, 0.0175))
+_front_foot_r = box(0.18, 0.24, 0.035, at=( 0.54, 1.88, 0.0175))
+_front_brace  = cyl(0.022, 1.08, segs=10, axis=x, at=(0.0, 1.88, 0.22))
+
+# Side main structural steel stringers (lower chords + upper deck-level chords + lattice web)
+_str_l = tube([(-0.56, _y0, _z0 + 0.04), (-0.56, _y1, _z1 + 0.04)], r=0.042, segs=8)
+_str_r = tube([( 0.56, _y0, _z0 + 0.04), ( 0.56, _y1, _z1 + 0.04)], r=0.042, segs=8)
+_low_l = tube([(-0.56, _y0 + 0.35, _rz(_y0 + 0.35) - 0.09), (-0.56, _y1 - 0.15, _rz(_y1 - 0.15) - 0.09)], r=0.026, segs=8)
+_low_r = tube([( 0.56, _y0 + 0.35, _rz(_y0 + 0.35) - 0.09), ( 0.56, _y1 - 0.15, _rz(_y1 - 0.15) - 0.09)], r=0.026, segs=8)
+
+_truss_verts = [
+    tube([(sx * 0.56, y, _rz(y) - 0.09), (sx * 0.56, y, _rz(y) + 0.04)], r=0.018, segs=8)
+    for sx in [-1, 1] for y in [-1.55, -0.95, -0.35, 0.25, 0.85, 1.45]
+]
+_truss_diags = [
+    tube([(sx * 0.56, y, _rz(y) - 0.09), (sx * 0.56, y + 0.60, _rz(y + 0.60) + 0.04)], r=0.015, segs=8)
+    for sx in [-1, 1] for y in [-1.55, -0.95, -0.35, 0.25, 0.85]
+]
+_cross_beams = [
+    box(1.14, 0.08, 0.07, at=(0.0, y, _rz(y) - 0.01))
+    for y in [-1.90, -1.25, -0.60, 0.05, 0.70, 1.35, 1.98]
+]
+
+# Forward submarine docking lip & steel catch hooks at +Y end
+_dock_lip = box(1.16, 0.34, 0.036) | bevel("all", 0.005, segs=1) | rot(-6, 0, 0) | move(0.0, 2.24, _z1 + 0.02)
+_dock_hooks = [
+    tube([(sx * 0.44, 2.18, _z1 + 0.04), (sx * 0.44, 2.38, _z1 + 0.06), (sx * 0.44, 2.40, _z1 - 0.06)], r=0.022, segs=10)
+    for sx in [-1, 1]
+]
+
+gangway_truss = (
+    _str_l | add(_str_r) | add(_low_l) | add(_low_r)
+    | add(_truss_verts) | add(_truss_diags) | add(_cross_beams)
+    | add(_front_leg_l) | add(_front_leg_r) | add(_front_brace) | m_grey()
+    | add(_rear_wheel_l | m_iron()) | add(_rear_wheel_r | m_iron()) | add(_rear_axle | m_iron())
+    | add(_toe_wedge | m_iron()) | add(_dock_lip | m_iron()) | add(_dock_hooks | m_iron())
+    | add(_front_foot_l | m_iron()) | add(_front_foot_r | m_iron())
+)
+
+# Inclined teak wood walkway deck with bolted anti-slip grip battens
+_plank_l = box(0.32, 4.30, 0.040) | bevel("all", 0.005, segs=1) | rot(7.42, 0, 0) | move(-0.34, -0.05, 0.34)
+_plank_c = box(0.32, 4.30, 0.040) | bevel("all", 0.005, segs=1) | rot(7.42, 0, 0) | move( 0.00, -0.05, 0.34)
+_plank_r = box(0.32, 4.30, 0.040) | bevel("all", 0.005, segs=1) | rot(7.42, 0, 0) | move( 0.34, -0.05, 0.34)
+
+_cleats = [
+    box(0.98, 0.036, 0.022) | rot(7.42, 0, 0) | move(0.0, y, _rz(y) + 0.028)
+    for y in [-1.95, -1.62, -1.29, -0.96, -0.63, -0.30, 0.03, 0.36, 0.69, 1.02, 1.35, 1.68, 1.98]
+]
+
+gangway_deck = (
+    _plank_l | add(_plank_c) | add(_plank_r) | m_wood()
+    | add(_cleats | m_iron())
+)
+
+# Bright hazard-yellow tubular side safety handrails, vertical stanchions & toe kick-plates
+_stanchions = [
+    cyl(0.022, 1.04, segs=10, at=(sx * 0.57, y, _rz(y) + 0.56))
+    for sx in [-1, 1] for y in [-2.02, -1.22, -0.42, 0.38, 1.18, 1.96]
+]
+_top_rail_l = tube([(-0.57, -2.02, _rz(-2.02) + 1.06), (-0.57, 1.96, _rz(1.96) + 1.06)], r=0.025, segs=10)
+_top_rail_r = tube([( 0.57, -2.02, _rz(-2.02) + 1.06), ( 0.57, 1.96, _rz(1.96) + 1.06)], r=0.025, segs=10)
+_mid_rail_l = tube([(-0.57, -2.02, _rz(-2.02) + 0.58), (-0.57, 1.96, _rz(1.96) + 0.58)], r=0.018, segs=8)
+_mid_rail_r = tube([( 0.57, -2.02, _rz(-2.02) + 0.58), ( 0.57, 1.96, _rz(1.96) + 0.58)], r=0.018, segs=8)
+
+_end_drop_l1 = tube([(-0.57, -2.02, _rz(-2.02) + 1.06), (-0.57, -2.14, _rz(-2.02) + 0.96), (-0.57, -2.14, _rz(-2.02) + 0.08)], r=0.022, segs=10)
+_end_drop_r1 = tube([( 0.57, -2.02, _rz(-2.02) + 1.06), ( 0.57, -2.14, _rz(-2.02) + 0.96), ( 0.57, -2.14, _rz(-2.02) + 0.08)], r=0.022, segs=10)
+_end_drop_l2 = tube([(-0.57,  1.96, _rz( 1.96) + 1.06), (-0.57,  2.10, _rz( 1.96) + 0.96), (-0.57,  2.10, _rz( 1.96) + 0.08)], r=0.022, segs=10)
+_end_drop_r2 = tube([( 0.57,  1.96, _rz( 1.96) + 1.06), ( 0.57,  2.10, _rz( 1.96) + 0.96), ( 0.57,  2.10, _rz( 1.96) + 0.08)], r=0.022, segs=10)
+
+_kick_l = box(0.032, 4.18, 0.11) | rot(7.42, 0, 0) | move(-0.54, -0.05, 0.42)
+_kick_r = box(0.032, 4.18, 0.11) | rot(7.42, 0, 0) | move( 0.54, -0.05, 0.42)
+
+_post_caps = [
+    sphere(0.028, segs=10, rings=8, at=(sx * 0.57, y, _rz(y) + 1.07))
+    for sx in [-1, 1] for y in [-2.02, 1.96]
+]
+_placard = box(0.02, 0.30, 0.16, at=(0.59, -0.82, _rz(-0.82) + 0.82)) | m_brass()
+
+gangway_railings = (
+    _stanchions[0] | add(_stanchions[1]) | add(_stanchions[2]) | add(_stanchions[3])
+    | add(_stanchions[4]) | add(_stanchions[5]) | add(_stanchions[6]) | add(_stanchions[7])
+    | add(_stanchions[8]) | add(_stanchions[9]) | add(_stanchions[10]) | add(_stanchions[11])
+    | add(_top_rail_l) | add(_top_rail_r) | add(_mid_rail_l) | add(_mid_rail_r)
+    | add(_end_drop_l1) | add(_end_drop_r1) | add(_end_drop_l2) | add(_end_drop_r2)
+    | add(_kick_l) | add(_kick_r) | add(_post_caps) | m_yellow()
+    | add(_placard)
+)

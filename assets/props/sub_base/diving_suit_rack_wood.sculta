@@ -1,0 +1,138 @@
+# Wooden Diving Suit Rack with Canvas Suits & Copper Mark V Helmets
+# Heavy timber frame (~2.04 m wide) with lower slatted boot shelf,
+# upper helmet shelf, two hanging deep-sea canvas diving suits with weighted boots
+# & brass corselet collars, two copper diving helmets with glass faceports,
+# and a coiled air hose hanging on the side peg.
+# Grounded at z=0.0.
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.0,  roughness=0.84)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.60, 0.56, 0.46), metallic=0.0,  roughness=0.88)
+def m_copper(g) = g | mat("diving_copper",      color=(0.76, 0.44, 0.26), metallic=0.86, roughness=0.30)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.14, 0.15), metallic=0.35, roughness=0.74)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.22), metallic=0.12, roughness=0.12)
+def m_red(g)    = g | mat("hose_rubber_red",    color=(0.56, 0.18, 0.14), metallic=0.05, roughness=0.66)
+
+# 1. Heavy timber rack frame (feet grounded at z=0.0)
+_foot_skids = [
+    box(0.14, 0.78, 0.08, at=(sx * 0.96, 0.0, 0.04))
+    for sx in [-1, 1]
+]
+_uprights = [
+    box(0.11, 0.11, 2.02, at=(sx * 0.96, 0.0, 1.05))
+    for sx in [-1, 1]
+]
+_braces = [
+    tube([(sx * 0.96, sy * 0.30, 0.08), (sx * 0.96, sy * 0.04, 0.52)], r=0.032, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_bot_shelf = box(1.96, 0.54, 0.05, at=(0.0, 0.0, 0.22))
+_hang_bar = cyl(0.038, 1.98, segs=14, axis=x, at=(0.0, 0.0, 1.56))
+_top_shelf = box(2.08, 0.48, 0.05, at=(0.0, 0.0, 1.72))
+_back_rail = box(1.98, 0.06, 0.08, at=(0.0, -0.14, 1.06))
+_back_rail_ties = [
+    box(0.08, 0.20, 0.08, at=(sx * 0.96, -0.07, 1.06))
+    for sx in [-1, 1]
+]
+_side_peg = cyl(0.024, 0.22, segs=10, axis=x, at=(1.08, 0.08, 1.32))
+timber_rack = (
+    add(_foot_skids) | add(_uprights) | add(_braces)
+    | add(_bot_shelf) | add(_hang_bar) | add(_top_shelf)
+    | add(_back_rail) | add(_back_rail_ties) | add(_side_peg)
+    | m_timber() | align_z0()
+)
+
+# 2. Two hanging canvas deep-sea diving suits (at x = -0.44 and x = +0.44)
+_torsos = [
+    box(0.46, 0.22, 0.58, at=(sx, 0.0, 1.16)) | bevel("all", 0.045, segs=2)
+    for sx in [-0.44, 0.44]
+]
+_arms_l = [
+    cyl(0.075, 0.46, segs=12, z0=-0.23) | rot(0, 14, 0) | move(sx - 0.28, 0.0, 1.15)
+    for sx in [-0.44, 0.44]
+]
+_arms_r = [
+    cyl(0.075, 0.46, segs=12, z0=-0.23) | rot(0, -14, 0) | move(sx + 0.28, 0.0, 1.15)
+    for sx in [-0.44, 0.44]
+]
+_legs = [
+    cyl(0.092, 0.54, segs=12, z0=0.40, at=(sx + lx, 0.0, 0.0))
+    for sx in [-0.44, 0.44] for lx in [-0.11, 0.11]
+]
+canvas_suits = add(_torsos) | add(_arms_l) | add(_arms_r) | add(_legs) | m_canvas()
+
+# Brass shoulder corselets, neck rings & waist belts
+_corselets = [
+    cyl(0.18, 0.07, segs=20, z0=1.44, at=(sx, 0.0, 0.0))
+    for sx in [-0.44, 0.44]
+]
+_neck_rings = [
+    pipe(0.125, 0.095, 0.055, segs=20) | move(sx, 0.0, 1.51)
+    for sx in [-0.44, 0.44]
+]
+_belts = [
+    box(0.45, 0.24, 0.06, at=(sx, 0.0, 0.92))
+    for sx in [-0.44, 0.44]
+]
+_cuffs = [
+    cyl(0.082, 0.05, segs=12, z0=-0.025) | rot(0, 14, 0) | move(sx - 0.335, 0.0, 0.93)
+    for sx in [-0.44, 0.44]
+] + [
+    cyl(0.082, 0.05, segs=12, z0=-0.025) | rot(0, -14, 0) | move(sx + 0.335, 0.0, 0.93)
+    for sx in [-0.44, 0.44]
+]
+brass_corselets = add(_corselets) | add(_neck_rings) | add(_belts) | add(_cuffs) | m_brass()
+
+# Heavy lead-weighted diving boots resting on lower shelf (z=0.245)
+_boot_shafts = [
+    cyl(0.078, 0.18, segs=12, z0=0.245, at=(sx + bx, 0.0, 0.0))
+    for sx in [-0.44, 0.44] for bx in [-0.11, 0.11]
+]
+_boot_toes = [
+    box(0.14, 0.24, 0.08, at=(sx + bx, 0.06, 0.285)) | bevel("all", 0.015, segs=1)
+    for sx in [-0.44, 0.44] for bx in [-0.11, 0.11]
+]
+weighted_boots = add(_boot_shafts) | add(_boot_toes) | m_dark()
+
+# 3. Two copper Mark V diving helmets resting on top shelf (z=1.745)
+_helmet_plates = [
+    cyl(0.17, 0.05, segs=20, z0=1.745, at=(hx, 0.0, 0.0))
+    for hx in [-0.44, 0.44]
+]
+_helmet_domes = [
+    sphere(0.155, segs=22, rings=16) | move(hx, 0.0, 1.93)
+    for hx in [-0.44, 0.44]
+]
+copper_helmets = add(_helmet_plates) | add(_helmet_domes) | m_copper()
+
+# Front (+Y) & side brass viewport bezels
+_f_bezels = [
+    pipe(0.072, 0.050, 0.055, segs=18) | rot(90, 0, 0) | move(hx, 0.145, 1.94)
+    for hx in [-0.44, 0.44]
+]
+_s_bezels = [
+    pipe(0.052, 0.036, 0.045, segs=14) | rot(0, 90, 0) | move(hx + sx * 0.135, 0.02, 1.94)
+    for hx in [-0.44, 0.44] for sx in [-1, 1]
+]
+helmet_bezels = add(_f_bezels) | add(_s_bezels) | m_brass()
+
+_f_glass = [
+    cyl(0.052, 0.025, segs=16, axis=y, at=(hx, 0.16, 1.94))
+    for hx in [-0.44, 0.44]
+]
+_s_glass = [
+    cyl(0.038, 0.025, segs=14, axis=x, at=(hx + sx * 0.148, 0.02, 1.94))
+    for hx in [-0.44, 0.44] for sx in [-1, 1]
+]
+helmet_glass = add(_f_glass) | add(_s_glass) | m_glass()
+
+# 4. Coiled red rubber diving air hose hung on side peg
+_hose_coils = [
+    torus(0.18, 0.022, segs=20, rings=10) | rot(0, 90, 0) | move(1.06 + i * 0.036, 0.08, 1.16)
+    for i in range(4)
+]
+air_hose_coil = add(_hose_coils) | m_red()
+
+assert grounded(timber_rack, z=0.0), "timber_rack must sit on z=0.0"

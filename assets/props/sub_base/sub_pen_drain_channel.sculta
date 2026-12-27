@@ -1,0 +1,65 @@
+# Concrete Submarine Pen Floor Drainage Channel with Heavy Cast-Iron Grating
+# Grounded at z=0.0, oriented along +Y (length 3.20m, width 1.16m, height 0.26m)
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.10, 0.11, 0.12), metallic=0.35, roughness=0.72)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+
+# 1. Heavy concrete drainage trough base & twin curb shoulders (z=0.0 -> 0.26m)
+_floor_slab = box(1.16, 3.20, 0.11, at=(0.0, 0.0, 0.055))
+_curb_l = box(0.26, 3.20, 0.20, at=(-0.45, 0.0, 0.16)) | bevel("all", 0.016, segs=1)
+_curb_r = box(0.26, 3.20, 0.20, at=( 0.45, 0.0, 0.16)) | bevel("all", 0.016, segs=1)
+_end_f = box(0.66, 0.18, 0.20, at=(0.0,  1.51, 0.16)) | bevel("all", 0.015, segs=1)
+_end_b = box(0.66, 0.18, 0.20, at=(0.0, -1.51, 0.16)) | bevel("all", 0.015, segs=1)
+concrete_channel = _floor_slab | add(_curb_l) | add(_curb_r) | add(_end_f) | add(_end_b) | m_concrete()
+
+# 2. Dark recessed wet sump lining inside trough floor
+trough_lining = box(0.62, 2.84, 0.03, at=(0.0, 0.0, 0.10)) | m_dark()
+
+# 3. Embedded steel edge curb angle-irons & modular grate cross-dividers
+_rail_l = box(0.055, 2.94, 0.06, at=(-0.31, 0.0, 0.23))
+_rail_r = box(0.055, 2.94, 0.06, at=( 0.31, 0.0, 0.23))
+_rail_f = box(0.68, 0.055, 0.06, at=(0.0,  1.43, 0.23))
+_rail_b = box(0.68, 0.055, 0.06, at=(0.0, -1.43, 0.23))
+_dividers = [
+    box(0.62, 0.05, 0.06, at=(0.0, dy, 0.21))
+    for dy in [-0.47, 0.47]
+]
+# Twin end-panel steel cleanout plates
+_cleanout_f = box(0.46, 0.12, 0.03, at=(0.0,  1.51, 0.255))
+_cleanout_b = box(0.46, 0.12, 0.03, at=(0.0, -1.51, 0.255))
+steel_frame = (
+    _rail_l | add(_rail_r) | add(_rail_f) | add(_rail_b)
+    | add(_dividers) | add(_cleanout_f) | add(_cleanout_b)
+    | m_steel()
+)
+
+# 4. Heavy cast-iron slotted floor grating (3 modular bays along Y)
+_long_bars = [
+    box(0.028, 2.78, 0.036, at=(bx, 0.0, 0.232))
+    for bx in [-0.24, -0.16, -0.08, 0.0, 0.08, 0.16, 0.24]
+]
+_cross_bars = [
+    box(0.58, 0.030, 0.030, at=(0.0, -1.30 + i * 0.13, 0.228))
+    for i in range(21)
+]
+_grate_borders = [
+    box(0.58, 0.04, 0.038, at=(0.0, by, 0.232))
+    for by in [-1.37, -0.52, -0.42, 0.42, 0.52, 1.37]
+]
+iron_grating = add(_long_bars) | add(_cross_bars) | add(_grate_borders) | m_iron()
+
+# 5. Brass corner anchor bolts & cleanout inspection plugs
+_bolts = [
+    cyl(0.018, 0.032, segs=6, z0=0.25, at=(sx * 0.45, sy, 0.0))
+    for sx in [-1, 1] for sy in [-1.28, -0.47, 0.47, 1.28]
+]
+_plug_f = cyl(0.045, 0.024, segs=12, z0=0.258, at=(0.0,  1.51, 0.0))
+_plug_b = cyl(0.045, 0.024, segs=12, z0=0.258, at=(0.0, -1.51, 0.0))
+brass_hardware = add(_bolts) | add(_plug_f) | add(_plug_b) | m_brass()
+
+assert grounded(concrete_channel, z=0.0), "concrete_channel must sit at z=0.0"

@@ -1,0 +1,158 @@
+# ==============================================================================
+# Submarine Large Brass Depth Gauge Panel (sub_depth_gauge_panel)
+# Pedestal bulkhead frame with oversized brass depth dial & twin aux gauges
+# ~1.10m W x 0.44m D x 1.76m H | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.66, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.26, 0.29, 0.32), metallic=0.72, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.30)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.88, 0.72, 0.28), metallic=0.88, roughness=0.26)
+def m_dial(g)   = g | mat("dial_cream",         color=(0.90, 0.86, 0.76), metallic=0.05, roughness=0.55)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.14), metallic=0.20, roughness=0.52)
+
+# Heavy pedestal feet & upright riveted steel frame
+_foot_l = box(0.24, 0.44, 0.04, at=(-0.40, 0.0, 0.02)) | bevel("all", 0.005, segs=1)
+_foot_r = box(0.24, 0.44, 0.04, at=( 0.40, 0.0, 0.02)) | bevel("all", 0.005, segs=1)
+_bolts = [
+    cyl(0.014, 0.024, segs=6, at=(sx * 0.40 + ox, sy * 0.16, 0.050))
+    for sx in [-1, 1] for ox in [-0.07, 0.07] for sy in [-1, 1]
+]
+
+_leg_l = box(0.08, 0.12, 1.62, at=(-0.40, -0.04, 0.85)) | bevel("all", 0.006, segs=1)
+_leg_r = box(0.08, 0.12, 1.62, at=( 0.40, -0.04, 0.85)) | bevel("all", 0.006, segs=1)
+_cross_bot = box(0.88, 0.10, 0.08, at=(0.0, -0.04, 0.22))
+_cross_mid = box(0.88, 0.10, 0.08, at=(0.0, -0.04, 0.80))
+_cross_top = box(0.96, 0.14, 0.08, at=(0.0, -0.04, 1.68)) | bevel("all", 0.006, segs=1)
+
+# Rear stiffener ribs and access hatch on back face
+_rear_box = box(0.56, 0.08, 0.42, at=(0.0, -0.06, 1.24)) | bevel("all", 0.006, segs=1)
+_rear_hatch = box(0.46, 0.025, 0.32, at=(0.0, -0.105, 1.24)) | bevel("all", 0.004, segs=1)
+
+# Gusset braces at feet (rotate at origin before move)
+_gusset_l = box(0.05, 0.16, 0.24) | rot(24, 0, 0) | move(-0.40, 0.07, 0.13)
+_gusset_r = box(0.05, 0.16, 0.24) | rot(24, 0, 0) | move( 0.40, 0.07, 0.13)
+
+# Main bulkhead mounting plate
+_panel = box(0.96, 0.07, 1.24, at=(0.0, 0.00, 1.12)) | bevel("all", 0.008, segs=1)
+_panel_trim = box(1.02, 0.04, 1.30, at=(0.0, -0.02, 1.12)) | bevel("all", 0.006, segs=1)
+
+# Lower armored junction manifold box
+_jbox = box(0.72, 0.22, 0.28, at=(0.0, 0.04, 0.34)) | bevel("all", 0.008, segs=1)
+_jbox_lid = box(0.64, 0.03, 0.20, at=(0.0, 0.155, 0.34)) | bevel("all", 0.004, segs=1)
+
+# Top lifting eyes (segs = major ring, rings = tube cross-section)
+_lift_l = torus(0.032, 0.010, segs=16, rings=8) | rot(90, 0, 0) | move(-0.36, -0.04, 1.75)
+_lift_r = torus(0.032, 0.010, segs=16, rings=8) | rot(90, 0, 0) | move( 0.36, -0.04, 1.75)
+
+# Armored brass conduits from junction box to gauges
+_cond_c = tube([( 0.00, 0.07, 0.48), ( 0.00, 0.07, 0.88)], r=0.020, segs=10)
+_cond_l = tube([(-0.22, 0.07, 0.48), (-0.22, 0.07, 0.66), (-0.28, 0.07, 0.68), (-0.28, 0.07, 0.78)], r=0.016, segs=10)
+_cond_r = tube([( 0.22, 0.07, 0.48), ( 0.22, 0.07, 0.66), ( 0.28, 0.07, 0.68), ( 0.28, 0.07, 0.78)], r=0.016, segs=10)
+
+# Corner bolts on panel front
+_pbolts = [
+    cyl(0.012, 0.020, segs=6, axis=y, at=(sx * 0.43, 0.042, pz))
+    for sx in [-1, 1] for pz in [0.56, 0.90, 1.24, 1.66]
+]
+
+gauge_stand = (
+    _foot_l | add(_foot_r) | add(_leg_l) | add(_leg_r)
+    | add(_cross_bot) | add(_cross_mid) | add(_cross_top)
+    | add(_gusset_l) | add(_gusset_r) | add(_jbox)
+    | add(_lift_l) | add(_lift_r) | m_iron()
+    | add(_panel | m_grey())
+    | add(_panel_trim | m_armor())
+    | add(_rear_box | m_armor())
+    | add(_rear_hatch | m_grey())
+    | add(_jbox_lid | m_armor())
+    | add(_bolts | m_brass())
+    | add(_pbolts | m_iron())
+    | add(_cond_c | m_brass())
+    | add(_cond_l | m_brass())
+    | add(_cond_r | m_brass())
+) | align_z0()
+
+# Oversized Central Brass Depth Gauge (center at z=1.24, facing +Y)
+_cz = 1.24
+_back_drum = cyl(0.35, 0.14, segs=32, axis=y, at=(0.0, 0.09, _cz))
+_bezel_outer = torus(0.335, 0.028, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, 0.155, _cz)
+_bezel_inner = torus(0.305, 0.014, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, 0.168, _cz)
+# Place bolts cleanly using rot(0, a, 0) instead of rad-based cos/sin
+_bezel_bolts = [
+    cyl(0.011, 0.022, segs=6, axis=y, at=(0.0, 0.178, 0.335))
+    | rot(0, a, 0) | move(0.0, 0.0, _cz)
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+_face = cyl(0.302, 0.018, segs=32, axis=y, at=(0.0, 0.148, _cz))
+# Graduated major tick marks around dial face
+_ticks_major = [
+    box(0.014, 0.012, 0.046, at=(0.0, 0.0, 0.245))
+    | rot(0, a, 0) | move(0.0, 0.158, _cz)
+    for a in [-135, -108, -81, -54, -27, 0, 27, 54, 81, 108, 135]
+]
+# Red danger depth arc markers
+_red_ticks = [
+    box(0.022, 0.014, 0.038, at=(0.0, 0.0, 0.252))
+    | rot(0, a, 0) | move(0.0, 0.159, _cz)
+    for a in [81, 95, 108, 122, 135]
+]
+# Main indicator needle & counterweight
+_needle = box(0.020, 0.014, 0.25, at=(0.0, 0.0, 0.075)) | rot(0, -38, 0) | move(0.0, 0.166, _cz)
+_hub = cyl(0.032, 0.030, segs=16, axis=y, at=(0.0, 0.168, _cz))
+_hub_cap = cyl(0.016, 0.018, segs=12, axis=y, at=(0.0, 0.184, _cz))
+# Brass nameplate plaque directly beneath main dial
+_plaque = box(0.30, 0.018, 0.072, at=(0.0, 0.046, 0.84)) | bevel("all", 0.003, segs=1)
+_plaque_rivets = [
+    cyl(0.007, 0.014, segs=8, axis=y, at=(sx * 0.125, 0.056, 0.84 + sz * 0.020))
+    for sx in [-1, 1] for sz in [-1, 1]
+]
+
+depth_dial_main = (
+    _back_drum | add(_bezel_outer) | add(_bezel_inner) | add(_bezel_bolts)
+    | add(_hub) | add(_plaque) | add(_plaque_rivets) | m_brass()
+    | add(_face | m_dial())
+    | add(_ticks_major | m_iron())
+    | add(_red_ticks | m_red())
+    | add(_needle | m_red())
+    | add(_hub_cap | m_gold())
+)
+
+# Twin Auxiliary Pressure / Fine-Depth Gauges + Calibration Valve Wheel
+_aux_l_drum = cyl(0.115, 0.09, segs=24, axis=y, at=(-0.28, 0.075, 0.78))
+_aux_l_bez  = torus(0.108, 0.014, segs=24, rings=8) | rot(90, 0, 0) | move(-0.28, 0.118, 0.78)
+_aux_l_face = cyl(0.098, 0.012, segs=24, axis=y, at=(-0.28, 0.112, 0.78))
+_aux_l_ndl  = box(0.010, 0.010, 0.085, at=(0.0, 0.0, 0.024)) | rot(0, 26, 0) | move(-0.28, 0.122, 0.78)
+_aux_l_hub  = cyl(0.014, 0.018, segs=12, axis=y, at=(-0.28, 0.122, 0.78))
+
+_aux_r_drum = cyl(0.115, 0.09, segs=24, axis=y, at=( 0.28, 0.075, 0.78))
+_aux_r_bez  = torus(0.108, 0.014, segs=24, rings=8) | rot(90, 0, 0) | move( 0.28, 0.118, 0.78)
+_aux_r_face = cyl(0.098, 0.012, segs=24, axis=y, at=( 0.28, 0.112, 0.78))
+_aux_r_ndl  = box(0.010, 0.010, 0.085, at=(0.0, 0.0, 0.024)) | rot(0, -52, 0) | move( 0.28, 0.122, 0.78)
+_aux_r_hub  = cyl(0.014, 0.018, segs=12, axis=y, at=( 0.28, 0.122, 0.78))
+
+# Calibration blow-test red handwheel on lower junction box
+_test_stem = cyl(0.016, 0.08, segs=10, axis=y, at=(0.0, 0.19, 0.34))
+_test_wheel = torus(0.072, 0.012, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.23, 0.34)
+_test_spokes = [
+    box(0.012, 0.012, 0.135) | rot(0, a, 0) | move(0.0, 0.23, 0.34)
+    for a in [0, 60, 120]
+]
+
+# Top brass alarm bell above main dial
+_bell_post = cyl(0.014, 0.08, segs=10, at=(0.0, 0.06, 1.62))
+_bell_dome = sphere(0.062, segs=16, rings=10) | scale(1.0, 0.72, 1.0) | move(0.0, 0.08, 1.67)
+
+depth_dials_aux = (
+    _aux_l_drum | add(_aux_l_bez) | add(_aux_l_hub)
+    | add(_aux_r_drum) | add(_aux_r_bez) | add(_aux_r_hub)
+    | add(_test_stem) | add(_bell_post) | m_brass()
+    | add(_bell_dome | m_gold())
+    | add(_aux_l_face | m_dial()) | add(_aux_r_face | m_dial())
+    | add(_aux_l_ndl | m_iron()) | add(_aux_r_ndl | m_iron())
+    | add(_test_wheel | m_red()) | add(_test_spokes | m_red())
+)

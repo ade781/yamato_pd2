@@ -1,0 +1,131 @@
+# Submarine High-Pressure Air Flask Rack - 6 Bottles (~1.94m W x 1.24m D x 2.12m H)
+# Grounded at z=0.0, +Y forward (manifold gauge faces +Y)
+
+armor_grey  = (0.22, 0.25, 0.28)
+kure_grey   = (0.31, 0.35, 0.39)
+dark_iron   = (0.12, 0.14, 0.16)
+copper_col  = (0.76, 0.43, 0.23)
+brass_col   = (0.78, 0.60, 0.26)
+dial_cream  = (0.89, 0.85, 0.74)
+
+# Bottle grid coordinates: 3 across X, 2 deep Y
+_xs = [-0.56, 0.0, 0.56]
+_ys = [-0.28, 0.28]
+
+# Heavy welded steel channel base & corner posts (grounded z=0.0)
+_base_plate = box(1.92, 1.20, 0.075, at=(0.0, 0.0, 0.0375)) | bevel("all", 0.008, segs=1)
+_skid_l = box(0.14, 1.22, 0.095, at=(-0.86, 0.0, 0.0475)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.14, 1.22, 0.095, at=( 0.86, 0.0, 0.0475)) | bevel("all", 0.006, segs=1)
+_bolts = [
+    cyl(0.018, 0.032, segs=6, z0=0.082, at=(sx * 0.86, sy * 0.48, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_posts = [
+    box(0.075, 0.075, 1.72, at=(sx * 0.88, sy * 0.54, 0.90)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Base cup rings seating each flask
+_cups = [
+    cyl(0.245, 0.095, segs=22, z0=0.070, at=(fx, fy, 0.0))
+    for fx in _xs for fy in _ys
+]
+# Horizontal clamping frames at z=0.62 and z=1.28
+_clamp_fb = [
+    box(1.86, 0.055, 0.065, at=(0.0, sy * 0.54, cz)) | bevel("all", 0.005, segs=1)
+    for sy in [-1, 1] for cz in [0.62, 1.28]
+]
+_clamp_lr = [
+    box(0.055, 1.12, 0.065, at=(sx * 0.88, 0.0, cz)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1] for cz in [0.62, 1.28]
+]
+_mid_divider = [
+    box(1.78, 0.05, 0.055, at=(0.0, 0.0, cz))
+    for cz in [0.62, 1.28]
+]
+rack_frame = (
+    _base_plate | add(_skid_l) | add(_skid_r) | add(_bolts)
+    | add(_posts) | add(_cups)
+    | add(_clamp_fb) | add(_clamp_lr) | add(_mid_divider)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.70, roughness=0.48)
+)
+
+# 6 High-pressure seamless steel air flasks
+def make_flask(fx, fy) = (
+    cyl(0.225, 1.38, segs=24, z0=0.12, at=(fx, fy, 0.0))
+    | add(sphere(0.225, segs=24, rings=12) | move(fx, fy, 1.50))
+    | add(cyl(0.075, 0.11, segs=16, z0=1.68, at=(fx, fy, 0.0)))
+    | add(cyl(0.232, 0.028, segs=24, z0=0.605, at=(fx, fy, 0.0)))
+    | add(cyl(0.232, 0.028, segs=24, z0=1.265, at=(fx, fy, 0.0)))
+)
+
+air_flasks = (
+    make_flask(-0.56, -0.28)
+    | add(make_flask( 0.0,  -0.28))
+    | add(make_flask( 0.56, -0.28))
+    | add(make_flask(-0.56,  0.28))
+    | add(make_flask( 0.0,   0.28))
+    | add(make_flask( 0.56,  0.28))
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.64, roughness=0.40)
+)
+
+# Top brass valve bodies, necks & handwheels on all 6 flasks
+_valve_bodies = [
+    cyl(0.048, 0.14, segs=12, z0=1.78, at=(fx, fy, 0.0))
+    for fx in _xs for fy in _ys
+]
+_handwheels = [
+    torus(0.085, 0.015, segs=18, rings=8) | move(fx, fy, 1.98)
+    for fx in _xs for fy in _ys
+]
+_wheel_stems = [
+    cyl(0.018, 0.09, segs=10, z0=1.90, at=(fx, fy, 0.0))
+    for fx in _xs for fy in _ys
+]
+_wheel_spokes = [
+    box(0.16, 0.014, 0.014, at=(fx, fy, 1.98))
+    for fx in _xs for fy in _ys
+]
+# Master outlet valve on +X side + pressure gauge bezel
+_master_valve = cyl(0.042, 0.12, segs=12, axis=x, at=(0.94, 0.28, 1.84))
+_master_wheel = torus(0.075, 0.014, segs=16, rings=8) | rot(0, 90, 0) | move(1.01, 0.28, 1.84)
+_gauge_bezel  = torus(0.075, 0.012, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.42, 1.96)
+_gauge_body   = cyl(0.082, 0.052, segs=20, axis=y, at=(0.0, 0.39, 1.96))
+
+brass_valves = (
+    _valve_bodies[0] | add(_valve_bodies[1:])
+    | add(_handwheels) | add(_wheel_stems) | add(_wheel_spokes)
+    | add(_master_valve) | add(_master_wheel)
+    | add(_gauge_bezel) | add(_gauge_body)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+)
+
+# Copper high-pressure manifold header & branch pipes
+_hdr_b = cyl(0.026, 1.24, segs=14, axis=x, at=(0.0, -0.28, 1.84))
+_hdr_f = cyl(0.026, 1.72, segs=14, axis=x, at=(0.08, 0.28, 1.84))
+_cross_ties = [
+    tube([(fx, -0.28, 1.84), (fx, 0.28, 1.84)], r=0.022, segs=10)
+    for fx in _xs
+]
+_gauge_stem = cyl(0.016, 0.12, segs=10, z0=1.84, at=(0.0, 0.39, 0.0))
+
+copper_manifold = (
+    _hdr_b | add(_hdr_f) | add(_cross_ties) | add(_gauge_stem)
+    | mat("copper_tubing", color=copper_col, metallic=0.88, roughness=0.28)
+)
+
+# Gauge dial face on +Y
+gauge_dial = (
+    cyl(0.068, 0.014, segs=20, axis=y, at=(0.0, 0.422, 1.96))
+    | mat("dial_enamel", color=dial_cream, metallic=0.05, roughness=0.35)
+)
+
+# Lifting lugs on top corner posts
+_lugs = [
+    torus(0.048, 0.016, segs=14, rings=8) | rot(90, 0, 0) | move(sx * 0.88, sy * 0.54, 1.81)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+lifting_lugs = (
+    _lugs[0] | add(_lugs[1:])
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+)

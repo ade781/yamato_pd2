@@ -1,0 +1,136 @@
+# Distilled Water Carboy Rack (Submarine Base — Battery Room Support)
+# 2x2 heavy timber slatted rack holding 4 glass carboy bottles of distilled water
+# Grounded at z=0.0, +Y forward
+
+wood_col   = (0.42, 0.30, 0.18)
+wood_dark  = (0.31, 0.21, 0.12)
+iron_dark  = (0.16, 0.17, 0.19)
+glass_col  = (0.64, 0.80, 0.78)
+water_col  = (0.34, 0.62, 0.66)
+cork_col   = (0.66, 0.50, 0.32)
+wire_col   = (0.58, 0.59, 0.56)
+
+def m_wood(m)  = m | mat("wood_timber", color=wood_col, metallic=0.02, roughness=0.84)
+def m_wdark(m) = m | mat("wood_timber_dark", color=wood_dark, metallic=0.02, roughness=0.88)
+def m_iron(m)  = m | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+def m_glass(m) = m | mat("carboy_glass", color=glass_col, metallic=0.05, roughness=0.14)
+def m_water(m) = m | mat("distilled_water", color=water_col, metallic=0.02, roughness=0.18)
+def m_cork(m)  = m | mat("cork_stopper", color=cork_col, metallic=0.0, roughness=0.92)
+def m_wire(m)  = m | mat("galvanized_wire", color=wire_col, metallic=0.82, roughness=0.35)
+
+# Rack dimensions: 0.96m x 0.96m footprint, height 0.58m
+# 4 corner posts resting at z=0.0
+_posts = [
+    box(0.075, 0.075, 0.56, at=(sx * 0.44, sy * 0.44, 0.28)) | bevel("all", 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Bottom skids (run along Y) and cross floor slats (run along X)
+_skids = [
+    box(0.09, 0.96, 0.05, at=(sx * 0.43, 0.0, 0.025)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1]
+]
+_floor_slats = [
+    box(0.94, 0.13, 0.028, at=(0.0, sy * 0.34, 0.064)) | bevel("all", 0.003, segs=1)
+    for sy in [-1, 1]
+] | add([
+    box(0.94, 0.13, 0.028, at=(0.0, sy * 0.12, 0.064)) | bevel("all", 0.003, segs=1)
+    for sy in [-1, 1]
+])
+
+# Side & front/back rails (lower & upper)
+_rails_x = [
+    box(0.96, 0.032, 0.065, at=(0.0, sy * 0.465, rz)) | bevel("all", 0.003, segs=1)
+    for sy in [-1, 1] for rz in [0.18, 0.46]
+]
+_rails_y = [
+    box(0.032, 0.96, 0.065, at=(sx * 0.465, 0.0, rz)) | bevel("all", 0.003, segs=1)
+    for sx in [-1, 1] for rz in [0.18, 0.46]
+]
+
+# Inner cross dividers separating the 4 carboys
+_dividers = (
+    box(0.030, 0.88, 0.060, at=(0.0, 0.0, 0.32))
+    | add(box(0.88, 0.030, 0.060, at=(0.0, 0.0, 0.32)))
+    | add(box(0.030, 0.88, 0.060, at=(0.0, 0.0, 0.46)))
+    | add(box(0.88, 0.030, 0.060, at=(0.0, 0.0, 0.46)))
+)
+
+# Subtle dark timber top retaining rim strips
+_top_rim = (
+    box(0.96, 0.045, 0.026, at=(0.0,  0.46, 0.565))
+    | add(box(0.96, 0.045, 0.026, at=(0.0, -0.46, 0.565)))
+    | add(box(0.045, 0.96, 0.026, at=( 0.46, 0.0, 0.565)))
+    | add(box(0.045, 0.96, 0.026, at=(-0.46, 0.0, 0.565)))
+)
+
+wood_frame = (
+    _skids
+    | add(_posts)
+    | add(_floor_slats)
+    | add(_rails_x)
+    | add(_rails_y)
+    | add(_dividers)
+    | m_wood()
+    | align_z0()
+)
+
+wood_trim = _top_rim | m_wdark()
+
+# Forged iron corner straps & side carrying handles
+_corner_straps = [
+    box(0.095, 0.095, 0.035, at=(sx * 0.44, sy * 0.44, rz))
+    for sx in [-1, 1] for sy in [-1, 1] for rz in [0.18, 0.46]
+]
+_handles = [
+    box(0.022, 0.22, 0.018, at=(sx * 0.515, 0.0, 0.46))
+    | add(box(0.055, 0.024, 0.022, at=(sx * 0.49,  0.095, 0.46)))
+    | add(box(0.055, 0.024, 0.022, at=(sx * 0.49, -0.095, 0.46)))
+    for sx in [-1, 1]
+]
+iron_hardware = _corner_straps | add(_handles) | m_iron()
+
+# Carboy bottle profile revolved around Z axis (base rests at z=0.078 on floor slats)
+def make_carboy(cx, cy) = (
+    revolve([
+        (0.0,   0.00),
+        (0.145, 0.00),
+        (0.175, 0.03),
+        (0.182, 0.09),
+        (0.184, 0.34),
+        (0.168, 0.41),
+        (0.125, 0.47),
+        (0.072, 0.51),
+        (0.044, 0.54),
+        (0.044, 0.63),
+        (0.054, 0.64),
+        (0.054, 0.66),
+        (0.036, 0.66),
+        (0.0,   0.65),
+    ], segs=24)
+    | move(cx, cy, 0.078)
+)
+
+# Inner liquid tint disk visible through neck/collar accent
+def make_water_band(cx, cy) = (
+    cyl(0.168, 0.26, segs=20, z0=0.14, at=(cx, cy, 0.0))
+)
+
+def make_stopper(cx, cy) = (
+    frustum(0.038, 0.044, 0.048, segs=16, z0=0.725, at=(cx, cy, 0.0))
+    | add(cyl(0.048, 0.012, segs=16, z0=0.773, at=(cx, cy, 0.0)))
+)
+
+def make_bail_wire(cx, cy) = (
+    torus(0.050, 0.005, segs=16, rings=8, at=(cx, cy, 0.708))
+    | add(box(0.008, 0.105, 0.008, at=(cx, cy, 0.788)))
+    | add(box(0.008, 0.008, 0.082, at=(cx, cy + 0.050, 0.748)))
+    | add(box(0.008, 0.008, 0.082, at=(cx, cy - 0.050, 0.748)))
+)
+
+_positions = [(-0.22, -0.22), (0.22, -0.22), (-0.22, 0.22), (0.22, 0.22)]
+
+carboys_glass = [make_carboy(px, py) for (px, py) in _positions] | m_glass()
+carboys_water = [make_water_band(px, py) for (px, py) in _positions] | m_water()
+carboys_cork  = [make_stopper(px, py) for (px, py) in _positions] | m_cork()
+carboys_wire  = [make_bail_wire(px, py) for (px, py) in _positions] | m_wire()

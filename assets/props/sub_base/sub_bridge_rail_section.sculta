@@ -1,0 +1,82 @@
+# ==============================================================================
+# IJN Submarine Armored Bridge Rail Section (sub_bridge_rail_section)
+# Modular conning-tower bridge bulwark/railing section with sloped armor plate,
+# stanchions, tubular guard rails & voice-pipe mount | Z-up, +Y forward, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.29, 0.33, 0.35), metallic=0.54, roughness=0.54)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.23, 0.26, 0.29), metallic=0.68, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+
+# 1. Heavy deck mounting channel & lower sloped armored bulwark (grounded z=0.0)
+_base_chan = box(2.60, 0.26, 0.075, at=(0.0, 0.0, 0.0375)) | bevel("all", 0.008, segs=1)
+_base_bolts = [
+    cyl(0.018, 0.032, segs=6, z0=0.068, at=(bx, by, 0.0))
+    for bx in [-1.15, -0.58, 0.0, 0.58, 1.15] for by in [-0.09, 0.09]
+]
+# Lower sloped steel armor plate (faces +Y outward)
+_bulwark = box(2.56, 0.065, 0.56) | rot(-8, 0, 0) | move(0.0, 0.035, 0.34) | bevel("all", 0.008, segs=1)
+# Top bevelled armor lip ledge
+_bulwark_lip = box(2.58, 0.12, 0.045, at=(0.0, 0.015, 0.62)) | bevel("all", 0.008, segs=1)
+# External stiffening ribs along outward (+Y) face
+_ext_ribs = [
+    box(0.042, 0.06, 0.50) | rot(-8, 0, 0) | move(rx, 0.085, 0.32) | bevel("all", 0.005, segs=1)
+    for rx in [-1.10, -0.55, 0.0, 0.55, 1.10]
+]
+# End-flange joiner plates for modular tiling along X
+_end_l = box(0.045, 0.18, 0.62, at=(-1.28, 0.01, 0.31)) | bevel("all", 0.006, segs=1)
+_end_r = box(0.045, 0.18, 0.62, at=( 1.28, 0.01, 0.31)) | bevel("all", 0.006, segs=1)
+armor_bulwark = (
+    _base_chan | add(_base_bolts) | add(_bulwark) | add(_bulwark_lip)
+    | add(_ext_ribs) | add(_end_l) | add(_end_r)
+    | m_armor()
+)
+
+# 2. Vertical stanchion posts, diagonal braces & upper tubular guard rails
+_st_xs = [-1.20, -0.60, 0.0, 0.60, 1.20]
+_stanchions = [
+    box(0.055, 0.062, 0.64, at=(sx, -0.02, 0.92)) | bevel("all", 0.006, segs=1)
+    | add(cyl(0.042, 0.08, segs=12, z0=0.61, at=(sx, -0.02, 0.0)))
+    for sx in _st_xs
+]
+# Angled interior knee braces resting on base channel
+_braces = [
+    box(0.036, 0.12, 0.26) | rot(-20, 0, 0) | move(sx, -0.055, 0.19)
+    for sx in _st_xs
+]
+# Mid horizontal guard rail + heavy rounded top cap rail
+_mid_rail = cyl(0.024, 2.58, segs=14, axis=x, at=(0.0, -0.02, 0.90))
+_top_rail = cyl(0.038, 2.62, segs=16, axis=x, at=(0.0, -0.02, 1.22))
+_top_cap_l = sphere(0.042, segs=12, rings=8) | move(-1.31, -0.02, 1.22)
+_top_cap_r = sphere(0.042, segs=12, rings=8) | move( 1.31, -0.02, 1.22)
+# Interior (-Y) crew grab handles
+_grab_l = tube([(-0.92, -0.05, 0.56), (-0.92, -0.14, 0.56), (-0.92, -0.14, 0.30), (-0.92, -0.05, 0.30)], r=0.016, segs=10)
+_grab_r = tube([( 0.92, -0.05, 0.56), ( 0.92, -0.14, 0.56), ( 0.92, -0.14, 0.30), ( 0.92, -0.05, 0.30)], r=0.016, segs=10)
+rail_frame = (
+    add(_stanchions) | add(_braces) | add(_mid_rail) | add(_top_rail)
+    | add(_top_cap_l) | add(_top_cap_r) | add(_grab_l) | add(_grab_r)
+    | m_grey()
+)
+
+# 3. End flange bolts & drainage scupper trim frames
+_end_bolts = [
+    cyl(0.015, 0.03, segs=6, axis=x, at=(ex, ey, ez))
+    for ex in [-1.31, 1.31] for ey in [-0.04, 0.06] for ez in [0.16, 0.38, 0.54]
+]
+_scuppers = [
+    box(0.24, 0.095, 0.085, at=(scx, 0.03, 0.14)) | bevel("all", 0.008, segs=1)
+    for scx in [-0.85, 0.85]
+]
+iron_hardware = add(_end_bolts) | add(_scuppers) | m_iron()
+
+# 4. Brass speaking-tube / bearing repeater mount bracket on center stanchion
+_vp_clamp = cyl(0.046, 0.065, segs=14, z0=0.98, at=(0.0, -0.09, 0.0))
+_vp_cup = cyl(0.058, 0.085, segs=14, z0=1.04, at=(0.0, -0.09, 0.0)) | bevel("all", 0.006, segs=1)
+_vp_stem = cyl(0.018, 0.10, segs=10, axis=y, at=(0.0, -0.04, 1.02))
+brass_mount = _vp_clamp | add(_vp_cup) | add(_vp_stem) | m_brass()
+
+assert grounded(armor_bulwark, z=0.0), "sub_bridge_rail_section armor_bulwark must rest at z=0.0"

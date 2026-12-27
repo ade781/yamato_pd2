@@ -1,0 +1,77 @@
+# Heavy Diving Lead Weight Box (~1.12m x 0.70m x 0.46m)
+# Grounded at z=0.0, front brass plaque facing +Y
+
+c_wood  = (0.37, 0.25, 0.14)
+c_iron  = (0.14, 0.16, 0.18)
+c_lead  = (0.24, 0.26, 0.29)
+c_brass = (0.78, 0.59, 0.24)
+
+# Heavy bottom timber skid runners grounded at z=0.0
+_skid_l = box(0.11, 0.68, 0.065, at=(-0.42, 0.0, 0.0325)) | bevel("all", 0.005, segs=1)
+_skid_r = box(0.11, 0.68, 0.065, at=(0.42, 0.0, 0.0325)) | bevel("all", 0.005, segs=1)
+_skid_m = box(0.09, 0.64, 0.065, at=(0.0, 0.0, 0.0325))
+# Floor deck planks inside box
+_floor = box(1.04, 0.62, 0.045, at=(0.0, 0.0, 0.0875))
+# Four thick walls forming open-top heavy crate
+_wall_f = box(1.06, 0.048, 0.30, at=(0.0, 0.296, 0.26)) | bevel("all", 0.005, segs=1)
+_wall_b = box(1.06, 0.048, 0.30, at=(0.0, -0.296, 0.26)) | bevel("all", 0.005, segs=1)
+_wall_l = box(0.048, 0.56, 0.30, at=(-0.506, 0.0, 0.26)) | bevel("all", 0.005, segs=1)
+_wall_r = box(0.048, 0.56, 0.30, at=(0.506, 0.0, 0.26)) | bevel("all", 0.005, segs=1)
+# Top rim lip rails
+_rim_f = box(1.09, 0.064, 0.034, at=(0.0, 0.298, 0.415)) | bevel("all", 0.004, segs=1)
+_rim_b = box(1.09, 0.064, 0.034, at=(0.0, -0.298, 0.415)) | bevel("all", 0.004, segs=1)
+_rim_l = box(0.064, 0.56, 0.034, at=(-0.512, 0.0, 0.415)) | bevel("all", 0.004, segs=1)
+_rim_r = box(0.064, 0.56, 0.034, at=(0.512, 0.0, 0.415)) | bevel("all", 0.004, segs=1)
+# Corner vertical reinforcing posts
+_posts = [
+    box(0.065, 0.065, 0.34, at=(sx * 0.502, sy * 0.292, 0.255))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Central wooden divider board
+_divider = box(0.96, 0.032, 0.24, at=(0.0, 0.0, 0.23))
+crate_wood = (
+    _skid_l | add(_skid_r) | add(_skid_m) | add(_floor)
+    | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | add(_rim_f) | add(_rim_b) | add(_rim_l) | add(_rim_r)
+    | add(_posts) | add(_divider) | align_z0() | mat("wood_timber", color=c_wood, metallic=0.04, roughness=0.80)
+)
+
+# Forged iron corner straps, bolts, and heavy side drop-handles
+_band_bot = [
+    box(1.09, 0.016, 0.038, at=(0.0, sy * 0.324, 0.145)) for sy in [-1, 1]
+] + [
+    box(0.016, 0.66, 0.038, at=(sx * 0.534, 0.0, 0.145)) for sx in [-1, 1]
+]
+_band_top = [
+    box(1.09, 0.016, 0.038, at=(0.0, sy * 0.324, 0.365)) for sy in [-1, 1]
+] + [
+    box(0.016, 0.66, 0.038, at=(sx * 0.534, 0.0, 0.365)) for sx in [-1, 1]
+]
+_handle_l = tube([(-0.54, -0.11, 0.29), (-0.585, -0.11, 0.29), (-0.585, 0.11, 0.29), (-0.54, 0.11, 0.29)], r=0.013, segs=10)
+_handle_r = tube([(0.54, -0.11, 0.29), (0.585, -0.11, 0.29), (0.585, 0.11, 0.29), (0.54, 0.11, 0.29)], r=0.013, segs=10)
+_bolts = [
+    cyl(0.012, 0.016, segs=6, axis=y, at=(bx, sy * 0.334, bz))
+    for bx in [-0.46, 0.0, 0.46] for sy in [-1, 1] for bz in [0.145, 0.365]
+]
+crate_iron = _band_bot | add(_band_top) | add(_handle_l) | add(_handle_r) | add(_bolts) | mat("forged_anchor_iron", color=c_iron, metallic=0.74, roughness=0.48)
+
+# Cast lead ballast blocks packed inside crate (2 rows x 5 columns)
+_xs = [-0.36, -0.18, 0.0, 0.18, 0.36]
+_ys = [-0.145, 0.145]
+_base_blocks = [
+    box(0.145, 0.22, 0.11, at=(bx, by, 0.165)) | bevel("all", 0.012, segs=1)
+    for bx in _xs for by in _ys
+]
+_top_blocks = [
+    box(0.145, 0.21, 0.105, at=(bx, by, 0.275)) | bevel("all", 0.012, segs=1)
+    for bx in _xs for by in _ys
+]
+# Two extra loose diver belt lead weights stacked slightly higher for silhouette interest
+_extra_1 = box(0.145, 0.18, 0.085, at=(-0.27, 0.145, 0.375)) | bevel("all", 0.010, segs=1)
+_extra_2 = box(0.145, 0.18, 0.085, at=(0.24, -0.145, 0.375)) | bevel("all", 0.010, segs=1)
+lead_weights = _base_blocks | add(_top_blocks) | add(_extra_1) | add(_extra_2) | mat("lead_ballast", color=c_lead, metallic=0.82, roughness=0.44)
+
+# Brass inventory stencil plaque on front (+Y) face
+plaque_brass = box(0.28, 0.012, 0.085, at=(0.0, 0.328, 0.255)) | bevel("all", 0.003, segs=1) | mat("naval_brass", color=c_brass, metallic=0.86, roughness=0.30)
+
+assert grounded(crate_wood, z=0.0), "lead weight box must sit on z=0"

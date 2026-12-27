@@ -1,0 +1,71 @@
+# IJN Submarine Snorkel Air-Induction Intake Head (~2.65m tall)
+# Grounded at z=0.0, +Y forward
+
+kure_gray = (0.24, 0.28, 0.32)
+dark_iron = (0.14, 0.16, 0.19)
+steel_col = (0.42, 0.46, 0.50)
+brass_col = (0.76, 0.58, 0.25)
+rubber_col = (0.10, 0.10, 0.11)
+rust_red = (0.45, 0.18, 0.14)
+
+# Heavy bolted deck flange & base collar (grounded at z=0.0)
+_base_plate = cyl(0.46, 0.075, segs=32, z0=0.0) | bevel("all", 0.010, segs=2)
+_base_collar = revolve([
+    (0.0, 0.065), (0.34, 0.065), (0.32, 0.22), (0.26, 0.32),
+    (0.26, 0.40), (0.0, 0.40)
+], segs=28)
+_base_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.068, at=(0.40 * cos(i * pi / 4), 0.40 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.12, 0.032, 0.24, at=(0.30, 0.0, 0.185)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+base_flange = _base_plate | add(_base_collar) | add(_base_bolts) | add(_gussets) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.52)
+
+# Streamlined vertical steel air-induction pipe + hydrodynamic fairing fin
+_main_pipe = cyl(0.21, 1.85, segs=28, z0=0.38)
+_fairing = box(0.20, 0.46, 1.62, at=(0.0, -0.14, 1.26)) | bevel("all", 0.045, segs=2)
+_stiff_1 = cyl(0.238, 0.055, segs=28, z0=0.92) | bevel("all", 0.008, segs=2)
+_stiff_2 = cyl(0.238, 0.055, segs=28, z0=1.58) | bevel("all", 0.008, segs=2)
+# Secondary exhaust/pressure-sense pipe clamped to side
+_aux_pipe = cyl(0.042, 1.98, segs=16, z0=0.18, at=(0.245, -0.05, 0.0))
+_clamp_1 = box(0.12, 0.11, 0.045, at=(0.205, -0.05, 0.94))
+_clamp_2 = box(0.12, 0.11, 0.045, at=(0.205, -0.05, 1.60))
+snorkel_mast = _main_pipe | add(_fairing) | add(_stiff_1) | add(_stiff_2) | add(_aux_pipe) | add(_clamp_1) | add(_clamp_2) | mat("snorkel_steel", color=steel_col, metallic=0.70, roughness=0.42)
+
+# Top intake shroud ring, louver grille, and float-valve housing
+_upper_flange = cyl(0.32, 0.068, segs=32, z0=2.08) | bevel("all", 0.010, segs=2)
+_cage_base = cyl(0.275, 0.12, segs=28, z0=2.14)
+_cage_bars = [
+    box(0.028, 0.055, 0.36, at=(0.248 * cos(i * pi / 4), 0.248 * sin(i * pi / 4), 2.38)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_cage_ring = torus(0.245, 0.024, segs=28, rings=10, at=(0.0, 0.0, 2.52))
+# Side deflector louvers around intake opening
+_louver_1 = cyl(0.295, 0.028, segs=28, z0=2.29) | bevel("all", 0.005, segs=1)
+_louver_2 = cyl(0.295, 0.028, segs=28, z0=2.40) | bevel("all", 0.005, segs=1)
+valve_cage = _upper_flange | add(_cage_base) | add(_cage_bars) | add(_cage_ring) | add(_louver_1) | add(_louver_2) | mat("valve_dark_iron", color=dark_iron, metallic=0.74, roughness=0.38)
+
+# Mushroom float-valve dome cap (anti-wave splash guard)
+_dome = revolve([
+    (0.0, 2.48), (0.28, 2.48), (0.315, 2.51), (0.30, 2.57),
+    (0.23, 2.63), (0.12, 2.665), (0.0, 2.675)
+], segs=28)
+_dome_rim = torus(0.295, 0.020, segs=28, rings=10, at=(0.0, 0.0, 2.505))
+_stem = cyl(0.045, 0.28, segs=16, z0=2.22)
+float_valve_cap = _dome | add(_dome_rim) | add(_stem) | mat("primer_cap", color=rust_red, metallic=0.35, roughness=0.58)
+
+# Rubber sealing gasket seated under valve dome
+gasket_ring = torus(0.225, 0.026, segs=28, rings=10, at=(0.0, 0.0, 2.47)) | mat("rubber_seal", color=rubber_col, metallic=0.05, roughness=0.82)
+
+# Brass float guide collar & pressure sensor cap
+_sensor_cap = cyl(0.056, 0.055, segs=16, z0=2.14, at=(0.245, -0.05, 0.0)) | bevel("all", 0.008, segs=1)
+_bolt_ring = [
+    cyl(0.018, 0.032, segs=6, z0=2.145, at=(0.278 * cos(i * pi / 4), 0.278 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+brass_hardware = _sensor_cap | add(_bolt_ring) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+assert grounded(base_flange, z=0.0), "sub_snorkel_intake_head must sit on z=0"

@@ -1,0 +1,84 @@
+# IJN Submarine Attack Periscope Mast (~3.45m tall)
+# Grounded at z=0.0, +Y forward
+# Animation node: yaw_pivot (rotating optical head, lens hood, and operating handles)
+
+kure_gray = (0.24, 0.28, 0.32)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+chrome_col = (0.68, 0.72, 0.75)
+optic_col = (0.12, 0.38, 0.58)
+rubber_col = (0.10, 0.10, 0.11)
+
+# Heavy bolted deck stuffing-box gland base (grounded at z=0.0)
+_base_plate = cyl(0.32, 0.065, segs=32, z0=0.0) | bevel("all", 0.008, segs=2)
+_base_gland = revolve([
+    (0.0, 0.055), (0.24, 0.055), (0.24, 0.16), (0.20, 0.22),
+    (0.20, 0.34), (0.23, 0.36), (0.23, 0.42), (0.165, 0.46),
+    (0.165, 0.52), (0.0, 0.52)
+], segs=28)
+_base_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.058, at=(0.275 * cos(i * pi / 4), 0.275 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gland_bolts = [
+    cyl(0.015, 0.028, segs=6, z0=0.415, at=(0.195 * cos(i * pi / 3), 0.195 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_gussets = [
+    box(0.095, 0.028, 0.22, at=(0.205, 0.0, 0.175)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+base_stuffing_box = _base_plate | add(_base_gland) | add(_base_bolts) | add(_gland_bolts) | add(_gussets) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.48)
+
+# Rubber watertight wipe seal collar
+seal_ring = torus(0.145, 0.026, segs=28, rings=12, at=(0.0, 0.0, 0.525)) | mat("rubber_seal", color=rubber_col, metallic=0.05, roughness=0.82)
+
+# Lower polished hydraulic sleeve / inner guide tube
+_shaft_lower = cyl(0.118, 1.55, segs=28, z0=0.52)
+_guide_ring = cyl(0.148, 0.055, segs=28, z0=1.22) | bevel("all", 0.008, segs=2)
+_shaft_mid = cyl(0.088, 1.12, segs=24, z0=2.05)
+_collar_step = revolve([
+    (0.0, 2.02), (0.125, 2.02), (0.125, 2.09), (0.095, 2.16), (0.088, 2.22), (0.0, 2.22)
+], segs=24)
+mast_shaft = _shaft_lower | add(_guide_ring) | add(_shaft_mid) | add(_collar_step) | mat("periscope_steel", color=chrome_col, metallic=0.84, roughness=0.22)
+
+# Brass azimuth collar and grease nipples on stuffing box
+_az_ring = cyl(0.208, 0.036, segs=32, z0=0.355)
+_nipple_1 = cyl(0.014, 0.045, segs=10, axis=x, at=(0.215, 0.0, 0.25))
+_nipple_2 = cyl(0.014, 0.045, segs=10, axis=x, at=(-0.215, 0.0, 0.25))
+brass_fittings = _az_ring | add(_nipple_1) | add(_nipple_2) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Separate animation node: yaw_pivot (upper rotating optical head + lower training handles)
+_head_neck = revolve([
+    (0.0, 3.08), (0.072, 3.08), (0.072, 3.16), (0.064, 3.24),
+    (0.064, 3.38), (0.078, 3.41), (0.078, 3.45), (0.0, 3.45)
+], segs=24)
+# Forward (+Y) lens housing & angled sunhood
+_head_block = box(0.118, 0.145, 0.165, at=(0.0, 0.042, 3.335)) | bevel("all", 0.012, segs=2)
+_lens_bezel = cyl(0.048, 0.042, segs=20, axis=y, at=(0.0, 0.118, 3.345)) | bevel("all", 0.005, segs=1)
+_hood_top = box(0.106, 0.072, 0.014) | rot(-10, 0, 0) | move(0.0, 0.132, 3.398)
+_hood_l = box(0.014, 0.056, 0.095, at=(-0.048, 0.128, 3.352))
+_hood_r = box(0.014, 0.056, 0.095, at=(0.048, 0.128, 3.352))
+# Rear hydro-fin fairing to reduce feather wake
+_fin = box(0.022, 0.115, 0.145, at=(0.0, -0.078, 3.325)) | bevel("all", 0.006, segs=1)
+_top_dome = sphere(0.072, segs=20, rings=12, at=(0.0, 0.0, 3.445)) | scale(1.0, 1.0, 0.48)
+# Lower twin rotating training handles on operator collar
+_handle_collar = cyl(0.136, 0.075, segs=24, z0=1.08) | bevel("all", 0.008, segs=2)
+_h_bar_l = cyl(0.016, 0.24, segs=12, axis=x, at=(-0.21, 0.0, 1.118))
+_h_bar_r = cyl(0.016, 0.24, segs=12, axis=x, at=(0.21, 0.0, 1.118))
+_grip_l = cyl(0.022, 0.13, segs=14, axis=y, at=(-0.32, 0.055, 1.118)) | bevel("all", 0.004, segs=1)
+_grip_r = cyl(0.022, 0.13, segs=14, axis=y, at=(0.32, 0.055, 1.118)) | bevel("all", 0.004, segs=1)
+_eyepiece_box = box(0.088, 0.095, 0.095, at=(0.0, -0.145, 1.118)) | bevel("all", 0.008, segs=1)
+
+# Recessed blue-tinted objective lens (merged into head? Keep separate static? No, attach inside yaw_pivot? Wait: separate material part)
+_yaw_body = (
+    _head_neck | add(_head_block) | add(_lens_bezel) | add(_hood_top)
+    | add(_hood_l) | add(_hood_r) | add(_fin) | add(_top_dome)
+    | add(_handle_collar) | add(_h_bar_l) | add(_h_bar_r)
+    | add(_grip_l) | add(_grip_r) | add(_eyepiece_box)
+)
+yaw_pivot = _yaw_body | mat("attack_head_iron", color=dark_iron, metallic=0.72, roughness=0.34)
+
+objective_lens = cyl(0.036, 0.016, segs=18, axis=y, at=(0.0, 0.134, 3.345)) | mat("optic_glass", color=optic_col, metallic=0.22, roughness=0.05)
+
+assert grounded(base_stuffing_box, z=0.0), "sub_periscope_attack_mast must sit on z=0"

@@ -1,0 +1,66 @@
+# Submarine Sonar Hydrophone Dome on Maintenance Cradle (~1.56m x 0.96m x 1.08m)
+# Grounded at z=0.0, acoustic nose pointing +Y
+
+c_grey   = (0.30, 0.34, 0.37)
+c_oxide  = (0.44, 0.15, 0.12)
+c_rubber = (0.11, 0.12, 0.14)
+c_iron   = (0.14, 0.16, 0.18)
+c_brass  = (0.79, 0.60, 0.24)
+
+# Steel dockside maintenance cradle grounded at z=0.0
+_skid_l = box(0.11, 1.18, 0.065, at=(-0.36, 0.0, 0.0325)) | bevel("all", 0.005, segs=1)
+_skid_r = box(0.11, 1.18, 0.065, at=(0.36, 0.0, 0.0325)) | bevel("all", 0.005, segs=1)
+_cross_f = box(0.84, 0.09, 0.065, at=(0.0, 0.44, 0.0325))
+_cross_b = box(0.84, 0.09, 0.065, at=(0.0, -0.44, 0.0325))
+# Two vertical cradle saddle stanchions supporting the dome
+_sad_f = box(0.76, 0.08, 0.32, at=(0.0, 0.32, 0.22)) | bevel("all", 0.006, segs=1)
+_sad_b = box(0.76, 0.08, 0.32, at=(0.0, -0.32, 0.22)) | bevel("all", 0.006, segs=1)
+# Diagonal corner gussets
+_gus_f = [tube([(sx * 0.36, 0.32, 0.34), (sx * 0.36, 0.54, 0.06)], r=0.022, segs=10) for sx in [-1, 1]]
+_gus_b = [tube([(sx * 0.36, -0.32, 0.34), (sx * 0.36, -0.54, 0.06)], r=0.022, segs=10) for sx in [-1, 1]]
+_feet_pads = [
+    box(0.16, 0.16, 0.022, at=(sx * 0.36, sy * 0.52, 0.011))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+cradle_frame = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_b)
+    | add(_sad_f) | add(_sad_b) | add(_gus_f) | add(_gus_b) | add(_feet_pads)
+    | align_z0() | mat("kure_naval_grey", color=c_grey, metallic=0.60, roughness=0.52)
+)
+
+# Streamlined teardrop sonar hydrophone dome shell (hull oxide anti-fouling lower)
+_dome_body = revolve([
+    (0.00, -0.68), (0.14, -0.65), (0.28, -0.52), (0.37, -0.30),
+    (0.41, 0.00), (0.40, 0.26), (0.34, 0.48), (0.22, 0.63), (0.00, 0.68)
+], segs=32) | rot(-90, 0, 0) | move(0.0, 0.0, 0.54)
+sonar_hull = _dome_body | mat("hull_oxide_red", color=c_oxide, metallic=0.35, roughness=0.62)
+
+# Acoustic rubber hydrophone window belt around forward nose (+Y)
+_ac_belt = cyl(0.416, 0.34, segs=32, axis=y, at=(0.0, 0.14, 0.54))
+_ac_ribs = [
+    box(0.024, 0.36, 0.022, at=(0.418 * cos(a * 30), 0.14, 0.54 + 0.418 * sin(a * 30)))
+    for a in range(12)
+]
+acoustic_window = _ac_belt | add(_ac_ribs) | mat("boot_topping_dark", color=c_rubber, metallic=0.18, roughness=0.72)
+
+# Heavy steel hull-mounting flange collar & perimeter ring on top (z=0.92)
+_neck = cyl(0.28, 0.16, segs=28, z0=0.84, at=(0.0, -0.02, 0.0))
+_flange = cyl(0.36, 0.042, segs=28, z0=0.98, at=(0.0, -0.02, 0.0))
+_bolts = [
+    cyl(0.015, 0.028, segs=6, z0=1.015, at=(0.315 * cos(a * 30), -0.02 + 0.315 * sin(a * 30), 0.0))
+    for a in range(12)
+]
+_cradle_bolts = [
+    cyl(0.015, 0.024, segs=6, z0=0.018, at=(sx * 0.36, sy * 0.52, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+mounting_iron = _neck | add(_flange) | add(_bolts) | add(_cradle_bolts) | mat("forged_anchor_iron", color=c_iron, metallic=0.76, roughness=0.45)
+
+# Brass cable gland fittings, vent valve & lifting eye on top flange
+_gland_l = cyl(0.032, 0.075, segs=14, z0=1.02, at=(-0.11, -0.02, 0.0))
+_gland_r = cyl(0.032, 0.075, segs=14, z0=1.02, at=(0.11, -0.02, 0.0))
+_eye = torus(0.055, 0.014, segs=18, rings=10) | rot(90, 0, 0) | move(0.0, -0.02, 1.08)
+_plaque = box(0.22, 0.012, 0.07, at=(0.0, 0.365, 0.22)) | bevel("all", 0.002, segs=1)
+fittings_brass = _gland_l | add(_gland_r) | add(_eye) | add(_plaque) | mat("naval_brass", color=c_brass, metallic=0.88, roughness=0.28)
+
+assert grounded(cradle_frame, z=0.0), "sonar hydrophone dome must sit on z=0"

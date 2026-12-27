@@ -1,0 +1,127 @@
+# ==============================================================================
+# Submarine Diving Air Valve Manifold Rack / "Christmas Tree"
+# Stacked high-pressure header pipes & multi-wheel brass valves on steel frame
+# ~1.06m W x 0.54m D x 1.92m H | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.66, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.26, 0.29, 0.32), metallic=0.72, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.30)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.88, 0.72, 0.28), metallic=0.88, roughness=0.26)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.14), metallic=0.20, roughness=0.50)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.14), metallic=0.18, roughness=0.46)
+def m_dial(g)   = g | mat("dial_cream",         color=(0.90, 0.86, 0.76), metallic=0.05, roughness=0.55)
+
+# Grounded steel base skid & protective upright rack frame
+_skid_l = box(0.10, 0.52, 0.05, at=(-0.44, 0.0, 0.025)) | bevel("all", 0.004, segs=1)
+_skid_r = box(0.10, 0.52, 0.05, at=( 0.44, 0.0, 0.025)) | bevel("all", 0.004, segs=1)
+_base_plate = box(0.96, 0.36, 0.03, at=(0.0, 0.0, 0.065))
+
+_post_l = box(0.06, 0.06, 1.66, at=(-0.44, -0.10, 0.90)) | bevel("all", 0.004, segs=1)
+_post_r = box(0.06, 0.06, 1.66, at=( 0.44, -0.10, 0.90)) | bevel("all", 0.004, segs=1)
+_top_bar = box(0.98, 0.08, 0.06, at=(0.0, -0.10, 1.72)) | bevel("all", 0.004, segs=1)
+
+# Protective side guard bars leaning slightly forward
+_guard_l = tube([(-0.44, 0.18, 0.05), (-0.44, 0.18, 1.48), (-0.44, -0.10, 1.72)], r=0.016, segs=10)
+_guard_r = tube([( 0.44, 0.18, 0.05), ( 0.44, 0.18, 1.48), ( 0.44, -0.10, 1.72)], r=0.016, segs=10)
+_guard_ties = [
+    box(0.03, 0.28, 0.03, at=(sx * 0.44, 0.04, tz))
+    for sx in [-1, 1] for tz in [0.46, 0.98, 1.46]
+]
+
+_anchor_bolts = [
+    cyl(0.013, 0.022, segs=6, at=(sx * 0.44, sy * 0.19, 0.060))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+manifold_frame = (
+    _skid_l | add(_skid_r) | add(_base_plate)
+    | add(_post_l) | add(_post_r) | add(_top_bar)
+    | add(_guard_l) | add(_guard_r) | add(_guard_ties) | m_armor()
+    | add(_anchor_bolts | m_iron())
+) | align_z0()
+
+# Twin main vertical high-pressure header risers + central blow standpipe
+_riser_l = cyl(0.048, 1.62, segs=16, at=(-0.22, 0.0, 0.89))
+_riser_r = cyl(0.048, 1.62, segs=16, at=( 0.22, 0.0, 0.89))
+_riser_c = cyl(0.032, 1.80, segs=14, at=( 0.00, 0.0, 0.98))
+
+# Flange collars along vertical risers
+_riser_flanges = [
+    cyl(0.072, 0.028, segs=14, at=(rx, 0.0, fz))
+    for rx in [-0.22, 0.22] for fz in [0.12, 0.40, 0.70, 1.00, 1.30, 1.60]
+]
+# Base inlet elbows dropping into skid plate
+_inlet_l = box(0.14, 0.14, 0.08, at=(-0.22, 0.0, 0.09)) | bevel("all", 0.006, segs=1)
+_inlet_r = box(0.14, 0.14, 0.08, at=( 0.22, 0.0, 0.09)) | bevel("all", 0.006, segs=1)
+
+# 5 stacked horizontal manifold cross-branches (tapering slightly like a Christmas tree)
+_branch_1 = cyl(0.034, 0.82, segs=14, axis=x, at=(0.0, 0.0, 0.40))
+_branch_2 = cyl(0.032, 0.76, segs=14, axis=x, at=(0.0, 0.0, 0.70))
+_branch_3 = cyl(0.030, 0.68, segs=14, axis=x, at=(0.0, 0.0, 1.00))
+_branch_4 = cyl(0.028, 0.60, segs=14, axis=x, at=(0.0, 0.0, 1.30))
+_branch_5 = cyl(0.024, 0.50, segs=14, axis=x, at=(0.0, 0.0, 1.60))
+
+# Top safety vent bell & small header pressure gauge
+_vent_cap = cyl(0.056, 0.05, segs=16, at=(0.0, 0.0, 1.88)) | bevel("all", 0.006, segs=1)
+_pg_drum  = cyl(0.068, 0.05, segs=16, axis=y, at=(0.22, 0.05, 1.75))
+_pg_face  = cyl(0.056, 0.01, segs=16, axis=y, at=(0.22, 0.075, 1.75))
+_pg_stem  = cyl(0.014, 0.08, segs=10, at=(0.22, 0.0, 1.71))
+
+manifold_pipes = (
+    _riser_l | add(_riser_r) | add(_riser_c)
+    | add(_branch_1) | add(_branch_2) | add(_branch_3) | add(_branch_4) | add(_branch_5) | m_grey()
+    | add(_riser_flanges | m_iron()) | add(_inlet_l | m_iron()) | add(_inlet_r | m_iron())
+    | add(_vent_cap | m_brass())
+    | add(_pg_stem | m_brass()) | add(_pg_drum | m_brass())
+    | add(_pg_face | m_dial())
+)
+
+# Valve helper: brass body + forward stem + spoked handwheel
+def valve_body(x, z) = (
+    cyl(0.044, 0.092, segs=12, axis=y, at=(x, 0.036, z))
+    | add(box(0.068, 0.052, 0.068, at=(x, 0.0, z)) | bevel("all", 0.005, segs=1))
+    | add(cyl(0.014, 0.11, segs=10, axis=y, at=(x, 0.115, z)))
+)
+
+def wheel(x, z, r) = (
+    (torus(r, 0.011, segs=20, rings=8) | rot(90, 0, 0) | move(x, 0.168, z))
+    | add(box(0.010, 0.010, r * 1.9) | rot(0, 0, 0) | move(x, 0.168, z))
+    | add(box(0.010, 0.010, r * 1.9) | rot(0, 60, 0) | move(x, 0.168, z))
+    | add(box(0.010, 0.010, r * 1.9) | rot(0, 120, 0) | move(x, 0.168, z))
+)
+
+_bodies = (
+    valve_body(-0.22, 0.40) | add(valve_body(0.22, 0.40))
+    | add(valve_body(-0.22, 0.70)) | add(valve_body(0.00, 0.70)) | add(valve_body(0.22, 0.70))
+    | add(valve_body(-0.22, 1.00)) | add(valve_body(0.22, 1.00))
+    | add(valve_body(-0.20, 1.30)) | add(valve_body(0.00, 1.30)) | add(valve_body(0.20, 1.30))
+    | add(valve_body(-0.16, 1.60)) | add(valve_body(0.16, 1.60))
+)
+
+_wheels_red = (
+    wheel(-0.22, 0.40, 0.095) | add(wheel(0.22, 0.40, 0.095))
+    | add(wheel(0.00, 0.70, 0.082))
+    | add(wheel(-0.22, 1.00, 0.080)) | add(wheel(0.22, 1.00, 0.080))
+)
+
+_wheels_yellow = (
+    wheel(-0.22, 0.70, 0.078) | add(wheel(0.22, 0.70, 0.078))
+    | add(wheel(-0.20, 1.30, 0.072)) | add(wheel(0.20, 1.30, 0.072))
+)
+
+_wheels_gold = (
+    wheel(0.00, 1.30, 0.068)
+    | add(wheel(-0.16, 1.60, 0.062)) | add(wheel(0.16, 1.60, 0.062))
+)
+
+manifold_valves = (
+    (_bodies | m_brass())
+    | add(_wheels_red | m_red())
+    | add(_wheels_yellow | m_yellow())
+    | add(_wheels_gold | m_gold())
+)

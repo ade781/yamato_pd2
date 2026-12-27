@@ -1,0 +1,140 @@
+# Submarine Large Lead-Acid Battery Cell Crate (~1.10m W x 0.80m D x 1.18m H)
+# Grounded at z=0.0, +Y forward (brass nameplate on +Y side)
+
+wood_col    = (0.42, 0.30, 0.19)
+wood_dark   = (0.31, 0.22, 0.14)
+steel_grey  = (0.23, 0.26, 0.29)
+iron_dark   = (0.12, 0.13, 0.15)
+rubber_blk  = (0.09, 0.10, 0.11)
+copper_col  = (0.76, 0.43, 0.23)
+brass_col   = (0.78, 0.60, 0.26)
+lead_col    = (0.34, 0.36, 0.39)
+
+# Timber skid base runners grounded at z=0.0
+_skid_l = box(0.11, 0.78, 0.09, at=(-0.44, 0.0, 0.045)) | bevel("all", 0.006, segs=1)
+_skid_r = box(0.11, 0.78, 0.09, at=( 0.44, 0.0, 0.045)) | bevel("all", 0.006, segs=1)
+_skid_c = box(0.10, 0.76, 0.08, at=( 0.0,  0.0, 0.040))
+_deck_board = box(1.04, 0.74, 0.04, at=(0.0, 0.0, 0.105)) | bevel("all", 0.005, segs=1)
+
+# Timber crate walls built as distinct recessed planks + vertical corner cleats
+_wall_f = [box(1.02, 0.045, 0.18, at=(0.0,  0.34, 0.22 + i * 0.205)) | bevel("all", 0.005, segs=1) for i in [0, 1, 2, 3]]
+_wall_b = [box(1.02, 0.045, 0.18, at=(0.0, -0.34, 0.22 + i * 0.205)) | bevel("all", 0.005, segs=1) for i in [0, 1, 2, 3]]
+_wall_l = [box(0.045, 0.66, 0.18, at=(-0.485, 0.0, 0.22 + i * 0.205)) | bevel("all", 0.005, segs=1) for i in [0, 1, 2, 3]]
+_wall_r = [box(0.045, 0.66, 0.18, at=( 0.485, 0.0, 0.22 + i * 0.205)) | bevel("all", 0.005, segs=1) for i in [0, 1, 2, 3]]
+
+_corner_posts = [
+    box(0.075, 0.075, 0.84, at=(sx * 0.485, sy * 0.34, 0.54)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+crate_timber = (
+    _skid_l | add(_skid_r) | add(_skid_c) | add(_deck_board)
+    | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | add(_corner_posts)
+    | align_z0()
+    | mat("wood_timber", color=wood_col, metallic=0.04, roughness=0.82)
+)
+
+# Steel reinforcement straps, corner angle brackets, bolts & side grab handles
+_band_z = [0.22, 0.53, 0.84]
+_straps_fb = [
+    box(1.08, 0.016, 0.055, at=(0.0, sy * 0.372, bz))
+    for sy in [-1, 1] for bz in _band_z
+]
+_straps_lr = [
+    box(0.016, 0.76, 0.055, at=(sx * 0.532, 0.0, bz))
+    for sx in [-1, 1] for bz in _band_z
+]
+_top_rim_fb = [box(1.08, 0.06, 0.032, at=(0.0, sy * 0.345, 0.96)) | bevel("all", 0.004, segs=1) for sy in [-1, 1]]
+_top_rim_lr = [box(0.06, 0.75, 0.032, at=(sx * 0.495, 0.0, 0.96)) | bevel("all", 0.004, segs=1) for sx in [-1, 1]]
+
+_bolts = [
+    cyl(0.012, 0.022, segs=6, axis=y, at=(bx, sy * 0.378, bz))
+    for sy in [-1, 1] for bz in _band_z for bx in [-0.46, -0.22, 0.22, 0.46]
+]
+# Lifting handles on +/-X sides
+_handles = [
+    tube([
+        (sx * 0.535, -0.14, 0.68),
+        (sx * 0.60,  -0.14, 0.68),
+        (sx * 0.60,   0.14, 0.68),
+        (sx * 0.535,  0.14, 0.68),
+    ], r=0.016, segs=10)
+    for sx in [-1, 1]
+]
+# Heavy steel corner feet plates
+_corner_plates = [
+    box(0.09, 0.09, 0.10, at=(sx * 0.49, sy * 0.345, 0.175))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+steel_straps = (
+    _straps_fb[0] | add(_straps_fb[1:]) | add(_straps_lr)
+    | add(_top_rim_fb) | add(_top_rim_lr)
+    | add(_bolts) | add(_handles) | add(_corner_plates)
+    | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.48)
+)
+
+# Hard-rubber submarine battery cell casing inside crate
+_cell_body = box(0.89, 0.59, 0.88, at=(0.0, 0.0, 0.565)) | bevel("all", 0.016, segs=2)
+_cell_lid  = box(0.91, 0.61, 0.065, at=(0.0, 0.0, 1.025)) | bevel("all", 0.012, segs=2)
+_lid_ribs  = [box(0.84, 0.025, 0.018, at=(0.0, ry, 1.062)) for ry in [-0.18, 0.0, 0.18]]
+# 6 electrolyte vent / filler caps (2 rows x 3 cols)
+_vent_caps = [
+    cyl(0.036, 0.048, segs=12, z0=1.055, at=(vx, vy, 0.0))
+    for vx in [-0.20, 0.0, 0.20] for vy in [-0.12, 0.12]
+]
+_vent_knurls = [
+    cyl(0.041, 0.022, segs=8, z0=1.088, at=(vx, vy, 0.0))
+    for vx in [-0.20, 0.0, 0.20] for vy in [-0.12, 0.12]
+]
+battery_cell = (
+    _cell_body | add(_cell_lid) | add(_lid_ribs)
+    | add(_vent_caps) | add(_vent_knurls)
+    | mat("boot_topping_dark", color=rubber_blk, metallic=0.10, roughness=0.58)
+)
+
+# Lead terminal bases / insulator collars
+_post_bases = [
+    cyl(0.065, 0.045, segs=16, z0=1.055, at=(sx * 0.34, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_lead_posts = [
+    cyl(0.034, 0.105, segs=14, z0=1.095, at=(sx * 0.34, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+terminal_posts = (
+    _post_bases[0] | add(_post_bases[1:]) | add(_lead_posts)
+    | mat("armor_belt_grey", color=lead_col, metallic=0.68, roughness=0.45)
+)
+
+# Heavy copper terminal clamps, busbar lugs & polarity bridge bars
+_cu_clamps = [
+    box(0.095, 0.14, 0.042, at=(sx * 0.34, 0.0, 1.155)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_cu_lugs = [
+    box(0.11, 0.065, 0.018, at=(sx * 0.34, 0.105, 1.155))
+    for sx in [-1, 1]
+]
+_cu_bolts = [
+    cyl(0.018, 0.032, segs=6, z0=1.170, at=(sx * 0.34, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+_cu_lug_bolts = [
+    cyl(0.014, 0.026, segs=6, z0=1.160, at=(sx * 0.34, 0.115, 0.0))
+    for sx in [-1, 1]
+]
+copper_terminals = (
+    _cu_clamps[0] | add(_cu_clamps[1:]) | add(_cu_lugs)
+    | add(_cu_bolts) | add(_cu_lug_bolts)
+    | mat("copper_tubing", color=copper_col, metallic=0.88, roughness=0.28)
+)
+
+# Brass nameplate & polarity tags on +Y front
+_plate = box(0.28, 0.014, 0.095, at=(0.0, 0.376, 0.69)) | bevel("all", 0.003, segs=1)
+_tag_p = box(0.055, 0.012, 0.055, at=( 0.34, 0.376, 0.84))
+_tag_n = box(0.055, 0.012, 0.055, at=(-0.34, 0.376, 0.84))
+brass_tags = (
+    _plate | add(_tag_p) | add(_tag_n)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)

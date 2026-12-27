@@ -1,0 +1,119 @@
+# Fuel Transfer Pump Unit (Submarine Diesel Fuel System)
+# Electric motor + coupled cast-iron fuel transfer pump on steel drip-pan skid
+# Grounded at z=0.0, +Y forward (suction inlet faces +Y)
+# Animation node: yaw_pivot (discharge gate valve handwheel)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+brass_col  = (0.76, 0.58, 0.25)
+dial_col   = (0.86, 0.84, 0.78)
+
+def m_kure(m)  = m | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.48)
+def m_armor(m) = m | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+def m_iron(m)  = m | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+def m_brass(m) = m | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+def m_dial(m)  = m | mat("gauge_dial", color=dial_col, metallic=0.05, roughness=0.32)
+
+cz = 0.34
+
+# Welded steel drip-pan baseplate & mounting lip grounded at z=0.0
+_pan_base = box(0.76, 1.48, 0.055, at=(0.0, 0.0, 0.0275)) | bevel("all", 0.006, segs=1)
+_lip_f = box(0.76, 0.036, 0.055, at=(0.0,  0.722, 0.068))
+_lip_b = box(0.76, 0.036, 0.055, at=(0.0, -0.722, 0.068))
+_lip_l = box(0.036, 1.48, 0.055, at=(-0.362, 0.0, 0.068))
+_lip_r = box(0.036, 1.48, 0.055, at=( 0.362, 0.0, 0.068))
+_motor_pad = box(0.46, 0.54, 0.085, at=(0.0, -0.32, 0.095))
+_pump_pad  = box(0.38, 0.38, 0.085, at=(0.0,  0.34, 0.095))
+_bolts = [
+    cyl(0.018, 0.026, segs=6, z0=0.055, at=(sx * 0.31, sy * 0.65, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+skid_base = (
+    _pan_base
+    | add(_lip_f)
+    | add(_lip_b)
+    | add(_lip_l)
+    | add(_lip_r)
+    | add(_motor_pad)
+    | add(_pump_pad)
+    | add(_bolts)
+    | m_armor()
+    | align_z0()
+)
+
+# Rear electric drive motor with cooling fins, end bells & terminal box
+_motor_core = cyl(0.21, 0.48, segs=24, axis="y", at=(0.0, -0.32, cz))
+_motor_fins = [
+    box(0.020, 0.38, 0.45) | rot(0, a * 30, 0) | move(0.0, -0.32, cz)
+    for a in [0, 1, 2, 3, 4, 5]
+]
+_rear_bell = frustum(0.21, 0.14, 0.11, segs=24) | rot(90, 0, 0) | move(0.0, -0.56, cz)
+_front_bell = frustum(0.21, 0.13, 0.09, segs=24) | rot(-90, 0, 0) | move(0.0, -0.08, cz)
+_term_box = box(0.13, 0.18, 0.16, at=(0.24, -0.30, cz + 0.08)) | bevel("all", 0.008, segs=1)
+_motor_eye = torus(0.036, 0.012, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, -0.32, cz + 0.245)
+
+drive_motor = (
+    _motor_core
+    | add(_motor_fins)
+    | add(_rear_bell)
+    | add(_front_bell)
+    | add(_term_box)
+    | add(_motor_eye)
+    | m_kure()
+)
+
+# Coupling guard & shaft solidly bridging motor to pump
+_coupling = (
+    cyl(0.092, 0.36, segs=20, axis="y", at=(0.0, 0.08, cz))
+    | add(cyl(0.06, 0.42, segs=16, axis="y", at=(0.0, 0.08, cz)))
+)
+
+# Front cast-iron fuel transfer pump volute casing
+_pump_body = (
+    cyl(0.215, 0.20, segs=24, axis="y", at=(0.0, 0.34, cz))
+    | add(cyl(0.19, 0.06, segs=24, axis="y", at=(0.0, 0.45, cz)))
+    | add(cyl(0.082, 0.24, segs=18, axis="y", at=(0.0, 0.56, cz)))
+    | add(cyl(0.142, 0.038, segs=20, axis="y", at=(0.0, 0.67, cz)))
+)
+_inlet_bolts = [
+    cyl(0.013, 0.056, segs=6) | rot(90, 0, 0) | move(0.115 * cos(a * 1.0471976), 0.67, cz + 0.115 * sin(a * 1.0471976))
+    for a in [0, 1, 2, 3, 4, 5]
+]
+
+# Vertical discharge riser pipe & top flange
+_discharge = (
+    cyl(0.068, 0.28, segs=18, z0=cz + 0.14, at=(0.0, 0.34, 0.0))
+    | add(cyl(0.125, 0.034, segs=18, z0=cz + 0.40, at=(0.0, 0.34, 0.0)))
+)
+
+pump_iron = (
+    _coupling
+    | add(_pump_body)
+    | add(_inlet_bolts)
+    | add(_discharge)
+    | m_iron()
+)
+
+# Brass gate valve body on discharge riser + pressure gauge
+_valve_body = (
+    box(0.13, 0.11, 0.11, at=(0.0, 0.34, cz + 0.33)) | bevel("all", 0.008, segs=1)
+    | add(cyl(0.024, 0.14, segs=12) | rot(0, 90, 0) | move(0.11, 0.34, cz + 0.33))
+)
+_gauge = (
+    cyl(0.016, 0.08, segs=12, z0=cz + 0.17, at=(-0.13, 0.34, 0.0))
+    | add(cyl(0.055, 0.028, segs=18) | rot(90, 0, 0) | move(-0.13, 0.34, cz + 0.29))
+)
+
+brass_fittings = _valve_body | add(_gauge) | m_brass()
+gauge_face = cyl(0.044, 0.012, segs=16) | rot(90, 0, 0) | move(-0.13, 0.352, cz + 0.29) | m_dial()
+
+# Separate animation node: discharge gate valve handwheel (rotates around X axis -> named yaw_pivot)
+_wheel_rim = torus(0.075, 0.011, segs=20, rings=8) | rot(0, 90, 0) | move(0.19, 0.34, cz + 0.33)
+_wheel_hub = cyl(0.018, 0.028, segs=12) | rot(0, 90, 0) | move(0.19, 0.34, cz + 0.33)
+_wheel_spokes = [
+    box(0.012, 0.15, 0.012) | rot(a, 0, 0) | move(0.19, 0.34, cz + 0.33)
+    for a in [0, 60, 120]
+]
+yaw_pivot = _wheel_rim | add(_wheel_hub) | add(_wheel_spokes) | m_brass()

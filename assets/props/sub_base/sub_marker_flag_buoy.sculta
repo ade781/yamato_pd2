@@ -1,0 +1,105 @@
+# ==============================================================================
+# Red-and-White Submarine Marker Flag Buoy (sub_marker_flag_buoy)
+# Weighted mooring float buoy with tripod-stayed mast & waved flag_cloth
+# ~0.88m W x 0.94m D x 2.52m H | Z-up, +Y forward, grounded z=0.0
+# Animation node: flag_cloth
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.66, 0.14, 0.12), metallic=0.14, roughness=0.46)
+def m_white(g)  = g | mat("buoy_white",         color=(0.90, 0.89, 0.86), metallic=0.10, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.66, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.30)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.88, 0.72, 0.28), metallic=0.88, roughness=0.26)
+
+# Weighted bottom ballast ring & mooring padeyes grounded at z=0.0
+_stand_ring = cyl(0.32, 0.08, segs=28, at=(0.0, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+_skirt = cyl(0.24, 0.12, segs=24, at=(0.0, 0.0, 0.12))
+_shackle = torus(0.055, 0.015, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 0.32, 0.07)
+
+buoy_base = (_stand_ring | add(_skirt) | add(_shackle)) | m_iron() | align_z0()
+
+# Classic banded buoy float body (white bottom band, red mid band, white top cone)
+_band_lo = revolve([
+    (0.00, 0.16),
+    (0.24, 0.16),
+    (0.36, 0.34),
+    (0.41, 0.46),
+    (0.00, 0.46),
+], segs=32)
+
+_band_mid = revolve([
+    (0.00, 0.46),
+    (0.41, 0.46),
+    (0.42, 0.62),
+    (0.39, 0.76),
+    (0.00, 0.76),
+], segs=32)
+
+_band_hi = revolve([
+    (0.00, 0.76),
+    (0.39, 0.76),
+    (0.28, 0.92),
+    (0.14, 1.00),
+    (0.00, 1.00),
+], segs=32)
+
+# Equatorial bolted rubber/iron fender bumper ring (segs = major ring)
+_fender = torus(0.425, 0.032, segs=32, rings=10) | move(0.0, 0.0, 0.60)
+_fender_bolts = [
+    cyl(0.014, 0.022, segs=6, axis=x, at=(0.452, 0.0, 0.60)) | rot(0, 0, a)
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+
+# 4 lifting padeyes on upper shoulder
+_padeyes = [
+    torus(0.042, 0.012, segs=16, rings=8) | rot(90, 0, 0) | move(0.29, 0.0, 0.89) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+
+buoy_float = (
+    (_band_lo | m_white())
+    | add(_band_mid | m_red())
+    | add(_band_hi | m_white())
+    | add(_fender | m_iron())
+    | add(_fender_bolts | m_brass())
+    | add(_padeyes | m_iron())
+)
+
+# Tubular flag mast, mounting collar, 4 symmetric tripod wire stays & brass finial beacon
+_collar = cyl(0.12, 0.10, segs=20, at=(0.0, 0.0, 1.02)) | bevel("all", 0.006, segs=1)
+_mast = cyl(0.026, 1.48, segs=14, at=(0.0, 0.0, 1.76))
+_stays = [
+    tube([(0.29, 0.0, 0.89), (0.028, 0.0, 1.66)], r=0.008, segs=8) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_finial_base = cyl(0.044, 0.04, segs=16, at=(0.0, 0.0, 2.50))
+_finial_ball = sphere(0.042, segs=16, rings=10) | move(0.0, 0.0, 2.56)
+
+# Upper halyard clips on mast
+_clip_top = torus(0.030, 0.007, segs=16, rings=6) | move(0.0, 0.0, 2.40)
+_clip_bot = torus(0.030, 0.007, segs=16, rings=6) | move(0.0, 0.0, 1.88)
+
+buoy_mast = (
+    _collar | add(_mast) | add(_stays) | m_grey()
+    | add(_clip_top | m_brass()) | add(_clip_bot | m_brass())
+    | add(_finial_base | m_brass()) | add(_finial_ball | m_gold())
+)
+
+# Animated Node: flag_cloth (continuous red-and-white horizontal split waving banner)
+_flag_seg1_r = box(0.018, 0.25, 0.26) | rot(0, 0, -4) | move(-0.002, -0.14, 2.27)
+_flag_seg1_w = box(0.018, 0.25, 0.26) | rot(0, 0, -4) | move(-0.002, -0.14, 2.01)
+
+_flag_seg2_r = box(0.016, 0.25, 0.26) | rot(0, 0,  4) | move( 0.002, -0.37, 2.27)
+_flag_seg2_w = box(0.016, 0.25, 0.26) | rot(0, 0,  4) | move( 0.002, -0.37, 2.01)
+
+_flag_seg3_r = box(0.014, 0.21, 0.25) | rot(0, 0, -3) | move( 0.004, -0.58, 2.265)
+_flag_seg3_w = box(0.014, 0.21, 0.25) | rot(0, 0, -3) | move( 0.004, -0.58, 2.015)
+
+flag_cloth = (
+    (_flag_seg1_r | add(_flag_seg2_r) | add(_flag_seg3_r) | m_red())
+    | add(_flag_seg1_w | add(_flag_seg2_w) | add(_flag_seg3_w) | m_white())
+)

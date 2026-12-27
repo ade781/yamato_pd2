@@ -1,0 +1,121 @@
+# ==============================================================================
+# Vertical Submarine Mine Chute Launcher Tube (sub_mine_chute_tube)
+# Heavy deck-mounted cylindrical mine launch tube with hinged pressure hatch_lid
+# ~1.16m W x 1.28m D x 1.72m H | Z-up, +Y forward, grounded z=0.0
+# Animation node: hatch_lid (hinged at rear -Y edge)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.66, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.26, 0.29, 0.32), metallic=0.72, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.30)
+def m_seal(g)   = g | mat("rubber_seal_dark",   color=(0.08, 0.08, 0.09), metallic=0.08, roughness=0.82)
+
+# Heavy bolted base deck flange & outer cylindrical chute wall
+_base_flange = cyl(0.56, 0.06, segs=32, at=(0.0, 0.0, 0.03)) | bevel("all", 0.008, segs=1)
+_base_bolts = [
+    cyl(0.020, 0.032, segs=6, at=(0.50, 0.0, 0.072)) | rot(0, 0, a)
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+
+# Main vertical tube constructed cleanly via closed revolve profile (with recessed inner well)
+_tube = revolve([
+    (0.00, 0.00),
+    (0.45, 0.00),
+    (0.45, 0.46),
+    (0.48, 0.48),
+    (0.48, 0.54),
+    (0.44, 0.56),
+    (0.44, 0.98),
+    (0.48, 1.00),
+    (0.48, 1.06),
+    (0.44, 1.08),
+    (0.44, 1.42),
+    (0.50, 1.44),
+    (0.50, 1.50),
+    (0.39, 1.50),
+    (0.36, 1.45),
+    (0.36, 0.30),
+    (0.00, 0.30),
+], segs=32)
+
+# 6 radial gusset ribs bracing the chute to the base flange
+_gussets = [
+    box(0.035, 0.14, 0.34, at=(0.0, 0.46, 0.21)) | rot(0, 0, a)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+
+# Rear twin-ear heavy hinge pedestal (-Y side)
+_hinge_base  = box(0.28, 0.14, 0.18, at=(0.0, -0.50, 1.45)) | bevel("all", 0.008, segs=1)
+_hinge_ear_l = box(0.045, 0.14, 0.14, at=(-0.10, -0.52, 1.55)) | bevel("all", 0.005, segs=1)
+_hinge_ear_r = box(0.045, 0.14, 0.14, at=( 0.10, -0.52, 1.55)) | bevel("all", 0.005, segs=1)
+_hinge_pin   = cyl(0.022, 0.28, segs=12, axis=x, at=(0.0, -0.52, 1.56))
+
+# Front locking clamp lug (+Y side)
+_lock_lug = box(0.14, 0.12, 0.12, at=(0.0, 0.49, 1.44)) | bevel("all", 0.006, segs=1)
+
+mine_chute_body = (
+    _tube | m_grey()
+    | add(_base_flange | m_armor())
+    | add(_gussets | m_armor())
+    | add(_hinge_base | m_armor())
+    | add(_hinge_ear_l | m_armor())
+    | add(_hinge_ear_r | m_armor())
+    | add(_lock_lug | m_armor())
+    | add(_base_bolts | m_iron())
+    | add(_hinge_pin | m_brass())
+) | align_z0()
+
+# External release hydraulics, lifting lugs & rubber rim seal gasket
+_seal_ring = torus(0.415, 0.018, segs=32, rings=8) | move(0.0, 0.0, 1.505)
+_pipe_l = tube([(-0.46, -0.10, 0.14), (-0.52, -0.10, 0.24), (-0.52, -0.10, 1.32), (-0.45, -0.10, 1.38)], r=0.020, segs=10)
+_pipe_r = tube([( 0.46, -0.10, 0.14), ( 0.52, -0.10, 0.24), ( 0.52, -0.10, 1.32), ( 0.45, -0.10, 1.38)], r=0.020, segs=10)
+_padeye_l = torus(0.044, 0.014, segs=16, rings=8) | rot(0, 90, 0) | move(-0.47, 0.14, 1.24)
+_padeye_r = torus(0.044, 0.014, segs=16, rings=8) | rot(0, 90, 0) | move( 0.47, 0.14, 1.24)
+_valve_box = box(0.14, 0.16, 0.22, at=(0.50, 0.06, 0.78)) | bevel("all", 0.006, segs=1)
+_release_lever = tube([(0.56, 0.06, 0.80), (0.64, 0.06, 0.86), (0.64, 0.06, 1.04)], r=0.014, segs=8)
+_top_flange_bolts = [
+    cyl(0.014, 0.026, segs=6, at=(0.465, 0.0, 1.505)) | rot(0, 0, a)
+    for a in [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345]
+]
+
+mine_chute_fittings = (
+    (_seal_ring | m_seal())
+    | add(_pipe_l | m_brass()) | add(_pipe_r | m_brass())
+    | add(_padeye_l | m_iron()) | add(_padeye_r | m_iron())
+    | add(_valve_box | m_armor())
+    | add(_release_lever | m_brass())
+    | add(_top_flange_bolts | m_iron())
+)
+
+# Animated Node: hatch_lid (domed hinged pressure cover seated on rim flange)
+_lid_dome = revolve([
+    (0.00, 1.520),
+    (0.455, 1.520),
+    (0.455, 1.555),
+    (0.415, 1.595),
+    (0.320, 1.630),
+    (0.180, 1.648),
+    (0.00, 1.652),
+], segs=32)
+_lid_hinge_arm = box(0.14, 0.22, 0.05, at=(0.0, -0.44, 1.56)) | bevel("all", 0.005, segs=1)
+_lid_rib_x = box(0.76, 0.045, 0.045, at=(0.0, 0.0, 1.585)) | bevel("all", 0.004, segs=1)
+_lid_rib_y = box(0.045, 0.76, 0.045, at=(0.0, 0.0, 1.585)) | bevel("all", 0.004, segs=1)
+_lid_stem  = cyl(0.024, 0.075, segs=12, at=(0.0, 0.0, 1.675))
+_lid_wheel = torus(0.165, 0.015, segs=28, rings=8) | move(0.0, 0.0, 1.710)
+_lid_spokes = [
+    box(0.014, 0.315, 0.014) | rot(0, 0, a) | move(0.0, 0.0, 1.710)
+    for a in [0, 60, 120]
+]
+_lid_dog = box(0.07, 0.14, 0.05, at=(0.0, 0.45, 1.525)) | bevel("all", 0.004, segs=1)
+
+hatch_lid = (
+    _lid_dome | add(_lid_hinge_arm) | add(_lid_rib_x) | add(_lid_rib_y) | m_grey()
+    | add(_lid_dog | m_iron())
+    | add(_lid_stem | m_brass())
+    | add(_lid_wheel | m_brass())
+    | add(_lid_spokes | m_brass())
+)

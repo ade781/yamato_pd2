@@ -1,0 +1,120 @@
+# McCann-Style Submarine Rescue Chamber / Escape Bell Pod
+# Pear-shaped heavy steel pressure bell with lower docking skirt flange,
+# external vertical ribs, ballast blister tanks, viewport bezels,
+# lifting bail, hose manifold, and top hinged escape hatch.
+# Grounded at z=0.0. Animated node: `hatch_lid`.
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.37, 0.39), metallic=0.58, roughness=0.48)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.29), metallic=0.68, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.15), metallic=0.42, roughness=0.65)
+def m_yellow(g) = g | mat("rescue_yellow",      color=(0.86, 0.68, 0.16), metallic=0.22, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.32)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.44)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.15, 0.20), metallic=0.12, roughness=0.12)
+
+# 1. Lower docking skirt ring (flat rubber gasket base seated at z=0.0)
+_skirt_prof = [
+    (0.00, 0.00),
+    (1.12, 0.00),
+    (1.12, 0.10),
+    (1.02, 0.14),
+    (0.96, 0.42),
+    (0.88, 0.64),
+    (0.00, 0.64),
+]
+docking_skirt = revolve(_skirt_prof, segs=36) | m_dark() | align_z0()
+
+# 2. Main pear-shaped upper steel pressure hull
+_bell_prof = [
+    (0.00, 0.60),
+    (0.90, 0.60),
+    (1.08, 0.90),
+    (1.14, 1.32),
+    (1.08, 1.78),
+    (0.92, 2.20),
+    (0.68, 2.52),
+    (0.52, 2.66),
+    (0.52, 2.86),
+    (0.00, 2.86),
+]
+pressure_hull = revolve(_bell_prof, segs=36) | m_grey()
+
+# 3. High-visibility rescue yellow stripe band & upper hatch coaming rim
+_stripe = pipe(1.158, 1.115, 0.20, segs=36) | move(0.0, 0.0, 1.38)
+_coaming = pipe(0.565, 0.46, 0.14, segs=28) | move(0.0, 0.0, 2.86)
+visibility_bands = _stripe | add(_coaming) | m_yellow()
+
+# 4. External vertical stiffening ribs around lower and mid bell
+_ribs = [
+    box(0.08, 0.22, 1.48, at=(0.0, 1.06, 1.44)) | rot(0, 0, ang)
+    for ang in [0, 60, 120, 180, 240, 300]
+]
+# Girth weld ring at skirt junction
+_waist_ring = pipe(1.00, 0.88, 0.14, segs=36) | move(0.0, 0.0, 0.66)
+# Side ballast blister pods (±X)
+_blisters = [
+    cyl(0.26, 0.96, segs=20, z0=0.88, at=(sx * 1.10, 0.0, 0.0))
+    for sx in [-1, 1]
+]
+armor_ribs = add(_ribs) | add(_waist_ring) | add(_blisters) | m_armor()
+
+# 5. Animated `hatch_lid`: Heavy domed circular top escape hatch with wheel dog
+_hatch_prof = [
+    (0.00, 0.00),
+    (0.50, 0.00),
+    (0.50, 0.055),
+    (0.42, 0.12),
+    (0.24, 0.165),
+    (0.00, 0.18),
+]
+_hatch_dome = revolve(_hatch_prof, segs=28) | move(0.0, 0.0, 2.93)
+_hatch_wheel = torus(0.16, 0.018, segs=20, rings=10) | move(0.0, 0.0, 3.16)
+_hatch_spokes = [
+    box(0.30, 0.024, 0.024, at=(0.0, 0.0, 3.16)) | rot(0, 0, a)
+    for a in [0, 60, 120]
+]
+_hatch_stem = cyl(0.032, 0.09, segs=12, z0=3.09, at=(0.0, 0.0, 0.0))
+hatch_lid = _hatch_dome | add(_hatch_wheel) | add(_hatch_spokes) | add(_hatch_stem) | m_yellow()
+
+# 6. Four round brass-bezel observation viewports around equator
+_bezels = [
+    pipe(0.18, 0.125, 0.12, segs=20) | rot(90, 0, 0) | move(0.0, 1.11, 1.72) | rot(0, 0, ang)
+    for ang in [30, 150, 210, 330]
+]
+_glass_panes = [
+    cyl(0.13, 0.05, segs=20, axis=y, at=(0.0, 1.13, 1.72)) | rot(0, 0, ang)
+    for ang in [30, 150, 210, 330]
+]
+# Air manifold valves on front (+Y) lower flank
+_manifold_pipes = [
+    cyl(0.042, 0.42, segs=12, z0=1.78, at=(mx, 0.94, 0.0))
+    for mx in [-0.14, 0.0, 0.14]
+]
+_manifold_box = box(0.46, 0.16, 0.14, at=(0.0, 0.96, 1.98)) | bevel("all", 0.012, segs=1)
+brass_viewports = add(_bezels) | add(_manifold_pipes) | add(_manifold_box) | m_brass()
+viewport_glass = add(_glass_panes) | m_glass()
+
+# 7. Forged iron lifting shackle lugs, bumper hoop, hinge block & fairlead
+_lifting_lugs = [
+    box(0.12, 0.28, 0.40, at=(sx * 0.62, 0.0, 2.66)) | bevel("all", 0.018, segs=1)
+    for sx in [-1, 1]
+]
+_lifting_rings = [
+    torus(0.11, 0.026, segs=16, rings=10) | rot(90, 0, 0) | move(sx * 0.62, 0.0, 2.90)
+    for sx in [-1, 1]
+]
+_bumper_hoop = torus(1.20, 0.048, segs=36, rings=12) | move(0.0, 0.0, 0.92)
+_hinge_blk = box(0.18, 0.14, 0.14, at=(0.0, -0.56, 2.92))
+_skid_bolts = [
+    cyl(0.032, 0.07, segs=6, z0=0.10, at=(0.0, 1.07, 0.0)) | rot(0, 0, ang)
+    for ang in range(0, 360, 30)
+]
+iron_hardware = (
+    add(_lifting_lugs) | add(_lifting_rings)
+    | add(_bumper_hoop) | add(_hinge_blk) | add(_skid_bolts)
+    | m_iron()
+)
+
+assert grounded(docking_skirt, z=0.0), "docking_skirt must sit on z=0.0"

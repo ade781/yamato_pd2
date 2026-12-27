@@ -1,0 +1,109 @@
+# Concrete Submarine Pen Armored Bunker Lighting Unit with Steel Blackout Hood
+# Grounded at z=0.0, facing +Y (lamp hood projects forward along +Y)
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.12, 0.14, 0.15), metallic=0.55, roughness=0.56)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.78, roughness=0.46)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.26)
+def m_glass(g)    = g | mat("bunker_lamp_amber",  color=(0.98, 0.80, 0.42), metallic=0.05, roughness=0.14)
+
+# 1. Grounded heavy concrete mounting pier/back-block (z=0.0 -> 2.30m)
+_base_pad = box(0.92, 0.68, 0.24, at=(0.0, -0.10, 0.12)) | bevel("all", 0.025, segs=1)
+_pier_col = box(0.72, 0.46, 2.08, at=(0.0, -0.18, 1.26)) | bevel("all", 0.025, segs=1)
+_pier_cap = box(0.80, 0.54, 0.14, at=(0.0, -0.18, 2.34)) | bevel("all", 0.02, segs=1)
+concrete_pier = _base_pad | add(_pier_col) | add(_pier_cap) | m_concrete()
+
+# 2. Twin armored vertical conduits, clamps & bolted cast-iron junction box
+_cond_l = cyl(0.026, 2.02, segs=12, z0=0.22, at=(-0.18, 0.09, 0.0))
+_cond_r = cyl(0.026, 2.02, segs=12, z0=0.22, at=( 0.18, 0.09, 0.0))
+_clamps = [
+    box(0.48, 0.06, 0.045, at=(0.0, 0.08, zc))
+    for zc in [0.58, 1.05, 1.52, 1.98]
+]
+_jbox = box(0.32, 0.18, 0.26, at=(0.0, 0.14, 1.22)) | bevel("all", 0.015, segs=1)
+_jbox_lid = box(0.28, 0.04, 0.22, at=(0.0, 0.23, 1.22)) | bevel("all", 0.01, segs=1)
+_switch_lever = box(0.03, 0.08, 0.09) | rot(25, 0, 0) | move(0.18, 0.16, 1.22)
+_base_flange = box(0.54, 0.14, 0.06, at=(0.0, 0.08, 0.27))
+conduit_assembly = (
+    _cond_l | add(_cond_r) | add(_clamps)
+    | add(_jbox) | add(_jbox_lid) | add(_switch_lever) | add(_base_flange)
+    | m_iron()
+)
+
+# 3. Heavy steel wall mounting plate & cantilevered goose-neck bracket arm (+Y)
+_mount_plate = box(0.52, 0.06, 0.56, at=(0.0, 0.07, 1.92)) | bevel("all", 0.012, segs=1)
+_arm_main = box(0.14, 0.44, 0.12, at=(0.0, 0.28, 2.02)) | bevel("all", 0.012, segs=1)
+_arm_gusset = box(0.08, 0.34, 0.06) | rot(-36, 0, 0) | move(0.0, 0.22, 1.84)
+_arm_collar = cyl(0.14, 0.10, segs=20, z0=1.92, at=(0.0, 0.46, 0.0))
+_arm_flange = pipe(0.18, 0.12, 0.05, segs=20) | move(0.0, 0.46, 1.90)
+bracket_steel = (
+    _mount_plate | add(_arm_main) | add(_arm_gusset)
+    | add(_arm_collar) | add(_arm_flange)
+    | m_steel()
+)
+
+# 4. Sloped riveted blackout steel hood/visor shielding lamp downward & slightly forward
+_hood_shell = revolve([
+    (0.00, 2.04),
+    (0.15, 2.03),
+    (0.24, 1.95),
+    (0.32, 1.80),
+    (0.36, 1.66),
+    (0.33, 1.65),
+    (0.28, 1.78),
+    (0.19, 1.93),
+    (0.09, 1.98),
+    (0.00, 1.98),
+], segs=24) | move(0.0, 0.46, 0.0)
+_hood_lip = pipe(0.365, 0.33, 0.035, segs=24) | move(0.0, 0.46, 1.655)
+_visor_plate = box(0.56, 0.22, 0.18) | rot(-18, 0, 0) | move(0.0, 0.69, 1.69)
+_visor_side_l = box(0.03, 0.24, 0.18, at=(-0.27, 0.60, 1.68)) | rot(0, 0, -10)
+_visor_side_r = box(0.03, 0.24, 0.18, at=( 0.27, 0.60, 1.68)) | rot(0, 0,  10)
+_cage_rings = [
+    torus(0.155, 0.011, segs=8, rings=18) | move(0.0, 0.46, 1.72),
+    torus(0.145, 0.011, segs=8, rings=18) | move(0.0, 0.46, 1.62),
+]
+_cage_ribs = [
+    box(0.016, 0.016, 0.30, at=(0.155, 0.0, 1.74)) | rot(0, 0, a) | move(0.0, 0.46, 0.0)
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+lamp_hood = (
+    _hood_shell | add(_hood_lip) | add(_visor_plate)
+    | add(_visor_side_l) | add(_visor_side_r)
+    | add(_cage_rings) | add(_cage_ribs)
+    | m_dark()
+)
+
+# 5. Industrial amber bunker glass globe lamp
+lamp_globe = revolve([
+    (0.00, 1.94),
+    (0.11, 1.93),
+    (0.135, 1.84),
+    (0.13, 1.66),
+    (0.10, 1.56),
+    (0.04, 1.50),
+    (0.00, 1.49),
+], segs=20) | smooth(40) | move(0.0, 0.46, 0.0) | m_glass()
+
+# 6. Brass bolts, cable glands & mounting plate rivets
+_glands = [
+    cyl(0.036, 0.06, segs=6, z0=1.34, at=(-0.09, 0.14, 0.0)),
+    cyl(0.036, 0.06, segs=6, z0=1.34, at=( 0.09, 0.14, 0.0)),
+    cyl(0.036, 0.06, segs=6, z0=1.04, at=(-0.09, 0.14, 0.0)),
+    cyl(0.036, 0.06, segs=6, z0=1.04, at=( 0.09, 0.14, 0.0)),
+]
+_plate_bolts = [
+    cyl(0.020, 0.04, segs=6, axis=y, at=(bx, 0.105, bz))
+    for bx in [-0.20, 0.20] for bz in [1.70, 2.14]
+]
+_hood_rivets = [
+    cyl(0.013, 0.024, segs=8, axis=x, at=(0.355, 0.0, 1.67)) | rot(0, 0, i * 30) | move(0.0, 0.46, 0.0)
+    for i in range(12)
+]
+_plaque = box(0.20, 0.02, 0.08, at=(0.0, 0.105, 1.76))
+brass_fittings = add(_glands) | add(_plate_bolts) | add(_hood_rivets) | add(_plaque) | m_brass()
+
+assert grounded(concrete_pier, z=0.0), "concrete_pier must sit at z=0.0"

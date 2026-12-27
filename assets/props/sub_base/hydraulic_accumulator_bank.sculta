@@ -1,0 +1,132 @@
+# Hydraulic Accumulator Bank (Submarine Base — High-Pressure Systems)
+# 4 vertical high-pressure accumulator cylinders on steel rack with copper/brass manifold
+# Grounded at z=0.0, +Y forward
+# Animation node: yaw_pivot (main shutoff valve handwheel)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+brass_col  = (0.76, 0.58, 0.25)
+copper_col = (0.72, 0.40, 0.24)
+dial_col   = (0.86, 0.84, 0.78)
+
+def m_kure(m)   = m | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.48)
+def m_armor(m)  = m | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+def m_iron(m)   = m | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+def m_brass(m)  = m | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+def m_copper(m) = m | mat("copper_pipe", color=copper_col, metallic=0.84, roughness=0.34)
+def m_dial(m)   = m | mat("gauge_dial", color=dial_col, metallic=0.05, roughness=0.32)
+
+# 4 cylinder X positions
+xs = [-0.57, -0.19, 0.19, 0.57]
+
+# Heavy welded steel channel base & rear structural frame grounded at z=0.0
+_base_plate = box(1.66, 0.68, 0.055, at=(0.0, 0.0, 0.0275)) | bevel("all", 0.006, segs=1)
+_base_rails = [
+    box(1.62, 0.08, 0.085, at=(0.0, sy * 0.26, 0.08))
+    for sy in [-1, 1]
+]
+_uprights = [
+    box(0.065, 0.075, 1.38, at=(sx * 0.77, -0.22, 0.74)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_rear_bars = [
+    box(1.60, 0.045, 0.08, at=(0.0, -0.22, bz))
+    for bz in [0.48, 1.04, 1.38]
+]
+_base_bolts = [
+    cyl(0.020, 0.028, segs=6, z0=0.055, at=(bx, by, 0.0))
+    for bx in [-0.74, -0.38, 0.0, 0.38, 0.74]
+    for by in [-0.29, 0.29]
+]
+
+steel_frame = (
+    _base_plate
+    | add(_base_rails)
+    | add(_uprights)
+    | add(_rear_bars)
+    | add(_base_bolts)
+    | m_armor()
+    | align_z0()
+)
+
+# 4 vertical high-pressure accumulator bottles with domed caps
+def make_bottle(bx) = (
+    revolve([
+        (0.0,   0.00),
+        (0.09,  0.01),
+        (0.145, 0.06),
+        (0.155, 0.14),
+        (0.155, 1.12),
+        (0.140, 1.21),
+        (0.095, 1.26),
+        (0.042, 1.29),
+        (0.042, 1.36),
+        (0.0,   1.36),
+    ], segs=24)
+    | move(bx, 0.0, 0.12)
+)
+
+accumulator_bottles = [make_bottle(bx) for bx in xs] | m_kure()
+
+# Horizontal forged iron clamp bands hugging each cylinder
+def make_clamp(bx, cz) = (
+    torus(0.160, 0.014, segs=24, rings=8, at=(bx, 0.0, cz))
+    | add(box(0.07, 0.11, 0.04, at=(bx, -0.18, cz)))
+    | add(box(0.05, 0.06, 0.04, at=(bx,  0.175, cz)))
+)
+
+clamp_bands = [make_clamp(bx, cz) for bx in xs for cz in [0.48, 1.04]] | m_iron()
+
+# Lower & upper copper high-pressure manifold piping
+_top_header = cyl(0.030, 1.48, segs=16, axis="x", at=(0.0, 0.0, 1.56))
+_top_risers = [cyl(0.022, 0.14, segs=12, z0=1.45, at=(bx, 0.0, 0.0)) for bx in xs]
+_low_header = cyl(0.028, 1.36, segs=16, axis="x", at=(-0.06, 0.21, 0.26))
+_low_drops  = [
+    cyl(0.020, 0.22, segs=12) | rot(90, 0, 0) | move(bx, 0.11, 0.26)
+    for bx in xs
+]
+_side_drop = (
+    cyl(0.026, 1.32, segs=16, z0=0.26, at=(-0.74, 0.0, 0.0))
+    | add(cyl(0.026, 0.23, segs=12) | rot(90, 0, 0) | move(-0.74, 0.105, 0.26))
+)
+
+copper_piping = (
+    _top_header
+    | add(_top_risers)
+    | add(_low_header)
+    | add(_low_drops)
+    | add(_side_drop)
+    | m_copper()
+)
+
+# Brass fitting tees, valve bodies, and pressure gauge bezel
+_tees = [cyl(0.038, 0.065, segs=12, z0=1.525, at=(bx, 0.0, 0.0)) for bx in xs]
+_valve_body = (
+    box(0.09, 0.11, 0.09, at=(0.68, 0.0, 1.56)) | bevel("all", 0.008, segs=1)
+    | add(cyl(0.028, 0.09, segs=12, at=(0.68, 0.0, 1.62)))
+)
+_gauge_bezel = (
+    cyl(0.020, 0.09, segs=12, z0=1.56, at=(0.0, 0.0, 0.0))
+    | add(cyl(0.068, 0.032, segs=20) | rot(90, 0, 0) | move(0.0, 0.0, 1.70))
+)
+_lower_flange = cyl(0.055, 0.028, segs=16) | rot(0, 90, 0) | move(0.64, 0.21, 0.26)
+
+brass_fittings = (
+    _tees
+    | add(_valve_body)
+    | add(_gauge_bezel)
+    | add(_lower_flange)
+    | m_brass()
+)
+
+gauge_face = cyl(0.055, 0.012, segs=18) | rot(90, 0, 0) | move(0.0, 0.015, 1.70) | m_dial()
+
+# Separate animation node: main shutoff valve handwheel (rotates around Z axis)
+_wheel_rim = torus(0.085, 0.012, segs=20, rings=8, at=(0.68, 0.0, 1.72))
+_wheel_hub = cyl(0.020, 0.028, segs=12, z0=1.705, at=(0.68, 0.0, 0.0))
+_spokes = [
+    box(0.17, 0.012, 0.012) | rot(0, 0, a) | move(0.68, 0.0, 1.72)
+    for a in [0, 60, 120]
+]
+yaw_pivot = _wheel_rim | add(_wheel_hub) | add(_spokes) | m_iron()

@@ -1,0 +1,93 @@
+# Submarine Double Brass Diving-Plane Wheel Console (~1.04m W x 0.72m D x 1.56m H)
+# Grounded at z=0.0, front wheel/gauge face oriented toward +Y, animation node: yaw_pivot
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.20, 0.24, 0.27)
+dark_iron  = (0.11, 0.13, 0.15)
+brass_col  = (0.78, 0.60, 0.26)
+copper_col = (0.72, 0.42, 0.24)
+dial_cream = (0.89, 0.85, 0.74)
+wood_col   = (0.36, 0.22, 0.13)
+
+# Heavy bolted cast pedestal stand grounded at z=0.0
+_base_plate = box(0.68, 0.60, 0.068, at=(0.0, -0.04, 0.034)) | bevel("all", 0.010, segs=1)
+_ped_lower = box(0.46, 0.42, 0.28, at=(0.0, -0.04, 0.19)) | bevel("all", 0.012, segs=1)
+_ped_col = box(0.38, 0.34, 0.78, at=(0.0, -0.04, 0.66)) | bevel("all", 0.014, segs=1)
+_gear_box = box(0.54, 0.44, 0.32, at=(0.0, -0.02, 1.04)) | bevel("all", 0.012, segs=1)
+_shaft_boss = cyl(0.095, 0.16, segs=20, axis=y, at=(0.0, 0.22, 1.02))
+_base_bolts = [
+    cyl(0.016, 0.030, segs=6, z0=0.062, at=(sx * 0.27, sy * 0.22 - 0.04, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Upper instrument bracket hood supporting twin circular depth gauges
+_gauge_post_l = cyl(0.036, 0.22, segs=14, z0=1.18, at=(-0.20, -0.02, 0.0))
+_gauge_post_r = cyl(0.036, 0.22, segs=14, z0=1.18, at=(0.20, -0.02, 0.0))
+_gauge_housing_l = cyl(0.175, 0.10, segs=28, axis=y, at=(-0.20, -0.02, 1.38))
+_gauge_housing_r = cyl(0.175, 0.10, segs=28, axis=y, at=(0.20, -0.02, 1.38))
+
+console_stand = (
+    _base_plate | add(_ped_lower) | add(_ped_col) | add(_gear_box)
+    | add(_shaft_boss) | add(_base_bolts)
+    | add(_gauge_post_l) | add(_gauge_post_r)
+    | add(_gauge_housing_l) | add(_gauge_housing_r)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.50)
+)
+
+# Side trim control lever quadrant & indicator needles
+_quad_plate = box(0.036, 0.22, 0.20, at=(0.29, -0.02, 1.04)) | bevel("all", 0.005, segs=1)
+_quad_lever = box(0.020, 0.026, 0.28) | rot(-24, 0, 0) | move(0.32, 0.02, 1.14)
+_needle_l = box(0.012, 0.012, 0.13) | move(0.0, 0.0, 0.048) | rot(0, -34, 0) | move(-0.20, 0.042, 1.38)
+_needle_r = box(0.012, 0.012, 0.13) | move(0.0, 0.0, 0.048) | rot(0, 42, 0) | move(0.20, 0.042, 1.38)
+_needle_hubs = [cyl(0.018, 0.018, segs=12, axis=y, at=(gx, 0.042, 1.38)) for gx in [-0.20, 0.20]]
+iron_trim = (
+    _quad_plate | add(_quad_lever) | add(_needle_l) | add(_needle_r)
+    | add(_needle_hubs)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)
+)
+
+# Cream enamel depth gauge dials
+_dials = [cyl(0.156, 0.020, segs=28, axis=y, at=(gx, 0.030, 1.38)) for gx in [-0.20, 0.20]]
+dial_faces = _dials[0] | add(_dials[1:]) | mat("dial_enamel", color=dial_cream, metallic=0.05, roughness=0.36)
+
+# Brass gauge bezels & front plaque
+_bezels = [
+    torus(0.168, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(gx, 0.038, 1.38)
+    for gx in [-0.20, 0.20]
+]
+_plaque = box(0.28, 0.016, 0.075, at=(0.0, 0.135, 0.72)) | bevel("all", 0.003, segs=1)
+_knob = sphere(0.028, segs=14, rings=8) | move(0.32, 0.07, 1.27)
+console_brass = _bezels[0] | add(_bezels[1:]) | add(_plaque) | add(_knob) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.24)
+
+# Copper depth-gauge pressure tubes descending into pedestal
+_tube_l = tube([(-0.20, -0.02, 1.21), (-0.20, -0.14, 1.14), (-0.20, -0.18, 0.34), (-0.12, -0.18, 0.08)], r=0.014, segs=10)
+_tube_r = tube([(0.20, -0.02, 1.21), (0.20, -0.14, 1.14), (0.20, -0.18, 0.34), (0.12, -0.18, 0.08)], r=0.014, segs=10)
+copper_pipes = _tube_l | add(_tube_r) | mat("copper_tubing", color=copper_col, metallic=0.86, roughness=0.30)
+
+# Animated Node: yaw_pivot (double brass diving-plane helm wheel + spokes + teak grip handles)
+# Outer brass wheel at y=0.36, inner brass wheel at y=0.29 on shared horizontal axle
+_axle = cyl(0.034, 0.28, segs=16, axis=y, at=(0.0, 0.28, 1.02))
+_hub_outer = cyl(0.068, 0.068, segs=18, axis=y, at=(0.0, 0.38, 1.02))
+_hub_inner = cyl(0.062, 0.056, segs=18, axis=y, at=(0.0, 0.29, 1.02))
+_rim_outer = torus(0.42, 0.024, segs=32, rings=12) | rot(90, 0, 0) | move(0.0, 0.38, 1.02)
+_rim_inner = torus(0.32, 0.020, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, 0.29, 1.02)
+_spokes_outer = [
+    cyl(0.014, 0.42, segs=10, z0=0.04) | rot(0, ang, 0) | move(0.0, 0.38, 1.02)
+    for ang in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+_spokes_inner = [
+    cyl(0.012, 0.32, segs=10, z0=0.04) | rot(0, ang + 22.5, 0) | move(0.0, 0.29, 1.02)
+    for ang in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+_grips_outer = [
+    cyl(0.020, 0.11, segs=10, z0=0.43) | rot(0, ang, 0) | move(0.0, 0.38, 1.02)
+    for ang in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+_wheel_brass = (
+    _axle | add(_hub_outer) | add(_hub_inner)
+    | add(_rim_outer) | add(_rim_inner)
+    | add(_spokes_outer) | add(_spokes_inner)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.24)
+)
+_wheel_grips = _grips_outer[0] | add(_grips_outer[1:]) | mat("teak_deck_wood", color=wood_col, metallic=0.04, roughness=0.62)
+yaw_pivot = _wheel_brass | add(_wheel_grips)

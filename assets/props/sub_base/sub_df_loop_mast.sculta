@@ -1,0 +1,92 @@
+# ==============================================================================
+# IJN Submarine Direction-Finder (DF) Loop Antenna Mast (sub_df_loop_mast)
+# Bolted pressure-hull mast trunk, stuffing-box collar & rotating crossed loop
+# antenna head | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.36), metallic=0.52, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.22, 0.25, 0.28), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_ceram(g)  = g | mat("ceramic_glaze",      color=(0.86, 0.84, 0.78), metallic=0.05, roughness=0.22)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.15), metallic=0.40, roughness=0.62)
+
+# 1. Bolted submarine deck flange, gussets & watertight mast trunk (grounded z=0.0)
+_base_plate = cyl(0.36, 0.065, segs=32, z0=0.0) | bevel("all", 0.008, segs=1)
+_base_bolts = [
+    cyl(0.022, 0.036, segs=6, z0=0.058, at=(0.30 * cos(i * pi / 4), 0.30 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.14, 0.032, 0.22) | rot(0, -16, i * 90) | move(0.21 * cos(i * pi / 2), 0.21 * sin(i * pi / 2), 0.15)
+    for i in range(4)
+]
+_trunk = revolve([
+    (0.0, 0.055), (0.20, 0.055), (0.18, 0.26), (0.145, 0.58),
+    (0.145, 1.05), (0.175, 1.08), (0.175, 1.16), (0.135, 1.19),
+    (0.115, 1.56), (0.140, 1.59), (0.140, 1.66), (0.105, 1.69),
+    (0.0, 1.69)
+], segs=28)
+_jbox = box(0.16, 0.13, 0.22, at=(0.165, -0.02, 0.72)) | bevel("all", 0.010, segs=1)
+_conduit = tube([
+    (0.15, -0.06, 0.05), (0.18, -0.06, 0.22), (0.19, -0.06, 0.62)
+], r=0.024, segs=10)
+mast_trunk = (
+    _base_plate | add(_base_bolts) | add(_gussets) | add(_trunk) | add(_jbox) | add(_conduit)
+    | m_grey()
+)
+
+# 2. Brass stuffing-box gland, azimuth scale collar & clamping bolts
+_gland_low = cyl(0.152, 0.06, segs=24, z0=1.68) | bevel("all", 0.006, segs=1)
+_gland_ring = cyl(0.128, 0.07, segs=24, z0=1.735)
+_gland_nuts = [
+    cyl(0.014, 0.028, segs=6, z0=1.735, at=(0.132 * cos(i * pi / 3), 0.132 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_deg_pointer = box(0.022, 0.055, 0.028, at=(0.0, 0.145, 1.71))
+gland_collar = _gland_low | add(_gland_ring) | add(_gland_nuts) | add(_deg_pointer) | m_brass()
+
+# 3. Rotating DF loop antenna assembly (yaw_pivot)
+_spindle = cyl(0.062, 0.26, segs=20, z0=1.80) | bevel("all", 0.006, segs=1)
+_hub_body = sphere(0.105, segs=20, rings=12) | move(0.0, 0.0, 2.04)
+_hub_cap = cyl(0.075, 0.06, segs=18, z0=2.11)
+_cross_bar = box(0.24, 0.065, 0.055, at=(0.0, 0.0, 2.04)) | bevel("all", 0.006, segs=1)
+# Outer vertical primary DF loop (aligned in Y-Z plane, facing +Y)
+_loop_outer = torus(0.42, 0.026, segs=36, rings=12) | rot(0, 90, 0) | move(0.0, 0.0, 2.48)
+# Inner orthogonal secondary DF loop (aligned in X-Z plane)
+_loop_inner = torus(0.32, 0.020, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, 0.0, 2.48)
+# Supporting diagonal brace struts from hub to loop base
+_brace_y1 = tube([(0.0, 0.08, 2.04), (0.0, 0.30, 2.18)], r=0.018, segs=10)
+_brace_y2 = tube([(0.0, -0.08, 2.04), (0.0, -0.30, 2.18)], r=0.018, segs=10)
+_brace_x1 = tube([(0.08, 0.0, 2.04), (0.24, 0.0, 2.24)], r=0.016, segs=10)
+_brace_x2 = tube([(-0.08, 0.0, 2.04), (-0.24, 0.0, 2.24)], r=0.016, segs=10)
+# Apex whip sense mast & cross finial
+_sense_mast = cyl(0.012, 0.34, segs=10, z0=2.87)
+_sense_tip = sphere(0.026, segs=12, rings=8) | move(0.0, 0.0, 3.21)
+_fwd_vane = box(0.016, 0.14, 0.05, at=(0.0, 0.09, 1.92)) | bevel("all", 0.004, segs=1)
+yaw_pivot = (
+    _spindle | add(_hub_body) | add(_hub_cap) | add(_cross_bar)
+    | add(_loop_outer) | add(_loop_inner)
+    | add(_brace_y1) | add(_brace_y2) | add(_brace_x1) | add(_brace_x2)
+    | add(_sense_mast) | add(_sense_tip) | add(_fwd_vane)
+    | m_steel()
+)
+
+# 4. Ceramic insulator bosses at loop cardinal points
+_ins_top = cyl(0.036, 0.075, segs=14, z0=2.84)
+_ins_l = cyl(0.028, 0.06, segs=12) | rot(0, 90, 0) | move(-0.34, 0.0, 2.48)
+_ins_r = cyl(0.028, 0.06, segs=12) | rot(0, 90, 0) | move(0.28, 0.0, 2.48)
+_ins_f = cyl(0.032, 0.06, segs=12) | rot(90, 0, 0) | move(0.0, 0.44, 2.48)
+_ins_b = cyl(0.032, 0.06, segs=12) | rot(90, 0, 0) | move(0.0, -0.38, 2.48)
+loop_insulators = _ins_top | add(_ins_l) | add(_ins_r) | add(_ins_f) | add(_ins_b) | m_ceram()
+
+# 5. Dark pressure-seal gasket & cable boot
+_gasket = cyl(0.37, 0.018, segs=32, z0=0.0)
+_boot = cyl(0.042, 0.055, segs=12, z0=0.06, at=(0.15, -0.06, 0.0))
+deck_gasket = _gasket | add(_boot) | m_dark()
+
+assert grounded(mast_trunk, z=0.0), "sub_df_loop_mast mast_trunk must rest at z=0.0"

@@ -1,0 +1,113 @@
+# Submarine Narrow 2-Tier Folding Crew Bunk (~0.74m W x 1.98m L x 1.68m H)
+# Grounded at z=0.0, head of bunk oriented toward +Y, bulkhead side at -X
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.20, 0.24, 0.27)
+dark_iron  = (0.11, 0.13, 0.15)
+brass_col  = (0.76, 0.58, 0.25)
+olive_col  = (0.31, 0.35, 0.24)
+cream_col  = (0.82, 0.78, 0.68)
+navy_wool  = (0.18, 0.23, 0.30)
+
+# Corner steel stanchion frame (grounded at z=0.0)
+_xs = [-0.34, 0.34]
+_ys = [-0.94, 0.94]
+
+_foot_pads = [
+    box(0.11, 0.11, 0.028, at=(px, py, 0.014)) | bevel("all", 0.003, segs=1)
+    for px in _xs for py in _ys
+]
+_posts = [
+    cyl(0.024, 1.66, segs=14, z0=0.02, at=(px, py, 0.0))
+    for px in _xs for py in _ys
+]
+_top_rails_y = [
+    cyl(0.018, 1.88, segs=12, axis=y, at=(px, 0.0, 1.66))
+    for px in _xs
+]
+_top_rails_x = [
+    cyl(0.018, 0.68, segs=12, axis=x, at=(0.0, py, 1.66))
+    for py in _ys
+]
+# Folding bunk angle-iron bed frames (lower z=0.44, upper z=1.16)
+_tier_zs = [0.44, 1.16]
+_bed_side_l = [box(0.036, 1.92, 0.056, at=(-0.34, 0.0, tz)) | bevel("all", 0.004, segs=1) for tz in _tier_zs]
+_bed_side_r = [box(0.036, 1.92, 0.056, at=(0.34, 0.0, tz)) | bevel("all", 0.004, segs=1) for tz in _tier_zs]
+_bed_head = [box(0.70, 0.042, 0.058, at=(0.0, 0.94, tz)) | bevel("all", 0.004, segs=1) for tz in _tier_zs]
+_bed_foot = [box(0.70, 0.042, 0.058, at=(0.0, -0.94, tz)) | bevel("all", 0.004, segs=1) for tz in _tier_zs]
+_bed_slats = [
+    box(0.66, 0.044, 0.018, at=(0.0, sy, tz - 0.016))
+    for tz in _tier_zs for sy in [-0.72, -0.48, -0.24, 0.0, 0.24, 0.48, 0.72]
+]
+# Safety lee-rails on the open (+X) side so sailors don't roll out during dives
+_lee_rails = [
+    cyl(0.012, 1.84, segs=10, axis=y, at=(0.35, 0.0, tz + 0.19))
+    for tz in _tier_zs
+]
+_lee_posts = [
+    cyl(0.012, 0.20, segs=10, z0=tz, at=(0.35, py, 0.0))
+    for tz in _tier_zs for py in [-0.88, 0.0, 0.88]
+]
+
+bunk_frame = (
+    _foot_pads[0] | add(_foot_pads[1:]) | add(_posts)
+    | add(_top_rails_y) | add(_top_rails_x)
+    | add(_bed_side_l) | add(_bed_side_r) | add(_bed_head) | add(_bed_foot)
+    | add(_bed_slats) | add(_lee_rails) | add(_lee_posts)
+    | align_z0()
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.48)
+)
+
+# Under-bunk steel stowage locker drawer mounted on deck skids
+_stow_box = box(0.60, 1.48, 0.24, at=(0.0, 0.0, 0.16)) | bevel("all", 0.008, segs=1)
+_stow_trim = box(0.62, 1.50, 0.026, at=(0.0, 0.0, 0.055))
+_stow_feet = [
+    box(0.60, 0.08, 0.045, at=(0.0, sy * 0.62, 0.0225))
+    for sy in [-1, 1]
+]
+stowage_box = _stow_box | add(_stow_trim) | add(_stow_feet) | mat("armor_belt_grey", color=armor_grey, metallic=0.66, roughness=0.52)
+
+# Diagonal folding suspension stay rods from outer rail up to rear bulkhead side
+_stay_rods_lo = [
+    tube([(0.34, py, 0.46), (-0.34, py, 1.12)], r=0.009, segs=8)
+    for py in [-0.86, 0.86]
+]
+_stay_rods_hi = [
+    tube([(0.34, py, 1.18), (-0.34, py, 1.64)], r=0.009, segs=8)
+    for py in [-0.86, 0.86]
+]
+# Bulkhead mounting brackets on -X posts
+_wall_brks = [
+    box(0.075, 0.068, 0.088, at=(-0.37, py, tz))
+    for py in _ys for tz in [0.44, 1.16, 1.62]
+]
+iron_hardware = _stay_rods_lo[0] | add(_stay_rods_lo[1:]) | add(_stay_rods_hi) | add(_wall_brks) | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)
+
+# Brass folding hinge knuckles & stowage drawer pull handle
+_hinges = [
+    cyl(0.020, 0.085, segs=10, axis=y, at=(-0.34, py, tz))
+    for py in [-0.72, 0.72] for tz in _tier_zs
+]
+_drawer_pull = box(0.018, 0.18, 0.028, at=(0.312, 0.0, 0.18)) | bevel("all", 0.003, segs=1)
+brass_fittings = _hinges[0] | add(_hinges[1:]) | add(_drawer_pull) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Narrow olive-drab mattresses on both tiers
+_mattresses = [
+    box(0.64, 1.84, 0.095, at=(0.0, 0.0, tz + 0.055)) | bevel("all", 0.022, segs=2)
+    for tz in _tier_zs
+]
+mattresses = _mattresses[0] | add(_mattresses[1:]) | mat("olive_drab", color=olive_col, metallic=0.02, roughness=0.88)
+
+# Cream pillows at +Y head end
+_pillows = [
+    box(0.46, 0.30, 0.078, at=(0.0, 0.72, tz + 0.125)) | bevel("all", 0.026, segs=2)
+    for tz in _tier_zs
+]
+pillows = _pillows[0] | add(_pillows[1:]) | mat("blast_bag_canvas", color=cream_col, metallic=0.02, roughness=0.85)
+
+# Folded navy wool blankets at -Y foot end
+_blankets = [
+    box(0.62, 0.52, 0.055, at=(0.0, -0.62, tz + 0.118)) | bevel("all", 0.018, segs=2)
+    for tz in _tier_zs
+]
+blankets = _blankets[0] | add(_blankets[1:]) | mat("navy_wool_blanket", color=navy_wool, metallic=0.02, roughness=0.90)

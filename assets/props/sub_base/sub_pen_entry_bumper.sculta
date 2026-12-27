@@ -1,0 +1,70 @@
+# Submarine Pen Entrance Rubber & Steel Protective Bumper Fender Assembly
+# Grounded at z=0.0, facing +Y (rubber cushions face outward toward +Y)
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.11, 0.13, 0.14), metallic=0.45, roughness=0.58)
+def m_rubber(g)   = g | mat("fender_rubber_blk",  color=(0.08, 0.08, 0.09), metallic=0.04, roughness=0.86)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_hazard(g)   = g | mat("hazard_ochre",       color=(0.82, 0.62, 0.14), metallic=0.10, roughness=0.52)
+
+# 1. Grounded heavy reinforced concrete bunker-mouth abutment block (z=0.0 -> 2.75m)
+_base_sill = box(2.38, 1.38, 0.30, at=(0.0, -0.22, 0.15)) | bevel("all", 0.03, segs=1)
+_abut_body = box(2.14, 1.12, 2.30, at=(0.0, -0.32, 1.44)) | bevel("all", 0.04, segs=1)
+_abut_cap  = box(2.26, 1.24, 0.20, at=(0.0, -0.30, 2.66)) | bevel("all", 0.03, segs=1)
+concrete_abutment = _base_sill | add(_abut_body) | add(_abut_cap) | m_concrete()
+
+# 2. Heavy riveted steel backing shield, vertical I-beam guide rails & gussets
+_back_shield = box(1.94, 0.12, 2.24, at=(0.0, 0.26, 1.42)) | bevel("all", 0.015, segs=1)
+_ibeam_l = box(0.18, 0.24, 2.34, at=(-0.82, 0.32, 1.42))
+_ibeam_m = box(0.16, 0.22, 2.34, at=( 0.00, 0.32, 1.42))
+_ibeam_r = box(0.18, 0.24, 2.34, at=( 0.82, 0.32, 1.42))
+_cross_t = box(1.88, 0.20, 0.14, at=(0.0, 0.34, 2.48))
+_cross_b = box(1.88, 0.20, 0.14, at=(0.0, 0.34, 0.34))
+_gussets = [
+    box(0.08, 0.42, 0.32) | rot(22, 0, 0) | move(gx, 0.28, gz)
+    for gx in [-0.82, 0.82] for gz in [0.44, 2.38]
+]
+steel_armor = (
+    _back_shield | add(_ibeam_l) | add(_ibeam_m) | add(_ibeam_r)
+    | add(_cross_t) | add(_cross_b) | add(_gussets)
+    | m_steel()
+)
+
+# 3. Twin thick heavy black rubber fender cushions facing +Y
+_fender_top = cyl(0.32, 1.88, segs=22, axis=x, at=(0.0, 0.56, 1.88)) | smooth(45)
+_fender_bot = cyl(0.32, 1.88, segs=22, axis=x, at=(0.0, 0.56, 0.94)) | smooth(45)
+_fender_mid = box(1.82, 0.28, 0.38, at=(0.0, 0.46, 1.41)) | bevel("all", 0.06, segs=2)
+rubber_fenders = _fender_top | add(_fender_bot) | add(_fender_mid) | m_rubber()
+
+# 4. Dark forged retaining strap bands & corner shackles holding rubber cylinders
+_strap_bands = [
+    pipe(0.345, 0.31, 0.10, segs=22) | rot(0, 90, 0) | move(sx, 0.56, sz)
+    for sx in [-0.66, 0.0, 0.66] for sz in [0.94, 1.88]
+]
+_shackles = [
+    torus(0.11, 0.028, segs=10, rings=18) | rot(0, 90, 0) | move(sx, 0.38, 2.48)
+    for sx in [-0.62, 0.62]
+]
+_lift_lugs = [
+    box(0.08, 0.20, 0.22, at=(sx, -0.30, 2.86)) | bevel("all", 0.02, segs=1)
+    for sx in [-0.72, 0.72]
+]
+retaining_straps = add(_strap_bands) | add(_shackles) | add(_lift_lugs) | m_dark()
+
+# 5. Upper ochre hazard stripe plate along front bunker mouth cap
+_haz_bar = box(1.94, 0.06, 0.16, at=(0.0, 0.33, 2.66))
+_haz_side_l = box(0.06, 0.44, 0.16, at=(-1.14, 0.08, 2.66))
+_haz_side_r = box(0.06, 0.44, 0.16, at=( 1.14, 0.08, 2.66))
+hazard_trim = _haz_bar | add(_haz_side_l) | add(_haz_side_r) | m_hazard()
+
+# 6. Brass/bronze heavy anchor bolts along steel backing shield
+_bolts = [
+    cyl(0.026, 0.05, segs=6, axis=y, at=(bx, 0.44, bz))
+    for bx in [-0.82, -0.42, 0.0, 0.42, 0.82] for bz in [0.34, 2.48]
+]
+anchor_bolts = add(_bolts) | m_brass()
+
+assert grounded(concrete_abutment, z=0.0), "concrete_abutment must sit at z=0.0"

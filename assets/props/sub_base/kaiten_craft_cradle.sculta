@@ -1,0 +1,129 @@
+# ==============================================================================
+# Kaiten Miniature Torpedo Craft on Dockside Cradle (kaiten_craft_cradle)
+# Heavy timber/steel support cradle holding IJN Kaiten hull with conning hatch
+# ~1.56m W x 4.68m L x 1.52m H | Z-up, +Y bow forward, grounded z=0.0
+# Animation nodes: propeller, rudder
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.41), metallic=0.66, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.50)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.32, 0.19), metallic=0.04, roughness=0.76)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.30)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.18), metallic=0.12, roughness=0.12)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.54, 0.15, 0.13), metallic=0.22, roughness=0.52)
+
+# Dockside Cradle: Twin steel skid rails, timber sleepers & 3 curved saddle chocks
+_rail_l = box(0.14, 3.60, 0.10, at=(-0.56, 0.0, 0.05)) | bevel("all", 0.006, segs=1)
+_rail_r = box(0.14, 3.60, 0.10, at=( 0.56, 0.0, 0.05)) | bevel("all", 0.006, segs=1)
+
+# Cross timber sleepers under rails
+_sleepers = [
+    box(1.52, 0.20, 0.10, at=(0.0, sy, 0.05)) | bevel("all", 0.006, segs=1)
+    for sy in [-1.40, -0.70, 0.0, 0.70, 1.40]
+]
+
+# 3 saddle stations supporting hull (centered at z=0.88, radius ~0.46)
+def saddle_station(sy) = (
+    box(1.24, 0.16, 0.34, at=(0.0, sy, 0.25)) | bevel("all", 0.006, segs=1)
+    | add(box(0.24, 0.18, 0.48) | rot(0, -18, 0) | move(-0.44, sy, 0.56))
+    | add(box(0.24, 0.18, 0.48) | rot(0,  18, 0) | move( 0.44, sy, 0.56))
+)
+
+def saddle_pad(sy) = (
+    (box(0.18, 0.19, 0.09) | rot(0, -34, 0) | move(-0.31, sy, 0.58))
+    | add(box(0.18, 0.19, 0.09) | rot(0,  34, 0) | move( 0.31, sy, 0.58))
+    | add(box(0.46, 0.19, 0.08, at=(0.00, sy, 0.42)))
+)
+
+_saddles_steel = saddle_station(-1.20) | add(saddle_station(0.0)) | add(saddle_station(1.20))
+_saddles_wood  = saddle_pad(-1.20) | add(saddle_pad(0.0)) | add(saddle_pad(1.20))
+
+# Diagonal steel struts bracing outer rails to saddles
+_struts = [
+    tube([(sx * 0.56, sy, 0.10), (sx * 0.46, sy, 0.52)], r=0.022, segs=8)
+    for sx in [-1, 1] for sy in [-1.20, 0.0, 1.20]
+]
+# Tie-down padeyes on outer sleepers
+_tie_eyes = [
+    torus(0.042, 0.012, segs=16, rings=8) | rot(90, 0, 0) | move(sx * 0.68, sy, 0.12)
+    for sx in [-1, 1] for sy in [-1.20, 1.20]
+]
+
+cradle_frame = (
+    _rail_l | add(_rail_r) | add(_saddles_steel) | add(_struts) | m_armor()
+    | add(_sleepers | m_wood()) | add(_saddles_wood | m_wood())
+    | add(_tie_eyes | m_iron())
+) | align_z0()
+
+# Kaiten Main Torpedo Hull (axis Y, bow at +Y = +2.32, stern at -Y = -2.14, center z=0.88)
+_hull_rev = revolve([
+    (0.00, -2.14),
+    (0.11, -2.06),
+    (0.24, -1.78),
+    (0.37, -1.36),
+    (0.45, -0.84),
+    (0.46,  0.90),
+    (0.44,  1.34),
+    (0.38,  1.72),
+    (0.26,  2.04),
+    (0.12,  2.24),
+    (0.00,  2.32),
+], segs=28) | rot(-90, 0, 0) | move(0.0, 0.0, 0.88)
+
+# Painted red warhead nose band
+_nose_band = cyl(0.455, 0.14, segs=28, axis=y, at=(0.0, 1.18, 0.88))
+
+# Stern stabilizer fins (horizontal left/right & fixed vertical fin)
+_fin_h = box(1.22, 0.44, 0.036, at=(0.0, -1.78, 0.88)) | bevel("all", 0.008, segs=1)
+_fin_v_top = box(0.036, 0.44, 0.34, at=(0.0, -1.78, 1.09)) | bevel("all", 0.008, segs=1)
+_fin_v_bot = box(0.036, 0.44, 0.30, at=(0.0, -1.78, 0.67)) | bevel("all", 0.008, segs=1)
+
+# Propeller shroud/shaft boss at tail cone
+_shaft_boss = cyl(0.095, 0.18, segs=16, axis=y, at=(0.0, -2.12, 0.88))
+
+kaiten_hull = (
+    _hull_rev | add(_fin_h) | add(_fin_v_top) | add(_fin_v_bot) | m_grey()
+    | add(_nose_band | m_red())
+    | add(_shaft_boss | m_iron())
+)
+
+# Midship Pilot Fairing, Conning Hatch Dome & Periscope Mast Stub
+_fairing = box(0.44, 0.96, 0.24, at=(0.0, -0.04, 1.32)) | bevel("all", 0.045, segs=2)
+_hatch_ring = cyl(0.19, 0.06, segs=18, at=(0.0, -0.10, 1.44))
+_hatch_dome = sphere(0.17, segs=16, rings=10) | scale(1.0, 1.0, 0.48) | move(0.0, -0.10, 1.46)
+_viewport = box(0.18, 0.08, 0.07, at=(0.0, 0.39, 1.36)) | bevel("all", 0.01, segs=1)
+_vp_glass = box(0.13, 0.02, 0.045, at=(0.0, 0.43, 1.36))
+_periscope_base = cyl(0.032, 0.18, segs=12, at=(0.0, 0.16, 1.48))
+_periscope_head = box(0.046, 0.09, 0.052, at=(0.0, 0.18, 1.56)) | bevel("all", 0.006, segs=1)
+_hull_straps = [
+    torus(0.468, 0.016, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, sy, 0.88)
+    for sy in [-0.62, 0.58]
+]
+
+kaiten_conning = (
+    _fairing | add(_viewport) | add(_periscope_base) | add(_periscope_head) | m_armor()
+    | add(_hatch_ring | m_brass()) | add(_hatch_dome | m_grey())
+    | add(_vp_glass | m_glass())
+    | add(_hull_straps | m_iron())
+)
+
+# Animated Node: propeller (4-blade brass torpedo propeller at tail tip)
+_prop_hub = cyl(0.062, 0.14, segs=14, axis=y, at=(0.0, -2.23, 0.88))
+_prop_blades = [
+    box(0.078, 0.022, 0.24)
+    | rot(0, 0, 26)
+    | move(0.0, 0.0, 0.145)
+    | rot(0, a, 0)
+    | move(0.0, -2.23, 0.88)
+    for a in [0, 90, 180, 270]
+]
+propeller = (_prop_hub | add(_prop_blades)) | m_brass()
+
+# Animated Node: rudder (vertical stern rudder blade behind vertical stabilizer)
+_rud_post = cyl(0.018, 0.56, segs=10, at=(0.0, -2.02, 0.88))
+_rud_blade = box(0.028, 0.22, 0.48, at=(0.0, -2.14, 0.88)) | bevel("all", 0.006, segs=1)
+rudder = (_rud_post | add(_rud_blade)) | m_grey()

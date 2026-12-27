@@ -1,0 +1,88 @@
+# Sonobuoy Canister Storage Rack — 6 Yellow-Grey Canisters (~1.38m x 0.72m x 1.24m)
+# Grounded at z=0.0, retention bars facing +Y
+
+c_grey     = (0.30, 0.34, 0.37)
+c_iron     = (0.14, 0.16, 0.18)
+c_can_grey = (0.42, 0.45, 0.48)
+c_yellow   = (0.86, 0.68, 0.14)
+c_dark     = (0.11, 0.12, 0.14)
+c_brass    = (0.78, 0.59, 0.24)
+
+# Heavy bolted base frame grounded at z=0.0
+_base_l = box(0.09, 0.70, 0.06, at=(-0.60, 0.0, 0.03))
+_base_r = box(0.09, 0.70, 0.06, at=(0.60, 0.0, 0.03))
+_base_f = box(1.29, 0.075, 0.06, at=(0.0, 0.312, 0.03))
+_base_b = box(1.29, 0.075, 0.06, at=(0.0, -0.312, 0.03))
+# 4 vertical corner posts
+_posts = [
+    box(0.06, 0.06, 1.06, at=(sx * 0.60, sy * 0.31, 0.59)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Lower canister seating tray deck
+_tray = box(1.16, 0.60, 0.04, at=(0.0, 0.0, 0.10))
+# Mid & upper retaining rail frames
+_rails_mid = [box(1.26, 0.045, 0.045, at=(0.0, sy * 0.31, 0.56)) for sy in [-1, 1]] + [
+    box(0.045, 0.64, 0.045, at=(sx * 0.60, 0.0, 0.56)) for sx in [-1, 1]
+]
+_rails_top = [box(1.26, 0.045, 0.045, at=(0.0, sy * 0.31, 0.96)) for sy in [-1, 1]] + [
+    box(0.045, 0.64, 0.045, at=(sx * 0.60, 0.0, 0.96)) for sx in [-1, 1]
+]
+# Center divider rails (between front/rear rows & between 3 columns)
+_div_y = [box(1.16, 0.032, 0.036, at=(0.0, 0.0, rz)) for rz in [0.56, 0.96]]
+_div_x = [box(0.032, 0.60, 0.036, at=(dx, 0.0, rz)) for dx in [-0.20, 0.20] for rz in [0.56, 0.96]]
+# Rear diagonal sway X-brace on -Y face
+_xbrace_1 = tube([(-0.58, -0.31, 0.10), (0.58, -0.31, 0.96)], r=0.018, segs=10)
+_xbrace_2 = tube([(0.58, -0.31, 0.10), (-0.58, -0.31, 0.96)], r=0.018, segs=10)
+# Top lifting pads
+_pads = [box(0.14, 0.14, 0.022, at=(sx * 0.60, sy * 0.31, 0.011)) for sx in [-1, 1] for sy in [-1, 1]]
+rack_frame = (
+    _base_l | add(_base_r) | add(_base_f) | add(_base_b)
+    | add(_posts) | add(_tray) | add(_rails_mid) | add(_rails_top)
+    | add(_div_y) | add(_div_x) | add(_xbrace_1) | add(_xbrace_2) | add(_pads)
+    | align_z0() | mat("kure_naval_grey", color=c_grey, metallic=0.60, roughness=0.52)
+)
+
+# Dark iron deck anchor bolts & front toggle retention latches
+_bolts = [
+    cyl(0.014, 0.022, segs=6, z0=0.018, at=(sx * 0.60, sy * 0.31, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cx = [-0.40, 0.0, 0.40]
+_cy = [-0.155, 0.155]
+_latches = [box(0.036, 0.026, 0.085, at=(x, 0.34, 0.56)) for x in _cx]
+rack_iron = _bolts | add(_latches) | mat("forged_anchor_iron", color=c_iron, metallic=0.76, roughness=0.46)
+
+# 6 Sonobuoy Canisters (3 columns x 2 rows)
+_can_low = [
+    cyl(0.105, 0.56, segs=22, z0=0.12, at=(x, y, 0.0))
+    for x in _cx for y in _cy
+]
+canister_grey = _can_low | mat("armor_belt_grey", color=c_can_grey, metallic=0.64, roughness=0.42)
+
+# Upper high-visibility yellow identification section & dome cap
+_can_yel = [
+    cyl(0.106, 0.42, segs=22, z0=0.68, at=(x, y, 0.0))
+    for x in _cx for y in _cy
+]
+canister_yellow = _can_yel | mat("safety_yellow", color=c_yellow, metallic=0.18, roughness=0.42)
+
+# Dark rubber shock bands & top parachute release ring caps
+_bands = [
+    torus(0.108, 0.012, segs=22, rings=8) | move(x, y, bz)
+    for x in _cx for y in _cy for bz in [0.16, 0.68, 1.06]
+]
+_caps = [
+    cyl(0.082, 0.045, segs=20, z0=1.10, at=(x, y, 0.0))
+    for x in _cx for y in _cy
+]
+canister_rubber = _bands | add(_caps) | mat("boot_topping_dark", color=c_dark, metallic=0.22, roughness=0.68)
+
+# Brass antenna/release valves on top of each sonobuoy + front rack plaque
+_stems = [
+    cyl(0.016, 0.085, segs=12, z0=1.14, at=(x, y, 0.0))
+    for x in _cx for y in _cy
+]
+_plaque = box(0.24, 0.012, 0.065, at=(0.0, 0.355, 0.06)) | bevel("all", 0.002, segs=1)
+canister_brass = _stems | add(_plaque) | mat("naval_brass", color=c_brass, metallic=0.86, roughness=0.30)
+
+assert grounded(rack_frame, z=0.0), "sonobuoy rack must sit on z=0"

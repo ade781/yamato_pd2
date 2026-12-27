@@ -1,0 +1,79 @@
+# ==============================================================================
+# IJN Submarine Bow Hydroplane Guard (sub_bow_plane_guard)
+# Streamlined protective fender cage, mounting shoe, flow ribs & recessed
+# bow diving-plane stub fairing | Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.35), metallic=0.52, roughness=0.56)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.50)
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.38, 0.14, 0.12), metallic=0.22, roughness=0.68)
+
+# 1. Heavy hull-side mounting base plate, gussets & pivot boss (grounded z=0.0)
+_base_plate = box(0.76, 2.38, 0.085, at=(-0.16, 0.0, 0.0425)) | bevel("all", 0.012, segs=1)
+_base_bolts = [
+    cyl(0.024, 0.042, segs=6, z0=0.075, at=(bx, by, 0.0))
+    for bx in [-0.46, 0.14] for by in [-1.02, -0.52, 0.0, 0.52, 1.02]
+]
+# Vertical inner hull mounting cheek plate (along X = -0.44)
+_hull_cheek = box(0.095, 2.24, 0.96, at=(-0.44, 0.0, 0.54)) | bevel("all", 0.014, segs=1)
+_gussets = [
+    box(0.22, 0.055, 0.30) | rot(0, -22, 0) | move(-0.32, gy, 0.19)
+    for gy in [-0.90, -0.30, 0.30, 0.90]
+]
+mount_frame = _base_plate | add(_base_bolts) | add(_hull_cheek) | add(_gussets) | m_oxide()
+
+# 2. Curved protective outer fender bow rails (sweeping around hydroplane stub)
+_upper_bow = tube([
+    (-0.42,  1.12, 0.86), (0.04,  1.06, 0.84), (0.44,  0.68, 0.78),
+    (0.56,   0.00, 0.76), (0.44, -0.68, 0.78), (0.04, -1.06, 0.84),
+    (-0.42, -1.12, 0.86)
+], r=0.052, segs=14)
+_lower_bow = tube([
+    (-0.42,  1.12, 0.22), (0.04,  1.06, 0.22), (0.44,  0.68, 0.24),
+    (0.56,   0.00, 0.26), (0.44, -0.68, 0.24), (0.04, -1.06, 0.22),
+    (-0.42, -1.12, 0.22)
+], r=0.052, segs=14)
+_mid_bow = tube([
+    (-0.42,  1.14, 0.54), (0.08,  1.08, 0.54), (0.50,  0.70, 0.54),
+    (0.62,   0.00, 0.54), (0.50, -0.70, 0.54), (0.08, -1.08, 0.54),
+    (-0.42, -1.14, 0.54)
+], r=0.044, segs=14)
+# Vertical protective cage posts tying lower, mid & upper bow rails
+_v_posts = [
+    cyl(0.036, 0.64, segs=12, z0=0.22, at=(0.44, -0.68, 0.0)),
+    cyl(0.036, 0.64, segs=12, z0=0.22, at=(0.44,  0.68, 0.0)),
+    cyl(0.042, 0.58, segs=12, z0=0.24, at=(0.56,  0.00, 0.0)),
+    cyl(0.036, 0.66, segs=12, z0=0.20, at=(0.04, -1.06, 0.0)),
+    cyl(0.036, 0.66, segs=12, z0=0.20, at=(0.04,  1.06, 0.0))
+]
+# Cross bracing bars from cheek plate out to main guard rim
+_x_braces = [
+    box(0.92, 0.055, 0.048, at=(0.04,  0.68, 0.54)),
+    box(0.92, 0.055, 0.048, at=(0.04, -0.68, 0.54)),
+    box(0.56, 0.055, 0.048, at=(-0.14,  1.06, 0.54)),
+    box(0.56, 0.055, 0.048, at=(-0.14, -1.06, 0.54))
+]
+guard_cage = (
+    _upper_bow | add(_lower_bow) | add(_mid_bow)
+    | add(_v_posts) | add(_x_braces)
+    | m_armor()
+)
+
+# 3. Recessed streamlined bow hydroplane stub fairing & pivot shaft boss
+_pivot_boss = cyl(0.145, 0.24, segs=20, axis=x, at=(-0.34, 0.0, 0.54))
+_plane_root = box(0.68, 0.88, 0.14, at=(-0.06, 0.0, 0.54)) | bevel("all", 0.045, segs=2)
+_plane_lead = cyl(0.070, 0.66, segs=14, axis=x, at=(-0.07, 0.42, 0.54))
+_plane_tip = box(0.055, 0.72, 0.18, at=(0.28, 0.0, 0.54)) | bevel("all", 0.018, segs=1)
+hydroplane_stub = _pivot_boss | add(_plane_root) | add(_plane_lead) | add(_plane_tip) | m_grey()
+
+# 4. Forged-iron sacrificial wear strip & end weld collars
+_wear_strip = box(0.065, 0.92, 0.095, at=(0.64, 0.0, 0.54)) | bevel("all", 0.012, segs=1)
+_collar_f = cyl(0.072, 0.08, segs=12, axis=x, at=(-0.40,  1.12, 0.54))
+_collar_b = cyl(0.072, 0.08, segs=12, axis=x, at=(-0.40, -1.12, 0.54))
+wear_iron = _wear_strip | add(_collar_f) | add(_collar_b) | m_iron()
+
+assert grounded(mount_frame, z=0.0), "sub_bow_plane_guard mount_frame must rest at z=0.0"

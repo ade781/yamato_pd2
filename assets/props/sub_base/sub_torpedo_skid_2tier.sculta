@@ -1,0 +1,142 @@
+# Submarine 2-Tier Torpedo Storage Skid Rack (~1.12m W x 2.76m L x 1.66m H)
+# Grounded at z=0.0, rack length oriented along +Y (forward)
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.20, 0.24, 0.27)
+dark_iron  = (0.11, 0.13, 0.15)
+brass_col  = (0.76, 0.58, 0.25)
+wood_col   = (0.36, 0.25, 0.15)
+
+# Stanchion Y positions (front, center, rear)
+_ys = [-1.18, 0.0, 1.18]
+
+# Bolted deck base plates & longitudinal skid rails
+_feet = [
+    box(0.22, 0.24, 0.036, at=(sx * 0.44, py, 0.018)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for py in _ys
+]
+_long_base = [
+    box(0.09, 2.66, 0.068, at=(sx * 0.44, 0.0, 0.048)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_drip_tray = box(0.76, 2.46, 0.022, at=(0.0, 0.0, 0.028)) | bevel("all", 0.003, segs=1)
+_tray_lip_l = box(0.024, 2.46, 0.056, at=(-0.38, 0.0, 0.052))
+_tray_lip_r = box(0.024, 2.46, 0.056, at=(0.38, 0.0, 0.052))
+_tray_lip_f = box(0.78, 0.024, 0.056, at=(0.0, 1.23, 0.052))
+_tray_lip_b = box(0.78, 0.024, 0.056, at=(0.0, -1.23, 0.052))
+
+# Vertical H-channel corner/mid posts
+_posts = [
+    box(0.072, 0.084, 1.56, at=(sx * 0.44, py, 0.84)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1] for py in _ys
+]
+# Top longitudinal caps & lower/upper crossbeams supporting cradles
+_top_rails = [
+    box(0.078, 2.52, 0.068, at=(sx * 0.44, 0.0, 1.62)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_tier_long_l = [
+    box(0.064, 2.52, 0.072, at=(sx * 0.44, 0.0, tz)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for tz in [0.34, 1.06]
+]
+_cross_beams = [
+    box(0.94, 0.088, 0.095, at=(0.0, py, tz)) | bevel("all", 0.005, segs=1)
+    for py in _ys for tz in [0.34, 1.06]
+]
+_top_cross = [
+    box(0.94, 0.068, 0.064, at=(0.0, py, 1.62)) | bevel("all", 0.004, segs=1)
+    for py in [-1.18, 1.18]
+]
+
+skid_frame = (
+    _feet[0] | add(_feet[1:]) | add(_long_base) | add(_posts)
+    | add(_top_rails) | add(_tier_long_l) | add(_cross_beams) | add(_top_cross)
+    | add(_drip_tray) | add(_tray_lip_l) | add(_tray_lip_r) | add(_tray_lip_f) | add(_tray_lip_b)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.50)
+)
+
+# Diagonal side bracing struts (exact corner-to-corner tubes) & gusset plates
+_diag_braces = [
+    tube([(sx * 0.44, -1.18, 0.34), (sx * 0.44, 0.0, 1.06)], r=0.018, segs=8)
+    for sx in [-1, 1]
+]
+_diag_braces_2 = [
+    tube([(sx * 0.44, 1.18, 0.34), (sx * 0.44, 0.0, 1.06)], r=0.018, segs=8)
+    for sx in [-1, 1]
+]
+_diag_braces_hi = [
+    tube([(sx * 0.44, 0.0, 1.06), (sx * 0.44, -1.18, 1.62)], r=0.016, segs=8)
+    for sx in [-1, 1]
+]
+_diag_braces_hi_2 = [
+    tube([(sx * 0.44, 0.0, 1.06), (sx * 0.44, 1.18, 1.62)], r=0.016, segs=8)
+    for sx in [-1, 1]
+]
+_gussets = [
+    box(0.018, 0.16, 0.14, at=(sx * 0.40, py, tz))
+    for sx in [-1, 1] for py in _ys for tz in [0.44, 1.16]
+]
+# Steel clamping straps arching over where torpedoes sit (tucked inside top crossbeam)
+_strap_arch = [
+    torus(0.26, 0.017, segs=24, rings=8) | rot(90, 0, 0) | move(0.0, py, tz + 0.27)
+    for py in [-1.18, 1.18] for tz in [0.34, 1.06]
+]
+# Anchor side cleats
+_cleats = [
+    box(0.055, 0.095, 0.048, at=(sx * 0.32, py, tz + 0.16))
+    for sx in [-1, 1] for py in [-1.18, 1.18] for tz in [0.34, 1.06]
+]
+
+skid_bracing = (
+    _diag_braces[0] | add(_diag_braces[1:]) | add(_diag_braces_2)
+    | add(_diag_braces_hi) | add(_diag_braces_hi_2)
+    | add(_gussets) | add(_strap_arch) | add(_cleats)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.64, roughness=0.46)
+)
+
+# Curved hardwood torpedo cradle chocks (2 tiers x 3 stations)
+_chock_blocks_l = [
+    box(0.18, 0.11, 0.16) | rot(0, -28, 0) | move(-0.22, py, tz + 0.105)
+    for py in _ys for tz in [0.34, 1.06]
+]
+_chock_blocks_r = [
+    box(0.18, 0.11, 0.16) | rot(0, 28, 0) | move(0.22, py, tz + 0.105)
+    for py in _ys for tz in [0.34, 1.06]
+]
+_chock_beds = [
+    box(0.46, 0.10, 0.075, at=(0.0, py, tz + 0.068)) | bevel("all", 0.005, segs=1)
+    for py in _ys for tz in [0.34, 1.06]
+]
+# Protective rubber/iron bumper pads on front/rear end frames
+_end_stops = [
+    box(0.56, 0.045, 0.085, at=(0.0, sy * 1.24, tz + 0.24))
+    for sy in [-1, 1] for tz in [0.34, 1.06]
+]
+cradle_chocks = (
+    _chock_blocks_l[0] | add(_chock_blocks_l[1:]) | add(_chock_blocks_r)
+    | add(_chock_beds) | add(_end_stops)
+    | mat("wood_timber", color=wood_col, metallic=0.04, roughness=0.72)
+)
+
+# Forged iron anchor bolts & turnbuckle tie rods
+_base_bolts = [
+    cyl(0.014, 0.028, segs=6, z0=0.030, at=(sx * 0.44 + bx, py + by, 0.0))
+    for sx in [-1, 1] for py in _ys for bx in [-0.075, 0.075] for by in [-0.085, 0.085]
+]
+_end_rods = [
+    cyl(0.014, 0.88, segs=12, axis=x, at=(0.0, sy * 1.24, tz + 0.24))
+    for sy in [-1, 1] for tz in [0.34, 1.06]
+]
+iron_hardware = (
+    _base_bolts[0] | add(_base_bolts[1:]) | add(_end_rods)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)
+)
+
+# Brass clamping turnbuckles & front identification plaque
+_turnbuckles = [
+    cyl(0.022, 0.11, segs=8, axis=z, at=(sx * 0.305, py, tz + 0.25))
+    for sx in [-1, 1] for py in [-1.18, 1.18] for tz in [0.34, 1.06]
+]
+_plaque = box(0.28, 0.016, 0.09, at=(0.0, 1.245, 1.62)) | bevel("all", 0.003, segs=1)
+brass_hardware = _turnbuckles[0] | add(_turnbuckles[1:]) | add(_plaque) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)

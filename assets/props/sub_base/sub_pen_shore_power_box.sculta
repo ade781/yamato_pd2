@@ -1,0 +1,105 @@
+# ==============================================================================
+# Submarine Pen Shore Power Charging Box (sub_pen_shore_power_box)
+# Armored waterproof battery-charging cabinet with hinged door + umbilical cables
+# ~1.22m W x 0.72m D x 1.74m H | Z-up, +Y forward, grounded z=0.0
+# Animated node: door_hinge (swings around left vertical hinge edge)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.48, 0.49, 0.47), metallic=0.05, roughness=0.88)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.22, 0.25, 0.28), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.30)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.88, 0.68, 0.12), metallic=0.18, roughness=0.44)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.68, 0.18, 0.14), metallic=0.22, roughness=0.48)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.17), metallic=0.28, roughness=0.18)
+def m_rubber(g) = g | mat("boot_topping_dark",  color=(0.10, 0.11, 0.12), metallic=0.08, roughness=0.82)
+
+# Concrete floor plinth & heavy steel pedestal base
+_plinth = box(1.16, 0.68, 0.12, at=(0.0, 0.0, 0.06)) | bevel("all", 0.015, segs=1)
+_ped_legs = [
+    box(0.14, 0.46, 0.26, at=(sx * 0.38, 0.0, 0.25)) | bevel("all", 0.010, segs=1)
+    for sx in [-1, 1]
+]
+_ped_base_plate = box(0.96, 0.54, 0.04, at=(0.0, 0.0, 0.39))
+
+# Armored main enclosure shell with front recessed bay cavity
+_cab_outer = box(0.94, 0.50, 1.12, at=(0.0, 0.0, 0.97)) | bevel("all", 0.018, segs=1)
+_cab_cavity = box(0.78, 0.18, 0.94, at=(0.0, 0.21, 0.97))
+_cab_shell = _cab_outer | sub(_cab_cavity)
+
+# Sloped waterproof drip hood & top warning beacon dome
+_top_hood = box(1.04, 0.62, 0.05) | bevel("all", 0.010, segs=1) | rot(6, 0, 0) | move(0.0, 0.05, 1.56)
+_beacon_base = cyl(0.058, 0.06, segs=14, at=(0.30, 0.0, 1.61))
+_beacon_dome = sphere(0.048, segs=14, rings=10, at=(0.30, 0.0, 1.67))
+
+# Interior electrical equipment (visible when door_hinge swings open)
+_back_board = box(0.74, 0.04, 0.88, at=(0.0, 0.13, 0.97))
+_busbars = [
+    box(0.05, 0.025, 0.64, at=(x, 0.165, 1.04))
+    for x in [-0.20, 0.0, 0.20]
+]
+_insulators = [
+    cyl(0.030, 0.045, segs=10, axis=y, at=(x, 0.15, z))
+    for x in [-0.20, 0.0, 0.20] for z in [0.80, 1.24]
+]
+_switch_block = box(0.46, 0.08, 0.18, at=(0.0, 0.18, 0.72)) | bevel("all", 0.008, segs=1)
+_lever_arm = box(0.03, 0.08, 0.14) | rot(25, 0, 0) | move(0.14, 0.23, 0.78)
+
+# Heavy armored umbilical shore-power cables exiting the underside/side glands
+_glands = [
+    cyl(0.042, 0.08, segs=12, at=(x, 0.0, 0.37))
+    for x in [-0.20, 0.0, 0.20]
+]
+_cables = [
+    tube([(x, 0.0, 0.36), (x, 0.0, 0.12), (x + 0.04, 0.24, 0.05), (x + 0.06, 0.34, 0.04)], r=0.026, segs=10)
+    for x in [-0.20, 0.0, 0.20]
+]
+_side_gland = cyl(0.048, 0.09, segs=12, axis=x, at=(0.51, 0.0, 0.88))
+_side_loop = tube([(0.54, 0.0, 0.88), (0.60, 0.0, 0.72), (0.58, 0.0, 0.32), (0.48, 0.0, 0.14)], r=0.028, segs=10)
+
+# Fixed cabinet hinge knuckles along left front edge (x = -0.43, y = 0.26)
+_hinge_fixed = [
+    cyl(0.022, 0.075, segs=10, at=(-0.43, 0.26, z))
+    for z in [0.64, 0.97, 1.30]
+]
+
+power_box_body = (
+    _plinth | m_conc()
+    | add(_ped_legs | m_iron()) | add(_ped_base_plate | m_iron())
+    | add(_cab_shell | m_grey()) | add(_top_hood | m_grey())
+    | add(_beacon_base | m_iron()) | add(_beacon_dome | m_red())
+    | add(_back_board | m_steel()) | add(_busbars | m_brass())
+    | add(_insulators | m_conc()) | add(_switch_block | m_steel()) | add(_lever_arm | m_red())
+    | add(_glands | m_brass()) | add(_cables | m_rubber())
+    | add(_side_gland | m_brass()) | add(_side_loop | m_rubber())
+    | add(_hinge_fixed | m_iron())
+)
+
+# ==============================================================================
+# ANIMATED NODE: door_hinge (hinged front cabinet door, closed position)
+# ==============================================================================
+_door_slab = box(0.84, 0.055, 1.00, at=(0.0, 0.26, 0.97)) | bevel("all", 0.012, segs=1)
+_door_rib  = box(0.72, 0.025, 0.86, at=(0.0, 0.292, 0.97)) | bevel("all", 0.008, segs=1)
+_hazard_band = box(0.72, 0.016, 0.10, at=(0.0, 0.306, 0.68))
+_meter_bezel = cyl(0.088, 0.036, segs=16, axis=y, at=(0.0, 0.312, 1.24))
+_meter_glass = cyl(0.072, 0.014, segs=16, axis=y, at=(0.0, 0.326, 1.24))
+_latch_plate = box(0.08, 0.030, 0.18, at=(0.33, 0.305, 0.97)) | bevel("all", 0.005, segs=1)
+_latch_bar   = box(0.11, 0.028, 0.035, at=(0.29, 0.332, 0.97)) | bevel("all", 0.005, segs=1)
+_hinge_pins  = [
+    cyl(0.018, 0.095, segs=10, at=(-0.43, 0.26, z))
+    for z in [0.64, 0.97, 1.30]
+]
+_nameplate = box(0.28, 0.014, 0.08, at=(0.0, 0.306, 1.02))
+
+door_hinge = (
+    _door_slab | add(_door_rib) | m_grey()
+    | add(_hazard_band | m_yellow())
+    | add(_meter_bezel | m_brass()) | add(_meter_glass | m_glass())
+    | add(_latch_plate | m_iron()) | add(_latch_bar | m_brass())
+    | add(_hinge_pins | m_iron())
+    | add(_nameplate | m_brass())
+)

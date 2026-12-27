@@ -1,0 +1,102 @@
+# Submarine Watertight Deck Gun Ammo Locker (~1.30m W x 0.72m D x 0.94m H)
+# Grounded at z=0.0, front face oriented toward +Y, hinged top lid node: hatch_lid
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.21, 0.25, 0.28)
+dark_iron  = (0.11, 0.13, 0.15)
+brass_col  = (0.76, 0.58, 0.25)
+rubber_col = (0.08, 0.09, 0.10)
+
+# Heavy bolted deck coaming feet & plinth base (grounded at z=0.0)
+_base_skids = [
+    box(0.16, 0.70, 0.055, at=(sx * 0.52, 0.0, 0.0275)) | bevel("all", 0.005, segs=1)
+    for sx in [-1, 1]
+]
+_base_skirt = box(1.24, 0.66, 0.068, at=(0.0, 0.0, 0.068)) | bevel("all", 0.006, segs=1)
+_deck_bolts = [
+    cyl(0.014, 0.024, segs=6, z0=0.048, at=(sx * 0.56, sy * 0.29, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Main welded steel chest body with external stiffener ribs
+_chest_main = box(1.20, 0.62, 0.68, at=(0.0, 0.0, 0.44)) | bevel("all", 0.012, segs=1)
+_top_flange = box(1.26, 0.68, 0.042, at=(0.0, 0.0, 0.775)) | bevel("all", 0.005, segs=1)
+_ribs_front = [
+    box(0.044, 0.028, 0.62, at=(rx, 0.312, 0.44)) | bevel("all", 0.004, segs=1)
+    for rx in [-0.42, -0.14, 0.14, 0.42]
+]
+_ribs_back = [
+    box(0.044, 0.028, 0.62, at=(rx, -0.312, 0.44)) | bevel("all", 0.004, segs=1)
+    for rx in [-0.42, -0.14, 0.14, 0.42]
+]
+_ribs_side = [
+    box(0.028, 0.044, 0.62, at=(sx * 0.602, ry, 0.44)) | bevel("all", 0.004, segs=1)
+    for sx in [-1, 1] for ry in [-0.16, 0.16]
+]
+# Rivet strips along front upper/lower edges
+_rivets_f = [
+    cyl(0.009, 0.016, segs=8, axis=y, at=(rx, 0.312, rz))
+    for rx in [-0.52, -0.32, -0.22, -0.02, 0.02, 0.22, 0.32, 0.52]
+    for rz in [0.15, 0.72]
+]
+
+locker_body = (
+    _base_skids[0] | add(_base_skids[1:]) | add(_base_skirt)
+    | add(_chest_main) | add(_top_flange)
+    | add(_ribs_front) | add(_ribs_back) | add(_ribs_side) | add(_rivets_f)
+    | align_z0()
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.64, roughness=0.45)
+)
+
+# Watertight rubber gasket rim sealing the top opening
+_gasket_f = box(1.22, 0.028, 0.020, at=(0.0, 0.312, 0.802))
+_gasket_b = box(1.22, 0.028, 0.020, at=(0.0, -0.312, 0.802))
+_gasket_l = box(0.028, 0.62, 0.020, at=(-0.602, 0.0, 0.802))
+_gasket_r = box(0.028, 0.62, 0.020, at=(0.602, 0.0, 0.802))
+gasket_seal = _gasket_f | add(_gasket_b) | add(_gasket_l) | add(_gasket_r) | mat("boot_topping_dark", color=rubber_col, metallic=0.08, roughness=0.82)
+
+# Side forged-iron carry grab handles & rear hinge knuckles
+_handle_l = tube([(-0.60, -0.11, 0.58), (-0.655, -0.11, 0.58), (-0.655, 0.11, 0.58), (-0.60, 0.11, 0.58)], r=0.014, segs=10)
+_handle_r = tube([(0.60, -0.11, 0.58), (0.655, -0.11, 0.58), (0.655, 0.11, 0.58), (0.60, 0.11, 0.58)], r=0.014, segs=10)
+_hinge_bases = [
+    cyl(0.026, 0.095, segs=12, axis=x, at=(hx, -0.34, 0.815))
+    for hx in [-0.42, 0.0, 0.42]
+]
+# Lower dogging latch lugs mounted on front flange
+_latch_lugs = [
+    box(0.036, 0.044, 0.048, at=(lx, 0.342, 0.755))
+    for lx in [-0.44, -0.15, 0.15, 0.44]
+]
+iron_fittings = (
+    _deck_bolts[0] | add(_deck_bolts[1:]) | add(_handle_l) | add(_handle_r)
+    | add(_hinge_bases) | add(_latch_lugs)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)
+)
+
+# Brass front identification plaque & side pressure-relief valve
+_plaque = box(0.32, 0.016, 0.11, at=(0.0, 0.318, 0.52)) | bevel("all", 0.003, segs=1)
+_valve_stem = cyl(0.028, 0.055, segs=12, axis=x, at=(0.625, 0.0, 0.38))
+_valve_wheel = torus(0.048, 0.010, segs=16, rings=8) | rot(0, 90, 0) | move(0.66, 0.0, 0.38)
+brass_trim = _plaque | add(_valve_stem) | add(_valve_wheel) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Animated Node: hatch_lid (hinged watertight domed steel top lid + dogging clamps + front handle)
+_lid_slab = box(1.26, 0.68, 0.068, at=(0.0, 0.0, 0.842)) | bevel("all", 0.010, segs=1)
+_lid_crown = box(1.16, 0.58, 0.036, at=(0.0, 0.0, 0.888)) | bevel("all", 0.012, segs=1)
+_lid_ribs = [
+    box(0.042, 0.54, 0.022, at=(rx, 0.0, 0.908)) | bevel("all", 0.004, segs=1)
+    for rx in [-0.36, 0.0, 0.36]
+]
+_lid_handle = tube([(-0.18, 0.335, 0.855), (-0.18, 0.395, 0.855), (0.18, 0.395, 0.855), (0.18, 0.335, 0.855)], r=0.014, segs=10)
+_dog_clamps = [
+    box(0.028, 0.036, 0.115, at=(lx, 0.352, 0.805)) | bevel("all", 0.003, segs=1)
+    for lx in [-0.44, -0.15, 0.15, 0.44]
+]
+_dog_levers = [
+    box(0.072, 0.022, 0.022, at=(lx, 0.366, 0.845)) | bevel("all", 0.003, segs=1)
+    for lx in [-0.44, -0.15, 0.15, 0.44]
+]
+hatch_lid = (
+    _lid_slab | add(_lid_crown) | add(_lid_ribs)
+    | add(_lid_handle) | add(_dog_clamps) | add(_dog_levers)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.50)
+)

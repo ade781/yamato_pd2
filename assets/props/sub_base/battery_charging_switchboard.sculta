@@ -1,0 +1,130 @@
+# Submarine Battery Charging Switchboard (~1.76m W x 0.72m D x 2.02m H)
+# Grounded at z=0.0, +Y forward (dials & door facing +Y)
+# Animation node: door_hinge (hinged lower access cabinet door)
+
+hull_grey   = (0.29, 0.33, 0.36)
+armor_grey  = (0.20, 0.23, 0.26)
+dark_iron   = (0.12, 0.14, 0.16)
+brass_col   = (0.78, 0.60, 0.26)
+copper_col  = (0.76, 0.43, 0.23)
+dial_cream  = (0.89, 0.85, 0.74)
+lamp_red    = (0.80, 0.16, 0.12)
+lamp_green  = (0.18, 0.70, 0.26)
+
+# Bolted floor plinth grounded at z=0.0
+_plinth = box(1.74, 0.70, 0.11, at=(0.0, 0.0, 0.055)) | bevel("all", 0.008, segs=1)
+_skirt_f = box(1.76, 0.04, 0.06, at=(0.0, 0.35, 0.03))
+_bolts = [
+    cyl(0.015, 0.025, segs=6, z0=0.105, at=(sx * 0.80, sy * 0.28, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_plinth = (
+    _plinth | add(_skirt_f) | add(_bolts)
+    | align_z0()
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.72, roughness=0.48)
+)
+
+# Main steel switchboard enclosure + sloped drip hood + upper instrument panel
+_cab_rear = box(1.66, 0.56, 1.80, at=(0.0, -0.04, 1.01)) | bevel("all", 0.012, segs=1)
+_cab_top  = box(1.74, 0.68, 0.07, at=(0.0,  0.02, 1.94)) | bevel("all", 0.008, segs=1)
+_hood     = box(1.76, 0.18, 0.04) | rot(14, 0, 0) | move(0.0, 0.34, 1.98)
+_frame_div = box(1.68, 0.08, 0.055, at=(0.0, 0.26, 0.92))
+_side_louvers = [
+    box(0.025, 0.30, 0.028, at=(sx * 0.84, -0.04, 0.32 + i * 0.07))
+    for sx in [-1, 1] for i in [0, 1, 2, 3, 4]
+]
+# Fixed lower-left panel (balance alongside hinged lower-right door)
+_lower_l = box(0.76, 0.045, 0.76, at=(-0.41, 0.26, 0.51)) | bevel("all", 0.006, segs=1)
+
+cabinet_body = (
+    _cab_rear | add(_cab_top) | add(_hood) | add(_frame_div)
+    | add(_side_louvers) | add(_lower_l)
+    | mat("kure_naval_grey", color=hull_grey, metallic=0.64, roughness=0.46)
+)
+
+# Hinged lower-right inspection/breaker door (separate animation node: door_hinge)
+_door_panel = box(0.76, 0.048, 0.76, at=(0.38, 0.0, 0.38)) | bevel("all", 0.008, segs=1)
+_door_louvers = [
+    box(0.50, 0.022, 0.026, at=(0.38, 0.026, 0.18 + i * 0.065))
+    for i in [0, 1, 2]
+]
+_door_handle = box(0.032, 0.055, 0.14, at=(0.67, 0.045, 0.42)) | bevel("all", 0.005, segs=1)
+_hinge_top = cyl(0.018, 0.08, segs=12, z0=0.58, at=(0.0, 0.02, 0.0))
+_hinge_bot = cyl(0.018, 0.08, segs=12, z0=0.10, at=(0.0, 0.02, 0.0))
+_door_plaque = box(0.24, 0.012, 0.065, at=(0.38, 0.030, 0.56))
+
+door_hinge = (
+    _door_panel | add(_door_louvers) | add(_door_handle)
+    | add(_hinge_top) | add(_hinge_bot) | add(_door_plaque)
+    | move(0.03, 0.27, 0.13)
+    | mat("kure_naval_grey", color=hull_grey, metallic=0.64, roughness=0.44)
+)
+
+# 3 Large upper analog meters (ammeter / voltmeter / charging rate)
+_meters = [(-0.48, 1.56, 0.155, -35), (0.0, 1.56, 0.175, 18), (0.48, 1.56, 0.155, 42)]
+
+_m_housings = [
+    cyl(r + 0.014, 0.065, segs=28, axis=y, at=(mx, 0.26, mz))
+    for (mx, mz, r, ang) in _meters
+]
+_m_needles = [
+    box(0.010, 0.010, r * 0.78) | move(0.0, 0.0, r * 0.26) | rot(0, ang, 0) | move(mx, 0.296, mz)
+    for (mx, mz, r, ang) in _meters
+]
+_m_hubs = [
+    cyl(0.016, 0.018, segs=12, axis=y, at=(mx, 0.296, mz))
+    for (mx, mz, r, ang) in _meters
+]
+# Rheostat knob on lower-left fixed panel
+_rheo_knob = cyl(0.11, 0.045, segs=18, axis=y, at=(-0.41, 0.30, 0.56))
+_rheo_bar  = box(0.20, 0.036, 0.032) | rot(0, 28, 0) | move(-0.41, 0.33, 0.56)
+# Knife switch insulated grips
+_sw_grips = [
+    cyl(0.022, 0.08, segs=12, axis=y, at=(sx, 0.37, 1.18))
+    for sx in [-0.46, 0.0, 0.46]
+]
+
+dark_trim = (
+    _m_housings[0] | add(_m_housings[1:])
+    | add(_m_needles) | add(_m_hubs)
+    | add(_rheo_knob) | add(_rheo_bar)
+    | add(_sw_grips)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)
+)
+
+# Cream enamel dial faces
+_dials = [
+    cyl(r - 0.008, 0.014, segs=28, axis=y, at=(mx, 0.288, mz))
+    for (mx, mz, r, ang) in _meters
+]
+dial_faces = (
+    _dials[0] | add(_dials[1:])
+    | mat("dial_enamel", color=dial_cream, metallic=0.05, roughness=0.35)
+)
+
+# Brass meter bezels, nameplate & lamp collars
+_bezels = [
+    torus(r, 0.014, segs=28, rings=10) | rot(90, 0, 0) | move(mx, 0.296, mz)
+    for (mx, mz, r, ang) in _meters
+]
+_nameplate = box(0.46, 0.016, 0.075, at=(0.0, 0.26, 1.82)) | bevel("all", 0.003, segs=1)
+_lamp_collars = [cyl(0.034, 0.032, segs=16, axis=y, at=(lx, 0.26, 1.82)) for lx in [-0.52, -0.34, 0.34, 0.52]]
+brass_trim = (
+    _bezels[0] | add(_bezels[1:]) | add(_nameplate) | add(_lamp_collars)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+)
+
+# Copper knife switch blades + top riser busbars
+_sw_bases = [box(0.14, 0.045, 0.22, at=(sx, 0.26, 1.15)) for sx in [-0.46, 0.0, 0.46]]
+_sw_blades = [box(0.020, 0.11, 0.16, at=(sx, 0.31, 1.17)) for sx in [-0.46, 0.0, 0.46]]
+_top_bus = [cyl(0.028, 0.18, segs=14, z0=1.96, at=(bx, -0.10, 0.0)) for bx in [-0.46, 0.0, 0.46]]
+copper_parts = (
+    _sw_bases[0] | add(_sw_bases[1:]) | add(_sw_blades) | add(_top_bus)
+    | mat("copper_tubing", color=copper_col, metallic=0.88, roughness=0.28)
+)
+
+# Indicator lamps (2 red, 2 green)
+_lamps_r = [sphere(0.025, segs=14, rings=8) | move(lx, 0.278, 1.82) for lx in [-0.52, 0.52]]
+_lamps_g = [sphere(0.025, segs=14, rings=8) | move(lx, 0.278, 1.82) for lx in [-0.34, 0.34]]
+warn_red   = _lamps_r[0] | add(_lamps_r[1:]) | mat("warn_lamp_red", color=lamp_red, metallic=0.08, roughness=0.22)
+warn_green = _lamps_g[0] | add(_lamps_g[1:]) | mat("warn_lamp_green", color=lamp_green, metallic=0.08, roughness=0.22)

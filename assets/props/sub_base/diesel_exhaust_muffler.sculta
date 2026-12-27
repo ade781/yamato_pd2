@@ -1,0 +1,92 @@
+# Diesel Exhaust Muffler (Submarine Diesel Engine Line)
+# Horizontal flanged cylindrical muffler drum on twin steel cradle pedestals
+# Grounded at z=0.0, +Y forward (outlet flange faces +Y)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+brass_col  = (0.76, 0.58, 0.25)
+
+def m_kure(m)  = m | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+def m_armor(m) = m | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+def m_iron(m)  = m | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.50)
+def m_brass(m) = m | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+cz = 0.54
+
+# Twin bolted steel cradle pedestals grounded at z=0.0
+def make_pedestal(py) = (
+    box(0.76, 0.22, 0.045, at=(0.0, py, 0.0225)) | bevel("all", 0.005, segs=1)
+    | add(box(0.56, 0.12, 0.34, at=(0.0, py, 0.21)) | bevel("all", 0.006, segs=1))
+    | add(box(0.06, 0.20, 0.26, at=(-0.25, py, 0.17)))
+    | add(box(0.06, 0.20, 0.26, at=( 0.25, py, 0.17)))
+    | add(cyl(0.018, 0.028, segs=6, z0=0.045, at=(-0.32, py - 0.06, 0.0)))
+    | add(cyl(0.018, 0.028, segs=6, z0=0.045, at=( 0.32, py - 0.06, 0.0)))
+    | add(cyl(0.018, 0.028, segs=6, z0=0.045, at=(-0.32, py + 0.06, 0.0)))
+    | add(cyl(0.018, 0.028, segs=6, z0=0.045, at=( 0.32, py + 0.06, 0.0)))
+)
+
+pedestals = make_pedestal(-0.52) | add(make_pedestal(0.52)) | m_armor() | align_z0()
+
+# Main muffler cylindrical body with tapered end heads along Y axis
+_main_drum = (
+    cyl(0.32, 1.38, segs=32, axis="y", at=(0.0, 0.0, cz))
+    | add(frustum(0.32, 0.18, 0.18, segs=32) | rot(-90, 0, 0) | move(0.0,  0.69, cz))
+    | add(frustum(0.32, 0.18, 0.18, segs=32) | rot( 90, 0, 0) | move(0.0, -0.69, cz))
+    | add(cyl(0.145, 0.24, segs=24, axis="y", at=(0.0,  0.92, cz)))
+    | add(cyl(0.145, 0.24, segs=24, axis="y", at=(0.0, -0.92, cz)))
+)
+
+# Circumferential stiffening rings along drum
+_ribs = [
+    torus(0.328, 0.018, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, ry, cz)
+    for ry in [-0.36, 0.0, 0.36]
+]
+
+# Top heat-shield inspection hatch & bypass stub pipe
+_top_hatch = box(0.28, 0.42, 0.045, at=(0.0, 0.0, cz + 0.33)) | bevel("all", 0.006, segs=1)
+_relief_stub = (
+    cyl(0.065, 0.18, segs=16, z0=cz + 0.28, at=(0.0, 0.42, 0.0))
+    | add(cyl(0.105, 0.028, segs=16, z0=cz + 0.45, at=(0.0, 0.42, 0.0)))
+)
+
+muffler_drum = (
+    _main_drum
+    | add(_ribs)
+    | add(_top_hatch)
+    | add(_relief_stub)
+    | m_kure()
+)
+
+# Heavy bolted inlet/outlet flanges & clamping straps
+def make_flange(fy) = (
+    cyl(0.245, 0.045, segs=24, axis="y", at=(0.0, fy, cz))
+    | add([
+        cyl(0.015, 0.072, segs=6) | rot(90, 0, 0) | move(0.205 * cos(a * 0.7853982), fy, cz + 0.205 * sin(a * 0.7853982))
+        for a in [0, 1, 2, 3, 4, 5, 6, 7]
+    ])
+)
+_straps = [
+    torus(0.332, 0.020, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, sy, cz)
+    for sy in [-0.52, 0.52]
+]
+# Lifting eye lugs on top
+_lugs = [
+    box(0.032, 0.11, 0.09, at=(0.0, sy * 0.52, cz + 0.36))
+    for sy in [-1, 1]
+]
+
+iron_hardware = (
+    make_flange(1.02)
+    | add(make_flange(-1.02))
+    | add(_straps)
+    | add(_lugs)
+    | m_iron()
+)
+
+# Brass drain cock underneath and side nameplate
+brass_trim = (
+    cyl(0.028, 0.09, segs=12, z0=cz - 0.39, at=(0.0, 0.0, 0.0))
+    | add(box(0.016, 0.20, 0.09, at=(0.325, 0.0, cz + 0.06)))
+    | m_brass()
+)

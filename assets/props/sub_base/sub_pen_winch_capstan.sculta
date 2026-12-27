@@ -1,0 +1,90 @@
+# Electric Dockside Submarine-Hauling Winch Capstan with yaw_pivot rotating drum
+# Grounded at z=0.0, facing +Y (junction box & control pedestal on front/side)
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.80, roughness=0.46)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.11, 0.13, 0.14), metallic=0.52, roughness=0.56)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.80, 0.62, 0.24), metallic=0.88, roughness=0.26)
+def m_rope(g)     = g | mat("blast_bag_canvas",   color=(0.56, 0.48, 0.35), metallic=0.0,  roughness=0.92)
+
+# 1. Grounded octagonal concrete foundation pad (z=0.0 -> 0.20m)
+_pad_main = cyl(0.96, 0.20, segs=8, z0=0.0) | bevel("all", 0.02, segs=1)
+_pad_ring = cyl(0.76, 0.06, segs=16, z0=0.18)
+concrete_pad = _pad_main | add(_pad_ring) | m_concrete()
+
+# 2. Static electric motor pedestal housing, cooling fins & side junction box
+_ped_base = cyl(0.68, 0.10, segs=24, z0=0.22)
+_ped_body = cyl(0.56, 0.38, segs=24, z0=0.30)
+_ped_top  = cyl(0.62, 0.09, segs=24, z0=0.64)
+_fins = [
+    box(0.055, 0.12, 0.32, at=(0.56, 0.0, 0.49)) | rot(0, 0, i * 22.5)
+    for i in range(16)
+]
+_jbox = box(0.28, 0.24, 0.30, at=(0.64, 0.16, 0.42)) | bevel("all", 0.015, segs=1)
+_conduit = cyl(0.032, 0.24, segs=10, z0=0.18, at=(0.72, 0.16, 0.0))
+_pedal_box = box(0.24, 0.30, 0.12, at=(0.0, 0.72, 0.26)) | bevel("all", 0.012, segs=1)
+_pedal = box(0.14, 0.18, 0.04) | rot(18, 0, 0) | move(0.0, 0.74, 0.34)
+motor_pedestal = (
+    _ped_base | add(_ped_body) | add(_ped_top) | add(_fins)
+    | add(_jbox) | add(_conduit) | add(_pedal_box) | add(_pedal)
+    | m_steel()
+)
+
+# 3. Brass foundation bolts, bearing collar & builder plaque
+_base_bolts = [
+    cyl(0.026, 0.045, segs=6, z0=0.31, at=(0.62, 0.0, 0.0)) | rot(0, 0, i * 30)
+    for i in range(12)
+]
+_bearing_ring = pipe(0.55, 0.46, 0.045, segs=28) | move(0.0, 0.0, 0.72)
+_plaque = box(0.24, 0.022, 0.10, at=(0.0, 0.59, 0.48))
+brass_trim = add(_base_bolts) | add(_bearing_ring) | add(_plaque) | m_brass()
+
+# 4. Animated rotating capstan drum node: yaw_pivot (z=0.73 -> 1.62m)
+_drum_prof = [
+    (0.00, 0.73),
+    (0.49, 0.73),
+    (0.51, 0.78),
+    (0.45, 0.85),
+    (0.35, 0.98),
+    (0.30, 1.12),
+    (0.30, 1.24),
+    (0.36, 1.38),
+    (0.48, 1.48),
+    (0.48, 1.54),
+    (0.42, 1.58),
+    (0.24, 1.62),
+    (0.00, 1.63),
+]
+_drum = revolve(_drum_prof, segs=32) | smooth(40)
+_whelps = [
+    box(0.055, 0.075, 0.54, at=(0.335, 0.0, 1.18)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_cap_bolts = [
+    cyl(0.022, 0.036, segs=6, z0=1.54, at=(0.36, 0.0, 0.0)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_cap_finial = cyl(0.09, 0.07, segs=16, z0=1.61)
+_bar_sockets = [
+    box(0.09, 0.12, 0.08, at=(0.45, 0.0, 1.49)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+yaw_pivot = (
+    _drum | add(_whelps) | add(_cap_bolts) | add(_cap_finial) | add(_bar_sockets)
+    | m_iron()
+)
+
+# 5. Coiled heavy hawser rope wraps around outer face of capstan whelp bars
+_rope_turns = [
+    torus(0.392, 0.032, segs=12, rings=32) | move(0.0, 0.0, 1.06 + i * 0.064)
+    for i in range(3)
+]
+hawser_coil = add(_rope_turns) | m_rope()
+
+# 6. Top pawl gear guard ring
+pawl_ring = pipe(0.58, 0.49, 0.05, segs=24) | move(0.0, 0.0, 0.725) | m_dark()
+
+assert grounded(concrete_pad, z=0.0), "concrete_pad must sit at z=0.0"
