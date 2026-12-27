@@ -1,0 +1,89 @@
+# Standing Steel Turret Maintenance Tool Board (~1.42m x 0.56m x 1.86m)
+# Grounded at z=0.0, display face +Y
+
+grey_col  = (0.28, 0.32, 0.35)
+armor_col = (0.19, 0.22, 0.25)
+iron_col  = (0.13, 0.14, 0.16)
+brass_col = (0.76, 0.59, 0.26)
+wood_col  = (0.44, 0.30, 0.17)
+
+# Standing frame: bolted T-feet grounded at z=0.0, uprights, gussets, lower shelf, header bar
+_foot_l = box(0.14, 0.54, 0.048, at=(-0.64, 0.0, 0.024)) | bevel(top_rim, 0.008, segs=1)
+_foot_r = box(0.14, 0.54, 0.048, at=(0.64, 0.0, 0.024)) | bevel(top_rim, 0.008, segs=1)
+_foot_bolts = [
+    cyl(0.014, 0.022, segs=6, z0=0.044, at=(sx * 0.64, sy * 0.22, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_upright_l = box(0.075, 0.075, 1.82, at=(-0.64, -0.04, 0.95)) | bevel(sharp, 0.008, segs=1)
+_upright_r = box(0.075, 0.075, 1.82, at=(0.64, -0.04, 0.95)) | bevel(sharp, 0.008, segs=1)
+_gusset_l_f = box(0.036, 0.14, 0.18, at=(-0.64, 0.065, 0.135)) | bevel(sharp, 0.005, segs=1)
+_gusset_l_b = box(0.036, 0.14, 0.18, at=(-0.64, -0.145, 0.135)) | bevel(sharp, 0.005, segs=1)
+_gusset_r_f = box(0.036, 0.14, 0.18, at=(0.64, 0.065, 0.135)) | bevel(sharp, 0.005, segs=1)
+_gusset_r_b = box(0.036, 0.14, 0.18, at=(0.64, -0.145, 0.135)) | bevel(sharp, 0.005, segs=1)
+_header = box(1.38, 0.095, 0.085, at=(0.0, -0.04, 1.82)) | bevel(top_rim, 0.010, segs=1)
+_shelf_base = box(1.24, 0.34, 0.036, at=(0.0, 0.04, 0.28)) | bevel(sharp, 0.006, segs=1)
+_shelf_lip_f = box(1.24, 0.024, 0.068, at=(0.0, 0.20, 0.315))
+_shelf_lip_b = box(1.24, 0.024, 0.068, at=(0.0, -0.12, 0.315))
+rack_frame = _foot_l | add(_foot_r) | add(_foot_bolts) | add(_upright_l) | add(_upright_r) | add(_gusset_l_f) | add(_gusset_l_b) | add(_gusset_r_f) | add(_gusset_r_b) | add(_header) | add(_shelf_base) | add(_shelf_lip_f) | add(_shelf_lip_b) | mat("kure_naval_grey", color=grey_col, metallic=0.60, roughness=0.52)
+
+# Framed steel backboard & tool mounting rails
+_board = box(1.22, 0.045, 1.32, at=(0.0, -0.04, 1.12)) | bevel(sharp, 0.006, segs=1)
+_rails = [
+    box(1.18, 0.028, 0.042, at=(0.0, -0.005, zr))
+    for zr in [0.68, 1.06, 1.48]
+]
+tool_board = _board | add(_rails) | mat("armor_belt_grey", color=armor_col, metallic=0.55, roughness=0.58)
+
+# Oversized forged steel wrenches (left column)
+_w1_shank = box(0.046, 0.022, 0.62, at=(-0.44, 0.032, 1.16))
+_w1_head_t = cyl(0.064, 0.026, segs=16, axis=y, at=(-0.44, 0.032, 1.47))
+_w1_jaw_cut = box(0.048, 0.060, 0.075, at=(-0.44, 0.032, 1.515))
+_w1_head_b = cyl(0.052, 0.026, segs=16, axis=y, at=(-0.44, 0.032, 0.85))
+_w1_ring_cut = cyl(0.028, 0.060, segs=6, axis=y, at=(-0.44, 0.032, 0.85))
+_w1 = (_w1_shank | add(_w1_head_t) | add(_w1_head_b)) | cut(_w1_jaw_cut) | cut(_w1_ring_cut)
+
+_w2_shank = box(0.038, 0.020, 0.48, at=(-0.29, 0.032, 1.23))
+_w2_head_t = cyl(0.052, 0.024, segs=16, axis=y, at=(-0.29, 0.032, 1.47))
+_w2_jaw_cut = box(0.038, 0.060, 0.065, at=(-0.29, 0.032, 1.508))
+_w2_head_b = cyl(0.042, 0.024, segs=16, axis=y, at=(-0.29, 0.032, 0.99))
+_w2 = (_w2_shank | add(_w2_head_t) | add(_w2_head_b)) | cut(_w2_jaw_cut)
+
+_w3_shank = box(0.032, 0.018, 0.36, at=(-0.16, 0.032, 1.29))
+_w3_head_t = cyl(0.044, 0.022, segs=16, axis=y, at=(-0.16, 0.032, 1.47))
+_w3 = _w3_shank | add(_w3_head_t)
+
+# Oversized breech gap caliper (center-right)
+_cal_pivot = cyl(0.034, 0.030, segs=16, axis=y, at=(0.24, 0.035, 1.48))
+_cal_arm_l = box(0.028, 0.020, 0.44) | rot(0, -18, 0) | move(0.17, 0.035, 1.26)
+_cal_arm_r = box(0.028, 0.020, 0.44) | rot(0, 18, 0) | move(0.31, 0.035, 1.26)
+_cal_tip_l = box(0.065, 0.020, 0.024, at=(0.145, 0.035, 1.055))
+_cal_tip_r = box(0.065, 0.020, 0.024, at=(0.335, 0.035, 1.055))
+
+# Steel peg hooks holding tools + spare sockets sitting on lower shelf
+_pegs = [
+    cyl(0.010, 0.055, segs=10, axis=y, at=(px, 0.022, pz))
+    for px, pz in [(-0.44, 1.47), (-0.29, 1.47), (-0.16, 1.47), (0.01, 1.48), (0.11, 1.48), (0.24, 1.48), (0.45, 1.48)]
+]
+_shelf_sockets = [
+    cyl(0.034, 0.075, segs=12, z0=0.298, at=(sx, 0.05, 0.0))
+    for sx in [-0.46, -0.34, -0.22]
+]
+steel_tools = _w1 | add(_w2) | add(_w3) | add(_cal_pivot) | add(_cal_arm_l) | add(_cal_arm_r) | add(_cal_tip_l) | add(_cal_tip_r) | add(_pegs) | add(_shelf_sockets) | mat("forged_anchor_iron", color=iron_col, metallic=0.85, roughness=0.34)
+
+# Heavy brass turret mallets (center-left) & grease gun (right)
+_m1_head = cyl(0.052, 0.16, segs=20, axis=x, at=(0.01, 0.048, 1.48))
+_m2_head = cyl(0.042, 0.13, segs=20, axis=x, at=(0.05, 0.048, 0.90))
+_gg_body = cyl(0.040, 0.36, segs=20, z0=1.08, at=(0.45, 0.042, 0.0))
+_gg_cap_t = cyl(0.046, 0.042, segs=20, z0=1.43, at=(0.45, 0.042, 0.0))
+_gg_cap_b = cyl(0.044, 0.035, segs=20, z0=1.05, at=(0.45, 0.042, 0.0))
+_gg_nozzle = cyl(0.012, 0.16, segs=12, z0=1.47, at=(0.45, 0.042, 0.0))
+_gg_lever = box(0.022, 0.020, 0.28) | rot(0, 18, 0) | move(0.515, 0.042, 1.30)
+brass_tools = _m1_head | add(_m2_head) | add(_gg_body) | add(_gg_cap_t) | add(_gg_cap_b) | add(_gg_nozzle) | add(_gg_lever) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Turned hardwood mallet handles
+_h1 = cyl(0.018, 0.42, segs=14, z0=1.06, at=(0.01, 0.048, 0.0))
+_h2 = cyl(0.015, 0.34, segs=14, z0=0.56, at=(0.05, 0.048, 0.0))
+mallet_handles = _h1 | add(_h2) | mat("wood_timber", color=wood_col, metallic=0.0, roughness=0.74)
+
+assert grounded(rack_frame, z=0.0), "breech_tool_board base must sit on z=0"

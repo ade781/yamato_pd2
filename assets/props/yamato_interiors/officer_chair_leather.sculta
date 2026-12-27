@@ -1,0 +1,89 @@
+# IJN Yamato Wardroom Leather Armchair (0.62m x 0.58m x 0.90m)
+# Z-up, +Y forward (seat faces +Y), grounded at z=0.0
+
+mahogany     = (0.28, 0.13, 0.07)
+leather_brn  = (0.24, 0.11, 0.06)
+leather_dk   = (0.18, 0.08, 0.04)
+naval_brass  = (0.78, 0.59, 0.25)
+
+# 4 sturdy mahogany legs grounded at z=0.0 (brass ferrules wrap z=0.0..0.045)
+_leg_fl = cyl(0.024, 0.425, segs=12, z0=0.0, at=(-0.225, 0.215, 0.0))
+_leg_fr = cyl(0.024, 0.425, segs=12, z0=0.0, at=( 0.225, 0.215, 0.0))
+_leg_bl = box(0.046, 0.048, 0.875, at=(-0.225, -0.225, 0.4375)) | bevel(sharp, 0.006, segs=1)
+_leg_br = box(0.046, 0.048, 0.875, at=( 0.225, -0.225, 0.4375)) | bevel(sharp, 0.006, segs=1)
+
+# Lower H-stretcher rails for shipboard rigidity
+_str_l = box(0.032, 0.43, 0.030, at=(-0.225, -0.005, 0.16))
+_str_r = box(0.032, 0.43, 0.030, at=( 0.225, -0.005, 0.16))
+_str_m = box(0.45, 0.030, 0.030, at=(0.0, -0.01, 0.16))
+_str_b = box(0.45, 0.028, 0.028, at=(0.0, -0.225, 0.20))
+
+# Seat apron frame rails
+_apron_f = box(0.49, 0.038, 0.058, at=(0.0,  0.215, 0.415))
+_apron_b = box(0.49, 0.038, 0.058, at=(0.0, -0.225, 0.415))
+_apron_l = box(0.038, 0.46, 0.058, at=(-0.225, -0.005, 0.415))
+_apron_r = box(0.038, 0.46, 0.058, at=( 0.225, -0.005, 0.415))
+_seat_base = box(0.46, 0.44, 0.026, at=(0.0, -0.005, 0.432))
+
+# Front armrest support posts
+_arm_post_l = cyl(0.022, 0.225, segs=12, z0=0.435, at=(-0.235, 0.205, 0.0))
+_arm_post_r = cyl(0.022, 0.225, segs=12, z0=0.435, at=( 0.235, 0.205, 0.0))
+
+# Curved sculpted armrests (swept mahogany bars with rounded front knuckles)
+_arm_l = tube([
+    (-0.225, -0.220, 0.675), (-0.235, -0.10, 0.670), (-0.242, 0.08, 0.662),
+    (-0.235,  0.205, 0.658), (-0.235, 0.248, 0.648)
+], r=0.026, segs=14)
+_arm_r = tube([
+    ( 0.225, -0.220, 0.675), ( 0.235, -0.10, 0.670), ( 0.242, 0.08, 0.662),
+    ( 0.235,  0.205, 0.658), ( 0.235, 0.248, 0.648)
+], r=0.026, segs=14)
+
+# Backrest upper crest rail & lower rail
+_crest_rail = box(0.50, 0.052, 0.064, at=(0.0, -0.225, 0.868)) | bevel(sharp, 0.010, segs=1)
+_back_low_rail = box(0.46, 0.042, 0.040, at=(0.0, -0.225, 0.555))
+_back_finial_l = sphere(0.026, segs=10, rings=8, at=(-0.225, -0.225, 0.892))
+_back_finial_r = sphere(0.026, segs=10, rings=8, at=( 0.225, -0.225, 0.892))
+
+chair_frame = (
+    _leg_fl | add(_leg_fr) | add(_leg_bl) | add(_leg_br)
+    | add(_str_l) | add(_str_r) | add(_str_m) | add(_str_b)
+    | add(_apron_f) | add(_apron_b) | add(_apron_l) | add(_apron_r) | add(_seat_base)
+    | add(_arm_post_l) | add(_arm_post_r) | add(_arm_l) | add(_arm_r)
+    | add(_crest_rail) | add(_back_low_rail) | add(_back_finial_l) | add(_back_finial_r)
+    | mat("mahogany_wood", color=mahogany, metallic=0.05, roughness=0.40)
+)
+
+# Dark brown leather upholstered seat cushion & backrest pad
+_seat_pad = box(0.485, 0.465, 0.078, at=(0.0, 0.005, 0.478)) | bevel(sharp, 0.020, segs=2)
+_back_pad = box(0.425, 0.062, 0.295, at=(0.0, -0.215, 0.708)) | bevel(sharp, 0.018, segs=2)
+chair_leather = _seat_pad | add(_back_pad) | mat("leather_brown", color=leather_brn, metallic=0.04, roughness=0.58)
+
+# Subtle leather piping trim & tuft buttons
+_tuft_pts = [(-0.10, -0.184, 0.72), (0.10, -0.184, 0.72), (0.0, -0.184, 0.66)]
+_tufts = [sphere(0.011, segs=8, rings=6, at=pt) for pt in _tuft_pts]
+_seat_tufts = [sphere(0.012, segs=8, rings=6, at=(tx, ty, 0.514)) for (tx, ty) in [(-0.10, 0.01), (0.10, 0.01)]]
+chair_tufts = union(_tufts) | add(_seat_tufts) | mat("leather_dark", color=leather_dk, metallic=0.05, roughness=0.52)
+
+# Brass leg ferrules (grounded at z=0.0) & upholstery tacks
+_ferrules = [
+    cyl(0.027, 0.048, segs=12, z0=0.0, at=(-0.225,  0.215, 0.0)),
+    cyl(0.027, 0.048, segs=12, z0=0.0, at=( 0.225,  0.215, 0.0)),
+    box(0.052, 0.054, 0.048, at=(-0.225, -0.225, 0.024)),
+    box(0.052, 0.054, 0.048, at=( 0.225, -0.225, 0.024)),
+]
+# Row of brass tacks along front seat cushion edge (+Y)
+_tacks_f = [sphere(0.007, segs=8, rings=6, at=(tx, 0.238, 0.456)) for tx in [-0.18, -0.12, -0.06, 0.0, 0.06, 0.12, 0.18]]
+# Brass tacks on side seat apron edges (±X)
+_tacks_s = [
+    sphere(0.007, segs=8, rings=6, at=(sx * 0.244, ty, 0.456))
+    for sx in [-1, 1] for ty in [-0.14, -0.05, 0.04, 0.13]
+]
+# Brass tacks along top/bottom of backrest front edge
+_tacks_b = [
+    sphere(0.006, segs=8, rings=6, at=(tx, -0.185, tz))
+    for tx in [-0.16, -0.08, 0.0, 0.08, 0.16] for tz in [0.585, 0.830]
+]
+chair_brass = union(_ferrules) | add(_tacks_f) | add(_tacks_s) | add(_tacks_b) | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)
+
+assert grounded(chair_frame, z=0.0), "officer_chair_leather must sit on z=0"

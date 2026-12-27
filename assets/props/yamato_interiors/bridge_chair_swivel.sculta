@@ -1,0 +1,83 @@
+# IJN Yamato High Bridge Captain/Commander Swivel Chair
+# Grounded at z=0.0, facing +Y, separate `yaw_pivot` upper seat assembly
+
+steel_gray  = (0.28, 0.32, 0.35)
+dark_steel  = (0.15, 0.17, 0.19)
+leather_col = (0.18, 0.11, 0.08)
+brass_col   = (0.76, 0.58, 0.25)
+
+# Fixed deck pedestal & footrest ring (grounded at z=0.0)
+_base_disk = cyl(0.30, 0.036, segs=32, z0=0.0) | bevel(top_rim, 0.006, segs=1)
+_base_hub = cyl(0.14, 0.055, segs=28, z0=0.032) | bevel(top_rim, 0.006, segs=1)
+_base_bolts = [
+    cyl(0.015, 0.020, segs=6, z0=0.034, at=(0.255 * cos(i * pi / 4), 0.255 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.11, 0.022, 0.13, at=(0.145, 0.0, 0.095)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_column = revolve([
+    (0.0, 0.08), (0.090, 0.08), (0.082, 0.24), (0.095, 0.26),
+    (0.095, 0.31), (0.072, 0.33), (0.068, 0.62), (0.092, 0.65),
+    (0.092, 0.68), (0.0, 0.68)
+], segs=28)
+# Footrest ring at z=0.285 with 4 radial spokes
+_foot_ring = torus(0.285, 0.015, segs=32, rings=10) | move(0.0, 0.0, 0.285)
+_foot_spokes = [
+    cyl(0.012, 0.285, segs=10, axis=x, at=(0.142, 0.0, 0.0)) | rot(0, 0, i * 90) | move(0.0, 0.0, 0.285)
+    for i in range(4)
+]
+pedestal = (
+    _base_disk | add(_base_hub) | add(_base_bolts) | add(_gussets)
+    | add(_column) | add(_foot_ring) | add(_foot_spokes)
+    | mat("kure_naval_grey", color=steel_gray, metallic=0.58, roughness=0.52)
+)
+
+# Fixed brass swivel bearing collar at z=0.675..0.715
+swivel_collar = (
+    cyl(0.098, 0.036, segs=28, z0=0.675) | bevel(top_rim, 0.005, segs=1)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# Separate animation node: `yaw_pivot` (rotates smoothly around Z axis at origin)
+_spider = box(0.42, 0.38, 0.034, at=(0.0, 0.0, 0.728)) | bevel(sharp, 0.005, segs=1)
+_swivel_stem = cyl(0.058, 0.06, segs=20, z0=0.70)
+# Backrest vertical steel supports
+_back_post_l = box(0.036, 0.044, 0.44, at=(-0.17, -0.22, 0.94)) | bevel(sharp, 0.005, segs=1)
+_back_post_r = box(0.036, 0.044, 0.44, at=(0.17, -0.22, 0.94)) | bevel(sharp, 0.005, segs=1)
+_back_link_l = box(0.036, 0.14, 0.036, at=(-0.17, -0.16, 0.732))
+_back_link_r = box(0.036, 0.14, 0.036, at=(0.17, -0.16, 0.732))
+# Tubular armrest brackets
+_arm_post_lf = cyl(0.015, 0.22, segs=12, z0=0.73, at=(-0.275, 0.12, 0.0))
+_arm_post_lr = cyl(0.015, 0.22, segs=12, z0=0.73, at=(-0.275, -0.12, 0.0))
+_arm_bar_l = box(0.08, 0.032, 0.028, at=(-0.23, 0.12, 0.732))
+_arm_bar_lr = box(0.08, 0.032, 0.028, at=(-0.23, -0.12, 0.732))
+_arm_post_rf = cyl(0.015, 0.22, segs=12, z0=0.73, at=(0.275, 0.12, 0.0))
+_arm_post_rr = cyl(0.015, 0.22, segs=12, z0=0.73, at=(0.275, -0.12, 0.0))
+_arm_bar_r = box(0.08, 0.032, 0.028, at=(0.23, 0.12, 0.732))
+_arm_bar_rr = box(0.08, 0.032, 0.028, at=(0.23, -0.12, 0.732))
+_lock_stem = cyl(0.012, 0.09, segs=10, axis=x, at=(0.24, 0.04, 0.728))
+_frame = (
+    _spider | add(_swivel_stem)
+    | add(_back_post_l) | add(_back_post_r) | add(_back_link_l) | add(_back_link_r)
+    | add(_arm_post_lf) | add(_arm_post_lr) | add(_arm_bar_l) | add(_arm_bar_lr)
+    | add(_arm_post_rf) | add(_arm_post_rr) | add(_arm_bar_r) | add(_arm_bar_rr)
+    | add(_lock_stem)
+)
+
+# Padded leather seat cushion, backrest, and armrests merged into yaw_pivot
+_seat = box(0.52, 0.48, 0.105, at=(0.0, 0.01, 0.795)) | bevel(sharp, 0.028, segs=2)
+_backrest = box(0.48, 0.092, 0.36, at=(0.0, -0.20, 1.13)) | bevel(sharp, 0.024, segs=2)
+_armpad_l = box(0.072, 0.34, 0.042, at=(-0.275, 0.0, 0.965)) | bevel(sharp, 0.012, segs=2)
+_armpad_r = box(0.072, 0.34, 0.042, at=(0.275, 0.0, 0.965)) | bevel(sharp, 0.012, segs=2)
+_cushions = _seat | add(_backrest) | add(_armpad_l) | add(_armpad_r)
+
+yaw_pivot = (
+    _frame | mat("forged_anchor_iron", color=dark_steel, metallic=0.68, roughness=0.46)
+)
+seat_cushions = _cushions | mat("chair_leather", color=leather_col, metallic=0.06, roughness=0.58)
+# Brass swivel lock knob
+lock_knob = cyl(0.022, 0.024, segs=16, axis=x, at=(0.285, 0.04, 0.728)) | mat("imperial_gold", color=brass_col, metallic=0.88, roughness=0.25)
+
+assert grounded(pedestal, z=0.0), "bridge_chair_swivel pedestal must sit on z=0"

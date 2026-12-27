@@ -1,0 +1,73 @@
+# IJN Yamato Standing Bridge Officer's Sloped Logbook Desk
+# Grounded at z=0.0, operator side facing +Y (slope rises toward -Y)
+
+mahogany    = (0.31, 0.16, 0.09)
+wood_dark   = (0.22, 0.11, 0.06)
+brass_col   = (0.78, 0.59, 0.25)
+iron_col    = (0.16, 0.18, 0.20)
+ledger_cov  = (0.36, 0.09, 0.09)
+paper_col   = (0.88, 0.85, 0.76)
+
+# Iron deck footplates grounded at z=0.0
+_leg_xy = [(-0.40, -0.24), (0.40, -0.24), (-0.40, 0.24), (0.40, 0.24)]
+_shoes = [box(0.095, 0.095, 0.028, at=(lx, ly, 0.014)) | bevel(top_rim, 0.004, segs=1) for (lx, ly) in _leg_xy]
+iron_shoes = _shoes | mat("forged_anchor_iron", color=iron_col, metallic=0.68, roughness=0.50)
+
+# Sturdy wooden legs, lower H-stretcher shelf, and upper apron cabinet box
+_legs = [box(0.064, 0.064, 0.90, at=(lx, ly, 0.478)) | bevel(sharp, 0.006, segs=1) for (lx, ly) in _leg_xy]
+_stretch_l = box(0.044, 0.48, 0.048, at=(-0.40, 0.0, 0.24))
+_stretch_r = box(0.044, 0.48, 0.048, at=(0.40, 0.0, 0.24))
+_shelf = box(0.76, 0.34, 0.028, at=(0.0, -0.02, 0.268)) | bevel(sharp, 0.004, segs=1)
+_apron_back = box(0.84, 0.036, 0.34, at=(0.0, -0.255, 0.965))
+# Wedge-shaped side aprons meeting the sloped desktop cleanly with zero gap
+_side_zy = [(0.80, -0.26), (1.125, -0.26), (1.125, -0.18), (0.990, 0.25), (0.80, 0.25)]
+_apron_l = extrude2d(_side_zy, 0.397, 0.433) | rot(0, -90, 0)
+_apron_r = extrude2d(_side_zy, -0.433, -0.397) | rot(0, -90, 0)
+_apron_bot = box(0.84, 0.48, 0.028, at=(0.0, 0.0, 0.805))
+_drawer_front = box(0.76, 0.032, 0.145, at=(0.0, 0.252, 0.895)) | bevel(sharp, 0.005, segs=1)
+# Rear flat top ledge gallery (y=-0.31..-0.19, z=1.12..1.16)
+_top_gallery = box(0.96, 0.13, 0.042, at=(0.0, -0.245, 1.135)) | bevel(sharp, 0.006, segs=1)
+# Sloped desktop surface (lower front y=+0.30, z=0.985; upper back y=-0.19, z=1.135 -> slope angle ~17.0 deg)
+_desk_slope = box(0.96, 0.54, 0.038) | rot(-17.0, 0, 0) | move(0.0, 0.055, 1.056)
+desk_wood = (
+    _legs | add(_stretch_l) | add(_stretch_r) | add(_shelf)
+    | add(_apron_back) | add(_apron_l) | add(_apron_r) | add(_apron_bot)
+    | add(_drawer_front) | add(_top_gallery) | add(_desk_slope)
+    | mat("teak_deck_wood", color=mahogany, metallic=0.04, roughness=0.44)
+)
+
+# Brass gallery rim rail, front lip stop, drawer pulls, inkwell pot
+_stanchions = [
+    cyl(0.008, 0.068, segs=10, z0=1.155, at=(sx, -0.295, 0.0))
+    for sx in [-0.45, -0.15, 0.15, 0.45]
+]
+_rail_back = cyl(0.008, 0.91, segs=12, axis=x, at=(0.0, -0.295, 1.220))
+_rail_l = cyl(0.008, 0.12, segs=10, axis=y, at=(-0.45, -0.240, 1.220))
+_rail_r = cyl(0.008, 0.12, segs=10, axis=y, at=(0.45, -0.240, 1.220))
+_front_lip = box(0.94, 0.018, 0.022) | rot(-17.0, 0, 0) | move(0.0, 0.305, 0.998)
+_pull_l = box(0.095, 0.022, 0.028, at=(-0.20, 0.278, 0.895)) | bevel(sharp, 0.004, segs=1)
+_pull_r = box(0.095, 0.022, 0.028, at=(0.20, 0.278, 0.895)) | bevel(sharp, 0.004, segs=1)
+_escutcheon = box(0.036, 0.012, 0.048, at=(0.0, 0.270, 0.91))
+# Inkwell collar & pot on upper-right rear gallery
+_ink_well = cyl(0.030, 0.042, segs=18, z0=1.156, at=(0.31, -0.235, 0.0)) | bevel(top_rim, 0.005, segs=1)
+_ink_cap = cyl(0.020, 0.018, segs=16, z0=1.196, at=(0.31, -0.235, 0.0))
+brass_trim = (
+    _stanchions | add(_rail_back) | add(_rail_l) | add(_rail_r)
+    | add(_front_lip) | add(_pull_l) | add(_pull_r) | add(_escutcheon)
+    | add(_ink_well) | add(_ink_cap)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# Open ship's logbook resting flush on sloped desk
+_book_cover = box(0.54, 0.34, 0.014) | rot(-17.0, 0, 0) | move(-0.04, 0.06, 1.084)
+_bookmark = box(0.014, 0.09, 0.004) | rot(-17.0, 0, 0) | move(-0.04, 0.23, 1.036)
+ledger_cover = _book_cover | add(_bookmark) | mat("hull_oxide_red", color=ledger_cov, metallic=0.05, roughness=0.65)
+
+_page_l = box(0.245, 0.315, 0.022) | rot(-17.0, 0, 0) | move(-0.172, 0.06, 1.098) | bevel(top_rim, 0.004, segs=1)
+_page_r = box(0.245, 0.315, 0.022) | rot(-17.0, 0, 0) | move(0.092, 0.06, 1.098) | bevel(top_rim, 0.004, segs=1)
+ledger_pages = _page_l | add(_page_r) | mat("ledger_paper", color=paper_col, metallic=0.0, roughness=0.82)
+
+# Dark ebony dip pen resting next to inkwell
+dip_pen = cyl(0.005, 0.16, segs=8, axis=x, at=(0.14, -0.225, 1.164)) | mat("ebony_pen", color=wood_dark, metallic=0.10, roughness=0.45)
+
+assert grounded(iron_shoes, z=0.0), "logbook_desk_sloped shoes must sit on z=0"

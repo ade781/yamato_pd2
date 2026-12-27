@@ -1,0 +1,87 @@
+# IJN Yamato Bridge Speaking Tube Rack (6 Brass Voice Tubes with Whistles & Mouthpieces)
+# Grounded at z=0.0, mouthpieces facing +Y
+
+steel_gray = (0.28, 0.32, 0.35)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.78, 0.59, 0.25)
+label_col  = (0.86, 0.82, 0.72)
+
+# Grey steel floor stand (grounded at z=0.0)
+_base_plate = box(0.80, 0.34, 0.028, at=(0.0, 0.0, 0.014)) | bevel(top_rim, 0.005, segs=1)
+_bolt_pts = [(-0.36, -0.13), (0.0, -0.13), (0.36, -0.13), (-0.36, 0.13), (0.0, 0.13), (0.36, 0.13)]
+_base_bolts = [cyl(0.013, 0.018, segs=6, z0=0.024, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts]
+_up_l = box(0.048, 0.11, 1.24, at=(-0.345, -0.02, 0.648)) | bevel(sharp, 0.006, segs=1)
+_up_r = box(0.048, 0.11, 1.24, at=(0.345, -0.02, 0.648)) | bevel(sharp, 0.006, segs=1)
+_gus_l = box(0.036, 0.14, 0.16, at=(-0.345, 0.065, 0.105))
+_gus_r = box(0.036, 0.14, 0.16, at=(0.345, 0.065, 0.105))
+_header = box(0.70, 0.065, 0.14, at=(0.0, -0.03, 1.21)) | bevel(sharp, 0.006, segs=1)
+_mid_rail = box(0.70, 0.058, 0.062, at=(0.0, -0.02, 0.72)) | bevel(sharp, 0.005, segs=1)
+_manifold = box(0.70, 0.15, 0.11, at=(0.0, -0.015, 0.28)) | bevel(sharp, 0.006, segs=1)
+steel_stand = (
+    _base_plate | add(_base_bolts) | add(_up_l) | add(_up_r)
+    | add(_gus_l) | add(_gus_r) | add(_header) | add(_mid_rail) | add(_manifold)
+    | mat("kure_naval_grey", color=steel_gray, metallic=0.58, roughness=0.52)
+)
+
+# 6 vertical brass voice speaking tubes with forward elbows, flared mouthpieces & hinged whistles
+_xs = [-0.25, -0.15, -0.05, 0.05, 0.15, 0.25]
+_tubes = [
+    cyl(0.022, 0.99, segs=16, z0=0.024, at=(tx, -0.02, 0.0))
+    for tx in _xs
+]
+_flanges = [
+    cyl(0.034, 0.022, segs=16, z0=0.026, at=(tx, -0.02, 0.0))
+    for tx in _xs
+]
+_clamps = [
+    cyl(0.031, 0.034, segs=16, z0=0.703, at=(tx, -0.02, 0.0))
+    for tx in _xs
+]
+# Angled curved elbow pipes turning toward +Y operator side
+_elbows = [
+    tube([
+        (tx, -0.02, 0.99),
+        (tx, -0.01, 1.045),
+        (tx, 0.045, 1.075),
+        (tx, 0.115, 1.080)
+    ], r=0.022, segs=12)
+    for tx in _xs
+]
+# Flared brass trumpet mouthpieces facing +Y
+_mouthpieces = [
+    revolve([
+        (0.0, 0.0), (0.024, 0.0), (0.028, 0.024), (0.038, 0.056),
+        (0.038, 0.068), (0.0, 0.068)
+    ], segs=20) | rot(-90, 0, 0) | move(tx, 0.112, 1.080)
+    for tx in _xs
+]
+# Hinged brass whistle caps flipped slightly up on top of each mouthpiece
+_hinges = [
+    box(0.016, 0.018, 0.016, at=(tx, 0.168, 1.116))
+    for tx in _xs
+]
+_whistle_caps = [
+    cyl(0.026, 0.010, segs=16) | rot(-65, 0, 0) | move(tx, 0.180, 1.132)
+    for tx in _xs
+]
+brass_tubes = (
+    _tubes | add(_flanges) | add(_clamps) | add(_elbows)
+    | add(_mouthpieces) | add(_hinges) | add(_whistle_caps)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Dark recessed mouthpiece throat openings (6 dark inserts)
+_throats = [
+    cyl(0.025, 0.012, segs=16, axis=y, at=(tx, 0.178, 1.080))
+    for tx in _xs
+]
+mouth_throats = _throats | mat("forged_anchor_iron", color=dark_iron, metallic=0.30, roughness=0.72)
+
+# 6 labeled brass/ivory nameplate plaques on the upper header bar
+_labels = [
+    box(0.072, 0.012, 0.046, at=(tx, 0.008, 1.21))
+    for tx in _xs
+]
+label_plates = _labels | mat("label_ivory", color=label_col, metallic=0.05, roughness=0.45)
+
+assert grounded(steel_stand, z=0.0), "bridge_speaking_tube_rack stand must sit on z=0"

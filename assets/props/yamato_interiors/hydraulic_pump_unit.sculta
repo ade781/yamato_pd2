@@ -1,0 +1,93 @@
+# IJN Yamato Warship Turret Hydraulic Pump Unit
+# Grounded at z=0.0, bolted skid base with electric motor, twin pressure cylinders, brass manifold & gauge
+
+steel_dark  = (0.19, 0.22, 0.25)
+steel_mid   = (0.27, 0.31, 0.34)
+iron_dark   = (0.12, 0.14, 0.16)
+brass_col   = (0.76, 0.58, 0.25)
+copper_col  = (0.76, 0.42, 0.23)
+dial_white  = (0.88, 0.86, 0.80)
+red_warn    = (0.64, 0.17, 0.13)
+
+# --- Heavy Bolted Steel Skid Base (grounded at z=0.0) ---
+_skid_f = box(1.86, 0.14, 0.13, at=(0.0, -0.40, 0.065)) | bevel(sharp, 0.008, segs=1)
+_skid_b = box(1.86, 0.14, 0.13, at=(0.0,  0.40, 0.065)) | bevel(sharp, 0.008, segs=1)
+_cross_skids = [
+    box(0.14, 0.94, 0.12, at=(cx, 0.0, 0.06))
+    for cx in [-0.78, -0.18, 0.18, 0.78]
+]
+_deck_plate = box(1.82, 0.92, 0.048, at=(0.0, 0.0, 0.148)) | bevel(top_rim, 0.007, segs=1)
+_anchor_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.168, at=(sx * 0.82, sy * 0.38, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+skid_base = (
+    _skid_f | add(_skid_b) | add(_cross_skids) | add(_deck_plate) | add(_anchor_bolts)
+    | mat("armor_belt_grey", color=steel_dark, metallic=0.72, roughness=0.50)
+)
+
+# --- Left: Ribbed Electric Drive Motor (-X) ---
+_motor_feet = [
+    box(0.56, 0.14, 0.14, at=(-0.48, sy * 0.23, 0.24))
+    for sy in [-1, 1]
+]
+_motor_body = cyl(0.245, 0.62, segs=28, axis=x, at=(-0.48, 0.0, 0.49)) | smooth(40)
+_motor_fins = [
+    pipe(0.268, 0.242, 0.022, segs=28) | rot(0, 90, 0) | move(-0.70 + i * 0.055, 0.0, 0.49)
+    for i in range(9)
+]
+_endbell_l = cyl(0.235, 0.08, segs=24, axis=x, at=(-0.82, 0.0, 0.49))
+_endbell_r = cyl(0.235, 0.08, segs=24, axis=x, at=(-0.14, 0.0, 0.49))
+_jbox = box(0.20, 0.18, 0.14, at=(-0.48, 0.0, 0.78)) | bevel(sharp, 0.008, segs=1)
+electric_motor = (
+    add(_motor_feet) | add(_motor_body) | add(_motor_fins)
+    | add(_endbell_l) | add(_endbell_r) | add(_jbox)
+    | mat("kure_naval_grey", color=steel_mid, metallic=0.64, roughness=0.46)
+)
+
+# --- Center: Shaft Coupling Guard & Gearbox ---
+_shaft = cyl(0.058, 0.28, segs=18, axis=x, at=(0.0, 0.0, 0.49))
+_guard = box(0.22, 0.26, 0.34, at=(0.0, 0.0, 0.44)) | bevel(sharp, 0.010, segs=1)
+coupling_guard = _shaft | add(_guard) | mat("forged_iron", color=iron_dark, metallic=0.78, roughness=0.44)
+
+# --- Right: Twin Vertical Hydraulic Pressure Cylinders (+X) ---
+_crankcase = box(0.66, 0.56, 0.36, at=(0.44, 0.0, 0.35)) | bevel(sharp, 0.012, segs=1)
+_cyls = [
+    cyl(0.145, 0.48, segs=24, z0=0.52, at=(cx, 0.0, 0.0)) | smooth(40)
+    for cx in [0.27, 0.61]
+]
+_cyl_caps = [
+    cyl(0.175, 0.068, segs=24, z0=0.98, at=(cx, 0.0, 0.0))
+    for cx in [0.27, 0.61]
+]
+_cyl_rings = [
+    pipe(0.165, 0.142, 0.026, segs=24) | move(cx, 0.0, rz)
+    for cx in [0.27, 0.61] for rz in [0.64, 0.78, 0.91]
+]
+pump_cylinders = (
+    _crankcase | add(_cyls) | add(_cyl_caps) | add(_cyl_rings)
+    | mat("forged_iron", color=iron_dark, metallic=0.76, roughness=0.42)
+)
+
+# --- Brass Distribution Manifold, Copper Piping & Shutoff Valve ---
+_manifold = box(0.62, 0.16, 0.15, at=(0.44, -0.28, 0.86)) | bevel(sharp, 0.008, segs=1)
+_feed_l = tube([(0.27, -0.14, 0.95), (0.27, -0.28, 0.95), (0.27, -0.28, 0.91)], r=0.020, segs=12)
+_feed_r = tube([(0.61, -0.14, 0.95), (0.61, -0.28, 0.95), (0.61, -0.28, 0.91)], r=0.020, segs=12)
+_out_pipe = tube([(0.72, -0.28, 0.86), (0.84, -0.28, 0.86), (0.84, -0.28, 0.16)], r=0.022, segs=12)
+_gauge_stem = cyl(0.018, 0.16, segs=12, z0=0.93, at=(0.44, -0.28, 0.0))
+_gauge_bezel = cyl(0.088, 0.048, segs=24, axis=y, at=(0.44, -0.28, 1.15))
+brass_manifold = (
+    _manifold | add(_feed_l) | add(_feed_r) | add(_out_pipe)
+    | add(_gauge_stem) | add(_gauge_bezel)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# Ivory pressure gauge dial face
+pressure_dial = cyl(0.072, 0.014, segs=20, axis=y, at=(0.44, -0.305, 1.15)) | mat("gauge_dial", color=dial_white, metallic=0.05, roughness=0.40)
+
+# Red shutoff handwheel on front manifold
+_wheel_stem = cyl(0.016, 0.10, segs=12, axis=y, at=(0.20, -0.38, 0.86))
+_wheel_rim = torus(0.078, 0.014, segs=18, rings=10) | rot(90, 0, 0) | move(0.20, -0.43, 0.86)
+valve_wheel_red = _wheel_stem | add(_wheel_rim) | mat("danger_red", color=red_warn, metallic=0.25, roughness=0.52)
+
+assert grounded(skid_base, z=0.0), "hydraulic pump skid base must sit on z=0"

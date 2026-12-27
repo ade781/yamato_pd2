@@ -1,0 +1,105 @@
+# Heavy Cast Naval Turret Training Gearbox (~1.42m x 1.06m x 1.24m)
+# Grounded at z=0.0, front inspection/sight glass +Y, input drive coupling -Y
+
+grey_col   = (0.28, 0.32, 0.35)
+armor_col  = (0.20, 0.23, 0.26)
+iron_col   = (0.13, 0.14, 0.16)
+brass_col  = (0.76, 0.59, 0.26)
+glass_col  = (0.14, 0.30, 0.36)
+
+# Bolted cast base plate grounded at z=0.0 with gusset ribs
+_base_plate = box(1.06, 1.38, 0.075, at=(0.0, 0.0, 0.0375)) | bevel(top_rim, 0.012, segs=2)
+_base_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.070, at=(sx * 0.45, sy, 0.0))
+    for sx in [-1, 1]
+    for sy in [-0.58, -0.29, 0.0, 0.29, 0.58]
+]
+_gussets_x = [
+    box(0.14, 0.045, 0.22, at=(sx * 0.40, sy, 0.17))
+    for sx in [-1, 1]
+    for sy in [-0.36, 0.0, 0.36]
+]
+_gussets_y = [
+    box(0.045, 0.14, 0.20, at=(sx * 0.24, sy * 0.54, 0.16))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+base_frame = _base_plate | add(_base_bolts) | add(_gussets_x) | add(_gussets_y) | mat("armor_belt_grey", color=armor_col, metallic=0.62, roughness=0.56)
+
+# Lower cast sump & upper split gear housing joined by bolted flange at z=0.52
+_sump = box(0.76, 1.04, 0.44, at=(0.0, 0.0, 0.295)) | bevel(sharp, 0.028, segs=2)
+_mid_flange = box(0.88, 1.16, 0.065, at=(0.0, 0.0, 0.52)) | bevel(sharp, 0.010, segs=1)
+_flange_bolts_x = [
+    cyl(0.015, 0.030, segs=6, z0=0.548, at=(sx * 0.395, sy, 0.0))
+    for sx in [-1, 1]
+    for sy in [-0.46, -0.23, 0.0, 0.23, 0.46]
+]
+_flange_bolts_y = [
+    cyl(0.015, 0.030, segs=6, z0=0.548, at=(sx * 0.20, sy * 0.535, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_upper_case = box(0.72, 0.98, 0.38, at=(0.0, 0.0, 0.725)) | bevel(top_rim, 0.045, segs=2)
+_top_dome = cyl(0.28, 0.12, segs=32, z0=0.88, at=(0.0, 0.08, 0.0)) | bevel(top_rim, 0.022, segs=2)
+_cooling_fins = [
+    box(0.055, 0.76, 0.028, at=(sx * 0.37, 0.0, zf))
+    for sx in [-1, 1]
+    for zf in [0.22, 0.30, 0.38]
+]
+# Lifting eye lugs on upper case shoulders
+_lift_l = torus(0.048, 0.015, segs=18, rings=8) | rot(90, 0, 0) | move(-0.29, -0.32, 0.93)
+_lift_r = torus(0.048, 0.015, segs=18, rings=8) | rot(90, 0, 0) | move(0.29, -0.32, 0.93)
+gear_housing = _sump | add(_mid_flange) | add(_flange_bolts_x) | add(_flange_bolts_y) | add(_upper_case) | add(_top_dome) | add(_cooling_fins) | add(_lift_l) | add(_lift_r) | mat("kure_naval_grey", color=grey_col, metallic=0.58, roughness=0.50)
+
+# Bolted side inspection covers (+X and -X)
+_cover_l = cyl(0.175, 0.045, segs=24, axis=x, at=(-0.375, 0.06, 0.72))
+_cover_r = cyl(0.175, 0.045, segs=24, axis=x, at=(0.375, 0.06, 0.72))
+_cover_bolts_l = [
+    cyl(0.012, 0.028, segs=6, axis=x, at=(-0.402, 0.06 + 0.142 * cos(i * pi / 4), 0.72 + 0.142 * sin(i * pi / 4)))
+    for i in range(8)
+]
+_cover_bolts_r = [
+    cyl(0.012, 0.028, segs=6, axis=x, at=(0.402, 0.06 + 0.142 * cos(i * pi / 4), 0.72 + 0.142 * sin(i * pi / 4)))
+    for i in range(8)
+]
+_cover_handle_l = box(0.035, 0.12, 0.026, at=(-0.415, 0.06, 0.72)) | bevel(sharp, 0.005, segs=1)
+_cover_handle_r = box(0.035, 0.12, 0.026, at=(0.415, 0.06, 0.72)) | bevel(sharp, 0.005, segs=1)
+# Front lower drain cleanout cover
+_front_cover = box(0.30, 0.040, 0.20, at=(0.0, 0.525, 0.30)) | bevel(sharp, 0.008, segs=1)
+inspection_covers = _cover_l | add(_cover_r) | add(_cover_bolts_l) | add(_cover_bolts_r) | add(_cover_handle_l) | add(_cover_handle_r) | add(_front_cover) | mat("armor_belt_grey", color=armor_col, metallic=0.65, roughness=0.48)
+
+# Output vertical pinion shaft & toothed pinion collar + rear input coupling
+_out_collar = cyl(0.165, 0.055, segs=28, z0=0.99, at=(0.0, 0.08, 0.0)) | bevel(top_rim, 0.008, segs=1)
+_out_shaft = cyl(0.088, 0.21, segs=24, z0=1.03, at=(0.0, 0.08, 0.0))
+_pinion_core = cyl(0.115, 0.11, segs=24, z0=1.09, at=(0.0, 0.08, 0.0))
+_pinion_teeth = [
+    box(0.032, 0.055, 0.106, at=(0.0, 0.128, 1.145)) | rot(0, 0, i * 30) | move(0.0, 0.08, 0.0)
+    for i in range(12)
+]
+_in_housing = cyl(0.135, 0.16, segs=24, axis=y, at=(0.0, -0.54, 0.72))
+_in_shaft = cyl(0.062, 0.18, segs=20, axis=y, at=(0.0, -0.66, 0.72))
+_in_flange = cyl(0.125, 0.038, segs=24, axis=y, at=(0.0, -0.70, 0.72))
+_in_bolts = [
+    cyl(0.012, 0.050, segs=6, axis=y, at=(0.095 * cos(i * pi / 3), -0.70, 0.72 + 0.095 * sin(i * pi / 3)))
+    for i in range(6)
+]
+shafts_and_pinion = _out_collar | add(_out_shaft) | add(_pinion_core) | add(_pinion_teeth) | add(_in_housing) | add(_in_shaft) | add(_in_flange) | add(_in_bolts) | mat("forged_anchor_iron", color=iron_col, metallic=0.84, roughness=0.34)
+
+# Brass oil sight glass (+Y), pressure gauge, oil filler cap, and drain plug
+_sight_top = cyl(0.032, 0.055, segs=16, axis=y, at=(0.24, 0.505, 0.42))
+_sight_bot = cyl(0.032, 0.055, segs=16, axis=y, at=(0.24, 0.505, 0.22))
+_sight_ring = torus(0.030, 0.008, segs=16, rings=8) | move(0.24, 0.525, 0.32)
+_sight_bezel_l = box(0.016, 0.025, 0.22, at=(0.205, 0.525, 0.32))
+_sight_bezel_r = box(0.016, 0.025, 0.22, at=(0.275, 0.525, 0.32))
+_filler_cap = cyl(0.044, 0.065, segs=16, z0=0.91, at=(-0.22, 0.28, 0.0)) | bevel(top_rim, 0.008, segs=1)
+_gauge_stem = cyl(0.016, 0.09, segs=12, z0=0.91, at=(0.24, 0.30, 0.0))
+_gauge_case = cyl(0.068, 0.042, segs=24, axis=y, at=(0.24, 0.30, 1.03))
+_drain_plug = cyl(0.024, 0.040, segs=6, axis=y, at=(0.0, 0.555, 0.22))
+brass_fittings = _sight_top | add(_sight_bot) | add(_sight_ring) | add(_sight_bezel_l) | add(_sight_bezel_r) | add(_filler_cap) | add(_gauge_stem) | add(_gauge_case) | add(_drain_plug) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Sight glass tube & pressure gauge dial face
+_sight_tube = cyl(0.020, 0.19, segs=16, z0=0.225, at=(0.24, 0.525, 0.0))
+_gauge_glass = cyl(0.056, 0.018, segs=22, axis=y, at=(0.24, 0.320, 1.03))
+sight_glass = _sight_tube | add(_gauge_glass) | mat("bridge_glass_dark", color=glass_col, metallic=0.20, roughness=0.08)
+
+assert grounded(base_frame, z=0.0), "turret_gear_box_large base must sit on z=0"

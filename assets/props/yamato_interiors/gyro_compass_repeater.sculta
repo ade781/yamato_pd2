@@ -1,0 +1,62 @@
+# Compact Bridge Wing Gyro-Compass Repeater Pedestal (~1.16m tall)
+# Grounded at z=0.0, +Y forward, reading face tilted slightly toward -Y operator side
+
+naval_gray = (0.28, 0.32, 0.35)
+brass_col  = (0.76, 0.58, 0.24)
+cream_col  = (0.92, 0.90, 0.84)
+iron_col   = (0.14, 0.16, 0.18)
+
+# Grounded bolted circular deck flange (z=0.0)
+_base_disk = cyl(0.185, 0.040, segs=28, z0=0.0) | bevel(top_rim, 0.008, segs=2)
+_base_step = cyl(0.135, 0.036, segs=28, z0=0.034) | bevel(top_rim, 0.006, segs=1)
+_base_bolts = [
+    cyl(0.011, 0.020, segs=6, z0=0.034, at=(0.158 * cos(i * pi / 3), 0.158 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_gussets = [
+    box(0.068, 0.020, 0.095, at=(0.125, 0.0, 0.082)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_gussets) | mat("kure_naval_grey", color=naval_gray, metallic=0.60, roughness=0.52)
+
+# Slim tapered naval steel pedestal column with junction collar
+_ped_col = revolve([
+    (0.0, 0.062), (0.112, 0.062), (0.095, 0.135), (0.068, 0.220),
+    (0.062, 0.490), (0.082, 0.510), (0.082, 0.550), (0.060, 0.570),
+    (0.056, 0.855), (0.085, 0.885), (0.098, 0.925), (0.0, 0.925)
+], segs=28)
+_jbox = box(0.092, 0.082, 0.12, at=(0.0, -0.062, 0.34)) | bevel(sharp, 0.008, segs=1)
+_gland = cyl(0.016, 0.042, segs=12, z0=0.25, at=(0.0, -0.062, 0.0))
+# Gimbal fork yoke cradling the repeater head
+_yoke_base = box(0.28, 0.10, 0.036, at=(0.0, 0.0, 0.935)) | bevel(sharp, 0.006, segs=1)
+_yoke_l = box(0.036, 0.082, 0.155, at=(-0.132, 0.0, 1.015)) | bevel(sharp, 0.006, segs=1)
+_yoke_r = box(0.036, 0.082, 0.155, at=(0.132, 0.0, 1.015)) | bevel(sharp, 0.006, segs=1)
+pedestal = _ped_col | add(_jbox) | add(_gland) | add(_yoke_base) | add(_yoke_l) | add(_yoke_r) | mat("kure_naval_grey", color=naval_gray, metallic=0.60, roughness=0.50)
+
+# Tilted cylindrical brass repeater drum (tilted 24 deg toward operator -Y)
+_drum = cyl(0.118, 0.092, segs=32, axis=z, at=(0.0, 0.0, 0.0)) | rot(24, 0, 0) | move(0.0, 0.0, 1.075)
+_bezel = torus(0.114, 0.015, segs=32, rings=10) | move(0.0, 0.0, 0.048) | rot(24, 0, 0) | move(0.0, 0.0, 1.075)
+_knobs = [
+    cyl(0.018, 0.032, segs=14, axis=x, at=(sx * 0.158, 0.0, 1.075))
+    for sx in [-1, 1]
+]
+# Protective arched brass hood visor on forward (+Y) upper rim
+_hood_back = cyl(0.124, 0.088, segs=28, z0=0.046)
+_hood_hole = cyl(0.106, 0.100, segs=28, z0=0.040)
+_hood_cut = box(0.28, 0.18, 0.12, at=(0.0, -0.075, 0.090))
+_hood = _hood_back | cut(_hood_hole) | cut(_hood_cut) | rot(24, 0, 0) | move(0.0, 0.0, 1.075)
+_lubber_pin = cyl(0.008, 0.016, segs=12, z0=0.046) | rot(24, 0, 0) | move(0.0, 0.0, 1.075)
+repeater_brass = _drum | add(_bezel) | add(_knobs) | add(_hood) | add(_lubber_pin) | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.25)
+
+# White/cream compass card recessed inside brass bezel
+_card = cyl(0.102, 0.010, segs=32, axis=z, at=(0.0, 0.0, 0.042)) | rot(24, 0, 0) | move(0.0, 0.0, 1.075)
+compass_card = _card | mat("cream_enamel", color=cream_col, metallic=0.0, roughness=0.35)
+
+# Cardinal raised dark tick marks on compass card
+_ticks = [
+    box(0.008, 0.022, 0.006, at=(0.0, 0.078, 0.048)) | rot(0, 0, i * 45) | rot(24, 0, 0) | move(0.0, 0.0, 1.075)
+    for i in range(8)
+]
+card_markings = _ticks | mat("forged_anchor_iron", color=iron_col, metallic=0.55, roughness=0.45)
+
+assert grounded(base_flange, z=0.0), "gyro repeater base must sit on z=0.0"

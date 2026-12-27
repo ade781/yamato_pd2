@@ -1,0 +1,115 @@
+# IJN Yamato Naval Crew Messroom Folding Table (Oak & Steel Pipe Legs)
+# Dimensions: ~2.12m x 0.82m x 0.76m | Z-up, +Y front, grounded at z=0.0
+
+oak_wood    = (0.48, 0.33, 0.18)
+oak_dark    = (0.36, 0.24, 0.13)
+steel_grey  = (0.28, 0.32, 0.35)
+dark_iron   = (0.14, 0.16, 0.18)
+brass_col   = (0.78, 0.59, 0.24)
+
+# Heavy planked oak tabletop (5 tight beveled planks, z=0.712..0.760)
+_plank_ys = [-0.312, -0.156, 0.0, 0.156, 0.312]
+_planks = [
+    box(2.08, 0.151, 0.048, at=(0.0, py, 0.736)) | bevel(sharp, 0.005, segs=1)
+    for py in _plank_ys
+]
+# Raised sea-fiddle edge lips around perimeter to keep mess trays from sliding
+_fiddle_front = box(2.12, 0.022, 0.068, at=(0.0, 0.398, 0.746)) | bevel(sharp, 0.004, segs=1)
+_fiddle_back  = box(2.12, 0.022, 0.068, at=(0.0, -0.398, 0.746)) | bevel(sharp, 0.004, segs=1)
+_fiddle_l     = box(0.022, 0.774, 0.068, at=(-1.049, 0.0, 0.746)) | bevel(sharp, 0.004, segs=1)
+_fiddle_r     = box(0.022, 0.774, 0.068, at=(1.049, 0.0, 0.746)) | bevel(sharp, 0.004, segs=1)
+
+table_top = (
+    _planks[0] | add(_planks[1:])
+    | add(_fiddle_front) | add(_fiddle_back) | add(_fiddle_l) | add(_fiddle_r)
+    | mat("oak_tabletop", color=oak_wood, metallic=0.0, roughness=0.62)
+)
+
+# Under-table hardwood apron rails & transverse mounting cleats
+_apron_f = box(1.88, 0.032, 0.068, at=(0.0, 0.32, 0.678))
+_apron_b = box(1.88, 0.032, 0.068, at=(0.0, -0.32, 0.678))
+_cleats = [
+    box(0.058, 0.68, 0.056, at=(cx, 0.0, 0.684))
+    for cx in [-0.88, -0.44, 0.44, 0.88]
+]
+table_apron = (
+    _apron_f | add(_apron_b) | add(_cleats)
+    | mat("oak_apron", color=oak_dark, metallic=0.0, roughness=0.68)
+)
+
+# Folding tubular steel leg pairs (x = -0.82, +0.82)
+_leg_xs = [-0.82, 0.82]
+_leg_ys = [-0.28, 0.28]
+
+# Grounded deck foot pads + vertical legs
+_foot_pads = [
+    cyl(0.044, 0.016, segs=12, z0=0.0, at=(lx, ly, 0.0))
+    for lx in _leg_xs for ly in _leg_ys
+]
+_legs = [
+    cyl(0.022, 0.696, segs=14, z0=0.016, at=(lx, ly, 0.0))
+    for lx in _leg_xs for ly in _leg_ys
+]
+# Transverse leg crossbars near top and bottom
+_cross_bot = [
+    cyl(0.017, 0.56, segs=12, axis=y, at=(lx, 0.0, 0.22))
+    for lx in _leg_xs
+]
+_cross_top = [
+    cyl(0.017, 0.56, segs=12, axis=y, at=(lx, 0.0, 0.64))
+    for lx in _leg_xs
+]
+# Central longitudinal folding stabilizer rail
+_center_rail = cyl(0.018, 1.64, segs=12, axis=x, at=(0.0, 0.0, 0.22))
+# Diagonal folding strut braces from leg crossbars to under-table frame
+_strut_l = tube([(-0.82, 0.0, 0.24), (-0.44, 0.0, 0.675)], r=0.014, segs=10)
+_strut_r = tube([(0.82, 0.0, 0.24), (0.44, 0.0, 0.675)], r=0.014, segs=10)
+
+steel_legs = (
+    _foot_pads[0] | add(_foot_pads[1:]) | add(_legs)
+    | add(_cross_bot) | add(_cross_top) | add(_center_rail)
+    | add(_strut_l) | add(_strut_r)
+    | mat("naval_steel_pipe", color=steel_grey, metallic=0.72, roughness=0.44)
+)
+
+# Overhead corner brackets, folding hinge clevises & leg collars
+_corner_brks = [
+    box(0.095, 0.095, 0.068, at=(sx * 1.028, sy * 0.376, 0.748)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_hinge_plates = [
+    box(0.11, 0.092, 0.024, at=(lx, ly, 0.702))
+    for lx in _leg_xs for ly in _leg_ys
+]
+_joint_collars = [
+    cyl(0.030, 0.056, segs=12, z0=z, at=(lx, ly, 0.0))
+    for lx in _leg_xs for ly in _leg_ys for z in [0.192, 0.612]
+]
+_center_clevis = [
+    box(0.056, 0.056, 0.056, at=(lx, 0.0, 0.22))
+    for lx in _leg_xs
+] + [
+    box(0.072, 0.072, 0.028, at=(sx * 0.44, 0.0, 0.672))
+    for sx in [-1, 1]
+]
+
+corner_brackets = (
+    _corner_brks[0] | add(_corner_brks[1:]) | add(_hinge_plates)
+    | add(_joint_collars) | add(_center_clevis)
+    | mat("dark_iron", color=dark_iron, metallic=0.80, roughness=0.42)
+)
+
+# Brass rivets / carriage bolts on corner brackets
+_bolts = [
+    cyl(0.009, 0.014, segs=8, z0=0.778, at=(sx * 1.01, sy * 0.36, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    cyl(0.008, 0.012, segs=8, z0=0.758, at=(cx, py, 0.0))
+    for cx in [-0.88, 0.88] for py in [-0.30, 0.0, 0.30]
+]
+brass_bolts = (
+    _bolts[0] | add(_bolts[1:])
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+)
+
+assert grounded(steel_legs, z=0.0)

@@ -1,0 +1,72 @@
+# Heavy Naval Chartroom Teak Table with 4 Wide Map Drawers (~1.84m x 1.02m x 0.88m top, lamp to ~1.46m)
+# Grounded at z=0.0, +Y forward (back rail), -Y operator/drawer side
+
+teak_col  = (0.35, 0.21, 0.11)
+teak_dark = (0.24, 0.14, 0.08)
+brass_col = (0.76, 0.58, 0.24)
+cream_col = (0.91, 0.87, 0.77)
+
+# Grounded kick-plinth base (z=0.0)
+_plinth = box(1.68, 0.88, 0.09, at=(0.0, 0.02, 0.045)) | bevel(sharp, 0.006, segs=1)
+_corner_feet = [
+    box(0.11, 0.11, 0.04, at=(sx * 0.82, sy * 0.42 + 0.02, 0.02))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+cabinet_base = _plinth | add(_corner_feet) | mat("wood_timber", color=teak_dark, metallic=0.02, roughness=0.62)
+
+# Solid teak main cabinet carcass
+_body = box(1.74, 0.92, 0.72, at=(0.0, 0.02, 0.445)) | bevel(sharp, 0.008, segs=1)
+cabinet_body = _body | mat("teak_deck_wood", color=teak_col, metallic=0.04, roughness=0.48)
+
+# Thick overhanging teak tabletop with raised edge fiddle rail
+_top = box(1.86, 1.04, 0.055, at=(0.0, 0.0, 0.832)) | bevel(top_rim, 0.006, segs=1)
+_rail_back = box(1.86, 0.036, 0.075, at=(0.0, 0.502, 0.892)) | bevel(sharp, 0.005, segs=1)
+_rail_l = box(0.036, 1.04, 0.075, at=(-0.912, 0.0, 0.892)) | bevel(sharp, 0.005, segs=1)
+_rail_r = box(0.036, 1.04, 0.075, at=(0.912, 0.0, 0.892)) | bevel(sharp, 0.005, segs=1)
+# Low split front fiddle lip with center notch for operator arms
+_rail_fl = box(0.56, 0.028, 0.040, at=(-0.65, -0.506, 0.875)) | bevel(sharp, 0.004, segs=1)
+_rail_fr = box(0.56, 0.028, 0.040, at=(0.65, -0.506, 0.875)) | bevel(sharp, 0.004, segs=1)
+tabletop = _top | add(_rail_back) | add(_rail_l) | add(_rail_r) | add(_rail_fl) | add(_rail_fr) | mat("teak_deck_wood", color=teak_col, metallic=0.05, roughness=0.44)
+
+# 4 wide flat map drawers on operator side (-Y)
+_drawer_z = [0.20, 0.365, 0.53, 0.695]
+_drawers = [
+    box(1.62, 0.032, 0.135, at=(0.0, -0.452, z)) | bevel(sharp, 0.006, segs=1)
+    for z in _drawer_z
+]
+drawer_fronts = _drawers | mat("teak_deck_wood", color=teak_col, metallic=0.04, roughness=0.46)
+
+# Brass twin pulls and center label plates on each of the 4 drawers
+_pulls = [
+    box(0.11, 0.028, 0.034, at=(sx * 0.44, -0.478, z)) | bevel(sharp, 0.006, segs=1)
+    for z in _drawer_z for sx in [-1, 1]
+]
+_labels = [
+    box(0.085, 0.012, 0.036, at=(0.0, -0.472, z)) | bevel(sharp, 0.002, segs=1)
+    for z in _drawer_z
+]
+# Overhead gooseneck brass chart lamp mounted at rear left-center
+_lamp_base = cyl(0.058, 0.036, segs=20, z0=0.858, at=(-0.18, 0.41, 0.0))
+_stem_1 = cyl(0.014, 0.36, segs=14, z0=0.885, at=(-0.18, 0.41, 0.0))
+_stem_2 = cyl(0.014, 0.24, segs=14, axis=y, at=(-0.18, 0.31, 1.24))
+_elbow_1 = sphere(0.018, segs=12, rings=8) | move(-0.18, 0.41, 1.24)
+_elbow_2 = sphere(0.018, segs=12, rings=8) | move(-0.18, 0.20, 1.24)
+_stem_3 = cyl(0.013, 0.09, segs=14, z0=1.16, at=(-0.18, 0.20, 0.0))
+# Flared conical brass lamp shade
+_shade = revolve([
+    (0.022, 1.185), (0.042, 1.170), (0.095, 1.120), (0.125, 1.075),
+    (0.118, 1.070), (0.032, 1.160), (0.0, 1.165), (0.0, 1.185)
+], segs=24) | move(-0.18, 0.20, 0.0)
+brass_hardware = _pulls | add(_labels) | add(_lamp_base) | add(_stem_1) | add(_stem_2) | add(_elbow_1) | add(_elbow_2) | add(_stem_3) | add(_shade) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Flat naval chart sheet & brass paperweights on tabletop
+_chart = box(1.18, 0.72, 0.008, at=(0.06, -0.04, 0.863)) | bevel(sharp, 0.001, segs=1)
+chart_sheet = _chart | mat("cream_enamel", color=cream_col, metallic=0.0, roughness=0.78)
+
+_weights = [
+    cyl(0.024, 0.022, segs=16, z0=0.865, at=(0.06 + sx * 0.50, -0.04 + sy * 0.28, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+chart_weights = _weights | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.24)
+
+assert grounded(cabinet_base, z=0.0), "chart table base must sit on z=0.0"

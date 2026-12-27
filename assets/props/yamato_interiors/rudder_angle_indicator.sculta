@@ -1,0 +1,108 @@
+# IJN Yamato Bridge Rudder Angle Indicator (Pedestal & Semicircular Brass Dial)
+# Grounded at z=0.0, dial face oriented toward +Y, separate `dial_lever` animation node
+
+steel_gray  = (0.28, 0.32, 0.35)
+brass_col   = (0.78, 0.59, 0.25)
+dial_dark   = (0.09, 0.10, 0.12)
+port_red    = (0.72, 0.16, 0.14)
+stbd_green  = (0.14, 0.52, 0.26)
+ivory_col   = (0.86, 0.83, 0.74)
+
+# Bolted circular deck flange (grounded at z=0.0)
+_base_disk = cyl(0.22, 0.032, segs=32, z0=0.0) | bevel(top_rim, 0.006, segs=1)
+_base_step = cyl(0.145, 0.036, segs=28, z0=0.030) | bevel(top_rim, 0.005, segs=1)
+_base_bolts = [
+    cyl(0.013, 0.018, segs=6, z0=0.030, at=(0.185 * cos(i * pi / 3), 0.185 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_gussets = [
+    box(0.085, 0.020, 0.11, at=(0.115, 0.0, 0.085)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_ped_col = revolve([
+    (0.0, 0.06), (0.092, 0.06), (0.085, 0.24), (0.078, 0.52),
+    (0.095, 0.54), (0.095, 0.58), (0.075, 0.60), (0.068, 0.96),
+    (0.092, 0.99), (0.092, 1.05), (0.0, 1.05)
+], segs=28)
+_junc_box = box(0.13, 0.12, 0.16, at=(0.0, -0.055, 0.80)) | bevel(sharp, 0.008, segs=1)
+_conduit = cyl(0.016, 0.72, segs=12, z0=0.06, at=(0.0, -0.095, 0.0))
+_yoke_bar = box(0.38, 0.09, 0.055, at=(0.0, 0.0, 1.075)) | bevel(sharp, 0.008, segs=1)
+_yoke_l = box(0.055, 0.085, 0.15, at=(-0.165, 0.0, 1.15)) | bevel(sharp, 0.006, segs=1)
+_yoke_r = box(0.055, 0.085, 0.15, at=(0.165, 0.0, 1.15)) | bevel(sharp, 0.006, segs=1)
+pedestal = (
+    _base_disk | add(_base_step) | add(_base_bolts) | add(_gussets)
+    | add(_ped_col) | add(_junc_box) | add(_conduit)
+    | add(_yoke_bar) | add(_yoke_l) | add(_yoke_r)
+    | mat("kure_naval_grey", color=steel_gray, metallic=0.58, roughness=0.52)
+)
+
+# Semicircular brass indicator housing centered at (0, 0, 1.20), dial face toward +Y
+# Note: rot(90,0,0) maps (x, y, z) -> (x, -z, y), so extrude [-z1, -z0] lands in y in [z0, z1]
+_outer_pts = [(0.31 * cos(i * pi / 28), 0.31 * sin(i * pi / 28)) for i in range(29)]
+_back_semi = extrude2d(_outer_pts, -0.018, 0.042) | rot(90, 0, 0) | move(0.0, 0.0, 1.20)
+_base_chord = box(0.64, 0.096, 0.046, at=(0.0, 0.006, 1.182)) | bevel(sharp, 0.006, segs=1)
+# Smooth machined outer brass bezel arch (y in [0.018, 0.052])
+_bezel_pts = [(0.312 * cos(i * pi / 28), 0.312 * sin(i * pi / 28)) for i in range(29)] + [
+    (0.268 * cos(pi - i * pi / 28), 0.268 * sin(pi - i * pi / 28)) for i in range(29)
+]
+_bezel_arch = extrude2d(_bezel_pts, -0.052, -0.018) | rot(90, 0, 0) | move(0.0, 0.0, 1.20)
+# Brass bezel cap rivets around arch
+_rim_rivets = [
+    cyl(0.008, 0.014, segs=10, axis=y, at=(0.290 * cos(i * pi / 8), 0.054, 1.20 + 0.290 * sin(i * pi / 8)))
+    for i in range(9)
+]
+# Pivot hub housing at center of semicircle
+_pivot_base = cyl(0.052, 0.030, segs=24, axis=y, at=(0.0, 0.030, 1.20))
+# Graduation tick marks on dial face (proud of dark enamel y=0.026)
+_ticks = [
+    box(0.010, 0.012, 0.036) | rot(0, -(i - 3) * 22.5, 0) | move(0.228 * sin((i - 3) * 22.5 * pi / 180), 0.032, 1.20 + 0.228 * cos((i - 3) * 22.5 * pi / 180))
+    for i in range(7)
+]
+_nameplate = box(0.22, 0.014, 0.028, at=(0.0, 0.054, 1.182)) | bevel(sharp, 0.002, segs=1)
+housing_brass = (
+    _back_semi | add(_base_chord) | add(_bezel_arch) | add(_rim_rivets)
+    | add(_pivot_base) | add(_ticks) | add(_nameplate)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# Dark enamel recessed dial face (y in [0.018, 0.026])
+_face_pts = [(0.270 * cos(i * pi / 24), 0.270 * sin(i * pi / 24)) for i in range(25)]
+dial_face = (
+    extrude2d(_face_pts, -0.026, -0.018) | rot(90, 0, 0) | move(0.0, 0.0, 1.20)
+    | mat("dial_enamel", color=dial_dark, metallic=0.15, roughness=0.35)
+)
+
+# Port (left, -X) red sector & Starboard (right, +X) green sector (y in [0.026, 0.034])
+_port_pts = [(0.112 * cos(pi / 2 + i * (pi / 2 - 0.12) / 10), 0.112 * sin(pi / 2 + i * (pi / 2 - 0.12) / 10)) for i in range(11)] + [
+    (0.246 * cos(pi - 0.12 - i * (pi / 2 - 0.12) / 10), 0.246 * sin(pi - 0.12 - i * (pi / 2 - 0.12) / 10)) for i in range(11)
+]
+port_sector = (
+    extrude2d(_port_pts, -0.034, -0.026) | rot(90, 0, 0) | move(0.0, 0.0, 1.20)
+    | mat("hull_oxide_red", color=port_red, metallic=0.08, roughness=0.42)
+)
+
+_stbd_pts = [(0.112 * cos(0.12 + i * (pi / 2 - 0.12) / 10), 0.112 * sin(0.12 + i * (pi / 2 - 0.12) / 10)) for i in range(11)] + [
+    (0.246 * cos(pi / 2 - i * (pi / 2 - 0.12) / 10), 0.246 * sin(pi / 2 - i * (pi / 2 - 0.12) / 10)) for i in range(11)
+]
+stbd_sector = (
+    extrude2d(_stbd_pts, -0.034, -0.026) | rot(90, 0, 0) | move(0.0, 0.0, 1.20)
+    | mat("stbd_green", color=stbd_green, metallic=0.08, roughness=0.42)
+)
+
+# Center zero stripe band (y in [0.026, 0.036])
+zero_band = (
+    box(0.018, 0.010, 0.145, at=(0.0, 0.031, 1.38))
+    | mat("dial_ivory", color=ivory_col, metallic=0.05, roughness=0.45)
+)
+
+# Animation node: separate `dial_lever` needle centered at pivot (0, 0.056, 1.20), cleanly proud of dial
+_hub = cyl(0.034, 0.030, segs=20, axis=y, at=(0.0, 0.056, 1.20))
+_shaft = box(0.018, 0.012, 0.235, at=(0.0, 0.056, 1.315)) | bevel(sharp, 0.002, segs=1)
+_tip = extrude2d([(-0.022, 0.0), (0.022, 0.0), (0.0, 0.056)], -0.006, 0.006) | rot(90, 0, 0) | move(0.0, 0.056, 1.418)
+_counter = box(0.030, 0.014, 0.065, at=(0.0, 0.056, 1.158)) | bevel(sharp, 0.003, segs=1)
+dial_lever = (
+    _hub | add(_shaft) | add(_tip) | add(_counter)
+    | mat("imperial_gold", color=brass_col, metallic=0.90, roughness=0.22)
+)
+
+assert grounded(pedestal, z=0.0), "rudder_angle_indicator pedestal must sit on z=0"

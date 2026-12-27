@@ -1,0 +1,86 @@
+# IJN Yamato Galley Steam Rice Boiler Cauldron Vat (1.12m x 1.04m x 1.08m)
+# Z-up, +Y forward (drain cock spigot faces +Y), grounded at z=0.0
+# Animation node: hatch_lid
+
+steel_drum   = (0.62, 0.65, 0.68)
+dark_iron    = (0.16, 0.18, 0.20)
+naval_brass  = (0.78, 0.59, 0.25)
+handle_wood  = (0.26, 0.14, 0.08)
+
+# Grounded heavy bolted cast-iron skirt flange (z=0.0..0.065)
+_base_flange = cyl(0.455, 0.045, segs=28, z0=0.0, at=(0.0, 0.0, 0.0))
+_base_riser  = cyl(0.415, 0.085, segs=28, z0=0.04, at=(0.0, 0.0, 0.0))
+_bolts = [
+    cyl(0.015, 0.022, segs=6, z0=0.042, at=(0.43 * cos(i * 30), 0.43 * sin(i * 30), 0.0))
+    for i in range(12)
+]
+
+# Boiler reinforcing belly bands & side trunnion mounts
+_band_low  = cyl(0.432, 0.042, segs=28, z0=0.22, at=(0.0, 0.0, 0.0))
+_band_high = cyl(0.432, 0.042, segs=28, z0=0.68, at=(0.0, 0.0, 0.0))
+_rim_collar = cyl(0.458, 0.056, segs=28, z0=0.848, at=(0.0, 0.0, 0.0))
+# Vertical riveted seam strip on -Y back
+_seam_strip = box(0.048, 0.022, 0.72, at=(0.0, -0.422, 0.49))
+# Rear (-Y) lid hinge knuckle bracket assembly
+_hinge_blk = box(0.18, 0.085, 0.085, at=(0.0, -0.465, 0.885)) | bevel(sharp, 0.008, segs=1)
+_hinge_pin = cyl(0.022, 0.22, segs=14, axis=x, at=(0.0, -0.485, 0.918))
+# Side iron mounting bosses
+_trunnion_l = cyl(0.060, 0.055, segs=16, axis=x, at=(-0.445, 0.0, 0.50))
+_trunnion_r = cyl(0.060, 0.055, segs=16, axis=x, at=( 0.445, 0.0, 0.50))
+# Side iron steam pipe riser base on +X
+_pipe_foot = cyl(0.058, 0.032, segs=14, z0=0.0, at=(0.51, 0.0, 0.0))
+
+boiler_iron = (
+    _base_flange | add(_base_riser) | add(_bolts)
+    | add(_band_low) | add(_band_high) | add(_rim_collar)
+    | add(_seam_strip) | add(_hinge_blk) | add(_hinge_pin)
+    | add(_trunnion_l) | add(_trunnion_r) | add(_pipe_foot)
+    | mat("cast_iron_dark", color=dark_iron, metallic=0.72, roughness=0.52)
+)
+
+# Main insulated stainless/steel double-jacketed boiler drum
+_drum_body = cyl(0.418, 0.76, segs=28, z0=0.10, at=(0.0, 0.0, 0.0))
+_upper_ring = torus(0.442, 0.022, segs=28, rings=12, at=(0.0, 0.0, 0.892))
+boiler_drum = _drum_body | add(_upper_ring) | mat("galley_steel", color=steel_drum, metallic=0.80, roughness=0.34)
+
+# Separate animation node: hatch_lid (domed hinged boiler lid)
+_lid_rim   = cyl(0.448, 0.036, segs=28, z0=0.905, at=(0.0, 0.0, 0.0))
+_lid_dome  = sphere(0.425, segs=24, rings=14) | scale(1.0, 1.0, 0.28) | move(0.0, 0.0, 0.905)
+_lid_dome_cut = _lid_dome | sub(box(1.0, 1.0, 0.5, at=(0.0, 0.0, 0.655)))
+_lid_strap = box(0.14, 0.22, 0.026, at=(0.0, -0.39, 0.930)) | bevel(sharp, 0.004, segs=1)
+_lid_vent_base = cyl(0.036, 0.042, segs=14, z0=1.008, at=(0.0, 0.0, 0.0))
+_lid_vent_cap  = cyl(0.024, 0.026, segs=14, z0=1.045, at=(0.0, 0.0, 0.0))
+_handle_post_l = cyl(0.016, 0.055, segs=10, z0=0.925, at=(-0.10, 0.34, 0.0))
+_handle_post_r = cyl(0.016, 0.055, segs=10, z0=0.925, at=( 0.10, 0.34, 0.0))
+_handle_bar    = cyl(0.018, 0.26, segs=12, axis=x, at=(0.0, 0.34, 0.985))
+
+hatch_lid = (
+    (_lid_rim | add(_lid_dome_cut) | add(_lid_strap) | mat("galley_steel", color=steel_drum, metallic=0.80, roughness=0.32))
+    | add((_lid_vent_base | add(_lid_vent_cap) | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)))
+    | add((_handle_post_l | add(_handle_post_r) | add(_handle_bar) | mat("handle_wood", color=handle_wood, metallic=0.05, roughness=0.55)))
+)
+
+# Brass drain cock spigot (+Y front) & steam valve/gauge assembly (+X side)
+_drain_flange = cyl(0.048, 0.026, segs=14, axis=y, at=(0.0, 0.425, 0.28))
+_drain_pipe   = cyl(0.024, 0.14, segs=12, axis=y, at=(0.0, 0.485, 0.28))
+_drain_spout  = cyl(0.020, 0.085, segs=12, z0=0.205, at=(0.0, 0.545, 0.0))
+_drain_stem   = cyl(0.010, 0.068, segs=10, z0=0.280, at=(0.0, 0.525, 0.0))
+_drain_wheel  = torus(0.044, 0.008, segs=16, rings=10, at=(0.0, 0.525, 0.34))
+
+# +X steam inlet riser pipe with brass gate valve & pressure gauge
+_steam_riser = cyl(0.024, 0.52, segs=14, z0=0.028, at=(0.51, 0.0, 0.0))
+_steam_cross = cyl(0.024, 0.10, segs=12, axis=x, at=(0.47, 0.0, 0.50))
+_valve_body  = sphere(0.042, segs=12, rings=10, at=(0.51, 0.0, 0.50))
+_valve_stem  = cyl(0.012, 0.085, segs=10, axis=y, at=(0.51, 0.055, 0.50))
+_valve_wheel = torus(0.055, 0.009, segs=16, rings=10) | rot(90, 0, 0) | move(0.51, 0.102, 0.50)
+_gauge_stem  = cyl(0.010, 0.085, segs=10, z0=0.53, at=(0.51, 0.0, 0.0))
+_gauge_dial  = cyl(0.048, 0.028, segs=18, axis=y, at=(0.51, 0.0, 0.648))
+
+hardware_brass = (
+    _drain_flange | add(_drain_pipe) | add(_drain_spout) | add(_drain_stem) | add(_drain_wheel)
+    | add(_steam_riser) | add(_steam_cross) | add(_valve_body)
+    | add(_valve_stem) | add(_valve_wheel) | add(_gauge_stem) | add(_gauge_dial)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)
+)
+
+assert grounded(boiler_iron, z=0.0), "galley_rice_boiler_vat must sit on z=0"

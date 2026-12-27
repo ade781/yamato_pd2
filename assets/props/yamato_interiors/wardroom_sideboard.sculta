@@ -1,0 +1,111 @@
+# IJN Yamato Wardroom Sideboard Buffet Cabinet (1.88m x 0.60m x 1.13m)
+# Z-up, +Y forward (drawers & twin hinged doors face +Y), grounded at z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r
+
+mahogany     = (0.28, 0.13, 0.07)
+mahogany_dk  = (0.20, 0.09, 0.05)
+mahogany_lt  = (0.34, 0.16, 0.09)
+naval_brass  = (0.78, 0.59, 0.25)
+
+# Grounded plinth kickbase (z=0.0..0.095)
+_plinth = box(1.80, 0.54, 0.095, at=(0.0, -0.005, 0.0475)) | bevel(sharp, 0.006, segs=1)
+_plinth_molding = box(1.84, 0.57, 0.022, at=(0.0, 0.0, 0.100))
+
+# Main cabinet carcass (hollow front cavity behind twin doors so opening works cleanly)
+_back_wall = box(1.80, 0.042, 0.87, at=(0.0, -0.260, 0.54))
+_side_l    = box(0.050, 0.54, 0.87, at=(-0.875, -0.01, 0.54))
+_side_r    = box(0.050, 0.54, 0.87, at=( 0.875, -0.01, 0.54))
+_floor_in  = box(1.72, 0.52, 0.036, at=(0.0, -0.01, 0.118))
+_mid_shelf = box(1.70, 0.44, 0.030, at=(0.0, -0.04, 0.42))
+_divider_c = box(0.040, 0.50, 0.62, at=(0.0, -0.02, 0.42))
+_top_rail_f = box(1.74, 0.52, 0.24, at=(0.0, -0.01, 0.845))
+
+# Overhanging mahogany buffet counter top & backsplash
+_counter_lip = box(1.84, 0.58, 0.022, at=(0.0, 0.0, 0.962))
+_counter_top = box(1.88, 0.60, 0.042, at=(0.0, 0.0, 0.992)) | bevel(sharp, 0.007, segs=1)
+_backsplash  = box(1.84, 0.032, 0.115, at=(0.0, -0.278, 1.068)) | bevel(sharp, 0.005, segs=1)
+_cheek_l     = box(0.032, 0.22, 0.085, at=(-0.90, -0.18, 1.053)) | bevel(sharp, 0.004, segs=1)
+_cheek_r     = box(0.032, 0.22, 0.085, at=( 0.90, -0.18, 1.053)) | bevel(sharp, 0.004, segs=1)
+
+# Raised molding frames on side panels (±X)
+_side_molds = [
+    box(0.016, 0.38, 0.62, at=(-0.906, -0.01, 0.54)),
+    box(0.016, 0.38, 0.62, at=( 0.906, -0.01, 0.54)),
+]
+
+sideboard_body = (
+    _plinth | add(_plinth_molding)
+    | add(_back_wall) | add(_side_l) | add(_side_r)
+    | add(_floor_in) | add(_mid_shelf) | add(_divider_c) | add(_top_rail_f)
+    | add(_counter_lip) | add(_counter_top) | add(_backsplash)
+    | add(_cheek_l) | add(_cheek_r) | add(_side_molds)
+    | mat("mahogany_wood", color=mahogany, metallic=0.05, roughness=0.40)
+)
+
+# Dark plinth base shoe
+sideboard_trim = box(1.82, 0.555, 0.024, at=(0.0, -0.005, 0.012)) | mat("mahogany_dark", color=mahogany_dk, metallic=0.05, roughness=0.50)
+
+# Upper row of 3 drawer fronts facing +Y
+_drw_xs = [-0.57, 0.0, 0.57]
+_drawers = [
+    box(0.535, 0.028, 0.175, at=(dx, 0.258, 0.840)) | bevel(sharp, 0.005, segs=1)
+    for dx in _drw_xs
+]
+sideboard_drawers = union(_drawers) | mat("mahogany_drawer", color=mahogany_lt, metallic=0.05, roughness=0.38)
+
+# Separate animation node: door_hinge_l (left hinged cabinet door)
+_dl_slab = box(0.815, 0.032, 0.585, at=(-0.432, 0.258, 0.422)) | bevel(sharp, 0.006, segs=1)
+_dl_frame = box(0.66, 0.016, 0.43, at=(-0.432, 0.276, 0.422)) | bevel(sharp, 0.004, segs=1)
+_dl_hinges = [
+    cyl(0.012, 0.068, segs=10, z0=hz, at=(-0.842, 0.272, 0.0)) for hz in [0.22, 0.55]
+]
+_dl_knob = sphere(0.018, segs=12, rings=8, at=(-0.095, 0.305, 0.44))
+_dl_stem = cyl(0.009, 0.030, segs=10, axis=y, at=(-0.095, 0.285, 0.44))
+door_hinge_l = (
+    (_dl_slab | add(_dl_frame) | mat("mahogany_drawer", color=mahogany_lt, metallic=0.05, roughness=0.38))
+    | add((_dl_hinges[0] | add(_dl_hinges[1]) | add(_dl_knob) | add(_dl_stem) | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)))
+)
+
+# Separate animation node: door_hinge_r (right hinged cabinet door)
+_dr_slab = box(0.815, 0.032, 0.585, at=(0.432, 0.258, 0.422)) | bevel(sharp, 0.006, segs=1)
+_dr_frame = box(0.66, 0.016, 0.43, at=(0.432, 0.276, 0.422)) | bevel(sharp, 0.004, segs=1)
+_dr_hinges = [
+    cyl(0.012, 0.068, segs=10, z0=hz, at=(0.842, 0.272, 0.0)) for hz in [0.22, 0.55]
+]
+_dr_knob = sphere(0.018, segs=12, rings=8, at=(0.095, 0.305, 0.44))
+_dr_stem = cyl(0.009, 0.030, segs=10, axis=y, at=(0.095, 0.285, 0.44))
+door_hinge_r = (
+    (_dr_slab | add(_dr_frame) | mat("mahogany_drawer", color=mahogany_lt, metallic=0.05, roughness=0.38))
+    | add((_dr_hinges[0] | add(_dr_hinges[1]) | add(_dr_knob) | add(_dr_stem) | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)))
+)
+
+# Brass hardware on cabinet body: drawer pulls, sea rail, stanchions, corner caps
+_drw_pulls = [
+    box(0.088, 0.010, 0.028, at=(dx + ox, 0.276, 0.840))
+    for dx in _drw_xs for ox in [-0.14, 0.14]
+] + [
+    box(0.068, 0.022, 0.012, at=(dx + ox, 0.288, 0.838))
+    for dx in _drw_xs for ox in [-0.14, 0.14]
+]
+
+# Wraparound brass sea rail on top deck
+_sea_rail = tube([
+    (-0.90, 0.26, 1.095), (-0.90, -0.24, 1.095), (0.90, -0.24, 1.095), (0.90, 0.26, 1.095)
+], r=0.011, segs=12)
+_rail_posts = [
+    cyl(0.012, 0.090, segs=10, z0=1.010, at=(px, py, 0.0))
+    for (px, py) in [
+        (-0.90, 0.26), (-0.90, 0.02), (-0.90, -0.24),
+        (-0.45, -0.24), (0.0, -0.24), (0.45, -0.24),
+        (0.90, -0.24), (0.90, 0.02), (0.90, 0.26)
+    ]
+]
+_rail_caps = [sphere(0.016, segs=10, rings=8, at=(sx * 0.90, 0.26, 1.102)) for sx in [-1, 1]]
+_corner_caps = [box(0.046, 0.046, 0.046, at=(sx * 0.922, 0.282, 0.992)) for sx in [-1, 1]]
+
+hardware_brass = (
+    _sea_rail | add(_rail_posts) | add(_rail_caps) | add(_corner_caps) | add(_drw_pulls)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)
+)
+
+assert grounded(sideboard_body, z=0.0), "wardroom_sideboard must sit on z=0"

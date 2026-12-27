@@ -1,0 +1,98 @@
+# IJN Yamato Bridge Inclinometer / Clinometer Wall Display Box on Low Plinth
+# Grounded at z=0.0, front scale oriented toward +Y, separate `pendulum_needle` node
+
+mahogany    = (0.28, 0.13, 0.08)
+wood_trim   = (0.21, 0.09, 0.05)
+brass_col   = (0.78, 0.59, 0.25)
+ivory_col   = (0.87, 0.84, 0.74)
+dark_iron   = (0.14, 0.15, 0.17)
+warn_red    = (0.70, 0.16, 0.13)
+
+# Low display plinth base (grounded at z=0.0)
+_foot_pts = [(-0.34, -0.14), (-0.34, 0.14), (0.34, -0.14), (0.34, 0.14)]
+_feet = [box(0.08, 0.08, 0.022, at=(fx, fy, 0.011)) for (fx, fy) in _foot_pts]
+iron_feet = _feet | mat("forged_anchor_iron", color=dark_iron, metallic=0.68, roughness=0.52)
+
+_plinth_low = box(0.78, 0.36, 0.052, at=(0.0, 0.0, 0.044)) | bevel(top_rim, 0.008, segs=1)
+_plinth_top = box(0.68, 0.28, 0.036, at=(0.0, 0.0, 0.086)) | bevel(top_rim, 0.006, segs=1)
+_riser_l = box(0.095, 0.16, 0.19, at=(-0.22, 0.0, 0.195)) | bevel(sharp, 0.006, segs=1)
+_riser_r = box(0.095, 0.16, 0.19, at=(0.22, 0.0, 0.195)) | bevel(sharp, 0.006, segs=1)
+_cross_bar = box(0.38, 0.055, 0.08, at=(0.0, 0.0, 0.175))
+plinth_wood = (
+    _plinth_low | add(_plinth_top) | add(_riser_l) | add(_riser_r) | add(_cross_bar)
+    | mat("wood_timber", color=wood_trim, metallic=0.04, roughness=0.52)
+)
+
+# Mahogany display box cabinet (z=0.28..0.82, facing +Y)
+_cab_back = box(0.70, 0.11, 0.50, at=(0.0, -0.025, 0.53)) | bevel(sharp, 0.008, segs=1)
+# Subtle raised rear inspection panel frame so back view reads as finished cabinetry
+_back_trim_l = box(0.050, 0.018, 0.40, at=(-0.29, -0.082, 0.535))
+_back_trim_r = box(0.050, 0.018, 0.40, at=(0.29, -0.082, 0.535))
+_back_trim_t = box(0.62, 0.018, 0.050, at=(0.0, -0.082, 0.715))
+_back_trim_b = box(0.62, 0.018, 0.050, at=(0.0, -0.082, 0.355))
+_cornice_top = box(0.76, 0.20, 0.042, at=(0.0, 0.0, 0.798)) | bevel(top_rim, 0.008, segs=2)
+_cornice_bot = box(0.75, 0.19, 0.036, at=(0.0, 0.0, 0.288)) | bevel(sharp, 0.006, segs=1)
+# Front perimeter frame rails creating recessed dial window cavity
+_frame_top = box(0.70, 0.058, 0.068, at=(0.0, 0.048, 0.746)) | bevel(sharp, 0.006, segs=1)
+_frame_bot = box(0.70, 0.058, 0.068, at=(0.0, 0.048, 0.330)) | bevel(sharp, 0.006, segs=1)
+_frame_l = box(0.068, 0.058, 0.36, at=(-0.316, 0.048, 0.538)) | bevel(sharp, 0.006, segs=1)
+_frame_r = box(0.068, 0.058, 0.36, at=(0.316, 0.048, 0.538)) | bevel(sharp, 0.006, segs=1)
+cabinet_mahogany = (
+    _cab_back | add(_back_trim_l) | add(_back_trim_r) | add(_back_trim_t) | add(_back_trim_b)
+    | add(_cornice_top) | add(_cornice_bot)
+    | add(_frame_top) | add(_frame_bot) | add(_frame_l) | add(_frame_r)
+    | mat("mahogany_wood", color=mahogany, metallic=0.05, roughness=0.40)
+)
+
+# Ivory arched scale backdrop plate inside front cavity
+scale_plate = (
+    box(0.57, 0.016, 0.355, at=(0.0, 0.032, 0.538))
+    | mat("dial_ivory", color=ivory_col, metallic=0.04, roughness=0.50)
+)
+
+# Raised brass corner brackets, curved scale arc, top pivot cap, side handles, nameplate
+_corners = [
+    box(0.052, 0.014, 0.052, at=(sx * 0.316, 0.080, cz))
+    for sx in [-1, 1] for cz in [0.330, 0.746]
+]
+# Lower downward-bowed scale arc centered around pendulum pivot (0, 0.045, 0.68)
+_arc_segs = [
+    box(0.038, 0.010, 0.014) | rot(0, i * 8.0, 0) | move(0.245 * sin(i * 8.0 * pi / 180), 0.044, 0.68 - 0.245 * cos(i * 8.0 * pi / 180))
+    for i in range(-6, 7)
+]
+_pivot_boss = cyl(0.034, 0.028, segs=20, axis=y, at=(0.0, 0.052, 0.68))
+_nameplate = box(0.22, 0.012, 0.032, at=(0.0, 0.080, 0.330)) | bevel(sharp, 0.002, segs=1)
+_handle_l = tube([
+    (-0.35, -0.05, 0.56), (-0.39, -0.05, 0.56), (-0.39, 0.02, 0.56), (-0.35, 0.02, 0.56)
+], r=0.009, segs=10)
+_handle_r = tube([
+    (0.35, -0.05, 0.56), (0.39, -0.05, 0.56), (0.39, 0.02, 0.56), (0.35, 0.02, 0.56)
+], r=0.009, segs=10)
+brass_hardware = (
+    _corners | add(_arc_segs) | add(_pivot_boss) | add(_nameplate) | add(_handle_l) | add(_handle_r)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# Dark degree tick marks along arc
+_ticks = [
+    box(0.008, 0.012, 0.030) | rot(0, i * 12.0, 0) | move(0.232 * sin(i * 12.0 * pi / 180), 0.044, 0.68 - 0.232 * cos(i * 12.0 * pi / 180))
+    for i in range(-4, 5)
+]
+scale_ticks = _ticks | mat("tick_iron", color=dark_iron, metallic=0.40, roughness=0.50)
+
+# Red extreme-roll danger markers (±36° to ±48°)
+_warn_l = box(0.032, 0.012, 0.026) | rot(0, -42.0, 0) | move(0.238 * sin(-42.0 * pi / 180), 0.043, 0.68 - 0.238 * cos(-42.0 * pi / 180))
+_warn_r = box(0.032, 0.012, 0.026) | rot(0, 42.0, 0) | move(0.238 * sin(42.0 * pi / 180), 0.043, 0.68 - 0.238 * cos(42.0 * pi / 180))
+roll_warn = _warn_l | add(_warn_r) | mat("hull_oxide_red", color=warn_red, metallic=0.08, roughness=0.45)
+
+# Animation node: separate `pendulum_needle` hanging from pivot (0, 0.062, 0.68)
+_pend_hub = cyl(0.020, 0.022, segs=16, axis=y, at=(0.0, 0.064, 0.68))
+_pend_rod = box(0.012, 0.008, 0.255, at=(0.0, 0.064, 0.555))
+_pend_bob = cyl(0.032, 0.014, segs=20, axis=y, at=(0.0, 0.064, 0.455))
+_pend_tip = extrude2d([(-0.014, 0.0), (0.014, 0.0), (0.0, -0.044)], -0.004, 0.004) | rot(90, 0, 0) | move(0.0, 0.064, 0.425)
+pendulum_needle = (
+    _pend_hub | add(_pend_rod) | add(_pend_bob) | add(_pend_tip)
+    | mat("imperial_gold", color=brass_col, metallic=0.90, roughness=0.22)
+)
+
+assert grounded(iron_feet, z=0.0), "inclinometer_wall_box feet must sit on z=0"

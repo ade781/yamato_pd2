@@ -1,0 +1,65 @@
+# Naval Bridge Helm Steering Stand (~1.36m tall to top spoke)
+# Grounded at z=0.0, +Y forward, helm wheel on -Y operator side
+
+brass_col = (0.76, 0.58, 0.24)
+teak_col  = (0.36, 0.21, 0.11)
+cream_col = (0.90, 0.87, 0.78)
+iron_col  = (0.14, 0.16, 0.18)
+
+# Grounded bolted steel/brass deck base (z=0.0)
+_base_plate = box(0.46, 0.44, 0.042, at=(0.0, 0.0, 0.021)) | bevel(top_rim, 0.008, segs=2)
+_base_step = box(0.37, 0.34, 0.048, at=(0.0, 0.0, 0.058)) | bevel(top_rim, 0.008, segs=2)
+_base_bolts = [
+    cyl(0.013, 0.022, segs=6, z0=0.036, at=(sx * 0.19, sy * 0.18, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_flange = _base_plate | add(_base_step) | add(_base_bolts) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# Tapered teak pedestal cabinet
+_ped_lower = box(0.32, 0.28, 0.82, at=(0.0, 0.0, 0.48)) | bevel(sharp, 0.014, segs=2)
+_ped_cap = box(0.37, 0.33, 0.055, at=(0.0, 0.0, 0.905)) | bevel(sharp, 0.010, segs=2)
+_ped_door = box(0.21, 0.020, 0.38, at=(0.0, 0.142, 0.46)) | bevel(sharp, 0.005, segs=1)
+pedestal_teak = _ped_lower | add(_ped_cap) | add(_ped_door) | mat("teak_deck_wood", color=teak_col, metallic=0.05, roughness=0.48)
+
+# Brass corner trim, bearing shaft housing, and top rudder-angle indicator drum
+_trim_fl = box(0.028, 0.028, 0.82, at=(-0.155, -0.135, 0.48))
+_trim_fr = box(0.028, 0.028, 0.82, at=(0.155, -0.135, 0.48))
+_trim_bl = box(0.028, 0.028, 0.82, at=(-0.155, 0.135, 0.48))
+_trim_br = box(0.028, 0.028, 0.82, at=(0.155, 0.135, 0.48))
+_shaft_flange = cyl(0.088, 0.032, segs=24, axis=y, at=(0.0, -0.148, 0.78))
+_shaft_tube = cyl(0.042, 0.14, segs=20, axis=y, at=(0.0, -0.210, 0.78))
+_top_drum = cyl(0.115, 0.11, segs=28, axis=y, at=(0.0, 0.0, 1.035))
+_top_stand = box(0.14, 0.12, 0.065, at=(0.0, 0.0, 0.955))
+_top_bezel = torus(0.110, 0.015, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, -0.058, 1.035)
+_door_latch = cyl(0.014, 0.024, segs=12, axis=y, at=(0.075, 0.158, 0.46))
+brass_fittings = _trim_fl | add(_trim_fr) | add(_trim_bl) | add(_trim_br) | add(_shaft_flange) | add(_shaft_tube) | add(_top_drum) | add(_top_stand) | add(_top_bezel) | add(_door_latch) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Cream rudder-angle dial on top drum facing operator (-Y)
+_dial_face = cyl(0.098, 0.012, segs=28, axis=y, at=(0.0, -0.056, 1.035))
+rudder_dial = _dial_face | mat("cream_enamel", color=cream_col, metallic=0.0, roughness=0.35)
+
+# Dark rudder pointer needle
+_needle = box(0.010, 0.008, 0.075, at=(0.0, -0.064, 1.055))
+rudder_needle = _needle | mat("forged_anchor_iron", color=iron_col, metallic=0.65, roughness=0.45)
+
+# Separate animation node: yaw_pivot (8-spoked wooden ship's wheel & brass hub)
+# Positioned on steering shaft axis at (0.0, -0.295, 0.78)
+_wheel_rim = torus(0.365, 0.026, segs=40, rings=14) | rot(90, 0, 0) | move(0.0, -0.295, 0.78)
+_spokes = [
+    cyl(0.016, 0.92, segs=12, axis=z, at=(0.0, 0.0, 0.0)) | rot(0, i * 45, 0) | move(0.0, -0.295, 0.78)
+    for i in range(4)
+]
+_grip_caps = [
+    sphere(0.021, segs=12, rings=8) | move(0.475 * sin(i * pi / 4), -0.295, 0.78 + 0.475 * cos(i * pi / 4))
+    for i in range(8)
+]
+_inner_ring = torus(0.245, 0.014, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, -0.295, 0.78)
+_hub_body = cyl(0.068, 0.075, segs=24, axis=y, at=(0.0, -0.295, 0.78))
+_hub_cap = sphere(0.042, segs=16, rings=10) | move(0.0, -0.335, 0.78)
+yaw_pivot = _wheel_rim | add(_spokes) | add(_grip_caps) | add(_inner_ring) | add(_hub_body) | add(_hub_cap) | mat("teak_deck_wood", color=teak_col, metallic=0.06, roughness=0.42)
+
+# Brass reinforcement ring & hub boss inside wheel (separate accent or static collar)
+_hub_collar = cyl(0.076, 0.018, segs=24, axis=y, at=(0.0, -0.258, 0.78))
+wheel_collar = _hub_collar | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+
+assert grounded(base_flange, z=0.0), "helm stand base must sit on z=0.0"

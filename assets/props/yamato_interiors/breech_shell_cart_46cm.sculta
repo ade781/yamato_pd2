@@ -1,0 +1,132 @@
+# IJN Yamato 46cm Breech Shell Handling Cart
+# Grounded at z=0.0, +Y forward (shell nose points +Y)
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+steel_dark  = (0.20, 0.23, 0.25)
+steel_mid   = (0.28, 0.31, 0.34)
+iron_dark   = (0.12, 0.13, 0.15)
+brass_col   = (0.76, 0.58, 0.25)
+copper_col  = (0.76, 0.42, 0.23)
+body_dark   = (0.14, 0.17, 0.20)
+cap_blue    = (0.13, 0.31, 0.62)
+nose_white  = (0.90, 0.90, 0.86)
+wood_pad    = (0.38, 0.26, 0.15)
+
+# --- 4 Flanged Iron Wheels (separate animation nodes, grounded at z=0.0) ---
+def _make_wheel(wx, wy, sx) = cyl(0.155, 0.085, segs=24, axis=x, at=(wx, wy, 0.155)) | add(cyl(0.068, 0.115, segs=16, axis=x, at=(wx + sx * 0.012, wy, 0.155))) | add(cyl(0.036, 0.135, segs=8, axis=x, at=(wx + sx * 0.018, wy, 0.155))) | add(pipe(0.132, 0.095, 0.098, segs=24) | rot(0, 90, 0) | move(wx, wy, 0.155))
+
+wheel_fl = _make_wheel(-0.46,  0.72, -1) | mat("forged_iron", color=iron_dark, metallic=0.80, roughness=0.44)
+wheel_fr = _make_wheel( 0.46,  0.72,  1) | mat("forged_iron", color=iron_dark, metallic=0.80, roughness=0.44)
+wheel_rl = _make_wheel(-0.46, -0.72, -1) | mat("forged_iron", color=iron_dark, metallic=0.80, roughness=0.44)
+wheel_rr = _make_wheel( 0.46, -0.72,  1) | mat("forged_iron", color=iron_dark, metallic=0.80, roughness=0.44)
+
+# --- Heavy Riveted Steel Rail Chassis ---
+_axle_f = cyl(0.034, 0.96, segs=16, axis=x, at=(0.0,  0.72, 0.155))
+_axle_r = cyl(0.034, 0.96, segs=16, axis=x, at=(0.0, -0.72, 0.155))
+_blocks = [
+    box(0.09, 0.14, 0.16, at=(sx * 0.36, sy * 0.72, 0.24)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Longitudinal I-beam side rails
+_rail_l = box(0.10, 2.28, 0.12, at=(-0.36, 0.0, 0.35)) | bevel(sharp, 0.008, segs=1)
+_rail_r = box(0.10, 2.28, 0.12, at=( 0.36, 0.0, 0.35)) | bevel(sharp, 0.008, segs=1)
+# Crossbeams & deck plate
+_cross = [
+    box(0.84, 0.10, 0.10, at=(0.0, cy, 0.34))
+    for cy in [-1.06, -0.62, 0.0, 0.62, 1.06]
+]
+_deck = box(0.86, 2.24, 0.045, at=(0.0, 0.0, 0.422)) | bevel(top_rim, 0.007, segs=1)
+# Front bumper & tow loop (+Y)
+_bumper_f = box(0.92, 0.08, 0.12, at=(0.0, 1.15, 0.35)) | bevel(sharp, 0.008, segs=1)
+_tow_bar = box(0.16, 0.18, 0.06, at=(0.0, 1.24, 0.35))
+_tow_ring = torus(0.065, 0.018, segs=18, rings=10) | move(0.0, 1.36, 0.35)
+# Rear push bar (-Y)
+_push_l = cyl(0.020, 0.62, segs=12, z0=0.42, at=(-0.34, -1.06, 0.0))
+_push_r = cyl(0.020, 0.62, segs=12, z0=0.42, at=( 0.34, -1.06, 0.0))
+_push_top = cyl(0.022, 0.72, segs=12, axis=x, at=(0.0, -1.06, 1.04))
+_push_diag_l = tube([(-0.34, -0.78, 0.42), (-0.34, -1.06, 0.88)], r=0.016, segs=10)
+_push_diag_r = tube([( 0.34, -0.78, 0.42), ( 0.34, -1.06, 0.88)], r=0.016, segs=10)
+cart_chassis = (
+    _axle_f | add(_axle_r) | add(_blocks)
+    | add(_rail_l) | add(_rail_r) | add(_cross) | add(_deck)
+    | add(_bumper_f) | add(_tow_bar) | add(_tow_ring)
+    | add(_push_l) | add(_push_r) | add(_push_top) | add(_push_diag_l) | add(_push_diag_r)
+    | mat("kure_naval_grey", color=steel_mid, metallic=0.65, roughness=0.52)
+)
+
+# --- Curved Shell Cradle Saddles ---
+_saddle_y = [-0.54, 0.16]
+_saddles = [
+    box(0.76, 0.16, 0.24, at=(0.0, sy, 0.56)) | bevel(sharp, 0.010, segs=1)
+    for sy in _saddle_y
+]
+_gussets = [
+    box(0.08, 0.26, 0.18, at=(sx * 0.30, sy, 0.53))
+    for sx in [-1, 1] for sy in _saddle_y
+]
+_cheek_l = [
+    box(0.09, 0.14, 0.34, at=(-0.29, sy, 0.72)) | bevel(sharp, 0.008, segs=1)
+    for sy in _saddle_y
+]
+_cheek_r = [
+    box(0.09, 0.14, 0.34, at=( 0.29, sy, 0.72)) | bevel(sharp, 0.008, segs=1)
+    for sy in _saddle_y
+]
+_rear_stop = box(0.46, 0.075, 0.38, at=(0.0, -0.84, 0.63)) | bevel(sharp, 0.008, segs=1)
+shell_cradle = (
+    add(_saddles) | add(_gussets) | add(_cheek_l) | add(_cheek_r) | add(_rear_stop)
+    | mat("armor_belt_grey", color=steel_dark, metallic=0.70, roughness=0.46)
+)
+
+# Timber cushion chocks inside cradle
+_chocks = [
+    box(0.06, 0.15, 0.24, at=(sx * 0.23, sy, 0.70))
+    for sx in [-1, 1] for sy in _saddle_y
+] + [
+    box(0.32, 0.15, 0.05, at=(0.0, sy, 0.595))
+    for sy in _saddle_y
+]
+cradle_wood = add(_chocks) | mat("teak_deck_wood", color=wood_pad, metallic=0.05, roughness=0.76)
+
+# Brass retaining strap clamps over shell belly
+_straps = [
+    pipe(0.252, 0.236, 0.048, segs=32) | rot(-90, 0, 0) | move(0.0, sy, 0.855)
+    for sy in _saddle_y
+]
+_clamp_bolts = [
+    cyl(0.018, 0.09, segs=6, z0=0.84, at=(sx * 0.31, sy, 0.0))
+    for sx in [-1, 1] for sy in _saddle_y
+]
+cradle_brass = add(_straps) | add(_clamp_bolts) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.30)
+
+# --- Giant 46cm Type 91 AP Shell (horizontal, nose pointing +Y, centerline z=0.855) ---
+_body_prof = [
+    (0.0, 0.0), (0.205, 0.0), (0.228, 0.085), (0.230, 0.925),
+    (0.232, 0.985), (0.228, 1.045), (0.0, 1.045)
+]
+shell_body = revolve(_body_prof, segs=36) | rot(-90, 0, 0) | move(0.0, -0.78, 0.855) | smooth(45) | mat("type91_body", color=body_dark, metallic=0.78, roughness=0.36)
+
+_copper_prof = [
+    (0.0, 0.140), (0.238, 0.140), (0.238, 0.195), (0.228, 0.200),
+    (0.228, 0.220), (0.238, 0.225), (0.238, 0.280), (0.0, 0.280)
+]
+shell_copper_band = revolve(_copper_prof, segs=36) | rot(-90, 0, 0) | move(0.0, -0.78, 0.855) | smooth(40) | mat("copper_band", color=copper_col, metallic=0.92, roughness=0.26)
+
+_blue_prof = [
+    (0.0, 1.035), (0.228, 1.035), (0.224, 1.135), (0.214, 1.235),
+    (0.197, 1.335), (0.172, 1.425), (0.152, 1.485), (0.0, 1.485)
+]
+shell_cap_blue = revolve(_blue_prof, segs=36) | rot(-90, 0, 0) | move(0.0, -0.78, 0.855) | smooth(45) | mat("type91_blue_cap", color=cap_blue, metallic=0.22, roughness=0.38)
+
+_white_prof = [
+    (0.0, 1.480), (0.152, 1.480), (0.126, 1.585), (0.098, 1.685),
+    (0.068, 1.785), (0.036, 1.875), (0.016, 1.925), (0.0, 1.925)
+]
+shell_nose_white = revolve(_white_prof, segs=36) | rot(-90, 0, 0) | move(0.0, -0.78, 0.855) | smooth(45) | mat("type91_white_nose", color=nose_white, metallic=0.10, roughness=0.42)
+
+shell_brass_tip = cyl(0.020, 0.032, segs=16, axis=y, at=(0.0, 1.158, 0.855)) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must rest on z=0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must rest on z=0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must rest on z=0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must rest on z=0"

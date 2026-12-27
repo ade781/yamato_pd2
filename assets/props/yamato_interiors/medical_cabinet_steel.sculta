@@ -1,0 +1,138 @@
+# Naval Sickbay White Enamel Steel Medicine Cabinet (~0.80m x 0.40m x 1.66m)
+# Grounded at z=0.0, front facing +Y
+# Animation node: door_hinge (hinged glass-panel upper door)
+
+enamel_white = (0.87, 0.87, 0.84)
+steel_inner  = (0.76, 0.78, 0.77)
+iron_dark    = (0.18, 0.20, 0.22)
+brass_col    = (0.78, 0.60, 0.26)
+cross_red    = (0.74, 0.14, 0.14)
+glass_tint   = (0.48, 0.62, 0.64)
+amber_glass  = (0.62, 0.34, 0.10)
+green_glass  = (0.18, 0.46, 0.28)
+porcelain_w  = (0.92, 0.91, 0.88)
+cork_col     = (0.58, 0.43, 0.27)
+
+# 4 flanged steel leveling feet grounded at z=0.0
+_foot_pts = [(-0.34, -0.14), (0.34, -0.14), (-0.34, 0.14), (0.34, 0.14)]
+_foot_pads = [box(0.09, 0.09, 0.018, at=(px, py, 0.009)) for (px, py) in _foot_pts]
+_foot_stems = [box(0.055, 0.055, 0.068, at=(px, py, 0.050)) for (px, py) in _foot_pts]
+feet = _foot_pads | add(_foot_stems) | mat("cabinet_feet", color=iron_dark, metallic=0.72, roughness=0.50)
+
+# Hollow-front steel cabinet carcass (z=0.08..1.64, x=-0.40..0.40, y=-0.20..0.20)
+_base_plinth = box(0.80, 0.40, 0.045, at=(0.0, 0.0, 0.102))
+_back_wall   = box(0.80, 0.024, 1.54, at=(0.0, -0.188, 0.870))
+_left_wall   = box(0.024, 0.40, 1.54, at=(-0.388, 0.0, 0.870))
+_right_wall  = box(0.024, 0.40, 1.54, at=(0.388, 0.0, 0.870))
+_top_panel   = box(0.80, 0.40, 0.032, at=(0.0, 0.0, 1.624))
+_cornice     = box(0.84, 0.43, 0.028, at=(0.0, 0.008, 1.648)) | bevel(sharp, 0.005, segs=1)
+_mid_divider = box(0.752, 0.376, 0.028, at=(0.0, -0.002, 0.545))
+# Lower closed storage panel + drawer front (solid front from z=0.12 to 0.53)
+_lower_door  = box(0.74, 0.028, 0.27, at=(0.0, 0.182, 0.265)) | bevel(sharp, 0.004, segs=1)
+_lower_drw   = box(0.74, 0.028, 0.11, at=(0.0, 0.182, 0.472)) | bevel(sharp, 0.004, segs=1)
+# Front upper side stiles / face frame
+_stile_l     = box(0.024, 0.022, 1.05, at=(-0.376, 0.186, 1.084))
+_stile_r     = box(0.024, 0.022, 1.05, at=(0.376, 0.186, 1.084))
+_header_rail = box(0.78, 0.024, 0.042, at=(0.0, 0.186, 1.592))
+# Rear bulkhead mounting cleats on -Y
+_back_cleats = [
+    box(0.74, 0.014, 0.045, at=(0.0, -0.205, bz))
+    for bz in [0.22, 0.88, 1.50]
+]
+
+cabinet_body = (
+    _base_plinth | add(_back_wall) | add(_left_wall) | add(_right_wall)
+    | add(_top_panel) | add(_cornice) | add(_mid_divider)
+    | add(_lower_door) | add(_lower_drw)
+    | add(_stile_l) | add(_stile_r) | add(_header_rail) | add(_back_cleats)
+    | mat("enamel_white", color=enamel_white, metallic=0.30, roughness=0.38)
+)
+
+# Inner steel shelves with front retaining lips (sea-roll guards)
+_shelf_z = [0.78, 1.04, 1.30]
+_shelves = [
+    box(0.744, 0.34, 0.016, at=(0.0, -0.012, sz))
+    for sz in _shelf_z
+]
+_shelf_lips = [
+    box(0.744, 0.010, 0.026, at=(0.0, 0.153, sz + 0.014))
+    for sz in _shelf_z
+]
+inner_shelves = _shelves | add(_shelf_lips) | mat("steel_inner", color=steel_inner, metallic=0.55, roughness=0.45)
+
+# Assorted medicine jars & apothecary bottles on inner shelves
+_amber_bottles = [
+    cyl(0.032, 0.12, segs=12, z0=0.560, at=(-0.22, -0.02, 0.0)),
+    cyl(0.026, 0.10, segs=12, z0=0.560, at=(-0.13, 0.03, 0.0)),
+    cyl(0.034, 0.13, segs=12, z0=0.788, at=(0.14, -0.03, 0.0)),
+    cyl(0.028, 0.11, segs=12, z0=1.048, at=(-0.18, 0.00, 0.0)),
+    cyl(0.030, 0.115, segs=12, z0=1.308, at=(0.20, -0.01, 0.0)),
+]
+amber_jars = _amber_bottles | mat("amber_glass", color=amber_glass, metallic=0.05, roughness=0.22)
+
+_green_bottles = [
+    cyl(0.030, 0.135, segs=12, z0=0.560, at=(0.02, -0.04, 0.0)),
+    cyl(0.025, 0.105, segs=12, z0=0.788, at=(-0.24, 0.02, 0.0)),
+    cyl(0.032, 0.125, segs=12, z0=1.048, at=(0.08, -0.02, 0.0)),
+    cyl(0.026, 0.11, segs=12, z0=1.308, at=(-0.05, 0.02, 0.0)),
+]
+green_jars = _green_bottles | mat("green_glass", color=green_glass, metallic=0.05, roughness=0.22)
+
+_white_jars = [
+    cyl(0.038, 0.10, segs=12, z0=0.560, at=(0.20, 0.02, 0.0)),
+    cyl(0.035, 0.095, segs=12, z0=0.788, at=(-0.04, -0.02, 0.0)),
+    cyl(0.040, 0.11, segs=12, z0=1.048, at=(0.24, 0.01, 0.0)),
+    cyl(0.036, 0.095, segs=12, z0=1.308, at=(-0.22, -0.03, 0.0)),
+]
+porcelain_jars = _white_jars | mat("porcelain_jar", color=porcelain_w, metallic=0.04, roughness=0.30)
+
+_caps = [
+    cyl(0.018, 0.024, segs=10, z0=0.680, at=(-0.22, -0.02, 0.0)),
+    cyl(0.015, 0.022, segs=10, z0=0.660, at=(-0.13, 0.03, 0.0)),
+    cyl(0.019, 0.024, segs=10, z0=0.918, at=(0.14, -0.03, 0.0)),
+    cyl(0.016, 0.022, segs=10, z0=1.158, at=(-0.18, 0.00, 0.0)),
+    cyl(0.017, 0.022, segs=10, z0=1.423, at=(0.20, -0.01, 0.0)),
+    cyl(0.016, 0.024, segs=10, z0=0.695, at=(0.02, -0.04, 0.0)),
+    cyl(0.014, 0.022, segs=10, z0=0.893, at=(-0.24, 0.02, 0.0)),
+    cyl(0.017, 0.024, segs=10, z0=1.173, at=(0.08, -0.02, 0.0)),
+    cyl(0.015, 0.022, segs=10, z0=1.418, at=(-0.05, 0.02, 0.0)),
+    cyl(0.040, 0.020, segs=12, z0=0.660, at=(0.20, 0.02, 0.0)),
+    cyl(0.037, 0.020, segs=12, z0=0.883, at=(-0.04, -0.02, 0.0)),
+    cyl(0.042, 0.020, segs=12, z0=1.158, at=(0.24, 0.01, 0.0)),
+    cyl(0.038, 0.020, segs=12, z0=1.403, at=(-0.22, -0.03, 0.0)),
+]
+jar_caps = _caps | mat("jar_cork", color=cork_col, metallic=0.02, roughness=0.82)
+
+# Brass pulls & barrel hinges on lower section
+_low_pull_d = box(0.11, 0.024, 0.020, at=(0.0, 0.206, 0.472))
+_low_pull_b = box(0.022, 0.026, 0.072, at=(0.30, 0.206, 0.285))
+_hinge_cyls = [
+    cyl(0.011, 0.068, segs=10, z0=hz, at=(-0.376, 0.202, 0.0))
+    for hz in [0.68, 1.07, 1.44]
+]
+brass_hw = _low_pull_d | add(_low_pull_b) | add(_hinge_cyls) | mat("cabinet_brass", color=brass_col, metallic=0.84, roughness=0.34)
+
+# Red Cross emblem on lower cabinet door (+Y)
+_rc_low_v = box(0.042, 0.010, 0.140, at=(0.0, 0.199, 0.265))
+_rc_low_h = box(0.140, 0.010, 0.042, at=(0.0, 0.199, 0.265))
+red_cross_body = _rc_low_v | add(_rc_low_h) | mat("red_cross", color=cross_red, metallic=0.08, roughness=0.45)
+
+# Separate animated node: door_hinge (white enamel frame + glass panel + brass handle + red cross)
+_df_top = box(0.736, 0.026, 0.056, at=(0.0, 0.202, 1.544))
+_df_bot = box(0.736, 0.026, 0.056, at=(0.0, 0.202, 0.592))
+_df_l   = box(0.056, 0.026, 0.896, at=(-0.340, 0.202, 1.068))
+_df_r   = box(0.056, 0.026, 0.896, at=(0.340, 0.202, 1.068))
+_d_glass = box(0.628, 0.010, 0.840, at=(0.0, 0.200, 1.068))
+_d_handle = box(0.020, 0.032, 0.105, at=(0.336, 0.228, 1.068))
+_d_rc_v = box(0.036, 0.010, 0.120, at=(0.0, 0.212, 1.068))
+_d_rc_h = box(0.120, 0.010, 0.036, at=(0.0, 0.212, 1.068))
+# Combine door parts into single watertight door_hinge node (enamel frame color with distinct inset relief)
+door_hinge = (
+    _df_top | add(_df_bot) | add(_df_l) | add(_df_r)
+    | add(_d_handle)
+    | mat("door_enamel", color=enamel_white, metallic=0.32, roughness=0.38)
+)
+door_glass = _d_glass | mat("door_glass", color=glass_tint, metallic=0.18, roughness=0.14)
+door_cross = _d_rc_v | add(_d_rc_h) | mat("door_red_cross", color=cross_red, metallic=0.08, roughness=0.45)
+
+assert grounded(feet, z=0.0), "medical cabinet must be grounded at z=0"

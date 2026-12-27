@@ -1,0 +1,83 @@
+# Portable Naval Battery Emergency Battle Lantern (~0.36m x 0.30m x 0.66m)
+# Grounded at z=0.0, lamp lens facing +Y
+
+iron_dark   = (0.14, 0.16, 0.18)
+navy_grey   = (0.28, 0.32, 0.35)
+battery_red = (0.62, 0.15, 0.12)
+brass_col   = (0.78, 0.59, 0.24)
+lens_glow   = (0.96, 0.88, 0.58)
+wood_grip   = (0.38, 0.25, 0.14)
+
+# Heavy bolted iron base plinth with 4 corner feet grounded at z=0.0
+_foot_pts = [(-0.14, -0.11), (0.14, -0.11), (-0.14, 0.11), (0.14, 0.11)]
+_feet = [box(0.056, 0.056, 0.022, at=(px, py, 0.011)) for (px, py) in _foot_pts]
+_plinth = box(0.34, 0.27, 0.028, at=(0.0, 0.0, 0.036)) | bevel(sharp, 0.005, segs=1)
+_plinth_bolts = [
+    cyl(0.007, 0.012, segs=6, z0=0.048, at=(px, py, 0.0))
+    for (px, py) in _foot_pts
+]
+base_plinth = _feet | add(_plinth) | add(_plinth_bolts) | mat("lantern_iron", color=iron_dark, metallic=0.75, roughness=0.50)
+
+# Heavy red battery box body (with recessed side panels look)
+_batt_red = box(0.285, 0.215, 0.295, at=(0.0, 0.0, 0.197)) | bevel(sharp, 0.008, segs=1)
+battery_box = _batt_red | mat("battery_red", color=battery_red, metallic=0.22, roughness=0.52)
+
+# Naval grey steel frame cage & top lid around battery box
+_top_lid = box(0.305, 0.235, 0.030, at=(0.0, 0.0, 0.356)) | bevel(sharp, 0.005, segs=1)
+_corner_straps = [
+    box(0.028, 0.028, 0.305, at=(sx * 0.138, sy * 0.104, 0.198))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_belt_strap = box(0.298, 0.228, 0.024, at=(0.0, 0.0, 0.115))
+_switch_box = box(0.078, 0.032, 0.088, at=(-0.068, 0.116, 0.265)) | bevel(sharp, 0.004, segs=1)
+_dial_bezel = cyl(0.034, 0.022, segs=16, axis=y, at=(0.068, 0.114, 0.265))
+frame_grey = _top_lid | add(_corner_straps) | add(_belt_strap) | add(_switch_box) | add(_dial_bezel) | mat("lantern_grey", color=navy_grey, metallic=0.62, roughness=0.46)
+
+# Brass lamp head, mounting yoke, terminal posts, wire guard cage, and toggle
+_post_l = cyl(0.012, 0.038, segs=10, z0=0.371, at=(-0.092, -0.072, 0.0))
+_post_r = cyl(0.012, 0.038, segs=10, z0=0.371, at=(0.092, -0.072, 0.0))
+_switch_tog = cyl(0.006, 0.030, segs=8, axis=y, at=(-0.068, 0.140, 0.265))
+_nameplate = box(0.14, 0.008, 0.042, at=(0.0, 0.111, 0.165))
+# Yoke stanchions holding lamp head above battery box (shifted slightly forward for clean clearance)
+_yoke = tube([
+    (-0.092, 0.036, 0.368), (-0.092, 0.036, 0.490),
+    (0.092, 0.036, 0.490), (0.092, 0.036, 0.368)
+], r=0.011, segs=10)
+# Cylindrical brass lamp head pointing +Y with rear inspection cap boss
+_lamp_rear = cyl(0.068, 0.088, segs=20, axis=y, at=(0.0, 0.022, 0.490))
+_lamp_cap  = cyl(0.044, 0.018, segs=16, axis=y, at=(0.0, -0.028, 0.490))
+_lamp_bezel = cyl(0.082, 0.038, segs=20, axis=y, at=(0.0, 0.076, 0.490))
+_lamp_collar = torus(0.080, 0.010, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.096, 0.490)
+# Protective brass wire cage in front of lens (+Y)
+_cage_ring = torus(0.078, 0.006, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.136, 0.490)
+_cage_v = tube([
+    (0.0, 0.096, 0.410), (0.0, 0.140, 0.432), (0.0, 0.148, 0.490),
+    (0.0, 0.140, 0.548), (0.0, 0.096, 0.570)
+], r=0.005, segs=8)
+_cage_h = tube([
+    (-0.080, 0.096, 0.490), (-0.056, 0.140, 0.490), (0.0, 0.148, 0.490),
+    (0.056, 0.140, 0.490), (0.080, 0.096, 0.490)
+], r=0.005, segs=8)
+
+brass_lamp = (
+    _post_l | add(_post_r) | add(_switch_tog) | add(_nameplate)
+    | add(_yoke) | add(_lamp_rear) | add(_lamp_cap) | add(_lamp_bezel) | add(_lamp_collar)
+    | add(_cage_ring) | add(_cage_v) | add(_cage_h)
+    | mat("lantern_brass", color=brass_col, metallic=0.86, roughness=0.30)
+)
+
+# Glowing convex glass lens & dial face
+_lens = cyl(0.068, 0.018, segs=20, axis=y, at=(0.0, 0.098, 0.490))
+_dial_face = cyl(0.026, 0.008, segs=14, axis=y, at=(0.068, 0.126, 0.265))
+lamp_lens = _lens | add(_dial_face) | mat("lantern_lens", color=lens_glow, metallic=0.05, roughness=0.18)
+
+# Overhead carry handle arch positioned cleanly behind the lamp head
+_arch = tube([
+    (-0.145, -0.072, 0.358), (-0.145, -0.072, 0.635),
+    (0.145, -0.072, 0.635), (0.145, -0.072, 0.358)
+], r=0.010, segs=10)
+carry_handle = _arch | mat("handle_iron", color=iron_dark, metallic=0.72, roughness=0.46)
+_grip = cyl(0.019, 0.135, segs=12, axis=x, at=(0.0, -0.072, 0.635))
+handle_grip = _grip | mat("handle_wood", color=wood_grip, metallic=0.04, roughness=0.72)
+
+assert grounded(base_plinth, z=0.0), "emergency lamp cage must be grounded at z=0"

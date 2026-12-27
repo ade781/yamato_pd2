@@ -1,0 +1,179 @@
+# IJN Yamato Crew 3-Tier Pipe-Frame Bunk Bed
+# Dimensions: ~2.02m x 0.88m x 1.98m | Z-up, +Y front, grounded at z=0.0
+
+steel_grey   = (0.31, 0.35, 0.38)
+drawer_grey  = (0.35, 0.39, 0.42)
+dark_iron    = (0.14, 0.16, 0.18)
+canvas_col   = (0.64, 0.61, 0.52)
+blanket_col  = (0.28, 0.32, 0.25)
+pillow_col   = (0.76, 0.74, 0.68)
+brass_col    = (0.78, 0.59, 0.24)
+
+# Corner posts at (-0.98..0.98, -0.40..0.40)
+_px = [-0.98, 0.98]
+_py = [-0.40, 0.40]
+_bunk_zs = [0.40, 1.02, 1.64]
+
+# Grounded floor foot plates + corner stanchions
+_feet = [
+    cyl(0.052, 0.018, segs=12, z0=0.0, at=(x, y, 0.0))
+    for x in _px for y in _py
+]
+_foot_collars = [
+    cyl(0.031, 0.042, segs=12, z0=0.018, at=(x, y, 0.0))
+    for x in _px for y in _py
+]
+_posts = [
+    cyl(0.023, 1.96, segs=14, z0=0.018, at=(x, y, 0.0))
+    for x in _px for y in _py
+]
+_post_caps = [
+    sphere(0.026, segs=12, at=(x, y, 1.978))
+    for x in _px for y in _py
+]
+
+# Horizontal bunk perimeter frames (3 tiers)
+_rails_long = [
+    cyl(0.019, 1.96, segs=12, axis=x, at=(0.0, y, z))
+    for y in _py for z in _bunk_zs
+]
+_rails_end = [
+    cyl(0.019, 0.80, segs=12, axis=y, at=(x, 0.0, z))
+    for x in _px for z in _bunk_zs
+]
+# Cross slats supporting mattresses
+_slat_xs = [-0.74, -0.48, -0.22, 0.04, 0.30, 0.56, 0.80]
+_slats = [
+    box(0.038, 0.78, 0.016, at=(sx, 0.0, z - 0.008))
+    for sx in _slat_xs for z in _bunk_zs
+]
+# Corner pipe joint collars at every bunk tier
+_collars = [
+    cyl(0.031, 0.068, segs=12, z0=z - 0.034, at=(x, y, 0.0))
+    for x in _px for y in _py for z in _bunk_zs
+]
+
+# Guard rails on middle and upper bunks (front leaves ladder gap on +X side)
+_front_guards = [
+    cyl(0.013, 1.24, segs=10, axis=x, at=(-0.36, 0.40, z + 0.22))
+    for z in [1.02, 1.64]
+] + [
+    cyl(0.013, 0.22, segs=10, z0=z, at=(gx, 0.40, 0.0))
+    for z in [1.02, 1.64] for gx in [-0.62, -0.18, 0.26]
+]
+# Rear & end safety rails on all upper/mid bunks
+_rear_guards = [
+    cyl(0.013, 1.96, segs=10, axis=x, at=(0.0, -0.40, z + 0.22))
+    for z in [1.02, 1.64]
+] + [
+    cyl(0.013, 0.80, segs=10, axis=y, at=(x, 0.0, z + 0.22))
+    for x in _px for z in [0.40, 1.02, 1.64]
+] + [
+    cyl(0.013, 0.22, segs=10, z0=z, at=(x, 0.0, 0.0))
+    for x in _px for z in [0.40, 1.02, 1.64]
+]
+
+bunk_frame = (
+    _feet[0] | add(_feet[1:]) | add(_foot_collars) | add(_posts) | add(_post_caps)
+    | add(_rails_long) | add(_rails_end) | add(_slats) | add(_collars)
+    | add(_front_guards) | add(_rear_guards)
+    | mat("bunk_steel", color=steel_grey, metallic=0.68, roughness=0.48)
+)
+
+# Under-bunk steel locker drawer unit (grounded at z=0.0)
+_plinth = box(1.88, 0.72, 0.055, at=(0.0, -0.02, 0.0275))
+_cabinet = box(1.86, 0.70, 0.305, at=(0.0, -0.02, 0.2075)) | bevel(sharp, 0.006, segs=1)
+_drawer_faces = [
+    box(0.84, 0.028, 0.225, at=(dx, 0.335, 0.21)) | bevel(sharp, 0.006, segs=1)
+    for dx in [-0.46, 0.46]
+]
+_drawer_recess = [
+    box(0.72, 0.014, 0.145, at=(dx, 0.349, 0.21)) | bevel(sharp, 0.003, segs=1)
+    for dx in [-0.46, 0.46]
+]
+_divider = box(0.032, 0.026, 0.265, at=(0.0, 0.334, 0.21))
+
+under_bunk_drawers = (
+    _plinth | add(_cabinet) | add(_drawer_faces) | add(_drawer_recess) | add(_divider)
+    | mat("drawer_steel", color=drawer_grey, metallic=0.62, roughness=0.52)
+)
+
+# Brass pulls & card label frames on drawers
+_pull_bars = [
+    tube([
+        (dx - 0.09, 0.348, 0.21), (dx - 0.09, 0.382, 0.21),
+        (dx + 0.09, 0.382, 0.21), (dx + 0.09, 0.348, 0.21)
+    ], r=0.008, segs=10)
+    for dx in [-0.46, 0.46]
+]
+_label_frames = [
+    box(0.11, 0.010, 0.042, at=(dx + 0.24, 0.356, 0.26))
+    for dx in [-0.46, 0.46]
+]
+drawer_handles = (
+    _pull_bars[0] | add(_pull_bars[1:]) | add(_label_frames)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+)
+
+# Side steel pipe ladder on +Y front right (x=0.38..0.76)
+_lad_xs = [0.40, 0.76]
+_lad_feet = [
+    cyl(0.028, 0.014, segs=10, z0=0.0, at=(lx, 0.46, 0.0))
+    for lx in _lad_xs
+]
+_lad_rails = [
+    cyl(0.015, 1.72, segs=12, z0=0.014, at=(lx, 0.46, 0.0))
+    for lx in _lad_xs
+]
+_lad_hooks = [
+    tube([(lx, 0.46, 1.72), (lx, 0.46, 1.76), (lx, 0.40, 1.76), (lx, 0.40, 1.66)], r=0.013, segs=10)
+    for lx in _lad_xs
+] + [
+    cyl(0.013, 0.06, segs=10, axis=y, at=(lx, 0.43, z))
+    for lx in _lad_xs for z in [0.40, 1.02]
+]
+_lad_rungs = [
+    cyl(0.012, 0.36, segs=10, axis=x, at=(0.58, 0.46, rz))
+    for rz in [0.28, 0.56, 0.84, 1.12, 1.40, 1.64]
+]
+bunk_ladder = (
+    _lad_feet[0] | add(_lad_feet[1:]) | add(_lad_rails) | add(_lad_hooks) | add(_lad_rungs)
+    | mat("ladder_iron", color=dark_iron, metallic=0.72, roughness=0.45)
+)
+
+# Thin tufted canvas sailor mattresses (3 tiers)
+_matt_list = [
+    box(1.90, 0.75, 0.092, at=(0.0, 0.0, z + 0.056)) | bevel(sharp, 0.022, segs=2)
+    for z in _bunk_zs
+]
+mattresses = (
+    _matt_list[0] | add(_matt_list[1:])
+    | mat("canvas_mattress", color=canvas_col, metallic=0.0, roughness=0.88)
+)
+
+# Rolled wool blankets at foot end (-X)
+_blanket_list = [
+    cyl(0.072, 0.68, segs=14, axis=y, at=(-0.78, 0.0, z + 0.165))
+    for z in _bunk_zs
+] + [
+    box(0.24, 0.66, 0.032, at=(-0.64, 0.0, z + 0.114)) | bevel(sharp, 0.010, segs=1)
+    for z in _bunk_zs
+]
+blankets = (
+    _blanket_list[0] | add(_blanket_list[1:])
+    | mat("wool_blanket", color=blanket_col, metallic=0.0, roughness=0.92)
+)
+
+# Small canvas pillows at head end (+X)
+_pillow_list = [
+    box(0.32, 0.50, 0.075, at=(0.74, 0.0, z + 0.132)) | bevel(sharp, 0.028, segs=2)
+    for z in _bunk_zs
+]
+pillows = (
+    _pillow_list[0] | add(_pillow_list[1:])
+    | mat("linen_pillow", color=pillow_col, metallic=0.0, roughness=0.86)
+)
+
+assert grounded(bunk_frame, z=0.0)
+assert grounded(under_bunk_drawers, z=0.0)
+assert grounded(bunk_ladder, z=0.0)

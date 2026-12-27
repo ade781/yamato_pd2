@@ -1,0 +1,116 @@
+# Naval Sickbay Tubular Iron Hospital Cot (~0.84m x 2.00m x 0.88m)
+# Grounded at z=0.0, head toward +Y, side rail on +X
+
+enamel_white = (0.86, 0.86, 0.83)
+iron_dark    = (0.20, 0.22, 0.24)
+rubber_black = (0.11, 0.11, 0.12)
+mattress_col = (0.82, 0.79, 0.72)
+blanket_blue = (0.22, 0.29, 0.38)
+pillow_col   = (0.90, 0.88, 0.84)
+brass_col    = (0.76, 0.58, 0.25)
+
+# 4 rubber floor foot pads grounded at z=0.0
+_leg_pts = [(-0.40, -0.96), (0.40, -0.96), (-0.40, 0.96), (0.40, 0.96)]
+_feet_pads = [
+    cyl(0.032, 0.024, segs=12, z0=0.0, at=(px, py, 0.0))
+    for (px, py) in _leg_pts
+]
+foot_pads = _feet_pads | mat("rubber_feet", color=rubber_black, metallic=0.05, roughness=0.88)
+
+# Corner vertical tubular posts (head posts taller at +Y, foot posts at -Y)
+_head_posts = [
+    cyl(0.020, 0.84, segs=12, z0=0.020, at=(sx * 0.40, 0.96, 0.0))
+    for sx in [-1, 1]
+]
+_foot_posts = [
+    cyl(0.020, 0.68, segs=12, z0=0.020, at=(sx * 0.40, -0.96, 0.0))
+    for sx in [-1, 1]
+]
+_head_finials = [sphere(0.028, segs=12, rings=8, at=(sx * 0.40, 0.96, 0.865)) for sx in [-1, 1]]
+_foot_finials = [sphere(0.028, segs=12, rings=8, at=(sx * 0.40, -0.96, 0.705)) for sx in [-1, 1]]
+
+# Headboard (+Y) crossbars and vertical spindles
+_head_top = cyl(0.016, 0.80, segs=10, axis=x, at=(0.0, 0.96, 0.80))
+_head_mid = cyl(0.014, 0.80, segs=10, axis=x, at=(0.0, 0.96, 0.40))
+_head_bot = cyl(0.014, 0.80, segs=10, axis=x, at=(0.0, 0.96, 0.22))
+_head_spindles = [
+    cyl(0.009, 0.40, segs=8, z0=0.40, at=(sx, 0.96, 0.0))
+    for sx in [-0.26, -0.13, 0.0, 0.13, 0.26]
+]
+
+# Footboard (-Y) crossbars and vertical spindles
+_foot_top = cyl(0.016, 0.80, segs=10, axis=x, at=(0.0, -0.96, 0.65))
+_foot_mid = cyl(0.014, 0.80, segs=10, axis=x, at=(0.0, -0.96, 0.40))
+_foot_bot = cyl(0.014, 0.80, segs=10, axis=x, at=(0.0, -0.96, 0.22))
+_foot_spindles = [
+    cyl(0.009, 0.25, segs=8, z0=0.40, at=(sx, -0.96, 0.0))
+    for sx in [-0.26, -0.13, 0.0, 0.13, 0.26]
+]
+
+# Lower diagonal brace & longitudinal tie bar for stability
+_lower_ties = [
+    cyl(0.012, 1.92, segs=8, axis=y, at=(sx * 0.40, 0.0, 0.22))
+    for sx in [-1, 1]
+]
+
+# Main bed frame side rails & cross slats at z=0.40
+_side_rails = [
+    box(0.036, 1.92, 0.048, at=(sx * 0.40, 0.0, 0.40)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1]
+]
+_cross_slats = [
+    box(0.78, 0.052, 0.016, at=(0.0, sy, 0.398))
+    for sy in [-0.80, -0.60, -0.40, -0.20, 0.0, 0.20, 0.40, 0.60, 0.80]
+]
+_corner_gussets = [
+    box(0.048, 0.048, 0.058, at=(px, py, 0.40))
+    for (px, py) in _leg_pts
+]
+
+# Raised tubular safety side rail on +X side
+_rail_top = cyl(0.013, 1.38, segs=10, axis=y, at=(0.435, 0.05, 0.68))
+_rail_mid = cyl(0.010, 1.38, segs=8, axis=y, at=(0.435, 0.05, 0.56))
+_rail_posts = [
+    cyl(0.011, 0.28, segs=8, z0=0.40, at=(0.435, py, 0.0))
+    for py in [-0.58, -0.16, 0.26, 0.68]
+]
+_rail_brackets = [
+    box(0.048, 0.032, 0.032, at=(0.415, py, 0.415))
+    for py in [-0.58, 0.68]
+]
+
+cot_frame = (
+    _head_posts | add(_foot_posts) | add(_head_finials) | add(_foot_finials)
+    | add(_head_top) | add(_head_mid) | add(_head_bot) | add(_head_spindles)
+    | add(_foot_top) | add(_foot_mid) | add(_foot_bot) | add(_foot_spindles)
+    | add(_lower_ties) | add(_side_rails) | add(_cross_slats) | add(_corner_gussets)
+    | add(_rail_top) | add(_rail_mid) | add(_rail_posts) | add(_rail_brackets)
+    | mat("cot_enamel_white", color=enamel_white, metallic=0.35, roughness=0.42)
+)
+
+# Subtle dark iron locking pins & underside central spine
+_spine = box(0.032, 1.88, 0.024, at=(0.0, 0.0, 0.378))
+_pins = [cyl(0.008, 0.022, segs=6, axis=x, at=(0.445, py, 0.415)) for py in [-0.58, 0.68]]
+cot_hardware = _spine | add(_pins) | mat("cot_iron", color=iron_dark, metallic=0.72, roughness=0.48)
+
+# Thin naval mattress (slightly beveled, resting on slats)
+_mattress_body = box(0.76, 1.86, 0.115, at=(0.0, 0.0, 0.464)) | bevel(sharp, 0.018, segs=2)
+mattress = _mattress_body | mat("mattress_canvas", color=mattress_col, metallic=0.02, roughness=0.86)
+
+# Folded wool blanket draped across the foot end
+_blanket_top = box(0.775, 0.64, 0.032, at=(0.0, -0.58, 0.526)) | bevel(sharp, 0.010, segs=2)
+_blanket_fold = box(0.785, 0.16, 0.022, at=(0.0, -0.32, 0.546)) | bevel(sharp, 0.007, segs=2)
+_blanket_l = box(0.024, 0.64, 0.11, at=(-0.386, -0.58, 0.486)) | bevel(sharp, 0.007, segs=1)
+_blanket_r = box(0.024, 0.64, 0.11, at=(0.386, -0.58, 0.486)) | bevel(sharp, 0.007, segs=1)
+_blanket_end = box(0.785, 0.028, 0.11, at=(0.0, -0.90, 0.486)) | bevel(sharp, 0.007, segs=1)
+blanket = _blanket_top | add(_blanket_fold) | add(_blanket_l) | add(_blanket_r) | add(_blanket_end) | mat("blanket_wool", color=blanket_blue, metallic=0.02, roughness=0.92)
+
+# Pillow near head end
+_pillow = box(0.56, 0.34, 0.088, at=(0.0, 0.70, 0.556)) | bevel(sharp, 0.028, segs=2)
+pillow = _pillow | mat("pillow_linen", color=pillow_col, metallic=0.02, roughness=0.88)
+
+# Brass bed ID plaque on footboard (-Y facing outward)
+_plaque = box(0.18, 0.012, 0.068, at=(0.0, -0.982, 0.56)) | bevel(sharp, 0.002, segs=1)
+brass_plaque = _plaque | mat("cot_brass", color=brass_col, metallic=0.84, roughness=0.34)
+
+assert grounded(foot_pads, z=0.0), "sickbay cot must be grounded at z=0"

@@ -1,0 +1,140 @@
+# IJN Yamato Boiler-Room 4-Branch Steam Valve Manifold (~1.86m W x 0.72m D x 1.38m H)
+# Grounded at z=0.0, branch outlet flanges facing +Y
+
+hull_grey   = (0.28, 0.32, 0.35)
+dark_iron   = (0.14, 0.16, 0.18)
+valve_red   = (0.64, 0.16, 0.13)
+brass_col   = (0.76, 0.58, 0.25)
+dial_cream  = (0.89, 0.85, 0.74)
+
+# Heavy cast-iron pedestal support stands (grounded at z=0.0)
+_xs_stand = [-0.68, 0.68]
+_feet = [
+    box(0.22, 0.64, 0.045, at=(sx, 0.0, 0.0225)) | bevel(sharp, 0.005, segs=1)
+    for sx in _xs_stand
+]
+_peds = [
+    box(0.14, 0.38, 0.42, at=(sx, 0.0, 0.24)) | bevel(sharp, 0.006, segs=1)
+    for sx in _xs_stand
+]
+_saddles = [
+    box(0.16, 0.44, 0.09, at=(sx, 0.0, 0.46))
+    for sx in _xs_stand
+]
+_tie_beam = box(1.28, 0.08, 0.07, at=(0.0, 0.0, 0.22))
+_foot_bolts = [
+    cyl(0.016, 0.028, segs=6, z0=0.036, at=(sx + dx, dy, 0.0))
+    for sx in _xs_stand
+    for dx in [-0.075, 0.075]
+    for dy in [-0.25, 0.25]
+]
+support_stand = (
+    _feet[0] | add(_feet[1:]) | add(_peds) | add(_saddles) | add(_tie_beam) | add(_foot_bolts)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.50)
+)
+
+# Main horizontal heavy iron steam header pipe with bolted end blind flanges
+_header_z = 0.56
+_header = cyl(0.145, 1.72, segs=28, axis=x, at=(0.0, 0.0, _header_z))
+_end_flanges = [
+    cyl(0.225, 0.045, segs=28, axis=x, at=(sx * 0.85, 0.0, _header_z))
+    for sx in [-1, 1]
+]
+_end_caps = [
+    cyl(0.205, 0.028, segs=28, axis=x, at=(sx * 0.88, 0.0, _header_z))
+    for sx in [-1, 1]
+]
+_end_bolts = [
+    cyl(0.015, 0.095, segs=6, axis=x)
+    | move(sx * 0.865, 0.185 * cos(i * pi / 4), _header_z + 0.185 * sin(i * pi / 4))
+    for sx in [-1, 1]
+    for i in range(8)
+]
+_header_rings = [
+    cyl(0.168, 0.032, segs=24, axis=x, at=(rx, 0.0, _header_z))
+    for rx in [-0.36, 0.0, 0.36]
+]
+
+# 4 vertical branch risers with bolted flanges, globe valve bodies & +Y outlet stubs
+_bxs = [-0.51, -0.17, 0.17, 0.51]
+_risers = [cyl(0.072, 0.36, segs=20, z0=_header_z + 0.08, at=(bx, 0.0, 0.0)) for bx in _bxs]
+_riser_flanges_lo = [cyl(0.125, 0.032, segs=20, z0=_header_z + 0.15, at=(bx, 0.0, 0.0)) for bx in _bxs]
+_riser_flanges_hi = [cyl(0.125, 0.032, segs=20, z0=_header_z + 0.27, at=(bx, 0.0, 0.0)) for bx in _bxs]
+_valve_bodies = [
+    sphere(0.118, segs=20, rings=12) | move(bx, 0.0, _header_z + 0.42)
+    for bx in _bxs
+]
+_bonnets = [
+    cyl(0.088, 0.14, segs=18, z0=_header_z + 0.48, at=(bx, 0.0, 0.0))
+    for bx in _bxs
+]
+_bonnet_flanges = [
+    cyl(0.122, 0.028, segs=18, z0=_header_z + 0.52, at=(bx, 0.0, 0.0))
+    for bx in _bxs
+]
+# Forward-facing (+Y) outlet stub pipes & bolted flanges
+_outlets = [
+    cyl(0.068, 0.28, segs=20, axis=y, at=(bx, 0.14, _header_z + 0.42))
+    for bx in _bxs
+]
+_outlet_flanges = [
+    cyl(0.118, 0.032, segs=20, axis=y, at=(bx, 0.27, _header_z + 0.42))
+    for bx in _bxs
+]
+_outlet_bolts = [
+    cyl(0.011, 0.052, segs=6, axis=y)
+    | move(bx + 0.095 * cos(i * pi / 3), 0.27, _header_z + 0.42 + 0.095 * sin(i * pi / 3))
+    for bx in _bxs
+    for i in range(6)
+]
+manifold_iron = (
+    _header | add(_end_flanges) | add(_end_caps) | add(_end_bolts) | add(_header_rings)
+    | add(_risers) | add(_riser_flanges_lo) | add(_riser_flanges_hi)
+    | add(_valve_bodies) | add(_bonnets) | add(_bonnet_flanges)
+    | add(_outlets) | add(_outlet_flanges) | add(_outlet_bolts)
+    | mat("kure_naval_grey", color=hull_grey, metallic=0.70, roughness=0.48)
+)
+
+# Brass valve stems, packing glands, end-cap pressure gauge bezel & nameplate
+_stems = [cyl(0.022, 0.19, segs=14, z0=_header_z + 0.60, at=(bx, 0.0, 0.0)) for bx in _bxs]
+_glands = [cyl(0.044, 0.048, segs=6, z0=_header_z + 0.60, at=(bx, 0.0, 0.0)) for bx in _bxs]
+# Small pressure gauge on +X side of header top
+_g_stem = cyl(0.016, 0.13, segs=12, z0=_header_z + 0.13, at=(0.74, 0.0, 0.0))
+_g_body = cyl(0.078, 0.048, segs=20, axis=y, at=(0.74, 0.0, _header_z + 0.30))
+_g_bezel = torus(0.072, 0.011, segs=20, rings=8) | rot(90, 0, 0) | move(0.74, 0.024, _header_z + 0.30)
+_g_hub = cyl(0.012, 0.012, segs=10, axis=y, at=(0.74, 0.028, _header_z + 0.30))
+# Manifold nameplate on front of tie beam
+_plaque = box(0.28, 0.018, 0.055, at=(0.0, 0.048, 0.22))
+brass_parts = (
+    _stems[0] | add(_stems[1:]) | add(_glands)
+    | add(_g_stem) | add(_g_body) | add(_g_bezel) | add(_g_hub) | add(_plaque)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Cream pressure gauge face
+gauge_dial = cyl(0.066, 0.012, segs=20, axis=y, at=(0.74, 0.020, _header_z + 0.30)) | mat("dial_enamel", color=dial_cream, metallic=0.05, roughness=0.38)
+
+# 4 Spoked gate valve handwheels (separate animated nodes `valve_wheel_1`..`4`)
+_wz = _header_z + 0.77
+
+_w1_rim = torus(0.145, 0.018, segs=24, rings=10) | move(-0.51, 0.0, _wz)
+_w1_hub = cyl(0.036, 0.042, segs=16, z0=_wz - 0.021, at=(-0.51, 0.0, 0.0))
+_w1_sp = [cyl(0.012, 0.135, segs=10, axis=x) | move(0.07, 0.0, 0.0) | rot(0, 0, i * 72) | move(-0.51, 0.0, _wz) for i in range(5)]
+valve_wheel_1 = _w1_rim | add(_w1_hub) | add(_w1_sp) | mat("valve_red_1", color=valve_red, metallic=0.35, roughness=0.42)
+
+_w2_rim = torus(0.145, 0.018, segs=24, rings=10) | move(-0.17, 0.0, _wz)
+_w2_hub = cyl(0.036, 0.042, segs=16, z0=_wz - 0.021, at=(-0.17, 0.0, 0.0))
+_w2_sp = [cyl(0.012, 0.135, segs=10, axis=x) | move(0.07, 0.0, 0.0) | rot(0, 0, i * 72 + 18) | move(-0.17, 0.0, _wz) for i in range(5)]
+valve_wheel_2 = _w2_rim | add(_w2_hub) | add(_w2_sp) | mat("naval_brass_wheel", color=brass_col, metallic=0.86, roughness=0.28)
+
+_w3_rim = torus(0.145, 0.018, segs=24, rings=10) | move(0.17, 0.0, _wz)
+_w3_hub = cyl(0.036, 0.042, segs=16, z0=_wz - 0.021, at=(0.17, 0.0, 0.0))
+_w3_sp = [cyl(0.012, 0.135, segs=10, axis=x) | move(0.07, 0.0, 0.0) | rot(0, 0, i * 72 + 36) | move(0.17, 0.0, _wz) for i in range(5)]
+valve_wheel_3 = _w3_rim | add(_w3_hub) | add(_w3_sp) | mat("valve_red_2", color=valve_red, metallic=0.35, roughness=0.42)
+
+_w4_rim = torus(0.145, 0.018, segs=24, rings=10) | move(0.51, 0.0, _wz)
+_w4_hub = cyl(0.036, 0.042, segs=16, z0=_wz - 0.021, at=(0.51, 0.0, 0.0))
+_w4_sp = [cyl(0.012, 0.135, segs=10, axis=x) | move(0.07, 0.0, 0.0) | rot(0, 0, i * 72 + 54) | move(0.51, 0.0, _wz) for i in range(5)]
+valve_wheel_4 = _w4_rim | add(_w4_hub) | add(_w4_sp) | mat("naval_brass_wheel2", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(support_stand, z=0.0), "steam_valve_manifold_4 must sit on z=0"

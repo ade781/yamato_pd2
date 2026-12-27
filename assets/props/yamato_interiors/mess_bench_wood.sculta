@@ -1,0 +1,88 @@
+# IJN Yamato Heavy Wooden Naval Messroom Crew Bench
+# Dimensions: ~1.92m x 0.38m x 0.46m | Z-up, +Y front, grounded at z=0.0
+
+oak_wood    = (0.48, 0.33, 0.18)
+oak_dark    = (0.36, 0.24, 0.13)
+dark_iron   = (0.16, 0.18, 0.20)
+brass_col   = (0.78, 0.59, 0.24)
+
+# Heavy 3-plank beveled oak seat (z=0.416..0.460)
+_seat_ys = [-0.128, 0.0, 0.128]
+_seat_planks = [
+    box(1.92, 0.122, 0.044, at=(0.0, py, 0.438)) | bevel(sharp, 0.006, segs=1)
+    for py in _seat_ys
+]
+bench_seat = (
+    _seat_planks[0] | add(_seat_planks[1:])
+    | mat("oak_seat", color=oak_wood, metallic=0.0, roughness=0.62)
+)
+
+# Transverse under-seat oak cleats / battens (z=0.376..0.416)
+_cleat_xs = [-0.72, 0.0, 0.72]
+_cleats = [
+    box(0.068, 0.34, 0.040, at=(cx, 0.0, 0.396)) | bevel(sharp, 0.004, segs=1)
+    for cx in _cleat_xs
+]
+_apron_bar = box(1.50, 0.032, 0.034, at=(0.0, 0.0, 0.396))
+bench_battens = (
+    _cleats[0] | add(_cleats[1:]) | add(_apron_bar)
+    | mat("oak_dark", color=oak_dark, metallic=0.0, roughness=0.68)
+)
+
+# Flared braced tubular iron legs (2 A-frame assemblies at x = -0.72, +0.72)
+_leg_xs = [-0.72, 0.72]
+_foot_pads = [
+    cyl(0.038, 0.014, segs=12, z0=0.0, at=(lx, sy * 0.155, 0.0))
+    for lx in _leg_xs for sy in [-1, 1]
+]
+# Angled tubular legs from foot (y=±0.155, z=0.014) up to cleat (y=±0.115, z=0.382)
+_legs = [
+    tube([(lx, sy * 0.155, 0.014), (lx, sy * 0.115, 0.382)], r=0.019, segs=12)
+    for lx in _leg_xs for sy in [-1, 1]
+]
+# Horizontal end stretchers tying front/back legs
+_end_stretchers = [
+    cyl(0.014, 0.285, segs=10, axis=y, at=(lx, 0.0, 0.145))
+    for lx in _leg_xs
+]
+# Central full-length tubular tie bar
+_long_stretcher = cyl(0.016, 1.44, segs=12, axis=x, at=(0.0, 0.0, 0.145))
+# Diagonal brace struts from center stretcher up to under-seat center cleat
+_diag_l = tube([(-0.72, 0.0, 0.145), (-0.32, 0.0, 0.384)], r=0.013, segs=10)
+_diag_r = tube([(0.72, 0.0, 0.145), (0.32, 0.0, 0.384)], r=0.013, segs=10)
+
+iron_legs = (
+    _foot_pads[0] | add(_foot_pads[1:]) | add(_legs)
+    | add(_end_stretchers) | add(_long_stretcher)
+    | add(_diag_l) | add(_diag_r)
+    | mat("tubular_iron", color=dark_iron, metallic=0.78, roughness=0.44)
+)
+
+# Mounting saddle plates & joint collars
+_top_plates = [
+    box(0.088, 0.295, 0.016, at=(lx, 0.0, 0.376))
+    for lx in _leg_xs
+]
+_mid_collars = [
+    box(0.048, 0.048, 0.048, at=(lx, 0.0, 0.145))
+    for lx in _leg_xs
+] + [
+    box(0.062, 0.062, 0.022, at=(sx * 0.32, 0.0, 0.384))
+    for sx in [-1, 1]
+]
+iron_brackets = (
+    _top_plates[0] | add(_top_plates[1:]) | add(_mid_collars)
+    | mat("iron_brackets", color=dark_iron, metallic=0.82, roughness=0.40)
+)
+
+# Brass carriage bolts visible on top plank surfaces
+_bolts = [
+    cyl(0.008, 0.009, segs=8, z0=0.456, at=(cx, py, 0.0))
+    for cx in _cleat_xs for py in _seat_ys
+]
+brass_fasteners = (
+    _bolts[0] | add(_bolts[1:])
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+assert grounded(iron_legs, z=0.0)

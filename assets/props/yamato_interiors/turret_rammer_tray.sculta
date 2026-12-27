@@ -1,0 +1,99 @@
+# IJN Yamato 46cm Turret Chain Rammer Guide Tray & Hydraulic Ram
+# Grounded at z=0.0, +Y forward (ramming direction toward gun breech)
+# Animation nodes: rammer_head
+
+steel_dark  = (0.20, 0.23, 0.25)
+steel_mid   = (0.29, 0.33, 0.36)
+iron_dark   = (0.12, 0.14, 0.16)
+chrome_col  = (0.68, 0.72, 0.76)
+brass_col   = (0.76, 0.58, 0.25)
+copper_col  = (0.74, 0.42, 0.23)
+
+# --- Bolted Deck Pedestals (grounded at z=0.0) ---
+_ped_y = [-1.25, -0.20, 0.95]
+_base_plates = [
+    box(0.84, 0.34, 0.055, at=(0.0, py, 0.0275)) | bevel(sharp, 0.008, segs=1)
+    for py in _ped_y
+]
+_ped_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.045, at=(sx * 0.34, py + sy * 0.11, 0.0))
+    for py in _ped_y for sx in [-1, 1] for sy in [-1, 1]
+]
+_ped_cols = [
+    box(0.54, 0.22, 0.72, at=(0.0, py, 0.405)) | bevel(sharp, 0.010, segs=1)
+    for py in _ped_y
+]
+_ped_gussets = [
+    box(0.06, 0.32, 0.34, at=(sx * 0.28, py, 0.21))
+    for py in _ped_y for sx in [-1, 1]
+]
+_ped_caps = [
+    box(0.76, 0.26, 0.065, at=(0.0, py, 0.79)) | bevel(sharp, 0.008, segs=1)
+    for py in _ped_y
+]
+pedestal_base = (
+    add(_base_plates) | add(_ped_bolts) | add(_ped_cols) | add(_ped_gussets) | add(_ped_caps)
+    | mat("armor_belt_grey", color=steel_dark, metallic=0.72, roughness=0.48)
+)
+
+# --- Armored Steel 46cm Chain Rammer Guide Tray (y=-0.65 to +1.55) ---
+_tray_floor = box(0.68, 2.20, 0.075, at=(0.0, 0.45, 0.855)) | bevel(sharp, 0.008, segs=1)
+_wall_l = box(0.075, 2.20, 0.36, at=(-0.305, 0.45, 1.06)) | bevel(sharp, 0.008, segs=1)
+_wall_r = box(0.075, 2.20, 0.36, at=( 0.305, 0.45, 1.06)) | bevel(sharp, 0.008, segs=1)
+# Curved/sloped inner guide rails for 46cm shell alignment
+_inner_l = box(0.065, 2.18, 0.14, at=(-0.23, 0.45, 0.94))
+_inner_r = box(0.065, 2.18, 0.14, at=( 0.23, 0.45, 0.94))
+# Flanged top lips
+_lip_l = box(0.11, 2.22, 0.045, at=(-0.32, 0.45, 1.24)) | bevel(top_rim, 0.006, segs=1)
+_lip_r = box(0.11, 2.22, 0.045, at=( 0.32, 0.45, 1.24)) | bevel(top_rim, 0.006, segs=1)
+# External stiffening ribs along side walls
+_ribs = [
+    box(0.048, 0.065, 0.34, at=(sx * 0.36, ry, 1.05))
+    for sx in [-1, 1] for ry in [-0.45, 0.0, 0.45, 0.90, 1.35]
+]
+# Breech-end mating lip collar (+Y)
+_breech_collar = box(0.84, 0.09, 0.42, at=(0.0, 1.54, 1.07)) | bevel(sharp, 0.008, segs=1)
+# Chain track center slot bars
+_chain_rail = box(0.12, 2.14, 0.032, at=(0.0, 0.45, 0.90))
+rammer_tray = (
+    _tray_floor | add(_wall_l) | add(_wall_r) | add(_inner_l) | add(_inner_r)
+    | add(_lip_l) | add(_lip_r) | add(_ribs) | add(_breech_collar) | add(_chain_rail)
+    | mat("kure_naval_grey", color=steel_mid, metallic=0.66, roughness=0.48)
+)
+
+# --- Hydraulic Ram Cylinder & Side Chain Drive Housing (-Y rear) ---
+_cyl_body = cyl(0.165, 1.05, segs=28, axis=y, at=(0.0, -1.18, 1.06)) | smooth(40)
+_cyl_flange_r = cyl(0.215, 0.075, segs=24, axis=y, at=(0.0, -1.69, 1.06))
+_cyl_flange_f = cyl(0.215, 0.075, segs=24, axis=y, at=(0.0, -0.68, 1.06))
+_cyl_saddle = box(0.54, 0.72, 0.14, at=(0.0, -1.18, 0.87))
+# Side chain drive gearbox on +X
+_gearbox = box(0.28, 0.78, 0.34, at=(0.46, -1.02, 0.99)) | bevel(sharp, 0.010, segs=1)
+_sprocket_cap = cyl(0.145, 0.08, segs=20, axis=x, at=(0.62, -1.02, 1.02))
+hydraulic_cylinder = (
+    _cyl_body | add(_cyl_flange_r) | add(_cyl_flange_f) | add(_cyl_saddle)
+    | add(_gearbox) | add(_sprocket_cap)
+    | mat("forged_iron", color=iron_dark, metallic=0.78, roughness=0.42)
+)
+
+# --- Movable Rammer Piston Rod & Thrust Head (animation node) ---
+_piston = cyl(0.068, 0.95, segs=20, axis=y, at=(0.0, -0.18, 1.06)) | smooth(36)
+_thrust_head = cyl(0.175, 0.11, segs=24, axis=y, at=(0.0, 0.32, 1.06)) | bevel(sharp, 0.010, segs=1)
+_head_pad = cyl(0.145, 0.04, segs=20, axis=y, at=(0.0, 0.39, 1.06))
+rammer_head = _piston | add(_thrust_head) | add(_head_pad) | mat("chrome_steel", color=chrome_col, metallic=0.90, roughness=0.20)
+
+# --- Brass Packing Gland, Manifold, Valves & Hydraulic Lines ---
+_gland = cyl(0.108, 0.12, segs=20, axis=y, at=(0.0, -0.61, 1.06))
+_manifold = box(0.16, 0.24, 0.16, at=(-0.26, -1.32, 1.12)) | bevel(sharp, 0.006, segs=1)
+_gauge_stem = cyl(0.016, 0.12, segs=12, z0=1.20, at=(-0.26, -1.32, 0.0))
+_gauge_body = cyl(0.068, 0.042, segs=20, axis=x, at=(-0.26, -1.32, 1.36))
+_valve_wheel = torus(0.075, 0.014, segs=18, rings=10) | rot(0, 90, 0) | move(0.69, -0.82, 1.02)
+_valve_stem = cyl(0.016, 0.12, segs=12, axis=x, at=(0.64, -0.82, 1.02))
+_pipe1 = tube([(-0.22, -1.32, 1.16), (-0.14, -1.32, 1.24), (0.0, -1.32, 1.24), (0.0, -1.32, 1.20)], r=0.016, segs=10)
+_pipe2 = tube([(-0.22, -1.24, 1.08), (-0.16, -0.82, 1.08), (-0.08, -0.82, 1.18), (0.0, -0.82, 1.18)], r=0.016, segs=10)
+brass_fittings = (
+    _gland | add(_manifold) | add(_gauge_stem) | add(_gauge_body)
+    | add(_valve_wheel) | add(_valve_stem) | add(_pipe1) | add(_pipe2)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+assert grounded(pedestal_base, z=0.0), "rammer tray pedestals must sit on z=0"

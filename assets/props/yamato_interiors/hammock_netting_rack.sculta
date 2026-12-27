@@ -1,0 +1,114 @@
+# IJN Yamato Shipboard Hammock Stowage Netting Rack (with 6 Rolled Canvas Hammocks)
+# Dimensions: ~1.86m x 0.72m x 1.06m | Z-up, +Y front, grounded at z=0.0
+
+wood_col    = (0.44, 0.30, 0.17)
+steel_grey  = (0.28, 0.32, 0.36)
+dark_iron   = (0.14, 0.16, 0.18)
+canvas_col  = (0.71, 0.67, 0.56)
+rope_col    = (0.46, 0.37, 0.24)
+
+# Base timber skids (grounded at z=0.0)
+_skids = [
+    box(0.11, 0.70, 0.075, at=(sx, 0.0, 0.0375)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-0.78, 0.0, 0.78]
+]
+# Wooden trough floor & lower solid planked walls
+_floor = box(1.82, 0.68, 0.038, at=(0.0, 0.0, 0.094))
+_wall_back = box(1.82, 0.036, 0.88, at=(0.0, -0.322, 0.553))
+_wall_front_low = box(1.82, 0.036, 0.36, at=(0.0, 0.322, 0.293))
+_wall_left_low = box(0.036, 0.64, 0.88, at=(-0.892, 0.0, 0.553))
+_wall_right_low = box(0.036, 0.64, 0.88, at=(0.892, 0.0, 0.553))
+
+rack_wood = (
+    _skids[0] | add(_skids[1:]) | add(_floor)
+    | add(_wall_back) | add(_wall_front_low)
+    | add(_wall_left_low) | add(_wall_right_low)
+    | mat("rack_wood", color=wood_col, metallic=0.0, roughness=0.72)
+)
+
+# Steel angle-iron corner posts & top rim frame
+_px = [-0.905, 0.905]
+_py = [-0.335, 0.335]
+_corner_posts = [
+    box(0.048, 0.048, 0.965, at=(x, y, 0.557)) | bevel(sharp, 0.004, segs=1)
+    for x in _px for y in _py
+]
+_top_rail_f = box(1.86, 0.046, 0.042, at=(0.0, 0.335, 1.028)) | bevel(sharp, 0.005, segs=1)
+_top_rail_b = box(1.86, 0.046, 0.042, at=(0.0, -0.335, 1.028)) | bevel(sharp, 0.005, segs=1)
+_top_rail_l = box(0.046, 0.71, 0.042, at=(-0.905, 0.0, 1.028)) | bevel(sharp, 0.005, segs=1)
+_top_rail_r = box(0.046, 0.71, 0.042, at=(0.905, 0.0, 1.028)) | bevel(sharp, 0.005, segs=1)
+_mid_stanchion_f = box(0.036, 0.036, 0.54, at=(0.0, 0.335, 0.745))
+_corner_gussets = [
+    box(0.088, 0.088, 0.056, at=(x, y, 0.115))
+    for x in _px for y in _py
+]
+rack_frame = (
+    _corner_posts[0] | add(_corner_posts[1:])
+    | add(_top_rail_f) | add(_top_rail_b) | add(_top_rail_l) | add(_top_rail_r)
+    | add(_mid_stanchion_f) | add(_corner_gussets)
+    | mat("rack_steel", color=steel_grey, metallic=0.68, roughness=0.48)
+)
+
+# Front netting retainer bars / criss-cross iron cordage holding hammocks
+_net_h = [
+    cyl(0.010, 1.80, segs=10, axis=x, at=(0.0, 0.326, nz))
+    for nz in [0.60, 0.74, 0.88]
+]
+_net_v = [
+    cyl(0.008, 0.55, segs=8, z0=0.47, at=(nx, 0.326, 0.0))
+    for nx in [-0.60, -0.30, 0.30, 0.60]
+]
+_net_diag = [
+    tube([(-0.88, 0.326, 0.48), (-0.30, 0.326, 1.01)], r=0.007, segs=8),
+    tube([(-0.30, 0.326, 0.48), (0.30, 0.326, 1.01)], r=0.007, segs=8),
+    tube([(0.30, 0.326, 0.48), (0.88, 0.326, 1.01)], r=0.007, segs=8),
+    tube([(0.88, 0.326, 0.48), (0.30, 0.326, 1.01)], r=0.007, segs=8),
+    tube([(0.30, 0.326, 0.48), (-0.30, 0.326, 1.01)], r=0.007, segs=8),
+    tube([(-0.30, 0.326, 0.48), (-0.88, 0.326, 1.01)], r=0.007, segs=8),
+]
+hammock_netting = (
+    _net_h[0] | add(_net_h[1:]) | add(_net_v) | add(_net_diag)
+    | mat("netting_iron", color=dark_iron, metallic=0.72, roughness=0.50)
+)
+
+# 6 neatly rolled canvas hammocks (3 tiers of 2) stacked cleanly inside the rack
+_h_specs = [
+    # (y, z, r, length, x_center)
+    (-0.15, 0.250, 0.134, 1.48,  0.00),
+    ( 0.15, 0.252, 0.132, 1.46, -0.01),
+    (-0.14, 0.506, 0.132, 1.48,  0.01),
+    ( 0.15, 0.503, 0.134, 1.44, -0.01),
+    (-0.15, 0.760, 0.130, 1.46,  0.01),
+    ( 0.15, 0.762, 0.130, 1.42,  0.00),
+]
+
+_ham_bodies = [
+    cyl(r, length, segs=18, axis=x, at=(xc, hy, hz))
+    for (hy, hz, r, length, xc) in _h_specs
+]
+_ham_caps_l = [
+    sphere(r * 0.94, segs=14, at=(xc - length * 0.5, hy, hz))
+    for (hy, hz, r, length, xc) in _h_specs
+]
+_ham_caps_r = [
+    sphere(r * 0.94, segs=14, at=(xc + length * 0.5, hy, hz))
+    for (hy, hz, r, length, xc) in _h_specs
+]
+hammocks_canvas = (
+    _ham_bodies[0] | add(_ham_bodies[1:]) | add(_ham_caps_l) | add(_ham_caps_r)
+    | mat("hammock_canvas", color=canvas_col, metallic=0.0, roughness=0.90)
+)
+
+# Hemp rope lashing bands around each rolled hammock (5 lashings per hammock = 30 tori)
+_lashing_fracs = [-0.38, -0.19, 0.0, 0.19, 0.38]
+_lashings = [
+    torus(r + 0.006, 0.013, segs=18, rings=8) | rot(0, 90, 0) | move((xc + f * length, hy, hz))
+    for (hy, hz, r, length, xc) in _h_specs
+    for f in _lashing_fracs
+]
+hammock_lashings = (
+    _lashings[0] | add(_lashings[1:])
+    | mat("hemp_lashing", color=rope_col, metallic=0.0, roughness=0.94)
+)
+
+assert grounded(rack_wood, z=0.0)

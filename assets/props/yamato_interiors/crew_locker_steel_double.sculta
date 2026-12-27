@@ -1,0 +1,135 @@
+# IJN Yamato Double-Door Naval Sailor Steel Clothes Locker
+# Dimensions: ~1.04m x 0.52m x 1.88m | Z-up, +Y front, grounded at z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r (plus matching pulls/louvers)
+
+hull_grey   = (0.31, 0.35, 0.38)
+door_grey   = (0.35, 0.39, 0.43)
+dark_iron   = (0.14, 0.16, 0.18)
+brass_col   = (0.78, 0.59, 0.24)
+interior_c  = (0.24, 0.27, 0.30)
+
+# Base plinth / deck skid frame (grounded at z=0.0)
+_skid_l = box(0.10, 0.50, 0.075, at=(-0.45, 0.0, 0.0375)) | bevel(sharp, 0.006, segs=1)
+_skid_r = box(0.10, 0.50, 0.075, at=(0.45, 0.0, 0.0375)) | bevel(sharp, 0.006, segs=1)
+_plinth_front = box(0.84, 0.045, 0.075, at=(0.0, 0.22, 0.0375))
+_plinth_back = box(0.84, 0.045, 0.075, at=(0.0, -0.22, 0.0375))
+_base_plate = box(1.02, 0.50, 0.032, at=(0.0, 0.0, 0.091))
+
+# Hollow cabinet shell (so opening doors reveals shelves inside!)
+_back_wall   = box(1.00, 0.028, 1.72, at=(0.0, -0.236, 0.967))
+_left_wall   = box(0.028, 0.47, 1.72, at=(-0.486, -0.015, 0.967))
+_right_wall  = box(0.028, 0.47, 1.72, at=(0.486, -0.015, 0.967))
+_center_div  = box(0.026, 0.44, 1.72, at=(0.0, -0.015, 0.967))
+_top_plate   = box(1.02, 0.50, 0.032, at=(0.0, 0.0, 1.843)) | bevel(sharp, 0.005, segs=1)
+# Slight anti-clutter sloped cap lip on top
+_top_cap = extrude2d([
+    (1.855, -0.25), (1.925, -0.25), (1.875, 0.25), (1.855, 0.25)
+], -0.51, 0.51) | rot(0, -90, 0)
+
+# Interior shelves (1 upper shelf + 1 lower shelf per bay)
+_shelves = [
+    box(0.455, 0.42, 0.022, at=(sx * 0.244, -0.02, sz))
+    for sx in [-1, 1] for sz in [0.42, 1.48]
+]
+
+# Exterior vertical stiffening ribs on sides and back
+_side_ribs = [
+    box(0.018, 0.028, 1.66, at=(sx * 0.505, ry, 0.967))
+    for sx in [-1, 1] for ry in [-0.14, 0.08]
+]
+_back_ribs = [
+    box(0.028, 0.018, 1.66, at=(rx, -0.255, 0.967))
+    for rx in [-0.30, 0.0, 0.30]
+]
+# Top & bottom front frame strips
+_top_lip = box(1.00, 0.030, 0.036, at=(0.0, 0.228, 1.815))
+_bot_lip = box(1.00, 0.030, 0.030, at=(0.0, 0.228, 0.118))
+
+locker_cabinet = (
+    _skid_l | add(_skid_r) | add(_plinth_front) | add(_plinth_back) | add(_base_plate)
+    | add(_back_wall) | add(_left_wall) | add(_right_wall) | add(_center_div)
+    | add(_top_plate) | add(_top_cap) | add(_shelves)
+    | add(_side_ribs) | add(_back_ribs) | add(_top_lip) | add(_bot_lip)
+    | mat("locker_hull", color=hull_grey, metallic=0.62, roughness=0.52)
+)
+
+# Helper louver slats (angled at origin before move)
+_louver_zs_top = [1.56, 1.595, 1.63, 1.665, 1.70]
+_louver_zs_bot = [0.22, 0.255, 0.29, 0.325]
+
+# LEFT HINGED DOOR (separate animation node)
+_dl_panel = box(0.452, 0.028, 1.664, at=(-0.240, 0.242, 0.966)) | bevel(sharp, 0.005, segs=1)
+_dl_border = [
+    box(0.39, 0.012, 0.026, at=(-0.240, 0.259, 1.76)),
+    box(0.39, 0.012, 0.026, at=(-0.240, 0.259, 0.17)),
+    box(0.026, 0.012, 1.58, at=(-0.422, 0.259, 0.966)),
+    box(0.026, 0.012, 1.58, at=(-0.058, 0.259, 0.966)),
+]
+_dl_louvers = [
+    box(0.28, 0.024, 0.014, at=(0, 0, 0)) | rot(26, 0, 0) | move((-0.240, 0.262, lz))
+    for lz in _louver_zs_top + _louver_zs_bot
+]
+_dl_hinge_knuckles = [
+    cyl(0.014, 0.072, segs=10, z0=hz, at=(-0.468, 0.248, 0.0))
+    for hz in [0.28, 0.93, 1.58]
+]
+door_hinge_l = (
+    _dl_panel | add(_dl_border) | add(_dl_louvers) | add(_dl_hinge_knuckles)
+    | mat("locker_door", color=door_grey, metallic=0.64, roughness=0.48)
+)
+
+# RIGHT HINGED DOOR (separate animation node)
+_dr_panel = box(0.452, 0.028, 1.664, at=(0.240, 0.242, 0.966)) | bevel(sharp, 0.005, segs=1)
+_dr_border = [
+    box(0.39, 0.012, 0.026, at=(0.240, 0.259, 1.76)),
+    box(0.39, 0.012, 0.026, at=(0.240, 0.259, 0.17)),
+    box(0.026, 0.012, 1.58, at=(0.058, 0.259, 0.966)),
+    box(0.026, 0.012, 1.58, at=(0.422, 0.259, 0.966)),
+]
+_dr_louvers = [
+    box(0.28, 0.024, 0.014, at=(0, 0, 0)) | rot(26, 0, 0) | move((0.240, 0.262, lz))
+    for lz in _louver_zs_top + _louver_zs_bot
+]
+_dr_hinge_knuckles = [
+    cyl(0.014, 0.072, segs=10, z0=hz, at=(0.468, 0.248, 0.0))
+    for hz in [0.28, 0.93, 1.58]
+]
+door_hinge_r = (
+    _dr_panel | add(_dr_border) | add(_dr_louvers) | add(_dr_hinge_knuckles)
+    | mat("locker_door", color=door_grey, metallic=0.64, roughness=0.48)
+)
+
+# Dark iron coat hanging rod inside both bays & center hinge pins
+_coat_rods = [
+    cyl(0.012, 0.45, segs=10, axis=x, at=(sx * 0.244, 0.0, 1.40))
+    for sx in [-1, 1]
+]
+_hinge_pins = [
+    cyl(0.009, 0.095, segs=8, z0=hz - 0.011, at=(sx * 0.468, 0.248, 0.0))
+    for sx in [-1, 1] for hz in [0.28, 0.93, 1.58]
+]
+locker_iron_trim = (
+    _coat_rods[0] | add(_coat_rods[1:]) | add(_hinge_pins)
+    | mat("dark_iron", color=dark_iron, metallic=0.78, roughness=0.42)
+)
+
+# Brass pulls, escutcheon lock plates & sailor name card frames
+_pull_l = tube([
+    (-0.085, 0.256, 0.92), (-0.085, 0.292, 0.92),
+    (-0.085, 0.292, 1.06), (-0.085, 0.256, 1.06)
+], r=0.009, segs=10)
+_pull_r = tube([
+    (0.085, 0.256, 0.92), (0.085, 0.292, 0.92),
+    (0.085, 0.292, 1.06), (0.085, 0.256, 1.06)
+], r=0.009, segs=10)
+_esc_l = box(0.042, 0.012, 0.19, at=(-0.085, 0.262, 0.99)) | bevel(sharp, 0.003, segs=1)
+_esc_r = box(0.042, 0.012, 0.19, at=(0.085, 0.262, 0.99)) | bevel(sharp, 0.003, segs=1)
+_card_l = box(0.11, 0.010, 0.042, at=(-0.240, 0.261, 1.44))
+_card_r = box(0.11, 0.010, 0.042, at=(0.240, 0.261, 1.44))
+
+brass_pulls = (
+    _pull_l | add(_pull_r) | add(_esc_l) | add(_esc_r) | add(_card_l) | add(_card_r)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+assert grounded(locker_cabinet, z=0.0)

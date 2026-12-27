@@ -1,0 +1,126 @@
+# IJN Yamato 46cm Vertical Shell Hoist Cage Tower
+# Grounded at z=0.0, open front facing -Y showing upright 46cm AP shell
+# Animation nodes: hoist_cage, hoist_sheave
+
+steel_dark  = (0.19, 0.22, 0.25)
+steel_mid   = (0.29, 0.33, 0.36)
+iron_dark   = (0.12, 0.14, 0.16)
+brass_col   = (0.76, 0.58, 0.25)
+copper_col  = (0.76, 0.42, 0.23)
+body_dark   = (0.14, 0.17, 0.20)
+cap_blue    = (0.13, 0.31, 0.62)
+nose_white  = (0.90, 0.90, 0.86)
+red_warn    = (0.64, 0.17, 0.13)
+
+# --- Bolted Steel Baseplate (grounded at z=0.0) ---
+_base_plate = box(1.36, 1.36, 0.065, at=(0.0, 0.0, 0.0325)) | bevel(sharp, 0.008, segs=1)
+_base_curbs = [
+    box(1.34, 0.08, 0.06, at=(0.0,  0.64, 0.09)),
+    box(1.34, 0.08, 0.06, at=(0.0, -0.64, 0.09)),
+    box(0.08, 1.34, 0.06, at=(-0.64, 0.0, 0.09)),
+    box(0.08, 1.34, 0.06, at=( 0.64, 0.0, 0.09)),
+]
+_anchor_bolts = [
+    cyl(0.022, 0.036, segs=6, z0=0.055, at=(sx * 0.56, sy * 0.56, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+hoist_base = _base_plate | add(_base_curbs) | add(_anchor_bolts) | mat("armor_belt_grey", color=steel_dark, metallic=0.72, roughness=0.48)
+
+# --- Lattice Steel Guide Tower (z=0.065 to z=3.08) ---
+_posts = [
+    box(0.11, 0.11, 3.04, at=(sx * 0.56, sy * 0.56, 1.58)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Horizontal collar rings (skip low front bar so shell enters cleanly)
+_ring_z = [1.05, 2.02, 2.98]
+_h_bars = (
+    [box(1.22, 0.08, 0.08, at=(0.0, 0.56, rz)) for rz in _ring_z]
+    + [box(0.08, 1.22, 0.08, at=(-0.56, 0.0, rz)) for rz in _ring_z]
+    + [box(0.08, 1.22, 0.08, at=( 0.56, 0.0, rz)) for rz in _ring_z]
+    + [box(1.22, 0.08, 0.08, at=(0.0, -0.56, 2.98))]
+)
+
+# X-bracing diagonals on left, right, and rear sides
+_bay_z = [(0.12, 1.05), (1.05, 2.02), (2.02, 2.98)]
+_diags = (
+    [tube([(-0.56, -0.56, p[0]), (-0.56,  0.56, p[1])], r=0.022, segs=8) for p in _bay_z]
+    + [tube([(-0.56,  0.56, p[0]), (-0.56, -0.56, p[1])], r=0.022, segs=8) for p in _bay_z]
+    + [tube([( 0.56, -0.56, p[0]), ( 0.56,  0.56, p[1])], r=0.022, segs=8) for p in _bay_z]
+    + [tube([( 0.56,  0.56, p[0]), ( 0.56, -0.56, p[1])], r=0.022, segs=8) for p in _bay_z]
+    + [tube([(-0.56,  0.56, p[0]), ( 0.56,  0.56, p[1])], r=0.022, segs=8) for p in _bay_z]
+    + [tube([( 0.56,  0.56, p[0]), (-0.56,  0.56, p[1])], r=0.022, segs=8) for p in _bay_z]
+)
+
+# Top pulley crossbeam frame
+_top_beam_l = box(0.14, 1.32, 0.16, at=(-0.56, 0.0, 3.12)) | bevel(sharp, 0.008, segs=1)
+_top_beam_r = box(0.14, 1.32, 0.16, at=( 0.56, 0.0, 3.12)) | bevel(sharp, 0.008, segs=1)
+_top_cross = box(1.26, 0.24, 0.16, at=(0.0, 0.0, 3.12)) | bevel(sharp, 0.008, segs=1)
+_sheave_brackets = [
+    box(0.055, 0.28, 0.28, at=(sx * 0.11, 0.0, 3.28))
+    for sx in [-1, 1]
+]
+hoist_tower = (
+    add(_posts) | add(_h_bars) | add(_diags)
+    | add(_top_beam_l) | add(_top_beam_r) | add(_top_cross) | add(_sheave_brackets)
+    | mat("kure_naval_grey", color=steel_mid, metallic=0.66, roughness=0.50)
+)
+
+# --- Top Hoist Sheave Wheel (animation node) ---
+_sheave_wheel = cyl(0.22, 0.075, segs=24, axis=x, at=(0.0, 0.0, 3.30))
+_sheave_hub = cyl(0.065, 0.28, segs=14, axis=x, at=(0.0, 0.0, 3.30))
+_cable = cyl(0.016, 0.90, segs=10, z0=2.32, at=(0.0, 0.0, 0.0))
+hoist_sheave = _sheave_wheel | add(_sheave_hub) | add(_cable) | mat("forged_iron", color=iron_dark, metallic=0.80, roughness=0.40)
+
+# --- Sliding Inner Hoist Cage (animation node) ---
+_cage_base = box(0.84, 0.84, 0.075, at=(0.0, 0.0, 0.14)) | bevel(sharp, 0.006, segs=1)
+_cage_cup = pipe(0.265, 0.236, 0.14, segs=32) | move(0.0, 0.0, 0.175)
+_cage_clamp = pipe(0.256, 0.234, 0.085, segs=32) | move(0.0, 0.0, 1.05)
+_cage_top = pipe(0.275, 0.238, 0.075, segs=32) | move(0.0, 0.0, 1.56)
+_cage_posts = [
+    cyl(0.028, 2.08, segs=12, z0=0.14, at=(sx * 0.36, sy * 0.36, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cage_yoke = box(0.80, 0.14, 0.09, at=(0.0, 0.0, 2.24)) | bevel(sharp, 0.006, segs=1)
+_cage_hook_eye = cyl(0.055, 0.07, segs=14, axis=x, at=(0.0, 0.0, 2.31))
+hoist_cage = (
+    _cage_base | add(_cage_cup) | add(_cage_clamp) | add(_cage_top)
+    | add(_cage_posts) | add(_cage_yoke) | add(_cage_hook_eye)
+    | mat("forecastle_steel", color=steel_dark, metallic=0.72, roughness=0.46)
+)
+
+# --- Upright 46cm Type 91 AP Shell Inside Cage ---
+_body_prof = [
+    (0.0, 0.18), (0.205, 0.18), (0.228, 0.265), (0.230, 1.105),
+    (0.232, 1.165), (0.228, 1.225), (0.0, 1.225)
+]
+shell_body = revolve(_body_prof, segs=36) | smooth(45) | mat("type91_body", color=body_dark, metallic=0.78, roughness=0.36)
+
+_copper_prof = [
+    (0.0, 0.32), (0.238, 0.32), (0.238, 0.375), (0.228, 0.380),
+    (0.228, 0.400), (0.238, 0.405), (0.238, 0.460), (0.0, 0.460)
+]
+shell_copper_band = revolve(_copper_prof, segs=36) | smooth(40) | mat("copper_band", color=copper_col, metallic=0.92, roughness=0.26)
+
+_blue_prof = [
+    (0.0, 1.215), (0.228, 1.215), (0.224, 1.315), (0.214, 1.415),
+    (0.197, 1.515), (0.172, 1.605), (0.152, 1.665), (0.0, 1.665)
+]
+shell_cap_blue = revolve(_blue_prof, segs=36) | smooth(45) | mat("type91_blue_cap", color=cap_blue, metallic=0.22, roughness=0.38)
+
+_white_prof = [
+    (0.0, 1.660), (0.152, 1.660), (0.126, 1.765), (0.098, 1.865),
+    (0.068, 1.965), (0.036, 2.055), (0.016, 2.105), (0.0, 2.105)
+]
+shell_nose_white = revolve(_white_prof, segs=36) | smooth(45) | mat("type91_white_nose", color=nose_white, metallic=0.10, roughness=0.42)
+
+shell_tip = cyl(0.018, 0.028, segs=16, z0=2.10, at=(0.0, 0.0, 0.0)) | mat("type91_tip", color=body_dark, metallic=0.80, roughness=0.34)
+
+# Brass interlock latches & red warning stencil plate
+_latches = [
+    box(0.055, 0.09, 0.045, at=(sx * 0.56, -0.61, 1.58))
+    for sx in [-1, 1]
+]
+hoist_brass = add(_latches) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.30)
+warning_plate = box(0.42, 0.016, 0.095, at=(0.0, -0.59, 2.98)) | mat("danger_red", color=red_warn, metallic=0.10, roughness=0.68)
+
+assert grounded(hoist_base, z=0.0), "hoist tower base must sit on z=0"

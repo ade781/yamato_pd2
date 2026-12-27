@@ -1,0 +1,98 @@
+# IJN Yamato Telegraph Operator Morse Key Table & Stool (~1.04m W x 0.96m D x 0.88m H)
+# Grounded at z=0.0, operator side (+Y)
+
+wood_col    = (0.44, 0.28, 0.16)
+wood_dark   = (0.30, 0.19, 0.11)
+dark_iron   = (0.12, 0.14, 0.16)
+brass_col   = (0.78, 0.60, 0.26)
+copper_col  = (0.74, 0.43, 0.24)
+paper_col   = (0.90, 0.87, 0.78)
+
+# Compact wooden telegraph table (centered at y = -0.18 so stool sits cleanly at +Y)
+_ty = -0.18
+_leg_xs = [-0.44, 0.44]
+_leg_ys = [_ty - 0.24, _ty + 0.24]
+_t_legs = [
+    box(0.056, 0.056, 0.71, at=(lx, ly, 0.355)) | bevel(sharp, 0.004, segs=1)
+    for lx in _leg_xs for ly in _leg_ys
+]
+# Lower H-stretcher rails
+_str_l = box(0.036, 0.46, 0.042, at=(-0.44, _ty, 0.18))
+_str_r = box(0.036, 0.46, 0.042, at=(0.44, _ty, 0.18))
+_str_c = box(0.88, 0.038, 0.042, at=(0.0, _ty, 0.18))
+# Table apron & single shallow central drawer
+_apron_b = box(0.86, 0.028, 0.11, at=(0.0, _ty - 0.23, 0.655))
+_apron_l = box(0.028, 0.46, 0.11, at=(-0.43, _ty, 0.655))
+_apron_r = box(0.028, 0.46, 0.11, at=(0.43, _ty, 0.655))
+_drawer = box(0.56, 0.44, 0.095, at=(0.0, _ty + 0.02, 0.655)) | bevel(sharp, 0.004, segs=1)
+# Beveled tabletop & low sea fiddle rails (anti-roll lip)
+_tabletop = box(1.02, 0.62, 0.042, at=(0.0, _ty, 0.731)) | bevel(sharp, 0.006, segs=1)
+_fiddle_b = box(1.02, 0.020, 0.036, at=(0.0, _ty - 0.30, 0.768))
+_fiddle_l = box(0.020, 0.60, 0.036, at=(-0.50, _ty, 0.768))
+_fiddle_r = box(0.020, 0.60, 0.036, at=(0.50, _ty, 0.768))
+# Sounder / junction box at back edge
+_sounder_box = box(0.24, 0.15, 0.095, at=(0.14, _ty - 0.17, 0.799)) | bevel(sharp, 0.004, segs=1)
+
+# Compact naval operator stool seated cleanly at +Y (grounded at z=0.0)
+_sy = 0.28
+_s_legs = [
+    box(0.036, 0.036, 0.47) | move(sx * 0.12, _sy + sy * 0.12, 0.235)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_s_ring = torus(0.168, 0.014, segs=24, rings=8) | move(0.0, _sy, 0.17)
+_s_seat = cyl(0.185, 0.042, segs=24, z0=0.465, at=(0.0, _sy, 0.0)) | bevel(top_rim, 0.008, segs=2)
+
+table_wood = (
+    _t_legs[0] | add(_t_legs[1:]) | add(_str_l) | add(_str_r) | add(_str_c)
+    | add(_apron_b) | add(_apron_l) | add(_apron_r) | add(_drawer)
+    | add(_tabletop) | add(_fiddle_b) | add(_fiddle_l) | add(_fiddle_r)
+    | add(_sounder_box)
+    | add(_s_legs) | add(_s_ring) | add(_s_seat)
+    | mat("teak_deck_wood", color=wood_col, metallic=0.04, roughness=0.58)
+)
+
+# Dark ebonite/bakelite Morse key base, finger knob & headphones earcups
+_mk_x = 0.22
+_mk_y = _ty + 0.12
+_mk_base = box(0.11, 0.20, 0.024, at=(_mk_x, _mk_y, 0.764)) | bevel(sharp, 0.003, segs=1)
+_mk_knob = cyl(0.026, 0.016, segs=16, z0=0.808, at=(_mk_x, _mk_y + 0.068, 0.0)) | bevel(top_rim, 0.004, segs=1)
+_mk_skirt = cyl(0.034, 0.008, segs=16, z0=0.802, at=(_mk_x, _mk_y + 0.068, 0.0))
+# Headphones hanging on right apron hook (+X side)
+_hp_x = 0.505
+_hp_y = _ty + 0.02
+_hp_band = torus(0.088, 0.010, segs=20, rings=8) | rot(0, 90, 0) | move(_hp_x, _hp_y, 0.58)
+_hp_cup_l = cyl(0.040, 0.028, segs=18, axis=x, at=(_hp_x, _hp_y - 0.052, 0.52))
+_hp_cup_r = cyl(0.040, 0.028, segs=18, axis=x, at=(_hp_x, _hp_y + 0.052, 0.52))
+_pencil = cyl(0.005, 0.16, segs=8, axis=y) | rot(0, 0, 18) | move(-0.14, _ty + 0.08, 0.762)
+bakelite_parts = (
+    _mk_base | add(_mk_knob) | add(_mk_skirt)
+    | add(_hp_band) | add(_hp_cup_l) | add(_hp_cup_r) | add(_pencil)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.18, roughness=0.40)
+)
+
+# Brass Morse key lever assembly, drawer pull, headphone hook, corner leg ferrules & binding posts
+_mk_pivot_l = box(0.018, 0.022, 0.036, at=(_mk_x - 0.024, _mk_y - 0.015, 0.794))
+_mk_pivot_r = box(0.018, 0.022, 0.036, at=(_mk_x + 0.024, _mk_y - 0.015, 0.794))
+_mk_lever = box(0.016, 0.145, 0.014, at=(_mk_x, _mk_y + 0.005, 0.802))
+_mk_screw_b = cyl(0.011, 0.026, segs=10, z0=0.792, at=(_mk_x, _mk_y - 0.055, 0.0))
+_mk_screw_f = cyl(0.010, 0.022, segs=10, z0=0.776, at=(_mk_x, _mk_y + 0.035, 0.0))
+_pull = box(0.085, 0.024, 0.024, at=(0.0, _ty + 0.252, 0.655))
+_hp_hook = tube([(0.44, _hp_y, 0.67), (0.505, _hp_y, 0.67), (0.505, _hp_y, 0.64)], r=0.008, segs=10)
+_posts = [cyl(0.009, 0.026, segs=10, z0=0.845, at=(0.08 + i * 0.06, _ty - 0.17, 0.0)) for i in range(3)]
+_ferrules = [box(0.062, 0.062, 0.032, at=(lx, ly, 0.016)) for lx in _leg_xs for ly in _leg_ys]
+brass_parts = (
+    _mk_pivot_l | add(_mk_pivot_r) | add(_mk_lever)
+    | add(_mk_screw_b) | add(_mk_screw_f)
+    | add(_pull) | add(_hp_hook) | add(_posts) | add(_ferrules)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+)
+
+# Copper lead wires connecting Morse key to sounder box
+_wire_1 = tube([(_mk_x - 0.02, _mk_y - 0.095, 0.758), (_mk_x - 0.06, _ty - 0.04, 0.758), (0.14, _ty - 0.10, 0.768)], r=0.005, segs=8)
+_wire_2 = tube([(_mk_x + 0.02, _mk_y - 0.095, 0.758), (0.20, _ty - 0.04, 0.758), (0.20, _ty - 0.10, 0.768)], r=0.005, segs=8)
+copper_wires = _wire_1 | add(_wire_2) | mat("copper_leads", color=copper_col, metallic=0.86, roughness=0.30)
+
+# Cream telegraph log sheet pad on left side of tabletop
+log_sheet = box(0.26, 0.32, 0.010, at=(-0.22, _ty + 0.05, 0.757)) | mat("log_paper", color=paper_col, metallic=0.02, roughness=0.82)
+
+assert grounded(table_wood, z=0.0), "morse_key_table_unit must sit on z=0"

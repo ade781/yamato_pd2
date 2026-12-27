@@ -1,0 +1,85 @@
+# Clustered Vertical Bundle of 4 Brass Warship Voice Pipes (~0.58m x 0.50m x 1.88m)
+# Grounded at z=0.0, flared mouthpiece bells facing +Y
+
+grey_col  = (0.28, 0.32, 0.35)
+iron_col  = (0.14, 0.15, 0.17)
+brass_col = (0.78, 0.60, 0.25)
+gold_col  = (0.86, 0.70, 0.30)
+
+# Heavy bolted steel deck mounting flange grounded at z=0.0
+_flange_disk = cyl(0.27, 0.052, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=2)
+_flange_step = cyl(0.20, 0.045, segs=28, z0=0.045) | bevel(top_rim, 0.008, segs=1)
+_flange_bolts = [
+    cyl(0.015, 0.025, segs=6, z0=0.048, at=(0.232 * cos(i * pi / 4), 0.232 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+# Two bolted clamping collar brackets along vertical bundle
+_clamp_lo = box(0.34, 0.26, 0.055, at=(0.0, -0.02, 0.54)) | bevel(sharp, 0.008, segs=1)
+_clamp_hi = box(0.34, 0.26, 0.055, at=(0.0, -0.02, 1.06)) | bevel(sharp, 0.008, segs=1)
+_clamp_bolts = [
+    cyl(0.011, 0.028, segs=6, axis=y, at=(sx * 0.13, 0.118, zc))
+    for sx in [-1, 1]
+    for zc in [0.54, 1.06]
+]
+deck_mount = _flange_disk | add(_flange_step) | add(_flange_bolts) | add(_clamp_lo) | add(_clamp_hi) | add(_clamp_bolts) | mat("kure_naval_grey", color=grey_col, metallic=0.62, roughness=0.50)
+
+# Helper pipe positions (x, y, top_z)
+_p1_x = -0.105; _p1_y = -0.075; _p1_z = 1.40
+_p2_x =  0.105; _p2_y = -0.075; _p2_z = 1.54
+_p3_x = -0.095; _p3_y =  0.045; _p3_z = 1.68
+_p4_x =  0.095; _p4_y =  0.045; _p4_z = 1.80
+
+# Vertical brass tubes + flared forward-facing (+Y) elbow & mouthpiece bells
+_tubes = [
+    cyl(0.036, _p1_z - 0.04, segs=20, z0=0.04, at=(_p1_x, _p1_y, 0.0)),
+    cyl(0.036, _p2_z - 0.04, segs=20, z0=0.04, at=(_p2_x, _p2_y, 0.0)),
+    cyl(0.036, _p3_z - 0.04, segs=20, z0=0.04, at=(_p3_x, _p3_y, 0.0)),
+    cyl(0.036, _p4_z - 0.04, segs=20, z0=0.04, at=(_p4_x, _p4_y, 0.0)),
+]
+_elbows = [
+    sphere(0.042, segs=16, rings=10, at=(_p1_x, _p1_y, _p1_z)),
+    sphere(0.042, segs=16, rings=10, at=(_p2_x, _p2_y, _p2_z)),
+    sphere(0.042, segs=16, rings=10, at=(_p3_x, _p3_y, _p3_z)),
+    sphere(0.042, segs=16, rings=10, at=(_p4_x, _p4_y, _p4_z)),
+]
+_necks = [
+    cyl(0.035, 0.14, segs=20, axis=y, at=(_p1_x, _p1_y + 0.07, _p1_z)),
+    cyl(0.035, 0.14, segs=20, axis=y, at=(_p2_x, _p2_y + 0.07, _p2_z)),
+    cyl(0.035, 0.14, segs=20, axis=y, at=(_p3_x, _p3_y + 0.07, _p3_z)),
+    cyl(0.035, 0.14, segs=20, axis=y, at=(_p4_x, _p4_y + 0.07, _p4_z)),
+]
+# Flared mouthpiece bells using hollow revolve profile
+_bell_raw = revolve([
+    (0.0, 0.0), (0.040, 0.0), (0.048, 0.035), (0.068, 0.075),
+    (0.088, 0.105), (0.092, 0.118), (0.076, 0.118), (0.060, 0.082),
+    (0.038, 0.040), (0.0, 0.040)
+], segs=24) | rot(-90, 0, 0)
+_bells = [
+    _bell_raw | move(_p1_x, _p1_y + 0.12, _p1_z),
+    _bell_raw | move(_p2_x, _p2_y + 0.12, _p2_z),
+    _bell_raw | move(_p3_x, _p3_y + 0.12, _p3_z),
+    _bell_raw | move(_p4_x, _p4_y + 0.12, _p4_z),
+]
+# Flared reinforcement collar rings at deck entry & mid bundle
+_collars = [
+    cyl(0.048, 0.032, segs=18, z0=0.075, at=(px, py, 0.0))
+    for px, py in [(_p1_x, _p1_y), (_p2_x, _p2_y), (_p3_x, _p3_y), (_p4_x, _p4_y)]
+]
+voice_pipes = _tubes[0] | add(_tubes[1]) | add(_tubes[2]) | add(_tubes[3]) | add(_elbows) | add(_necks) | add(_bells) | add(_collars) | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.26)
+
+# Hinged brass shutoff flaps & station label plates
+_flaps = [
+    cyl(0.082, 0.016, segs=22, axis=y, at=(0.0, 0.0, 0.0)) | rot(-18, 0, 0) | move(px, py + 0.245, pz + 0.015)
+    for px, py, pz in [(_p1_x, _p1_y, _p1_z), (_p2_x, _p2_y, _p2_z), (_p3_x, _p3_y, _p3_z), (_p4_x, _p4_y, _p4_z)]
+]
+_hinges = [
+    box(0.038, 0.030, 0.028, at=(px, py + 0.228, pz + 0.095))
+    for px, py, pz in [(_p1_x, _p1_y, _p1_z), (_p2_x, _p2_y, _p2_z), (_p3_x, _p3_y, _p3_z), (_p4_x, _p4_y, _p4_z)]
+]
+_labels = [
+    box(0.084, 0.016, 0.044, at=(px, py + 0.042, pz - 0.14)) | bevel(sharp, 0.003, segs=1)
+    for px, py, pz in [(_p1_x, _p1_y, _p1_z), (_p2_x, _p2_y, _p2_z), (_p3_x, _p3_y, _p3_z), (_p4_x, _p4_y, _p4_z)]
+]
+shutoff_flaps = _flaps[0] | add(_flaps[1]) | add(_flaps[2]) | add(_flaps[3]) | add(_hinges) | add(_labels) | mat("imperial_gold", color=gold_col, metallic=0.90, roughness=0.22)
+
+assert grounded(deck_mount, z=0.0), "turret_voice_pipe_bundle base must sit on z=0"

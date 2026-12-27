@@ -1,0 +1,75 @@
+# Precision Naval Shell Caliper Inspection Stand (~0.84m x 0.78m x 1.56m)
+# Grounded at z=0.0, front gauge/plumb display +Y
+
+iron_col  = (0.21, 0.23, 0.26)
+grey_col  = (0.29, 0.33, 0.36)
+brass_col = (0.78, 0.60, 0.26)
+gold_col  = (0.88, 0.72, 0.32)
+glass_col = (0.15, 0.32, 0.40)
+
+# Heavy cast iron stepped base plate grounded at z=0.0
+_pads = [
+    cyl(0.068, 0.028, segs=18, z0=0.0, at=(sx * 0.34, sy * 0.30, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_base_slab = box(0.84, 0.76, 0.065, at=(0.0, 0.0, 0.058)) | bevel(top_rim, 0.012, segs=2)
+_base_riser = box(0.68, 0.56, 0.048, at=(0.0, 0.0, 0.105)) | bevel(top_rim, 0.010, segs=1)
+_anchor_bolts = [
+    cyl(0.018, 0.028, segs=6, z0=0.088, at=(sx * 0.36, sy * 0.32, 0.0))
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+# Column sockets & precision vertical guide frame
+_sock_l = cyl(0.058, 0.12, segs=22, z0=0.11, at=(-0.31, -0.06, 0.0))
+_sock_r = cyl(0.058, 0.12, segs=22, z0=0.11, at=(0.31, -0.06, 0.0))
+_col_l = cyl(0.032, 1.32, segs=22, z0=0.16, at=(-0.31, -0.06, 0.0))
+_col_r = cyl(0.032, 1.32, segs=22, z0=0.16, at=(0.31, -0.06, 0.0))
+_crosshead = box(0.76, 0.14, 0.088, at=(0.0, -0.06, 1.46)) | bevel(sharp, 0.012, segs=2)
+_top_caps = [
+    cyl(0.042, 0.042, segs=18, z0=1.50, at=(sx * 0.31, -0.06, 0.0)) | bevel(top_rim, 0.008, segs=1)
+    for sx in [-1, 1]
+]
+cast_frame = _pads[0] | add(_pads[1]) | add(_pads[2]) | add(_pads[3]) | add(_base_slab) | add(_base_riser) | add(_anchor_bolts) | add(_sock_l) | add(_sock_r) | add(_col_l) | add(_col_r) | add(_crosshead) | add(_top_caps) | mat("forged_anchor_iron", color=iron_col, metallic=0.72, roughness=0.46)
+
+# Clamping brackets & caliper slide arms
+_ring_collar_l = cyl(0.052, 0.085, segs=20, z0=0.64, at=(-0.31, -0.06, 0.0))
+_ring_collar_r = cyl(0.052, 0.085, segs=20, z0=0.64, at=(0.31, -0.06, 0.0))
+_ring_arm_l = box(0.11, 0.058, 0.052, at=(-0.27, 0.0, 0.68))
+_ring_arm_r = box(0.11, 0.058, 0.052, at=(0.27, 0.0, 0.68))
+_cal_collar = cyl(0.052, 0.080, segs=20, z0=1.04, at=(0.31, -0.06, 0.0))
+_cal_beam = box(0.38, 0.045, 0.048, at=(0.14, 0.02, 1.08)) | bevel(sharp, 0.006, segs=1)
+_cal_jaw = box(0.032, 0.045, 0.14, at=(-0.03, 0.02, 1.02))
+_plumb_arm = box(0.062, 0.22, 0.048, at=(0.0, 0.05, 1.46))
+brackets = _ring_collar_l | add(_ring_collar_r) | add(_ring_arm_l) | add(_ring_arm_r) | add(_cal_collar) | add(_cal_beam) | add(_cal_jaw) | add(_plumb_arm) | mat("kure_naval_grey", color=grey_col, metallic=0.66, roughness=0.40)
+
+# Prominent 46cm Brass Bore Ring Gauge suspended horizontally at z=0.68
+_bore_ring = revolve([
+    (0.225, 0.645), (0.285, 0.645), (0.285, 0.715), (0.225, 0.715), (0.225, 0.645)
+], segs=40)
+_ring_handle_l = cyl(0.018, 0.11, segs=16, axis=x, at=(-0.335, 0.0, 0.68))
+_ring_handle_r = cyl(0.018, 0.11, segs=16, axis=x, at=(0.335, 0.0, 0.68))
+_ring_lugs = [
+    box(0.042, 0.032, 0.078, at=(0.0, 0.29, 0.68)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+# Base centering target disk & conical plumb bob hanging on thin rod from top bracket
+_target_disk = cyl(0.14, 0.020, segs=32, z0=0.128, at=(0.0, 0.10, 0.0))
+_plumb_rod = cyl(0.006, 1.08, segs=10, z0=0.38, at=(0.0, 0.10, 0.0))
+_plumb_bob = revolve([
+    (0.0, 0.24), (0.044, 0.36), (0.038, 0.40), (0.0, 0.40)
+], segs=22) | move(0.0, 0.10, 0.0)
+# Brass dial indicator bezel on caliper beam
+_dial_case = cyl(0.064, 0.040, segs=24, axis=y, at=(0.14, 0.055, 1.08))
+brass_gauge = _bore_ring | add(_ring_handle_l) | add(_ring_handle_r) | add(_ring_lugs) | add(_target_disk) | add(_plumb_rod) | add(_plumb_bob) | add(_dial_case) | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.25)
+
+# Fine gold calibration ring & plumb tip cap
+_target_ring = torus(0.095, 0.008, segs=28, rings=8) | move(0.0, 0.10, 0.148)
+_plumb_collar = cyl(0.046, 0.018, segs=20, z0=0.385, at=(0.0, 0.10, 0.0))
+gold_trim = _target_ring | add(_plumb_collar) | mat("imperial_gold", color=gold_col, metallic=0.92, roughness=0.20)
+
+# Dial glass face
+_dial_glass = cyl(0.054, 0.016, segs=22, axis=y, at=(0.14, 0.072, 1.08))
+dial_glass = _dial_glass | mat("bridge_glass_dark", color=glass_col, metallic=0.22, roughness=0.06)
+
+assert grounded(cast_frame, z=0.0), "shell_inspection_gauge base must sit on z=0"

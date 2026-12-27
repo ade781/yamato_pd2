@@ -1,0 +1,148 @@
+# IJN Yamato Officer Cabin Writing Desk (1.46m x 0.74m x 0.88m)
+# Z-up, +Y forward (drawers & knee-hole face +Y), grounded at z=0.0
+
+mahogany     = (0.28, 0.13, 0.07)
+mahogany_dk  = (0.20, 0.09, 0.05)
+mahogany_lt  = (0.34, 0.16, 0.09)
+naval_brass  = (0.78, 0.59, 0.25)
+blotter_grn  = (0.11, 0.21, 0.15)
+dark_iron    = (0.14, 0.15, 0.17)
+
+# Grounded plinth kickbases for left & right pedestals (z=0.0..0.07)
+_plinth_l = box(0.45, 0.67, 0.07, at=(-0.47, 0.0, 0.035)) | bevel(sharp, 0.005, segs=1)
+_plinth_r = box(0.45, 0.67, 0.07, at=(0.47, 0.0, 0.035)) | bevel(sharp, 0.005, segs=1)
+_plinth_trim_l = box(0.465, 0.685, 0.018, at=(-0.47, 0.0, 0.074))
+_plinth_trim_r = box(0.465, 0.685, 0.018, at=(0.47, 0.0, 0.074))
+
+# Twin drawer pedestal carcasses
+_ped_l = box(0.42, 0.64, 0.64, at=(-0.47, 0.0, 0.40)) | bevel(sharp, 0.006, segs=1)
+_ped_r = box(0.42, 0.64, 0.64, at=(0.47, 0.0, 0.40)) | bevel(sharp, 0.006, segs=1)
+
+# Recessed modesty back panel between pedestals (-Y side)
+_modesty = box(0.56, 0.038, 0.56, at=(0.0, -0.26, 0.41))
+_modesty_frame = [
+    box(0.52, 0.016, 0.032, at=(0.0, -0.282, 0.63)),
+    box(0.52, 0.016, 0.032, at=(0.0, -0.282, 0.19)),
+    box(0.032, 0.016, 0.42, at=(-0.23, -0.282, 0.41)),
+    box(0.032, 0.016, 0.42, at=(0.23, -0.282, 0.41)),
+]
+
+# Outer side raised panel moldings (+X and -X faces)
+_side_panels = [
+    box(0.016, 0.48, 0.46, at=(-0.686, 0.0, 0.41)),
+    box(0.016, 0.48, 0.46, at=(0.686, 0.0, 0.41)),
+]
+# Back pedestal moldings (-Y faces)
+_back_panels = [
+    box(0.30, 0.016, 0.46, at=(-0.47, -0.326, 0.41)),
+    box(0.30, 0.016, 0.46, at=(0.47, -0.326, 0.41)),
+]
+
+# Center knee-hole apron box (under top)
+_apron_mid = box(0.54, 0.63, 0.12, at=(0.0, -0.005, 0.66))
+
+# Overhanging mahogany tabletop & stepped under-molding
+_under_lip = box(1.41, 0.70, 0.022, at=(0.0, 0.0, 0.728))
+_table_top = box(1.46, 0.74, 0.042, at=(0.0, 0.0, 0.758)) | bevel(sharp, 0.007, segs=1)
+
+# Back low wooden gallery riser (-Y edge)
+_back_riser = box(1.40, 0.026, 0.032, at=(0.0, -0.345, 0.793))
+
+desk_body = (
+    _plinth_l | add(_plinth_r) | add(_plinth_trim_l) | add(_plinth_trim_r)
+    | add(_ped_l) | add(_ped_r) | add(_modesty) | add(_modesty_frame)
+    | add(_side_panels) | add(_back_panels) | add(_apron_mid)
+    | add(_under_lip) | add(_table_top) | add(_back_riser)
+    | mat("mahogany_wood", color=mahogany, metallic=0.05, roughness=0.42)
+)
+
+# Dark mahogany base shoes / recessed trim bands
+_shoe_l = box(0.435, 0.655, 0.022, at=(-0.47, 0.0, 0.011))
+_shoe_r = box(0.435, 0.655, 0.022, at=(0.47, 0.0, 0.011))
+_back_trim_bot = box(0.54, 0.028, 0.04, at=(0.0, -0.26, 0.14))
+desk_trim = _shoe_l | add(_shoe_r) | add(_back_trim_bot) | mat("mahogany_dark", color=mahogany_dk, metallic=0.05, roughness=0.50)
+
+# Graduated drawer fronts facing +Y (3 per pedestal + 1 wide center)
+_drawer_specs = [
+    # (cx, z_center, w, h)
+    (-0.47, 0.635, 0.36, 0.125),
+    (-0.47, 0.455, 0.36, 0.185),
+    (-0.47, 0.230, 0.36, 0.215),
+    ( 0.47, 0.635, 0.36, 0.125),
+    ( 0.47, 0.455, 0.36, 0.185),
+    ( 0.47, 0.230, 0.36, 0.215),
+    ( 0.00, 0.655, 0.49, 0.105),
+]
+_drawers = [
+    box(dw, 0.026, dh, at=(cx, 0.326, cz)) | bevel(sharp, 0.005, segs=1)
+    for (cx, cz, dw, dh) in _drawer_specs
+]
+desk_drawers = union(_drawers) | mat("mahogany_drawer", color=mahogany_lt, metallic=0.05, roughness=0.38)
+
+# Recessed green leather writing blotter inlaid on top (z=0.779)
+writing_blotter = box(0.84, 0.48, 0.008, at=(0.0, 0.04, 0.779)) | bevel(sharp, 0.002, segs=1) | mat("blotter_leather", color=blotter_grn, metallic=0.04, roughness=0.78)
+
+# Brass hardware: drawer pulls, keyhole escutcheons, sea-fiddle top rail, corner guards, inkwell
+_ped_pull_pts = [
+    (-0.47, 0.635), (-0.47, 0.455), (-0.47, 0.230),
+    ( 0.47, 0.635), ( 0.47, 0.455), ( 0.47, 0.230),
+    (-0.14, 0.655), ( 0.14, 0.655),
+]
+_pulls = [
+    box(0.092, 0.010, 0.028, at=(px, 0.343, pz)) for (px, pz) in _ped_pull_pts
+] + [
+    box(0.070, 0.022, 0.012, at=(px, 0.354, pz - 0.002)) for (px, pz) in _ped_pull_pts
+]
+
+# Keyhole escutcheons on top 3 drawers
+_escutcheons = [
+    cyl(0.011, 0.008, segs=12, axis=y, at=(kx, 0.341, kz))
+    for (kx, kz) in [(-0.47, 0.672), (0.47, 0.672), (0.0, 0.685)]
+]
+
+# Blotter brass edge trim strips
+_blotter_trim = [
+    box(0.858, 0.010, 0.010, at=(0.0, 0.285, 0.779)),
+    box(0.858, 0.010, 0.010, at=(0.0, -0.205, 0.779)),
+    box(0.010, 0.498, 0.010, at=(-0.425, 0.04, 0.779)),
+    box(0.010, 0.498, 0.010, at=(0.425, 0.04, 0.779)),
+]
+
+# Naval brass sea-fiddle rail around back (-Y) and sides (±X)
+_rail_path = [
+    (-0.70, 0.02, 0.852), (-0.70, -0.34, 0.852), (0.70, -0.34, 0.852), (0.70, 0.02, 0.852)
+]
+_top_rail = tube(_rail_path, r=0.010, segs=12)
+_post_pts = [
+    (-0.70, 0.02), (-0.70, -0.18), (-0.70, -0.34),
+    (-0.35, -0.34), (0.0, -0.34), (0.35, -0.34),
+    (0.70, -0.34), (0.70, -0.18), (0.70, 0.02)
+]
+_rail_posts = [cyl(0.011, 0.082, segs=10, z0=0.774, at=(px, py, 0.0)) for (px, py) in _post_pts]
+_rail_caps = [sphere(0.014, segs=10, rings=8, at=(px, py, 0.856)) for (px, py) in [(-0.70, 0.02), (0.70, 0.02)]]
+
+# Corner brass protector caps on tabletop front corners
+_corner_caps = [
+    box(0.045, 0.045, 0.046, at=(sx * 0.712, 0.352, 0.758)) for sx in [-1, 1]
+]
+
+# Small brass inkwell stand grounded on back-right corner of desktop (z=0.779)
+_ink_base = box(0.11, 0.075, 0.014, at=(0.51, -0.18, 0.786)) | bevel(sharp, 0.002, segs=1)
+_ink_pot = cyl(0.020, 0.032, segs=14, z0=0.793, at=(0.51, -0.18, 0.0))
+_ink_cap = cyl(0.016, 0.012, segs=14, z0=0.825, at=(0.51, -0.18, 0.0))
+
+hardware_brass = (
+    _top_rail | add(_rail_posts) | add(_rail_caps)
+    | add(_pulls) | add(_escutcheons) | add(_blotter_trim)
+    | add(_corner_caps) | add(_ink_base) | add(_ink_pot) | add(_ink_cap)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)
+)
+
+# Dark iron floor leveling glides tucked flush under plinth corners
+_glides = [
+    cyl(0.018, 0.010, segs=10, z0=0.0, at=(gx, gy, 0.0))
+    for gx in [-0.66, -0.28, 0.28, 0.66] for gy in [-0.30, 0.30]
+]
+desk_glides = union(_glides) | mat("dark_iron", color=dark_iron, metallic=0.70, roughness=0.52)
+
+assert grounded(desk_body, z=0.0), "officer_desk_cabinet must sit on z=0"

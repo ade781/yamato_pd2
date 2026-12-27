@@ -1,0 +1,85 @@
+# Classic Brass Bridge Chadburn Engine Order Telegraph Pedestal (~1.18m tall)
+# Grounded at z=0.0, +Y forward (ahead), -Y astern, dial faces along +-X
+
+brass_col  = (0.76, 0.59, 0.25)
+teak_col   = (0.34, 0.20, 0.11)
+cream_col  = (0.90, 0.87, 0.78)
+iron_col   = (0.14, 0.16, 0.18)
+glass_col  = (0.12, 0.17, 0.22)
+
+# Grounded bolted circular base flange (z=0.0)
+_base_disk = cyl(0.22, 0.045, segs=32, z0=0.0) | bevel(top_rim, 0.008, segs=2)
+_base_step = cyl(0.165, 0.040, segs=32, z0=0.038) | bevel(top_rim, 0.008, segs=2)
+_base_bolts = [
+    cyl(0.013, 0.022, segs=6, z0=0.038, at=(0.19 * cos(i * pi / 4), 0.19 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Molded tapered brass pedestal column (revolve)
+_col_body = revolve([
+    (0.0, 0.070), (0.135, 0.070), (0.120, 0.125), (0.088, 0.175),
+    (0.076, 0.240), (0.072, 0.440), (0.095, 0.460), (0.095, 0.500),
+    (0.070, 0.520), (0.062, 0.720), (0.082, 0.760), (0.092, 0.810),
+    (0.0, 0.810)
+], segs=32)
+_col_ribs = [
+    box(0.018, 0.032, 0.085, at=(0.11, 0.0, 0.11)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_cable_box = box(0.075, 0.070, 0.11, at=(0.0, -0.072, 0.31)) | bevel(sharp, 0.006, segs=1)
+_top_cradle = box(0.16, 0.18, 0.065, at=(0.0, 0.0, 0.82)) | bevel(sharp, 0.010, segs=2)
+pedestal = _col_body | add(_col_ribs) | add(_cable_box) | add(_top_cradle) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Double-sided cylindrical brass drum head (centered at z=0.99, axis X)
+_drum_core = cyl(0.185, 0.140, segs=36, axis=x, at=(0.0, 0.0, 0.99))
+_bezel_l = torus(0.178, 0.020, segs=36, rings=12) | rot(0, 90, 0) | move(-0.074, 0.0, 0.99)
+_bezel_r = torus(0.178, 0.020, segs=36, rings=12) | rot(0, 90, 0) | move(0.074, 0.0, 0.99)
+_rim_band = cyl(0.193, 0.032, segs=36, axis=x, at=(0.0, 0.0, 0.99))
+# Protective brass top arch over lever slot
+_arch_l = cyl(0.012, 0.12, segs=10, axis=x, at=(0.0, 0.165, 1.07))
+_arch_r = cyl(0.012, 0.12, segs=10, axis=x, at=(0.0, -0.165, 1.07))
+_side_boss_l = cyl(0.026, 0.038, segs=16, axis=x, at=(-0.095, 0.0, 0.99))
+_side_boss_r = cyl(0.026, 0.038, segs=16, axis=x, at=(0.095, 0.0, 0.99))
+_bezel_bolts = [
+    cyl(0.006, 0.014, segs=6, axis=x, at=(0.088, 0.178 * cos(i * pi / 6), 0.99 + 0.178 * sin(i * pi / 6)))
+    for i in range(12)
+] + [
+    cyl(0.006, 0.014, segs=6, axis=x, at=(-0.088, 0.178 * cos(i * pi / 6), 0.99 + 0.178 * sin(i * pi / 6)))
+    for i in range(12)
+]
+telegraph_drum = _drum_core | add(_bezel_l) | add(_bezel_r) | add(_rim_band) | add(_arch_l) | add(_arch_r) | add(_side_boss_l) | add(_side_boss_r) | add(_bezel_bolts) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Double-sided cream enamel dials
+_dial_l = cyl(0.164, 0.012, segs=32, axis=x, at=(-0.072, 0.0, 0.99))
+_dial_r = cyl(0.164, 0.012, segs=32, axis=x, at=(0.072, 0.0, 0.99))
+dials_cream = _dial_l | add(_dial_r) | mat("cream_enamel", color=cream_col, metallic=0.0, roughness=0.35)
+
+# Raised dark dial order ticks and center pointer indicators
+_ticks_l = [
+    box(0.008, 0.028, 0.010, at=(0.0, 0.125, 0.0)) | rot(i * 30, 0, 0) | move(-0.079, 0.0, 0.99)
+    for i in range(12)
+]
+_ticks_r = [
+    box(0.008, 0.028, 0.010, at=(0.0, 0.125, 0.0)) | rot(i * 30, 0, 0) | move(0.079, 0.0, 0.99)
+    for i in range(12)
+]
+_ptr_l = box(0.008, 0.014, 0.115, at=(0.0, 0.0, 0.048)) | rot(22, 0, 0) | move(-0.081, 0.0, 0.99)
+_ptr_r = box(0.008, 0.014, 0.115, at=(0.0, 0.0, 0.048)) | rot(22, 0, 0) | move(0.081, 0.0, 0.99)
+dial_markings = _ticks_l | add(_ticks_r) | add(_ptr_l) | add(_ptr_r) | mat("forged_anchor_iron", color=iron_col, metallic=0.65, roughness=0.45)
+
+# Separate animation node: dial_lever (twin brass arms + wooden handles)
+_arm_l = box(0.018, 0.032, 0.30, at=(-0.105, 0.0, 0.145)) | bevel(sharp, 0.004, segs=1) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_arm_r = box(0.018, 0.032, 0.30, at=(0.105, 0.0, 0.145)) | bevel(sharp, 0.004, segs=1) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_arm_cross = cyl(0.012, 0.24, segs=14, axis=x, at=(0.0, 0.0, 0.295)) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_grip_l = cyl(0.022, 0.088, segs=16, axis=x, at=(-0.155, 0.0, 0.295)) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_grip_r = cyl(0.022, 0.088, segs=16, axis=x, at=(0.155, 0.0, 0.295)) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_cap_l = cyl(0.024, 0.014, segs=16, axis=x, at=(-0.202, 0.0, 0.295)) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_cap_r = cyl(0.024, 0.014, segs=16, axis=x, at=(0.202, 0.0, 0.295)) | rot(22, 0, 0) | move(0.0, 0.0, 0.99)
+_axle = cyl(0.018, 0.24, segs=16, axis=x, at=(0.0, 0.0, 0.99))
+dial_lever = _arm_l | add(_arm_r) | add(_arm_cross) | add(_grip_l) | add(_grip_r) | add(_cap_l) | add(_cap_r) | add(_axle) | mat("teak_deck_wood", color=teak_col, metallic=0.15, roughness=0.42)
+
+# Subtle recessed dial face rim — omit opaque dark glass cover so cream dial & ticks stay crisp
+# (no dial_glass occlusion)
+
+assert grounded(base_flange, z=0.0), "telegraph base must sit on z=0.0"

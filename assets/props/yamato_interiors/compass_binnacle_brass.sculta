@@ -1,0 +1,80 @@
+# Iconic Brass Magnetic Compass Binnacle Stand (~1.42m tall)
+# Grounded at z=0.0, +Y forward, reading window faces -Y (operator side)
+
+brass_col  = (0.76, 0.58, 0.24)
+teak_col   = (0.34, 0.20, 0.11)
+iron_col   = (0.14, 0.16, 0.18)
+glass_col  = (0.10, 0.16, 0.21)
+port_red   = (0.62, 0.14, 0.12)
+stbd_green = (0.14, 0.42, 0.22)
+
+# Grounded bolted flange base (z=0.0)
+_base_disk = cyl(0.29, 0.050, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=2)
+_base_ring = cyl(0.235, 0.035, segs=32, z0=0.044) | bevel(top_rim, 0.008, segs=2)
+_base_bolts = [
+    cyl(0.014, 0.024, segs=6, z0=0.044, at=(0.258 * cos(i * pi / 4), 0.258 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.08, 0.024, 0.12, at=(0.19, 0.0, 0.095)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_ring) | add(_base_bolts) | add(_gussets) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Contoured teak wood binnacle column
+_wood_col = revolve([
+    (0.0, 0.072), (0.205, 0.072), (0.185, 0.160), (0.155, 0.260),
+    (0.140, 0.460), (0.132, 0.720), (0.155, 0.850), (0.175, 0.940),
+    (0.0, 0.940)
+], segs=32)
+_door_panel = box(0.14, 0.030, 0.30, at=(0.0, -0.135, 0.48)) | bevel(sharp, 0.006, segs=1)
+pedestal_teak = _wood_col | add(_door_panel) | mat("teak_deck_wood", color=teak_col, metallic=0.04, roughness=0.52)
+
+# Brass bands, collar rings, Flinders bar housing, and sphere arms
+_band_low = cyl(0.168, 0.028, segs=32, z0=0.245)
+_band_mid = cyl(0.148, 0.026, segs=32, z0=0.695)
+_door_knob = sphere(0.016, segs=12, rings=8) | move(0.045, -0.155, 0.48)
+# Upper brass compass bowl & rim collar
+_bowl = revolve([
+    (0.0, 0.925), (0.180, 0.925), (0.215, 0.960), (0.228, 1.030),
+    (0.220, 1.095), (0.238, 1.115), (0.238, 1.140), (0.0, 1.140)
+], segs=36)
+# Flinders bar vertical brass tube on forward (+Y) face
+_flin_tube = cyl(0.034, 0.62, segs=20, z0=0.26, at=(0.0, 0.195, 0.0))
+_flin_cap = sphere(0.036, segs=16, rings=10) | move(0.0, 0.195, 0.88)
+_flin_br1 = box(0.068, 0.095, 0.024, at=(0.0, 0.165, 0.34))
+_flin_br2 = box(0.068, 0.095, 0.024, at=(0.0, 0.165, 0.72))
+# Port (-X) & Starboard (+X) Kelvin sphere brackets
+_arm_l = box(0.22, 0.062, 0.048, at=(-0.275, 0.0, 1.01)) | bevel(sharp, 0.008, segs=1)
+_arm_r = box(0.22, 0.062, 0.048, at=(0.275, 0.0, 1.01)) | bevel(sharp, 0.008, segs=1)
+_arm_cup_l = cyl(0.056, 0.036, segs=20, z0=1.025, at=(-0.375, 0.0, 0.0))
+_arm_cup_r = cyl(0.056, 0.036, segs=20, z0=1.025, at=(0.375, 0.0, 0.0))
+# Domed brass protective hood with recessed reading window on -Y
+_hood_dome = revolve([
+    (0.0, 1.420), (0.040, 1.414), (0.095, 1.396), (0.145, 1.362),
+    (0.185, 1.312), (0.206, 1.245), (0.214, 1.135), (0.0, 1.135)
+], segs=36)
+_finial = sphere(0.024, segs=14, rings=10) | move(0.0, 0.0, 1.432)
+# Reading window visor protruding on -Y operator side
+_visor_frame = box(0.18, 0.085, 0.14, at=(0.0, -0.195, 1.225)) | bevel(sharp, 0.012, segs=2)
+# Side lamp housings (left & right of hood)
+_lamp_l = cyl(0.042, 0.080, segs=18, axis=x, at=(-0.22, -0.02, 1.24))
+_lamp_r = cyl(0.042, 0.080, segs=18, axis=x, at=(0.22, -0.02, 1.24))
+_lamp_cap_l = cyl(0.032, 0.026, segs=14, z0=1.275, at=(-0.22, -0.02, 0.0))
+_lamp_cap_r = cyl(0.032, 0.026, segs=14, z0=1.275, at=(0.22, -0.02, 0.0))
+brass_body = _band_low | add(_band_mid) | add(_door_knob) | add(_bowl) | add(_flin_tube) | add(_flin_cap) | add(_flin_br1) | add(_flin_br2) | add(_arm_l) | add(_arm_r) | add(_arm_cup_l) | add(_arm_cup_r) | add(_hood_dome) | add(_finial) | add(_visor_frame) | add(_lamp_l) | add(_lamp_r) | add(_lamp_cap_l) | add(_lamp_cap_r) | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.25)
+
+# Port (-X) and Starboard (+X) iron Kelvin corrector spheres
+_sphere_l = sphere(0.115, segs=28, rings=18) | move(-0.375, 0.0, 1.148)
+_sphere_r = sphere(0.115, segs=28, rings=18) | move(0.375, 0.0, 1.148)
+kelvin_spheres = _sphere_l | add(_sphere_r) | mat("forged_anchor_iron", color=iron_col, metallic=0.78, roughness=0.40)
+
+# Subtle painted port/starboard indicator rings below the corrector spheres
+port_collar = cyl(0.064, 0.018, segs=20, z0=1.040, at=(-0.375, 0.0, 0.0)) | mat("port_red", color=port_red, metallic=0.25, roughness=0.48)
+stbd_collar = cyl(0.064, 0.018, segs=20, z0=1.040, at=(0.375, 0.0, 0.0)) | mat("stbd_green", color=stbd_green, metallic=0.25, roughness=0.48)
+
+# Dark reading window glass pane
+_win_glass = box(0.145, 0.018, 0.102, at=(0.0, -0.236, 1.225)) | bevel(sharp, 0.004, segs=1)
+window_glass = _win_glass | mat("bridge_glass_dark", color=glass_col, metallic=0.20, roughness=0.06)
+
+assert grounded(base_flange, z=0.0), "binnacle base must sit on z=0.0"

@@ -168,3 +168,43 @@
 | Fase 4 | `assets/props/yamato_aa_fittings/watertight_door_bulkhead.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pintu kedap air bulkhead lapis baja + roda, grounding `z=0.0` |
 | Fase 4 | `assets/props/yamato_aa_fittings/blast_screen_vented.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Layar pelindung ledak ber-louver 2.4 m, grounding `z=0.0` |
 | Fase 4 | `assets/props/yamato_aa_fittings/deck_scupper_drain_pair.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Sepasang kotak scupper drainase tepi dek, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/breech_shell_cart_46cm.sculta` | `WT=ok NM=0 B=0` | 13 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Troli peluru 46 cm Type 91 AP 4-roda, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/turret_rammer_tray.sculta` | `WT=ok NM=0 B=0` | 5 | `rammer_head` | Baki rammer rantai 46 cm + silinder hidrolik, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/shell_hoist_cage_46cm.sculta` | `WT=ok NM=0 B=0` | 11 | `hoist_cage`, `hoist_sheave` | Menara hoist peluru 46 cm + peluru AP, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/powder_hoist_door.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Pintu kedap api hoist mesiu kuningan/baja, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/hydraulic_pump_unit.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Unit pompa hidrolik turret + manifold kuningan, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/turret_gear_box_large.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Gearbox putar turret cor berat + pinion, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/turret_seat_gunner.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_pivot` | Kursi penembak turret putar + roda kuningan, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/turret_voice_pipe_bundle.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Bundel 4 pipa suara kuningan turret, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/breech_tool_board.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Papan perkakas pemeliharaan breech turret, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/shell_inspection_gauge.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Stand kalibrasi cincin peluru 46 cm kuningan, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/engine_telegraph_chadburn.sculta` | `WT=ok NM=0 B=0` | 6 | `dial_lever` | Telegraf mesin Chadburn kuningan dial 2 sisi, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/compass_binnacle_brass.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Binnacle kompas magnetik kuningan + bola Kelvin, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/ships_wheel_helm_stand.sculta` | `WT=ok NM=0 B=0` | 7 | `yaw_pivot` | Kemudi kapal anjungan 8-jari + pedestal jati, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/chart_table_drawer_unit.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Meja peta jati 4 laci + lampu gooseneck, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/gyro_compass_repeater.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Repeater giro kompas sayap anjungan, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/rudder_angle_indicator.sculta` | `WT=ok NM=0 B=0` | 7 | `dial_lever` | Indikator sudut kemudi kuningan setengah lingkaran, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/inclinometer_wall_box.sculta` | `WT=ok NM=0 B=0` | 8 | `pendulum_needle` | Kotak klinometer kemiringan kapal mahoni, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/bridge_chair_swivel.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Kursi kapten putar tinggi anjungan, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/logbook_desk_sloped.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Meja buku log miring perwira anjungan, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/bridge_speaking_tube_rack.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Rak 6 pipa bicara kuningan berlabel, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/crew_bunk_frame.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Ranjang susun 3 tingkat pelaut IJN + loker bawah, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/crew_locker_steel_double.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge_l`, `door_hinge_r` | Loker pakaian baja ganda pelaut, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/mess_table_folding.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Meja makan lipat kayu ek ruang kru, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/mess_bench_wood.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Bangku panjang kayu ruang makan kru, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/hammock_netting_rack.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rak penyimpanan 6 hammock gulung berjaring, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/officer_desk_cabinet.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Meja tulis perwira mahoni 7 laci, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/officer_chair_leather.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Kursi lengan kulit wardroom perwira, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/wardroom_sideboard.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Lemari bufet mahoni wardroom perwira, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/galley_rice_boiler_vat.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Kuali uap penanak nasi dapur kapal, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/galley_stove_coal_iron.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Kompor besi cor dapur kapal + cerobong, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/boiler_gauge_panel.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Panel 6 dial pengukur ketel ruang mesin, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/steam_valve_manifold_4.sculta` | `WT=ok NM=0 B=0` | 8 | `valve_wheel_1`..`valve_wheel_4` | Manifold pipa uap 4 cabang + 4 katup roda, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/electrical_switchboard_a.sculta` | `WT=ok NM=0 B=0` | 9 | *(statis)* | Panel distribusi listrik kapal + sakelar pisau, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/radio_transceiver_desk.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Meja radio transceiver tabung PD2, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/morse_key_table_unit.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Meja kunci Morse + headphone + bangku, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/sickbay_cot_frame.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Ranjang klinik kapal besi putih + selimut, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/medical_cabinet_steel.sculta` | `WT=ok NM=0 B=0` | 12 | `door_hinge` | Kabinet obat klinik + botol & palang merah, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/workshop_lathe_bench.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Mesin bubut baja di meja kerja bengkel kapal, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/tool_chest_heavy_iron.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Peti perkakas mekanik besi berpaku keling, grounding `z=0.0` |
+| Fase 5 | `assets/props/yamato_interiors/emergency_lamp_cage.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Lampu darurat baterai portabel sangkar kawat, grounding `z=0.0` |

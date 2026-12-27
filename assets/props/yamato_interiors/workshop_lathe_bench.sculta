@@ -1,0 +1,117 @@
+# Naval Machine-Shop Steel Lathe on Heavy Timber Workbench (~1.85m x 0.72m x 1.24m)
+# Grounded at z=0.0, operator side facing +Y
+
+timber_col   = (0.42, 0.29, 0.18)
+timber_dark  = (0.31, 0.21, 0.13)
+lathe_grey   = (0.28, 0.32, 0.34)
+steel_bright = (0.68, 0.70, 0.72)
+iron_dark    = (0.14, 0.16, 0.18)
+brass_col    = (0.76, 0.58, 0.25)
+
+# 4 dark iron anchor plates grounded at z=0.0
+_leg_pts = [(-0.82, -0.27), (0.82, -0.27), (-0.82, 0.27), (0.82, 0.27)]
+_anchor_plates = [box(0.13, 0.13, 0.018, at=(px, py, 0.009)) for (px, py) in _leg_pts]
+_anchor_bolts = [
+    cyl(0.009, 0.022, segs=6, z0=0.014, at=(px + sx * 0.046, py + sy * 0.046, 0.0))
+    for (px, py) in _leg_pts for sx in [-1, 1] for sy in [-1, 1]
+]
+bench_feet = _anchor_plates | add(_anchor_bolts) | mat("bench_iron_feet", color=iron_dark, metallic=0.75, roughness=0.52)
+
+# Heavy timber workbench legs, stretchers, lower shelf, and butcher-block top
+_legs = [box(0.095, 0.095, 0.765, at=(px, py, 0.400)) for (px, py) in _leg_pts]
+_stretch_y = [box(0.068, 0.54, 0.072, at=(sx * 0.82, 0.0, 0.19)) for sx in [-1, 1]]
+_stretch_x_low = [box(1.64, 0.064, 0.072, at=(0.0, sy * 0.27, 0.19)) for sy in [-1, 1]]
+_apron_x = [box(1.64, 0.048, 0.115, at=(0.0, sy * 0.27, 0.722)) for sy in [-1, 1]]
+_apron_y = [box(0.048, 0.54, 0.115, at=(sx * 0.82, 0.0, 0.722)) for sx in [-1, 1]]
+_lower_shelf = box(1.58, 0.50, 0.032, at=(0.0, 0.0, 0.242))
+_bench_top = box(1.85, 0.72, 0.064, at=(0.0, 0.0, 0.814)) | bevel(sharp, 0.008, segs=1)
+workbench_wood = (
+    _legs | add(_stretch_y) | add(_stretch_x_low)
+    | add(_apron_x) | add(_apron_y) | add(_lower_shelf) | add(_bench_top)
+    | mat("timber_bench", color=timber_col, metallic=0.04, roughness=0.76)
+)
+
+# Right-side drawer under benchtop + spare steel bar stock on shelf
+_drawer_face = box(0.46, 0.026, 0.102, at=(0.44, 0.296, 0.722)) | bevel(sharp, 0.004, segs=1)
+bench_drawer = _drawer_face | mat("timber_dark", color=timber_dark, metallic=0.04, roughness=0.78)
+_drawer_pull = box(0.11, 0.024, 0.020, at=(0.44, 0.320, 0.722))
+_brass_oil = cyl(0.032, 0.068, segs=12, z0=0.258, at=(-0.56, 0.12, 0.0))
+_oil_spout = cyl(0.006, 0.075, segs=8, z0=0.326, at=(-0.56, 0.12, 0.0))
+bench_brass = _drawer_pull | add(_brass_oil) | add(_oil_spout) | mat("bench_brass", color=brass_col, metallic=0.84, roughness=0.34)
+
+# Lathe cast-iron chip pan, mounting pedestals, headstock, carriage, tailstock
+_chip_pan = box(1.56, 0.44, 0.028, at=(0.02, -0.02, 0.860)) | bevel(sharp, 0.005, segs=1)
+_ped_l = box(0.24, 0.28, 0.115, at=(-0.58, -0.02, 0.930)) | bevel(sharp, 0.006, segs=1)
+_ped_r = box(0.16, 0.26, 0.115, at=(0.64, -0.02, 0.930)) | bevel(sharp, 0.006, segs=1)
+_bed_base = box(1.42, 0.165, 0.072, at=(0.03, -0.02, 1.008))
+# Headstock housing on -X end
+_headstock = box(0.32, 0.23, 0.215, at=(-0.54, -0.02, 1.132)) | bevel(sharp, 0.012, segs=2)
+_gear_cover = box(0.11, 0.24, 0.225, at=(-0.715, -0.02, 1.120)) | bevel(sharp, 0.010, segs=1)
+# Carriage saddle & front apron
+_saddle = box(0.19, 0.24, 0.034, at=(0.08, -0.01, 1.062))
+_apron = box(0.20, 0.068, 0.115, at=(0.08, 0.112, 0.996)) | bevel(sharp, 0.006, segs=1)
+_cross_slide = box(0.11, 0.21, 0.036, at=(0.08, 0.01, 1.094))
+# Tailstock on +X end
+_tailstock = box(0.18, 0.165, 0.150, at=(0.56, -0.02, 1.116)) | bevel(sharp, 0.010, segs=1)
+_ts_base = box(0.20, 0.18, 0.032, at=(0.56, -0.02, 1.058))
+
+lathe_cast = (
+    _chip_pan | add(_ped_l) | add(_ped_r) | add(_bed_base)
+    | add(_headstock) | add(_gear_cover)
+    | add(_saddle) | add(_apron) | add(_cross_slide)
+    | add(_tailstock) | add(_ts_base)
+    | mat("lathe_grey", color=lathe_grey, metallic=0.68, roughness=0.46)
+)
+
+# Bright machined steel components: ways, chuck, jaws, toolpost, spindle, tailstock quill, lead screw
+_way_f = box(1.42, 0.026, 0.022, at=(0.03, 0.042, 1.052))
+_way_b = box(1.42, 0.026, 0.022, at=(0.03, -0.082, 1.052))
+# 3-jaw chuck protruding +X from headstock
+_spindle_nose = cyl(0.048, 0.048, segs=16, axis=x, at=(-0.36, -0.02, 1.150))
+_chuck_body = cyl(0.088, 0.072, segs=20, axis=x, at=(-0.305, -0.02, 1.150))
+_jaw_1 = box(0.036, 0.026, 0.048, at=(-0.258, -0.02, 1.204))
+_jaw_2 = box(0.036, 0.044, 0.026, at=(-0.258, -0.070, 1.122))
+_jaw_3 = box(0.036, 0.044, 0.026, at=(-0.258, 0.030, 1.122))
+# Toolpost & cutting bit
+_toolpost_base = cyl(0.040, 0.028, segs=12, z0=1.110, at=(0.08, 0.00, 0.0))
+_toolpost_col = box(0.048, 0.048, 0.072, at=(0.08, 0.00, 1.158))
+_tool_bit = box(0.11, 0.018, 0.018, at=(0.04, 0.01, 1.158))
+# Tailstock quill & live center cone facing -X
+_ts_quill = cyl(0.024, 0.095, segs=14, axis=x, at=(0.435, -0.02, 1.150))
+_ts_cone = cone(0.022, 0.003, 0.042, segs=12) | rot(0, -90, 0) | move(0.388, -0.02, 1.150)
+# Lead screw & feed rod along front (+Y) of bed
+_lead_screw = cyl(0.014, 1.38, segs=12, axis=x, at=(0.05, 0.092, 0.992))
+_feed_rod   = cyl(0.009, 1.38, segs=10, axis=x, at=(0.05, 0.092, 0.960))
+_rod_brkt_l = box(0.028, 0.048, 0.086, at=(-0.64, 0.082, 0.978))
+_rod_brkt_r = box(0.028, 0.048, 0.086, at=(0.73, 0.082, 0.978))
+# Spare steel stock bars resting on lower wood shelf
+_stock_1 = cyl(0.022, 0.72, segs=12, axis=x, at=(0.24, -0.08, 0.280))
+_stock_2 = cyl(0.018, 0.64, segs=12, axis=x, at=(0.22, 0.00, 0.276))
+
+lathe_steel = (
+    _way_f | add(_way_b)
+    | add(_spindle_nose) | add(_chuck_body) | add(_jaw_1) | add(_jaw_2) | add(_jaw_3)
+    | add(_toolpost_base) | add(_toolpost_col) | add(_tool_bit)
+    | add(_ts_quill) | add(_ts_cone)
+    | add(_lead_screw) | add(_feed_rod) | add(_rod_brkt_l) | add(_rod_brkt_r)
+    | add(_stock_1) | add(_stock_2)
+    | mat("lathe_steel", color=steel_bright, metallic=0.88, roughness=0.26)
+)
+
+# Dark iron handwheels & headstock selector levers
+_apron_wheel = torus(0.048, 0.009, segs=16, rings=8) | rot(90, 0, 0) | move(0.02, 0.164, 0.992)
+_apron_hub   = cyl(0.013, 0.028, segs=10, axis=y, at=(0.02, 0.152, 0.992))
+_ts_wheel    = torus(0.046, 0.009, segs=16, rings=8) | rot(0, 90, 0) | move(0.682, -0.02, 1.150)
+_ts_hub      = cyl(0.014, 0.038, segs=10, axis=x, at=(0.664, -0.02, 1.150))
+_lever_1     = cyl(0.007, 0.075, segs=8, z0=1.235, at=(-0.56, 0.08, 0.0))
+_lever_2     = cyl(0.007, 0.068, segs=8, z0=1.235, at=(-0.47, 0.08, 0.0))
+_knob_1      = sphere(0.015, segs=10, rings=6, at=(-0.56, 0.08, 1.312))
+_knob_2      = sphere(0.014, segs=10, rings=6, at=(-0.47, 0.08, 1.305))
+
+lathe_controls = (
+    _apron_wheel | add(_apron_hub) | add(_ts_wheel) | add(_ts_hub)
+    | add(_lever_1) | add(_lever_2) | add(_knob_1) | add(_knob_2)
+    | mat("lathe_iron", color=iron_dark, metallic=0.72, roughness=0.45)
+)
+
+assert grounded(bench_feet, z=0.0), "workshop lathe bench must be grounded at z=0"

@@ -1,0 +1,79 @@
+# Swiveling Naval Turret Gunner Seat (~0.72m x 0.86m x 1.12m)
+# Grounded at z=0.0, facing +Y, separate animated node: yaw_pivot
+
+grey_col    = (0.28, 0.32, 0.35)
+iron_col    = (0.14, 0.15, 0.17)
+brass_col   = (0.76, 0.59, 0.26)
+leather_col = (0.26, 0.15, 0.10)
+
+# Stationary bolted pedestal column grounded at z=0.0 with footrest ring
+_base_disk = cyl(0.28, 0.048, segs=28, z0=0.0) | bevel(top_rim, 0.008, segs=1)
+_base_bolts = [
+    cyl(0.016, 0.024, segs=6, z0=0.044, at=(0.225 * cos(i * pi / 4), 0.225 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.11, 0.028, 0.12, at=(0.15, 0.0, 0.095)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_column = revolve([
+    (0.0, 0.04), (0.135, 0.04), (0.105, 0.16), (0.092, 0.18),
+    (0.092, 0.44), (0.135, 0.46), (0.145, 0.50), (0.125, 0.52),
+    (0.0, 0.52)
+], segs=28)
+_foot_ring = torus(0.265, 0.016, segs=28, rings=10) | move(0.0, 0.0, 0.22)
+_foot_spokes = [
+    box(0.19, 0.028, 0.024, at=(0.17, 0.0, 0.22)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+_foot_plate = box(0.28, 0.13, 0.024, at=(0.0, 0.24, 0.225)) | bevel(top_rim, 0.005, segs=1)
+pedestal_base = _base_disk | add(_base_bolts) | add(_gussets) | add(_column) | add(_foot_ring) | add(_foot_spokes) | add(_foot_plate) | mat("kure_naval_grey", color=grey_col, metallic=0.60, roughness=0.50)
+
+# Animated swivel assembly (yaw_pivot): seat pan, backrest frame, armrests, handwheel bracket
+_swivel_hub = cyl(0.118, 0.065, segs=24, z0=0.51)
+_seat_pan = box(0.46, 0.44, 0.045, at=(0.0, 0.02, 0.575)) | bevel(sharp, 0.008, segs=1)
+_back_stanchion_l = box(0.036, 0.048, 0.42) | rot(-10, 0, 0) | move(-0.18, -0.22, 0.77)
+_back_stanchion_r = box(0.036, 0.048, 0.42) | rot(-10, 0, 0) | move(0.18, -0.22, 0.77)
+_back_bracket = box(0.40, 0.038, 0.055, at=(0.0, -0.21, 0.58))
+_arm_post_l = box(0.032, 0.038, 0.22, at=(-0.255, -0.02, 0.68))
+_arm_post_r = box(0.032, 0.038, 0.22, at=(0.255, -0.02, 0.68))
+_arm_bar_l = box(0.055, 0.28, 0.032, at=(-0.255, 0.04, 0.79)) | bevel(sharp, 0.006, segs=1)
+_arm_bar_r = box(0.055, 0.28, 0.032, at=(0.255, 0.04, 0.79)) | bevel(sharp, 0.006, segs=1)
+# Twin forward elevation/train handwheel bracket arms
+_hw_stem = box(0.065, 0.26, 0.045, at=(0.0, 0.29, 0.58))
+_hw_riser = box(0.060, 0.045, 0.28, at=(0.0, 0.41, 0.70))
+_hw_cross = box(0.54, 0.048, 0.055, at=(0.0, 0.41, 0.84)) | bevel(sharp, 0.006, segs=1)
+_hw_stub_l = cyl(0.024, 0.095, segs=14, axis=y, at=(-0.24, 0.37, 0.84))
+_hw_stub_r = cyl(0.024, 0.095, segs=14, axis=y, at=(0.24, 0.37, 0.84))
+_hw_rim_l = torus(0.115, 0.015, segs=24, rings=10) | rot(90, 0, 0) | move(-0.24, 0.32, 0.84)
+_hw_rim_r = torus(0.115, 0.015, segs=24, rings=10) | rot(90, 0, 0) | move(0.24, 0.32, 0.84)
+_hw_spokes_l = [
+    cyl(0.009, 0.21, segs=8, axis=z, at=(0.0, 0.0, 0.0)) | rot(0, i * 60, 0) | move(-0.24, 0.32, 0.84)
+    for i in range(3)
+]
+_hw_spokes_r = [
+    cyl(0.009, 0.21, segs=8, axis=z, at=(0.0, 0.0, 0.0)) | rot(0, i * 60, 0) | move(0.24, 0.32, 0.84)
+    for i in range(3)
+]
+_hw_grip_l = cyl(0.016, 0.068, segs=12, axis=y, at=(-0.24, 0.285, 0.955))
+_hw_grip_r = cyl(0.016, 0.068, segs=12, axis=y, at=(0.24, 0.285, 0.955))
+_hw_frame = _swivel_hub | add(_seat_pan) | add(_back_stanchion_l) | add(_back_stanchion_r) | add(_back_bracket) | add(_arm_post_l) | add(_arm_post_r) | add(_arm_bar_l) | add(_arm_bar_r) | add(_hw_stem) | add(_hw_riser) | add(_hw_cross) | add(_hw_stub_l) | add(_hw_stub_r)
+_hw_wheels = _hw_rim_l | add(_hw_rim_r) | add(_hw_spokes_l) | add(_hw_spokes_r) | add(_hw_grip_l) | add(_hw_grip_r)
+
+# Padded leather cushions attached to swivel frame
+_seat_pad = box(0.44, 0.42, 0.075, at=(0.0, 0.02, 0.625)) | bevel(top_rim, 0.022, segs=2)
+_seat_rib_1 = box(0.42, 0.018, 0.014, at=(0.0, -0.08, 0.662))
+_seat_rib_2 = box(0.42, 0.018, 0.014, at=(0.0, 0.02, 0.662))
+_seat_rib_3 = box(0.42, 0.018, 0.014, at=(0.0, 0.12, 0.662))
+_back_pad = box(0.42, 0.072, 0.30, at=(0.0, 0.0, 0.0)) | bevel(sharp, 0.020, segs=2) | rot(-10, 0, 0) | move(0.0, -0.20, 0.94)
+_arm_pad_l = box(0.072, 0.24, 0.028, at=(-0.255, 0.05, 0.816)) | bevel(top_rim, 0.008, segs=1)
+_arm_pad_r = box(0.072, 0.24, 0.028, at=(0.255, 0.05, 0.816)) | bevel(top_rim, 0.008, segs=1)
+
+# Exported animation node: yaw_pivot (swivel iron frame + brackets; cushions & brass wheels separate without duplicate overlap)
+yaw_pivot = _hw_frame | mat("forged_anchor_iron", color=iron_col, metallic=0.68, roughness=0.44)
+
+# Padded leather cushions & brass elevation/train handwheels
+seat_cushion = _seat_pad | add(_seat_rib_1) | add(_seat_rib_2) | add(_seat_rib_3) | add(_back_pad) | add(_arm_pad_l) | add(_arm_pad_r) | mat("leather_brown", color=leather_col, metallic=0.0, roughness=0.72)
+handwheel_brass = _hw_wheels | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+assert grounded(pedestal_base, z=0.0), "turret_seat_gunner base must sit on z=0"
