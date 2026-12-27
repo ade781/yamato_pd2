@@ -1,0 +1,94 @@
+# ==============================================================================
+# Radar Operator Hut Type A — Concrete & Timber (radar_hut_operator_a)
+# ~5.4m x 4.4m x 3.9m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.02, roughness=0.84)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.48, 0.36, 0.23), metallic=0.02, roughness=0.78)
+def m_roof(g)   = g | mat("forecastle_steel",   color=(0.27, 0.30, 0.32), metallic=0.58, roughness=0.54)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.11, 0.15, 0.18), metallic=0.25, roughness=0.20)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+def m_dark(g)   = g | mat("interior_shadow",    color=(0.08, 0.09, 0.10), metallic=0.05, roughness=0.95)
+def m_cable(g)  = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.18, roughness=0.78)
+
+# 1. Concrete foundation slab + front entry step (grounded z=0.0)
+_slab = box(5.20, 4.20, 0.32, at=(0.0, 0.0, 0.16)) | bevel("top", 0.03, segs=1)
+_step = box(1.75, 0.68, 0.18, at=(-0.45, 2.38, 0.09)) | bevel("top", 0.02, segs=1)
+foundation = _slab | add(_step) | m_conc() | align_z0(0.0)
+
+# 2. Half-height concrete bunker wall + upper timber plank wall + corner posts
+_conc_lower = box(4.86, 3.86, 1.05, at=(0.0, 0.0, 0.84)) | bevel("all", 0.02, segs=1) | m_conc()
+_wood_upper = box(4.78, 3.78, 1.48, at=(0.0, 0.0, 2.10)) | m_teak()
+_gable_poly = [(-1.89, 2.84), (1.89, 2.84), (0.0, 3.72)]
+_gable_l = extrude2d(_gable_poly, -0.10, 0.10) | rot(90, 0, 90) | move(-2.34, 0.0, 0.0) | m_teak()
+_gable_r = extrude2d(_gable_poly, -0.10, 0.10) | rot(90, 0, 90) | move( 2.34, 0.0, 0.0) | m_teak()
+
+_corner_posts = [
+    box(0.18, 0.18, 2.54, at=(sx * 2.40, sy * 1.90, 1.58)) | m_wood()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Door surround & dark interior recess on +Y front (offset left at x=-0.45)
+_door_frame = box(1.24, 0.16, 2.12, at=(-0.45, 1.93, 1.38)) | m_wood()
+_door_recess = box(0.98, 0.10, 1.96, at=(-0.45, 1.96, 1.30)) | m_dark()
+
+# Front window (right of door) with open wooden storm shutters (rot at origin BEFORE move!)
+_fwin_frame = box(1.28, 0.14, 0.92, at=(1.22, 1.92, 1.88)) | m_wood()
+_fwin_glass = box(1.10, 0.08, 0.76, at=(1.22, 1.97, 1.88)) | m_glass()
+_fwin_mull  = box(0.06, 0.10, 0.78, at=(1.22, 1.99, 1.88)) | m_wood()
+_shutter_l = box(0.36, 0.06, 0.88) | rot(0, 0, -24) | move(0.42, 2.02, 1.88) | m_wood()
+_shutter_r = box(0.36, 0.06, 0.88) | rot(0, 0,  24) | move(2.02, 2.02, 1.88) | m_wood()
+
+# Side windows (glass protruding cleanly past frame) + rear louver vent
+_swin = [
+    box(0.14, 1.48, 0.88, at=(sx * 2.41, 0.0, 1.90)) | m_wood()
+    for sx in [-1, 1]
+] + [
+    box(0.10, 1.30, 0.72, at=(sx * 2.45, 0.0, 1.90)) | m_glass()
+    for sx in [-1, 1]
+] + [
+    box(0.12, 0.06, 0.74, at=(sx * 2.46, 0.0, 1.90)) | m_wood()
+    for sx in [-1, 1]
+]
+_rear_vent = box(1.36, 0.12, 0.56, at=(0.0, -1.92, 2.02)) | m_iron()
+# Exterior electrical junction box + coaxial cable conduit pipe going up to roof
+_elec_box = box(0.46, 0.24, 0.62, at=(-1.68, 1.96, 1.56)) | bevel("all", 0.02, segs=1) | m_iron()
+_conduit = cyl(0.048, 2.15, segs=10, z0=1.80, at=(-1.68, 1.98, 0.0)) | m_cable()
+
+walls = (
+    _conc_lower | add(_wood_upper) | add(_gable_l) | add(_gable_r)
+    | add(_corner_posts) | add(_door_frame) | add(_door_recess)
+    | add(_fwin_frame) | add(_fwin_glass) | add(_fwin_mull) | add(_shutter_l) | add(_shutter_r)
+    | add(_swin) | add(_rear_vent) | add(_elec_box) | add(_conduit)
+)
+
+# 3. Gabled corrugated steel roof with deep overhang + ridge cap + vent chimney
+_roof_poly = [(-2.34, 2.66), (0.0, 3.74), (2.34, 2.66), (2.34, 2.82), (0.0, 3.90), (-2.34, 2.82)]
+_roof_main = extrude2d(_roof_poly, -2.78, 2.78) | rot(90, 0, 90) | m_roof()
+_ridge_cap = box(5.60, 0.26, 0.12, at=(0.0, 0.0, 3.88)) | bevel("top", 0.04, segs=1) | m_iron()
+_chimney = cyl(0.16, 0.85, segs=12, z0=3.15, at=(1.35, -0.82, 0.0)) | m_iron()
+_chim_cap = cone(0.28, 0.05, 0.18, segs=12, z0=3.96, at=(1.35, -0.82, 0.0)) | m_iron()
+_door_awning = box(1.62, 0.66, 0.08) | rot(-14, 0, 0) | move(-0.45, 2.26, 2.48) | m_roof()
+
+roof = _roof_main | add(_ridge_cap) | add(_chimney) | add(_chim_cap) | add(_door_awning)
+
+# 4. Animated Node: door_hinge — Timber reinforced door at front +Y
+# Pivot edge at x=-0.94, y=1.96
+_d_panel = box(0.96, 0.075, 1.94, at=(-0.45, 1.98, 1.29)) | bevel("all", 0.015, segs=1) | m_wood()
+_d_brace_t = box(0.86, 0.04, 0.12, at=(-0.45, 2.025, 1.92)) | m_iron()
+_d_brace_b = box(0.86, 0.04, 0.12, at=(-0.45, 2.025, 0.66)) | m_iron()
+_d_hinges = [
+    cyl(0.026, 0.14, segs=8, z0=hz, at=(-0.93, 2.025, 0.0)) | m_iron()
+    for hz in [0.60, 1.84]
+]
+_d_handle = box(0.06, 0.08, 0.22, at=(-0.09, 2.05, 1.24)) | m_brass()
+
+door_hinge = (
+    _d_panel | add(_d_brace_t) | add(_d_brace_b)
+    | add(_d_hinges) | add(_d_handle)
+)

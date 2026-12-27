@@ -1,0 +1,92 @@
+# ==============================================================================
+# Portable Radio/Light Beacon Tripod (beacon_tripod_portable)
+# Three-legged splayed steel tripod with locking collars, spreader tray,
+# olive-drab battery box with brass terminals and coiled cable, Fresnel beacon
+# lantern dome, and vertical whip antenna.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",         color=(0.30, 0.34, 0.21), metallic=0.18, roughness=0.72)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.32, 0.35, 0.38), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.25)
+def m_glow(g)   = g | mat("beacon_amber_glow",  color=(0.99, 0.78, 0.28), metallic=0.04, roughness=0.12, emissive=(0.98, 0.68, 0.18))
+
+# 1. Three splayed tripod legs + flat footpads (angles: 90, 210, 330 deg; grounded z=0.0)
+_foot_r = 0.68
+_angles = [90.0, 210.0, 330.0]
+
+_footpads = [
+    cyl(0.085, 0.036, segs=12, z0=0.0, at=(_foot_r * cos(a * pi / 180.0), _foot_r * sin(a * pi / 180.0), 0.0)) | m_iron()
+    for a in _angles
+]
+_legs = [
+    tube([(_foot_r * cos(a * pi / 180.0), _foot_r * sin(a * pi / 180.0), 0.025),
+          (0.08 * cos(a * pi / 180.0), 0.08 * sin(a * pi / 180.0), 1.48)], r=0.026, segs=10) | m_steel()
+    for a in _angles
+]
+_collars = [
+    cyl(0.040, 0.075, segs=10, z0=0.0)
+    | move(0.38 * cos(a * pi / 180.0), 0.38 * sin(a * pi / 180.0), 0.72) | m_brass()
+    for a in _angles
+]
+_spreaders = [
+    tube([(0.44 * cos(a * pi / 180.0), 0.44 * sin(a * pi / 180.0), 0.56),
+          (0.0, 0.0, 0.52)], r=0.018, segs=8) | m_iron()
+    for a in _angles
+]
+# Center mast column & hub clamps
+_hub_low = cyl(0.095, 0.12, segs=16, z0=0.46) | m_iron()
+_hub_top = cyl(0.115, 0.16, segs=16, z0=1.40) | bevel("all", 0.015, segs=1) | m_iron()
+_mast    = cyl(0.034, 1.38, segs=12, z0=0.48) | m_steel()
+
+tripod_frame = (
+    add(_footpads) | add(_legs) | add(_collars) | add(_spreaders)
+    | add(_hub_low) | add(_hub_top) | add(_mast)
+    | align_z0()
+)
+
+# 2. Rugged olive-drab battery box resting on spreader hub (z=0.52 -> 0.88)
+_tray = box(0.48, 0.36, 0.04, at=(0.0, 0.0, 0.54)) | bevel("all", 0.01, segs=1) | m_iron()
+_batt_body = box(0.42, 0.28, 0.30, at=(0.0, 0.0, 0.71)) | bevel("all", 0.02, segs=1) | m_olive()
+_batt_lid  = box(0.44, 0.30, 0.05, at=(0.0, 0.0, 0.87)) | bevel("all", 0.012, segs=1) | m_iron()
+_handle_l  = tube([(-0.22, -0.06, 0.76), (-0.26, -0.06, 0.76), (-0.26, 0.06, 0.76), (-0.22, 0.06, 0.76)], r=0.012, segs=8) | m_iron()
+_handle_r  = tube([( 0.22, -0.06, 0.76), ( 0.26, -0.06, 0.76), ( 0.26, 0.06, 0.76), ( 0.22, 0.06, 0.76)], r=0.012, segs=8) | m_iron()
+_term_p    = cyl(0.026, 0.06, segs=10, z0=0.89, at=(-0.10, 0.08, 0.0)) | m_brass()
+_term_n    = cyl(0.026, 0.06, segs=10, z0=0.89, at=( 0.10, 0.08, 0.0)) | m_brass()
+_meter     = cyl(0.062, 0.034, segs=16, z0=-0.017) | rot(90, 0, 0) | move(0.0, 0.148, 0.74) | m_brass()
+_cable     = tube([(-0.10, 0.08, 0.93), (-0.16, 0.12, 1.18), (-0.10, 0.06, 1.50), (-0.06, 0.0, 1.82)], r=0.014, segs=8) | m_iron()
+
+battery_unit = (
+    _tray | add(_batt_body) | add(_batt_lid) | add(_handle_l) | add(_handle_r)
+    | add(_term_p) | add(_term_n) | add(_meter) | add(_cable)
+)
+
+# 3. Upper beacon head: radio housing, Fresnel lantern dome, brass cage & whip antenna
+_head_base = cyl(0.16, 0.18, segs=20, z0=1.80) | bevel("all", 0.02, segs=1) | m_olive()
+_switch    = box(0.07, 0.05, 0.10, at=(0.15, 0.06, 1.89)) | bevel("all", 0.01, segs=1) | m_brass()
+_fresnel   = cyl(0.125, 0.24, segs=20, z0=1.98) | m_glow()
+_fres_ribs = [
+    torus(0.128, 0.014, segs=20, rings=8) | move(0.0, 0.0, rz) | m_brass()
+    for rz in [2.04, 2.12, 2.19]
+]
+_cage_bars = [
+    tube([(0.142 * cos(k * pi / 2.0), 0.142 * sin(k * pi / 2.0), 1.96),
+          (0.142 * cos(k * pi / 2.0), 0.142 * sin(k * pi / 2.0), 2.24)], r=0.011, segs=8) | m_brass()
+    for k in range(4)
+]
+_dome_cap = sphere(0.142, segs=18, rings=10) | scale(1.0, 1.0, 0.52) | move(0.0, 0.0, 2.24) | m_iron()
+_ant_base = cyl(0.032, 0.10, segs=10, z0=2.29) | m_brass()
+_whip_ant = cyl(0.010, 0.88, segs=8, z0=2.36) | m_steel()
+_ant_tip  = sphere(0.022, segs=10, rings=8) | move(0.0, 0.0, 3.24) | m_brass()
+
+beacon_head = (
+    _head_base | add(_switch) | add(_fresnel) | add(_fres_ribs)
+    | add(_cage_bars) | add(_dome_cap)
+    | add(_ant_base) | add(_whip_ant) | add(_ant_tip)
+)
+
+assert grounded(tripod_frame, z=0.0), "Portable beacon tripod must rest cleanly at z=0.0"

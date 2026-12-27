@@ -1,0 +1,109 @@
+# ==============================================================================
+# Twin Lattice Tower T-Wire Antenna Array (antenna_t_wire_tower_pair)
+# ~17.2m wide x 3.6m deep x 14.5m tall | Z-up, +Y front, grounded z=0.0
+# Two tapered 4-leg steel lattice towers supporting a 3-wire flattop T-antenna
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.44, 0.47, 0.50), metallic=0.74, roughness=0.44)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.44)
+def m_wire(g)  = g | mat("armor_belt_grey",    color=(0.62, 0.64, 0.66), metallic=0.80, roughness=0.38)
+def m_insul(g) = g | mat("blast_bag_canvas",   color=(0.82, 0.80, 0.74), metallic=0.06, roughness=0.32)
+
+# Tower centers at x = -7.0m and x = +7.0m
+def half_w(z) = 1.15 - (z - 0.55) * (0.77 / 13.25)
+
+# 1. Grounded concrete foundations for both towers & central RF tuning plinth (z=0.0)
+def make_tower_pad(tx) = (
+    box(3.10, 3.10, 0.36, at=(tx, 0.0, 0.18)) | bevel("all", 0.04)
+    | add([
+        box(0.68, 0.68, 0.24, at=(tx + sx * 1.15, sy * 1.15, 0.45)) | bevel("all", 0.03)
+        for sx in [-1, 1] for sy in [-1, 1]
+    ])
+)
+_tune_pad = box(2.40, 2.00, 0.26, at=(0.0, 0.0, 0.13)) | bevel("all", 0.03)
+tower_foundations = make_tower_pad(-7.0) | add(make_tower_pad(7.0)) | add(_tune_pad) | m_conc() | align_z0()
+
+# 2. Tapered 4-leg steel lattice towers (z=0.55..13.80, 7 tiers)
+def make_lattice_tower(tx) = (
+    # 4 corner legs
+    [
+        tube([
+            (tx + sx * half_w(0.55), sy * half_w(0.55), 0.55),
+            (tx + sx * half_w(13.80), sy * half_w(13.80), 13.80)
+        ], r=0.065, segs=8)
+        for sx in [-1, 1] for sy in [-1, 1]
+    ]
+    # Horizontal perimeter frame bars (8 levels)
+    | add([
+        tube([
+            (tx - half_w(z), sy * half_w(z), z),
+            (tx + half_w(z), sy * half_w(z), z)
+        ], r=0.038, segs=6)
+        for z in [0.55, 2.45, 4.35, 6.25, 8.15, 10.05, 11.95, 13.80] for sy in [-1, 1]
+    ])
+    | add([
+        tube([
+            (tx + sx * half_w(z), -half_w(z), z),
+            (tx + sx * half_w(z),  half_w(z), z)
+        ], r=0.038, segs=6)
+        for z in [0.55, 2.45, 4.35, 6.25, 8.15, 10.05, 11.95, 13.80] for sx in [-1, 1]
+    ])
+    # Single diagonal bracing on all 4 faces across 7 bays
+    | add([
+        tube([
+            (tx - half_w(0.55 + b * 1.89), sy * half_w(0.55 + b * 1.89), 0.55 + b * 1.89),
+            (tx + half_w(0.55 + (b + 1) * 1.89), sy * half_w(0.55 + (b + 1) * 1.89), 0.55 + (b + 1) * 1.89)
+        ], r=0.028, segs=6)
+        for b in range(7) for sy in [-1, 1]
+    ])
+    | add([
+        tube([
+            (tx + sx * half_w(0.55 + b * 1.89), -half_w(0.55 + b * 1.89), 0.55 + b * 1.89),
+            (tx + sx * half_w(0.55 + (b + 1) * 1.89), half_w(0.55 + (b + 1) * 1.89), 0.55 + (b + 1) * 1.89)
+        ], r=0.028, segs=6)
+        for b in range(7) for sx in [-1, 1]
+    ])
+    # Top cap plate, cross-arm spreader bar (along Y) & lightning finial
+    | add(box(0.95, 0.95, 0.14, at=(tx, 0.0, 13.85)) | m_dark())
+    | add(tube([(tx, -1.65, 13.60), (tx, 1.65, 13.60)], r=0.048, segs=8) | m_dark())
+    | add([
+        tube([(tx, sy * 0.42, 12.85), (tx, sy * 1.40, 13.60)], r=0.028, segs=6) | m_dark()
+        for sy in [-1, 1]
+    ])
+    | add(cone(0.036, 0.010, 0.65, segs=8, z0=13.92, at=(tx, 0.0, 0.0)) | m_dark())
+)
+
+lattice_towers = make_lattice_tower(-7.0) | add(make_lattice_tower(7.0)) | m_steel()
+
+# 3. 3-wire flattop T-wire span between towers + strain insulators + vertical lead-in wire
+_cables_h = [
+    tube([(-6.50, oy, 13.55), (6.50, oy, 13.55)], r=0.026, segs=6) | m_wire()
+    for oy in [-1.25, 0.0, 1.25]
+]
+_spreaders = [
+    tube([(ox, -1.35, 13.55), (ox, 1.35, 13.55)], r=0.028, segs=6) | m_dark()
+    for ox in [-5.80, -2.90, 0.0, 2.90, 5.80]
+]
+_strain_ins = [
+    cyl(0.075, 0.42, segs=10, z0=-0.21) | rot(0, 90, 0) | move(sx * 6.50, oy, 13.55) | m_insul()
+    for sx in [-1, 1] for oy in [-1.25, 0.0, 1.25]
+]
+# Center vertical lead-in down-wire into tuning hut roof insulator
+_down_wire = tube([(0.0, 0.0, 13.55), (0.0, 0.0, 2.02)], r=0.028, segs=6) | m_wire()
+_feed_ins  = revolve([
+    (0.0, 0.0), (0.08, 0.0), (0.14, 0.08), (0.09, 0.16), (0.13, 0.24), (0.05, 0.34), (0.0, 0.34)
+], segs=12) | move(0.0, 0.0, 1.72) | m_insul()
+
+t_wire_array = _cables_h | add(_spreaders) | add(_strain_ins) | add(_down_wire) | add(_feed_ins)
+
+# 4. Central RF tuning cabinet on plinth
+_hut_body = box(1.55, 1.25, 1.40, at=(0.0, 0.0, 0.96)) | bevel("all", 0.03) | m_steel()
+_hut_roof = box(1.75, 1.45, 0.12, at=(0.0, 0.0, 1.68)) | bevel("all", 0.02) | m_dark()
+_hut_door = box(0.76, 0.08, 1.12, at=(0.0, 0.65, 0.88)) | m_dark()
+tuning_station = _hut_body | add(_hut_roof) | add(_hut_door)
+
+assert grounded(tower_foundations, z=0.0), "antenna_t_wire_tower_pair tower_foundations must rest at z=0.0"

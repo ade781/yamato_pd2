@@ -1,0 +1,118 @@
+# ==============================================================================
+# Rotating Directional Yagi Antenna Tower (antenna_yagi_rotating)
+# ~6.2m wide x 5.2m deep x 12.6m tall | Z-up, +Y front, grounded z=0.0
+# Separate animated rotating node: `radar_dish` pivoted at (0.0, 0.0, 10.20)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.44, 0.47, 0.50), metallic=0.74, roughness=0.44)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.44)
+def m_alum(g)  = g | mat("armor_belt_grey",    color=(0.68, 0.70, 0.72), metallic=0.82, roughness=0.32)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.88, roughness=0.28)
+
+def half_w(z) = 1.25 - (z - 0.50) * (0.78 / 9.10)
+
+# 1. Grounded concrete foundation pad & side control box plinth (z=0.0)
+_pad = box(3.40, 3.40, 0.34, at=(0.0, 0.0, 0.17)) | bevel("all", 0.04)
+_peds = [
+    box(0.68, 0.68, 0.20, at=(sx * 1.25, sy * 1.25, 0.42)) | bevel("all", 0.03)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+tower_base = _pad | add(_peds) | m_conc() | align_z0()
+
+# 2. Tapered 4-leg square steel lattice tower (z=0.50..9.60, 5 bays)
+_legs = [
+    tube([
+        (sx * half_w(0.50), sy * half_w(0.50), 0.50),
+        (sx * half_w(9.60), sy * half_w(9.60), 9.60)
+    ], r=0.068, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rings_x = [
+    tube([(-half_w(z), sy * half_w(z), z), (half_w(z), sy * half_w(z), z)], r=0.040, segs=6)
+    for z in [0.50, 2.32, 4.14, 5.96, 7.78, 9.60] for sy in [-1, 1]
+]
+_rings_y = [
+    tube([(sx * half_w(z), -half_w(z), z), (sx * half_w(z), half_w(z), z)], r=0.040, segs=6)
+    for z in [0.50, 2.32, 4.14, 5.96, 7.78, 9.60] for sx in [-1, 1]
+]
+_diag_x = [
+    tube([
+        (-half_w(0.50 + b * 1.82), sy * half_w(0.50 + b * 1.82), 0.50 + b * 1.82),
+        ( half_w(0.50 + (b + 1) * 1.82), sy * half_w(0.50 + (b + 1) * 1.82), 0.50 + (b + 1) * 1.82)
+    ], r=0.028, segs=6)
+    for b in range(5) for sy in [-1, 1]
+]
+_diag_y = [
+    tube([
+        (sx * half_w(0.50 + b * 1.82), -half_w(0.50 + b * 1.82), 0.50 + b * 1.82),
+        (sx * half_w(0.50 + (b + 1) * 1.82), half_w(0.50 + (b + 1) * 1.82), 0.50 + (b + 1) * 1.82)
+    ], r=0.028, segs=6)
+    for b in range(5) for sx in [-1, 1]
+]
+_ctrl_box = box(0.92, 0.56, 1.15, at=(0.0, -0.10, 0.92)) | bevel("all", 0.03) | m_dark()
+tower_lattice = (
+    _legs | add(_rings_x) | add(_rings_y) | add(_diag_x) | add(_diag_y) | m_steel()
+    | add(_ctrl_box)
+)
+
+# 3. Top maintenance platform, safety guardrail & azimuth bearing collar (z=9.60..10.20)
+_plat = box(1.85, 1.85, 0.14, at=(0.0, 0.0, 9.67)) | bevel("all", 0.02) | m_dark()
+_rail_x = [
+    tube([(-0.90, sy * 0.90, 10.55), (0.90, sy * 0.90, 10.55)], r=0.026, segs=6) | m_steel()
+    for sy in [-1, 1]
+]
+_rail_y = [
+    tube([(sx * 0.90, -0.90, 10.55), (sx * 0.90, 0.90, 10.55)], r=0.026, segs=6) | m_steel()
+    for sx in [-1, 1]
+]
+_posts = [
+    tube([(sx * 0.90, sy * 0.90, 9.74), (sx * 0.90, sy * 0.90, 10.55)], r=0.024, segs=6) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_bearing = cyl(0.46, 0.48, segs=20, z0=9.74, at=(0.0, 0.0, 0.0)) | m_dark()
+tower_platform = _plat | add(_rail_x) | add(_rail_y) | add(_posts) | add(_bearing)
+
+# 4. Separate rotating Yagi directional antenna node (`radar_dish`), pivoted at (0,0,10.20)
+_shaft = cyl(0.14, 1.25, segs=16, z0=10.20, at=(0.0, 0.0, 0.0)) | m_steel()
+_rot_head = box(0.76, 0.62, 0.42, at=(0.0, 0.0, 11.45)) | bevel("all", 0.04) | m_dark()
+_cross_bar = tube([(-1.75, 0.0, 11.45), (1.75, 0.0, 11.45)], r=0.048, segs=8) | m_dark()
+_cwt = box(0.66, 0.42, 0.38, at=(0.0, -0.82, 11.45)) | bevel("all", 0.03) | m_dark()
+_cwt_arm = tube([(0.0, -0.25, 11.45), (0.0, -0.70, 11.45)], r=0.036, segs=8) | m_steel()
+
+# Twin longitudinal Yagi booms aligned along +Y (director front) and -Y (reflector rear)
+_booms = [
+    tube([(sx * 1.65, -1.75, 11.45), (sx * 1.65, 2.55, 11.45)], r=0.040, segs=8) | m_steel()
+    for sx in [-1, 1]
+]
+
+# 5-element horizontal dipole/director array per boom (reflector at -1.55, driven at -0.55, 3 directors forward)
+def make_yagi_elements(bx) = (
+    # Reflector (longest, rear -Y)
+    tube([(bx - 1.40, -1.55, 11.45), (bx + 1.40, -1.55, 11.45)], r=0.026, segs=8)
+    # Driven folded dipole + brass feed block
+    | add(tube([(bx - 1.24, -0.55, 11.45), (bx + 1.24, -0.55, 11.45)], r=0.028, segs=8))
+    | add(box(0.22, 0.18, 0.16, at=(bx, -0.55, 11.45)) | m_brass())
+    # Director 1
+    | add(tube([(bx - 1.08, 0.45, 11.45), (bx + 1.08, 0.45, 11.45)], r=0.024, segs=8))
+    # Director 2
+    | add(tube([(bx - 0.96, 1.40, 11.45), (bx + 0.96, 1.40, 11.45)], r=0.024, segs=8))
+    # Director 3 (shortest, forward +Y)
+    | add(tube([(bx - 0.84, 2.35, 11.45), (bx + 0.84, 2.35, 11.45)], r=0.022, segs=8))
+    # Cross-bracing guy struts from shaft top to booms
+    | add(tube([(0.0, 0.0, 12.15), (bx, 0.0, 11.45)], r=0.018, segs=6))
+)
+
+_yagi_top_mast = cyl(0.055, 0.90, segs=10, z0=11.62, at=(0.0, 0.0, 0.0)) | m_dark()
+
+radar_dish = (
+    _shaft | add(_rot_head) | add(_cross_bar) | add(_cwt) | add(_cwt_arm) | add(_yagi_top_mast)
+    | add(_booms)
+    | add(make_yagi_elements(-1.65) | add(make_yagi_elements(1.65)) | m_alum())
+    | pivot((0.0, 0.0, 10.20))
+)
+
+assert grounded(tower_base, z=0.0), "antenna_yagi_rotating tower_base must rest at z=0.0"

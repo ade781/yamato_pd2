@@ -1,0 +1,107 @@
+# ==============================================================================
+# Rhombic Antenna Support Pole (antenna_rhombic_pole)
+# ~4.8m wide cross-arm span x 1.8m deep x 11.4m tall | Z-up, +Y front, z=0.0
+# Timber/steel naval utility pole with double cross-arms, braces & insulators
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wood(g)  = g | mat("wood_timber",        color=(0.34, 0.25, 0.16), metallic=0.02, roughness=0.86)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.42), metallic=0.72, roughness=0.46)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.44)
+def m_insul(g) = g | mat("blast_bag_canvas",   color=(0.82, 0.80, 0.74), metallic=0.06, roughness=0.32)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.88, roughness=0.28)
+
+# 1. Grounded concrete footing plinth & base collar (z=0.0)
+_plinth = box(1.50, 1.50, 0.34, at=(0.0, 0.0, 0.17)) | bevel("all", 0.03)
+_cap    = box(1.05, 1.05, 0.18, at=(0.0, 0.0, 0.42)) | bevel("all", 0.02)
+_curb   = cyl(0.34, 0.16, segs=16, z0=0.50, at=(0.0, 0.0, 0.0))
+concrete_base = _plinth | add(_cap) | add(_curb) | m_conc() | align_z0()
+
+# 2. Tapered treated timber pole, steel reinforcement bands & climbing pegs
+_pole = cone(0.19, 0.105, 10.60, segs=14, z0=0.58, at=(0.0, 0.0, 0.0)) | m_wood()
+_bands = [
+    cyl(0.20 - i * 0.015, 0.09, segs=14, z0=1.20 + i * 2.10, at=(0.0, 0.0, 0.0)) | m_iron()
+    for i in range(5)
+]
+_pegs_l = [
+    tube([(-0.14, 0.0, 1.80 + i * 0.90), (-0.34, 0.0, 1.80 + i * 0.90)], r=0.018, segs=6) | m_iron()
+    for i in range(9)
+]
+_pegs_r = [
+    tube([(0.14, 0.0, 2.25 + i * 0.90), (0.34, 0.0, 2.25 + i * 0.90)], r=0.018, segs=6) | m_iron()
+    for i in range(9)
+]
+_top_cap = cone(0.115, 0.025, 0.24, segs=12, z0=11.15, at=(0.0, 0.0, 0.0)) | m_iron()
+_conduit = tube([(0.18, 0.06, 0.58), (0.14, 0.06, 8.85)], r=0.026, segs=8) | m_steel()
+_rf_box  = box(0.46, 0.30, 0.62, at=(0.0, 0.30, 1.35)) | bevel("all", 0.02) | m_steel()
+
+pole_mast = (
+    _pole | add(_bands) | add(_pegs_l) | add(_pegs_r)
+    | add(_top_cap) | add(_conduit) | add(_rf_box)
+)
+
+# 3. Double cross-arms with angled steel diagonal braces
+_arm_lo = box(4.60, 0.14, 0.14, at=(0.0, 0.16, 8.85)) | bevel("all", 0.015) | m_wood()
+_arm_hi = box(3.40, 0.13, 0.13, at=(0.0, 0.15, 10.30)) | bevel("all", 0.015) | m_wood()
+_clamp_lo = box(0.32, 0.38, 0.22, at=(0.0, 0.06, 8.85)) | m_iron()
+_clamp_hi = box(0.28, 0.34, 0.20, at=(0.0, 0.05, 10.30)) | m_iron()
+
+_braces_lo = [
+    tube([(0.0, 0.10, 7.80), (sx * 1.15, 0.16, 8.80)], r=0.028, segs=8) | m_steel()
+    for sx in [-1, 1]
+]
+_braces_hi = [
+    tube([(0.0, 0.10, 9.45), (sx * 0.85, 0.15, 10.26)], r=0.024, segs=8) | m_steel()
+    for sx in [-1, 1]
+]
+# Back tie-rods connecting outer arms along +Y/-Y rhombic lead angles
+_side_stubs = [
+    tube([(sx * 2.15, 0.16, 8.85), (sx * 2.15, 0.56, 8.85)], r=0.022, segs=6) | m_iron()
+    for sx in [-1, 1]
+]
+
+crossarms_braces = (
+    _arm_lo | add(_arm_hi) | add(_clamp_lo) | add(_clamp_hi)
+    | add(_braces_lo) | add(_braces_hi) | add(_side_stubs)
+)
+
+# 4. Ceramic bell insulators & brass termination shackles
+def make_insulator(ix, iy, iz) = (
+    revolve([
+        (0.0, 0.0), (0.045, 0.0), (0.095, 0.06), (0.055, 0.11),
+        (0.095, 0.17), (0.055, 0.22), (0.085, 0.28), (0.032, 0.33), (0.0, 0.33)
+    ], segs=12)
+    | move(ix, iy, iz)
+    | m_insul()
+)
+
+_ins_lo = [
+    make_insulator(sx * ox, 0.16, 8.92)
+    for sx in [-1, 1] for ox in [1.10, 2.05]
+]
+_ins_hi = [
+    make_insulator(sx * ox, 0.15, 10.36)
+    for sx in [-1, 1] for ox in [0.75, 1.48]
+]
+_ins_drop = [
+    make_insulator(sx * 2.15, 0.56, 8.48)
+    for sx in [-1, 1]
+]
+_shackles = [
+    torus(0.055, 0.014, segs=12, rings=8) | rot(90, 0, 0) | move(sx * 2.15, 0.56, 8.42) | m_brass()
+    for sx in [-1, 1]
+]
+# Base anchor bolts
+_bolts = [
+    cyl(0.032, 0.09, segs=6, z0=0.50, at=(sx * 0.25, sy * 0.25, 0.0)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+insulators_hardware = (
+    _ins_lo | add(_ins_hi) | add(_ins_drop) | add(_shackles) | add(_bolts)
+)
+
+assert grounded(concrete_base, z=0.0), "antenna_rhombic_pole concrete_base must rest at z=0.0"

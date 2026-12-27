@@ -1,0 +1,43 @@
+# ==============================================================================
+# Runway Edge Cone Pair (runway_edge_cone_pair)
+# Pair of high-visibility white-and-orange striped airfield runway edge marker
+# cones on heavy rubber/iron ballast bases with top reflector domes.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_white(g)  = g | mat("marker_white",       color=(0.93, 0.92, 0.89), metallic=0.04, roughness=0.46)
+def m_orange(g) = g | mat("aviation_orange",    color=(0.94, 0.36, 0.08), metallic=0.06, roughness=0.46)
+def m_rubber(g) = g | mat("boot_topping_dark",  color=(0.14, 0.15, 0.17), metallic=0.12, roughness=0.84)
+def m_amber(g)  = g | mat("reflector_amber",    color=(0.98, 0.72, 0.22), metallic=0.08, roughness=0.14, emissive=(0.88, 0.56, 0.14))
+
+# Build one striped cone centered at (px, py), yawed by ang deg, grounded at z=0.0
+def _edge_cone(px, py, ang) = (
+    (box(0.58, 0.58, 0.075, at=(0.0, 0.0, 0.0375)) | bevel("all", 0.018, segs=1) | m_rubber())
+    | add(cyl(0.245, 0.055, segs=24, z0=0.07) | m_rubber())
+    | add(revolve([
+        (0.0, 0.12), (0.225, 0.12), (0.186, 0.29), (0.0, 0.29)
+    ], segs=24) | m_orange())
+    | add(revolve([
+        (0.0, 0.29), (0.186, 0.29), (0.147, 0.46), (0.0, 0.46)
+    ], segs=24) | m_white())
+    | add(revolve([
+        (0.0, 0.46), (0.147, 0.46), (0.108, 0.63), (0.0, 0.63)
+    ], segs=24) | m_orange())
+    | add(revolve([
+        (0.0, 0.63), (0.108, 0.63), (0.068, 0.80), (0.0, 0.80)
+    ], segs=24) | m_white())
+    | add(cyl(0.070, 0.045, segs=20, z0=0.79) | m_orange())
+    | add(sphere(0.056, segs=16, rings=10) | scale(1.0, 1.0, 0.72) | move(0.0, 0.0, 0.84) | m_amber())
+    | add(torus(0.078, 0.012, segs=16, rings=8) | move(0.0, 0.0, 0.81) | m_rubber())
+    | rot(0, 0, ang)
+    | move(px, py, 0.0)
+)
+
+cone_left  = _edge_cone(-0.68,  0.04,  8.0) | align_z0()
+cone_right = _edge_cone( 0.68, -0.04, -11.0) | align_z0()
+
+assert grounded(cone_left, z=0.0), "Left runway cone must rest cleanly at z=0.0"
+assert grounded(cone_right, z=0.0), "Right runway cone must rest cleanly at z=0.0"

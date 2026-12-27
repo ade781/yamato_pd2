@@ -255,7 +255,7 @@
 ---
 
 ## Fase 20 — Communication, Radar Station & Weather Base *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/island_comms/`
 - **Node Animasi Wajib:** `radar_dish`, `yaw_pivot`, `windsock_pivot`, `door_hinge`, `drum_yaw`, `bob_pivot`.
 - **Aset (10 grup × 5):**
@@ -345,4 +345,5 @@
 | `2026-12-27T12:38Z` | Fase 16 | `50/50 OK` | 50 aset amunisi, peluru, torpedo & bom laut `assets/props/naval_ordnance/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3623b07` |
 | `2026-12-27T12:58Z` | Fase 17 | `50/50 OK` | 50 peralatan hanggar & dek terbang `assets/props/carrier_deck/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `2d0818d` |
 | `2026-12-27T16:21Z` | Fase 18 | `50/50 OK` | 50 aset pangkalan kapal selam & peperangan bawah laut `assets/props/sub_base/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3159b4a` |
-| `2026-12-27T16:37Z` | Fase 19 | `50/50 OK` | 50 aset arsitektur pangkalan AL Jepang & kompleks komando `assets/island_architecture/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-19` |
+| `2026-12-27T16:37Z` | Fase 19 | `50/50 OK` | 50 aset arsitektur pangkalan AL Jepang & kompleks komando `assets/island_architecture/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `2e3c914` |
+| `2026-12-27T16:57Z` | Fase 20 | `50/50 OK` | 50 aset komunikasi, stasiun radar, mercusuar & cuaca `assets/island_comms/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-20` |

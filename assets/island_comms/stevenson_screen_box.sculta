@@ -1,0 +1,92 @@
+# ==============================================================================
+# Stevenson Screen Weather Shelter Box (stevenson_screen_box)
+# ~1.15m x 0.95m x 2.08m tall | Z-up, +Y louvered hinged door, grounded z=0.0
+# Anim nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_white(g)  = g | mat("stevenson_white",    color=(0.90, 0.90, 0.88), metallic=0.04, roughness=0.56)
+def m_trim(g)   = g | mat("stevenson_trim",     color=(0.76, 0.77, 0.74), metallic=0.06, roughness=0.64)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.16, 0.18), metallic=0.10, roughness=0.82)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.82, roughness=0.44)
+
+# 1. Grounded concrete footing pads & tall cross-braced timber leg stand (z=0.0..1.08)
+_pads = [
+    box(0.22, 0.22, 0.10, at=(sx * 0.42, sy * 0.34, 0.05)) | m_conc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    box(0.085, 0.085, 1.04, at=(sx * 0.42, sy * 0.34, 0.58)) | m_white()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_hbrace_f = box(0.84, 0.06, 0.07, at=(0.0,  0.34, 0.42)) | m_white()
+_hbrace_b = box(0.84, 0.06, 0.07, at=(0.0, -0.34, 0.42)) | m_white()
+_hbrace_l = box(0.06, 0.68, 0.07, at=(-0.42, 0.0, 0.42)) | m_white()
+_hbrace_r = box(0.06, 0.68, 0.07, at=( 0.42, 0.0, 0.42)) | m_white()
+_xbrace_b1 = box(0.045, 0.045, 0.86) | rot(0,  46, 0) | move(0.0, -0.34, 0.76) | m_trim()
+_xbrace_b2 = box(0.045, 0.045, 0.86) | rot(0, -46, 0) | move(0.0, -0.34, 0.76) | m_trim()
+_deck = box(0.98, 0.80, 0.06, at=(0.0, 0.0, 1.11)) | bevel("all", 0.01, segs=1) | m_white()
+stand_frame = (
+    add(_pads) | add(_legs)
+    | add(_hbrace_f) | add(_hbrace_b) | add(_hbrace_l) | add(_hbrace_r)
+    | add(_xbrace_b1) | add(_xbrace_b2) | add(_deck)
+) | align_z0(0.0)
+
+# 2. Louvered screen housing body (corner posts, floor vent skirt, 3 louvered walls, double roof)
+_posts = [
+    box(0.075, 0.075, 0.74, at=(sx * 0.42, sy * 0.32, 1.50)) | m_white()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_top_rail_f = box(0.88, 0.075, 0.065, at=(0.0,  0.32, 1.84)) | m_white()
+_top_rail_b = box(0.88, 0.075, 0.065, at=(0.0, -0.32, 1.84)) | m_white()
+_top_rail_l = box(0.075, 0.68, 0.065, at=(-0.42, 0.0, 1.84)) | m_white()
+_top_rail_r = box(0.075, 0.68, 0.065, at=( 0.42, 0.0, 1.84)) | m_white()
+_inner_core = box(0.76, 0.56, 0.64, at=(0.0, -0.02, 1.50)) | m_dark()
+_back_panel = box(0.80, 0.04, 0.68, at=(0.0, -0.30, 1.50)) | m_trim()
+
+# Angled louver slats on rear (-Y), left (-X), right (+X)
+_louv_b = [box(0.80, 0.05, 0.022) | rot(-32, 0, 0) | move(0.0, -0.33, 1.24 + i * 0.072) | m_white() for i in range(8)]
+_louv_l = [box(0.05, 0.62, 0.022) | rot(0, -32, 0) | move(-0.43, 0.0, 1.24 + i * 0.072) | m_white() for i in range(8)]
+_louv_r = [box(0.05, 0.62, 0.022) | rot(0,  32, 0) | move( 0.43, 0.0, 1.24 + i * 0.072) | m_white() for i in range(8)]
+
+# Ventilated double pitched roof with overhanging eaves
+_roof_low = box(1.06, 0.88, 0.045) | rot(6, 0, 0) | move(0.0, 0.0, 1.91) | m_trim()
+_roof_spacer1 = box(0.06, 0.06, 0.07, at=(-0.40,  0.28, 1.95)) | m_iron()
+_roof_spacer2 = box(0.06, 0.06, 0.07, at=( 0.40,  0.28, 1.95)) | m_iron()
+_roof_spacer3 = box(0.06, 0.06, 0.07, at=(-0.40, -0.28, 1.95)) | m_iron()
+_roof_spacer4 = box(0.06, 0.06, 0.07, at=( 0.40, -0.28, 1.95)) | m_iron()
+_roof_top = box(1.16, 0.96, 0.055) | rot(6, 0, 0) | move(0.0, 0.0, 2.00) | m_white()
+
+# Small brass nameplate on top front frieze
+_plaque = box(0.24, 0.025, 0.045, at=(0.0, 0.365, 1.84)) | m_brass()
+
+screen_body = (
+    add(_posts) | add(_top_rail_f) | add(_top_rail_b) | add(_top_rail_l) | add(_top_rail_r)
+    | add(_inner_core) | add(_back_panel)
+    | add(_louv_b) | add(_louv_l) | add(_louv_r)
+    | add(_roof_low) | add(_roof_spacer1) | add(_roof_spacer2) | add(_roof_spacer3) | add(_roof_spacer4)
+    | add(_roof_top) | add(_plaque)
+)
+
+# 3. Front hinged louvered door (+Y face) as named node door_hinge
+_df_l = box(0.06, 0.045, 0.66, at=(-0.35, 0.33, 1.50)) | m_white()
+_df_r = box(0.06, 0.045, 0.66, at=( 0.35, 0.33, 1.50)) | m_white()
+_df_t = box(0.76, 0.045, 0.06, at=( 0.00, 0.33, 1.80)) | m_white()
+_df_b = box(0.76, 0.045, 0.06, at=( 0.00, 0.33, 1.20)) | m_white()
+_df_back = box(0.68, 0.025, 0.56, at=(0.0, 0.315, 1.50)) | m_trim()
+_louv_f = [box(0.66, 0.045, 0.022) | rot(32, 0, 0) | move(0.0, 0.345, 1.26 + i * 0.072) | m_white() for i in range(8)]
+_hinge1 = cyl(0.018, 0.08, segs=8, z0=1.28, at=(-0.385, 0.34, 0.0)) | m_brass()
+_hinge2 = cyl(0.018, 0.08, segs=8, z0=1.66, at=(-0.385, 0.34, 0.0)) | m_brass()
+_latch = box(0.055, 0.035, 0.09, at=(0.35, 0.36, 1.50)) | m_brass()
+_knob = sphere(0.024, segs=10, rings=8) | move(0.35, 0.385, 1.50) | m_brass()
+
+door_hinge = (
+    _df_l | add(_df_r) | add(_df_t) | add(_df_b) | add(_df_back)
+    | add(_louv_f) | add(_hinge1) | add(_hinge2) | add(_latch) | add(_knob)
+)
+
+assert grounded(stand_frame, z=0.0), "stevenson_screen_box stand_frame must rest at z=0.0"

@@ -1,0 +1,109 @@
+# ==============================================================================
+# Antenna Tuning House (antenna_tuning_house)
+# ~3.2m x 2.6m x 4.1m tall (incl. roof feedthrough insulator)
+# Z-up, +Y front steel door, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.04, roughness=0.92)
+def m_conc_d(g)    = g | mat("armor_belt_grey",    color=(0.37, 0.38, 0.36), metallic=0.06, roughness=0.90)
+def m_navy_g(g)    = g | mat("kure_naval_grey",    color=(0.43, 0.46, 0.48), metallic=0.22, roughness=0.68)
+def m_steel(g)     = g | mat("forecastle_steel",   color=(0.26, 0.29, 0.31), metallic=0.76, roughness=0.44)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.84, roughness=0.48)
+def m_ceramic(g)   = g | mat("porcelain_white",    color=(0.86, 0.84, 0.78), metallic=0.05, roughness=0.22)
+def m_copper(g)    = g | mat("copper_bus",         color=(0.76, 0.41, 0.22), metallic=0.90, roughness=0.28)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+def m_red(g)       = g | mat("hull_oxide_red",     color=(0.58, 0.16, 0.12), metallic=0.30, roughness=0.58)
+def m_glass(g)     = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.17), metallic=0.15, roughness=0.12)
+
+# 1. Concrete slab foundation + front entrance step apron
+_slab = box(3.30, 2.70, 0.28, at=(0.0, 0.0, 0.14)) | bevel("all", 0.03, segs=1)
+_apron = box(1.50, 0.72, 0.14, at=(0.0, 1.66, 0.07)) | bevel("all", 0.02, segs=1)
+foundation = _slab | add(_apron) | m_conc_d() | align_z0(0.0)
+
+# 2. Main tuning house walls, corner pilasters, overhanging eaves & roof slab
+_body = box(2.90, 2.30, 2.34, at=(0.0, 0.0, 1.45)) | bevel("all", 0.03, segs=1) | m_conc()
+_pilasters = [
+    box(0.22, 0.22, 2.36, at=(sx * 1.40, sy * 1.10, 1.46)) | m_conc_d()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_roof_base = box(3.26, 2.66, 0.18, at=(0.0, 0.0, 2.68)) | bevel("all", 0.03, segs=1) | m_navy_g()
+_roof_cap  = box(3.02, 2.42, 0.12, at=(0.0, 0.0, 2.81)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_door_frame = box(1.24, 0.14, 2.12, at=(0.0, 1.13, 1.34)) | m_iron()
+_door_hood  = box(1.48, 0.42, 0.12, at=(0.0, 1.30, 2.42)) | bevel("all", 0.02, segs=1) | m_steel()
+_plinth_trim = box(2.98, 2.38, 0.16, at=(0.0, 0.0, 0.36)) | m_conc_d()
+house_shell = (
+    _body | add(_pilasters) | add(_roof_base) | add(_roof_cap)
+    | add(_door_frame) | add(_door_hood) | add(_plinth_trim)
+)
+
+# 3. Large ceramic feedthrough insulators (roof main + side wall high-voltage bowl)
+_roof_ins_pad = box(0.76, 0.76, 0.14, at=(0.0, -0.15, 2.93)) | bevel("all", 0.02, segs=1) | m_steel()
+_ins_prof = [
+    (0.0, 0.0), (0.28, 0.0), (0.28, 0.08),
+    (0.20, 0.12), (0.29, 0.20), (0.19, 0.26),
+    (0.27, 0.34), (0.17, 0.40), (0.25, 0.48),
+    (0.15, 0.54), (0.22, 0.62), (0.12, 0.68),
+    (0.12, 0.78), (0.0, 0.78)
+]
+_roof_ins = revolve(_ins_prof, segs=20) | move(0.0, -0.15, 2.98) | m_ceramic()
+_roof_collar = cyl(0.15, 0.08, segs=16, z0=3.74, at=(0.0, -0.15, 0.0)) | m_brass()
+_roof_rod = cyl(0.032, 0.56, segs=12, z0=3.80, at=(0.0, -0.15, 0.0)) | m_copper()
+_roof_corona = torus(0.18, 0.024, segs=20, rings=10) | move(0.0, -0.15, 4.18) | m_brass()
+
+# Secondary roof ceramic standoff insulator
+_sec_ins_prof = [
+    (0.0, 0.0), (0.16, 0.0), (0.16, 0.06),
+    (0.10, 0.10), (0.16, 0.16), (0.10, 0.22),
+    (0.15, 0.28), (0.09, 0.34), (0.09, 0.42), (0.0, 0.42)
+]
+_sec_ins = revolve(_sec_ins_prof, segs=16) | move(0.82, -0.15, 2.86) | m_ceramic()
+_sec_cap = cyl(0.09, 0.06, segs=12, z0=3.27, at=(0.82, -0.15, 0.0)) | m_brass()
+_copper_busbar = tube([(0.0, -0.15, 3.88), (0.82, -0.15, 3.42), (0.82, -0.15, 3.31)], r=0.018, segs=10) | m_copper()
+
+# Side wall (-X) lead-in bowl insulator on steel collar
+_side_plate = box(0.10, 0.72, 0.72, at=(-1.46, 0.0, 1.72)) | m_steel()
+_side_ins = revolve(_sec_ins_prof, segs=16) | rot(0, -90, 0) | move(-1.48, 0.0, 1.72) | m_ceramic()
+_side_tip = cyl(0.024, 0.28, segs=10) | rot(0, -90, 0) | move(-1.86, 0.0, 1.72) | m_copper()
+insulators = (
+    _roof_ins_pad | add(_roof_ins) | add(_roof_collar) | add(_roof_rod) | add(_roof_corona)
+    | add(_sec_ins) | add(_sec_cap) | add(_copper_busbar)
+    | add(_side_plate) | add(_side_ins) | add(_side_tip)
+)
+
+# 4. Louver vent, junction box, conduit, warning lamp, grounding strap & inspection window
+_louver_frame = box(0.10, 0.84, 0.68, at=(1.46, 0.0, 1.66)) | m_steel()
+_louvers_clean = [
+    box(0.12, 0.74, 0.045) | rot(0, 24, 0) | move(1.48, 0.0, 1.42 + i * 0.11) | m_iron()
+    for i in range(5)
+]
+_jbox = box(0.36, 0.16, 0.44, at=(0.98, 1.18, 1.46)) | m_navy_g()
+_conduit = tube([(0.98, 1.18, 1.68), (0.98, 1.18, 2.52), (0.58, 1.18, 2.52)], r=0.026, segs=8) | m_iron()
+_warn_lamp = cyl(0.085, 0.14, segs=12, z0=2.48, at=(0.0, 1.38, 0.0)) | m_red()
+_gnd_strap = box(0.06, 0.03, 1.60, at=(-1.47, 0.62, 0.88)) | m_copper()
+_gnd_stake = cyl(0.028, 0.24, segs=10, z0=0.0, at=(-1.50, 0.62, 0.0)) | m_copper()
+_rear_vent = box(0.76, 0.10, 0.48, at=(0.0, -1.16, 1.85)) | m_steel()
+_rear_win = box(0.60, 0.12, 0.34, at=(0.0, -1.16, 1.85)) | m_glass()
+house_details = (
+    _louver_frame | add(_louvers_clean) | add(_jbox) | add(_conduit)
+    | add(_warn_lamp) | add(_gnd_strap) | add(_gnd_stake)
+    | add(_rear_vent) | add(_rear_win)
+)
+
+# 5. Hinged steel service door (separate animation node: door_hinge)
+_door_slab = box(1.02, 0.09, 1.94, at=(0.0, 1.18, 1.28)) | bevel("all", 0.015, segs=1) | m_steel()
+_door_panel_u = box(0.78, 0.11, 0.56, at=(0.0, 1.18, 1.72)) | m_navy_g()
+_door_panel_l = box(0.78, 0.11, 0.72, at=(0.0, 1.18, 0.86)) | m_navy_g()
+_hinge_u = cyl(0.042, 0.20, segs=10, z0=1.74, at=(-0.53, 1.24, 0.0)) | m_brass()
+_hinge_l = cyl(0.042, 0.20, segs=10, z0=0.68, at=(-0.53, 1.24, 0.0)) | m_brass()
+_handle_plate = box(0.10, 0.04, 0.28, at=(0.36, 1.23, 1.24)) | m_iron()
+_handle = box(0.12, 0.06, 0.035, at=(0.31, 1.27, 1.26)) | m_brass()
+door_hinge = (
+    _door_slab | add(_door_panel_u) | add(_door_panel_l)
+    | add(_hinge_u) | add(_hinge_l) | add(_handle_plate) | add(_handle)
+)
+
+assert grounded(foundation, z=0.0), "antenna tuning house foundation must rest at z=0.0"

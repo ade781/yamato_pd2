@@ -1,0 +1,83 @@
+# ==============================================================================
+# Heavy Radar Antenna Turning Gear Box (radar_turning_gear_box)
+# ~2.2m wide x 2.2m deep x 2.65m tall | Z-up, +Y forward, grounded z=0.0
+# Animated nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.04, roughness=0.90)
+def m_body(g)     = g | mat("armor_belt_grey",    color=(0.28, 0.31, 0.34), metallic=0.64, roughness=0.48)
+def m_light(g)    = g | mat("kure_naval_grey",    color=(0.45, 0.48, 0.50), metallic=0.44, roughness=0.58)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.44)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.38, 0.41, 0.44), metallic=0.74, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.58, 0.26), metallic=0.88, roughness=0.28)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.44, 0.18, 0.14), metallic=0.44, roughness=0.56)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.14, 0.15, 0.17), metallic=0.40, roughness=0.70)
+
+# 1. Concrete octagonal mounting plinth & steel leveling plate
+_plinth = cyl(r=1.08, h=0.28, segs=8, at=(0.0, 0.0, 0.14)) | rot(0, 0, 22.5) | m_concrete()
+_lplate = cyl(r=0.88, h=0.08, segs=8, at=(0.0, 0.0, 0.32)) | rot(0, 0, 22.5) | m_iron()
+_bolts_b = [
+    cyl(r=0.042, h=0.06, segs=6, at=(0.78 * cos(2 * pi * i / 12), 0.78 * sin(2 * pi * i / 12), 0.38)) | m_steel()
+    for i in range(12)
+]
+foundation = _plinth | add(_lplate) | add(_bolts_b) | align_z0()
+
+# 2. Stationary lower pedestal housing with buttress gussets
+_ped_core = cyl(r=0.66, h=1.06, segs=16, at=(0.0, 0.0, 0.89)) | m_body()
+_ped_base = cyl(r=0.76, h=0.14, segs=16, at=(0.0, 0.0, 0.43)) | m_iron()
+_gussets = [
+    box(0.10, 0.30, 0.64, at=(0.0, 0.66, 0.68)) | rot(0, 0, a) | m_body()
+    for a in [0, 90, 180, 270]
+]
+# Front inspection hatch (+Y)
+_hatch = box(0.44, 0.08, 0.48, at=(0.0, 0.66, 0.90)) | bevel("all", 0.015, segs=1) | m_light()
+_h_bolts = [box(0.03, 0.04, 0.03, at=(sx * 0.16, 0.71, 0.90 + sz * 0.18)) | m_iron() for sx in [-1, 1] for sz in [-1, 1]]
+
+# Twin side-mounted electric drive motors (-X and +X)
+def _make_motor(sx) = (
+    (cyl(r=0.22, h=0.52, segs=16, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(sx * 0.84, 0.0, 0.96) | m_dark())
+    | add(cyl(r=0.20, h=0.08, segs=16, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(sx * 1.12, 0.0, 0.96) | m_iron())
+    | add(box(0.18, 0.20, 0.18, at=(sx * 0.82, 0.20, 1.16)) | m_oxide())
+    | add(box(0.30, 0.36, 0.22, at=(sx * 0.78, 0.0, 0.72)) | m_body())
+)
+
+pedestal = _ped_core | add(_ped_base) | add(_gussets) | add(_hatch) | add(_h_bolts) | add(_make_motor(-1)) | add(_make_motor(1))
+
+# 3. Stationary slewing ring collar & brass bearing seal
+_ring_low = cyl(r=0.78, h=0.14, segs=24, at=(0.0, 0.0, 1.48)) | m_iron()
+_seal     = torus(R=0.73, r=0.032, segs=24, rings=10) | move(0.0, 0.0, 1.56) | m_brass()
+slewing_base = _ring_low | add(_seal)
+
+# 4. Animated node: yaw_pivot (upper rotating gearbox head, yoke & antenna mount)
+_y_ring = cyl(r=0.76, h=0.12, segs=24, at=(0.0, 0.0, 0.08)) | m_iron()
+_y_teeth = [
+    box(0.05, 0.08, 0.09, at=(0.76 * cos(2 * pi * i / 20), 0.76 * sin(2 * pi * i / 20), 0.08)) | rot(0, 0, i * 18) | m_steel()
+    for i in range(20)
+]
+_y_body = box(1.06, 0.88, 0.44, at=(0.0, 0.0, 0.36)) | bevel("all", 0.04, segs=1) | m_light()
+# Forward (+Y) indicator nose & brass index plate
+_y_nose = box(0.32, 0.22, 0.26, at=(0.0, 0.50, 0.36)) | bevel("all", 0.02, segs=1) | m_oxide()
+_y_idx  = box(0.10, 0.06, 0.14, at=(0.0, 0.62, 0.38)) | m_brass()
+# Dual bearing pillow blocks & yoke cradle
+_y_pb_l = box(0.24, 0.48, 0.36, at=(-0.38, 0.0, 0.74)) | bevel("all", 0.02, segs=1) | m_body()
+_y_pb_r = box(0.24, 0.48, 0.36, at=( 0.38, 0.0, 0.74)) | bevel("all", 0.02, segs=1) | m_body()
+_y_axle = cyl(r=0.11, h=1.08, segs=18, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(0.0, 0.0, 0.78) | m_steel()
+_y_br_l = cyl(r=0.14, h=0.06, segs=18, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(-0.52, 0.0, 0.78) | m_brass()
+_y_br_r = cyl(r=0.14, h=0.06, segs=18, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move( 0.52, 0.0, 0.78) | m_brass()
+# Top waveguide drum & antenna mounting flange plate
+_y_drum = cyl(r=0.22, h=0.34, segs=20, at=(0.0, 0.0, 0.74)) | m_iron()
+_y_flange = cyl(r=0.46, h=0.08, segs=20, at=(0.0, 0.0, 0.96)) | m_steel()
+_y_fbolts = [
+    cyl(r=0.028, h=0.05, segs=6, at=(0.38 * cos(2 * pi * i / 8), 0.38 * sin(2 * pi * i / 8), 1.02)) | m_brass()
+    for i in range(8)
+]
+
+yaw_pivot = (
+    _y_ring | add(_y_teeth) | add(_y_body) | add(_y_nose) | add(_y_idx)
+    | add(_y_pb_l) | add(_y_pb_r) | add(_y_axle) | add(_y_br_l) | add(_y_br_r)
+    | add(_y_drum) | add(_y_flange) | add(_y_fbolts)
+    | move(0.0, 0.0, 1.56)
+)

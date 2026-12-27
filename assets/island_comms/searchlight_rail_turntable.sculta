@@ -1,0 +1,111 @@
+# ==============================================================================
+# Heavy Coastal Searchlight Rail Turntable (searchlight_rail_turntable)
+# Circular concrete rail apron with approach tracks, slewing gear pit curb,
+# and separate rotating `yaw_pivot` turntable deck carrying rail sections,
+# locking lever, and heavy coastal searchlight drum facing +Y.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.44)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.76, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.80, roughness=0.46)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.39, 0.29, 0.19), metallic=0.02, roughness=0.86)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_lens(g)   = g | mat("searchlight_lens",   color=(0.98, 0.95, 0.78), metallic=0.05, roughness=0.10, emissive=(0.96, 0.91, 0.62))
+
+# 1. Grounded concrete apron slab & octagonal rim curb (z=0.0 -> 0.22)
+_apron   = cyl(2.65, 0.20, segs=36, z0=0.0) | bevel("all", 0.03, segs=1) | m_conc()
+_curb    = torus(2.38, 0.11, segs=36, rings=10) | move(0.0, 0.0, 0.20) | m_conc()
+_slew    = torus(2.14, 0.055, segs=36, rings=8) | move(0.0, 0.0, 0.21) | m_iron()
+_bolts   = [
+    cyl(0.032, 0.06, segs=6, z0=0.22, at=(2.38 * cos(k * pi / 8.0), 2.38 * sin(k * pi / 8.0), 0.0)) | m_iron()
+    for k in range(16)
+]
+
+# Embedded approach track bed (+Y and -Y stubs entering the turntable)
+_ties_f = [
+    box(1.56, 0.18, 0.06, at=(0.0, 2.72 + k * 0.42, 0.14)) | m_wood()
+    for k in range(3)
+]
+_ties_r = [
+    box(1.56, 0.18, 0.06, at=(0.0, -2.72 - k * 0.42, 0.14)) | m_wood()
+    for k in range(3)
+]
+_rails_f = [
+    box(0.09, 1.38, 0.11, at=(sx * 0.56, 3.08, 0.21)) | m_iron()
+    for sx in [-1, 1]
+]
+_rails_r = [
+    box(0.09, 1.38, 0.11, at=(sx * 0.56, -3.08, 0.21)) | m_iron()
+    for sx in [-1, 1]
+]
+_rail_bed_f = box(1.88, 1.48, 0.14, at=(0.0, 3.12, 0.07)) | bevel("all", 0.02, segs=1) | m_conc()
+_rail_bed_r = box(1.88, 1.48, 0.14, at=(0.0, -3.12, 0.07)) | bevel("all", 0.02, segs=1) | m_conc()
+
+base_apron = (
+    _apron | add(_curb) | add(_slew) | add(_bolts)
+    | add(_rail_bed_f) | add(_rail_bed_r)
+    | add(_ties_f) | add(_ties_r) | add(_rails_f) | add(_rails_r)
+    | align_z0()
+)
+
+# 2. SEPARATE ROTATING NODE: `yaw_pivot` pivoted at (0.0, 0.0, 0.24)
+_deck = cyl(2.08, 0.14, segs=36, z0=0.20) | bevel("all", 0.025, segs=1) | m_armor()
+_deck_ring = torus(2.04, 0.032, segs=36, rings=8) | move(0.0, 0.0, 0.34) | m_brass()
+# Matching steel rail bridge across the turntable deck
+_d_rails = [
+    box(0.095, 3.92, 0.11, at=(sx * 0.56, 0.0, 0.39)) | m_iron()
+    for sx in [-1, 1]
+]
+_chocks = [
+    box(0.16, 0.20, 0.10, at=(sx * 0.56, sy * 1.48, 0.45)) | bevel("all", 0.015, segs=1) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Hand locking lever & control pedestal on deck edge
+_lock_ped = box(0.28, 0.32, 0.58, at=(1.32, -0.78, 0.62)) | bevel("all", 0.02, segs=1) | m_steel()
+_lock_lever = tube([(1.32, -0.78, 0.88), (1.32, -0.44, 1.38)], r=0.028, segs=8) | m_brass()
+_lock_knob = sphere(0.055, segs=10, rings=8) | move(1.32, -0.44, 1.38) | m_brass()
+
+# Rail-mounted searchlight carriage & drum facing +Y
+_carriage = box(1.48, 1.62, 0.22, at=(0.0, 0.0, 0.56)) | bevel("all", 0.025, segs=1) | m_steel()
+_wheels = [
+    cyl(0.15, 0.10, segs=18, z0=-0.05) | rot(0, 90, 0) | move(sx * 0.56, sy * 0.54, 0.46) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_ped_col = cyl(0.46, 0.56, segs=24, z0=0.66) | bevel("all", 0.025, segs=1) | m_armor()
+_yoke_base = box(1.56, 0.30, 0.14, at=(0.0, 0.0, 1.28)) | bevel("all", 0.02, segs=1) | m_steel()
+_yoke_arms = [
+    box(0.14, 0.22, 0.86, at=(sx * 0.72, 0.0, 1.72)) | bevel("all", 0.02, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+_trunnions = [
+    cyl(0.095, 0.20, segs=16, z0=-0.10) | rot(0, 90, 0) | move(sx * 0.72, 0.0, 2.08) | m_iron()
+    for sx in [-1, 1]
+]
+_handwheel = torus(0.18, 0.022, segs=18, rings=8) | rot(0, 90, 0) | move(-0.88, 0.0, 2.08) | m_brass()
+
+# Heavy 120cm searchlight drum
+_drum = cyl(0.60, 0.96, segs=28, z0=-0.48) | rot(90, 0, 0) | move(0.0, 0.0, 2.08) | m_steel()
+_drum_ribs = [
+    torus(0.605, 0.024, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, ry, 2.08) | m_iron()
+    for ry in [-0.28, 0.0, 0.28]
+]
+_bezel = torus(0.60, 0.056, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, 0.50, 2.08) | m_brass()
+_lens = cyl(0.56, 0.08, segs=28, z0=-0.04) | rot(90, 0, 0) | move(0.0, 0.49, 2.08) | m_lens()
+_rear_cap = sphere(0.59, segs=20, rings=10) | scale(1.0, 0.36, 1.0) | move(0.0, -0.48, 2.08) | m_iron()
+_vent = box(0.28, 0.36, 0.12, at=(0.0, -0.06, 2.72)) | bevel("all", 0.015, segs=1) | m_iron()
+
+yaw_pivot = (
+    _deck | add(_deck_ring) | add(_d_rails) | add(_chocks)
+    | add(_lock_ped) | add(_lock_lever) | add(_lock_knob)
+    | add(_carriage) | add(_wheels) | add(_ped_col)
+    | add(_yoke_base) | add(_yoke_arms) | add(_trunnions) | add(_handwheel)
+    | add(_drum) | add(_drum_ribs) | add(_bezel) | add(_lens) | add(_rear_cap) | add(_vent)
+    | pivot((0.0, 0.0, 0.24))
+)
+
+assert grounded(base_apron, z=0.0), "Searchlight turntable apron must rest cleanly at z=0.0"

@@ -1,0 +1,94 @@
+# ==============================================================================
+# Maritime Signal Hill Flag Mast (signal_hill_flag_mast)
+# ~16.5m tall | Z-up, +Y windward signal yardarm side, grounded z=0.0
+# Animated node: flag_cloth
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.54, 0.50), metallic=0.03, roughness=0.92)
+def m_conc_d(g) = g | mat("armor_belt_grey",   color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.90)
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.91, 0.90, 0.87), metallic=0.05, roughness=0.52)
+def m_red(g)    = g | mat("ijn_stripe_red",    color=(0.74, 0.14, 0.11), metallic=0.10, roughness=0.46)
+def m_wood(g)   = g | mat("teak_deck_wood",    color=(0.48, 0.34, 0.20), metallic=0.04, roughness=0.72)
+def m_steel(g)  = g | mat("kure_naval_grey",   color=(0.34, 0.37, 0.40), metallic=0.66, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.80, 0.64, 0.28), metallic=0.88, roughness=0.25)
+
+# 1. Stepped octagonal concrete plinth + 4 outlying guy-wire deadman blocks (grounded z=0.0)
+_base_lo = cyl(1.65, 0.55, segs=8, z0=0.0) | m_conc_d()
+_base_hi = cyl(1.10, 0.48, segs=8, z0=0.50) | m_conc()
+_anchors = [
+    box(0.72, 0.72, 0.44, at=(sx * 2.85, sy * 2.85, 0.22)) | bevel("all", 0.04, segs=1) | m_conc_d()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+foundation = _base_lo | add(_base_hi) | add(_anchors) | align_z0(0.0)
+
+# 2. Lower steel mast, collar gussets, upper tapered spar & guy wires
+_flange = cyl(0.56, 0.14, segs=12, z0=0.95) | m_iron()
+_lower_mast = cone(0.28, 0.20, 9.20, segs=16, z0=1.02) | m_white()
+_collar = cyl(0.32, 0.52, segs=16, z0=9.95) | m_iron()
+_upper_mast = cone(0.16, 0.07, 6.20, segs=16, z0=10.30) | m_wood()
+_gussets = [
+    box(0.08, 0.52, 0.85, at=(0.0, 0.44, 1.48))
+    | rot(0, 0, i * 90)
+    | m_iron()
+    for i in range(4)
+]
+_guys = [
+    tube([(sx * 2.82, sy * 2.82, 0.32), (sx * 0.16, sy * 0.16, 10.18)], r=0.026, segs=6) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_band1 = cyl(0.25, 0.14, segs=16, z0=4.20) | m_iron()
+_band2 = cyl(0.23, 0.14, segs=16, z0=7.10) | m_iron()
+
+mast_structure = (
+    _flange | add(_lower_mast) | add(_collar) | add(_upper_mast)
+    | add(_gussets) | add(_guys) | add(_band1) | add(_band2)
+)
+
+# 3. Crosstrees platform, signal yardarm, angled gaff boom, pulleys & masthead finial
+_xtree_frame = box(2.35, 0.92, 0.14, at=(0.0, 0.0, 10.18)) | m_steel()
+_xtree_rail = torus(0.95, 0.03, segs=16, rings=8) | move(0.0, 0.0, 10.95) | m_iron()
+_xtree_posts = [
+    cyl(0.028, 0.78, segs=6, z0=10.22) | move(0.95, 0.0, 0.0) | rot(0, 0, i * 60) | m_iron()
+    for i in range(6)
+]
+
+# Wide horizontal signal yardarm (along X) at z = 12.6m
+_yardarm = cyl(0.075, 6.80, segs=12) | rot(0, 90, 0) | move(0.0, 0.12, 12.60) | m_white()
+_yard_cap_l = cyl(0.09, 0.20, segs=10) | rot(0, 90, 0) | move(-3.40, 0.12, 12.60) | m_brass()
+_yard_cap_r = cyl(0.09, 0.20, segs=10) | rot(0, 90, 0) | move( 3.40, 0.12, 12.60) | m_brass()
+_yard_brace_l = tube([(-0.08, 0.05, 13.85), (-2.25, 0.12, 12.62)], r=0.022, segs=6) | m_iron()
+_yard_brace_r = tube([( 0.08, 0.05, 13.85), ( 2.25, 0.12, 12.62)], r=0.022, segs=6) | m_iron()
+# Hanging signal halyards from yardarm tips to crosstrees deck edges
+_hal_l = tube([(-3.10, 0.12, 12.54), (-1.05, 0.12, 10.22)], r=0.016, segs=6) | m_iron()
+_hal_r = tube([( 3.10, 0.12, 12.54), ( 1.05, 0.12, 10.22)], r=0.016, segs=6) | m_iron()
+
+# Angled aft/upward gaff boom (-Y)
+_gaff = tube([(0.0, -0.10, 11.45), (0.0, -3.05, 13.34)], r=0.065, segs=10) | m_wood()
+_gaff_cap = sphere(0.09, segs=10, rings=8) | move(0.0, -3.05, 13.34) | m_brass()
+
+# Masthead gilded truck ball & lightning rod
+_truck = sphere(0.19, segs=12, rings=8) | move(0.0, 0.0, 16.58) | m_brass()
+_lightning = cyl(0.020, 0.72, segs=8, z0=16.72) | m_brass()
+
+rigging_spars = (
+    _xtree_frame | add(_xtree_rail) | add(_xtree_posts)
+    | add(_yardarm) | add(_yard_cap_l) | add(_yard_cap_r)
+    | add(_yard_brace_l) | add(_yard_brace_r) | add(_hal_l) | add(_hal_r)
+    | add(_gaff) | add(_gaff_cap) | add(_truck) | add(_lightning)
+)
+
+# 4. SEPARATE ANIMATED NODE: `flag_cloth` (pivoted at mast halyard (0.0, -0.09, 15.20))
+# Gently rippled watertight naval signal ensign flying -Y
+_f1 = box(0.045, 0.56, 1.38, at=( 0.00, -0.36, 15.20)) | m_white()
+_f2 = box(0.045, 0.56, 1.38, at=( 0.05, -0.88, 15.17)) | m_white()
+_f3 = box(0.045, 0.56, 1.36, at=(-0.04, -1.40, 15.14)) | m_white()
+_f4 = box(0.045, 0.56, 1.34, at=( 0.04, -1.92, 15.12)) | m_white()
+# Crimson central disc emblem on both sides of the rippled flag
+_disc = cyl(0.36, 0.068, segs=18) | rot(0, 90, 0) | move(0.01, -1.12, 15.16) | m_red()
+flag_cloth = _f1 | add(_f2) | add(_f3) | add(_f4) | add(_disc) | pivot((0.0, -0.09, 15.20))
+
+assert grounded(foundation, z=0.0), "signal_hill_flag_mast foundation must rest at z=0.0"

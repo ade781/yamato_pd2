@@ -1,0 +1,113 @@
+# ==============================================================================
+# Giant Wooden Underground Cable Reel on A-Frame Stand (cable_reel_wood_giant)
+# ~1.96m x 2.10m x 2.08m | Z-up, +Y front face, grounded z=0.0
+# Animated node: drum_yaw
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.42, 0.30, 0.19), metallic=0.00, roughness=0.84)
+def m_wood_d(g) = g | mat("teak_deck_wood",     color=(0.28, 0.20, 0.13), metallic=0.00, roughness=0.82)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.39), metallic=0.58, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.68, roughness=0.42)
+def m_cable(g)  = g | mat("cable_jacket_dark",  color=(0.09, 0.09, 0.10), metallic=0.14, roughness=0.64)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+
+# 1. Grounded concrete footing pads under left (-X) and right (+X) A-frame skids
+_pad_l = box(0.36, 1.98, 0.10, at=(-0.78, 0.0, 0.05)) | bevel("all", 0.018, segs=1) | m_conc()
+_pad_r = box(0.36, 1.98, 0.10, at=( 0.78, 0.0, 0.05)) | bevel("all", 0.018, segs=1) | m_conc()
+foundation = _pad_l | add(_pad_r) | align_z0(0.0)
+
+# 2. Heavy timber & steel A-frame jack stands
+_skid_l = box(0.20, 1.84, 0.16, at=(-0.78, 0.0, 0.18)) | bevel("all", 0.012, segs=1) | m_wood_d()
+_skid_r = box(0.20, 1.84, 0.16, at=( 0.78, 0.0, 0.18)) | bevel("all", 0.012, segs=1) | m_wood_d()
+_post_l = box(0.14, 0.16, 1.02, at=(-0.78, 0.0, 0.74)) | bevel("all", 0.010, segs=1) | m_steel()
+_post_r = box(0.14, 0.16, 1.02, at=( 0.78, 0.0, 0.74)) | bevel("all", 0.010, segs=1) | m_steel()
+
+_brace_lf = box(0.11, 0.12, 1.10) | rot( 34, 0, 0) | move(-0.78,  0.34, 0.68) | m_steel()
+_brace_lb = box(0.11, 0.12, 1.10) | rot(-34, 0, 0) | move(-0.78, -0.34, 0.68) | m_steel()
+_brace_rf = box(0.11, 0.12, 1.10) | rot( 34, 0, 0) | move( 0.78,  0.34, 0.68) | m_steel()
+_brace_rb = box(0.11, 0.12, 1.10) | rot(-34, 0, 0) | move( 0.78, -0.34, 0.68) | m_steel()
+
+_tie_f = box(1.74, 0.12, 0.12, at=(0.0,  0.76, 0.22)) | bevel("all", 0.008, segs=1) | m_iron()
+_tie_b = box(1.74, 0.12, 0.12, at=(0.0, -0.76, 0.22)) | bevel("all", 0.008, segs=1) | m_iron()
+
+_gussets = [
+    box(0.18, 0.24, 0.14, at=(sx * 0.78, sy * 0.68, 0.26)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+stand_frame = (
+    _skid_l | add(_skid_r) | add(_post_l) | add(_post_r)
+    | add(_brace_lf) | add(_brace_lb) | add(_brace_rf) | add(_brace_rb)
+    | add(_tie_f) | add(_tie_b) | add(_gussets)
+)
+
+# 3. Cradle bearing blocks & steel axle shaft
+_cradle_l = box(0.18, 0.28, 0.18, at=(-0.78, 0.0, 1.24)) | bevel("all", 0.012, segs=1) | m_iron()
+_cradle_r = box(0.18, 0.28, 0.18, at=( 0.78, 0.0, 1.24)) | bevel("all", 0.012, segs=1) | m_iron()
+_cap_l = cyl(0.068, 0.20, segs=14) | rot(0, 90, 0) | move(-0.78, 0.0, 1.24) | m_brass()
+_cap_r = cyl(0.068, 0.20, segs=14) | rot(0, 90, 0) | move( 0.78, 0.0, 1.24) | m_brass()
+_axle  = cyl(0.052, 1.94, segs=16) | rot(0, 90, 0) | move(0.0, 0.0, 1.24) | m_iron()
+_collar_l = cyl(0.088, 0.06, segs=14) | rot(0, 90, 0) | move(-0.62, 0.0, 1.24) | m_iron()
+_collar_r = cyl(0.088, 0.06, segs=14) | rot(0, 90, 0) | move( 0.62, 0.0, 1.24) | m_iron()
+
+axle_assembly = (
+    _cradle_l | add(_cradle_r) | add(_cap_l) | add(_cap_r)
+    | add(_axle) | add(_collar_l) | add(_collar_r)
+)
+
+# 4. SEPARATE ANIMATED NODE: `drum_yaw` pivoted at axle center (0.0, 0.0, 1.24)
+_flange_l = cyl(0.92, 0.10, segs=32) | rot(0, 90, 0) | move(-0.48, 0.0, 1.24) | m_wood()
+_flange_r = cyl(0.92, 0.10, segs=32) | rot(0, 90, 0) | move( 0.48, 0.0, 1.24) | m_wood()
+_rim_l = torus(0.925, 0.038, segs=32, rings=12) | rot(0, 90, 0) | move(-0.48, 0.0, 1.24) | m_iron()
+_rim_r = torus(0.925, 0.038, segs=32, rings=12) | rot(0, 90, 0) | move( 0.48, 0.0, 1.24) | m_iron()
+
+_hub_l = cyl(0.18, 0.15, segs=16) | rot(0, 90, 0) | move(-0.49, 0.0, 1.24) | m_iron()
+_hub_r = cyl(0.18, 0.15, segs=16) | rot(0, 90, 0) | move( 0.49, 0.0, 1.24) | m_iron()
+
+# Radial wooden reinforcement battens on outer flange faces
+_battens_l = [
+    box(0.038, 0.13, 1.62) | rot(a, 0, 0) | move(-0.54, 0.0, 1.24) | m_wood_d()
+    for a in [0, 60, 120]
+]
+_battens_r = [
+    box(0.038, 0.13, 1.62) | rot(a, 0, 0) | move( 0.54, 0.0, 1.24) | m_wood_d()
+    for a in [0, 60, 120]
+]
+# Steel rim tie bolts
+_bolts_l = [
+    cyl(0.022, 0.04, segs=8) | rot(0, 90, 0) | move(-0.54, 0.0, 1.24) | m_brass()
+]
+_bolt_ring_l = [
+    cyl(0.020, 0.048, segs=8) | rot(0, 90, 0)
+    | move(-0.54, 0.72 * cos(i * 0.785398), 1.24 + 0.72 * sin(i * 0.785398)) | m_iron()
+    for i in range(8)
+]
+_bolt_ring_r = [
+    cyl(0.020, 0.048, segs=8) | rot(0, 90, 0)
+    | move( 0.54, 0.72 * cos(i * 0.785398), 1.24 + 0.72 * sin(i * 0.785398)) | m_iron()
+    for i in range(8)
+]
+
+# Inner core drum & thick wound black armored cable coils
+_core = cyl(0.56, 0.90, segs=24) | rot(0, 90, 0) | move(0.0, 0.0, 1.24) | m_wood_d()
+_coils = [
+    torus(0.68, 0.056, segs=32, rings=10) | rot(0, 90, 0) | move(-0.36 + i * 0.09, 0.0, 1.24) | m_cable()
+    for i in range(9)
+]
+_coil_outer = [
+    torus(0.75, 0.048, segs=32, rings=10) | rot(0, 90, 0) | move(-0.30 + i * 0.10, 0.0, 1.24) | m_cable()
+    for i in range(7)
+]
+
+drum_yaw = (
+    _flange_l | add(_flange_r) | add(_rim_l) | add(_rim_r)
+    | add(_hub_l) | add(_hub_r) | add(_battens_l) | add(_battens_r)
+    | add(_bolt_ring_l) | add(_bolt_ring_r)
+    | add(_core) | add(_coils) | add(_coil_outer)
+    | pivot((0.0, 0.0, 1.24))
+)
+
+assert grounded(foundation, z=0.0), "cable_reel_wood_giant foundation must rest at z=0.0"

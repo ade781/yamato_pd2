@@ -1,0 +1,90 @@
+# ==============================================================================
+# Telegraph Pole with Ladder & Transformer Type B (telegraph_pole_crossarm_b)
+# ~2.2m x 0.9m x 8.2m tall | Z-up, +Y transformer front, grounded z=0.0
+# Animation node: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)    = g | mat("wood_timber",        color=(0.31, 0.23, 0.15), metallic=0.02, roughness=0.88)
+def m_wood_d(g)  = g | mat("teak_deck_wood",     color=(0.24, 0.17, 0.11), metallic=0.02, roughness=0.90)
+def m_conc(g)    = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.04, roughness=0.92)
+def m_navy_g(g)  = g | mat("kure_naval_grey",    color=(0.40, 0.43, 0.45), metallic=0.35, roughness=0.58)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.84, roughness=0.48)
+def m_steel(g)   = g | mat("forecastle_steel",   color=(0.29, 0.32, 0.34), metallic=0.78, roughness=0.42)
+def m_ceramic(g) = g | mat("porcelain_white",    color=(0.86, 0.84, 0.78), metallic=0.05, roughness=0.22)
+def m_glass(g)   = g | mat("insulator_glass",    color=(0.36, 0.62, 0.64), metallic=0.08, roughness=0.14)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+
+# 1. Grounded square concrete footing collar & taller tapered wood pole
+_footing = box(0.66, 0.66, 0.38, at=(0.0, 0.0, 0.19)) | bevel("all", 0.04, segs=1) | m_conc()
+_pole_shaft = cone(0.175, 0.11, 7.72, segs=16, z0=0.34, at=(0.0, 0.0, 0.0)) | m_wood()
+_pole_cap = cone(0.13, 0.015, 0.18, segs=16, z0=8.04, at=(0.0, 0.0, 0.0)) | m_iron()
+pole = _footing | add(_pole_shaft) | add(_pole_cap) | align_z0(0.0)
+
+# 2. Double wooden crossarms & iron braces
+_arm_u = box(2.24, 0.11, 0.13, at=(0.0, 0.16, 7.12)) | bevel("all", 0.012, segs=1) | m_wood_d()
+_arm_l = box(1.96, 0.11, 0.13, at=(0.0, 0.16, 6.32)) | bevel("all", 0.012, segs=1) | m_wood_d()
+_band_u = box(0.28, 0.32, 0.16, at=(0.0, 0.04, 7.12)) | m_iron()
+_band_l = box(0.28, 0.32, 0.16, at=(0.0, 0.04, 6.32)) | m_iron()
+_brace_ul = box(0.04, 0.025, 0.56) | rot(0,  46, 0) | move(-0.24, 0.21, 6.90) | m_steel()
+_brace_ur = box(0.04, 0.025, 0.56) | rot(0, -46, 0) | move( 0.24, 0.21, 6.90) | m_steel()
+_brace_ll = box(0.04, 0.025, 0.52) | rot(0,  46, 0) | move(-0.22, 0.21, 6.11) | m_steel()
+_brace_lr = box(0.04, 0.025, 0.52) | rot(0, -46, 0) | move( 0.22, 0.21, 6.11) | m_steel()
+crossarms = (
+    _arm_u | add(_arm_l) | add(_band_u) | add(_band_l)
+    | add(_brace_ul) | add(_brace_ur) | add(_brace_ll) | add(_brace_lr)
+)
+
+# 3. Glass pin-type insulators (4 upper arm, 4 lower arm)
+_ins_prof = [
+    (0.0, 0.0), (0.048, 0.0), (0.062, 0.028),
+    (0.044, 0.046), (0.056, 0.072), (0.036, 0.095),
+    (0.036, 0.115), (0.0, 0.12)
+]
+_ins_u_xs = [-0.96, -0.52, 0.52, 0.96]
+_ins_l_xs = [-0.82, -0.42, 0.42, 0.82]
+_pins_u = [cyl(0.016, 0.11, segs=8, z0=7.18, at=(x, 0.16, 0.0)) | m_iron() for x in _ins_u_xs]
+_glass_u = [revolve(_ins_prof, segs=14) | move(x, 0.16, 7.26) | m_glass() for x in _ins_u_xs]
+_pins_l = [cyl(0.016, 0.11, segs=8, z0=6.38, at=(x, 0.16, 0.0)) | m_iron() for x in _ins_l_xs]
+_glass_l = [revolve(_ins_prof, segs=14) | move(x, 0.16, 6.46) | m_glass() for x in _ins_l_xs]
+insulators = _pins_u | add(_glass_u) | add(_pins_l) | add(_glass_l)
+
+# 4. Pole-mounted distribution transformer ("trafo kecil") on +Y face
+_tx_tank = cyl(0.24, 0.78, segs=16, z0=4.56, at=(0.0, 0.44, 0.0)) | m_navy_g()
+_tx_lid  = cyl(0.265, 0.08, segs=16, z0=5.32, at=(0.0, 0.44, 0.0)) | m_steel()
+_tx_base = cyl(0.255, 0.06, segs=16, z0=4.52, at=(0.0, 0.44, 0.0)) | m_iron()
+_tx_fins = [
+    box(0.04, 0.14, 0.56) | rot(0, 0, i * 45) | move(0.0, 0.44, 4.94) | m_steel()
+    for i in range(4)
+]
+_tx_band_u = box(0.38, 0.42, 0.09, at=(0.0, 0.14, 5.18)) | m_iron()
+_tx_band_l = box(0.38, 0.42, 0.09, at=(0.0, 0.14, 4.70)) | m_iron()
+_bush_l = cyl(0.046, 0.24, segs=12) | rot(-14, 0, 0) | move(-0.11, 0.46, 5.38) | m_ceramic()
+_bush_r = cyl(0.046, 0.24, segs=12) | rot(-14, 0, 0) | move( 0.11, 0.46, 5.38) | m_ceramic()
+_term_l = cyl(0.022, 0.07, segs=8) | rot(-14, 0, 0) | move(-0.11, 0.52, 5.61) | m_brass()
+_term_r = cyl(0.022, 0.07, segs=8) | rot(-14, 0, 0) | move( 0.11, 0.52, 5.61) | m_brass()
+_wire_l = tube([(-0.11, 0.53, 5.65), (-0.42, 0.34, 6.08), (-0.42, 0.16, 6.36)], r=0.014, segs=6) | m_iron()
+_wire_r = tube([( 0.11, 0.53, 5.65), ( 0.42, 0.34, 6.08), ( 0.42, 0.16, 6.36)], r=0.014, segs=6) | m_iron()
+transformer = (
+    _tx_tank | add(_tx_lid) | add(_tx_base) | add(_tx_fins)
+    | add(_tx_band_u) | add(_tx_band_l)
+    | add(_bush_l) | add(_bush_r) | add(_term_l) | add(_term_r)
+    | add(_wire_l) | add(_wire_r)
+)
+
+# 5. Side-mounted iron climbing ladder ("tangga panjat") on -Y face
+_rail_l = box(0.045, 0.06, 5.60, at=(-0.19, -0.26, 3.60)) | m_iron()
+_rail_r = box(0.045, 0.06, 5.60, at=( 0.19, -0.26, 3.60)) | m_iron()
+_rungs = [
+    cyl(0.016, 0.38, segs=8) | rot(0, 90, 0) | move(0.0, -0.26, 1.12 + i * 0.40) | m_steel()
+    for i in range(13)
+]
+_lad_brks = [
+    box(0.42, 0.24, 0.06, at=(0.0, -0.14, 1.40 + i * 1.40)) | m_iron()
+    for i in range(4)
+]
+ladder = _rail_l | add(_rail_r) | add(_rungs) | add(_lad_brks)
+
+assert grounded(pole, z=0.0), "telegraph pole B must rest at z=0.0"

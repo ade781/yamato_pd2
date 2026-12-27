@@ -1,0 +1,166 @@
+# ==============================================================================
+# Type 11 Hilltop Air-Warning Radar (radar_type11_hilltop)
+# ~5.8m wide x 4.0m base x 10.6m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: radar_dish
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.41), metallic=0.45, roughness=0.62)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.70, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.30, 0.33, 0.24), metallic=0.18, roughness=0.76)
+def m_dark(g)   = g | mat("interior_shadow",    color=(0.08, 0.09, 0.10), metallic=0.10, roughness=0.90)
+
+# 1. Stepped hilltop concrete foundation (grounded z=0.0)
+_base_low = box(4.2, 4.2, 0.55, at=(0.0, 0.0, 0.275)) | bevel("top", 0.06, segs=1)
+_base_top = box(3.2, 3.2, 0.38, at=(0.0, 0.0, 0.72)) | bevel("top", 0.04, segs=1)
+_footings = [
+    box(0.68, 0.68, 0.45, at=(sx * 1.48, sy * 1.48, 0.78)) | bevel("top", 0.03, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+foundation = _base_low | add(_base_top) | add(_footings) | m_conc() | align_z0(0.0)
+
+# 2. Slender lattice steel mast (z=0.98..6.80m)
+_z0 = 0.98
+_z1 = 2.90
+_z2 = 4.85
+_z3 = 6.80
+_w0 = 1.48
+_w1 = 1.22
+_w2 = 0.96
+_w3 = 0.72
+
+_legs = [
+    tube([(sx * _w0, sy * _w0, _z0), (sx * _w3, sy * _w3, _z3)], r=0.085, segs=8) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_levels = [(_z1, _w1), (_z2, _w2), (_z3, _w3)]
+_girts_x = [
+    tube([(-w, sy * w, z), (w, sy * w, z)], r=0.052, segs=6) | m_steel()
+    for (z, w) in _levels for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * w, -w, z), (sx * w, w, z)], r=0.052, segs=6) | m_steel()
+    for (z, w) in _levels for sx in [-1, 1]
+]
+_bays = [(_z0, _w0, _z1, _w1), (_z1, _w1, _z2, _w2), (_z2, _w2, _z3, _w3)]
+_braces = [
+    tube([(-wa, s * wa, za), (wb, s * wb, zb)], r=0.034, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+] + [
+    tube([(wa, s * wa, za), (-wb, s * wb, zb)], r=0.034, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+] + [
+    tube([(s * wa, -wa, za), (s * wb, wb, zb)], r=0.034, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+] + [
+    tube([(s * wa, wa, za), (s * wb, -wb, zb)], r=0.034, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+]
+
+_ladder_rails = [
+    tube([(sx * 0.20, -_w0 + 0.08, _z0), (sx * 0.20, -_w3 - 0.06, _z3 + 0.25)], r=0.026, segs=6) | m_iron()
+    for sx in [-1, 1]
+]
+_ladder_rungs = [
+    tube([(-0.20, -(_w0 - 0.08) + (i / 12.0) * ((_w0 - 0.08) - (_w3 + 0.06)), _z0 + 0.3 + i * 0.45),
+          ( 0.20, -(_w0 - 0.08) + (i / 12.0) * ((_w0 - 0.08) - (_w3 + 0.06)), _z0 + 0.3 + i * 0.45)], r=0.018, segs=6) | m_iron()
+    for i in range(13)
+]
+_conduit = cyl(0.068, 6.10, segs=10, z0=0.90, at=(0.0, 0.0, 0.0)) | m_dark()
+_cable_box = box(0.68, 0.44, 0.70, at=(0.0, -0.78, 1.24)) | bevel("all", 0.02, segs=1) | m_olive()
+
+lattice_mast = (
+    _legs[0] | add(_legs[1:]) | add(_girts_x) | add(_girts_y)
+    | add(_braces) | add(_ladder_rails) | add(_ladder_rungs)
+    | add(_conduit) | add(_cable_box)
+)
+
+# 3. Upper service balcony + drive mechanism housing (z=6.80..8.15m)
+_balcony = cyl(1.38, 0.16, segs=18, z0=6.80, at=(0.0, 0.0, 0.0)) | m_armor()
+_rail_t = torus(1.34, 0.028, segs=20, rings=8) | move(0.0, 0.0, 7.82) | m_iron()
+_rail_posts = [
+    cyl(0.024, 0.88, segs=6, z0=6.96, at=(1.34 * cos(i * 45), 1.34 * sin(i * 45), 0.0)) | m_iron()
+    for i in range(8)
+]
+_drive_box = box(1.22, 1.12, 0.92, at=(0.0, 0.0, 7.42)) | bevel("all", 0.03, segs=1) | m_olive()
+_drive_louver = box(1.28, 0.62, 0.34, at=(0.0, 0.0, 7.48)) | m_iron()
+_turret_neck = cyl(0.36, 0.36, segs=16, z0=7.88, at=(0.0, 0.0, 0.0)) | m_brass()
+
+cabin_mount = (
+    _balcony | add(_rail_t) | add(_rail_posts)
+    | add(_drive_box) | add(_drive_louver) | add(_turret_neck)
+)
+
+# 4. Animated Node: radar_dish — Type 11 wide curved reflector & H-dipole array
+_hub = cyl(0.26, 0.98, segs=14, z0=8.24, at=(0.0, 0.0, 0.0)) | m_iron()
+_yoke = box(0.96, 0.48, 0.42, at=(0.0, 0.0, 9.18)) | bevel("all", 0.02, segs=1) | m_armor()
+
+# Slightly curved rear reflector made of 5 angled vertical panel slats + grid bars
+_zc = 9.20
+_h_ref = 2.80
+_ref_panels = [
+    box(1.18, 0.08, _h_ref)
+    | rot(0, 0, (i - 2) * 8.5)
+    | move((i - 2) * 1.12, -0.30 + ((i - 2) * (i - 2)) * 0.085, _zc)
+    | m_steel()
+    for i in range(5)
+]
+# Top and bottom curved steel frames connecting panel centers cleanly
+_ref_rail_top = [
+    tube([((i - 2) * 1.12, -0.30 + ((i - 2) * (i - 2)) * 0.085, _zc + 1.40),
+          ((i - 1) * 1.12, -0.30 + ((i - 1) * (i - 1)) * 0.085, _zc + 1.40)], r=0.056, segs=6) | m_iron()
+    for i in range(4)
+]
+_ref_rail_bot = [
+    tube([((i - 2) * 1.12, -0.30 + ((i - 2) * (i - 2)) * 0.085, _zc - 1.40),
+          ((i - 1) * 1.12, -0.30 + ((i - 1) * (i - 1)) * 0.085, _zc - 1.40)], r=0.056, segs=6) | m_iron()
+    for i in range(4)
+]
+# Vertical back ribs
+_back_ribs = [
+    tube([((i - 2) * 1.12, -0.38 + ((i - 2) * (i - 2)) * 0.085, _zc - 1.42),
+          ((i - 2) * 1.12, -0.38 + ((i - 2) * (i - 2)) * 0.085, _zc + 1.42)], r=0.042, segs=6) | m_iron()
+    for i in range(5)
+]
+
+# Forward dipole array (4 columns x 2 rows) on brass standoff booms facing +Y
+_dip_cols = [-2.10, -0.70, 0.70, 2.10]
+_dip_rows = [_zc - 0.72, _zc + 0.72]
+_dip_booms = [
+    tube([(cx, -0.22, rz), (cx, 0.58, rz)], r=0.028, segs=6) | m_iron()
+    for cx in _dip_cols for rz in _dip_rows
+]
+_dip_elements = [
+    tube([(cx - 0.44, 0.58, rz), (cx + 0.44, 0.58, rz)], r=0.032, segs=8) | m_brass()
+    for cx in _dip_cols for rz in _dip_rows
+]
+_dip_caps = [
+    box(0.14, 0.14, 0.16, at=(cx, 0.58, rz)) | m_armor()
+    for cx in _dip_cols for rz in _dip_rows
+]
+
+# Rear diagonal truss + counterweight bar
+_rear_truss = [
+    tube([(0.0, -0.18, 9.18), (sx * 2.20, -0.10, _zc)], r=0.052, segs=6) | m_iron()
+    for sx in [-1, 1]
+] + [
+    tube([(0.0, -0.18, 9.18), (sx * 1.60, -0.36, _zc + 1.25)], r=0.042, segs=6) | m_iron()
+    for sx in [-1, 1]
+] + [
+    tube([(0.0, -0.18, 9.18), (sx * 1.60, -0.36, _zc - 1.25)], r=0.042, segs=6) | m_iron()
+    for sx in [-1, 1]
+]
+_cw_strut = tube([(0.0, -0.15, 9.18), (0.0, -1.25, 9.18)], r=0.065, segs=8) | m_iron()
+_cw_weight = box(1.10, 0.36, 0.46, at=(0.0, -1.35, 9.18)) | bevel("all", 0.03, segs=1) | m_dark()
+
+radar_dish = (
+    _hub | add(_yoke) | add(_ref_panels)
+    | add(_ref_rail_top) | add(_ref_rail_bot) | add(_back_ribs)
+    | add(_dip_booms) | add(_dip_elements) | add(_dip_caps)
+    | add(_rear_truss) | add(_cw_strut) | add(_cw_weight)
+)

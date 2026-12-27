@@ -1,0 +1,78 @@
+# ==============================================================================
+# Concrete Grounding Rod Earthing Pit Box (grounding_rod_pit_box)
+# ~1.30m x 1.15m x 0.46m | Z-up, +Y front, grounded z=0.0, animated: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_darkc(g)  = g | mat("concrete_dark",      color=(0.38, 0.37, 0.34), metallic=0.02, roughness=0.94)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.42, 0.45, 0.47), metallic=0.62, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+def m_copper(g) = g | mat("copper_earth",       color=(0.76, 0.44, 0.24), metallic=0.92, roughness=0.30)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_red(g)    = g | mat("marker_red",         color=(0.74, 0.16, 0.14), metallic=0.14, roughness=0.44)
+
+# 1. Concrete pit box body with recessed inner earthing chamber (z=0.0)
+_base_slab = box(1.30, 1.15, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.02)
+_wall_f = box(1.30, 0.18, 0.28, at=(0.0,  0.485, 0.28)) | bevel("all", 0.015)
+_wall_b = box(1.30, 0.18, 0.28, at=(0.0, -0.485, 0.28)) | bevel("all", 0.015)
+_wall_l = box(0.18, 0.80, 0.28, at=(-0.56, 0.0, 0.28)) | bevel("all", 0.015)
+_wall_r = box(0.18, 0.80, 0.28, at=( 0.56, 0.0, 0.28)) | bevel("all", 0.015)
+_pit_floor = box(0.94, 0.79, 0.04, at=(0.0, 0.0, 0.16)) | m_darkc()
+_curb_rim = (
+    box(1.16, 0.06, 0.04, at=(0.0,  0.42, 0.43))
+    | add(box(1.16, 0.06, 0.04, at=(0.0, -0.42, 0.43)))
+    | add(box(0.06, 0.90, 0.04, at=(-0.49, 0.0, 0.43)))
+    | add(box(0.06, 0.90, 0.04, at=( 0.49, 0.0, 0.43)))
+    | m_iron()
+)
+# Front warning badge plate
+_badge_bg = box(0.32, 0.02, 0.14, at=(0.0, 0.585, 0.26)) | m_red()
+_badge_bolt_l = cyl(0.014, 0.025, segs=8) | rot(90, 0, 0) | move(-0.12, 0.595, 0.26) | m_brass()
+_badge_bolt_r = cyl(0.014, 0.025, segs=8) | rot(90, 0, 0) | move( 0.12, 0.595, 0.26) | m_brass()
+# Rear hinge knuckles bolted onto -Y curb
+_h_fix_l = cyl(0.028, 0.14, segs=10) | rot(0, 90, 0) | move(-0.34, -0.44, 0.45) | m_iron()
+_h_fix_r = cyl(0.028, 0.14, segs=10) | rot(0, 90, 0) | move( 0.20, -0.44, 0.45) | m_iron()
+
+pit_body = (
+    _base_slab | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | m_conc()
+    | add(_pit_floor) | add(_curb_rim)
+    | add(_badge_bg) | add(_badge_bolt_l) | add(_badge_bolt_r)
+    | add(_h_fix_l) | add(_h_fix_r)
+)
+
+# 2. Internal copper grounding rod, bolted U-clamp, earth strap & conduit sleeve
+_rod_base = cyl(0.055, 0.16, segs=12, z0=0.18, at=(0.0, 0.04, 0.0)) | m_copper()
+_rod_cap = cyl(0.036, 0.06, segs=10, z0=0.34, at=(0.0, 0.04, 0.0)) | m_copper()
+_clamp_blk = box(0.14, 0.10, 0.07, at=(0.0, -0.02, 0.29)) | m_brass()
+_clamp_bolt = cyl(0.016, 0.12, segs=8) | rot(90, 0, 0) | move(0.0, -0.03, 0.29) | m_iron()
+_earth_strap = tube([(0.0, -0.04, 0.28), (0.0, -0.30, 0.24), (0.0, -0.74, 0.24)], r=0.020, segs=8) | m_copper()
+_wall_sleeve = cyl(0.052, 0.22, segs=12) | rot(90, 0, 0) | move(0.0, -0.48, 0.24) | m_iron()
+_aux_rod = cyl(0.024, 0.16, segs=10, z0=0.18, at=(-0.24, 0.14, 0.0)) | m_copper()
+_aux_wire = tube([(-0.24, 0.14, 0.28), (-0.12, 0.08, 0.28), (0.0, 0.04, 0.28)], r=0.012, segs=6) | m_copper()
+
+earthing_internals = (
+    _rod_base | add(_rod_cap) | add(_clamp_blk) | add(_clamp_bolt)
+    | add(_earth_strap) | add(_wall_sleeve) | add(_aux_rod) | add(_aux_wire)
+)
+
+# 3. Animated hinged steel inspection cover (hatch_lid), cracked open ~18 deg
+_lid_plate = box(1.00, 0.86, 0.038, at=(0.0, 0.43, 0.019)) | bevel("all", 0.008) | m_grey()
+_rib_1 = box(0.92, 0.04, 0.022, at=(0.0, 0.18, 0.045)) | m_iron()
+_rib_2 = box(0.92, 0.04, 0.022, at=(0.0, 0.43, 0.045)) | m_iron()
+_rib_3 = box(0.92, 0.04, 0.022, at=(0.0, 0.68, 0.045)) | m_iron()
+_t_stem = cyl(0.016, 0.07, segs=8, z0=0.038, at=(0.0, 0.76, 0.0)) | m_brass()
+_t_bar = cyl(0.014, 0.20, segs=8, z0=-0.10) | rot(0, 90, 0) | move(0.0, 0.76, 0.105) | m_brass()
+_latch_tab = box(0.10, 0.08, 0.03, at=(0.0, 0.88, 0.015)) | m_iron()
+
+hatch_lid = (
+    _lid_plate | add(_rib_1) | add(_rib_2) | add(_rib_3)
+    | add(_t_stem) | add(_t_bar) | add(_latch_tab)
+    | rot(18, 0, 0)
+    | move(0.0, -0.44, 0.45)
+)
+
+assert grounded(pit_body, z=0.0), "grounding_rod_pit_box pit_body must rest at z=0.0"

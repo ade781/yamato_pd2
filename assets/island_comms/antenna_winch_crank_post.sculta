@@ -1,0 +1,87 @@
+# ==============================================================================
+# Manual Antenna Wire Tensioning Winch Post (antenna_winch_crank_post)
+# ~1.25m x 1.15m x 2.35m | Z-up, +Y front, grounded z=0.0, animated: drum_yaw
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_grey(g)  = g | mat("kure_naval_grey",    color=(0.42, 0.45, 0.47), metallic=0.62, roughness=0.46)
+def m_armor(g) = g | mat("armor_belt_grey",    color=(0.30, 0.33, 0.36), metallic=0.68, roughness=0.42)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_wood(g)  = g | mat("wood_timber",        color=(0.44, 0.33, 0.22), metallic=0.04, roughness=0.78)
+def m_red(g)   = g | mat("marker_red",         color=(0.74, 0.16, 0.14), metallic=0.14, roughness=0.44)
+
+# 1. Concrete anchor block (z=0.0)
+_anchor_blk = box(1.10, 1.06, 0.28, at=(0.0, 0.0, 0.14)) | bevel("all", 0.03)
+foundations = _anchor_blk | m_conc()
+
+# 2. Steel baseplate, tapered pedestal post, gusset fins & trunnion yoke cheeks
+_bp = box(0.76, 0.72, 0.05, at=(0.0, 0.0, 0.305)) | bevel("all", 0.01) | m_iron()
+_b1 = cyl(0.026, 0.06, segs=6, z0=0.33, at=(-0.29,  0.27, 0.0)) | m_iron()
+_b2 = cyl(0.026, 0.06, segs=6, z0=0.33, at=( 0.29,  0.27, 0.0)) | m_iron()
+_b3 = cyl(0.026, 0.06, segs=6, z0=0.33, at=(-0.29, -0.27, 0.0)) | m_iron()
+_b4 = cyl(0.026, 0.06, segs=6, z0=0.33, at=( 0.29, -0.27, 0.0)) | m_iron()
+
+_post_lo = cone(0.20, 0.14, 0.72, segs=12, z0=0.33) | m_grey()
+_gus_1 = box(0.04, 0.26, 0.42) | rot( 22, 0, 0) | move(0.0,  0.17, 0.49) | m_armor()
+_gus_2 = box(0.04, 0.26, 0.42) | rot(-22, 0, 0) | move(0.0, -0.17, 0.49) | m_armor()
+_gus_3 = box(0.26, 0.04, 0.42) | rot(0, -22, 0) | move( 0.17, 0.0, 0.49) | m_armor()
+_gus_4 = box(0.26, 0.04, 0.42) | rot(0,  22, 0) | move(-0.17, 0.0, 0.49) | m_armor()
+
+_yoke_base = box(0.58, 0.46, 0.08, at=(0.0, 0.0, 1.07)) | m_armor()
+_cheek_l = box(0.07, 0.36, 0.46, at=(-0.25, 0.0, 1.32)) | bevel("all", 0.012) | m_grey()
+_cheek_r = box(0.07, 0.36, 0.46, at=( 0.25, 0.0, 1.32)) | bevel("all", 0.012) | m_grey()
+# Rear locking pawl pin on left cheek
+_pawl = box(0.05, 0.20, 0.05) | rot(28, 0, 0) | move(-0.31, -0.06, 1.46) | m_brass()
+# Lower cable cleat & red tension marker tag
+_cleat = box(0.18, 0.08, 0.06, at=(0.0, 0.22, 0.72)) | m_iron()
+_tag = box(0.10, 0.02, 0.07, at=(0.0, 0.27, 0.72)) | m_red()
+
+# Upper fairlead mast & grooved brass pulley sheave guiding antenna wire up/+Y
+_mast = cyl(0.045, 0.88, segs=10, z0=1.11, at=(0.0, 0.16, 0.0)) | m_grey()
+_fl_brk_l = box(0.04, 0.24, 0.18, at=(-0.08, 0.24, 2.02)) | m_armor()
+_fl_brk_r = box(0.04, 0.24, 0.18, at=( 0.08, 0.24, 2.02)) | m_armor()
+_sheave = cyl(0.14, 0.06, segs=16, z0=-0.03) | rot(0, 90, 0) | move(0.0, 0.30, 2.02) | m_brass()
+_sheave_pin = cyl(0.024, 0.22, segs=10, z0=-0.11) | rot(0, 90, 0) | move(0.0, 0.30, 2.02) | m_iron()
+_wire_up = tube([(0.0, 0.10, 1.48), (0.0, 0.36, 1.98), (0.0, 0.62, 2.38)], r=0.012, segs=6) | m_iron()
+
+winch_post = (
+    _bp | add(_b1) | add(_b2) | add(_b3) | add(_b4)
+    | add(_post_lo) | add(_gus_1) | add(_gus_2) | add(_gus_3) | add(_gus_4)
+    | add(_yoke_base) | add(_cheek_l) | add(_cheek_r) | add(_pawl)
+    | add(_cleat) | add(_tag)
+    | add(_mast) | add(_fl_brk_l) | add(_fl_brk_r) | add(_sheave) | add(_sheave_pin) | add(_wire_up)
+)
+
+# 3. Animated winch drum, wire coil, brass ratchet gear & manual crank handle (drum_yaw)
+_axle = cyl(0.034, 0.86, segs=12, z0=-0.43) | rot(0, 90, 0) | m_iron()
+_drum_core = cyl(0.115, 0.38, segs=16, z0=-0.19) | rot(0, 90, 0) | m_armor()
+_fl_l = cyl(0.21, 0.03, segs=18, z0=-0.015) | rot(0, 90, 0) | move(-0.185, 0.0, 0.0) | m_grey()
+_fl_r = cyl(0.21, 0.03, segs=18, z0=-0.015) | rot(0, 90, 0) | move( 0.185, 0.0, 0.0) | m_grey()
+# Wound wire rope ridges along drum core
+_coil_1 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move(-0.14, 0.0, 0.0) | m_iron()
+_coil_2 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move(-0.10, 0.0, 0.0) | m_iron()
+_coil_3 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move(-0.06, 0.0, 0.0) | m_iron()
+_coil_4 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move(-0.02, 0.0, 0.0) | m_iron()
+_coil_5 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move( 0.02, 0.0, 0.0) | m_iron()
+_coil_6 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move( 0.06, 0.0, 0.0) | m_iron()
+_coil_7 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move( 0.10, 0.0, 0.0) | m_iron()
+_coil_8 = torus(0.125, 0.016, segs=8, rings=18) | rot(0, 90, 0) | move( 0.14, 0.0, 0.0) | m_iron()
+# Brass ratchet gear wheel on -X side
+_ratchet = cyl(0.17, 0.036, segs=12, z0=-0.018) | rot(0, 90, 0) | move(-0.33, 0.0, 0.0) | m_brass()
+# Manual crank arm + wooden turning handle on +X side
+_crank_arm = box(0.036, 0.06, 0.42, at=(0.41, 0.0, 0.18)) | bevel("all", 0.008) | m_iron()
+_crank_grip = cyl(0.028, 0.18, segs=12, z0=-0.18) | rot(0, 90, 0) | move(0.42, 0.0, 0.36) | m_wood()
+
+drum_yaw = (
+    _axle | add(_drum_core) | add(_fl_l) | add(_fl_r)
+    | add(_coil_1) | add(_coil_2) | add(_coil_3) | add(_coil_4)
+    | add(_coil_5) | add(_coil_6) | add(_coil_7) | add(_coil_8)
+    | add(_ratchet) | add(_crank_arm) | add(_crank_grip)
+    | move(0.0, 0.0, 1.38)
+)
+
+assert grounded(foundations, z=0.0), "antenna_winch_crank_post foundations must rest at z=0.0"

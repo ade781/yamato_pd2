@@ -1,0 +1,87 @@
+# ==============================================================================
+# Weather Balloon Theodolite on Wooden Tripod (theodolite_tripod_weather)
+# Brass pilot-balloon theodolite on 3-leg timber survey tripod
+# ~1.05m span x 1.72m tall | Z-up, +Y optical axis, grounded z=0.0
+# Animated node: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)  = g | mat("wood_timber",        color=(0.56, 0.42, 0.26), metallic=0.03, roughness=0.78)
+def m_brass(g) = g | mat("naval_brass",        color=(0.82, 0.66, 0.26), metallic=0.90, roughness=0.25)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.84, roughness=0.45)
+def m_lens(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.16, 0.22), metallic=0.24, roughness=0.10)
+def m_scale(g) = g | mat("dial_enamel",        color=(0.82, 0.80, 0.74), metallic=0.05, roughness=0.52)
+
+# 1. Three angled double-strut wooden tripod legs with iron ground shoes (z=0.0)
+def _tripod_leg(ang) = (
+    (box(0.036, 0.038, 1.32) | move(-0.042, 0.0, 0.66) | m_wood())
+    | add(box(0.036, 0.038, 1.32) | move(0.042, 0.0, 0.66) | m_wood())
+    | add(box(0.125, 0.050, 0.055) | move(0.0, 0.0, 0.92) | m_dark())
+    | add(box(0.115, 0.048, 0.050) | move(0.0, 0.0, 0.46) | m_dark())
+    | add(box(0.11, 0.052, 0.10) | move(0.0, 0.0, 0.07) | m_dark())
+    | add(cone(0.034, 0.008, 0.10) | move(0.0, 0.0, 0.0) | m_dark())
+    | add(cyl(0.022, 0.08, segs=10) | rot(0, 90, 0) | move(-0.04, 0.0, 1.30) | m_brass())
+    | rot(21.0, 0.0, 0.0)
+    | move(0.0, 0.49, -0.02)
+    | rot(0.0, 0.0, ang)
+)
+
+tripod_legs = _tripod_leg(0.0) | add(_tripod_leg(120.0)) | add(_tripod_leg(240.0))
+
+# Grounding helper ring pads at tripod leg tips kept clean via align_z0 on legs assembly
+# 2. Brass tripod head plate, central plumb hook & leveling tribrach base
+_head_plate = cyl(0.135, 0.042, segs=20, z0=1.20) | m_brass()
+_head_collar = cyl(0.095, 0.055, segs=20, z0=1.15) | m_dark()
+_plumb_stem = cyl(0.012, 0.14, segs=10, z0=1.02) | m_brass()
+_plumb_bob = cone(0.026, 0.004, 0.075, segs=12) | rot(180, 0, 0) | move(0.0, 0.0, 1.02) | m_brass()
+_tribrach = cyl(0.118, 0.024, segs=18, z0=1.242) | m_dark()
+_lev_screws = [
+    (cyl(0.018, 0.052, segs=12, z0=1.26) | add(cyl(0.028, 0.018, segs=12, z0=1.28)))
+    | move(0.09 * cos(a), 0.09 * sin(a), 0.0) | m_brass()
+    for a in [30.0, 150.0, 270.0]
+]
+_top_plate = cyl(0.112, 0.022, segs=20, z0=1.312) | m_brass()
+tripod_head = (
+    _head_plate | add(_head_collar) | add(_plumb_stem) | add(_plumb_bob)
+    | add(_tribrach) | add(_lev_screws) | add(_top_plate)
+)
+
+# 3. Animated upper theodolite assembly (separate node: yaw_pivot)
+_az_drum = cyl(0.098, 0.036, segs=24, z0=1.334) | m_brass()
+_az_ring = cyl(0.102, 0.014, segs=24, z0=1.345) | m_scale()
+_base_block = box(0.185, 0.092, 0.032, at=(0.0, 0.0, 1.386)) | bevel("all", 0.006, segs=1) | m_brass()
+# Twin yoke uprights supporting horizontal trunnion axis at z=1.55
+_yoke_l = box(0.030, 0.068, 0.195, at=(-0.088, 0.0, 1.495)) | bevel("all", 0.006, segs=1) | m_brass()
+_yoke_r = box(0.030, 0.068, 0.195, at=( 0.088, 0.0, 1.495)) | bevel("all", 0.006, segs=1) | m_brass()
+_yoke_cap_l = cyl(0.034, 0.036, segs=16) | rot(0, 90, 0) | move(-0.106, 0.0, 1.565) | m_dark()
+_yoke_cap_r = cyl(0.034, 0.036, segs=16) | rot(0, 90, 0) | move( 0.070, 0.0, 1.565) | m_dark()
+# Horizontal trunnion shaft & elevation graduated circle
+_trunnion = cyl(0.018, 0.235, segs=14) | rot(0, 90, 0) | move(-0.118, 0.0, 1.565) | m_brass()
+_el_wheel = cyl(0.074, 0.018, segs=24) | rot(0, 90, 0) | move(0.106, 0.0, 1.565) | m_scale()
+_el_rim   = torus(0.072, 0.008, segs=24, rings=10) | rot(0, 90, 0) | move(0.115, 0.0, 1.565) | m_brass()
+# Optical telescope pointing +Y (with eyepiece rear, objective sunshade front)
+_scope_hub  = box(0.068, 0.082, 0.068, at=(0.0, 0.0, 1.565)) | bevel("all", 0.008, segs=1) | m_dark()
+_scope_body = cyl(0.030, 0.26, segs=20) | rot(-90, 0, 0) | move(0.0, -0.10, 1.565) | m_brass()
+_sunshade   = cyl(0.036, 0.085, segs=20) | rot(-90, 0, 0) | move(0.0,  0.155, 1.565) | m_dark()
+_lens_front = cyl(0.029, 0.014, segs=18) | rot(-90, 0, 0) | move(0.0,  0.228, 1.565) | m_lens()
+_eyepiece   = cyl(0.022, 0.055, segs=16) | rot(-90, 0, 0) | move(0.0, -0.152, 1.565) | m_dark()
+_eye_ring   = torus(0.022, 0.005, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, -0.156, 1.565) | m_brass()
+# Top optical finder sight & spirit level vial
+_finder     = cyl(0.010, 0.14, segs=12) | rot(-90, 0, 0) | move(0.0, -0.05, 1.622) | m_brass()
+_finder_m1  = box(0.012, 0.016, 0.035, at=(0.0, -0.02, 1.602)) | m_dark()
+_finder_m2  = box(0.012, 0.016, 0.035, at=(0.0,  0.06, 1.602)) | m_dark()
+_knob_side  = cyl(0.018, 0.026, segs=12) | rot(0, 90, 0) | move(-0.132, 0.035, 1.48) | m_brass()
+
+yaw_pivot = (
+    _az_drum | add(_az_ring) | add(_base_block)
+    | add(_yoke_l) | add(_yoke_r) | add(_yoke_cap_l) | add(_yoke_cap_r)
+    | add(_trunnion) | add(_el_wheel) | add(_el_rim)
+    | add(_scope_hub) | add(_scope_body) | add(_sunshade) | add(_lens_front)
+    | add(_eyepiece) | add(_eye_ring) | add(_finder) | add(_finder_m1)
+    | add(_finder_m2) | add(_knob_side)
+)
+
+# Ground legs cleanly at z=0.0
+tripod_legs = tripod_legs | align_z0()

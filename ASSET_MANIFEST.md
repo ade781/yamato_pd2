@@ -897,3 +897,53 @@
 | Fase 19 | `assets/island_architecture/bulletin_board_roofed.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Papan buletin pengumuman kayu beratap miring, grounding `z=0.0` |
 | Fase 19 | `assets/island_architecture/trash_bin_iron_pair.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Sepasang tong sampah besi bertutup di alas beton, grounding `z=0.0` |
 | Fase 19 | `assets/island_architecture/entry_step_canopy_porch.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Teras tangga masuk beton berkanopi genteng & pilar, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_type14_large_array.sculta` | `WT=ok NM=0 B=0` | 4 | `radar_dish` | Susunan antena radar pantai raksasa Type 14, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_type11_hilltop.sculta` | `WT=ok NM=0 B=0` | 4 | `radar_dish` | Radar puncak bukit Type 11 bertiang kisi, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_type12_mobile_hut.sculta` | `WT=ok NM=0 B=0` | 4 | `radar_dish` | Kabin radar mobile Type 12 beroda/outrigger, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_hut_operator_a.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Gubuk operator radar beton/kayu tipe A, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_hut_operator_b.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Gubuk operator radar beratap seng tipe B, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_power_shed.sculta` | `WT=ok NM=0 B=0` | 9 | `door_hinge` | Rumah genset/daya stasiun radar, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_cooling_unit.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Unit pendingin radiator/kipas stasiun radar, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_turning_gear_box.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_pivot` | Kotak gir pemutar antena radar berat, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_maintenance_ladder.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tangga perawatan rangka baja stasiun radar, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/radar_cable_bridge_6m.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Jembatan jalur kabel koaksial/waveguide 6m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_rhombic_pole.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Tiang antena rombik kayu/baja ~11.4m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_guyed_mast_24m.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Menara tiang radio tinggi kisi baja ~24m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_t_wire_tower_pair.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Sepasang menara kisi antena kawat T-wire, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_cage_dipole_mast.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Tiang antena dipol sangkar vertikal ~14m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_yagi_rotating.sculta` | `WT=ok NM=0 B=0` | 4 | `radar_dish` | Antena Yagi kembar 5-elemen putar di menara, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_tuning_house.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Rumah koil penyetel impedansi antena & isolator, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_guy_anchor_block.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Blok beton jangkar kawat guy-wire, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_ground_mat_post.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Tiang terminal pentanahan tembaga antena, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/telegraph_pole_crossarm_a.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Tiang telegraf kayu berpalang ganda tipe A, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/telegraph_pole_crossarm_b.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tiang telegraf kayu bertangga & trafo tipe B, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/weather_balloon_shelter.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Bangunan peluncuran balon cuaca atap clamshell, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/weather_balloon_filled.sculta` | `WT=ok NM=0 B=0` | 2 | `bob_pivot` | Balon cuaca radiosonde putih terikat tali, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/stevenson_screen_box.sculta` | `WT=ok NM=0 B=0` | 3 | `door_hinge` | Sangkar cuaca Stevenson kayu berkisi louver, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/anemometer_mast_spinning.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_pivot` | Tiang anemometer 3 mangkuk putar, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/rain_gauge_pedestal.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Penakar hujan silinder tembaga di pedestal, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/barometer_shelter_hut.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Pondok kayu kecil alat barometer & barograf, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/theodolite_tripod_weather.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_pivot` | Teodolit balon cuaca kuningan di tripod kayu, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/solar_recorder_stand.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Alat perekam radiasi surya Campbell-Stokes, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/tide_house_stilt_hut.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Rumah pengukur pasang surut kayu panggung, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/storm_signal_cone_mast.sculta` | `WT=ok NM=0 B=0` | 4 | `windsock_pivot` | Tiang sinyal peringatan badai & windsock, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/lighthouse_tower_full.sculta` | `WT=ok NM=0 B=0` | 5 | `radar_dish` | Menara mercusuar pantai utuh putih-merah ~22.4m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/harbor_range_tower_front.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Menara pemandu haluan pelabuhan depan ~11.9m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/harbor_range_tower_rear.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Menara pemandu haluan pelabuhan belakang ~19.3m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/foghorn_diaphone_house.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Rumah sirene kabut diaphone bercorong kembar, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/signal_hill_flag_mast.sculta` | `WT=ok NM=0 B=0` | 4 | `flag_cloth` | Tiang sinyal bukit maritim ber-yardarm ~17.4m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/optical_signal_hut.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pos sinyal optik lampu Aldis bertingkat, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/searchlight_rail_turntable.sculta` | `WT=ok NM=0 B=0` | 2 | `yaw_pivot` | Meja putar rel lampu sorot pantai 120cm, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/beacon_tripod_portable.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Suar radio/cahaya portabel di atas tripod, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/airfield_approach_light.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Lampu pendekatan landasan pacu kuning-merah, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/runway_edge_cone_pair.sculta` | `WT=ok NM=0 B=0` | 2 | - (statis) | Sepasang kerucut penanda tepi landasan pacu, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/transformer_pole_mounted.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tiang listrik kayu dengan trafo oli baja, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/cable_reel_wood_giant.sculta` | `WT=ok NM=0 B=0` | 4 | `drum_yaw` | Gulungan kabel bawah tanah kayu raksasa, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/cable_trench_cover_4m.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Modul parit kabel beton 4m bertutup pelat baja, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/junction_box_weatherproof.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Kotak sambungan telepon/listrik tahan cuaca, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/telephone_field_booth.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Bilik telepon lapangan kayu/besi pangkalan, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/siren_raid_tower_mast.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Menara sirene serangan udara berkisi baja ~11m, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/switchyard_insulator_frame.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rangka baja gardu saklar & isolator porselen, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/grounding_rod_pit_box.sculta` | `WT=ok NM=0 B=0` | 3 | `hatch_lid` | Kotak bak beton pentanahan (earthing pit), grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/generator_exhaust_stack.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Cerobong knalpot baja tinggi berperedam genset, grounding `z=0.0` |
+| Fase 20 | `assets/island_comms/antenna_winch_crank_post.sculta` | `WT=ok NM=0 B=0` | 3 | `drum_yaw` | Tiang winch engkol manual penarik kawat antena, grounding `z=0.0` |

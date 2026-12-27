@@ -1,0 +1,118 @@
+# ==============================================================================
+# 24m Guyed Steel Lattice Radio Mast (antenna_guyed_mast_24m)
+# ~16.5m guy-anchor footprint x 24.0m tall | Z-up, +Y front, grounded z=0.0
+# Triangular open-lattice steel mast with 2 tiers of guy wires & warning beacon
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.46, 0.49, 0.52), metallic=0.74, roughness=0.44)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.44)
+def m_wire(g)   = g | mat("armor_belt_grey",    color=(0.60, 0.62, 0.65), metallic=0.82, roughness=0.36)
+def m_beacon(g) = g | mat("marker_red",         color=(0.82, 0.14, 0.12), metallic=0.10, roughness=0.35)
+def m_insul(g)  = g | mat("blast_bag_canvas",   color=(0.82, 0.80, 0.74), metallic=0.06, roughness=0.34)
+
+# Helper triangle vertex coordinates (radius r at height z, 3 legs at 90°, 210°, 330°)
+def tri_x(idx, r) = 0.0 if idx == 0 else (-r * 0.866 if idx == 1 else r * 0.866)
+def tri_y(idx, r) = r   if idx == 0 else -r * 0.5
+
+# 1. Central concrete mast pad & 3 outer radial guy-anchor concrete blocks (z=0.0)
+_center_pad = box(2.80, 2.80, 0.45, at=(0.0, 0.0, 0.225)) | bevel("all", 0.05)
+_center_ped = cyl(1.10, 0.28, segs=18, z0=0.45, at=(0.0, 0.0, 0.0)) | bevel("all", 0.04)
+_anchors = [
+    box(1.40, 1.40, 0.65, at=(tri_x(i, 8.20), tri_y(i, 8.20), 0.325)) | bevel("all", 0.05)
+    for i in range(3)
+]
+_anchor_lugs = [
+    box(0.28, 0.28, 0.42, at=(tri_x(i, 8.05), tri_y(i, 8.05), 0.80)) | m_dark()
+    for i in range(3)
+]
+concrete_foundations = _center_pad | add(_center_ped) | add(_anchors) | m_conc() | align_z0()
+
+# 2. Triangular steel lattice mast (z=0.73..22.90, gentle taper from r=0.92 to r=0.44)
+def rad_at(z) = 0.92 - (z - 0.73) * (0.48 / 22.17)
+
+_legs = [
+    tube([
+        (tri_x(i, rad_at(0.73)), tri_y(i, rad_at(0.73)), 0.73),
+        (tri_x(i, rad_at(22.90)), tri_y(i, rad_at(22.90)), 22.90)
+    ], r=0.068, segs=8)
+    for i in range(3)
+]
+
+# 12 lattice bays (z=0.73 to z=22.90, step=1.8475m)
+def bay_z(b) = 0.73 + b * 1.8475
+
+_rings = [
+    tube([
+        (tri_x(i, rad_at(bay_z(b))), tri_y(i, rad_at(bay_z(b))), bay_z(b)),
+        (tri_x((i + 1) % 3, rad_at(bay_z(b))), tri_y((i + 1) % 3, rad_at(bay_z(b))), bay_z(b))
+    ], r=0.036, segs=6)
+    for b in range(13) for i in range(3)
+]
+
+_diags = [
+    tube([
+        (tri_x(i, rad_at(bay_z(b))), tri_y(i, rad_at(bay_z(b))), bay_z(b)),
+        (tri_x((i + 1) % 3, rad_at(bay_z(b + 1))), tri_y((i + 1) % 3, rad_at(bay_z(b + 1))), bay_z(b + 1))
+    ], r=0.026, segs=6)
+    for b in range(12) for i in range(3)
+]
+
+# Mid-upper maintenance platform at z=15.51m with safety guardrail
+_plat_deck = cyl(1.22, 0.08, segs=18, z0=15.50, at=(0.0, 0.0, 0.0)) | m_dark()
+_plat_rail = torus(1.20, 0.030, segs=24, rings=8) | move(0.0, 0.0, 16.45) | m_steel()
+_plat_posts = [
+    tube([(tri_x(i, 1.20), tri_y(i, 1.20), 15.58), (tri_x(i, 1.20), tri_y(i, 1.20), 16.45)], r=0.026, segs=6)
+    for i in range(3)
+]
+_top_plate = cyl(0.56, 0.14, segs=16, z0=22.84, at=(0.0, 0.0, 0.0)) | m_dark()
+_base_box  = box(0.75, 0.55, 0.90, at=(0.0, 0.0, 1.18)) | bevel("all", 0.03) | m_dark()
+
+mast_lattice = (
+    _legs | add(_rings) | add(_diags)
+    | add(_plat_deck) | add(_plat_rail) | add(_plat_posts)
+    | add(_top_plate) | add(_base_box) | add(_anchor_lugs)
+    | m_steel()
+)
+
+# 3. Two tiers of guy wires (z=9.97m and z=19.20m) anchored to 3 radial blocks + turnbuckles
+_guys_lo = [
+    tube([
+        (tri_x(i, rad_at(9.97)), tri_y(i, rad_at(9.97)), 9.97),
+        (tri_x(i, 8.05), tri_y(i, 8.05), 0.88)
+    ], r=0.024, segs=6)
+    for i in range(3)
+]
+_guys_hi = [
+    tube([
+        (tri_x(i, rad_at(19.20)), tri_y(i, rad_at(19.20)), 19.20),
+        (tri_x(i, 8.05), tri_y(i, 8.05), 0.92)
+    ], r=0.022, segs=6)
+    for i in range(3)
+]
+_turnbuckles = [
+    tube([
+        (tri_x(i, 7.65), tri_y(i, 7.65), 1.38),
+        (tri_x(i, 8.02), tri_y(i, 8.02), 0.92)
+    ], r=0.056, segs=8)
+    | m_dark()
+    for i in range(3)
+]
+_guy_collars = [
+    torus(rad_at(z) + 0.04, 0.045, segs=18, rings=8) | move(0.0, 0.0, z) | m_dark()
+    for z in [9.97, 19.20]
+]
+guy_wires = _guys_lo | add(_guys_hi) | add(_turnbuckles) | add(_guy_collars) | m_wire()
+
+# 4. Aircraft warning beacon dome, insulator base & lightning rod finial (z=22.98..24.00)
+_ins_cap = cyl(0.24, 0.22, segs=14, z0=22.98, at=(0.0, 0.0, 0.0)) | m_insul()
+_beacon_base = cyl(0.18, 0.14, segs=14, z0=23.20, at=(0.0, 0.0, 0.0)) | m_dark()
+_beacon_dome = sphere(0.16, segs=14) | move(0.0, 0.0, 23.44) | m_beacon()
+_rod = cone(0.032, 0.008, 0.48, segs=10, z0=23.54, at=(0.0, 0.0, 0.0)) | m_wire()
+
+beacon_hardware = _ins_cap | add(_beacon_base) | add(_beacon_dome) | add(_rod)
+
+assert grounded(concrete_foundations, z=0.0), "antenna_guyed_mast_24m concrete_foundations must rest at z=0.0"

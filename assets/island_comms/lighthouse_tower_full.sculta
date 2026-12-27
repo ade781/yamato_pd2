@@ -1,0 +1,121 @@
+# ==============================================================================
+# Coastal Lighthouse Tower (lighthouse_tower_full)
+# ~22.5m tall | Z-up, +Y entrance & radar side, grounded z=0.0
+# Animated node: radar_dish
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.54, 0.50), metallic=0.03, roughness=0.92)
+def m_conc_d(g) = g | mat("armor_belt_grey",   color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.90)
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.91, 0.90, 0.87), metallic=0.05, roughness=0.52)
+def m_red(g)    = g | mat("ijn_stripe_red",    color=(0.74, 0.14, 0.11), metallic=0.10, roughness=0.46)
+def m_steel(g)  = g | mat("kure_naval_grey",   color=(0.34, 0.37, 0.40), metallic=0.62, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.80, 0.64, 0.28), metallic=0.88, roughness=0.25)
+def m_gold(g)   = g | mat("imperial_gold",     color=(0.94, 0.78, 0.26), metallic=0.65, roughness=0.18)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.10, 0.16, 0.22), metallic=0.25, roughness=0.10)
+
+# 1. Stepped octagonal concrete plinth & entrance apron (grounded z=0.0)
+_plinth_lo = cyl(3.90, 0.90, segs=8, z0=0.0) | m_conc_d()
+_plinth_hi = cyl(3.35, 0.70, segs=8, z0=0.85) | m_conc()
+_apron = box(2.40, 1.80, 0.34, at=(0.0, 3.60, 0.17)) | bevel("all", 0.03, segs=1) | m_conc()
+_step1 = box(1.80, 0.55, 0.24, at=(0.0, 4.65, 0.12)) | m_conc_d()
+foundation = _plinth_lo | add(_plinth_hi) | add(_apron) | add(_step1) | align_z0(0.0)
+
+# 2. Tapered red-and-white striped masonry tower shaft + entrance porch (+Y)
+_band1 = cone(2.85, 2.66, 2.90, segs=24, z0=1.50) | m_white()
+_band2 = cone(2.67, 2.48, 2.90, segs=24, z0=4.35) | m_red()
+_band3 = cone(2.49, 2.30, 2.90, segs=24, z0=7.20) | m_white()
+_band4 = cone(2.31, 2.12, 2.90, segs=24, z0=10.05) | m_red()
+_band5 = cone(2.13, 1.98, 2.40, segs=24, z0=12.90) | m_white()
+
+# Entrance porch projecting +Y
+_porch_body = box(1.88, 1.35, 2.75, at=(0.0, 2.85, 2.85)) | bevel("all", 0.04, segs=1) | m_white()
+_porch_roof = box(2.16, 1.62, 0.24, at=(0.0, 2.92, 4.30)) | bevel("all", 0.03, segs=1) | m_red()
+_door_frame = box(1.16, 0.18, 2.18, at=(0.0, 3.52, 2.55)) | m_iron()
+_door_leaf = box(0.96, 0.12, 1.98, at=(0.0, 3.58, 2.52)) | m_steel()
+_door_knob = cyl(0.05, 0.14, segs=10) | rot(90, 0, 0) | move(0.32, 3.66, 2.44) | m_brass()
+
+# Vertical recessed slit windows around the shaft
+_win1_f = box(0.42, 0.24, 0.86, at=(0.0, 2.58, 5.75)) | m_iron()
+_win1_g = box(0.28, 0.28, 0.72, at=(0.0, 2.59, 5.75)) | m_glass()
+_win2_f = box(0.24, 0.42, 0.86, at=(2.40, 0.0, 8.60)) | m_iron()
+_win2_g = box(0.28, 0.28, 0.72, at=(2.41, 0.0, 8.60)) | m_glass()
+_win3_f = box(0.42, 0.24, 0.86, at=(0.0, -2.20, 11.45)) | m_iron()
+_win3_g = box(0.28, 0.28, 0.72, at=(0.0, -2.21, 11.45)) | m_glass()
+
+# Flared corbelled gallery deck
+_corbel = cone(1.98, 2.75, 0.85, segs=24, z0=15.20) | m_conc_d()
+_deck = cyl(2.85, 0.36, segs=24, z0=16.00) | m_conc()
+_deck_lip = torus(2.85, 0.09, segs=28, rings=10) | move(0.0, 0.0, 16.34) | m_conc_d()
+
+tower_body = (
+    _band1 | add(_band2) | add(_band3) | add(_band4) | add(_band5)
+    | add(_porch_body) | add(_porch_roof) | add(_door_frame) | add(_door_leaf) | add(_door_knob)
+    | add(_win1_f) | add(_win1_g) | add(_win2_f) | add(_win2_g) | add(_win3_f) | add(_win3_g)
+    | add(_corbel) | add(_deck) | add(_deck_lip)
+)
+
+# 3. Gallery perimeter guardrail + iron brackets
+_rail_top = torus(2.74, 0.042, segs=28, rings=8) | move(0.0, 0.0, 17.42) | m_iron()
+_rail_mid = torus(2.74, 0.028, segs=28, rings=8) | move(0.0, 0.0, 16.88) | m_iron()
+_posts = [
+    cyl(0.036, 1.12, segs=8, z0=16.32)
+    | move(2.74, 0.0, 0.0)
+    | rot(0, 0, i * 30)
+    | m_iron()
+    for i in range(12)
+]
+gallery_rail = _rail_top | add(_rail_mid) | add(_posts)
+
+# 4. Lantern watchroom, glazed housing, Fresnel core, cupola dome & radar mast
+_watch_drum = cyl(1.75, 0.95, segs=20, z0=16.34) | m_red()
+_watch_cap = cyl(1.88, 0.16, segs=20, z0=17.26) | m_iron()
+_glass_core = cyl(1.52, 2.05, segs=20, z0=17.40) | m_glass()
+_fresnel_core = cyl(0.92, 1.25, segs=16, z0=17.75) | m_gold()
+_fresnel_ring = torus(0.98, 0.09, segs=18, rings=8) | move(0.0, 0.0, 18.38) | m_brass()
+_mullions = [
+    box(0.09, 0.12, 2.24)
+    | move(1.54, 0.0, 18.42)
+    | rot(0, 0, i * 45)
+    | m_iron()
+    for i in range(8)
+]
+_sash_mid = torus(1.56, 0.045, segs=24, rings=8) | move(0.0, 0.0, 18.42) | m_iron()
+_sash_top = cyl(1.78, 0.22, segs=20, z0=19.40) | m_iron()
+
+# Domed red cupola roof + brass vent ball + finial rod
+_dome_lo = cone(1.76, 1.25, 0.85, segs=20, z0=19.60) | m_red()
+_dome_hi = cone(1.26, 0.42, 0.65, segs=20, z0=20.42) | m_red()
+_vent_ball = sphere(0.28, segs=14, rings=10) | move(0.0, 0.0, 21.22) | m_brass()
+_finial_rod = cyl(0.032, 0.98, segs=8, z0=21.44) | m_brass()
+
+# Raised side radar mast mounted on +Y gallery deck edge
+_radar_pedestal = box(0.46, 0.46, 0.28, at=(0.0, 2.38, 16.48)) | m_steel()
+_radar_mast = cyl(0.11, 2.35, segs=12, z0=16.60, at=(0.0, 2.38, 0.0)) | m_steel()
+_radar_collar = cyl(0.18, 0.20, segs=12, z0=18.88, at=(0.0, 2.38, 0.0)) | m_iron()
+
+lantern_room = (
+    _watch_drum | add(_watch_cap) | add(_glass_core) | add(_fresnel_core) | add(_fresnel_ring)
+    | add(_mullions) | add(_sash_mid) | add(_sash_top)
+    | add(_dome_lo) | add(_dome_hi) | add(_vent_ball) | add(_finial_rod)
+    | add(_radar_pedestal) | add(_radar_mast) | add(_radar_collar)
+)
+
+# 5. SEPARATE ANIMATED NODE: `radar_dish` (pivoted at mast top (0.0, 2.38, 19.08))
+_r_hub = cyl(0.20, 0.28, segs=14, z0=18.96, at=(0.0, 2.38, 0.0)) | m_steel()
+_r_back = box(1.55, 0.14, 0.56, at=(0.0, 2.38, 19.38)) | bevel("all", 0.03, segs=1) | m_white()
+_r_wing_l = box(0.58, 0.12, 0.52) | rot(0, 0, -22) | move(-0.96, 2.48, 19.38) | m_white()
+_r_wing_r = box(0.58, 0.12, 0.52) | rot(0, 0,  22) | move( 0.96, 2.48, 19.38) | m_white()
+_r_trim = box(1.42, 0.16, 0.10, at=(0.0, 2.38, 19.38)) | m_red()
+_r_feed_arm = box(0.06, 0.52, 0.06, at=(0.0, 2.66, 19.38)) | m_iron()
+_r_horn = box(0.18, 0.14, 0.16, at=(0.0, 2.94, 19.38)) | m_brass()
+radar_dish = (
+    _r_hub | add(_r_back) | add(_r_wing_l) | add(_r_wing_r)
+    | add(_r_trim) | add(_r_feed_arm) | add(_r_horn)
+    | pivot((0.0, 2.38, 19.08))
+)
+
+assert grounded(foundation, z=0.0), "lighthouse foundation must rest at z=0.0"

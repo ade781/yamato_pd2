@@ -1,0 +1,109 @@
+# ==============================================================================
+# Barometer Shelter Hut (barometer_shelter_hut)
+# Small louvered timber meteorological hut with interior barometer + barograph
+# ~1.9m x 1.6m x 2.55m | Z-up, +Y front door, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",    color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",      color=(0.58, 0.54, 0.46), metallic=0.03, roughness=0.84)
+def m_trim(g)   = g | mat("wood_trim",        color=(0.36, 0.31, 0.24), metallic=0.04, roughness=0.80)
+def m_paint(g)  = g | mat("shelter_white",    color=(0.76, 0.75, 0.70), metallic=0.02, roughness=0.78)
+def m_roof(g)   = g | mat("roof_slate_grey",  color=(0.34, 0.36, 0.35), metallic=0.45, roughness=0.62)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.78, 0.62, 0.24), metallic=0.88, roughness=0.28)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.22), metallic=0.82, roughness=0.48)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.14, 0.20, 0.22), metallic=0.18, roughness=0.18)
+
+# 1. Concrete footing pads & front entry stone step (z=0.0)
+_pads = [
+    box(0.32, 0.32, 0.14, at=(sx * 0.72, sy * 0.58, 0.07))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_step = box(0.96, 0.36, 0.12, at=(0.0, 0.88, 0.06)) | bevel("all", 0.015, segs=1)
+_slab_beam = [
+    box(1.62, 0.12, 0.10, at=(0.0, sy * 0.58, 0.19))
+    for sy in [-1, 1]
+]
+base_footings = add(_pads) | add(_step) | m_conc() | add(add(_slab_beam) | m_trim())
+
+# 2. Corner posts, floor deck & louvered side/back walls
+_floor = box(1.74, 1.44, 0.10, at=(0.0, 0.0, 0.29)) | bevel("all", 0.01, segs=1) | m_trim()
+_posts = [
+    box(0.11, 0.11, 1.78, at=(sx * 0.76, sy * 0.60, 1.22))
+    for sx in [-1, 1] for sy in [-1, 1]
+] | m_trim()
+# Solid inner framing rails on left, right, back
+_back_wall = box(1.48, 0.06, 1.68, at=(0.0, -0.58, 1.18)) | m_paint()
+_side_l = box(0.06, 1.16, 1.68, at=(-0.74, 0.0, 1.18)) | m_paint()
+_side_r = box(0.06, 1.16, 1.68, at=( 0.74, 0.0, 1.18)) | m_paint()
+# Exterior horizontal louver slats on left/right/back walls
+_louver_zs = [0.56 + i * 0.14 for i in range(9)]
+_louvers_l = [box(0.04, 1.12, 0.09) | rot(0, -28, 0) | move(-0.79, 0.0, lz) for lz in _louver_zs]
+_louvers_r = [box(0.04, 1.12, 0.09) | rot(0,  28, 0) | move( 0.79, 0.0, lz) for lz in _louver_zs]
+_louvers_b = [box(1.42, 0.04, 0.09) | rot(28, 0, 0)  | move(0.0, -0.63, lz) for lz in _louver_zs]
+# Front framing around doorway opening (x in [-0.42, 0.42])
+_front_l = box(0.32, 0.08, 1.68, at=(-0.58, 0.60, 1.18)) | m_paint()
+_front_r = box(0.32, 0.08, 1.68, at=( 0.58, 0.60, 1.18)) | m_paint()
+_front_lintel = box(0.92, 0.10, 0.14, at=(0.0, 0.60, 1.98)) | m_trim()
+# Front side panels trim
+_front_trim = [
+    box(0.06, 0.12, 1.68, at=(sx * 0.44, 0.61, 1.18))
+    for sx in [-1, 1]
+] | m_trim()
+# Diagonal sill braces under corner overhang
+_sill_skirt = box(1.66, 1.36, 0.08, at=(0.0, 0.0, 0.36)) | m_paint()
+
+hut_body = (
+    _floor | add(_posts) | add(_back_wall) | add(_side_l) | add(_side_r)
+    | add(add(_louvers_l) | add(_louvers_r) | add(_louvers_b) | m_timber())
+    | add(_front_l) | add(_front_r) | add(_front_lintel) | add(_front_trim) | add(_sill_skirt)
+)
+
+# 3. Interior shelf, barometer column & barograph box (visible at front)
+_shelf = box(1.36, 0.44, 0.05, at=(0.0, -0.32, 1.02)) | m_timber()
+_baro_board = box(0.22, 0.04, 0.92, at=(-0.30, -0.52, 1.34)) | m_trim()
+_baro_tube = cyl(0.028, 0.78, segs=12, z0=0.96, at=(-0.30, -0.48, 0.0)) | m_brass()
+_baro_dial = cyl(0.075, 0.03, segs=16) | rot(90, 0, 0) | move(-0.30, -0.47, 1.62) | m_brass()
+_baro_glass = cyl(0.058, 0.02, segs=16) | rot(90, 0, 0) | move(-0.30, -0.455, 1.62) | m_glass()
+_bgraph_base = box(0.38, 0.24, 0.06, at=(0.24, -0.30, 1.07)) | m_trim()
+_bgraph_drum = cyl(0.065, 0.14, segs=16, z0=1.10, at=(0.16, -0.30, 0.0)) | m_brass()
+_bgraph_case = box(0.34, 0.20, 0.18, at=(0.24, -0.30, 1.19)) | m_glass()
+instruments = (
+    _shelf | add(_baro_board) | add(_baro_tube) | add(_baro_dial) | add(_baro_glass)
+    | add(_bgraph_base) | add(_bgraph_drum) | add(_bgraph_case)
+)
+
+# 4. Double ventilated pitched roof (lower ceiling + air gap + upper tin roof)
+_gable_poly = [(-0.98, 2.04), (0.98, 2.04), (0.0, 2.48)]
+_gable_f = extrude2d(_gable_poly, -0.05, 0.05) | rot(90, 0, 0) | move(0.0, 0.60, 0.0) | m_paint()
+_gable_b = extrude2d(_gable_poly, -0.05, 0.05) | rot(90, 0, 0) | move(0.0, -0.60, 0.0) | m_paint()
+_roof_l = box(1.16, 1.68, 0.06) | rot(0, -24, 0) | move(-0.50, 0.0, 2.26) | m_roof()
+_roof_r = box(1.16, 1.68, 0.06) | rot(0,  24, 0) | move( 0.50, 0.0, 2.26) | m_roof()
+_ridge_cap = box(0.18, 1.72, 0.07, at=(0.0, 0.0, 2.50)) | bevel("all", 0.015, segs=1) | m_roof()
+_vent_cap = box(0.24, 0.36, 0.12, at=(0.0, -0.10, 2.54)) | m_trim()
+# Eave fascia trims
+_fascia = [
+    box(0.04, 1.68, 0.11, at=(sx * 1.00, 0.0, 2.05))
+    for sx in [-1, 1]
+] | m_trim()
+hut_roof = _gable_f | add(_gable_b) | add(_roof_l) | add(_roof_r) | add(_ridge_cap) | add(_vent_cap) | add(_fascia)
+
+# 5. Front hinged louvered door (separate node: door_hinge, hinge along x=-0.42)
+_door_frame_l = box(0.08, 0.06, 1.54, at=(-0.38, 0.64, 1.14)) | m_trim()
+_door_frame_r = box(0.08, 0.06, 1.54, at=( 0.38, 0.64, 1.14)) | m_trim()
+_door_frame_t = box(0.84, 0.06, 0.09, at=( 0.00, 0.64, 1.86)) | m_trim()
+_door_frame_b = box(0.84, 0.06, 0.12, at=( 0.00, 0.64, 0.43)) | m_trim()
+_door_panel   = box(0.70, 0.04, 1.36, at=( 0.00, 0.635, 1.14)) | m_paint()
+_door_slats   = [box(0.64, 0.035, 0.08) | rot(-26, 0, 0) | move(0.0, 0.675, 0.58 + i * 0.13) for i in range(9)] | m_timber()
+_hinge_t = cyl(0.018, 0.10, segs=10, z0=1.52, at=(-0.42, 0.67, 0.0)) | m_iron()
+_hinge_b = cyl(0.018, 0.10, segs=10, z0=0.66, at=(-0.42, 0.67, 0.0)) | m_iron()
+_latch_plate = box(0.05, 0.02, 0.14, at=(0.33, 0.68, 1.12)) | m_brass()
+_knob = sphere(0.028, segs=10, rings=8, at=(0.33, 0.715, 1.12)) | m_brass()
+door_hinge = (
+    _door_frame_l | add(_door_frame_r) | add(_door_frame_t) | add(_door_frame_b)
+    | add(_door_panel) | add(_door_slats) | add(_hinge_t) | add(_hinge_b)
+    | add(_latch_plate) | add(_knob)
+)

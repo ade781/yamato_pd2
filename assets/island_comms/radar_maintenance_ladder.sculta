@@ -1,0 +1,64 @@
+# ==============================================================================
+# Radar Station Steel Maintenance Ladder with Safety Cage (radar_maintenance_ladder)
+# ~1.2m wide x 1.3m deep x 5.2m tall | Z-up, +Y wall-mount side, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.04, roughness=0.90)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.44, 0.47, 0.49), metallic=0.58, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.44)
+def m_trim(g)     = g | mat("armor_belt_grey",    color=(0.30, 0.33, 0.35), metallic=0.66, roughness=0.48)
+def m_hazard(g)   = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.72, roughness=0.38)
+
+# 1. Grounded concrete footing pads & steel anchor baseplates
+_pad_l = box(0.32, 0.32, 0.14, at=(-0.28, 0.0, 0.07)) | bevel("all", 0.02, segs=1) | m_concrete()
+_pad_r = box(0.32, 0.32, 0.14, at=( 0.28, 0.0, 0.07)) | bevel("all", 0.02, segs=1) | m_concrete()
+_plate_l = box(0.20, 0.20, 0.04, at=(-0.28, 0.0, 0.16)) | m_iron()
+_plate_r = box(0.20, 0.20, 0.04, at=( 0.28, 0.0, 0.16)) | m_iron()
+base_pads = _pad_l | add(_pad_r) | add(_plate_l) | add(_plate_r) | align_z0()
+
+# 2. Twin vertical steel stringer rails & 14 ladder rungs
+_rail_l = box(0.055, 0.085, 5.04, at=(-0.28, 0.0, 2.68)) | m_steel()
+_rail_r = box(0.055, 0.085, 5.04, at=( 0.28, 0.0, 2.68)) | m_steel()
+_rungs = [
+    cyl(r=0.018, h=0.56, segs=10, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(0.0, 0.0, 0.42 + i * 0.33) | m_hazard()
+    for i in range(14)
+]
+ladder_frame = _rail_l | add(_rail_r) | add(_rungs)
+
+# 3. Structural wall stand-off mounting brackets (+Y side)
+wall_brackets = (
+    add([box(0.05, 0.42, 0.06, at=(sx * 0.28, 0.21, z)) | m_iron() for z in [0.95, 2.25, 3.55, 4.70] for sx in [-1, 1]])
+    | add([box(0.16, 0.04, 0.18, at=(sx * 0.28, 0.42, z)) | m_trim() for z in [0.95, 2.25, 3.55, 4.70] for sx in [-1, 1]])
+)
+
+# 4. Safety cage (hoops on -Y climber side, z=2.0..4.85) + 5 vertical straps
+def _make_hoop(z_h) = (
+    add([
+        box(0.16, 0.025, 0.055, at=(0.0, 0.0, 0.0))
+        | rot(0, 0, (pi + (k + 0.5) * (pi / 10.0)) * 180.0 / pi + 90.0)
+        | move(0.44 * cos(pi + (k + 0.5) * (pi / 10.0)), -0.34 + 0.44 * sin(pi + (k + 0.5) * (pi / 10.0)), z_h)
+        for k in range(10)
+    ])
+    | add(box(0.025, 0.36, 0.055, at=(-0.44, -0.17, z_h)))
+    | add(box(0.025, 0.36, 0.055, at=( 0.44, -0.17, z_h)))
+    | add(box(0.18, 0.03, 0.055, at=(-0.36, 0.0, z_h)))
+    | add(box(0.18, 0.03, 0.055, at=( 0.36, 0.0, z_h)))
+)
+
+_hoops = [_make_hoop(z) for z in [2.05, 2.75, 3.45, 4.15, 4.82]]
+_straps = [
+    box(0.045, 0.022, 2.86, at=(0.0, 0.0, 0.0)) | rot(0, 0, a * 180.0 / pi + 90.0) | move(0.45 * cos(a), -0.34 + 0.45 * sin(a), 3.44)
+    for a in [pi * 1.15, pi * 1.32, pi * 1.50, pi * 1.68, pi * 1.85]
+]
+safety_cage = add(_hoops) | add(_straps) | m_trim()
+
+# 5. Top exit landing lip & grab rails (z=4.75..5.22)
+_top_lip = box(0.76, 0.34, 0.05, at=(0.0, 0.25, 4.84)) | m_iron()
+_toe_l   = box(0.04, 0.34, 0.14, at=(-0.36, 0.25, 4.92)) | m_hazard()
+_toe_r   = box(0.04, 0.34, 0.14, at=( 0.36, 0.25, 4.92)) | m_hazard()
+_grab_l  = box(0.04, 0.04, 0.48, at=(-0.28, -0.02, 5.14)) | m_hazard()
+_grab_r  = box(0.04, 0.04, 0.48, at=( 0.28, -0.02, 5.14)) | m_hazard()
+top_landing = _top_lip | add(_toe_l) | add(_toe_r) | add(_grab_l) | add(_grab_r)

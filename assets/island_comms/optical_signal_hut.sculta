@@ -1,0 +1,149 @@
+# ==============================================================================
+# Optical Signal Hut (optical_signal_hut)
+# Two-story coastal Aldis optical signal station with wrap-around balcony,
+# observation cabin, pitched naval roof, rooftop mast, Aldis lamp facing +Y,
+# and hinged cabin door (`door_hinge`).
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.68, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.44)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.15, 0.17, 0.19), metallic=0.76, roughness=0.38)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.42, 0.31, 0.20), metallic=0.02, roughness=0.84)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.50, 0.38, 0.24), metallic=0.02, roughness=0.80)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.21), metallic=0.18, roughness=0.14)
+def m_lamp(g)   = g | mat("aldis_signal_glow",  color=(0.99, 0.94, 0.72), metallic=0.04, roughness=0.10, emissive=(0.99, 0.90, 0.56))
+
+# 1. Grounded concrete foundation plinth & lower entry step (z=0.0 -> 0.40)
+_plinth = box(4.40, 4.40, 0.34, at=(0.0, 0.0, 0.17)) | bevel("all", 0.03, segs=1)
+_step   = box(1.50, 0.68, 0.18, at=(0.0, 2.48, 0.09)) | bevel("all", 0.02, segs=1)
+_step2  = box(1.50, 0.40, 0.16, at=(0.0, 2.30, 0.26)) | bevel("all", 0.02, segs=1)
+foundation = _plinth | add(_step) | add(_step2) | m_conc() | align_z0()
+
+# 2. Lower level steel watchroom & doorway surround (z=0.34 -> 3.04)
+_low_core = box(3.56, 3.56, 2.70, at=(0.0, 0.0, 1.69)) | bevel("all", 0.025, segs=1) | m_steel()
+_pilasters = [
+    box(0.24, 0.24, 2.72, at=(sx * 1.72, sy * 1.72, 1.70)) | bevel("all", 0.015, segs=1) | m_armor()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Doorway frame on +Y front face (opening centered at x=0, y=1.79)
+_dframe_l = box(0.14, 0.16, 2.12, at=(-0.56, 1.80, 1.40)) | m_dark()
+_dframe_r = box(0.14, 0.16, 2.12, at=(0.56, 1.80, 1.40)) | m_dark()
+_dframe_t = box(1.26, 0.18, 0.14, at=(0.0, 1.80, 2.44)) | m_dark()
+
+# Side and rear porthole/rectangular windows with dark glass
+_win_l = box(0.10, 1.18, 0.86, at=(-1.80, 0.0, 1.84)) | m_dark()
+_gl_l  = box(0.06, 1.02, 0.70, at=(-1.83, 0.0, 1.84)) | m_glass()
+_win_r = box(0.10, 1.18, 0.86, at=(1.80, 0.0, 1.84)) | m_dark()
+_gl_r  = box(0.06, 1.02, 0.70, at=(1.83, 0.0, 1.84)) | m_glass()
+_win_b = box(1.18, 0.10, 0.86, at=(0.0, -1.80, 1.84)) | m_dark()
+_gl_b  = box(1.02, 0.06, 0.70, at=(0.0, -1.83, 1.84)) | m_glass()
+
+lower_house = (
+    _low_core | add(_pilasters) | add(_dframe_l) | add(_dframe_r) | add(_dframe_t)
+    | add(_win_l) | add(_gl_l) | add(_win_r) | add(_gl_r) | add(_win_b) | add(_gl_b)
+)
+
+# 3. Cantilevered balcony deck, timber planking, under-brackets & steel guardrails (z=3.04)
+_balc_slab = box(5.16, 5.16, 0.18, at=(0.0, 0.0, 3.13)) | bevel("all", 0.025, segs=1) | m_armor()
+_balc_wood = box(4.92, 4.92, 0.05, at=(0.0, 0.0, 3.24)) | m_teak()
+_braces = [
+    tube([(sx * 1.72, sy * 1.72, 2.35), (sx * 2.40, sy * 2.40, 3.06)], r=0.055, segs=8) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Perimeter railing posts and rails
+_r_posts = [
+    cyl(0.032, 1.02, segs=8, z0=3.22, at=(px, py, 0.0)) | m_steel()
+    for px in [-2.46, -0.82, 0.82, 2.46] for py in [-2.46, 2.46]
+] + [
+    cyl(0.032, 1.02, segs=8, z0=3.22, at=(px, py, 0.0)) | m_steel()
+    for px in [-2.46, 2.46] for py in [-0.82, 0.82]
+]
+_r_rails = [
+    tube([(-2.46, sy * 2.46, rz), (2.46, sy * 2.46, rz)], r=0.024, segs=8) | m_steel()
+    for sy in [-1, 1] for rz in [3.72, 4.22]
+] + [
+    tube([(sx * 2.46, -2.46, rz), (sx * 2.46, 2.46, rz)], r=0.024, segs=8) | m_steel()
+    for sx in [-1, 1] for rz in [3.72, 4.22]
+]
+# External side steel ladder (on +X face, z=0.34 -> 3.26)
+_lad_l = tube([(2.04, -0.32, 0.34), (2.56, -0.32, 3.26)], r=0.026, segs=8) | m_dark()
+_lad_r = tube([(2.04,  0.32, 0.34), (2.56,  0.32, 3.26)], r=0.026, segs=8) | m_dark()
+_lad_rungs = [
+    tube([(2.04 + 0.52 * (k / 8.0), -0.32, 0.62 + 0.32 * k),
+          (2.04 + 0.52 * (k / 8.0),  0.32, 0.62 + 0.32 * k)], r=0.018, segs=8) | m_dark()
+    for k in range(9)
+]
+balcony = (
+    _balc_slab | add(_balc_wood) | add(_braces)
+    | add(_r_posts) | add(_r_rails)
+    | add(_lad_l) | add(_lad_r) | add(_lad_rungs)
+)
+
+# 4. Upper observation cabin (z=3.26 -> 5.76) with panoramic dark glass
+_up_base  = box(2.86, 2.86, 1.02, at=(0.0, 0.0, 3.77)) | bevel("all", 0.02, segs=1) | m_steel()
+_up_glass = box(2.68, 2.68, 1.04, at=(0.0, 0.0, 4.80)) | m_glass()
+_up_mullions = [
+    box(0.14, 0.14, 1.16, at=(sx * 1.36, sy * 1.36, 4.80)) | m_armor()
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(0.09, 0.09, 1.12, at=(0.0, sy * 1.37, 4.80)) | m_dark()
+    for sy in [-1, 1]
+] + [
+    box(0.09, 0.09, 1.12, at=(sx * 1.37, 0.0, 4.80)) | m_dark()
+    for sx in [-1, 1]
+]
+_up_header = box(2.96, 2.96, 0.34, at=(0.0, 0.0, 5.49)) | bevel("all", 0.02, segs=1) | m_steel()
+# Overhanging low-hipped roof + ridge cap
+_roof_eave = box(3.64, 3.64, 0.14, at=(0.0, 0.0, 5.72)) | bevel("all", 0.025, segs=1) | m_armor()
+_roof_tier = box(2.60, 2.60, 0.24, at=(0.0, 0.0, 5.90)) | bevel("all", 0.04, segs=1) | m_dark()
+_roof_cap  = box(1.20, 1.20, 0.16, at=(0.0, 0.0, 6.08)) | bevel("all", 0.03, segs=1) | m_armor()
+
+# Rooftop signal mast & yardarm
+_mast_base = cyl(0.16, 0.24, segs=12, z0=6.12) | m_dark()
+_mast_pole = cyl(0.048, 2.40, segs=12, z0=6.32) | m_steel()
+_yardarm   = tube([(-1.25, 0.0, 7.95), (1.25, 0.0, 7.95)], r=0.028, segs=8) | m_steel()
+_mast_tip  = sphere(0.075, segs=12, rings=8) | move(0.0, 0.0, 8.74) | m_brass()
+_vent_cow  = cyl(0.11, 0.32, segs=12, z0=5.96, at=(0.88, -0.82, 0.0)) | m_dark()
+
+upper_cabin = (
+    _up_base | add(_up_glass) | add(_up_mullions) | add(_up_header)
+    | add(_roof_eave) | add(_roof_tier) | add(_roof_cap)
+    | add(_mast_base) | add(_mast_pole) | add(_yardarm) | add(_mast_tip) | add(_vent_cow)
+)
+
+# 5. Mounted Aldis Optical Signal Lamp on front balcony pedestal (facing +Y)
+_aldis_ped  = cyl(0.085, 0.96, segs=12, z0=3.26, at=(0.0, 2.02, 0.0)) | m_dark()
+_aldis_base = cyl(0.18, 0.08, segs=12, z0=3.24, at=(0.0, 2.02, 0.0)) | m_armor()
+_aldis_yoke = box(0.42, 0.14, 0.08, at=(0.0, 2.02, 4.24)) | m_steel()
+_aldis_arm_l = box(0.06, 0.10, 0.28, at=(-0.18, 2.02, 4.38)) | m_steel()
+_aldis_arm_r = box(0.06, 0.10, 0.28, at=( 0.18, 2.02, 4.38)) | m_steel()
+_aldis_drum = cyl(0.16, 0.42, segs=20, z0=-0.21) | rot(90, 0, 0) | move(0.0, 2.04, 4.46) | m_dark()
+_aldis_bezel = torus(0.16, 0.025, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 2.25, 4.46) | m_brass()
+_aldis_lens = cyl(0.135, 0.05, segs=20, z0=-0.025) | rot(90, 0, 0) | move(0.0, 2.24, 4.46) | m_lamp()
+_aldis_hood = torus(0.165, 0.018, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 2.31, 4.46) | m_dark()
+aldis_station = (
+    _aldis_ped | add(_aldis_base) | add(_aldis_yoke) | add(_aldis_arm_l) | add(_aldis_arm_r)
+    | add(_aldis_drum) | add(_aldis_bezel) | add(_aldis_lens) | add(_aldis_hood)
+)
+
+# 6. SEPARATE ANIMATED NODE: `door_hinge` pivoted at left hinge edge (-0.49, 1.81, 0.34)
+_door_panel = box(0.96, 0.09, 2.00, at=(-0.01, 1.82, 1.35)) | bevel("all", 0.015, segs=1) | m_wood()
+_door_frame = box(0.84, 0.03, 1.86, at=(-0.01, 1.86, 1.35)) | m_armor()
+_door_win   = box(0.36, 0.04, 0.42, at=(-0.01, 1.87, 1.78)) | m_glass()
+_door_knob  = sphere(0.042, segs=10, rings=8) | move(0.34, 1.91, 1.24) | m_brass()
+_hinge_top  = cyl(0.028, 0.14, segs=10, z0=1.84, at=(-0.49, 1.86, 0.0)) | m_dark()
+_hinge_bot  = cyl(0.028, 0.14, segs=10, z0=0.68, at=(-0.49, 1.86, 0.0)) | m_dark()
+
+door_hinge = (
+    _door_panel | add(_door_frame) | add(_door_win) | add(_door_knob)
+    | add(_hinge_top) | add(_hinge_bot)
+    | pivot((-0.49, 1.81, 0.34))
+)
+
+assert grounded(foundation, z=0.0), "Optical signal hut foundation must rest at z=0.0"

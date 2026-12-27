@@ -1,0 +1,121 @@
+# ==============================================================================
+# Base Field Telephone Booth (telephone_field_booth)
+# ~1.18m x 1.14m x 2.48m | Z-up, +Y front face, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.36, 0.25, 0.16), metallic=0.00, roughness=0.84)
+def m_wood_d(g) = g | mat("teak_deck_wood",     color=(0.26, 0.18, 0.12), metallic=0.00, roughness=0.82)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.32, 0.35, 0.38), metallic=0.58, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.68, roughness=0.42)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.12, 0.18, 0.22), metallic=0.18, roughness=0.08)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+def m_ceram(g)  = g | mat("ceramic_white",      color=(0.86, 0.85, 0.81), metallic=0.05, roughness=0.24)
+
+# 1. Grounded concrete pad & chamfered front step
+_pad  = box(1.16, 1.12, 0.12, at=(0.0, 0.0, 0.06)) | bevel("all", 0.016, segs=1) | m_conc()
+_step = box(0.96, 0.16, 0.08, at=(0.0, 0.60, 0.04)) | bevel("all", 0.012, segs=1) | m_conc()
+foundation = _pad | add(_step) | align_z0(0.0)
+
+# 2. Corner steel-framed timber posts & horizontal rails
+_posts = [
+    box(0.09, 0.09, 2.12, at=(sx * 0.46, sy * 0.44, 1.16)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rails_low = [
+    box(1.00, 0.07, 0.08, at=(0.0, -0.44, 0.16)) | m_iron(),
+    box(0.07, 0.96, 0.08, at=(-0.46, 0.0, 0.16)) | m_iron(),
+    box(0.07, 0.96, 0.08, at=( 0.46, 0.0, 0.16)) | m_iron()
+]
+_rails_mid = [
+    box(1.00, 0.07, 0.07, at=(0.0, -0.44, 1.02)) | m_wood_d(),
+    box(0.07, 0.96, 0.07, at=(-0.46, 0.0, 1.02)) | m_wood_d(),
+    box(0.07, 0.96, 0.07, at=( 0.46, 0.0, 1.02)) | m_wood_d()
+]
+_rails_top = [
+    box(1.02, 0.08, 0.09, at=(0.0,  0.44, 2.18)) | m_iron(),
+    box(1.02, 0.08, 0.09, at=(0.0, -0.44, 2.18)) | m_iron(),
+    box(0.08, 0.98, 0.09, at=(-0.46, 0.0, 2.18)) | m_iron(),
+    box(0.08, 0.98, 0.09, at=( 0.46, 0.0, 2.18)) | m_iron()
+]
+booth_frame = (
+    _posts[0] | add(_posts[1:])
+    | add(_rails_low) | add(_rails_mid) | add(_rails_top)
+)
+
+# 3. Lower solid wood/steel panels & upper framed dark glass windows (left, right, rear)
+_pan_b = box(0.86, 0.05, 0.84, at=(0.0, -0.44, 0.59)) | m_wood()
+_pan_l = box(0.05, 0.82, 0.84, at=(-0.46, 0.0, 0.59)) | m_wood()
+_pan_r = box(0.05, 0.82, 0.84, at=( 0.46, 0.0, 0.59)) | m_wood()
+
+_gls_b = box(0.82, 0.025, 1.08, at=(0.0, -0.44, 1.60)) | m_glass()
+_gls_l = box(0.025, 0.78, 1.08, at=(-0.46, 0.0, 1.60)) | m_glass()
+_gls_r = box(0.025, 0.78, 1.08, at=( 0.46, 0.0, 1.60)) | m_glass()
+
+# Window muntin bars
+_muntins = [
+    box(0.84, 0.042, 0.035, at=(0.0, -0.44, 1.60)) | m_wood_d(),
+    box(0.035, 0.042, 1.10, at=(0.0, -0.44, 1.60)) | m_wood_d(),
+    box(0.042, 0.80, 0.035, at=(-0.46, 0.0, 1.60)) | m_wood_d(),
+    box(0.042, 0.035, 1.10, at=(-0.46, 0.0, 1.60)) | m_wood_d(),
+    box(0.042, 0.80, 0.035, at=( 0.46, 0.0, 1.60)) | m_wood_d(),
+    box(0.042, 0.035, 1.10, at=( 0.46, 0.0, 1.60)) | m_wood_d()
+]
+booth_panels_and_glass = (
+    _pan_b | add(_pan_l) | add(_pan_r)
+    | add(_gls_b) | add(_gls_l) | add(_gls_r)
+    | add(_muntins)
+)
+
+# 4. Sloped naval-steel roof canopy with fascia ribs & overhead conduit mast
+_roof_deck = box(1.26, 1.24, 0.09) | rot(-4, 0, 0) | move(0.0, 0.02, 2.245) | m_steel()
+_roof_ribs = [
+    box(0.036, 1.24, 0.032) | rot(-4, 0, 0) | move(-0.50 + i * 0.25, 0.02, 2.295) | m_iron()
+    for i in range(5)
+]
+_mast = cyl(0.022, 0.24, segs=10, z0=2.25, at=(-0.36, -0.34, 0.0)) | m_iron()
+_ins  = cyl(0.044, 0.065, segs=12, z0=2.44, at=(-0.36, -0.34, 0.0)) | m_ceram()
+
+roof_assembly = _roof_deck | add(_roof_ribs) | add(_mast) | add(_ins)
+
+# 5. Interior wooden desk shelf & wall-mounted field telephone unit
+_shelf = box(0.80, 0.34, 0.042, at=(0.0, -0.24, 0.98)) | bevel("all", 0.008, segs=1) | m_wood()
+_phone_box = box(0.24, 0.16, 0.32, at=(0.0, -0.34, 1.38)) | bevel("all", 0.012, segs=1) | m_wood_d()
+_bell_l = cyl(0.038, 0.03, segs=12) | rot(90, 0, 0) | move(-0.055, -0.255, 1.48) | m_brass()
+_bell_r = cyl(0.038, 0.03, segs=12) | rot(90, 0, 0) | move( 0.055, -0.255, 1.48) | m_brass()
+_handset = box(0.048, 0.065, 0.20, at=(-0.15, -0.30, 1.38)) | bevel("all", 0.01, segs=1) | m_iron()
+_crank = cyl(0.012, 0.08, segs=8) | rot(0, 90, 0) | move(0.15, -0.30, 1.34) | m_brass()
+
+interior_phone = (
+    _shelf | add(_phone_box) | add(_bell_l) | add(_bell_r)
+    | add(_handset) | add(_crank)
+)
+
+# 6. SEPARATE ANIMATED NODE: `door_hinge` pivoted at left jamb (-0.42, 0.44, 1.14)
+_d_l = box(0.08, 0.048, 1.98, at=(-0.38, 0.44, 1.14)) | m_wood_d()
+_d_r = box(0.08, 0.048, 1.98, at=( 0.38, 0.44, 1.14)) | m_wood_d()
+_d_b = box(0.84, 0.048, 0.14, at=(0.0, 0.44, 0.22)) | m_wood_d()
+_d_m = box(0.84, 0.048, 0.10, at=(0.0, 0.44, 1.02)) | m_wood_d()
+_d_t = box(0.84, 0.048, 0.14, at=(0.0, 0.44, 2.06)) | m_wood_d()
+_d_pan = box(0.68, 0.036, 0.72, at=(0.0, 0.44, 0.62)) | m_wood()
+_d_gls = box(0.68, 0.024, 0.94, at=(0.0, 0.44, 1.54)) | m_glass()
+_d_munt_v = box(0.032, 0.040, 0.96, at=(0.0, 0.44, 1.54)) | m_wood_d()
+_d_munt_h = box(0.70, 0.040, 0.032, at=(0.0, 0.44, 1.54)) | m_wood_d()
+
+_d_hinge_u = cyl(0.018, 0.095, segs=10, z0=1.74, at=(-0.425, 0.455, 0.0)) | m_brass()
+_d_hinge_l = cyl(0.018, 0.095, segs=10, z0=0.46, at=(-0.425, 0.455, 0.0)) | m_brass()
+_d_handle_plate = box(0.055, 0.020, 0.22, at=(0.36, 0.472, 1.04)) | m_iron()
+_d_handle_bar   = cyl(0.014, 0.16, segs=10, z0=0.96, at=(0.36, 0.505, 0.0)) | m_brass()
+
+door_hinge = (
+    _d_l | add(_d_r) | add(_d_b) | add(_d_m) | add(_d_t)
+    | add(_d_pan) | add(_d_gls) | add(_d_munt_v) | add(_d_munt_h)
+    | add(_d_hinge_u) | add(_d_hinge_l) | add(_d_handle_plate) | add(_d_handle_bar)
+    | pivot((-0.42, 0.44, 1.14))
+)
+
+assert grounded(foundation, z=0.0), "telephone_field_booth foundation must rest at z=0.0"

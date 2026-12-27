@@ -1,0 +1,146 @@
+# ==============================================================================
+# Harbor Range Tower — Rear (harbor_range_tower_rear)
+# ~19.0m tall | Z-up, +Y harbor approach leading mark, grounded z=0.0
+# Tall lattice alignment tower paired with harbor_range_tower_front
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.54, 0.50), metallic=0.03, roughness=0.92)
+def m_conc_d(g) = g | mat("armor_belt_grey",   color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.90)
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.91, 0.90, 0.87), metallic=0.05, roughness=0.52)
+def m_red(g)    = g | mat("ijn_stripe_red",    color=(0.74, 0.14, 0.11), metallic=0.10, roughness=0.46)
+def m_steel(g)  = g | mat("kure_naval_grey",   color=(0.34, 0.37, 0.40), metallic=0.64, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.80, 0.64, 0.28), metallic=0.88, roughness=0.25)
+def m_gold(g)   = g | mat("imperial_gold",     color=(0.94, 0.78, 0.26), metallic=0.65, roughness=0.18)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.10, 0.16, 0.22), metallic=0.25, roughness=0.10)
+
+# 1. Heavy concrete slab & 4 raised anchor piers (grounded z=0.0)
+_slab = box(5.80, 5.80, 0.48, at=(0.0, 0.0, 0.24)) | bevel("all", 0.05, segs=1) | m_conc_d()
+_piers = [
+    box(1.10, 1.10, 0.88, at=(sx * 2.15, sy * 2.15, 0.62)) | bevel("all", 0.04, segs=1) | m_conc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+foundation = _slab | add(_piers) | align_z0(0.0)
+
+# 2. Tapered 4-leg red/white painted steel lattice structure + central ladder core
+_leg_fl = tube([(-2.15,  2.15, 0.98), (-1.62,  1.62, 6.20), (-1.15,  1.15, 12.20)], r=0.15, segs=10) | m_red()
+_leg_fr = tube([( 2.15,  2.15, 0.98), ( 1.62,  1.62, 6.20), ( 1.15,  1.15, 12.20)], r=0.15, segs=10) | m_red()
+_leg_bl = tube([(-2.15, -2.15, 0.98), (-1.62, -1.62, 6.20), (-1.15, -1.15, 12.20)], r=0.15, segs=10) | m_red()
+_leg_br = tube([( 2.15, -2.15, 0.98), ( 1.62, -1.62, 6.20), ( 1.15, -1.15, 12.20)], r=0.15, segs=10) | m_red()
+
+# Horizontal steel truss collars (white for contrast)
+_tier1 = [
+    tube([(-1.90,  1.90, 3.55), ( 1.90,  1.90, 3.55)], r=0.09, segs=8) | m_white(),
+    tube([(-1.90, -1.90, 3.55), ( 1.90, -1.90, 3.55)], r=0.09, segs=8) | m_white(),
+    tube([(-1.90, -1.90, 3.55), (-1.90,  1.90, 3.55)], r=0.09, segs=8) | m_white(),
+    tube([( 1.90, -1.90, 3.55), ( 1.90,  1.90, 3.55)], r=0.09, segs=8) | m_white(),
+]
+_tier2 = [
+    tube([(-1.62,  1.62, 6.20), ( 1.62,  1.62, 6.20)], r=0.09, segs=8) | m_white(),
+    tube([(-1.62, -1.62, 6.20), ( 1.62, -1.62, 6.20)], r=0.09, segs=8) | m_white(),
+    tube([(-1.62, -1.62, 6.20), (-1.62,  1.62, 6.20)], r=0.09, segs=8) | m_white(),
+    tube([( 1.62, -1.62, 6.20), ( 1.62,  1.62, 6.20)], r=0.09, segs=8) | m_white(),
+]
+_tier3 = [
+    tube([(-1.38,  1.38, 9.20), ( 1.38,  1.38, 9.20)], r=0.09, segs=8) | m_white(),
+    tube([(-1.38, -1.38, 9.20), ( 1.38, -1.38, 9.20)], r=0.09, segs=8) | m_white(),
+    tube([(-1.38, -1.38, 9.20), (-1.38,  1.38, 9.20)], r=0.09, segs=8) | m_white(),
+    tube([( 1.38, -1.38, 9.20), ( 1.38,  1.38, 9.20)], r=0.09, segs=8) | m_white(),
+]
+_tier4 = [
+    tube([(-1.15,  1.15, 12.20), ( 1.15,  1.15, 12.20)], r=0.09, segs=8) | m_red(),
+    tube([(-1.15, -1.15, 12.20), ( 1.15, -1.15, 12.20)], r=0.09, segs=8) | m_red(),
+    tube([(-1.15, -1.15, 12.20), (-1.15,  1.15, 12.20)], r=0.09, segs=8) | m_red(),
+    tube([( 1.15, -1.15, 12.20), ( 1.15,  1.15, 12.20)], r=0.09, segs=8) | m_red(),
+]
+
+# Diagonal X-bracing on lower and mid bays
+_x_f = [
+    tube([(-2.10,  2.10, 1.05), ( 1.62,  1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 2.10,  2.10, 1.05), (-1.62,  1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([(-1.62,  1.62, 6.20), ( 1.15,  1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 1.62,  1.62, 6.20), (-1.15,  1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+]
+_x_b = [
+    tube([(-2.10, -2.10, 1.05), ( 1.62, -1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 2.10, -2.10, 1.05), (-1.62, -1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([(-1.62, -1.62, 6.20), ( 1.15, -1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 1.62, -1.62, 6.20), (-1.15, -1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+]
+_x_l = [
+    tube([(-2.10, -2.10, 1.05), (-1.62,  1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([(-2.10,  2.10, 1.05), (-1.62, -1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([(-1.62, -1.62, 6.20), (-1.15,  1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+    tube([(-1.62,  1.62, 6.20), (-1.15, -1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+]
+_x_r = [
+    tube([( 2.10, -2.10, 1.05), ( 1.62,  1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 2.10,  2.10, 1.05), ( 1.62, -1.62, 6.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 1.62, -1.62, 6.20), ( 1.15,  1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+    tube([( 1.62,  1.62, 6.20), ( 1.15, -1.15, 12.20)], r=0.055, segs=6) | m_steel(),
+]
+
+# Central cylindrical access ladder shaft
+_core_tube = cyl(0.46, 12.0, segs=12, z0=0.45) | m_white()
+_core_ring1 = torus(0.56, 0.04, segs=14, rings=8) | move(0.0, 0.0, 3.55) | m_iron()
+_core_ring2 = torus(0.56, 0.04, segs=14, rings=8) | move(0.0, 0.0, 6.20) | m_iron()
+_core_ring3 = torus(0.56, 0.04, segs=14, rings=8) | move(0.0, 0.0, 9.20) | m_iron()
+
+lattice_frame = (
+    _leg_fl | add(_leg_fr) | add(_leg_bl) | add(_leg_br)
+    | add(_tier1) | add(_tier2) | add(_tier3) | add(_tier4)
+    | add(_x_f) | add(_x_b) | add(_x_l) | add(_x_r)
+    | add(_core_tube) | add(_core_ring1) | add(_core_ring2) | add(_core_ring3)
+)
+
+# 3. Elevated watchroom cabin & gallery deck with guardrails
+_cab_deck = box(3.40, 3.40, 0.30, at=(0.0, 0.0, 12.35)) | bevel("all", 0.04, segs=1) | m_conc()
+_cab_body = box(2.55, 2.55, 2.85, at=(0.0, 0.0, 13.90)) | bevel("all", 0.04, segs=1) | m_white()
+_cab_band = box(2.60, 2.60, 0.82, at=(0.0, 0.0, 14.35)) | m_red()
+_cab_win_f = box(1.20, 0.14, 0.72, at=(0.0, 1.28, 14.35)) | m_glass()
+_cab_roof = box(3.65, 3.65, 0.28, at=(0.0, 0.0, 15.46)) | bevel("all", 0.04, segs=1) | m_conc_d()
+_top_rail = [
+    tube([(-1.70,  1.70, 16.52), ( 1.70,  1.70, 16.52)], r=0.036, segs=6) | m_iron(),
+    tube([(-1.70, -1.70, 16.52), ( 1.70, -1.70, 16.52)], r=0.036, segs=6) | m_iron(),
+    tube([(-1.70, -1.70, 16.52), (-1.70,  1.70, 16.52)], r=0.036, segs=6) | m_iron(),
+    tube([( 1.70, -1.70, 16.52), ( 1.70,  1.70, 16.52)], r=0.036, segs=6) | m_iron(),
+]
+_top_posts = [
+    cyl(0.035, 1.00, segs=8, z0=15.56, at=(sx * 1.70, sy * 1.70, 0.0)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+upper_cab = (
+    _cab_deck | add(_cab_body) | add(_cab_band) | add(_cab_win_f) | add(_cab_roof)
+    | add(_top_rail) | add(_top_posts)
+)
+
+# 4. Large rear range high-visibility daymark panel (+Y facing)
+_dm_main = box(2.90, 0.16, 4.10, at=(0.0, 1.56, 10.65)) | bevel("all", 0.03, segs=1) | m_white()
+_dm_stripe = box(0.95, 0.20, 4.06, at=(0.0, 1.59, 10.65)) | m_red()
+_dm_diamond = box(1.55, 0.22, 1.55) | rot(0, 45, 0) | move(0.0, 1.62, 10.65) | m_red()
+_dm_top = box(2.98, 0.22, 0.34, at=(0.0, 1.58, 12.60)) | m_red()
+_dm_bot = box(2.98, 0.22, 0.34, at=(0.0, 1.58, 8.70)) | m_red()
+daymark_board = _dm_main | add(_dm_stripe) | add(_dm_diamond) | add(_dm_top) | add(_dm_bot)
+
+# 5. Top sector lantern housing & lightning finial
+_l_base = cyl(1.08, 0.72, segs=16, z0=15.58) | m_red()
+_l_glass = cyl(0.90, 1.32, segs=16, z0=16.26) | m_glass()
+_l_core = cyl(0.55, 0.85, segs=12, z0=16.48) | m_gold()
+_l_ring = torus(0.92, 0.045, segs=18, rings=8) | move(0.0, 0.0, 16.92) | m_iron()
+_visor_t = box(1.08, 0.56, 0.09, at=(0.0, 1.02, 17.42)) | m_iron()
+_visor_l = box(0.09, 0.52, 0.98, at=(-0.50, 1.00, 16.92)) | m_iron()
+_visor_r = box(0.09, 0.52, 0.98, at=( 0.50, 1.00, 16.92)) | m_iron()
+_roof = cone(1.22, 0.28, 0.78, segs=16, z0=17.54) | m_red()
+_ball = sphere(0.22, segs=12, rings=8) | move(0.0, 0.0, 18.42) | m_brass()
+_rod = cyl(0.028, 0.72, segs=8, z0=18.58) | m_brass()
+
+lantern_housing = (
+    _l_base | add(_l_glass) | add(_l_core) | add(_l_ring)
+    | add(_visor_t) | add(_visor_l) | add(_visor_r)
+    | add(_roof) | add(_ball) | add(_rod)
+)
+
+assert grounded(foundation, z=0.0), "harbor_range_tower_rear foundation must rest at z=0.0"

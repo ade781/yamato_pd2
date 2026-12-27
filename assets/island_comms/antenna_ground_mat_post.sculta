@@ -1,0 +1,69 @@
+# ==============================================================================
+# Antenna Ground Mat Terminal Post (antenna_ground_mat_post)
+# ~1.1m x 1.1m x 1.55m tall | Z-up, +Y ID plaque front, grounded z=0.0
+# Animation node: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)    = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.04, roughness=0.92)
+def m_conc_d(g)  = g | mat("armor_belt_grey",    color=(0.35, 0.36, 0.34), metallic=0.06, roughness=0.90)
+def m_copper(g)  = g | mat("copper_bus",         color=(0.76, 0.41, 0.22), metallic=0.90, roughness=0.26)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.84, roughness=0.48)
+def m_ceramic(g) = g | mat("porcelain_white",    color=(0.86, 0.84, 0.78), metallic=0.05, roughness=0.22)
+def m_steel(g)   = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.33), metallic=0.76, roughness=0.42)
+
+# 1. Square concrete ground pit box with recessed rim & corner anchor studs
+_pit_base = box(1.12, 1.12, 0.26, at=(0.0, 0.0, 0.13)) | bevel("all", 0.03, segs=1) | m_conc()
+_curb_f = box(1.06, 0.16, 0.16, at=(0.0,  0.45, 0.33)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_curb_b = box(1.06, 0.16, 0.16, at=(0.0, -0.45, 0.33)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_curb_l = box(0.16, 0.76, 0.16, at=(-0.45, 0.0, 0.33)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_curb_r = box(0.16, 0.76, 0.16, at=( 0.45, 0.0, 0.33)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_inner_plinth = box(0.46, 0.46, 0.18, at=(0.0, 0.0, 0.33)) | bevel("all", 0.02, segs=1) | m_conc()
+_corner_bolts = [
+    cyl(0.028, 0.05, segs=6, z0=0.40, at=(sx * 0.44, sy * 0.44, 0.0)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+concrete_box = (
+    _pit_base | add(_curb_f) | add(_curb_b) | add(_curb_l) | add(_curb_r)
+    | add(_inner_plinth) | add(_corner_bolts) | align_z0(0.0)
+)
+
+# 2. Central ceramic bushing & heavy copper ground post
+_bushing_prof = [
+    (0.0, 0.0), (0.16, 0.0), (0.16, 0.05),
+    (0.12, 0.08), (0.15, 0.13), (0.11, 0.18),
+    (0.14, 0.22), (0.10, 0.26), (0.0, 0.26)
+]
+_bushing = revolve(_bushing_prof, segs=18) | move(0.0, 0.0, 0.42) | m_ceramic()
+_post_core = cyl(0.055, 0.88, segs=16, z0=0.64, at=(0.0, 0.0, 0.0)) | m_copper()
+_post_cap = cone(0.095, 0.025, 0.08, segs=16, z0=1.49, at=(0.0, 0.0, 0.0)) | m_brass()
+_top_ring = torus(0.085, 0.016, segs=16, rings=8) | move(0.0, 0.0, 1.44) | m_brass()
+copper_post = _bushing | add(_post_core) | add(_post_cap) | add(_top_ring)
+
+# 3. Copper busbar distribution plate, clamping studs & radial earthing straps
+_bus_plate = box(0.38, 0.10, 0.26, at=(0.0, 0.09, 1.06)) | bevel("all", 0.012, segs=1) | m_copper()
+_clamp_top = cyl(0.072, 0.06, segs=12, z0=1.18, at=(0.0, 0.0, 0.0)) | m_brass()
+_clamp_bot = cyl(0.072, 0.06, segs=12, z0=0.88, at=(0.0, 0.0, 0.0)) | m_brass()
+_studs = [
+    cyl(0.020, 0.07, segs=6) | rot(90, 0, 0) | move(sx * 0.12, 0.17, 1.06 + sz * 0.07) | m_brass()
+    for sx in [-1, 1] for sz in [-1, 1]
+]
+# Radial copper earthing straps fanning out into the concrete ground mat box
+_strap_n = tube([(0.0, 0.06, 0.88), (0.0, 0.28, 0.42), (0.0, 0.44, 0.42)], r=0.018, segs=8) | m_copper()
+_strap_s = tube([(0.0, -0.06, 0.88), (0.0, -0.28, 0.42), (0.0, -0.44, 0.42)], r=0.018, segs=8) | m_copper()
+_strap_e = tube([(0.06, 0.0, 0.88), (0.28, 0.0, 0.42), (0.44, 0.0, 0.42)], r=0.018, segs=8) | m_copper()
+_strap_w = tube([(-0.06, 0.0, 0.88), (-0.28, 0.0, 0.42), (-0.44, 0.0, 0.42)], r=0.018, segs=8) | m_copper()
+ground_straps = (
+    _bus_plate | add(_clamp_top) | add(_clamp_bot) | add(_studs)
+    | add(_strap_n) | add(_strap_s) | add(_strap_e) | add(_strap_w)
+)
+
+# 4. Front warning/ID plaque on +Y curb face
+_plaque_frame = box(0.42, 0.04, 0.20, at=(0.0, 0.56, 0.26)) | m_brass()
+_plaque_face  = box(0.36, 0.045, 0.14, at=(0.0, 0.565, 0.26)) | m_steel()
+plaque = _plaque_frame | add(_plaque_face)
+
+assert grounded(concrete_box, z=0.0), "antenna ground mat post box must rest at z=0.0"

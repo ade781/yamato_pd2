@@ -1,0 +1,71 @@
+# ==============================================================================
+# Antenna Guy-Wire Concrete Anchor Block (antenna_guy_anchor_block)
+# ~1.7m x 2.3m x 1.45m tall | Z-up, +Y pulls toward antenna mast, grounded z=0.0
+# Animation node: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.04, roughness=0.92)
+def m_conc_d(g) = g | mat("armor_belt_grey",    color=(0.37, 0.38, 0.36), metallic=0.06, roughness=0.90)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.33), metallic=0.80, roughness=0.40)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.86, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.58, 0.16, 0.12), metallic=0.22, roughness=0.62)
+
+# 1. Grounded concrete footing pad & tapered main anchor block
+_footing = box(1.70, 2.20, 0.26, at=(0.0, 0.0, 0.13)) | bevel("all", 0.03, segs=1) | m_conc_d()
+_block_main = box(1.36, 1.56, 0.72, at=(0.0, -0.18, 0.60)) | bevel("all", 0.05, segs=1) | m_conc()
+_block_buttress = box(1.12, 0.78, 0.48, at=(0.0, 0.62, 0.48)) | bevel("all", 0.04, segs=1) | m_conc()
+_hazard_band = box(1.40, 0.18, 0.16, at=(0.0, 0.96, 0.34)) | m_red()
+_rear_plate = box(0.62, 0.08, 0.42, at=(0.0, -0.97, 0.60)) | m_iron()
+_rear_bolts = [
+    cyl(0.038, 0.08, segs=6) | rot(90, 0, 0) | move(sx * 0.22, -1.00, 0.60 + sz * 0.13) | m_steel()
+    for sx in [-1, 1] for sz in [-1, 1]
+]
+concrete_block = (
+    _footing | add(_block_main) | add(_block_buttress)
+    | add(_hazard_band) | add(_rear_plate) | add(_rear_bolts) | align_z0(0.0)
+)
+
+# 2. Heavy anchor baseplate, gussets & clevis ear mounted on top-front slope
+# Build in local tilted frame first, then rotate(26,0,0) and move to (0.0, 0.24, 0.92)
+_plate_local = box(0.76, 0.68, 0.07) | m_iron()
+_bolts_local = [
+    cyl(0.036, 0.08, segs=6, at=(sx * 0.28, sy * 0.23, 0.045)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_ear_l_local = box(0.06, 0.28, 0.28, at=(-0.14, 0.04, 0.14)) | m_steel()
+_ear_r_local = box(0.06, 0.28, 0.28, at=( 0.14, 0.04, 0.14)) | m_steel()
+_pin_local   = cyl(0.046, 0.42, segs=12) | rot(0, 90, 0) | move(0.0, 0.06, 0.19) | m_brass()
+anchor_hardware = (
+    (_plate_local | add(_bolts_local) | add(_ear_l_local) | add(_ear_r_local) | add(_pin_local))
+    | rot(26, 0, 0) | move(0.0, 0.24, 0.92)
+)
+
+# 3. Primary turnbuckle & upper guy-wire stub built solidly along local +Z, then tilted -48 deg toward +Y
+_tb_shackle_l   = torus(0.075, 0.020, segs=16, rings=8) | rot(0, 90, 0) | move(0.0, 0.0, 0.0) | m_iron()
+_tb_stud_lo_l   = cyl(0.024, 0.24, segs=10, at=(0.0, 0.0, 0.12)) | m_steel()
+_tb_collar_lo_l = cyl(0.056, 0.09, segs=8,  at=(0.0, 0.0, 0.25)) | m_iron()
+_tb_bar_l_l     = cyl(0.018, 0.42, segs=8,  at=(-0.046, 0.0, 0.46)) | m_steel()
+_tb_bar_r_l     = cyl(0.018, 0.42, segs=8,  at=( 0.046, 0.0, 0.46)) | m_steel()
+_tb_collar_hi_l = cyl(0.056, 0.09, segs=8,  at=(0.0, 0.0, 0.67)) | m_iron()
+_tb_stud_hi_l   = cyl(0.024, 0.24, segs=10, at=(0.0, 0.0, 0.80)) | m_steel()
+_thimble_l      = torus(0.068, 0.016, segs=14, rings=8) | rot(0, 90, 0) | move(0.0, 0.0, 0.94) | m_brass()
+_guy_cable_l    = cyl(0.018, 0.62, segs=10, at=(0.0, 0.0, 1.25)) | m_iron()
+turnbuckle = (
+    (_tb_shackle_l | add(_tb_stud_lo_l) | add(_tb_collar_lo_l)
+     | add(_tb_bar_l_l) | add(_tb_bar_r_l) | add(_tb_collar_hi_l)
+     | add(_tb_stud_hi_l) | add(_thimble_l) | add(_guy_cable_l))
+    | rot(-48, 0, 0) | move(0.0, 0.26, 1.08)
+)
+
+# 4. Secondary side stay anchor rings embedded into block top corners
+_aux_l = cyl(0.026, 0.22, segs=8) | rot(-36, 0, 0) | move(-0.46, 0.22, 0.95) | m_steel()
+_aux_r = cyl(0.026, 0.22, segs=8) | rot(-36, 0, 0) | move( 0.46, 0.22, 0.95) | m_steel()
+_aux_ring_l = torus(0.062, 0.018, segs=12, rings=8) | rot(0, 90, 0) | move(-0.46, 0.29, 1.05) | m_iron()
+_aux_ring_r = torus(0.062, 0.018, segs=12, rings=8) | rot(0, 90, 0) | move( 0.46, 0.29, 1.05) | m_iron()
+aux_anchors = _aux_l | add(_aux_r) | add(_aux_ring_l) | add(_aux_ring_r)
+
+assert grounded(concrete_block, z=0.0), "antenna guy anchor block must rest at z=0.0"

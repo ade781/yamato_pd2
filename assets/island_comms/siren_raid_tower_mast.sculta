@@ -1,0 +1,149 @@
+# ==============================================================================
+# Air-Raid Siren Lattice Tower Mast (siren_raid_tower_mast)
+# ~2.5m x 2.5m base x 10.8m tall | Z-up, +Y front ladder, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_grey(g)  = g | mat("kure_naval_grey",    color=(0.42, 0.45, 0.47), metallic=0.62, roughness=0.46)
+def m_armor(g) = g | mat("armor_belt_grey",    color=(0.30, 0.33, 0.36), metallic=0.68, roughness=0.42)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_red(g)   = g | mat("marker_red",         color=(0.74, 0.16, 0.14), metallic=0.14, roughness=0.42)
+def m_od(g)    = g | mat("olive_drab",         color=(0.28, 0.34, 0.24), metallic=0.12, roughness=0.72)
+
+# 1. Concrete foundation piers & base plates (z=0.0)
+_p_fl = box(0.62, 0.62, 0.34, at=(-0.95,  0.95, 0.17)) | bevel("all", 0.03)
+_p_fr = box(0.62, 0.62, 0.34, at=( 0.95,  0.95, 0.17)) | bevel("all", 0.03)
+_p_bl = box(0.62, 0.62, 0.34, at=(-0.95, -0.95, 0.17)) | bevel("all", 0.03)
+_p_br = box(0.62, 0.62, 0.34, at=( 0.95, -0.95, 0.17)) | bevel("all", 0.03)
+_plinth_c = box(1.10, 1.10, 0.16, at=(0.0, 0.0, 0.08))
+_tie_x1 = box(2.10, 0.24, 0.14, at=(0.0,  0.95, 0.07))
+_tie_x2 = box(2.10, 0.24, 0.14, at=(0.0, -0.95, 0.07))
+_tie_y1 = box(0.24, 2.10, 0.14, at=(-0.95, 0.0, 0.07))
+_tie_y2 = box(0.24, 2.10, 0.14, at=( 0.95, 0.0, 0.07))
+foundations = (
+    _p_fl | add(_p_fr) | add(_p_bl) | add(_p_br)
+    | add(_plinth_c) | add(_tie_x1) | add(_tie_x2) | add(_tie_y1) | add(_tie_y2)
+    | m_conc()
+)
+
+# 2. Steel anchor baseplates on piers
+_bp1 = box(0.32, 0.32, 0.04, at=(-0.95,  0.95, 0.36))
+_bp2 = box(0.32, 0.32, 0.04, at=( 0.95,  0.95, 0.36))
+_bp3 = box(0.32, 0.32, 0.04, at=(-0.95, -0.95, 0.36))
+_bp4 = box(0.32, 0.32, 0.04, at=( 0.95, -0.95, 0.36))
+_base_plates = _bp1 | add(_bp2) | add(_bp3) | add(_bp4) | m_iron()
+
+# Helper function for lattice tower tier width at height z
+# z=0.36 -> half-width 0.95, z=8.16 -> half-width 0.36
+def tw(z) = 0.95 - (z - 0.36) * (0.59 / 7.80)
+
+# 3. Four corner steel lattice legs (z=0.36..8.16)
+_leg_fl = tube([(-0.95,  0.95, 0.36), (-0.36,  0.36, 8.16)], r=0.048, segs=8)
+_leg_fr = tube([( 0.95,  0.95, 0.36), ( 0.36,  0.36, 8.16)], r=0.048, segs=8)
+_leg_bl = tube([(-0.95, -0.95, 0.36), (-0.36, -0.36, 8.16)], r=0.048, segs=8)
+_leg_br = tube([( 0.95, -0.95, 0.36), ( 0.36, -0.36, 8.16)], r=0.048, segs=8)
+
+# Horizontal girts at 5 tiers + top ring
+def tier_girts(z) = (
+    tube([(-tw(z),  tw(z), z), ( tw(z),  tw(z), z)], r=0.028, segs=6)
+    | add(tube([(-tw(z), -tw(z), z), ( tw(z), -tw(z), z)], r=0.028, segs=6))
+    | add(tube([(-tw(z), -tw(z), z), (-tw(z),  tw(z), z)], r=0.028, segs=6))
+    | add(tube([( tw(z), -tw(z), z), ( tw(z),  tw(z), z)], r=0.028, segs=6))
+)
+
+def tier_xbrace(z0, z1) = (
+    # +Y face
+    tube([(-tw(z0),  tw(z0), z0), ( tw(z1),  tw(z1), z1)], r=0.020, segs=6)
+    | add(tube([( tw(z0),  tw(z0), z0), (-tw(z1),  tw(z1), z1)], r=0.020, segs=6))
+    # -Y face
+    | add(tube([(-tw(z0), -tw(z0), z0), ( tw(z1), -tw(z1), z1)], r=0.020, segs=6))
+    | add(tube([( tw(z0), -tw(z0), z0), (-tw(z1), -tw(z1), z1)], r=0.020, segs=6))
+    # -X face
+    | add(tube([(-tw(z0), -tw(z0), z0), (-tw(z1),  tw(z1), z1)], r=0.020, segs=6))
+    | add(tube([(-tw(z0),  tw(z0), z0), (-tw(z1), -tw(z1), z1)], r=0.020, segs=6))
+    # +X face
+    | add(tube([( tw(z0), -tw(z0), z0), ( tw(z1),  tw(z1), z1)], r=0.020, segs=6))
+    | add(tube([( tw(z0),  tw(z0), z0), ( tw(z1), -tw(z1), z1)], r=0.020, segs=6))
+)
+
+tower_lattice = (
+    _leg_fl | add(_leg_fr) | add(_leg_bl) | add(_leg_br)
+    | add(tier_girts(1.90)) | add(tier_girts(3.45)) | add(tier_girts(5.00))
+    | add(tier_girts(6.55)) | add(tier_girts(8.10))
+    | add(tier_xbrace(0.36, 1.90)) | add(tier_xbrace(1.90, 3.45))
+    | add(tier_xbrace(3.45, 5.00)) | add(tier_xbrace(5.00, 6.55))
+    | add(tier_xbrace(6.55, 8.10))
+    | m_grey()
+)
+
+# 4. Access ladder on +Y face (with side rails & rungs)
+_l_rail_l = tube([(-0.22, 1.04, 0.36), (-0.22, 0.48, 8.16)], r=0.018, segs=6)
+_l_rail_r = tube([( 0.22, 1.04, 0.36), ( 0.22, 0.48, 8.16)], r=0.018, segs=6)
+def rung_at(z) = tube([(-0.22, 1.04 - (z - 0.36)*(0.56/7.80), z), (0.22, 1.04 - (z - 0.36)*(0.56/7.80), z)], r=0.012, segs=6)
+_rungs = (
+    rung_at(0.75) | add(rung_at(1.25)) | add(rung_at(1.75)) | add(rung_at(2.25))
+    | add(rung_at(2.75)) | add(rung_at(3.25)) | add(rung_at(3.75)) | add(rung_at(4.25))
+    | add(rung_at(4.75)) | add(rung_at(5.25)) | add(rung_at(5.75)) | add(rung_at(6.25))
+    | add(rung_at(6.75)) | add(rung_at(7.25)) | add(rung_at(7.75))
+)
+def cage_at(z) = (
+    torus(0.28, 0.015, segs=6, rings=14)
+    | move(0.0, (1.04 - (z - 0.36)*(0.56/7.80)) + 0.14, z)
+    | add(tube([(-0.22, 1.04 - (z - 0.36)*(0.56/7.80), z), (-0.24, 1.04 - (z - 0.36)*(0.56/7.80) + 0.10, z)], r=0.014, segs=6))
+    | add(tube([( 0.22, 1.04 - (z - 0.36)*(0.56/7.80), z), ( 0.24, 1.04 - (z - 0.36)*(0.56/7.80) + 0.10, z)], r=0.014, segs=6))
+)
+_cage1 = cage_at(5.60)
+_cage2 = cage_at(6.80)
+_cage3 = cage_at(7.90)
+ladder_assembly = _l_rail_l | add(_l_rail_r) | add(_rungs) | add(_cage1) | add(_cage2) | add(_cage3) | m_iron()
+
+# 5. Control junction box & conduit at base
+_jbox = box(0.38, 0.24, 0.56, at=(0.55, 0.65, 1.32)) | bevel("all", 0.015) | m_od()
+_conduit = tube([(0.55, 0.60, 1.60), (0.48, 0.42, 4.50), (0.30, 0.30, 8.20)], r=0.020, segs=8) | m_iron()
+control_unit = _jbox | add(_conduit)
+
+# 6. Upper service platform deck & safety handrail (z=8.16)
+_plat_deck = box(1.52, 1.52, 0.10, at=(0.0, 0.0, 8.21)) | bevel("all", 0.01) | m_armor()
+_hr_p1 = cyl(0.022, 1.05, segs=8, z0=8.26, at=(-0.70,  0.70, 0.0))
+_hr_p2 = cyl(0.022, 1.05, segs=8, z0=8.26, at=( 0.70,  0.70, 0.0))
+_hr_p3 = cyl(0.022, 1.05, segs=8, z0=8.26, at=(-0.70, -0.70, 0.0))
+_hr_p4 = cyl(0.022, 1.05, segs=8, z0=8.26, at=( 0.70, -0.70, 0.0))
+_rail_top = (
+    tube([(-0.70,  0.70, 9.26), ( 0.70,  0.70, 9.26)], r=0.022, segs=6)
+    | add(tube([(-0.70, -0.70, 9.26), ( 0.70, -0.70, 9.26)], r=0.022, segs=6))
+    | add(tube([(-0.70, -0.70, 9.26), (-0.70,  0.70, 9.26)], r=0.022, segs=6))
+    | add(tube([( 0.70, -0.70, 9.26), ( 0.70,  0.70, 9.26)], r=0.022, segs=6))
+)
+_rail_mid = (
+    tube([(-0.70,  0.70, 8.76), ( 0.70,  0.70, 8.76)], r=0.016, segs=6)
+    | add(tube([(-0.70, -0.70, 8.76), ( 0.70, -0.70, 8.76)], r=0.016, segs=6))
+    | add(tube([(-0.70, -0.70, 8.76), (-0.70,  0.70, 8.76)], r=0.016, segs=6))
+    | add(tube([( 0.70, -0.70, 8.76), ( 0.70,  0.70, 8.76)], r=0.016, segs=6))
+)
+service_platform = _plat_deck | add(_hr_p1) | add(_hr_p2) | add(_hr_p3) | add(_hr_p4) | add(_rail_top) | add(_rail_mid) | m_grey()
+
+# 7. Apex air-raid siren motor, 4 radial flared acoustic horns, rain cap & lightning rod
+_siren_ped = cyl(0.26, 0.56, segs=12, z0=8.26) | m_iron()
+_siren_flange = cyl(0.32, 0.08, segs=14, z0=8.82) | m_armor()
+_siren_motor = cyl(0.24, 0.68, segs=16, z0=8.90) | m_armor()
+_horn_profile = [(0.11, 0.0), (0.14, 0.25), (0.20, 0.48), (0.31, 0.68), (0.36, 0.74), (0.31, 0.74), (0.25, 0.62), (0.16, 0.42), (0.09, 0.0)]
+_h_py = revolve(_horn_profile, segs=16) | rot(-90, 0, 0) | move(0.0,  0.22, 9.38) | m_red()
+_h_ny = revolve(_horn_profile, segs=16) | rot( 90, 0, 0) | move(0.0, -0.22, 9.38) | m_red()
+_h_px = revolve(_horn_profile, segs=16) | rot(0,  90, 0) | move( 0.22, 0.0, 9.38) | m_red()
+_h_nx = revolve(_horn_profile, segs=16) | rot(0, -90, 0) | move(-0.22, 0.0, 9.38) | m_red()
+_rain_cap = cone(0.46, 0.08, 0.24, segs=16, z0=9.62) | m_grey()
+_cap_finial = cyl(0.04, 0.14, segs=10, z0=9.84) | m_brass()
+_lightning_rod = cyl(0.016, 0.92, segs=8, z0=9.96) | m_brass()
+_rod_tip = cone(0.032, 0.005, 0.12, segs=8, z0=10.84) | m_brass()
+
+siren_head = (
+    _siren_ped | add(_siren_flange) | add(_siren_motor)
+    | add(_h_py) | add(_h_ny) | add(_h_px) | add(_h_nx)
+    | add(_rain_cap) | add(_cap_finial) | add(_lightning_rod) | add(_rod_tip)
+)
+
+assert grounded(foundations, z=0.0), "siren_raid_tower_mast foundations must rest at z=0.0"

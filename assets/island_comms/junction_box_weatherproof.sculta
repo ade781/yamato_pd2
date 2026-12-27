@@ -1,0 +1,106 @@
+# ==============================================================================
+# Weatherproof Pole-Mounted Junction Box (junction_box_weatherproof)
+# ~0.96m x 0.56m x 1.88m | Z-up, +Y front face, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.58, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.68, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+def m_ceram(g)  = g | mat("ceramic_white",      color=(0.86, 0.85, 0.81), metallic=0.05, roughness=0.24)
+def m_warn(g)   = g | mat("ijn_stripe_red",     color=(0.72, 0.14, 0.10), metallic=0.08, roughness=0.45)
+
+# 1. Grounded concrete footing plinth
+_plinth = box(0.96, 0.56, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.018, segs=1) | m_conc()
+foundation = _plinth | align_z0(0.0)
+
+# 2. Twin steel support legs with mounting flanges & cross-bar
+_leg_flanges = [
+    box(0.18, 0.18, 0.032, at=(sx * 0.28, -0.02, 0.156)) | m_iron()
+    for sx in [-1, 1]
+]
+_leg_bolts = [
+    cyl(0.012, 0.032, segs=8, z0=0.165, at=(sx * 0.28 + bx * 0.06, -0.02 + by * 0.06, 0.0)) | m_iron()
+    for sx in [-1, 1] for bx in [-1, 1] for by in [-1, 1]
+]
+_legs = [
+    cyl(0.038, 0.86, segs=14, z0=0.16, at=(sx * 0.28, -0.02, 0.0)) | m_steel()
+    for sx in [-1, 1]
+]
+_xbar_l = box(0.68, 0.06, 0.06, at=(0.0, 0.0, 0.54)) | m_iron()
+_xbar_u = box(0.72, 0.08, 0.07, at=(0.0, 0.0, 0.94)) | m_iron()
+
+support_posts = (
+    _leg_flanges[0] | add(_leg_flanges[1:]) | add(_leg_bolts)
+    | add(_legs) | add(_xbar_l) | add(_xbar_u)
+)
+
+# 3. Three steel conduit pipes rising from concrete pad into box bottom
+_conduits = [
+    cyl(0.024, 0.88, segs=12, z0=0.12, at=(-0.14 + i * 0.14, 0.08, 0.0)) | m_iron()
+    for i in range(3)
+]
+_glands = [
+    cyl(0.038, 0.055, segs=10, z0=0.92, at=(-0.14 + i * 0.14, 0.08, 0.0)) | m_brass()
+    for i in range(3)
+]
+conduits = _conduits[0] | add(_conduits[1:]) | add(_glands)
+
+# 4. Weatherproof steel cabinet enclosure with sloped rain hood & internal terminal block
+_cab_back = box(0.76, 0.05, 0.82, at=(0.0, -0.17, 1.37)) | bevel("all", 0.008, segs=1) | m_steel()
+_cab_l    = box(0.045, 0.36, 0.82, at=(-0.36, 0.01, 1.37)) | m_steel()
+_cab_r    = box(0.045, 0.36, 0.82, at=( 0.36, 0.01, 1.37)) | m_steel()
+_cab_bot  = box(0.76, 0.38, 0.045, at=(0.0, 0.01, 0.98)) | m_steel()
+_cab_top  = box(0.78, 0.40, 0.045, at=(0.0, 0.01, 1.76)) | m_steel()
+
+# Sloped overhanging weatherproof rain hood (slopes down toward +Y front)
+_hood = box(0.84, 0.48, 0.040) | rot(-6, 0, 0) | move(0.0, 0.03, 1.795) | m_iron()
+_eyebolt = torus(0.034, 0.012, segs=14, rings=8) | move(0.0, 0.0, 1.845) | m_iron()
+
+# Side cooling louver strips
+_louvers_l = [
+    box(0.022, 0.18, 0.024) | rot(0, -18, 0) | move(-0.39, 0.0, 1.18 + i * 0.06) | m_iron()
+    for i in range(4)
+]
+_louvers_r = [
+    box(0.022, 0.18, 0.024) | rot(0,  18, 0) | move( 0.39, 0.0, 1.18 + i * 0.06) | m_iron()
+    for i in range(4)
+]
+
+# Internal ceramic & brass terminal strips (visible when door opens)
+_backplate = box(0.62, 0.03, 0.66, at=(0.0, -0.12, 1.37)) | m_iron()
+_term_strips = [
+    box(0.52, 0.045, 0.065, at=(0.0, -0.09, 1.18 + i * 0.18)) | m_ceram()
+    for i in range(3)
+]
+_term_studs = [
+    cyl(0.014, 0.04, segs=8) | rot(90, 0, 0) | move(-0.20 + j * 0.08, -0.06, 1.18 + i * 0.18) | m_brass()
+    for i in range(3) for j in range(6)
+]
+
+cabinet_body = (
+    _cab_back | add(_cab_l) | add(_cab_r) | add(_cab_bot) | add(_cab_top)
+    | add(_hood) | add(_eyebolt) | add(_louvers_l) | add(_louvers_r)
+    | add(_backplate) | add(_term_strips) | add(_term_studs)
+)
+
+# 5. SEPARATE ANIMATED NODE: `door_hinge` pivoted at left front edge (-0.36, 0.20, 1.37)
+_door_panel = box(0.74, 0.038, 0.78, at=(0.0, 0.20, 1.37)) | bevel("all", 0.010, segs=1) | m_steel()
+_door_trim  = box(0.66, 0.016, 0.70, at=(0.0, 0.222, 1.37)) | bevel("all", 0.006, segs=1) | m_iron()
+_hinge_top  = cyl(0.018, 0.09, segs=10, z0=1.56, at=(-0.365, 0.21, 0.0)) | m_brass()
+_hinge_bot  = cyl(0.018, 0.09, segs=10, z0=1.10, at=(-0.365, 0.21, 0.0)) | m_brass()
+_latch_base = box(0.055, 0.025, 0.14, at=(0.28, 0.232, 1.36)) | m_iron()
+_latch_bar  = box(0.09, 0.022, 0.028, at=(0.29, 0.248, 1.36)) | m_brass()
+_warn_tag   = box(0.22, 0.012, 0.12, at=(0.0, 0.234, 1.56)) | m_warn()
+
+door_hinge = (
+    _door_panel | add(_door_trim) | add(_hinge_top) | add(_hinge_bot)
+    | add(_latch_base) | add(_latch_bar) | add(_warn_tag)
+    | pivot((-0.36, 0.20, 1.37))
+)
+
+assert grounded(foundation, z=0.0), "junction_box_weatherproof foundation must rest at z=0.0"

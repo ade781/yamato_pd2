@@ -1,0 +1,81 @@
+# ==============================================================================
+# Radar Station Radiator / Fan Cooling Unit (radar_cooling_unit)
+# ~2.8m wide x 1.8m deep x 2.25m tall | Z-up, +Y fan intake face, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.04, roughness=0.90)
+def m_body(g)     = g | mat("kure_naval_grey",    color=(0.44, 0.47, 0.49), metallic=0.38, roughness=0.62)
+def m_frame(g)    = g | mat("armor_belt_grey",    color=(0.28, 0.31, 0.33), metallic=0.62, roughness=0.50)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.38, 0.41, 0.44), metallic=0.72, roughness=0.44)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.45)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.58, 0.26), metallic=0.86, roughness=0.30)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.14, 0.16, 0.17), metallic=0.35, roughness=0.72)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.44, 0.18, 0.14), metallic=0.42, roughness=0.58)
+def m_olive(g)    = g | mat("olive_drab",         color=(0.30, 0.33, 0.26), metallic=0.45, roughness=0.62)
+
+# 1. Concrete mounting pad & heavy steel skid rails
+_pad = box(2.86, 1.80, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.03, segs=1) | m_concrete()
+_skid_l = box(0.18, 1.56, 0.16, at=(-1.14, 0.0, 0.28)) | m_iron()
+_skid_r = box(0.18, 1.56, 0.16, at=( 1.14, 0.0, 0.28)) | m_iron()
+_skid_c = box(2.46, 0.16, 0.14, at=(0.0,  0.64, 0.27)) | m_iron()
+_skid_b = box(2.46, 0.16, 0.14, at=(0.0, -0.64, 0.27)) | m_iron()
+_isolators = [cyl(r=0.07, h=0.08, segs=12, at=(sx * 1.14, sy * 0.56, 0.40)) | m_dark() for sx in [-1, 1] for sy in [-1, 1]]
+base_skid = _pad | add(_skid_l) | add(_skid_r) | add(_skid_c) | add(_skid_b) | add(_isolators) | align_z0()
+
+# 2. Main radiator cabinet housing & structural corner posts
+_cab = box(2.26, 1.18, 1.38, at=(0.0, 0.0, 1.13)) | bevel("all", 0.03, segs=1) | m_body()
+_posts = [box(0.12, 0.12, 1.44, at=(sx * 1.12, sy * 0.58, 1.13)) | m_frame() for sx in [-1, 1] for sy in [-1, 1]]
+_top_rim = box(2.38, 1.30, 0.08, at=(0.0, 0.0, 1.84)) | bevel("all", 0.02, segs=1) | m_frame()
+_bot_rim = box(2.38, 1.30, 0.08, at=(0.0, 0.0, 0.44)) | m_frame()
+cabinet = _cab | add(_posts) | add(_top_rim) | add(_bot_rim)
+
+# 3. Dual front (+Y) fan shrouds with blades, hubs & guard rings
+def _make_fan(fx) = (
+    (torus(R=0.43, r=0.055, segs=24, rings=12) | rot(90, 0, 0) | move(fx, 0.62, 1.14) | m_frame())
+    | add(cyl(r=0.39, h=0.10, segs=24, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(fx, 0.57, 1.14) | m_dark())
+    | add(cyl(r=0.11, h=0.14, segs=16, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(fx, 0.64, 1.14) | m_iron())
+    | add(cyl(r=0.06, h=0.06, segs=14, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(fx, 0.72, 1.14) | m_brass())
+    | add([box(0.08, 0.025, 0.30, at=(0.0, 0.0, 0.21)) | rot(0, a, 24) | move(fx, 0.64, 1.14) | m_steel() for a in [0, 60, 120, 180, 240, 300]])
+    | add(torus(R=0.36, r=0.015, segs=24, rings=8) | rot(90, 0, 0) | move(fx, 0.70, 1.14) | m_steel())
+    | add(torus(R=0.22, r=0.012, segs=20, rings=8) | rot(90, 0, 0) | move(fx, 0.70, 1.14) | m_steel())
+    | add(box(0.84, 0.022, 0.022, at=(fx, 0.70, 1.14)) | m_iron())
+    | add(box(0.022, 0.022, 0.84, at=(fx, 0.70, 1.14)) | m_iron())
+)
+
+front_fans = _make_fan(-0.54) | add(_make_fan(0.54))
+
+# 4. Rear (-Y) radiator core fins & protective grille
+_rear_recess = box(1.94, 0.08, 1.10, at=(0.0, -0.58, 1.14)) | m_dark()
+_fins = [box(0.028, 0.05, 1.04, at=(-0.88 + i * 0.11, -0.62, 1.14)) | m_steel() for i in range(17)]
+_grille_bars = [box(1.92, 0.025, 0.028, at=(0.0, -0.66, 0.74 + i * 0.20)) | m_iron() for i in range(5)]
+rear_radiator = _rear_recess | add(_fins) | add(_grille_bars)
+
+# 5. Top coolant expansion tank & exhaust rain hood
+_exp_tank = cyl(r=0.22, h=0.96, segs=18, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(0.0, -0.18, 2.08) | m_oxide()
+_exp_sup1 = box(0.08, 0.34, 0.20, at=(-0.34, -0.18, 1.94)) | m_iron()
+_exp_sup2 = box(0.08, 0.34, 0.20, at=( 0.34, -0.18, 1.94)) | m_iron()
+_exp_cap  = cyl(r=0.055, h=0.08, segs=12, at=(-0.22, -0.18, 2.31)) | m_brass()
+_vent_cap = box(0.76, 0.34, 0.14, at=(0.72, 0.24, 1.95)) | bevel("all", 0.02, segs=1) | m_olive()
+top_equipment = _exp_tank | add(_exp_sup1) | add(_exp_sup2) | add(_exp_cap) | add(_vent_cap)
+
+# 6. Side coolant manifold pipes, flanges & brass valve (-X)
+_pipe_up = cyl(r=0.055, h=0.42, segs=14, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(-1.28, -0.18, 1.54) | m_brass()
+_pipe_dn = cyl(r=0.055, h=0.42, segs=14, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(-1.28, -0.18, 0.78) | m_steel()
+_pipe_v  = cyl(r=0.055, h=0.86, segs=14, at=(-1.32, -0.18, 1.16)) | m_steel()
+_pipe_cap_t = cyl(r=0.072, h=0.05, segs=14, at=(-1.32, -0.18, 1.60)) | m_iron()
+_pipe_cap_b = cyl(r=0.072, h=0.05, segs=14, at=(-1.32, -0.18, 0.72)) | m_iron()
+_flange1 = cyl(r=0.095, h=0.04, segs=14, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(-1.17, -0.18, 1.54) | m_iron()
+_flange2 = cyl(r=0.095, h=0.04, segs=14, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(-1.17, -0.18, 0.78) | m_iron()
+_valve_w = torus(R=0.11, r=0.018, segs=16, rings=8) | rot(0, 90, 0) | move(-1.44, -0.18, 1.16) | m_oxide()
+_valve_s = cyl(r=0.025, h=0.14, segs=10, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(-1.38, -0.18, 1.16) | m_brass()
+coolant_pipes = _pipe_up | add(_pipe_dn) | add(_pipe_v) | add(_pipe_cap_t) | add(_pipe_cap_b) | add(_flange1) | add(_flange2) | add(_valve_w) | add(_valve_s)
+
+# 7. Side electrical control box (+X)
+_cbox = box(0.24, 0.56, 0.64, at=(1.26, 0.14, 1.18)) | bevel("all", 0.02, segs=1) | m_olive()
+_cdoor = box(0.04, 0.46, 0.52, at=(1.39, 0.14, 1.18)) | m_frame()
+_clatch = box(0.05, 0.05, 0.12, at=(1.42, 0.30, 1.18)) | m_brass()
+_conduit = cyl(r=0.026, h=0.64, segs=10, at=(1.26, 0.30, 0.58)) | m_iron()
+control_panel = _cbox | add(_cdoor) | add(_clatch) | add(_conduit)

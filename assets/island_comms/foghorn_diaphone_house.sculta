@@ -1,0 +1,113 @@
+# ==============================================================================
+# Coastal Foghorn Diaphone House (foghorn_diaphone_house)
+# ~7.4m x 6.4m x 5.2m tall | Z-up, +Y twin diaphone horns & door, grounded z=0.0
+# Animated node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.54, 0.50), metallic=0.03, roughness=0.92)
+def m_conc_d(g) = g | mat("armor_belt_grey",   color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.90)
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.90, 0.89, 0.86), metallic=0.05, roughness=0.55)
+def m_red(g)    = g | mat("hull_oxide_red",    color=(0.62, 0.16, 0.12), metallic=0.22, roughness=0.52)
+def m_steel(g)  = g | mat("kure_naval_grey",   color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.80, 0.64, 0.28), metallic=0.88, roughness=0.25)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.10, 0.16, 0.22), metallic=0.25, roughness=0.10)
+
+# 1. Heavy concrete slab foundation & front doorway apron (grounded z=0.0)
+_slab = box(7.40, 5.60, 0.42, at=(0.0, -0.10, 0.21)) | bevel("all", 0.04, segs=1) | m_conc_d()
+_apron = box(2.40, 1.15, 0.20, at=(0.0, 3.10, 0.10)) | m_conc()
+foundation = _slab | add(_apron) | align_z0(0.0)
+
+# 2. Reinforced concrete machinery house shell, corner pilasters & pitched roof
+_walls = box(6.60, 4.80, 3.20, at=(0.0, -0.10, 2.00)) | bevel("all", 0.05, segs=1) | m_white()
+_dado = box(6.68, 4.88, 0.85, at=(0.0, -0.10, 0.82)) | m_conc_d()
+_pilasters = [
+    box(0.36, 0.36, 3.26, at=(sx * 3.26, -0.10 + sy * 2.36, 2.00)) | m_conc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Recessed side industrial windows
+_win_l_f = box(0.18, 1.32, 1.02, at=(-3.30, -0.10, 2.25)) | m_iron()
+_win_l_g = box(0.22, 1.16, 0.86, at=(-3.31, -0.10, 2.25)) | m_glass()
+_win_r_f = box(0.18, 1.32, 1.02, at=( 3.30, -0.10, 2.25)) | m_iron()
+_win_r_g = box(0.22, 1.16, 0.86, at=( 3.31, -0.10, 2.25)) | m_glass()
+
+# Parapet cornice + low pitched oxide-red standing-seam roof
+_cornice = box(7.05, 5.25, 0.28, at=(0.0, -0.10, 3.68)) | bevel("all", 0.03, segs=1) | m_conc_d()
+_roof_l = box(4.05, 5.56, 0.22) | rot(0, -14, 0) | move(-1.82, -0.10, 4.18) | m_red()
+_roof_r = box(4.05, 5.56, 0.22) | rot(0,  14, 0) | move( 1.82, -0.10, 4.18) | m_red()
+_ridge_cap = box(0.42, 5.62, 0.26, at=(0.0, -0.10, 4.68)) | m_iron()
+_gable_f = box(2.40, 0.20, 0.42, at=(0.0, 2.28, 3.98)) | m_white()
+_gable_b = box(2.40, 0.20, 0.42, at=(0.0, -2.48, 3.98)) | m_white()
+
+house_shell = (
+    _walls | add(_dado) | add(_pilasters)
+    | add(_win_l_f) | add(_win_l_g) | add(_win_r_f) | add(_win_r_g)
+    | add(_cornice) | add(_roof_l) | add(_roof_r) | add(_ridge_cap)
+    | add(_gable_f) | add(_gable_b)
+)
+
+# 3. Compressed-air receiver tanks & exhaust stack (rear/roof machinery)
+_tank1 = cyl(0.56, 2.35, segs=16) | rot(90, 0, 0) | move(-4.05, -0.20, 1.18) | m_steel()
+_tank1_c1 = sphere(0.56, segs=14, rings=8) | move(-4.05,  0.97, 1.18) | m_steel()
+_tank1_c2 = sphere(0.56, segs=14, rings=8) | move(-4.05, -1.37, 1.18) | m_steel()
+_cradle1 = box(0.95, 0.26, 0.56, at=(-3.90,  0.55, 0.52)) | m_conc_d()
+_cradle2 = box(0.95, 0.26, 0.56, at=(-3.90, -0.95, 0.52)) | m_conc_d()
+_stack = cyl(0.22, 1.45, segs=12, z0=4.35, at=(-1.60, -1.40, 0.0)) | m_iron()
+_stack_cap = cone(0.36, 0.12, 0.20, segs=12, z0=5.78, at=(-1.60, -1.40, 0.0)) | m_iron()
+_vent_box = box(0.86, 0.86, 0.52, at=(1.55, -1.20, 4.42)) | m_steel()
+
+roof_machinery = (
+    _tank1 | add(_tank1_c1) | add(_tank1_c2) | add(_cradle1) | add(_cradle2)
+    | add(_stack) | add(_stack_cap) | add(_vent_box)
+)
+
+# 4. Twin flared diaphone foghorn trumpets pointing forward (+Y)
+_manifold = box(2.40, 0.92, 0.96, at=(0.0, 2.52, 3.88)) | bevel("all", 0.04, segs=1) | m_iron()
+_flange_l = cyl(0.30, 0.18, segs=14) | rot(90, 0, 0) | move(-0.72, 3.00, 3.88) | m_brass()
+_flange_r = cyl(0.30, 0.18, segs=14) | rot(90, 0, 0) | move( 0.72, 3.00, 3.88) | m_brass()
+
+# Left flared trumpet (pointing +Y, angled 14 deg outward to -X)
+_horn_l_neck = cone(0.20, 0.34, 0.85, segs=20, z0=0.0) | rot(-90, 0, 0) | rot(0, 0, 14) | move(-0.72, 2.95, 3.88) | m_brass()
+_horn_l_bell = cone(0.34, 0.78, 0.95, segs=20, z0=0.80) | rot(-90, 0, 0) | rot(0, 0, 14) | move(-0.72, 2.95, 3.88) | m_brass()
+_horn_l_lip = torus(0.78, 0.06, segs=22, rings=8) | rot(-90, 0, 0) | move(0.0, 1.75, 0.0) | rot(0, 0, 14) | move(-0.72, 2.95, 3.88) | m_red()
+
+# Right flared trumpet (pointing +Y, angled 14 deg outward to +X)
+_horn_r_neck = cone(0.20, 0.34, 0.85, segs=20, z0=0.0) | rot(-90, 0, 0) | rot(0, 0, -14) | move(0.72, 2.95, 3.88) | m_brass()
+_horn_r_bell = cone(0.34, 0.78, 0.95, segs=20, z0=0.80) | rot(-90, 0, 0) | rot(0, 0, -14) | move(0.72, 2.95, 3.88) | m_brass()
+_horn_r_lip = torus(0.78, 0.06, segs=22, rings=8) | rot(-90, 0, 0) | move(0.0, 1.75, 0.0) | rot(0, 0, -14) | move(0.72, 2.95, 3.88) | m_red()
+
+# Diagonal wall support brackets under twin horns
+_strut_l = tube([(-0.72, 2.38, 3.12), (-0.88, 3.65, 3.74)], r=0.055, segs=8) | m_iron()
+_strut_r = tube([( 0.72, 2.38, 3.12), ( 0.88, 3.65, 3.74)], r=0.055, segs=8) | m_iron()
+
+diaphone_horns = (
+    _manifold | add(_flange_l) | add(_flange_r)
+    | add(_horn_l_neck) | add(_horn_l_bell) | add(_horn_l_lip)
+    | add(_horn_r_neck) | add(_horn_r_bell) | add(_horn_r_lip)
+    | add(_strut_l) | add(_strut_r)
+)
+
+# Door frame bezel on +Y wall
+_door_frame = box(1.52, 0.22, 2.34, at=(0.0, 2.32, 1.56)) | m_iron()
+
+# 5. SEPARATE ANIMATED NODE: `door_hinge` (pivoted at left hinge edge (-0.64, 2.40, 1.52))
+_d_slab = box(1.26, 0.14, 2.12, at=(0.0, 2.40, 1.52)) | bevel("all", 0.02, segs=1) | m_steel()
+_d_rim = box(1.10, 0.18, 1.92, at=(0.0, 2.41, 1.52)) | m_iron()
+_d_port = cyl(0.20, 0.20, segs=14) | rot(90, 0, 0) | move(0.0, 2.42, 1.92) | m_glass()
+_d_ring = torus(0.20, 0.028, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 2.50, 1.92) | m_brass()
+_d_h1 = cyl(0.055, 0.24, segs=10, z0=1.96, at=(-0.64, 2.46, 0.0)) | m_brass()
+_d_h2 = cyl(0.055, 0.24, segs=10, z0=0.84, at=(-0.64, 2.46, 0.0)) | m_brass()
+_d_handle = box(0.24, 0.10, 0.06, at=(0.36, 2.50, 1.48)) | m_brass()
+door_hinge = (
+    _d_slab | add(_d_rim) | add(_d_port) | add(_d_ring)
+    | add(_d_h1) | add(_d_h2) | add(_d_handle)
+    | pivot((-0.64, 2.40, 1.52))
+)
+
+# Attach frame to house_shell
+house_shell = house_shell | add(_door_frame)
+
+assert grounded(foundation, z=0.0), "foghorn_diaphone_house foundation must rest at z=0.0"

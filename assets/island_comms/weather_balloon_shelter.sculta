@@ -1,0 +1,171 @@
+# ==============================================================================
+# Weather Balloon Inflation & Launch Shelter (weather_balloon_shelter)
+# ~4.4m x 4.4m x 4.1m tall | Z-up, +Y front double doors, open roof, grounded z=0.0
+# Anim nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wall(g)   = g | mat("kure_naval_grey",    color=(0.44, 0.47, 0.50), metallic=0.18, roughness=0.72)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.30, 0.33, 0.36), metallic=0.65, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.84, roughness=0.42)
+def m_white(g)  = g | mat("weather_white",      color=(0.86, 0.87, 0.85), metallic=0.08, roughness=0.58)
+def m_roof(g)   = g | mat("hut_tin_roof",       color=(0.34, 0.36, 0.35), metallic=0.58, roughness=0.56)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_red(g)    = g | mat("marker_red",         color=(0.76, 0.16, 0.14), metallic=0.18, roughness=0.42)
+def m_cyl(g)    = g | mat("olive_drab",         color=(0.28, 0.35, 0.24), metallic=0.45, roughness=0.48)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.15, 0.16), metallic=0.20, roughness=0.78)
+
+# 1. Grounded concrete foundation slab & front launch apron ramp (z=0.0)
+_slab = box(4.40, 4.40, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.02, segs=1)
+_apron = box(2.50, 0.72, 0.12, at=(0.0, 2.52, 0.06))
+_ramp_poly = [(2.18, 0.20), (2.86, 0.0), (2.86, 0.08), (2.18, 0.20)]
+_cyl_pad = box(0.78, 2.00, 0.18, at=(2.46, -0.35, 0.09))
+foundation = _slab | add(_apron) | add(_cyl_pad) | m_conc() | align_z0(0.0)
+
+# 2. Hollow perimeter shelter walls (open top + open front doorway on +Y)
+_wall_back = box(4.00, 0.22, 3.00, at=(0.0, -1.89, 1.70)) | m_wall()
+_wall_left = box(0.22, 3.56, 3.00, at=(-1.89, 0.0, 1.70)) | m_wall()
+_wall_right = box(0.22, 3.56, 3.00, at=( 1.89, 0.0, 1.70)) | m_wall()
+_wall_fl = box(0.86, 0.22, 3.00, at=(-1.57, 1.89, 1.70)) | m_wall()
+_wall_fr = box(0.86, 0.22, 3.00, at=( 1.57, 1.89, 1.70)) | m_wall()
+_lintel = box(2.28, 0.22, 0.56, at=(0.0, 1.89, 2.92)) | m_wall()
+
+# Concrete base plinth band & corner pilasters
+_plinth_b = box(4.12, 0.28, 0.42, at=(0.0, -1.92, 0.41)) | m_conc()
+_plinth_l = box(0.28, 4.04, 0.42, at=(-1.92, 0.0, 0.41)) | m_conc()
+_plinth_r = box(0.28, 4.04, 0.42, at=( 1.92, 0.0, 0.41)) | m_conc()
+_plinth_fl = box(0.92, 0.28, 0.42, at=(-1.56, 1.92, 0.41)) | m_conc()
+_plinth_fr = box(0.92, 0.28, 0.42, at=( 1.56, 1.92, 0.41)) | m_conc()
+_pilasters = [
+    box(0.28, 0.28, 3.08, at=(sx * 1.92, sy * 1.92, 1.74)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Exterior vertical steel stiffening ribs on walls
+_ribs_b = [box(0.08, 0.08, 2.50, at=(-1.2 + i * 0.8, -2.02, 1.75)) | m_steel() for i in range(4)]
+_ribs_l = [box(0.08, 0.08, 2.50, at=(-2.02, -1.0 + i * 1.0, 1.75)) | m_steel() for i in range(3)]
+
+# High side louvered ventilation grilles
+_vent_l = [box(0.08, 1.10, 0.06) | rot(0, -28, 0) | move(-2.02, 0.0, 2.40 + i * 0.14) | m_dark() for i in range(4)]
+_vent_r = [box(0.08, 1.10, 0.06) | rot(0,  28, 0) | move( 2.02, 0.0, 2.40 + i * 0.14) | m_dark() for i in range(4)]
+_vent_frame_l = box(0.08, 1.22, 0.62, at=(-2.00, 0.0, 2.61)) | m_iron()
+_vent_frame_r = box(0.08, 1.22, 0.62, at=( 2.00, 0.0, 2.61)) | m_iron()
+
+# White meteorological stripe band around upper exterior
+_stripe_b = box(4.06, 0.04, 0.18, at=(0.0, -2.01, 2.96)) | m_white()
+_stripe_l = box(0.04, 4.02, 0.18, at=(-2.01, 0.0, 2.96)) | m_white()
+_stripe_r = box(0.04, 4.02, 0.18, at=( 2.01, 0.0, 2.96)) | m_white()
+_stripe_f = box(4.06, 0.04, 0.18, at=(0.0,  2.01, 2.96)) | m_white()
+
+# Side steel maintenance ladder (-X side)
+_lad_rail1 = cyl(0.025, 3.35, segs=8, z0=0.20, at=(-2.18, -1.25, 0.0)) | m_iron()
+_lad_rail2 = cyl(0.025, 3.35, segs=8, z0=0.20, at=(-2.18, -0.75, 0.0)) | m_iron()
+_lad_rungs = [
+    cyl(0.018, 0.50, segs=8) | rot(90, 0, 0) | move(-2.18, -0.75, 0.52 + i * 0.34) | m_iron()
+    for i in range(9)
+]
+_lad_brk1 = box(0.20, 0.05, 0.05, at=(-2.08, -1.25, 1.20)) | m_iron()
+_lad_brk2 = box(0.20, 0.05, 0.05, at=(-2.08, -0.75, 1.20)) | m_iron()
+_lad_brk3 = box(0.20, 0.05, 0.05, at=(-2.08, -1.25, 2.60)) | m_iron()
+_lad_brk4 = box(0.20, 0.05, 0.05, at=(-2.08, -0.75, 2.60)) | m_iron()
+
+# Exterior hydrogen gas cylinder rack (+X side)
+_h_cyls = [
+    cyl(0.14, 1.48, segs=14, z0=0.18, at=(2.36, -0.95 + i * 0.52, 0.0)) | m_cyl()
+    for i in range(3)
+]
+_h_domes = [
+    sphere(0.14, segs=12, rings=8) | move(2.36, -0.95 + i * 0.52, 1.66) | m_cyl()
+    for i in range(3)
+]
+_h_valves = [
+    cyl(0.035, 0.16, segs=8, z0=1.78, at=(2.36, -0.95 + i * 0.52, 0.0)) | m_brass()
+    for i in range(3)
+]
+_h_strap1 = box(0.06, 1.54, 0.06, at=(2.52, -0.43, 0.90)) | m_iron()
+_h_strap2 = box(0.06, 1.54, 0.06, at=(2.52, -0.43, 1.38)) | m_iron()
+_h_pipe = tube([(2.36, -0.95, 1.94), (2.36, 0.09, 1.94), (2.00, 0.09, 1.94)], r=0.025, segs=8) | m_brass()
+
+shelter_walls = (
+    _wall_back | add(_wall_left) | add(_wall_right) | add(_wall_fl) | add(_wall_fr) | add(_lintel)
+    | add(_plinth_b) | add(_plinth_l) | add(_plinth_r) | add(_plinth_fl) | add(_plinth_fr)
+    | add(_pilasters) | add(_ribs_b) | add(_ribs_l)
+    | add(_vent_frame_l) | add(_vent_frame_r) | add(_vent_l) | add(_vent_r)
+    | add(_stripe_b) | add(_stripe_l) | add(_stripe_r) | add(_stripe_f)
+    | add(_lad_rail1) | add(_lad_rail2) | add(_lad_rungs)
+    | add(_lad_brk1) | add(_lad_brk2) | add(_lad_brk3) | add(_lad_brk4)
+    | add(_h_cyls) | add(_h_domes) | add(_h_valves) | add(_h_strap1) | add(_h_strap2) | add(_h_pipe)
+)
+
+# 3. Interior launch floor pad & inflation manifold table
+_int_floor = box(3.56, 3.56, 0.06, at=(0.0, 0.0, 0.23)) | m_dark()
+_inf_table = box(0.85, 0.60, 0.82, at=(-0.95, -1.15, 0.64)) | m_steel()
+_inf_top = box(0.92, 0.68, 0.06, at=(-0.95, -1.15, 1.07)) | m_brass()
+interior_well = _int_floor | add(_inf_table) | add(_inf_top)
+
+# 4. Double front launch doors (+Y face) as named animation node door_hinge
+_door_frame_t = box(2.36, 0.26, 0.10, at=(0.0, 1.98, 2.66)) | m_iron()
+_door_frame_l = box(0.10, 0.26, 2.48, at=(-1.14, 1.98, 1.44)) | m_iron()
+_door_frame_r = box(0.10, 0.26, 2.48, at=( 1.14, 1.98, 1.44)) | m_iron()
+# Double leaf doors (slightly recessed inside frame, split seam down center)
+_leaf_l = box(1.06, 0.10, 2.38, at=(-0.55, 1.96, 1.40)) | m_white()
+_leaf_r = box(1.06, 0.10, 2.38, at=( 0.55, 1.96, 1.40)) | m_white()
+# Steel cross-bracing & frame trims on each leaf
+_l_rail_b = box(1.02, 0.04, 0.14, at=(-0.55, 2.02, 0.36)) | m_steel()
+_l_rail_m = box(1.02, 0.04, 0.12, at=(-0.55, 2.02, 1.40)) | m_steel()
+_l_rail_t = box(1.02, 0.04, 0.14, at=(-0.55, 2.02, 2.44)) | m_steel()
+_r_rail_b = box(1.02, 0.04, 0.14, at=( 0.55, 2.02, 0.36)) | m_steel()
+_r_rail_m = box(1.02, 0.04, 0.12, at=( 0.55, 2.02, 1.40)) | m_steel()
+_r_rail_t = box(1.02, 0.04, 0.14, at=( 0.55, 2.02, 2.44)) | m_steel()
+_l_diag = box(0.08, 0.04, 1.25) | rot(0,  38, 0) | move(-0.55, 2.02, 0.88) | m_steel()
+_r_diag = box(0.08, 0.04, 1.25) | rot(0, -38, 0) | move( 0.55, 2.02, 0.88) | m_steel()
+# Center brass pull handles & outer hinge barrels
+_handle_l = box(0.04, 0.08, 0.24, at=(-0.10, 2.06, 1.22)) | m_brass()
+_handle_r = box(0.04, 0.08, 0.24, at=( 0.10, 2.06, 1.22)) | m_brass()
+_hinges_l = [cyl(0.032, 0.14, segs=8, z0=hz, at=(-1.09, 2.03, 0.0)) | m_iron() for hz in [0.55, 1.35, 2.15]]
+_hinges_r = [cyl(0.032, 0.14, segs=8, z0=hz, at=( 1.09, 2.03, 0.0)) | m_iron() for hz in [0.55, 1.35, 2.15]]
+# Warning red emblem bars above handles
+_warn_l = box(0.68, 0.03, 0.12, at=(-0.55, 2.03, 1.88)) | m_red()
+_warn_r = box(0.68, 0.03, 0.12, at=( 0.55, 2.03, 1.88)) | m_red()
+
+door_hinge = (
+    _door_frame_t | add(_door_frame_l) | add(_door_frame_r)
+    | add(_leaf_l) | add(_leaf_r)
+    | add(_l_rail_b) | add(_l_rail_m) | add(_l_rail_t)
+    | add(_r_rail_b) | add(_r_rail_m) | add(_r_rail_t)
+    | add(_l_diag) | add(_r_diag)
+    | add(_handle_l) | add(_handle_r) | add(_hinges_l) | add(_hinges_r)
+    | add(_warn_l) | add(_warn_r)
+)
+
+# 5. Roof perimeter coaming curb, guide rails & aviation beacon
+_curb_f = box(4.36, 0.36, 0.24, at=(0.0,  1.96, 3.30)) | m_roof()
+_curb_b = box(4.36, 0.36, 0.24, at=(0.0, -1.96, 3.30)) | m_roof()
+_curb_l = box(0.36, 3.60, 0.24, at=(-1.96, 0.0, 3.30)) | m_roof()
+_curb_r = box(0.36, 3.60, 0.24, at=( 1.96, 0.0, 3.30)) | m_roof()
+# Red aviation obstruction light on front-left corner
+_b_mast = cyl(0.035, 0.44, segs=10, z0=3.42, at=(-1.96, 1.96, 0.0)) | m_iron()
+_b_lamp = sphere(0.09, segs=12, rings=8) | move(-1.96, 1.96, 3.92) | m_red()
+_b_cap = cyl(0.095, 0.04, segs=12, z0=3.82, at=(-1.96, 1.96, 0.0)) | m_brass()
+roof_frame = (
+    _curb_f | add(_curb_b) | add(_curb_l) | add(_curb_r)
+    | add(_b_mast) | add(_b_lamp) | add(_b_cap)
+)
+
+# 6. Clamshell openable launch roof hatches propped open ~50 deg for balloon release
+_hatch_l_panel = box(1.92, 3.82, 0.12) | move(0.96, 0.0, 0.0) | rot(0, -52, 0) | move(-1.82, 0.0, 3.44) | m_roof()
+_hatch_l_rib1 = box(1.88, 0.10, 0.16) | move(0.94, -1.20, 0.04) | rot(0, -52, 0) | move(-1.82, 0.0, 3.44) | m_iron()
+_hatch_l_rib2 = box(1.88, 0.10, 0.16) | move(0.94,  0.00, 0.04) | rot(0, -52, 0) | move(-1.82, 0.0, 3.44) | m_iron()
+_hatch_l_rib3 = box(1.88, 0.10, 0.16) | move(0.94,  1.20, 0.04) | rot(0, -52, 0) | move(-1.82, 0.0, 3.44) | m_iron()
+roof_hatch_left = _hatch_l_panel | add(_hatch_l_rib1) | add(_hatch_l_rib2) | add(_hatch_l_rib3)
+
+_hatch_r_panel = box(1.92, 3.82, 0.12) | move(-0.96, 0.0, 0.0) | rot(0, 52, 0) | move(1.82, 0.0, 3.44) | m_roof()
+_hatch_r_rib1 = box(1.88, 0.10, 0.16) | move(-0.94, -1.20, 0.04) | rot(0, 52, 0) | move(1.82, 0.0, 3.44) | m_iron()
+_hatch_r_rib2 = box(1.88, 0.10, 0.16) | move(-0.94,  0.00, 0.04) | rot(0, 52, 0) | move(1.82, 0.0, 3.44) | m_iron()
+_hatch_r_rib3 = box(1.88, 0.10, 0.16) | move(-0.94,  1.20, 0.04) | rot(0, 52, 0) | move(1.82, 0.0, 3.44) | m_iron()
+roof_hatch_right = _hatch_r_panel | add(_hatch_r_rib1) | add(_hatch_r_rib2) | add(_hatch_r_rib3)
+
+assert grounded(foundation, z=0.0), "weather_balloon_shelter foundation must rest at z=0.0"

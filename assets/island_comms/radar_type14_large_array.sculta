@@ -1,0 +1,181 @@
+# ==============================================================================
+# Type 14 Coastal Large Array Radar (radar_type14_large_array)
+# ~8.6m wide x 5.6m base x 14.2m tall | Z-up, +Y front, grounded z=0.0
+# Animated node: radar_dish
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.41), metallic=0.45, roughness=0.62)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.70, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.68, 0.54, 0.26), metallic=0.82, roughness=0.32)
+def m_dark(g)   = g | mat("interior_shadow",    color=(0.08, 0.09, 0.10), metallic=0.10, roughness=0.90)
+def m_cable(g)  = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.18, roughness=0.78)
+
+# 1. Reinforced concrete pad + 4 corner anchor footings (grounded z=0.0)
+_slab = box(5.6, 5.6, 0.42, at=(0.0, 0.0, 0.21)) | bevel("top", 0.05, segs=1)
+_apron = box(4.4, 4.4, 0.26, at=(0.0, 0.0, 0.54)) | bevel("top", 0.04, segs=1)
+_footings = [
+    box(1.05, 1.05, 0.68, at=(sx * 2.15, sy * 2.15, 0.58)) | bevel("top", 0.04, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+foundation = _slab | add(_apron) | add(_footings) | m_conc() | align_z0(0.0)
+
+# 2. Steel lattice tower (z=0.90..8.80m) with X-bracing & caged ladder
+# Taper from half-width 2.05m at z=0.90 to 1.05m at z=8.80
+_z0 = 0.90
+_z1 = 3.55
+_z2 = 6.20
+_z3 = 8.80
+_w0 = 2.05
+_w1 = 1.71
+_w2 = 1.38
+_w3 = 1.05
+
+_base_plates = [
+    box(0.56, 0.56, 0.10, at=(sx * _w0, sy * _w0, _z0 + 0.02)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    tube([(sx * _w0, sy * _w0, _z0), (sx * _w3, sy * _w3, _z3)], r=0.11, segs=10) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Horizontal girts at 3 levels
+_levels = [(_z1, _w1), (_z2, _w2), (_z3, _w3)]
+_girts_x = [
+    tube([(-w, sy * w, z), (w, sy * w, z)], r=0.065, segs=8) | m_steel()
+    for (z, w) in _levels for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * w, -w, z), (sx * w, w, z)], r=0.065, segs=8) | m_steel()
+    for (z, w) in _levels for sx in [-1, 1]
+]
+
+# Diagonal X-bracing on all 4 sides for 3 bays (list comprehension — no for-blocks)
+_bays = [(_z0, _w0, _z1, _w1), (_z1, _w1, _z2, _w2), (_z2, _w2, _z3, _w3)]
+_braces = [
+    tube([(-wa, s * wa, za), (wb, s * wb, zb)], r=0.042, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+] + [
+    tube([(wa, s * wa, za), (-wb, s * wb, zb)], r=0.042, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+] + [
+    tube([(s * wa, -wa, za), (s * wb, wb, zb)], r=0.042, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+] + [
+    tube([(s * wa, wa, za), (s * wb, -wb, zb)], r=0.042, segs=6) | m_iron()
+    for (za, wa, zb, wb) in _bays for s in [-1, 1]
+]
+
+# Central conduit pipe & maintenance ladder on -Y rear side
+_conduit = cyl(0.085, 8.20, segs=12, z0=0.65, at=(0.0, 0.0, 0.0)) | m_cable()
+_ladder_rails = [
+    tube([(sx * 0.24, -_w0 + 0.12, _z0), (sx * 0.24, -_w3 - 0.10, _z3 + 0.4)], r=0.032, segs=6) | m_iron()
+    for sx in [-1, 1]
+]
+_ladder_rungs = [
+    tube([(-0.24, -(_w0 - 0.12) + (i / 16.0) * ((_w0 - 0.12) - (_w3 + 0.10)), _z0 + 0.35 + i * 0.48),
+          ( 0.24, -(_w0 - 0.12) + (i / 16.0) * ((_w0 - 0.12) - (_w3 + 0.10)), _z0 + 0.35 + i * 0.48)], r=0.022, segs=6) | m_iron()
+    for i in range(17)
+]
+_junction_box = box(0.95, 0.58, 0.85, at=(0.0, -1.05, 1.08)) | bevel("all", 0.02, segs=1) | m_armor()
+
+tower_structure = (
+    _base_plates[0] | add(_base_plates[1:]) | add(_legs)
+    | add(_girts_x) | add(_girts_y) | add(_braces)
+    | add(_conduit) | add(_ladder_rails) | add(_ladder_rungs) | add(_junction_box)
+)
+
+# 3. Upper circular service deck, handrail & turntable housing (z=8.80..10.45m)
+_deck = cyl(1.92, 0.22, segs=20, z0=8.80, at=(0.0, 0.0, 0.0)) | m_armor()
+_deck_rim = torus(1.92, 0.045, segs=24, rings=8) | move(0.0, 0.0, 8.98) | m_iron()
+_rail_top = torus(1.80, 0.032, segs=20, rings=8) | move(0.0, 0.0, 9.92) | m_iron()
+_rail_mid = torus(1.80, 0.026, segs=20, rings=8) | move(0.0, 0.0, 9.46) | m_iron()
+_rail_posts = [
+    cyl(0.034, 1.04, segs=6, z0=8.92, at=(1.80 * cos(i * 45), 1.80 * sin(i * 45), 0.0)) | m_iron()
+    for i in range(8)
+]
+_motor_house = cyl(0.92, 1.15, segs=18, z0=9.02, at=(0.0, 0.0, 0.0)) | m_steel()
+_motor_cap = cyl(1.00, 0.14, segs=18, z0=10.12, at=(0.0, 0.0, 0.0)) | m_iron()
+_slip_ring = cyl(0.46, 0.36, segs=16, z0=10.26, at=(0.0, 0.0, 0.0)) | m_brass()
+_gear_box = box(0.68, 0.44, 0.56, at=(0.86, 0.0, 9.48)) | bevel("all", 0.02, segs=1) | m_armor()
+
+platform_deck = (
+    _deck | add(_deck_rim) | add(_rail_top) | add(_rail_mid)
+    | add(_rail_posts) | add(_motor_house) | add(_motor_cap)
+    | add(_slip_ring) | add(_gear_box)
+)
+
+# 4. Animated Node: radar_dish — Type 14 large rectangular mattress dipole array
+# Centered horizontally, facing +Y, mounted on top of z=10.62m slip ring
+_hub_col = cyl(0.32, 1.55, segs=14, z0=10.60, at=(0.0, 0.0, 0.0)) | m_iron()
+_hub_cross = box(1.30, 0.62, 0.56, at=(0.0, 0.0, 12.10)) | bevel("all", 0.03, segs=1) | m_armor()
+
+# Main backing frame (8.4m wide x 4.0m tall) at y=-0.35
+_fw = 4.20
+_zb = 10.20
+_zt = 14.20
+_zc = 12.20
+_frame_y = -0.35
+
+_frame_outer = [
+    tube([(-_fw, _frame_y, _zb), (_fw, _frame_y, _zb)], r=0.075, segs=8) | m_iron(),
+    tube([(-_fw, _frame_y, _zt), (_fw, _frame_y, _zt)], r=0.075, segs=8) | m_iron(),
+    tube([(-_fw, _frame_y, _zb), (-_fw, _frame_y, _zt)], r=0.075, segs=8) | m_iron(),
+    tube([(_fw, _frame_y, _zb), (_fw, _frame_y, _zt)], r=0.075, segs=8) | m_iron(),
+]
+# Vertical main ribs (7 evenly spaced)
+_v_ribs = [
+    tube([(-_fw + i * 1.40, _frame_y, _zb), (-_fw + i * 1.40, _frame_y, _zt)], r=0.048, segs=6) | m_steel()
+    for i in range(1, 6)
+]
+# Horizontal crossbars (4 rows)
+_h_ribs = [
+    tube([(-_fw, _frame_y, _zb + j * 1.00), (_fw, _frame_y, _zb + j * 1.00)], r=0.045, segs=6) | m_steel()
+    for j in range(1, 4)
+]
+
+# Front dipole mesh plane at y=+0.38 (connected to backing frame by standoffs)
+_dip_y = 0.38
+_dip_h = [
+    tube([(-_fw + 0.15, _dip_y, _zb + 0.35 + j * 0.82), (_fw - 0.15, _dip_y, _zb + 0.35 + j * 0.82)], r=0.030, segs=6) | m_brass()
+    for j in range(5)
+]
+_dip_v = [
+    tube([(-_fw + 0.55 + i * 1.02, _dip_y, _zb + 0.18), (-_fw + 0.55 + i * 1.02, _dip_y, _zt - 0.18)], r=0.026, segs=6) | m_armor()
+    for i in range(8)
+]
+_standoffs = [
+    tube([(-_fw + 0.55 + i * 1.42, _frame_y, _zb + 0.35 + j * 1.64),
+          (-_fw + 0.55 + i * 1.42, _dip_y, _zb + 0.35 + j * 1.64)], r=0.026, segs=6) | m_iron()
+    for i in range(6) for j in range(3)
+]
+
+# Rear diagonal truss struts from hub to outer frame + counterweight
+_truss = [
+    tube([(0.0, -0.15, 11.45), (sx * 2.80, _frame_y, _zb + 0.4)], r=0.058, segs=6) | m_iron()
+    for sx in [-1, 1]
+] + [
+    tube([(0.0, -0.15, 12.15), (sx * 3.80, _frame_y, _zc)], r=0.062, segs=6) | m_iron()
+    for sx in [-1, 1]
+] + [
+    tube([(0.0, -0.15, 12.35), (sx * 2.80, _frame_y, _zt - 0.4)], r=0.058, segs=6) | m_iron()
+    for sx in [-1, 1]
+]
+_cw_arms = [
+    tube([(sx * 0.45, -0.25, 12.10), (sx * 0.45, -1.65, 12.10)], r=0.058, segs=6) | m_iron()
+    for sx in [-1, 1]
+]
+_cw_block = box(1.36, 0.48, 0.58, at=(0.0, -1.78, 12.10)) | bevel("all", 0.03, segs=1) | m_dark()
+_feed_horn = box(0.46, 0.38, 0.46, at=(0.0, 0.56, _zc)) | bevel("all", 0.02, segs=1) | m_brass()
+
+radar_dish = (
+    _hub_col | add(_hub_cross) | add(_frame_outer)
+    | add(_v_ribs) | add(_h_ribs)
+    | add(_dip_h) | add(_dip_v) | add(_standoffs)
+    | add(_truss) | add(_cw_arms) | add(_cw_block) | add(_feed_horn)
+)

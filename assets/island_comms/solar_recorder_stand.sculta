@@ -1,0 +1,84 @@
+# ==============================================================================
+# Campbell-Stokes Solar Radiation Recorder Stand (solar_recorder_stand)
+# Solid optical glass sphere in curved brass bowl mounted on concrete pedestal
+# ~0.68m x 0.68m x 1.42m | Z-up, +Y south-facing arc, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_dark_c(g) = g | mat("concrete_plinth",    color=(0.44, 0.43, 0.40), metallic=0.02, roughness=0.94)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.80, 0.64, 0.25), metallic=0.88, roughness=0.26)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.22), metallic=0.82, roughness=0.46)
+def m_card(g)   = g | mat("recorder_card",      color=(0.24, 0.36, 0.52), metallic=0.02, roughness=0.82)
+def m_glass(g)  = g | mat("optical_glass_orb",  color=(0.76, 0.89, 0.96), metallic=0.08, roughness=0.05)
+
+# 1. Stepped concrete footing & tapered octagonal-feel beveled pillar (z=0.0..1.04)
+_foot_1 = box(0.68, 0.68, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.02, segs=1) | m_dark_c()
+_foot_2 = box(0.50, 0.50, 0.12, at=(0.0, 0.0, 0.20)) | bevel("all", 0.02, segs=1) | m_conc()
+_pillar = box(0.32, 0.32, 0.72, at=(0.0, 0.0, 0.62)) | bevel("all", 0.035, segs=1) | m_conc()
+_cap_1  = box(0.42, 0.42, 0.07, at=(0.0, 0.0, 1.005)) | bevel("all", 0.015, segs=1) | m_dark_c()
+_cap_2  = box(0.36, 0.36, 0.04, at=(0.0, 0.0, 1.06)) | bevel("all", 0.01, segs=1) | m_conc()
+# Corner mounting plaque on front face (+Y)
+_plaque = box(0.18, 0.02, 0.10, at=(0.0, 0.165, 0.76)) | m_brass()
+concrete_pedestal = _foot_1 | add(_foot_2) | add(_pillar) | add(_cap_1) | add(_cap_2) | add(_plaque)
+
+# 2. Brass tribrach leveling baseplate & sub-base
+_base_disc = cyl(0.155, 0.026, segs=24, z0=1.08) | m_brass()
+_anchor_bolts = [
+    cyl(0.014, 0.034, segs=8, z0=1.078)
+    | move(0.125 * cos(a), 0.125 * sin(a), 0.0)
+    for a in [45.0, 135.0, 225.0, 315.0]
+] | m_iron()
+_lev_feet = [
+    (cyl(0.018, 0.045, segs=12, z0=1.104) | add(cyl(0.026, 0.014, segs=12, z0=1.116)))
+    | move(0.095 * cos(a), 0.095 * sin(a), 0.0)
+    for a in [30.0, 150.0, 270.0]
+] | m_brass()
+_sub_plate = cyl(0.125, 0.022, segs=20, z0=1.148) | m_brass()
+leveling_base = _base_disc | add(_anchor_bolts) | add(_lev_feet) | add(_sub_plate)
+
+# 3. Tilted Campbell-Stokes curved card bowl, clamping arc & latitude brace
+_tilt_pivot = 1.28
+_bowl_outer = torus(0.118, 0.018, segs=28, rings=12) | rot(90, 0, 0) | scale(1.0, 0.55, 1.0) | m_brass()
+# Slotted arc holder segments representing the curved recording bowl
+_bowl_back = (
+    torus(0.114, 0.020, segs=24, rings=12)
+    | rot(0, 90, 0)
+    | scale(0.95, 1.0, 1.0)
+    | move(0.0, -0.02, 0.0)
+    | m_brass()
+)
+_card_strip = (
+    cyl(0.104, 0.046, segs=24)
+    | rot(90, 0, 0)
+    | scale(1.0, 0.25, 1.0)
+    | move(0.0, -0.01, -0.042)
+    | m_card()
+)
+# Solid curved support pedestal bracket connecting sub-plate to sphere axis
+_arm_l = box(0.026, 0.048, 0.175, at=(-0.115, 0.0, 1.23)) | bevel("all", 0.005, segs=1) | m_brass()
+_arm_r = box(0.026, 0.048, 0.175, at=( 0.115, 0.0, 1.23)) | bevel("all", 0.005, segs=1) | m_brass()
+_lat_stem = box(0.052, 0.095, 0.036, at=(0.0, -0.05, 1.185)) | m_dark_c()
+_arc_band = (
+    torus(0.108, 0.010, segs=24, rings=10)
+    | rot(-32, 0, 0)
+    | move(0.0, 0.0, _tilt_pivot)
+    | m_brass()
+)
+# Lower & upper brass clamping screws holding the glass sphere
+_clamp_bot = cyl(0.026, 0.032, segs=14) | rot(-32, 0, 0) | move(0.0, -0.042, 1.215) | m_brass()
+_clamp_top = cyl(0.026, 0.032, segs=14) | rot(-32, 0, 0) | move(0.0,  0.046, 1.352) | m_brass()
+_thumb_top = cyl(0.014, 0.030, segs=12) | rot(-32, 0, 0) | move(0.0,  0.062, 1.378) | m_iron()
+_thumb_bot = cyl(0.014, 0.030, segs=12) | rot(-32, 0, 0) | move(0.0, -0.058, 1.190) | m_iron()
+_bowl_shell = box(0.245, 0.090, 0.026) | rot(36, 0, 0) | move(0.0, -0.075, 1.20) | bevel("all", 0.006, segs=1) | m_brass()
+
+recorder_cradle = (
+    _arm_l | add(_arm_r) | add(_lat_stem) | add(_arc_band)
+    | add(_clamp_bot) | add(_clamp_top) | add(_thumb_top) | add(_thumb_bot)
+    | add(_bowl_shell) | add(_card_strip | move(0.0, -0.025, 1.258))
+)
+
+# 4. Solid optical glass Campbell-Stokes burning sphere
+glass_sphere = sphere(0.072, segs=24, rings=18, at=(0.0, 0.0, 1.286)) | m_glass()

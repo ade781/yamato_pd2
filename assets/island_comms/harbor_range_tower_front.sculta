@@ -1,0 +1,89 @@
+# ==============================================================================
+# Harbor Range Tower — Front (harbor_range_tower_front)
+# ~11.2m tall | Z-up, +Y harbor approach leading mark, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",     color=(0.54, 0.54, 0.50), metallic=0.03, roughness=0.92)
+def m_conc_d(g) = g | mat("armor_belt_grey",   color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.90)
+def m_white(g)  = g | mat("ijn_stripe_white",  color=(0.91, 0.90, 0.87), metallic=0.05, roughness=0.52)
+def m_red(g)    = g | mat("ijn_stripe_red",    color=(0.74, 0.14, 0.11), metallic=0.10, roughness=0.46)
+def m_steel(g)  = g | mat("kure_naval_grey",   color=(0.34, 0.37, 0.40), metallic=0.64, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron",color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",       color=(0.80, 0.64, 0.28), metallic=0.88, roughness=0.25)
+def m_gold(g)   = g | mat("imperial_gold",     color=(0.94, 0.78, 0.26), metallic=0.65, roughness=0.18)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.10, 0.16, 0.22), metallic=0.25, roughness=0.10)
+
+# 1. Square chamfered concrete plinth + entrance step (+Y)
+_base_lo = box(4.20, 4.20, 0.65, at=(0.0, 0.0, 0.325)) | bevel("all", 0.05, segs=1) | m_conc_d()
+_base_hi = box(3.55, 3.55, 0.45, at=(0.0, 0.0, 0.85)) | bevel("all", 0.04, segs=1) | m_conc()
+_step = box(1.60, 0.80, 0.32, at=(0.0, 2.35, 0.16)) | m_conc_d()
+foundation = _base_lo | add(_base_hi) | add(_step) | align_z0(0.0)
+
+# 2. Shorter tapered red-and-white banded octagonal tower body
+_b1 = cone(1.75, 1.56, 2.00, segs=8, z0=1.02) | m_white()
+_b2 = cone(1.57, 1.40, 1.85, segs=8, z0=2.98) | m_red()
+_b3 = cone(1.41, 1.26, 1.85, segs=8, z0=4.80) | m_white()
+_b4 = cone(1.27, 1.15, 1.45, segs=8, z0=6.62) | m_red()
+
+# Steel service door on +Y face
+_door_frame = box(1.06, 0.24, 1.92, at=(0.0, 1.52, 2.02)) | m_iron()
+_door_leaf = box(0.88, 0.14, 1.74, at=(0.0, 1.60, 2.00)) | m_steel()
+_door_latch = box(0.20, 0.08, 0.06, at=(0.24, 1.69, 1.95)) | m_brass()
+
+# Gallery corbel & deck
+_corbel = cone(1.16, 1.78, 0.52, segs=8, z0=8.02) | m_conc_d()
+_deck = cyl(1.88, 0.28, segs=8, z0=8.52) | m_conc()
+_rail_t = torus(1.76, 0.036, segs=20, rings=8) | move(0.0, 0.0, 9.52) | m_iron()
+_rail_m = torus(1.76, 0.024, segs=20, rings=8) | move(0.0, 0.0, 9.08) | m_iron()
+_posts = [
+    cyl(0.032, 0.80, segs=8, z0=8.78)
+    | move(1.76, 0.0, 0.0)
+    | rot(0, 0, i * 45)
+    | m_iron()
+    for i in range(8)
+]
+
+tower_body = (
+    _b1 | add(_b2) | add(_b3) | add(_b4)
+    | add(_door_frame) | add(_door_leaf) | add(_door_latch)
+    | add(_corbel) | add(_deck) | add(_rail_t) | add(_rail_m) | add(_posts)
+)
+
+# 3. High-visibility front (+Y) slatted striped daymark board
+_dm_back = box(2.10, 0.16, 3.20, at=(0.0, 1.72, 6.20)) | bevel("all", 0.03, segs=1) | m_white()
+_dm_red_mid = box(0.76, 0.18, 3.16, at=(0.0, 1.75, 6.20)) | m_red()
+_dm_cap_t = box(2.16, 0.20, 0.30, at=(0.0, 1.74, 7.72)) | m_red()
+_dm_cap_b = box(2.16, 0.20, 0.30, at=(0.0, 1.74, 4.68)) | m_red()
+_brace_l = box(0.10, 0.72, 0.10, at=(-0.72, 1.38, 7.35)) | m_iron()
+_brace_r = box(0.10, 0.72, 0.10, at=( 0.72, 1.38, 7.35)) | m_iron()
+_brace_bl = box(0.10, 0.72, 0.10, at=(-0.72, 1.38, 5.05)) | m_iron()
+_brace_br = box(0.10, 0.72, 0.10, at=( 0.72, 1.38, 5.05)) | m_iron()
+
+daymark_board = (
+    _dm_back | add(_dm_red_mid) | add(_dm_cap_t) | add(_dm_cap_b)
+    | add(_brace_l) | add(_brace_r) | add(_brace_bl) | add(_brace_br)
+)
+
+# 4. Sector lantern room & leading light hood facing +Y
+_l_base = cyl(0.95, 0.65, segs=16, z0=8.78) | m_red()
+_l_glass = cyl(0.78, 1.15, segs=16, z0=9.40) | m_glass()
+_l_core = cyl(0.46, 0.72, segs=12, z0=9.60) | m_gold()
+_l_ring = torus(0.80, 0.04, segs=18, rings=8) | move(0.0, 0.0, 9.95) | m_iron()
+# Forward visor hood framing the +Y range beam
+_visor_top = box(1.04, 0.52, 0.10, at=(0.0, 0.92, 10.44)) | m_iron()
+_visor_l = box(0.10, 0.48, 0.98, at=(-0.46, 0.92, 10.02)) | m_iron()
+_visor_r = box(0.10, 0.48, 0.98, at=( 0.46, 0.92, 10.02)) | m_iron()
+_roof = cone(1.06, 0.24, 0.62, segs=16, z0=10.52) | m_red()
+_ball = sphere(0.18, segs=12, rings=8) | move(0.0, 0.0, 11.20) | m_brass()
+_rod = cyl(0.025, 0.56, segs=8, z0=11.34) | m_brass()
+
+lantern_housing = (
+    _l_base | add(_l_glass) | add(_l_core) | add(_l_ring)
+    | add(_visor_top) | add(_visor_l) | add(_visor_r)
+    | add(_roof) | add(_ball) | add(_rod)
+)
+
+assert grounded(foundation, z=0.0), "harbor_range_tower_front foundation must rest at z=0.0"

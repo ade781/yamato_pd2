@@ -1,0 +1,85 @@
+# ==============================================================================
+# Spinning 3-Cup Anemometer Mast (anemometer_mast_spinning)
+# ~1.2m base x 4.25m tall | Z-up, grounded z=0.0
+# Anim nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.38, 0.41, 0.44), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.90, roughness=0.28)
+def m_cup(g)    = g | mat("anemometer_cup",     color=(0.82, 0.84, 0.86), metallic=0.82, roughness=0.30)
+def m_red(g)    = g | mat("marker_red",         color=(0.78, 0.18, 0.14), metallic=0.20, roughness=0.42)
+
+# 1. Grounded octagonal concrete plinth & steel bolted base flange (z=0.0)
+_plinth = cyl(0.56, 0.22, segs=8, z0=0.0, at=(0.0, 0.0, 0.0)) | m_conc()
+_plinth_cap = cyl(0.42, 0.10, segs=8, z0=0.22, at=(0.0, 0.0, 0.0)) | m_conc()
+_flange = cyl(0.26, 0.04, segs=12, z0=0.32, at=(0.0, 0.0, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.024, 0.045, segs=6, z0=0.36, at=(0.19 * cos(i * 1.04719755), 0.19 * sin(i * 1.04719755), 0.0)) | m_brass()
+    for i in range(6)
+]
+mast_base = _plinth | add(_plinth_cap) | add(_flange) | add(_bolts) | align_z0(0.0)
+
+# 2. Tapered steel mast pole, tripod stabilizer struts & signal junction box
+_pole_low = cone(0.11, 0.075, 1.95, segs=16, z0=0.35, at=(0.0, 0.0, 0.0)) | m_steel()
+_collar_mid = cyl(0.095, 0.10, segs=14, z0=2.25, at=(0.0, 0.0, 0.0)) | m_iron()
+_pole_up = cone(0.072, 0.042, 1.38, segs=16, z0=2.34, at=(0.0, 0.0, 0.0)) | m_steel()
+# Tripod diagonal struts bolted from mid collar down to plinth perimeter
+_struts = [
+    tube([
+        (0.40 * cos(i * 2.0943951), 0.40 * sin(i * 2.0943951), 0.24),
+        (0.08 * cos(i * 2.0943951), 0.08 * sin(i * 2.0943951), 1.48)
+    ], r=0.022, segs=8) | m_iron()
+    for i in range(3)
+]
+# Instrument signal junction box & armored conduit pipe
+_jbox = box(0.20, 0.14, 0.28, at=(0.0, 0.15, 1.36)) | bevel("all", 0.015, segs=1) | m_steel()
+_jbox_latch = box(0.03, 0.03, 0.08, at=(0.08, 0.23, 1.36)) | m_brass()
+_conduit = tube([(0.0, 0.15, 1.22), (0.0, 0.12, 0.65), (0.0, 0.10, 0.34)], r=0.018, segs=8) | m_iron()
+# Upper bearing housing pedestal at top of mast
+_bearing = cyl(0.068, 0.18, segs=14, z0=3.68, at=(0.0, 0.0, 0.0)) | m_iron()
+_bearing_ring = torus(0.072, 0.016, segs=14, rings=8) | move(0.0, 0.0, 3.82) | m_brass()
+
+mast_pole = (
+    _pole_low | add(_collar_mid) | add(_pole_up) | add(_struts)
+    | add(_jbox) | add(_jbox_latch) | add(_conduit)
+    | add(_bearing) | add(_bearing_ring)
+)
+
+# 3. Rotating 3-cup anemometer head assembly (named node yaw_pivot)
+_hub = cyl(0.058, 0.16, segs=14, z0=3.86, at=(0.0, 0.0, 0.0)) | m_iron()
+_hub_cap = cone(0.062, 0.015, 0.10, segs=14, z0=4.02, at=(0.0, 0.0, 0.0)) | m_brass()
+_hub_finial = sphere(0.025, segs=10, rings=8) | move(0.0, 0.0, 4.14) | m_red()
+
+# Hemispherical cup profile revolved around Z, then rotated so opening faces cyclonic direction
+_cup_prof = [
+    (0.005, 0.00),
+    (0.055, 0.015),
+    (0.095, 0.052),
+    (0.112, 0.105),
+    (0.112, 0.118),
+    (0.096, 0.118),
+    (0.080, 0.062),
+    (0.042, 0.028),
+    (0.005, 0.016),
+]
+_cup_raw = revolve(_cup_prof, segs=18)
+
+def _cup_arm(ang) = (
+    (cyl(0.016, 0.44, segs=8) | rot(0, 90, 0) | rot(0, 0, ang) | move(0.0, 0.0, 3.94) | m_steel())
+    | add(_cup_raw | rot(-90, 0, 0) | move(0.45, -0.02, 3.94) | rot(0, 0, ang) | m_cup())
+    | add(torus(0.108, 0.012, segs=16, rings=6) | rot(-90, 0, 0) | move(0.45, 0.09, 3.94) | rot(0, 0, ang) | m_red())
+)
+
+yaw_pivot = (
+    _hub | add(_hub_cap) | add(_hub_finial)
+    | add(_cup_arm(0))
+    | add(_cup_arm(120))
+    | add(_cup_arm(240))
+)
+
+assert grounded(mast_base, z=0.0), "anemometer_mast_spinning mast_base must rest at z=0.0"

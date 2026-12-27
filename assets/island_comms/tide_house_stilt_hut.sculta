@@ -1,0 +1,108 @@
+# ==============================================================================
+# Tide Gauge Stilt House (tide_house_stilt_hut)
+# Timber coastal tide-monitoring hut on 4 pilings with stilling well & ladder
+# ~2.8m x 2.6m x 4.65m | Z-up, +Y front deck/ladder, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_piling(g) = g | mat("timber_piling",      color=(0.36, 0.28, 0.20), metallic=0.03, roughness=0.88)
+def m_wet(g)    = g | mat("piling_wet_base",    color=(0.20, 0.19, 0.16), metallic=0.05, roughness=0.72)
+def m_timber(g) = g | mat("wood_timber",        color=(0.54, 0.46, 0.34), metallic=0.03, roughness=0.84)
+def m_trim(g)   = g | mat("wood_trim",          color=(0.34, 0.28, 0.21), metallic=0.04, roughness=0.80)
+def m_roof(g)   = g | mat("hut_tin_roof",       color=(0.36, 0.38, 0.36), metallic=0.50, roughness=0.60)
+def m_pipe(g)   = g | mat("forged_anchor_iron", color=(0.28, 0.30, 0.31), metallic=0.78, roughness=0.50)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.12, 0.18, 0.20), metallic=0.20, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Four timber pilings (z=0.0..1.85), wet tide-line collars & diagonal X-bracing
+_piling_pos = [(-1.05, -0.95), (1.05, -0.95), (-1.05, 0.95), (1.05, 0.95)]
+_pilings = [cyl(0.135, 1.85, segs=12, z0=0.0, at=(px, py, 0.0)) | m_piling() for (px, py) in _piling_pos]
+_wet_bands = [cyl(0.142, 0.56, segs=12, z0=0.0, at=(px, py, 0.0)) | m_wet() for (px, py) in _piling_pos]
+# Horizontal cross girts
+_girt_f = box(2.38, 0.12, 0.14, at=(0.0,  0.95, 1.68)) | m_trim()
+_girt_b = box(2.38, 0.12, 0.14, at=(0.0, -0.95, 1.68)) | m_trim()
+_girt_l = box(0.12, 2.18, 0.14, at=(-1.05, 0.0, 1.68)) | m_trim()
+_girt_r = box(0.12, 2.18, 0.14, at=( 1.05, 0.0, 1.68)) | m_trim()
+# Diagonal X-bracing on left, right, back
+_br_bl1 = box(2.52, 0.08, 0.10) | rot(0,  34, 0) | move(0.0, -0.95, 0.95) | m_piling()
+_br_bl2 = box(2.52, 0.08, 0.10) | rot(0, -34, 0) | move(0.0, -0.95, 0.95) | m_piling()
+_br_l1  = box(0.08, 2.32, 0.10) | rot( 36, 0, 0) | move(-1.05, 0.0, 0.95) | m_piling()
+_br_l2  = box(0.08, 2.32, 0.10) | rot(-36, 0, 0) | move(-1.05, 0.0, 0.95) | m_piling()
+_br_r1  = box(0.08, 2.32, 0.10) | rot( 36, 0, 0) | move( 1.05, 0.0, 0.95) | m_piling()
+_br_r2  = box(0.08, 2.32, 0.10) | rot(-36, 0, 0) | move( 1.05, 0.0, 0.95) | m_piling()
+# Central cylindrical tide stilling well pipe from z=0.0 up into the hut floor
+_well_pipe = cyl(0.26, 2.02, segs=18, z0=0.0) | m_pipe()
+_well_flange = cyl(0.32, 0.08, segs=18, z0=0.82) | m_pipe()
+_well_collar = cyl(0.32, 0.08, segs=18, z0=1.74) | m_pipe()
+stilt_substructure = (
+    add(_pilings) | add(_wet_bands)
+    | add(_girt_f) | add(_girt_b) | add(_girt_l) | add(_girt_r)
+    | add(_br_bl1) | add(_br_bl2) | add(_br_l1) | add(_br_l2) | add(_br_r1) | add(_br_r2)
+    | add(_well_pipe) | add(_well_flange) | add(_well_collar)
+)
+
+# 2. Timber platform deck, perimeter railing & front access ladder (+Y)
+_deck = box(2.68, 2.52, 0.14, at=(0.0, 0.06, 1.85)) | bevel("all", 0.015, segs=1) | m_timber()
+_rail_posts = [
+    box(0.08, 0.08, 0.88, at=(px, py, 2.36))
+    for (px, py) in [(-1.24, 1.22), (-0.42, 1.22), (0.42, 1.22), (1.24, 1.22), (-1.24, 0.30), (1.24, 0.30), (-1.24, -1.08), (1.24, -1.08)]
+] | m_trim()
+# Side rails + split front rail leaving gap for ladder at x in [-0.42, 0.42]
+_rail_l = box(0.06, 2.36, 0.06, at=(-1.24, 0.07, 2.74)) | m_trim()
+_rail_r = box(0.06, 2.36, 0.06, at=( 1.24, 0.07, 2.74)) | m_trim()
+_rail_fl = box(0.86, 0.06, 0.06, at=(-0.83, 1.22, 2.74)) | m_trim()
+_rail_fr = box(0.86, 0.06, 0.06, at=( 0.83, 1.22, 2.74)) | m_trim()
+_mid_l = box(0.05, 2.36, 0.05, at=(-1.24, 0.07, 2.36)) | m_timber()
+_mid_r = box(0.05, 2.36, 0.05, at=( 1.24, 0.07, 2.36)) | m_timber()
+# Vertical access ladder at front (+Y) grounded at z=0.0
+_lad_l = box(0.07, 0.09, 2.02, at=(-0.28, 1.28, 1.01)) | m_trim()
+_lad_r = box(0.07, 0.09, 2.02, at=( 0.28, 1.28, 1.01)) | m_trim()
+_rungs = [
+    cyl(0.022, 0.56, segs=10, z0=-0.28) | rot(0, 90, 0) | move(0.0, 1.28, 0.28 + i * 0.28)
+    for i in range(6)
+] | m_piling()
+deck_and_ladder = (
+    _deck | add(_rail_posts) | add(_rail_l) | add(_rail_r)
+    | add(_rail_fl) | add(_rail_fr) | add(_mid_l) | add(_mid_r)
+    | add(_lad_l) | add(_lad_r) | add(_rungs)
+)
+
+# 3. Upper timber tide gauge cabin (y shifted slightly back to give front landing)
+_cabin = box(1.88, 1.62, 1.88, at=(0.0, -0.22, 2.86)) | bevel("all", 0.02, segs=1) | m_timber()
+_cb_posts = [
+    box(0.11, 0.11, 1.92, at=(sx * 0.93, -0.22 + sy * 0.80, 2.86))
+    for sx in [-1, 1] for sy in [-1, 1]
+] | m_trim()
+_door = box(0.76, 0.06, 1.56, at=(0.0, 0.61, 2.72)) | m_trim()
+_door_knob = sphere(0.032, segs=10, rings=8, at=(0.28, 0.66, 2.70)) | m_brass()
+_win_l = box(0.11, 0.58, 0.52, at=(-0.955, -0.22, 3.06)) | m_glass()
+_win_r = box(0.11, 0.58, 0.52, at=( 0.955, -0.22, 3.06)) | m_glass()
+_win_b = box(0.58, 0.11, 0.52, at=( 0.00, -1.045, 3.06)) | m_glass()
+_win_trim_l = box(0.08, 0.72, 0.66, at=(-0.94, -0.22, 3.06)) | m_trim()
+_win_trim_r = box(0.08, 0.72, 0.66, at=( 0.94, -0.22, 3.06)) | m_trim()
+_win_trim_b = box(0.72, 0.08, 0.66, at=( 0.00, -1.03, 3.06)) | m_trim()
+# Simple tide staff gauge board mounted on front-right piling
+_staff = box(0.16, 0.04, 1.80, at=(1.05, 1.11, 0.92)) | mat("staff_white", color=(0.82, 0.80, 0.74), metallic=0.02, roughness=0.72)
+_staff_marks = [
+    box(0.12, 0.02, 0.05, at=(1.05, 1.135, 0.25 + i * 0.22))
+    for i in range(7)
+] | m_pipe()
+hut_cabin = (
+    _cabin | add(_cb_posts) | add(_door) | add(_door_knob)
+    | add(_win_trim_l) | add(_win_trim_r) | add(_win_trim_b)
+    | add(_win_l) | add(_win_r) | add(_win_b)
+    | add(_staff) | add(_staff_marks)
+)
+
+# 4. Pitched corrugated tin roof with gable ends & ridge ventilator
+_gable_poly = [(-0.96, 3.78), (0.96, 3.78), (0.0, 4.38)]
+_gf = extrude2d(_gable_poly, -0.05, 0.05) | rot(90, 0, 0) | move(0.0, 0.59, 0.0) | m_timber()
+_gb = extrude2d(_gable_poly, -0.05, 0.05) | rot(90, 0, 0) | move(0.0, -1.03, 0.0) | m_timber()
+_roof_l = box(1.36, 2.08, 0.06) | rot(0, -30, 0) | move(-0.56, -0.22, 4.08) | m_roof()
+_roof_r = box(1.36, 2.08, 0.06) | rot(0,  30, 0) | move( 0.56, -0.22, 4.08) | m_roof()
+_ridge  = box(0.20, 2.12, 0.08, at=(0.0, -0.22, 4.44)) | m_roof()
+_vent_pipe = cyl(0.12, 0.28, segs=12, z0=4.34, at=(0.0, -0.35, 0.0)) | m_pipe()
+_vent_cap  = cone(0.20, 0.04, 0.14, segs=12, z0=4.58, at=(0.0, -0.35, 0.0)) | m_pipe()
+hut_roof = _gf | add(_gb) | add(_roof_l) | add(_roof_r) | add(_ridge) | add(_vent_pipe) | add(_vent_cap)

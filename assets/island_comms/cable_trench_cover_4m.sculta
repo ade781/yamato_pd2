@@ -1,0 +1,100 @@
+# ==============================================================================
+# 4m Concrete Cable Trench Module with Steel Covers (cable_trench_cover_4m)
+# 4.00m x 1.16m x 0.46m | Z-up, +Y front face, spans X -2.0..+2.0, grounded z=0.0
+# Static assembly
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_d(g) = g | mat("concrete_dark",      color=(0.38, 0.37, 0.34), metallic=0.02, roughness=0.94)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.32, 0.35, 0.38), metallic=0.62, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.68, roughness=0.42)
+def m_cable(g)  = g | mat("cable_jacket_dark",  color=(0.09, 0.09, 0.10), metallic=0.14, roughness=0.64)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+
+# 1. Precast concrete U-channel trench (floor slab + twin walls + exterior buttress ribs)
+_floor = box(4.00, 1.12, 0.10, at=(0.0, 0.0, 0.05)) | bevel("all", 0.012, segs=1) | m_conc()
+_wall_f = box(4.00, 0.16, 0.32, at=(0.0,  0.48, 0.24)) | bevel("all", 0.012, segs=1) | m_conc()
+_wall_b = box(4.00, 0.16, 0.32, at=(0.0, -0.48, 0.24)) | bevel("all", 0.012, segs=1) | m_conc()
+
+_curb_f = box(4.00, 0.18, 0.05, at=(0.0,  0.48, 0.39)) | m_conc_d()
+_curb_b = box(4.00, 0.18, 0.05, at=(0.0, -0.48, 0.39)) | m_conc_d()
+
+# Exterior stiffening ribs along front & back walls
+_ribs_f = [
+    box(0.14, 0.06, 0.30, at=(-1.50 + i * 1.00,  0.56, 0.22)) | bevel("all", 0.01, segs=1) | m_conc_d()
+    for i in range(4)
+]
+_ribs_b = [
+    box(0.14, 0.06, 0.30, at=(-1.50 + i * 1.00, -0.56, 0.22)) | bevel("all", 0.01, segs=1) | m_conc_d()
+    for i in range(4)
+]
+
+# End flange collars at x = +/- 1.94 for modular joining
+_flange_l = box(0.10, 1.20, 0.38, at=(-1.95, 0.0, 0.20)) | bevel("all", 0.012, segs=1) | m_conc_d()
+_flange_r = box(0.10, 1.20, 0.38, at=( 1.95, 0.0, 0.20)) | bevel("all", 0.012, segs=1) | m_conc_d()
+
+# Interior recessed end cutouts visually implied via dark interior floor strip
+_inner_bed = box(3.96, 0.78, 0.02, at=(0.0, 0.0, 0.11)) | m_conc_d()
+
+trench_concrete = (
+    _floor | add(_wall_f) | add(_wall_b) | add(_curb_f) | add(_curb_b)
+    | add(_ribs_f) | add(_ribs_b) | add(_flange_l) | add(_flange_r)
+    | add(_inner_bed) | align_z0(0.0)
+)
+
+# 2. Internal cable racks & 3 thick armored power/comms cables running full length
+_racks = [
+    box(0.05, 0.76, 0.03, at=(-1.40 + i * 0.93, 0.0, 0.135)) | m_iron()
+    for i in range(4)
+]
+_cables = [
+    cyl(0.048, 4.18, segs=12) | rot(0, 90, 0) | move(0.0, cy, 0.195) | m_cable()
+    for cy in [-0.22, 0.0, 0.22]
+]
+_clamps = [
+    box(0.045, 0.66, 0.022, at=(-1.40 + i * 0.93, 0.0, 0.245)) | m_steel()
+    for i in range(4)
+]
+internal_cables = _racks[0] | add(_racks[1:]) | add(_cables) | add(_clamps)
+
+# 3. Four modular heavy steel cover plates with raised anti-slip ribs, lifting hooks & brass bolts
+# One plate (far right, x = +1.47) sits slightly raised/offset to expose cable routing below
+_plate_xs = [-1.47, -0.49, 0.49]
+_plates_closed = [
+    box(0.94, 0.98, 0.048, at=(px, 0.0, 0.422)) | bevel("all", 0.008, segs=1) | m_steel()
+    for px in _plate_xs
+]
+_plate_open = box(0.94, 0.98, 0.048) | bevel("all", 0.008, segs=1) | rot(0, 0, -4) | move(1.47, 0.0, 0.422) | m_steel()
+_treads_open = [
+    box(0.84, 0.028, 0.014, at=(0.0, -0.32 + j * 0.16, 0.028)) | rot(0, 0, -4) | move(1.47, 0.0, 0.422) | m_iron()
+    for j in range(5)
+]
+# Tread bars across the 3 closed plates
+_treads = [
+    box(0.84, 0.028, 0.014, at=(px, -0.32 + j * 0.16, 0.450)) | m_iron()
+    for px in _plate_xs for j in range(5)
+]
+# Edge frame angle irons
+_edge_f = box(3.96, 0.045, 0.052, at=(0.0,  0.46, 0.418)) | m_iron()
+_edge_b = box(3.96, 0.045, 0.052, at=(0.0, -0.46, 0.418)) | m_iron()
+
+# Lifting ring bosses & corner brass bolts
+_lift_bosses = [
+    cyl(0.036, 0.020, segs=10, z0=0.440, at=(px + sx * 0.34, 0.0, 0.0)) | m_iron()
+    for px in _plate_xs for sx in [-1, 1]
+]
+_corner_bolts = [
+    cyl(0.018, 0.022, segs=8, z0=0.442, at=(px + sx * 0.40, sy * 0.40, 0.0)) | m_brass()
+    for px in _plate_xs for sx in [-1, 1] for sy in [-1, 1]
+]
+
+steel_covers = (
+    _plates_closed[0] | add(_plates_closed[1:]) | add(_plate_open) | add(_treads_open)
+    | add(_treads) | add(_edge_f) | add(_edge_b)
+    | add(_lift_bosses) | add(_corner_bolts)
+)
+
+assert grounded(trench_concrete, z=0.0), "cable_trench_cover_4m concrete must rest at z=0.0"
