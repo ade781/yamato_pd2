@@ -1,0 +1,95 @@
+# Wheeled Naval Deck Foam Fire Extinguisher Cart (~0.76m x 0.96m x 1.24m)
+# Grounded at z=0.0, facing +Y
+# Separate wheel nodes: wheel_fl, wheel_fr
+
+fire_red   = (0.68, 0.13, 0.10)
+brass_col  = (0.78, 0.58, 0.24)
+dark_iron  = (0.14, 0.16, 0.18)
+rubber_blk = (0.09, 0.10, 0.11)
+
+# --- Spoked Wheels (radius = 0.28m, center at z = 0.28 -> bottom grounded at z = 0.0) ---
+def _make_wheel(wx) = (torus(0.258, 0.022, segs=28, rings=10) | rot(0, 90, 0) | move(wx, -0.04, 0.28)) | add(torus(0.236, 0.015, segs=28, rings=8) | rot(0, 90, 0) | move(wx, -0.04, 0.28)) | add(cyl(0.042, 0.068, segs=14, axis=x, at=(wx, -0.04, 0.28))) | add([box(0.016, 0.020, 0.455) | rot(a, 0, 0) | move(wx, -0.04, 0.28) for a in [0, 60, 120]])
+
+wheel_fl = _make_wheel(-0.31) | mat("wheel_iron_l", color=dark_iron, metallic=0.72, roughness=0.52)
+wheel_fr = _make_wheel(0.31) | mat("wheel_iron_r", color=dark_iron, metallic=0.72, roughness=0.52)
+
+# --- Tubular Steel Cart Frame & Rear Kick-Legs (feet grounded at z=0.0) ---
+_axle = cyl(0.022, 0.72, segs=14, axis=x, at=(0.0, -0.04, 0.28))
+_frame_ring_lo = torus(0.192, 0.018, segs=24, rings=8) | move(0.0, 0.06, 0.28)
+_frame_ring_hi = torus(0.192, 0.016, segs=24, rings=8) | move(0.0, 0.06, 0.68)
+_strut_l = box(0.030, 0.030, 0.46) | rot(0, 0, 0) | move(-0.19, 0.06, 0.48)
+_strut_r = box(0.030, 0.030, 0.46) | rot(0, 0, 0) | move(0.19, 0.06, 0.48)
+_noz_clip = box(0.065, 0.048, 0.024, at=(0.205, 0.145, 0.68)) | add(box(0.032, 0.032, 0.024, at=(0.205, 0.145, 0.56)))
+# Rear support legs down to z=0.0 so cart stands upright & balanced
+_leg_l = box(0.032, 0.032, 0.29) | rot(-20, 0, 0) | move(-0.18, -0.25, 0.165)
+_leg_r = box(0.032, 0.032, 0.29) | rot(-20, 0, 0) | move(0.18, -0.25, 0.165)
+_foot_l = box(0.075, 0.095, 0.024, at=(-0.18, -0.30, 0.012))
+_foot_r = box(0.075, 0.095, 0.024, at=(0.18, -0.30, 0.012))
+_leg_cross = box(0.38, 0.028, 0.028, at=(0.0, -0.26, 0.12))
+
+# Curved tubular push handle rising rearward (-Y)
+_handle_l = tube([
+    (-0.18, -0.11, 0.28), (-0.18, -0.26, 0.66), (-0.18, -0.44, 0.98)
+], r=0.018, segs=12)
+_handle_r = tube([
+    (0.18, -0.11, 0.28), (0.18, -0.26, 0.66), (0.18, -0.44, 0.98)
+], r=0.018, segs=12)
+_handle_bar = cyl(0.019, 0.42, segs=12, axis=x, at=(0.0, -0.44, 0.98))
+
+cart_frame = (
+    _axle | add(_frame_ring_lo) | add(_frame_ring_hi)
+    | add(_strut_l) | add(_strut_r) | add(_noz_clip)
+    | add(_leg_l) | add(_leg_r) | add(_foot_l) | add(_foot_r) | add(_leg_cross)
+    | add(_handle_l) | add(_handle_r) | add(_handle_bar)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.46)
+)
+
+# --- Main Red Steel Foam Cylinder Tank ---
+_tank_cyl = cyl(0.178, 0.72, segs=28, z0=0.22, at=(0.0, 0.06, 0.0))
+_tank_bot = sphere(0.178, segs=24, rings=12) | scale(1.0, 1.0, 0.42) | move(0.0, 0.06, 0.22)
+_tank_band1 = cyl(0.184, 0.028, segs=28, z0=0.38, at=(0.0, 0.06, 0.0))
+_tank_band2 = cyl(0.184, 0.028, segs=28, z0=0.76, at=(0.0, 0.06, 0.0))
+_hose_hook = box(0.045, 0.075, 0.024, at=(0.0, 0.255, 0.80))
+
+foam_tank = (
+    _tank_cyl | add(_tank_bot) | add(_tank_band1) | add(_tank_band2) | add(_hose_hook)
+    | mat("fire_red", color=fire_red, metallic=0.34, roughness=0.42)
+)
+
+# --- Brass Pressure Dome, Valves, Gauge & Nozzle ---
+_dome_flange = cyl(0.192, 0.036, segs=28, z0=0.92, at=(0.0, 0.06, 0.0))
+_dome_top = sphere(0.178, segs=24, rings=16) | scale(1.0, 1.0, 0.65) | move(0.0, 0.06, 0.945)
+_valve_stem = cyl(0.036, 0.11, segs=16, z0=1.03, at=(0.0, 0.06, 0.0))
+_valve_tee = cyl(0.028, 0.14, segs=14, axis=x, at=(0.0, 0.06, 1.11))
+_cap_ring = torus(0.048, 0.011, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 0.06, 1.185)
+_gauge_stem = cyl(0.014, 0.050, segs=12, axis=y, at=(0.0, 0.22, 0.99))
+_gauge_dial = cyl(0.040, 0.024, segs=16, axis=y, at=(0.0, 0.25, 0.99))
+_axle_nuts = [
+    cyl(0.026, 0.024, segs=6, axis=x, at=(sx * 0.355, -0.04, 0.28))
+    for sx in [-1, 1]
+]
+# Brass applicator nozzle clipped on side (+X)
+_noz_body = cyl(0.022, 0.09, segs=14, z0=0.52, at=(0.22, 0.145, 0.0))
+_noz_cone = cone(0.024, 0.012, 0.20, segs=14) | move(0.22, 0.145, 0.70)
+
+brass_dome = (
+    _dome_flange | add(_dome_top) | add(_valve_stem) | add(_valve_tee)
+    | add(_cap_ring) | add(_gauge_stem) | add(_gauge_dial)
+    | add(_axle_nuts) | add(_noz_body) | add(_noz_cone)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# --- Coiled Rubber Discharge Hose hanging on +Y front hook ---
+_coil1 = torus(0.115, 0.018, segs=22, rings=8) | rot(90, 0, 0) | move(0.0, 0.268, 0.68)
+_coil2 = torus(0.105, 0.018, segs=22, rings=8) | rot(90, 0, 0) | move(0.0, 0.296, 0.675)
+_hose_feed = tube([
+    (0.065, 0.06, 1.11), (0.16, 0.18, 1.04), (0.12, 0.27, 0.76)
+], r=0.016, segs=10)
+discharge_hose = (
+    _coil1 | add(_coil2) | add(_hose_feed)
+    | mat("rubber_hose", color=rubber_blk, metallic=0.06, roughness=0.86)
+)
+
+assert grounded(wheel_fl, z=0.0), "left wheel must sit on z=0"
+assert grounded(wheel_fr, z=0.0), "right wheel must sit on z=0"
+assert grounded(cart_frame, z=0.0), "cart rear feet must sit on z=0"

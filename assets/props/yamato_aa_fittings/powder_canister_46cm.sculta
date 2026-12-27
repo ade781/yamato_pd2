@@ -1,0 +1,110 @@
+# WWII IJN Pair of 46cm Silk Powder Charge Storage Canisters on Timber Chocks
+# (~1.36m x 1.44m x 0.68m), grounded at z=0.0, clamp lids facing +Y
+
+wood_col   = (0.43, 0.32, 0.19)
+steel_col  = (0.28, 0.32, 0.35)
+brass_col  = (0.78, 0.58, 0.24)
+bronze_col = (0.64, 0.48, 0.22)
+iron_col   = (0.14, 0.16, 0.18)
+red_col    = (0.68, 0.16, 0.12)
+
+_cxs = [-0.34, 0.34]
+_cz  = 0.37
+
+# --- Heavy Timber Chock Cradles (grounded at z=0.0) ---
+# Two cross sleeper beams along X at y=-0.42 and y=+0.42
+_sleepers = [
+    box(1.30, 0.16, 0.125, at=(0.0, sy, 0.0625)) | bevel(sharp, 0.008, segs=1)
+    for sy in [-0.42, 0.42]
+]
+# Longitudinal tie rails joining the sleepers underneath
+_ties = [
+    box(0.11, 1.00, 0.075, at=(tx, 0.0, 0.0375)) | bevel(sharp, 0.006, segs=1)
+    for tx in [-0.48, 0.0, 0.48]
+]
+# Shaped wedge blocks flanking each canister bottom curve on each sleeper
+_wedges = [
+    box(0.10, 0.155, 0.13, at=(cx + sx * 0.22, sy, 0.165)) | bevel(top_rim, 0.012, segs=1)
+    for cx in _cxs for sx in [-1, 1] for sy in [-0.42, 0.42]
+]
+timber_chocks = add(_sleepers) | add(_ties) | add(_wedges) | mat("wood_timber", color=wood_col, metallic=0.04, roughness=0.82)
+
+# --- 46cm Ribbed Powder Canister Body Profile (length 1.36m along Y, r=0.25m) ---
+_body_prof = [
+    (0.0, -0.68), (0.242, -0.68), (0.264, -0.66), (0.264, -0.61),
+    (0.248, -0.595), (0.248, -0.45), (0.262, -0.44), (0.262, -0.40),
+    (0.248, -0.39), (0.248, -0.18), (0.262, -0.17), (0.262, -0.13),
+    (0.248, -0.12), (0.248, 0.12), (0.262, 0.13), (0.262, 0.17),
+    (0.248, 0.18), (0.248, 0.39), (0.262, 0.40), (0.262, 0.44),
+    (0.248, 0.45), (0.248, 0.595), (0.264, 0.61), (0.264, 0.66),
+    (0.242, 0.68), (0.0, 0.68)
+]
+_can_unit = revolve(_body_prof, segs=36) | rot(90, 0, 0) | smooth(45)
+
+# Left canister: heavy brass/bronze body; Right canister: naval steel body
+canister_brass_body = _can_unit | move(_cxs[0], 0.0, _cz) | mat("naval_brass_aged", color=bronze_col, metallic=0.82, roughness=0.34)
+canister_steel_body = _can_unit | move(_cxs[1], 0.0, _cz) | mat("kure_naval_grey", color=steel_col, metallic=0.64, roughness=0.46)
+
+# --- Raised Reinforcing Hoops / Clamp Bands ---
+# Slightly wider & taller than body ribs so hoops cleanly wrap with zero z-fighting
+_hoop_prof = pipe(0.268, 0.250, 0.048, segs=36) | move(0.0, 0.0, -0.024) | rot(90, 0, 0) | smooth(40)
+_hoop_ys = [-0.42, -0.15, 0.15, 0.42]
+_hoops_l = [_hoop_prof | move(_cxs[0], hy, _cz) for hy in _hoop_ys]
+_hoops_r = [_hoop_prof | move(_cxs[1], hy, _cz) for hy in _hoop_ys]
+hoops_steel = add(_hoops_l) | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.44)
+hoops_brass = add(_hoops_r) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# --- Heavy Clamp Lids (+Y front face) & Rear Caps (-Y face) ---
+_lid_prof = [
+    (0.0, 0.0), (0.270, 0.0), (0.270, 0.048), (0.248, 0.068),
+    (0.185, 0.072), (0.165, 0.088), (0.0, 0.090)
+]
+_lid_unit = revolve(_lid_prof, segs=32) | rot(-90, 0, 0) | smooth(40)
+_rear_unit = revolve([
+    (0.0, 0.0), (0.266, 0.0), (0.266, 0.030), (0.215, 0.052), (0.0, 0.054)
+], segs=32) | rot(90, 0, 0) | smooth(40)
+_lids = [_lid_unit | move(cx, 0.665, _cz) for cx in _cxs]
+_rears = [_rear_unit | move(cx, -0.665, _cz) for cx in _cxs]
+
+# 4 radial clamp dog levers on each front lid
+_clamp_dogs = [
+    box(0.042, 0.068, 0.032, at=(cx + dx, 0.692, _cz + dz))
+    for cx in _cxs for (dx, dz) in [(0.26, 0.0), (-0.26, 0.0), (0.0, 0.26), (0.0, -0.26)]
+]
+# Central T-handle lock bar on each front lid
+_tbars = [
+    cyl(0.022, 0.055, segs=12, axis=y, at=(cx, 0.768, _cz))
+    for cx in _cxs
+] + [
+    box(0.19, 0.024, 0.024, at=(cx, 0.790, _cz)) | bevel(sharp, 0.004, segs=1)
+    for cx in _cxs
+]
+clamp_lids_brass = add(_lids) | add(_rears) | add(_clamp_dogs) | add(_tbars) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# --- Heavy Top & Side Carrying Handles ---
+_handles = [
+    tube([
+        (cx - 0.09, -0.28, _cz + 0.25),
+        (cx - 0.09, -0.28, _cz + 0.305),
+        (cx + 0.09, -0.28, _cz + 0.305),
+        (cx + 0.09, -0.28, _cz + 0.25)
+    ], r=0.012, segs=10)
+    for cx in _cxs
+] + [
+    tube([
+        (cx - 0.09, 0.28, _cz + 0.25),
+        (cx - 0.09, 0.28, _cz + 0.305),
+        (cx + 0.09, 0.28, _cz + 0.305),
+        (cx + 0.09, 0.28, _cz + 0.25)
+    ], r=0.012, segs=10)
+    for cx in _cxs
+]
+canister_handles = add(_handles) | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.44)
+
+# --- Red Propellant Hazard Stencil Bands Near Front Lids ---
+_red_ring = pipe(0.256, 0.249, 0.048, segs=36) | move(0.0, 0.0, -0.024) | rot(90, 0, 0) | smooth(40)
+hazard_bands = add([
+    _red_ring | move(cx, 0.525, _cz) for cx in _cxs
+]) | mat("danger_red", color=red_col, metallic=0.10, roughness=0.58)
+
+assert grounded(timber_chocks, z=0.0), "powder canister chocks must sit on z=0"

@@ -1,0 +1,130 @@
+# Naval Damage Control Shoring Timber Rack (~2.60m x 0.96m x 1.18m)
+# Grounded at z=0.0, +Y forward (loading access side facing -Y)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+timber_col = (0.48, 0.34, 0.20)
+teak_col   = (0.58, 0.43, 0.26)
+canvas_col = (0.64, 0.59, 0.48)
+brass_col  = (0.76, 0.58, 0.25)
+
+# Base bolted steel skids (2 longitudinal runners along X + 3 cross bearers)
+_rail_f = box(2.58, 0.09, 0.06, at=(0.0, -0.38, 0.03)) | bevel(sharp, 0.006, segs=1)
+_rail_b = box(2.58, 0.09, 0.06, at=(0.0,  0.38, 0.03)) | bevel(sharp, 0.006, segs=1)
+_cross_x = [-1.12, 0.0, 1.12]
+_cross_bearers = [box(0.11, 0.86, 0.08, at=(cx, 0.0, 0.04)) for cx in _cross_x]
+_foot_pads = [
+    box(0.16, 0.16, 0.024, at=(cx, sy * 0.38, 0.012))
+    for cx in _cross_x for sy in [-1, 1]
+]
+_deck_bolts = [
+    cyl(0.016, 0.024, segs=6, z0=0.020, at=(cx + dx, sy * 0.38 + dy, 0.0))
+    for cx in _cross_x for sy in [-1, 1] for dx in [-0.045, 0.045] for dy in [-0.045, 0.045]
+]
+
+# Vertical steel stanchion frames at x = -1.12, 0.0, +1.12
+_posts_f = [box(0.065, 0.065, 1.06, at=(cx, -0.36, 0.59)) for cx in _cross_x]
+_posts_b = [box(0.065, 0.065, 1.12, at=(cx,  0.36, 0.62)) for cx in _cross_x]
+_mid_shelves = [box(0.08, 0.78, 0.048, at=(cx, 0.0, 0.375)) for cx in _cross_x]
+_top_shelves = [box(0.08, 0.78, 0.048, at=(cx, 0.0, 0.715)) for cx in _cross_x]
+_tie_top_b = box(2.38, 0.055, 0.055, at=(0.0, 0.36, 1.15))
+_tie_mid_b = box(2.38, 0.050, 0.045, at=(0.0, 0.36, 0.715))
+_tie_bot_b = box(2.38, 0.050, 0.045, at=(0.0, 0.36, 0.375))
+_tie_front_lip = box(2.38, 0.032, 0.055, at=(0.0, -0.375, 0.105))
+_tie_mid_lip = box(2.38, 0.032, 0.045, at=(0.0, -0.375, 0.405))
+_tie_top_lip = box(2.38, 0.032, 0.045, at=(0.0, -0.375, 0.745))
+_gussets = [
+    box(0.05, 0.12, 0.14, at=(cx, sy * 0.28, 0.13))
+    for cx in _cross_x for sy in [-1, 1]
+]
+_top_tray = box(2.34, 0.74, 0.028, at=(0.0, 0.0, 0.752))
+_top_rim_l = box(0.036, 0.76, 0.12, at=(-1.17, 0.0, 0.81))
+_top_rim_r = box(0.036, 0.76, 0.12, at=( 1.17, 0.0, 0.81))
+_top_rim_f = box(2.36, 0.032, 0.08, at=(0.0, -0.365, 0.79))
+_top_rim_b = box(2.36, 0.032, 0.12, at=(0.0,  0.365, 0.81))
+
+rack_frame = (
+    _rail_f | add(_rail_b) | add(_cross_bearers) | add(_foot_pads) | add(_deck_bolts)
+    | add(_posts_f) | add(_posts_b) | add(_mid_shelves) | add(_top_shelves)
+    | add(_tie_top_b) | add(_tie_mid_b) | add(_tie_bot_b)
+    | add(_tie_front_lip) | add(_tie_mid_lip) | add(_tie_top_lip)
+    | add(_gussets) | add(_top_tray) | add(_top_rim_l) | add(_top_rim_r)
+    | add(_top_rim_f) | add(_top_rim_b)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+)
+
+# Bottom tier heavy shoring timbers (resting at z=0.08 on cross bearers)
+_bot_timbers = [
+    box(2.48, 0.19, 0.19, at=(0.0, py, 0.175)) | bevel(sharp, 0.012, segs=1)
+    for py in [-0.215, 0.0, 0.215]
+]
+# Middle tier medium shoring timbers (resting at z=0.399 on mid shelf)
+_mid_timbers = [
+    box(2.40, 0.165, 0.165, at=(0.02, py, 0.482)) | bevel(sharp, 0.010, segs=1)
+    for py in [-0.20, 0.0, 0.20]
+]
+# Extra shorter shoring poles on top tray (back half)
+_top_poles = [
+    box(1.12, 0.11, 0.11, at=(-0.50, 0.16, 0.822)) | bevel(sharp, 0.008, segs=1),
+    box(1.12, 0.11, 0.11, at=(-0.50, 0.02, 0.822)) | bevel(sharp, 0.008, segs=1),
+    box(0.98, 0.10, 0.10, at=( 0.56, 0.18, 0.817)) | bevel(sharp, 0.008, segs=1),
+]
+shoring_timbers = (
+    _bot_timbers[0] | add(_bot_timbers[1:]) | add(_mid_timbers) | add(_top_poles)
+    | mat("wood_timber", color=timber_col, metallic=0.0, roughness=0.80)
+)
+
+# Triangular wooden damage-control wedges seated neatly on top tray (front & right)
+def make_wedge(wx, wy, wz, wlen, wwid, wh) = (
+    extrude2d([
+        (-wlen * 0.5, 0.0), (wlen * 0.5, 0.0), (wlen * 0.5, wh)
+    ], -wwid * 0.5, wwid * 0.5) | rot(90, 0, 0) | move(wx, wy, wz)
+)
+
+_wedges = [
+    make_wedge(-0.82, -0.18, 0.766, 0.34, 0.14, 0.12),
+    make_wedge(-0.42, -0.18, 0.766, 0.34, 0.14, 0.12),
+    make_wedge( 0.00, -0.18, 0.766, 0.30, 0.12, 0.11),
+    make_wedge( 0.38, -0.18, 0.766, 0.32, 0.13, 0.11),
+    make_wedge( 0.76, -0.18, 0.766, 0.32, 0.13, 0.11),
+    make_wedge( 0.58,  0.00, 0.766, 0.28, 0.11, 0.10),
+]
+timber_wedges = _wedges[0] | add(_wedges[1:]) | mat("teak_deck_wood", color=teak_col, metallic=0.0, roughness=0.72)
+
+# Canvas lashing straps securing lower & middle timber tiers
+def make_strap(sx, z_bot, z_top, y_half) = (
+    box(0.055, 0.016, z_top - z_bot, at=(sx, -y_half, (z_bot + z_top) * 0.5))
+    | add(box(0.055, 0.016, z_top - z_bot, at=(sx,  y_half, (z_bot + z_top) * 0.5)))
+    | add(box(0.055, y_half * 2.0 + 0.016, 0.016, at=(sx, 0.0, z_top)))
+)
+
+_straps = [
+    make_strap(-0.62, 0.08, 0.278, 0.32),
+    make_strap( 0.62, 0.08, 0.278, 0.32),
+    make_strap(-0.62, 0.40, 0.573, 0.295),
+    make_strap( 0.62, 0.40, 0.573, 0.295),
+]
+lashing_straps = _straps[0] | add(_straps[1:]) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+
+# Brass buckles & corner retainer pins
+_buckles = [
+    box(0.072, 0.024, 0.044, at=(sx, -0.332, 0.18))
+    for sx in [-0.62, 0.62]
+] + [
+    box(0.072, 0.024, 0.044, at=(sx, -0.307, 0.49))
+    for sx in [-0.62, 0.62]
+]
+strap_buckles = _buckles[0] | add(_buckles[1:]) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# Dark iron end plates / lifting lugs on outer posts
+_lugs = [
+    cyl(0.032, 0.022, segs=12, axis=x, at=(sx * 1.16, 0.36, 1.15))
+    for sx in [-1, 1]
+] + [
+    box(0.08, 0.08, 0.025, at=(sx * 1.12, -0.36, 1.125))
+    for sx in [-1, 1]
+]
+iron_fittings = _lugs[0] | add(_lugs[1:]) | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.46)
+
+assert grounded(rack_frame, z=0.0), "rack_frame must sit on z=0.0"

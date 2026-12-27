@@ -128,3 +128,43 @@
 | Fase 3 | `assets/props/yamato_optics/nav_light_stbd_box.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Lampu navigasi kanan hijau Fresnel, grounding `z=0.0` |
 | Fase 3 | `assets/props/yamato_optics/masthead_range_light.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Lampu putih steaming puncak tiang ber-visor, grounding `z=0.0` |
 | Fase 3 | `assets/props/yamato_optics/steam_whistle_horn_twin.sculta` | `WT=ok NM=0 B=0` | 3 | `valve_lever` | Peluit uap kuningan kembar + tuas katup, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_25mm_single_mount.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_mount`, `gun_cradle`, `gun_barrel` | Meriam AA 25 mm Type 96 laras tunggal, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_25mm_twin_mount.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_mount`, `gun_cradle`, `gun_barrel_l`, `gun_barrel_r` | Meriam AA 25 mm Type 96 laras ganda, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_25mm_triple_shielded.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_mount`, `gun_cradle`, `gun_barrel_l`, `gun_barrel_c`, `gun_barrel_r` | Meriam AA 25 mm Type 96 triple berperisai, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/mg_13mm_twin_mount.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_mount`, `gun_cradle`, `gun_barrel_l`, `gun_barrel_r` | Senapan mesin berat 13.2 mm Type 93 ganda, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/mg_13mm_single_pedestal.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_mount`, `gun_cradle`, `gun_barrel` | Senapan mesin 13.2 mm tunggal pedestal, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_depth_charge_mortar.sculta` | `WT=ok NM=0 B=0` | 5 | `gun_yaw` | Mortir pelempar bom laut Y-gun, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/rocket_launcher_12cm_aa.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_mount`, `gun_cradle` | Peluncur roket AA 12 cm 28-tabung, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_sight_ring_type95.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_mount` | Pembidik cincin jaring AA Type 95, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_shell_loader_tray.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Baki pengisi klip 25 mm + 4 kotak klip, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_spent_brass_bin.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Bak selongsong kuningan bekas AA, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ready_locker_25mm.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Loker siap pakai amunisi 25 mm, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ready_locker_127mm.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Loker amunisi 127 mm pintu ganda, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ready_locker_155mm.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Kabinet peluru siap pakai 155 mm lapis baja, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ready_locker_13mm.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Peti amunisi 13.2 mm tahan percikan, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ammo_crate_25mm_clip.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tumpukan 2 peti klip AA 25 mm, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ammo_crate_127mm_pair.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Sepasang peti amunisi 127 mm di palet, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/ammo_drum_rack_twin.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Rak baja 6 drum magasin AA 2-tingkat, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/powder_canister_46cm.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Sepasang tabung mesiu 46 cm di chock kayu, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/shell_cart_127mm_hand.sculta` | `WT=ok NM=0 B=0` | 11 | `wheel_fl`, `wheel_fr` | Troli tangan 2 peluru AA 127 mm, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/shell_cart_155mm_rail.sculta` | `WT=ok NM=0 B=0` | 13 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Troli rel 4-roda 2 peluru AP 155 mm, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/hose_reel_station.sculta` | `WT=ok NM=0 B=0` | 6 | `winch_drum` | Stasiun gulungan selang pemadam dek, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/hydrant_twin_valve.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Hidran kebakaran dek merah katup kembar, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/foam_extinguisher_cart.sculta` | `WT=ok NM=0 B=0` | 6 | `wheel_fl`, `wheel_fr` | Troli tabung pemadam busa merah & kubah kuningan, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/fire_axe_locker.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Loker kapak & alat pemadam kebakaran merah, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/sand_bucket_rack_4.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rak dek 4 ember pasir pemadam merah, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/damage_control_timber_rack.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Rak balok kayu shoring damage control, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/canvas_patch_roll_box.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Peti gulungan tambalan kanvas terbuka, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/emergency_pump_portable.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Pompa salvage darurat portabel ber-skid, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/smoke_generator_stern.sculta` | `WT=ok NM=0 B=0` | 7 | `valve_wheel` | Generator tabir asap buritan + nosel, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/lifeline_stanchion_section.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Modul pagar lifeline dek 4 m (4 tiang), grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_tub_circular_25mm.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tub meriam AA 25 mm bundar berjeruji, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/aa_tub_octagonal_shield.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tub meriam AA oktagonal lapis baja + tangga, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/splinter_shield_curved_4m.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Dinding perisai serpihan lengkung 4 m, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/splinter_shield_straight_3m.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Dinding perisai serpihan lurus 3 m berpaku, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/deck_stairs_inclined_4m.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tangga companionway dek miring 4 m, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/deck_ladder_vertical_3m.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tangga vertikal bulkhead 3 m + sangkar pengaman, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/catwalk_grating_module_4m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul catwalk dek 4 m berjeruji + pagar, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/watertight_door_bulkhead.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pintu kedap air bulkhead lapis baja + roda, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/blast_screen_vented.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Layar pelindung ledak ber-louver 2.4 m, grounding `z=0.0` |
+| Fase 4 | `assets/props/yamato_aa_fittings/deck_scupper_drain_pair.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Sepasang kotak scupper drainase tepi dek, grounding `z=0.0` |

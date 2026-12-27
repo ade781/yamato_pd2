@@ -1,0 +1,121 @@
+# Naval Deck Firefighting Hose Reel Station (~1.16m x 0.72m x 1.30m)
+# Grounded at z=0.0, facing +Y
+# Animation node: winch_drum
+
+steel_grey  = (0.31, 0.35, 0.38)
+fire_red    = (0.68, 0.14, 0.11)
+dark_iron   = (0.14, 0.16, 0.18)
+canvas_col  = (0.66, 0.58, 0.44)
+brass_col   = (0.78, 0.58, 0.24)
+
+# --- A-Frame Steel Stand (grounded at z=0.0) ---
+_base_l = box(0.11, 0.68, 0.036, at=(-0.42, 0.0, 0.018))
+_base_r = box(0.11, 0.68, 0.036, at=(0.42, 0.0, 0.018))
+_cross_f = box(0.92, 0.06, 0.036, at=(0.0, 0.27, 0.018))
+_cross_b = box(0.92, 0.06, 0.036, at=(0.0, -0.27, 0.018))
+_cross_m = box(0.84, 0.055, 0.030, at=(0.0, 0.0, 0.015))
+_bolt_pts = [(-0.42, -0.29), (-0.42, 0.29), (0.42, -0.29), (0.42, 0.29)]
+_bolts = [cyl(0.016, 0.022, segs=6, z0=0.030, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+
+# Angled A-frame legs (rotate at origin first, then move)
+_leg_lf = box(0.048, 0.048, 0.90) | rot(16, 0, 0) | move(-0.42, 0.135, 0.45)
+_leg_lb = box(0.048, 0.048, 0.90) | rot(-16, 0, 0) | move(-0.42, -0.135, 0.45)
+_leg_rf = box(0.048, 0.048, 0.90) | rot(16, 0, 0) | move(0.42, 0.135, 0.45)
+_leg_rb = box(0.048, 0.048, 0.90) | rot(-16, 0, 0) | move(0.42, -0.135, 0.45)
+
+# Side horizontal gusset braces
+_brace_l = box(0.042, 0.36, 0.042, at=(-0.42, 0.0, 0.36))
+_brace_r = box(0.042, 0.36, 0.042, at=(0.42, 0.0, 0.36))
+_rear_bar = box(0.86, 0.038, 0.038, at=(0.0, -0.16, 0.36))
+
+# Top bearing blocks at axle height z=0.86
+_cap_l = box(0.08, 0.13, 0.095, at=(-0.42, 0.0, 0.86))
+_cap_r = box(0.08, 0.13, 0.095, at=(0.42, 0.0, 0.86))
+_bearing_l = cyl(0.042, 0.095, segs=14, axis=x, at=(-0.42, 0.0, 0.86))
+_bearing_r = cyl(0.042, 0.095, segs=14, axis=x, at=(0.42, 0.0, 0.86))
+
+# Nozzle cradle bracket on +X A-frame front leg
+_cradle_u = box(0.11, 0.05, 0.022, at=(0.48, 0.14, 0.56))
+_cradle_d = box(0.11, 0.05, 0.022, at=(0.48, 0.14, 0.40))
+_cradle_back = box(0.022, 0.05, 0.19, at=(0.445, 0.14, 0.48))
+
+stand_frame = (
+    _base_l | add(_base_r) | add(_cross_f) | add(_cross_b) | add(_cross_m)
+    | add(_bolts) | add(_leg_lf) | add(_leg_lb) | add(_leg_rf) | add(_leg_rb)
+    | add(_brace_l) | add(_brace_r) | add(_rear_bar)
+    | add(_cap_l) | add(_cap_r) | add(_bearing_l) | add(_bearing_r)
+    | add(_cradle_u) | add(_cradle_d) | add(_cradle_back)
+    | mat("kure_naval_grey", color=steel_grey, metallic=0.62, roughness=0.52)
+)
+
+# --- Animation Node: winch_drum (ribbed canvas hose reel + drum flanges + crank) ---
+_axle = cyl(0.026, 0.98, segs=14, axis=x, at=(0.0, 0.0, 0.86))
+_core = cyl(0.175, 0.58, segs=20, axis=x, at=(0.0, 0.0, 0.86))
+
+_flange_l = cyl(0.37, 0.026, segs=28, axis=x, at=(-0.29, 0.0, 0.86))
+_flange_r = cyl(0.37, 0.026, segs=28, axis=x, at=(0.29, 0.0, 0.86))
+_rim_l = torus(0.37, 0.016, segs=28, rings=10) | rot(0, 90, 0) | move(-0.29, 0.0, 0.86)
+_rim_r = torus(0.37, 0.016, segs=28, rings=10) | rot(0, 90, 0) | move(0.29, 0.0, 0.86)
+
+# Radial reinforcing ribs on both outer flange faces
+_flange_ribs = [
+    box(0.016, 0.66, 0.028) | rot(a, 0, 0) | move(sx * 0.305, 0.0, 0.86)
+    for sx in [-1, 1] for a in [0, 60, 120]
+]
+# Side hand crank on +X side
+_crank_arm = box(0.022, 0.032, 0.24) | move(0.50, 0.0, 0.96)
+_crank_grip = cyl(0.018, 0.13, segs=12, axis=x, at=(0.56, 0.0, 1.06))
+
+_drum_steel = (
+    _flange_l | add(_flange_r) | add(_rim_l) | add(_rim_r)
+    | add(_flange_ribs) | add(_core) | add(_crank_arm)
+)
+# Build hose coils wrapped around drum core
+_hose_coils = [
+    torus(0.275, 0.034, segs=24, rings=10) | rot(0, 90, 0) | move(-0.23 + i * 0.0575, 0.0, 0.86)
+    for i in range(9)
+]
+_hose_outer = [
+    torus(0.322, 0.032, segs=24, rings=10) | rot(0, 90, 0) | move(-0.17 + i * 0.056, 0.0, 0.86)
+    for i in range(7)
+]
+_hose_all = union(_hose_coils) | add(_hose_outer)
+
+winch_drum = _drum_steel | mat("fire_red", color=fire_red, metallic=0.35, roughness=0.46)
+hose_canvas = _hose_all | mat("blast_bag_canvas", color=canvas_col, metallic=0.05, roughness=0.88)
+reel_axle = _axle | add(_crank_grip) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.44)
+
+# --- Red Hydrant Valve Standpipe on -X rear corner ---
+_pipe_flange = cyl(0.088, 0.030, segs=16, z0=0.030, at=(-0.42, -0.22, 0.0))
+_pipe_body = cyl(0.044, 0.44, segs=16, z0=0.055, at=(-0.42, -0.22, 0.0))
+_pipe_tee = cyl(0.058, 0.11, segs=16, z0=0.44, at=(-0.42, -0.22, 0.0))
+_valve_neck = cyl(0.038, 0.12, segs=14, axis=y, at=(-0.42, -0.15, 0.495))
+_wheel_rim = torus(0.082, 0.011, segs=20, rings=8) | rot(90, 0, 0) | move(-0.42, -0.055, 0.495)
+_wheel_hub = cyl(0.020, 0.028, segs=10, axis=y, at=(-0.42, -0.055, 0.495))
+_wheel_spokes = [
+    box(0.012, 0.010, 0.155) | rot(0, a, 0) | move(-0.42, -0.055, 0.495)
+    for a in [0, 60, 120]
+]
+hydrant_valve = (
+    _pipe_flange | add(_pipe_body) | add(_pipe_tee)
+    | add(_wheel_rim) | add(_wheel_spokes)
+    | mat("fire_red_valve", color=fire_red, metallic=0.38, roughness=0.44)
+)
+
+# --- Brass Hose Nozzle, Coupling & Valve Trim ---
+_noz_base = cyl(0.034, 0.055, segs=16, z0=0.32, at=(0.515, 0.14, 0.0))
+_noz_ring = cyl(0.042, 0.020, segs=14, z0=0.365, at=(0.515, 0.14, 0.0))
+_noz_cone = cone(0.030, 0.014, 0.28, segs=16) | move(0.515, 0.14, 0.525)
+_noz_tip = cyl(0.019, 0.032, segs=14, z0=0.66, at=(0.515, 0.14, 0.0))
+_hose_coup = cyl(0.040, 0.065, segs=14, axis=y, at=(0.0, 0.355, 0.86))
+_valve_brass = (
+    _valve_neck | add(_wheel_hub)
+    | add(cyl(0.022, 0.070, segs=12, axis=y, at=(-0.42, -0.09, 0.495)))
+)
+brass_fittings = (
+    _noz_base | add(_noz_ring) | add(_noz_cone) | add(_noz_tip)
+    | add(_hose_coup) | add(_valve_brass)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+)
+
+assert grounded(stand_frame, z=0.0), "hose reel station must sit on z=0"

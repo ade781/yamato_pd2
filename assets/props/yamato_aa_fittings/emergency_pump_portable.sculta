@@ -1,0 +1,100 @@
+# Portable Naval Gasoline/Diesel Salvage Pump on Tubular Skid Frame
+# Grounded at z=0.0, +Y forward (pump volute intake facing +Y)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+boot_dark  = (0.09, 0.10, 0.12)
+oxide_red  = (0.52, 0.16, 0.13)
+brass_col  = (0.76, 0.58, 0.25)
+
+# Tubular steel skid frame (grounded at z=0.0: tube radius 0.022 -> center at z=0.022)
+_skid_l = tube([(-0.30, -0.58, 0.09), (-0.30, -0.48, 0.022), (-0.30, 0.48, 0.022), (-0.30, 0.58, 0.09)], r=0.022, segs=12)
+_skid_r = tube([( 0.30, -0.58, 0.09), ( 0.30, -0.48, 0.022), ( 0.30, 0.48, 0.022), ( 0.30, 0.58, 0.09)], r=0.022, segs=12)
+_cross_tubes = [
+    cyl(0.020, 0.62, segs=12, axis=x, at=(0.0, cy, 0.022))
+    for cy in [-0.42, 0.0, 0.42]
+]
+# Protective roll-cage side guard hoops + top lifting bail bar
+_hoop_l = tube([(-0.30, -0.46, 0.04), (-0.30, -0.46, 0.62), (-0.30, 0.38, 0.62), (-0.30, 0.38, 0.04)], r=0.018, segs=12)
+_hoop_r = tube([( 0.30, -0.46, 0.04), ( 0.30, -0.46, 0.62), ( 0.30, 0.38, 0.62), ( 0.30, 0.38, 0.04)], r=0.018, segs=12)
+_top_cross_f = cyl(0.018, 0.62, segs=12, axis=x, at=(0.0,  0.38, 0.62))
+_top_cross_b = cyl(0.018, 0.62, segs=12, axis=x, at=(0.0, -0.46, 0.62))
+_lift_bar = tube([(-0.18, -0.04, 0.62), (-0.18, -0.04, 0.72), (0.18, -0.04, 0.72), (0.18, -0.04, 0.62)], r=0.015, segs=10)
+_base_plate = box(0.58, 0.88, 0.028, at=(0.0, -0.02, 0.056))
+_rubber_feet = [
+    cyl(0.028, 0.022, segs=12, z0=0.0, at=(sx * 0.30, sy * 0.40, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+skid_frame = (
+    _skid_l | add(_skid_r) | add(_cross_tubes)
+    | add(_hoop_l) | add(_hoop_r) | add(_top_cross_f) | add(_top_cross_b)
+    | add(_lift_bar) | add(_base_plate) | add(_rubber_feet)
+    | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.46)
+)
+
+# Engine block (air-cooled naval diesel/gasoline engine at y = -0.14)
+_crankcase = box(0.32, 0.36, 0.24, at=(0.0, -0.14, 0.19)) | bevel(sharp, 0.018, segs=1)
+_cyl_block = box(0.24, 0.26, 0.20, at=(0.0, -0.14, 0.37)) | bevel(sharp, 0.012, segs=1)
+_fins = [box(0.285, 0.30, 0.012, at=(0.0, -0.14, fz)) for fz in [0.30, 0.335, 0.37, 0.405, 0.44]]
+_cyl_head = box(0.26, 0.28, 0.06, at=(0.0, -0.14, 0.48)) | bevel(sharp, 0.010, segs=1)
+_flywheel = cyl(0.16, 0.09, segs=20, axis=x, at=(-0.20, -0.14, 0.26))
+_starter_boss = cyl(0.065, 0.05, segs=14, axis=x, at=(-0.25, -0.14, 0.26))
+engine_block = (
+    _crankcase | add(_cyl_block) | add(_fins) | add(_cyl_head) | add(_flywheel) | add(_starter_boss)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.70, roughness=0.44)
+)
+
+# Centrifugal pump volute housing bolted to front (+Y) of engine
+_volute_main = cyl(0.17, 0.16, segs=22, axis=y, at=(0.0, 0.22, 0.26))
+_volute_neck = cyl(0.075, 0.18, segs=16, axis=y, at=(0.0, 0.09, 0.26))
+_volute_foot = box(0.22, 0.18, 0.10, at=(0.0, 0.22, 0.115))
+_volute_ribs = [
+    box(0.025, 0.17, 0.04, at=(0.0, 0.22, 0.26)) | rot(0, a, 0) | move(0.0, 0.0, 0.0)
+    for a in [0, 90]
+]
+pump_housing = (
+    _volute_main | add(_volute_neck) | add(_volute_foot)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.64, roughness=0.48)
+)
+
+# Fuel tank mounted above rear half of engine (red oxide hazard paint)
+_tank_main = box(0.36, 0.30, 0.13, at=(0.0, -0.18, 0.56)) | bevel(sharp, 0.024, segs=2)
+_tank_straps = [box(0.38, 0.028, 0.145, at=(sx * 0.0, sy, 0.56)) for sx in [0] for sy in [-0.26, -0.10]]
+fuel_tank = _tank_main | mat("hull_oxide_red", color=oxide_red, metallic=0.42, roughness=0.52)
+
+# Exhaust manifold, cylindrical muffler & upturned pipe on right (+X) side
+_exhaust_pipe = tube([(0.13, -0.14, 0.41), (0.24, -0.14, 0.41), (0.24, -0.14, 0.50)], r=0.022, segs=10)
+_muffler = cyl(0.056, 0.24, segs=16, axis=y, at=(0.24, -0.18, 0.44))
+_exhaust_tip = cyl(0.022, 0.10, segs=10, z0=0.46, at=(0.24, -0.28, 0.0))
+exhaust_assy = (
+    _exhaust_pipe | add(_muffler) | add(_exhaust_tip)
+    | mat("boot_topping_dark", color=boot_dark, metallic=0.68, roughness=0.60)
+)
+
+# Brass intake flange (+Y), discharge/outlet flange (+Z), filler cap, pressure gauge & petcock
+_intake_pipe = cyl(0.068, 0.14, segs=16, axis=y, at=(0.0, 0.34, 0.26))
+_intake_flange = cyl(0.112, 0.028, segs=16, axis=y, at=(0.0, 0.41, 0.26))
+_intake_bolts = [
+    cyl(0.012, 0.038, segs=6, axis=y, at=(0.092, 0.41, 0.0)) | rot(0, a, 0) | move(0.0, 0.0, 0.26)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_outlet_pipe = cyl(0.058, 0.16, segs=16, z0=0.38, at=(0.0, 0.22, 0.0))
+_outlet_flange = cyl(0.096, 0.026, segs=16, z0=0.52, at=(0.0, 0.22, 0.0))
+_outlet_bolts = [
+    cyl(0.011, 0.034, segs=6, z0=0.518, at=(0.078, 0.0, 0.0)) | rot(0, 0, a) | move(0.0, 0.22, 0.0)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_filler_cap = cyl(0.036, 0.032, segs=14, z0=0.62, at=(-0.10, -0.18, 0.0))
+_gauge_stem = cyl(0.010, 0.05, segs=8, z0=0.41, at=(0.12, 0.22, 0.0))
+_gauge_body = cyl(0.036, 0.022, segs=14, axis=y, at=(0.12, 0.22, 0.47))
+brass_fittings = (
+    _intake_pipe | add(_intake_flange) | add(_intake_bolts)
+    | add(_outlet_pipe) | add(_outlet_flange) | add(_outlet_bolts)
+    | add(_filler_cap) | add(_gauge_stem) | add(_gauge_body)
+    | add(_tank_straps)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+assert grounded(skid_frame, z=0.0), "skid_frame must sit on z=0.0"

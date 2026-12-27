@@ -1,0 +1,78 @@
+# IJN Yamato 4m Curved Steel Warship Splinter Shield Parapet Wall
+# Grounded at z=0.0, convex front facing +Y, concave rear with buttress gussets facing -Y
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+deck_steel = (0.21, 0.24, 0.27)
+
+# Arc parameters: center at (0, -3.80, 0), radius 4.20m, chord ~4.0m (y cut at -0.10)
+_cut_back = box(10.5, 9.0, 3.0, at=(0.0, -4.60, 0.70))
+
+# Bolted base flange coaming resting cleanly at z=0.0
+_base_flange = (
+    cyl(4.34, 0.055, segs=64, z0=0.0)
+    | sub(cyl(4.02, 0.12, segs=64, z0=-0.02))
+    | move(0.0, -3.80, 0.0)
+    | sub(_cut_back)
+)
+
+# Curved vertical armored parapet wall
+_wall_curve = (
+    cyl(4.24, 1.22, segs=64, z0=0.04)
+    | sub(cyl(4.14, 1.32, segs=64, z0=-0.02))
+    | move(0.0, -3.80, 0.0)
+    | sub(_cut_back)
+)
+
+# Rolled top coping lip along the curved parapet crest
+_coping_lip = (
+    torus(4.19, 0.068, segs=64, rings=12)
+    | move(0.0, -3.80, 1.26)
+    | sub(_cut_back)
+)
+
+# Exterior mid-height reinforcement belt
+_mid_belt = (
+    cyl(4.265, 0.065, segs=64, z0=0.62)
+    | sub(cyl(4.22, 0.09, segs=64, z0=0.60))
+    | move(0.0, -3.80, 0.0)
+    | sub(_cut_back)
+)
+
+# End vertical stiffening channels capping the curved wall ends
+_end_l = box(0.11, 0.20, 1.28) | rot(0, 0, -28) | move(-1.98, -0.05, 0.64)
+_end_r = box(0.11, 0.20, 1.28) | rot(0, 0, 28) | move(1.98, -0.05, 0.64)
+
+shield_body = _wall_curve | add(_coping_lip) | add(_mid_belt) | add(_end_l) | add(_end_r) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.48)
+
+# 5 rear buttress gussets & diagonal stays on concave (-Y) side
+_g_angles = [-22, -11, 0, 11, 22]
+_gussets = [
+    (
+        box(0.055, 0.44, 0.96)
+        | add(box(0.055, 0.56, 0.24) | move(0.0, -0.08, -0.36))
+        | add(box(0.16, 0.62, 0.044) | move(0.0, -0.08, -0.48))
+        | add(box(0.06, 0.09, 0.86) | rot(-28, 0, 0) | move(0.0, -0.10, 0.05))
+        | rot(0, 0, -ang)
+        | move(3.96 * sin(ang * pi / 180), -3.80 + 3.96 * cos(ang * pi / 180), 0.502)
+    )
+    for ang in _g_angles
+]
+
+# Anchor bolts along front edge of base flange
+_bolt_angles = [-25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25]
+_flange_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.050, at=(4.29 * sin(ang * pi / 180), -3.80 + 4.29 * cos(ang * pi / 180), 0.0))
+    for ang in _bolt_angles
+]
+
+base_and_stays = _base_flange | add(_gussets) | add(_flange_bolts) | mat("forecastle_steel", color=dark_iron, metallic=0.68, roughness=0.46)
+
+# Rivet studs along the front exterior mid-belt
+_rivets = [
+    cyl(0.015, 0.026, segs=8, axis=y, at=(4.265 * sin(ang * pi / 180), -3.80 + 4.265 * cos(ang * pi / 180), 0.652))
+    for ang in _bolt_angles
+]
+rivet_detail = _rivets | mat("armor_belt_grey", color=deck_steel, metallic=0.72, roughness=0.40)
+
+assert grounded(base_and_stays, z=0.0), "splinter_shield_curved_4m must sit on z=0"

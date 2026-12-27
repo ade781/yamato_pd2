@@ -1,0 +1,86 @@
+# IJN Yamato Circular 25mm AA Gun Tub Splinter Shield Platform (~3.7m dia, ~1.22m tall)
+# Grounded at z=0.0, +Y forward, entrance gap on -Y side
+
+kure_gray = (0.28, 0.32, 0.35)
+deck_steel = (0.21, 0.24, 0.27)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+oxide_red = (0.36, 0.17, 0.14)
+
+# Heavy base deck skirt and raised platform floor grounded at z=0.0
+_base_slab = cyl(1.90, 0.10, segs=36, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_floor_plate = cyl(1.78, 0.05, segs=36, z0=0.09)
+_grate_x = [
+    box(3.38 * cos(asin(min(0.95, abs(i * 0.24) / 1.72))), 0.045, 0.022, at=(0.0, i * 0.24, 0.146))
+    for i in range(-6, 7)
+]
+_grate_y = [
+    box(0.045, 3.38 * cos(asin(min(0.95, abs(i * 0.24) / 1.72))), 0.022, at=(i * 0.24, 0.0, 0.146))
+    for i in range(-6, 7)
+]
+_mount_base = cyl(0.56, 0.06, segs=24, z0=0.13) | bevel(top_rim, 0.008, segs=1)
+_mount_ring = cyl(0.46, 0.03, segs=24, z0=0.185)
+_mount_bolts = [
+    cyl(0.020, 0.026, segs=6, z0=0.182, at=(0.50 * cos(i * pi / 6), 0.50 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+# Entrance step pad on -Y side grounded at z=0.0
+_step_pad = box(0.96, 0.34, 0.09, at=(0.0, -1.96, 0.045)) | bevel(sharp, 0.008, segs=1)
+
+deck_platform = _base_slab | add(_floor_plate) | add(_grate_x) | add(_grate_y) | add(_mount_base) | add(_mount_ring) | add(_mount_bolts) | add(_step_pad) | mat("forecastle_steel", color=deck_steel, metallic=0.62, roughness=0.58)
+
+# Circular splinter shield wall with entrance gap on rear (-Y)
+_gap_cut = box(0.92, 0.90, 1.50, at=(0.0, -1.80, 0.72))
+_wall_ring = cyl(1.86, 1.10, segs=40, z0=0.09) | sub(cyl(1.75, 1.24, segs=40, z0=0.02)) | sub(_gap_cut)
+_coping_ring = torus(1.805, 0.068, segs=40, rings=12) | move(0.0, 0.0, 1.19) | sub(_gap_cut)
+_sill_lip = box(0.94, 0.14, 0.08, at=(0.0, -1.80, 0.13)) | bevel(sharp, 0.006, segs=1)
+
+# Entrance vertical jamb caps and flanking grab rails
+_jamb_l = box(0.11, 0.15, 1.14, at=(-0.47, -1.75, 0.66)) | bevel(sharp, 0.008, segs=1)
+_jamb_r = box(0.11, 0.15, 1.14, at=(0.47, -1.75, 0.66)) | bevel(sharp, 0.008, segs=1)
+_grab_l = cyl(0.020, 0.62, segs=10, z0=0.58, at=(-0.56, -1.89, 0.0)) | add(box(0.04, 0.12, 0.03, at=(-0.56, -1.83, 1.10))) | add(box(0.04, 0.12, 0.03, at=(-0.56, -1.83, 0.64)))
+_grab_r = cyl(0.020, 0.62, segs=10, z0=0.58, at=(0.56, -1.89, 0.0)) | add(box(0.04, 0.12, 0.03, at=(0.56, -1.83, 1.10))) | add(box(0.04, 0.12, 0.03, at=(0.56, -1.83, 0.64)))
+
+# Exterior radial gusset buttresses (symmetric, skipping entrance gap near 270 deg and ammo blisters at 0/180)
+_gusset_angles = [28, 59, 90, 121, 152, 208, 239, 301, 332]
+_gussets = [
+    (
+        box(0.045, 0.24, 0.88)
+        | add(box(0.045, 0.30, 0.24) | move(0.0, 0.08, -0.36))
+        | add(box(0.12, 0.34, 0.036) | move(0.0, 0.07, -0.472))
+        | rot(0, 0, ang - 90)
+        | move(1.94 * cos(ang * pi / 180), 1.94 * sin(ang * pi / 180), 0.49)
+    )
+    for ang in _gusset_angles
+]
+
+# Exterior weld/stiffener band around mid wall height
+_mid_band = cyl(1.885, 0.055, segs=40, z0=0.60) | sub(cyl(1.84, 0.08, segs=40, z0=0.58)) | sub(_gap_cut)
+
+shield_wall = _wall_ring | add(_coping_ring) | add(_sill_lip) | add(_jamb_l) | add(_jamb_r) | add(_grab_l) | add(_grab_r) | add(_gussets) | add(_mid_band) | mat("kure_naval_grey", color=kure_gray, metallic=0.60, roughness=0.50)
+
+# Ready-use 25mm ammunition rack recesses on left and right inner walls
+_rack_l = (
+    box(0.28, 0.92, 0.62)
+    | add(box(0.32, 0.96, 0.04) | move(0.0, 0.0, 0.31))
+    | add(box(0.31, 0.90, 0.035) | move(0.0, 0.0, 0.02))
+    | move(-1.55, 0.0, 0.45)
+)
+_rack_r = (
+    box(0.28, 0.92, 0.62)
+    | add(box(0.32, 0.96, 0.04) | move(0.0, 0.0, 0.31))
+    | add(box(0.31, 0.90, 0.035) | move(0.0, 0.0, 0.02))
+    | move(1.55, 0.0, 0.45)
+)
+# Exterior ammo locker blisters matching inner recesses
+_blister_l = box(0.14, 0.88, 0.56, at=(-1.90, 0.0, 0.45)) | bevel(sharp, 0.010, segs=1)
+_blister_r = box(0.14, 0.88, 0.56, at=(1.90, 0.0, 0.45)) | bevel(sharp, 0.010, segs=1)
+ammo_racks = _rack_l | add(_rack_r) | add(_blister_l) | add(_blister_r) | mat("armor_belt_grey", color=dark_iron, metallic=0.66, roughness=0.46)
+
+# Brass drain scupper lip & inner mounting flange trim
+_scupper_f = cyl(0.032, 0.14, segs=12, axis=y, at=(0.0, 1.84, 0.17))
+_scupper_l = cyl(0.032, 0.14, segs=12, axis=x, at=(-1.84, 0.0, 0.17))
+_scupper_r = cyl(0.032, 0.14, segs=12, axis=x, at=(1.84, 0.0, 0.17))
+trim_fittings = _scupper_f | add(_scupper_l) | add(_scupper_r) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(deck_platform, z=0.0), "aa_tub_circular_25mm must sit on z=0"

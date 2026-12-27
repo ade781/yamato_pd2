@@ -1,0 +1,74 @@
+# Twin Deck Edge Scupper Drainage Slot Boxes with Hinged Flap Covers & Grates
+# Grounded at z=0.0, drain mouths facing +Y
+
+def m_kure_grey(g)  = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.60, roughness=0.56)
+def m_armor_grey(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.65, roughness=0.52)
+def m_iron(g)       = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.78, roughness=0.46)
+def m_brass(g)      = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.30)
+
+# Common deck mounting curb apron grounded at z=0.0
+_apron = box(1.56, 0.56, 0.036, at=(0.0, 0.0, 0.018)) | bevel(sharp, 0.004, segs=1)
+_apron_lip = box(1.54, 0.040, 0.032, at=(0.0, 0.26, 0.048))
+
+# Twin hooded cast-steel scupper slot boxes centered at x = -0.38 and x = +0.38
+_roofs   = [box(0.58, 0.44, 0.042, at=(cx, -0.02, 0.295)) for cx in [-0.38, 0.38]]
+_wall_l  = [box(0.056, 0.44, 0.26, at=(cx - 0.262, -0.02, 0.165)) for cx in [-0.38, 0.38]]
+_wall_r  = [box(0.056, 0.44, 0.26, at=(cx + 0.262, -0.02, 0.165)) for cx in [-0.38, 0.38]]
+_wall_b  = [box(0.58, 0.056, 0.26, at=(cx, -0.212, 0.165)) for cx in [-0.38, 0.38]]
+_sills   = [box(0.48, 0.06, 0.030, at=(cx, 0.17, 0.051)) for cx in [-0.38, 0.38]]
+
+# Front bolted flange collar frames around drain mouths
+_fl_t = [box(0.64, 0.036, 0.042, at=(cx, 0.205, 0.302)) for cx in [-0.38, 0.38]]
+_fl_b = [box(0.64, 0.036, 0.036, at=(cx, 0.205, 0.046)) for cx in [-0.38, 0.38]]
+_fl_l = [box(0.042, 0.036, 0.24, at=(cx - 0.299, 0.205, 0.174)) for cx in [-0.38, 0.38]]
+_fl_r = [box(0.042, 0.036, 0.24, at=(cx + 0.299, 0.205, 0.174)) for cx in [-0.38, 0.38]]
+
+scupper_bodies = _apron | add(_apron_lip) | add(_roofs) | add(_wall_l) | add(_wall_r) | add(_wall_b) | add(_sills) | add(_fl_t) | add(_fl_b) | add(_fl_l) | add(_fl_r) | m_kure_grey()
+
+# Dark recessed throat interiors & protective grate bars across both drain mouths
+_throats = [
+    box(0.468, 0.28, 0.215, at=(cx, -0.04, 0.168)) for cx in [-0.38, 0.38]
+]
+_grate_bars = [
+    cyl(0.009, 0.225, segs=8, z0=0.055, at=(cx + gx, 0.175, 0.0))
+    for cx in [-0.38, 0.38] for gx in [-0.16, -0.08, 0.0, 0.08, 0.16]
+]
+_grate_cross = [
+    cyl(0.008, 0.47, segs=8, axis=x, at=(cx, 0.175, 0.168))
+    for cx in [-0.38, 0.38]
+]
+drain_grates = union(_throats) | add(_grate_bars) | add(_grate_cross) | m_iron()
+
+# Angled hinged storm/non-return flap covers overhanging each drain opening
+# Hinge axis is at (y=0.226, z=0.308); rot(22, 0, 0) swings bottom edge outward toward +Y
+_flaps = [
+    box(0.51, 0.022, 0.24) | move(0.0, 0.0, -0.12) | rot(22, 0, 0) | move(cx, 0.226, 0.308)
+    for cx in [-0.38, 0.38]
+]
+_flap_ribs = [
+    box(0.46, 0.018, 0.026) | move(0.0, 0.016, -0.185) | rot(22, 0, 0) | move(cx, 0.226, 0.308)
+    for cx in [-0.38, 0.38]
+]
+_flap_ears = [
+    box(0.024, 0.056, 0.048, at=(cx + sx * 0.23, 0.220, 0.304))
+    for cx in [-0.38, 0.38] for sx in [-1, 1]
+]
+flap_covers = union(_flaps) | add(_flap_ribs) | add(_flap_ears) | m_armor_grey()
+
+# Brass hinge pins, base anchor bolts & small drain ID plaques
+_hinge_pins = [
+    cyl(0.012, 0.54, segs=10, axis=x, at=(cx, 0.226, 0.308))
+    for cx in [-0.38, 0.38]
+]
+_plaques = [
+    box(0.16, 0.010, 0.048, at=(cx, 0.10, 0.318)) | bevel(sharp, 0.002, segs=1)
+    for cx in [-0.38, 0.38]
+]
+_base_bolts = [
+    cyl(0.011, 0.022, segs=6, z0=0.032, at=(bx, by, 0.0))
+    for bx in [-0.70, -0.38, 0.0, 0.38, 0.70] for by in [-0.23, 0.22]
+]
+hardware_brass = union(_hinge_pins) | add(_plaques) | m_brass()
+hardware_bolts = union(_base_bolts) | m_iron()
+
+assert grounded(scupper_bodies, z=0.0), "scupper drain pair must sit on z=0.0"

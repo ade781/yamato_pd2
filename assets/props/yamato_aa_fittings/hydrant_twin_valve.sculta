@@ -1,0 +1,95 @@
+# Red Cast-Iron Twin-Outlet Naval Deck Fire Hydrant (~0.66m x 0.46m x 0.90m)
+# Grounded at z=0.0, twin outlets angled toward +Y
+
+fire_red   = (0.68, 0.13, 0.10)
+brass_col  = (0.78, 0.58, 0.24)
+dark_iron  = (0.15, 0.17, 0.19)
+
+# --- Heavy Bolted Deck Flange (grounded at z=0.0) ---
+_base_plate = cyl(0.225, 0.044, segs=24, z0=0.0, at=(0.0, 0.0, 0.0))
+_base_step = cyl(0.165, 0.045, segs=20, z0=0.040, at=(0.0, 0.0, 0.0))
+_gussets = [
+    box(0.032, 0.085, 0.18) | rot(0, 0, a) | move(0.0, 0.0, 0.13)
+    for a in [0, 90, 180, 270]
+]
+_anchor_bolts = [
+    cyl(0.017, 0.028, segs=6, z0=0.040, at=(0.19 * cos(a), 0.19 * sin(a), 0.0))
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+
+# --- Cast-Iron Vertical Standpipe & Domed Bonnet ---
+_pipe_low = cyl(0.112, 0.58, segs=24, z0=0.075, at=(0.0, 0.0, 0.0))
+_mid_ring = cyl(0.145, 0.036, segs=24, z0=0.33, at=(0.0, 0.0, 0.0))
+_upper_flange = cyl(0.158, 0.042, segs=24, z0=0.63, at=(0.0, 0.0, 0.0))
+_bonnet_dome = sphere(0.125, segs=24, rings=16) | scale(1.0, 1.0, 0.72) | move(0.0, 0.0, 0.69)
+_bonnet_neck = cyl(0.052, 0.055, segs=16, z0=0.76, at=(0.0, 0.0, 0.0))
+
+# --- Twin Y-Branch Cast-Iron Outlet Arms (±X, slightly forward +Y) ---
+_arm_l = cyl(0.068, 0.22, segs=18) | rot(0, -68, 0) | rot(0, 0, 22) | move(-0.14, 0.055, 0.51)
+_arm_r = cyl(0.068, 0.22, segs=18) | rot(0, 68, 0) | rot(0, 0, -22) | move(0.14, 0.055, 0.51)
+_collar_l = cyl(0.082, 0.028, segs=18) | rot(0, -68, 0) | rot(0, 0, 22) | move(-0.20, 0.08, 0.54)
+_collar_r = cyl(0.082, 0.028, segs=18) | rot(0, 68, 0) | rot(0, 0, -22) | move(0.20, 0.08, 0.54)
+
+# Valve stem bosses on upper side of each arm
+_boss_l = cyl(0.036, 0.11, segs=14, z0=0.53, at=(-0.15, 0.06, 0.0))
+_boss_r = cyl(0.036, 0.11, segs=14, z0=0.53, at=(0.15, 0.06, 0.0))
+
+hydrant_body = (
+    _base_plate | add(_base_step) | add(_gussets)
+    | add(_pipe_low) | add(_mid_ring) | add(_upper_flange)
+    | add(_bonnet_dome) | add(_bonnet_neck)
+    | add(_arm_l) | add(_arm_r) | add(_collar_l) | add(_collar_r)
+    | add(_boss_l) | add(_boss_r)
+    | mat("fire_red", color=fire_red, metallic=0.36, roughness=0.48)
+)
+
+# --- Brass Valve Handwheels, Couplings, Caps & Chains ---
+_top_nut = cyl(0.030, 0.055, segs=5, z0=0.81, at=(0.0, 0.0, 0.0))
+
+# Left & Right threaded brass couplings + domed blanking caps + lug ears
+_coup_l = cyl(0.064, 0.065, segs=18) | rot(0, -68, 0) | rot(0, 0, 22) | move(-0.24, 0.095, 0.555)
+_coup_r = cyl(0.064, 0.065, segs=18) | rot(0, 68, 0) | rot(0, 0, -22) | move(0.24, 0.095, 0.555)
+_cap_l = cyl(0.056, 0.034, segs=16) | rot(0, -68, 0) | rot(0, 0, 22) | move(-0.275, 0.11, 0.57)
+_cap_r = cyl(0.056, 0.034, segs=16) | rot(0, 68, 0) | rot(0, 0, -22) | move(0.275, 0.11, 0.57)
+_lug_l = box(0.018, 0.135, 0.018) | rot(0, -68, 0) | rot(0, 0, 22) | move(-0.285, 0.115, 0.575)
+_lug_r = box(0.018, 0.135, 0.018) | rot(0, 68, 0) | rot(0, 0, -22) | move(0.285, 0.115, 0.575)
+
+# Twin brass valve stems & spoked handwheels
+_stem_l = cyl(0.014, 0.11, segs=12, z0=0.62, at=(-0.15, 0.06, 0.0))
+_stem_r = cyl(0.014, 0.11, segs=12, z0=0.62, at=(0.15, 0.06, 0.0))
+_wh_l = torus(0.082, 0.011, segs=20, rings=8) | move(-0.15, 0.06, 0.72)
+_wh_r = torus(0.082, 0.011, segs=20, rings=8) | move(0.15, 0.06, 0.72)
+_wh_hub_l = cyl(0.022, 0.028, segs=10, z0=0.706, at=(-0.15, 0.06, 0.0))
+_wh_hub_r = cyl(0.022, 0.028, segs=10, z0=0.706, at=(0.15, 0.06, 0.0))
+_wh_spokes_l = [box(0.156, 0.012, 0.010) | rot(0, 0, a) | move(-0.15, 0.06, 0.72) for a in [0, 60, 120]]
+_wh_spokes_r = [box(0.156, 0.012, 0.010) | rot(0, 0, a) | move(0.15, 0.06, 0.72) for a in [0, 60, 120]]
+
+# Chained cap retention links (curved hanging brass loops)
+_chain_l = tube([
+    (-0.275, 0.11, 0.545), (-0.255, 0.10, 0.44), (-0.195, 0.075, 0.40), (-0.135, 0.055, 0.45), (-0.105, 0.04, 0.49)
+], r=0.008, segs=8)
+_chain_r = tube([
+    (0.275, 0.11, 0.545), (0.255, 0.10, 0.44), (0.195, 0.075, 0.40), (0.135, 0.055, 0.45), (0.105, 0.04, 0.49)
+], r=0.008, segs=8)
+
+# Front pressure gauge boss facing +Y
+_gauge_stem = cyl(0.016, 0.048, segs=12, axis=y, at=(0.0, 0.125, 0.50))
+_gauge_body = cyl(0.044, 0.028, segs=18, axis=y, at=(0.0, 0.155, 0.50))
+
+hydrant_brass = (
+    _top_nut | add(_coup_l) | add(_coup_r) | add(_cap_l) | add(_cap_r)
+    | add(_lug_l) | add(_lug_r)
+    | add(_stem_l) | add(_stem_r) | add(_wh_l) | add(_wh_r)
+    | add(_wh_hub_l) | add(_wh_hub_r) | add(_wh_spokes_l) | add(_wh_spokes_r)
+    | add(_chain_l) | add(_chain_r) | add(_gauge_stem) | add(_gauge_body)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# --- Dark Iron Anchor Bolts & Bonnet Bolts ---
+_bonnet_bolts = [
+    cyl(0.012, 0.024, segs=6, z0=0.668, at=(0.135 * cos(a), 0.135 * sin(a), 0.0))
+    for a in [0, 60, 120, 180, 240, 300]
+]
+hydrant_iron = union(_anchor_bolts) | add(_bonnet_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.48)
+
+assert grounded(hydrant_body, z=0.0), "hydrant must sit on z=0"

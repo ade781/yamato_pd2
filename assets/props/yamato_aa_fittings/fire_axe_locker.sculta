@@ -1,0 +1,87 @@
+# Red Steel Emergency Fire Axe & Tool Locker (~0.76m x 0.34m x 1.24m)
+# Grounded at z=0.0, hinged front door facing +Y
+# Animation node: door_hinge
+
+fire_red   = (0.68, 0.13, 0.10)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.78, 0.58, 0.24)
+glass_dark = (0.10, 0.15, 0.19)
+ash_wood   = (0.56, 0.41, 0.24)
+
+# --- Deck Skid Feet & Cabinet Shell (grounded at z=0.0) ---
+_foot_l = box(0.11, 0.32, 0.062, at=(-0.27, 0.0, 0.031))
+_foot_r = box(0.11, 0.32, 0.062, at=(0.27, 0.0, 0.031))
+_bolt_pads = [
+    cyl(0.015, 0.022, segs=6, z0=0.056, at=(sx * 0.27, sy * 0.125, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Main cabinet body (front open recess facing +Y)
+_back_wall = box(0.70, 0.032, 1.12, at=(0.0, -0.114, 0.62))
+_side_l = box(0.034, 0.26, 1.12, at=(-0.333, 0.0, 0.62))
+_side_r = box(0.034, 0.26, 1.12, at=(0.333, 0.0, 0.62))
+_top_wall = box(0.70, 0.26, 0.034, at=(0.0, 0.0, 1.163))
+_bot_wall = box(0.70, 0.26, 0.034, at=(0.0, 0.0, 0.077))
+
+# Overhanging sloped rain-shedding roof cap
+_roof_cap = box(0.74, 0.31, 0.042, at=(0.0, 0.015, 1.20))
+
+# Rear vertical stiffening ribs
+_back_ribs = [box(0.038, 0.026, 1.04, at=(rx, -0.136, 0.62)) for rx in [-0.20, 0.0, 0.20]]
+
+locker_body = (
+    _foot_l | add(_foot_r) | add(_back_wall) | add(_side_l) | add(_side_r)
+    | add(_top_wall) | add(_bot_wall) | add(_roof_cap) | add(_back_ribs)
+    | mat("fire_red", color=fire_red, metallic=0.38, roughness=0.46)
+)
+
+# --- Internal Fire Axe & Crowbar (visible inside locker front) ---
+_axe_handle = box(0.032, 0.024, 0.78) | rot(0, -10, 0) | move(-0.11, -0.04, 0.56)
+_axe_head = box(0.16, 0.026, 0.088) | rot(0, -10, 0) | move(-0.17, -0.04, 0.90)
+_crowbar = cyl(0.015, 0.74, segs=10, z0=0.20, at=(0.14, -0.04, 0.0))
+_crow_tip = box(0.028, 0.032, 0.075) | rot(0, 18, 0) | move(0.14, -0.04, 0.96)
+axe_handle = _axe_handle | mat("wood_timber", color=ash_wood, metallic=0.04, roughness=0.72)
+
+# --- Animation Node: door_hinge (hinged front door frame + inspection pane + hinges) ---
+_df_top = box(0.66, 0.034, 0.11, at=(0.0, 0.135, 1.085))
+_df_bot = box(0.66, 0.034, 0.22, at=(0.0, 0.135, 0.21))
+_df_l = box(0.095, 0.034, 0.84, at=(-0.2825, 0.135, 0.65))
+_df_r = box(0.095, 0.034, 0.84, at=(0.2825, 0.135, 0.65))
+# Subtle raised horizontal safety crossbar across glazing
+_df_bar = box(0.49, 0.018, 0.036, at=(0.0, 0.146, 0.66))
+# Barrel hinges along -X edge
+_hinges = [
+    cyl(0.016, 0.072, segs=12, z0=hz, at=(-0.342, 0.138, 0.0))
+    for hz in [0.22, 0.60, 0.98]
+]
+
+door_hinge = (
+    _df_top | add(_df_bot) | add(_df_l) | add(_df_r) | add(_df_bar) | add(_hinges)
+    | mat("fire_red_door", color=fire_red, metallic=0.40, roughness=0.44)
+)
+
+# Dark glazed inspection window recessed inside door_hinge frame
+_glass_pane = box(0.48, 0.012, 0.72, at=(0.0, 0.128, 0.67))
+door_glass = _glass_pane | mat("bridge_glass_dark", color=glass_dark, metallic=0.18, roughness=0.12)
+
+# --- Brass Latch, Side Grab Handles & Plaque ---
+_latch_plate = box(0.068, 0.016, 0.11, at=(0.282, 0.156, 0.62))
+_latch_t = box(0.075, 0.018, 0.020, at=(0.275, 0.174, 0.62))
+_latch_stem = cyl(0.010, 0.024, segs=10, axis=y, at=(0.282, 0.165, 0.62))
+_plaque = box(0.24, 0.012, 0.075, at=(0.0, 0.156, 0.21))
+_handle_l = tube([
+    (-0.35, -0.06, 0.66), (-0.405, -0.06, 0.66), (-0.405, 0.06, 0.66), (-0.35, 0.06, 0.66)
+], r=0.012, segs=10)
+_handle_r = tube([
+    (0.35, -0.06, 0.66), (0.405, -0.06, 0.66), (0.405, 0.06, 0.66), (0.35, 0.06, 0.66)
+], r=0.012, segs=10)
+hardware_brass = (
+    _latch_plate | add(_latch_t) | add(_latch_stem) | add(_plaque)
+    | add(_handle_l) | add(_handle_r)
+    | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+)
+
+# --- Forged Iron Tool Heads & Anchor Bolts ---
+iron_tools = _axe_head | add(_crowbar) | add(_crow_tip) | add(_bolt_pads) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+assert grounded(locker_body, z=0.0), "fire axe locker must sit on z=0"

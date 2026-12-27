@@ -1,0 +1,53 @@
+# Modular 4.0m Naval Deck Lifeline Stanchion Guardrail Section
+# Grounded at z=0.0, runs along X from -2.0m to +2.0m (+Y forward)
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+brass_col  = (0.76, 0.58, 0.25)
+
+_post_xs = [-1.80, -0.60, 0.60, 1.80]
+_rail_zs = [0.34, 0.68, 1.02]
+
+# 4 stanchion posts with bolted square feet, flared collars, and base gussets
+def make_stanchion(px) = (
+    box(0.16, 0.16, 0.022, at=(px, 0.0, 0.011)) | bevel(sharp, 0.004, segs=1)
+    | add([
+        cyl(0.013, 0.022, segs=6, z0=0.018, at=(px + dx, dy, 0.0))
+        for dx in [-0.052, 0.052] for dy in [-0.052, 0.052]
+    ])
+    | add(frustum(0.052, 0.036, 0.06, segs=14, z0=0.022, at=(px, 0.0, 0.0)))
+    | add(frustum(0.032, 0.022, 0.96, segs=14, z0=0.082, at=(px, 0.0, 0.0)))
+    | add(box(0.055, 0.018, 0.12, at=(px - 0.042, 0.0, 0.082)))
+    | add(box(0.055, 0.018, 0.12, at=(px + 0.042, 0.0, 0.082)))
+    | add([
+        cyl(0.036, 0.044, segs=12, z0=rz - 0.022, at=(px, 0.0, 0.0))
+        for rz in _rail_zs
+    ])
+)
+
+_posts = [make_stanchion(px) for px in _post_xs]
+stanchion_posts = _posts[0] | add(_posts[1:]) | mat("kure_naval_grey", color=kure_grey, metallic=0.64, roughness=0.48)
+
+# 3 horizontal steel wire/rod rails spanning full 4.0m modular width (-2.0 to +2.0)
+_top_rail = cyl(0.019, 4.00, segs=14, axis=x, at=(0.0, 0.0, 1.02))
+_mid_rail = cyl(0.011, 4.00, segs=12, axis=x, at=(0.0, 0.0, 0.68))
+_bot_rail = cyl(0.011, 4.00, segs=12, axis=x, at=(0.0, 0.0, 0.34))
+lifeline_rails = _top_rail | add(_mid_rail) | add(_bot_rail) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.42)
+
+# Brass ball finial caps & turnbuckle tensioners on lower/middle rails
+_caps = [sphere(0.028, segs=12, rings=8, at=(px, 0.0, 1.062)) for px in _post_xs]
+_turnbuckles = [
+    cyl(0.020, 0.14, segs=10, axis=x, at=(tx, 0.0, rz))
+    for tx in [-1.20, 1.20] for rz in [0.34, 0.68]
+]
+_end_ferrules = [
+    cyl(0.024, 0.055, segs=12, axis=x, at=(sx * 1.97, 0.0, rz))
+    for sx in [-1, 1] for rz in _rail_zs
+]
+brass_fittings = (
+    _caps[0] | add(_caps[1:]) | add(_turnbuckles) | add(_end_ferrules)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+assert grounded(stanchion_posts, z=0.0), "stanchion_posts must sit on z=0.0"

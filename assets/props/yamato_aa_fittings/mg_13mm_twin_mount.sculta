@@ -1,0 +1,106 @@
+# ==============================================================================
+# IJN Type 93 13.2mm Twin Heavy MG Pedestal Mount (mg_13mm_twin_mount)
+# ~0.68m base dia x ~1.58m tall x ~1.72m long | Z-up, +Y forward, grounded z=0.0
+# Separate animated parts:
+#   - `yaw_mount`    pivoted at (0.0, 0.0, 0.96)
+#   - `gun_cradle`   pivoted at (0.0, 0.04, 1.22)
+#   - `gun_barrel_l` pivoted at (-0.11, 0.04, 1.22)
+#   - `gun_barrel_r` pivoted at ( 0.11, 0.04, 1.22)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",     color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",     color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+def m_canvas(g) = g | mat("blast_bag_canvas",    color=(0.22, 0.20, 0.18), metallic=0.04, roughness=0.88)
+
+# 1. Bolted pedestal base & flared column (grounded z=0.0)
+_base_disk = cyl(0.34, 0.042, segs=28, z0=0.0) | bevel(top_rim, 0.008, segs=1)
+_base_step = cyl(0.25, 0.042, segs=28, z0=0.038) | bevel(top_rim, 0.008, segs=1)
+_bolts = [
+    cyl(0.016, 0.022, segs=6, z0=0.038, at=(0.295 * cos(i * pi / 4), 0.295 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.10, 0.022, 0.14) | move(0.19, 0.0, 0.11) | rot(0, 0, i * 45)
+    for i in range(6)
+]
+_ped_col = revolve([
+    (0.0, 0.075), (0.17, 0.075), (0.145, 0.28), (0.125, 0.58),
+    (0.145, 0.60), (0.145, 0.64), (0.120, 0.66), (0.115, 0.86),
+    (0.155, 0.89), (0.165, 0.93), (0.165, 0.96), (0.0, 0.96)
+], segs=28)
+_az_ring = cyl(0.168, 0.020, segs=28, z0=0.915) | m_brass()
+pedestal_base = (
+    (_base_disk | add(_base_step) | add(_bolts) | add(_gussets) | add(_ped_col) | m_kure())
+    | add(_az_ring)
+)
+
+# 2. Rotating yoke, small sloped gun shield & shoulder rest (`yaw_mount`, pivoted at 0, 0, 0.96)
+_yoke_hub = cyl(0.14, 0.075, segs=24, z0=0.96) | bevel(top_rim, 0.008, segs=1) | m_armor()
+_yoke_base = box(0.42, 0.14, 0.065, at=(0.0, 0.0, 1.03)) | bevel(sharp, 0.008, segs=1) | m_armor()
+_yoke_l = box(0.048, 0.13, 0.22, at=(-0.185, 0.0, 1.14)) | bevel(sharp, 0.006, segs=1) | m_kure()
+_yoke_r = box(0.048, 0.13, 0.22, at=( 0.185, 0.0, 1.14)) | bevel(sharp, 0.006, segs=1) | m_kure()
+_trun_l = cyl(0.042, 0.08, segs=16, axis=x, at=(-0.185, 0.04, 1.22)) | m_iron()
+_trun_r = cyl(0.042, 0.08, segs=16, axis=x, at=( 0.185, 0.04, 1.22)) | m_iron()
+# Small sloped armored shield (left/right plates flanking twin-barrel slot + lower apron)
+_sh_l = box(0.24, 0.032, 0.56) | bevel(sharp, 0.005, segs=1) | rot(-12, 0, 8) | move(-0.27, 0.25, 1.26) | m_kure()
+_sh_r = box(0.24, 0.032, 0.56) | bevel(sharp, 0.005, segs=1) | rot(-12, 0, -8) | move( 0.27, 0.25, 1.26) | m_kure()
+_sh_low = box(0.42, 0.032, 0.22) | bevel(sharp, 0.005, segs=1) | rot(-12, 0, 0) | move(0.0, 0.245, 1.09) | m_kure()
+_sh_top = box(0.76, 0.075, 0.030) | bevel(sharp, 0.005, segs=1) | move(0.0, 0.30, 1.535) | m_kure()
+_lock_knob = cyl(0.018, 0.06, segs=12, axis=x, at=(0.20, -0.02, 1.04)) | m_brass()
+# Rear tubular shoulder rest frame
+_rest_l = box(0.026, 0.36, 0.026) | rot(-6, 0, 0) | move(-0.14, -0.24, 1.12) | m_armor()
+_rest_r = box(0.026, 0.36, 0.026) | rot(-6, 0, 0) | move( 0.14, -0.24, 1.12) | m_armor()
+_rest_bar = cyl(0.015, 0.30, segs=10, axis=x, at=(0.0, -0.42, 1.14)) | m_armor()
+_pad_l = box(0.08, 0.06, 0.15, at=(-0.14, -0.44, 1.14)) | bevel(sharp, 0.010, segs=1) | m_canvas()
+_pad_r = box(0.08, 0.06, 0.15, at=( 0.14, -0.44, 1.14)) | bevel(sharp, 0.010, segs=1) | m_canvas()
+yaw_mount = (
+    _yoke_hub | add(_yoke_base) | add(_yoke_l) | add(_yoke_r)
+    | add(_trun_l) | add(_trun_r)
+    | add(_sh_l) | add(_sh_r) | add(_sh_low) | add(_sh_top)
+    | add(_lock_knob)
+    | add(_rest_l) | add(_rest_r) | add(_rest_bar) | add(_pad_l) | add(_pad_r)
+    | pivot((0.0, 0.0, 0.96))
+)
+
+# 3. Twin MG cradle, receivers, curved 30-rd magazines & spade grips (`gun_cradle`, pivoted at 0, 0.04, 1.22)
+_cradle = box(0.34, 0.34, 0.10, at=(0.0, 0.04, 1.19)) | bevel(sharp, 0.008, segs=1) | m_armor()
+def _mg_receiver(gx) = (
+    box(0.095, 0.42, 0.11, at=(gx, 0.0, 1.25)) | bevel(sharp, 0.007, segs=1) | m_iron()
+    | add(box(0.098, 0.12, 0.11, at=(gx, -0.24, 1.25)) | m_armor())
+    # Curved 30-round top box magazine (3 angled segments)
+    | add(box(0.056, 0.10, 0.11) | rot(-6, 0, 0) | move(gx, 0.06, 1.35) | m_kure())
+    | add(box(0.054, 0.095, 0.11) | rot(-20, 0, 0) | move(gx, 0.085, 1.44) | m_kure())
+    | add(box(0.058, 0.10, 0.08) | rot(-32, 0, 0) | move(gx, 0.130, 1.52) | m_iron())
+)
+_grip_bar = cyl(0.012, 0.28, segs=10, axis=x, at=(0.0, -0.32, 1.24)) | m_iron()
+_grip_l = cyl(0.014, 0.11, segs=10, axis=z, at=(-0.13, -0.32, 1.19)) | m_canvas()
+_grip_r = cyl(0.014, 0.11, segs=10, axis=z, at=( 0.13, -0.32, 1.19)) | m_canvas()
+_sight_post = cyl(0.009, 0.16, segs=10, z0=1.28, at=(0.0, 0.14, 0.0)) | m_iron()
+_sight_ring = torus(0.052, 0.007, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 0.14, 1.46) | m_brass()
+gun_cradle = (
+    _cradle | add(_mg_receiver(-0.11)) | add(_mg_receiver(0.11))
+    | add(_grip_bar) | add(_grip_l) | add(_grip_r)
+    | add(_sight_post) | add(_sight_ring)
+    | pivot((0.0, 0.04, 1.22))
+)
+
+# 4. Separate twin 13.2mm air-cooled barrels
+def _barrel_13mm(bx) = (
+    cyl(0.036, 0.10, segs=16, axis=y, at=(bx, 0.24, 1.25))
+    | add(cyl(0.026, 0.44, segs=14, axis=y, at=(bx, 0.46, 1.25)))
+    | add([cyl(0.036, 0.014, segs=14, axis=y, at=(bx, 0.30 + i * 0.042, 1.25)) for i in range(7)])
+    | add(cyl(0.018, 0.48, segs=14, axis=y, at=(bx, 0.90, 1.25)))
+    | add(cyl(0.013, 0.34, segs=12, axis=y, at=(bx, 0.46, 1.20)))
+    | add(box(0.032, 0.040, 0.068, at=(bx, 0.64, 1.222)))
+    | add(cone(0.018, 0.036, 0.11, segs=14) | rot(-90, 0, 0) | move(bx, 1.13, 1.25))
+    | m_iron()
+)
+gun_barrel_l = _barrel_13mm(-0.11) | pivot((-0.11, 0.04, 1.22))
+gun_barrel_r = _barrel_13mm( 0.11) | pivot(( 0.11, 0.04, 1.22))
+
+assert grounded(pedestal_base, z=0.0), "mg_13mm_twin_mount pedestal_base must rest at z=0.0"

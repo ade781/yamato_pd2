@@ -1,0 +1,116 @@
+# Naval Canvas Patch Roll Deck Storage Box (~1.84m x 0.88m x 0.68m body, hinged hatch_lid open)
+# Grounded at z=0.0, +Y forward (hinge along +Y top edge, latches on -Y front)
+# Animation node: hatch_lid
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+canvas_col = (0.64, 0.58, 0.46)
+timber_col = (0.50, 0.36, 0.22)
+brass_col  = (0.76, 0.58, 0.25)
+
+# Deck skids & bolted corner feet (grounded at z=0.0)
+_skid_l = box(0.14, 0.84, 0.06, at=(-0.78, 0.0, 0.03)) | bevel(sharp, 0.006, segs=1)
+_skid_r = box(0.14, 0.84, 0.06, at=( 0.78, 0.0, 0.03)) | bevel(sharp, 0.006, segs=1)
+_skid_m = box(0.12, 0.80, 0.06, at=( 0.00, 0.0, 0.03))
+_bolt_pts = [(-0.82, -0.36), (-0.82, 0.36), (0.82, -0.36), (0.82, 0.36)]
+_foot_tabs = [box(0.09, 0.09, 0.022, at=(px, py, 0.011)) for (px, py) in _bolt_pts]
+_foot_bolts = [cyl(0.016, 0.024, segs=6, z0=0.016, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+
+# Hollow open-top steel box walls + floor slab (outer 1.80 x 0.84, inner cavity ~1.70 x 0.74)
+_floor = box(1.80, 0.84, 0.05, at=(0.0, 0.0, 0.085))
+_wall_f = box(1.80, 0.05, 0.56, at=(0.0, -0.395, 0.39))
+_wall_b = box(1.80, 0.05, 0.56, at=(0.0,  0.395, 0.39))
+_wall_l = box(0.05, 0.74, 0.56, at=(-0.875, 0.0, 0.39))
+_wall_r = box(0.05, 0.74, 0.56, at=( 0.875, 0.0, 0.39))
+# Top rim stiffening flange around opening
+_rim_f = box(1.84, 0.07, 0.028, at=(0.0, -0.395, 0.67))
+_rim_b = box(1.84, 0.07, 0.028, at=(0.0,  0.395, 0.67))
+_rim_l = box(0.07, 0.74, 0.028, at=(-0.885, 0.0, 0.67))
+_rim_r = box(0.07, 0.74, 0.028, at=( 0.885, 0.0, 0.67))
+# Vertical stiffening ribs on front/back & sides
+_ribs_fb = [
+    box(0.042, 0.028, 0.52, at=(rx, sy * 0.425, 0.38))
+    for rx in [-0.62, -0.22, 0.22, 0.62] for sy in [-1, 1]
+]
+_ribs_lr = [
+    box(0.028, 0.042, 0.52, at=(sx * 0.905, ry, 0.38))
+    for sx in [-1, 1] for ry in [-0.18, 0.18]
+]
+
+box_body = (
+    _skid_l | add(_skid_r) | add(_skid_m) | add(_foot_tabs) | add(_foot_bolts)
+    | add(_floor) | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | add(_rim_f) | add(_rim_b) | add(_rim_l) | add(_rim_r)
+    | add(_ribs_fb) | add(_ribs_lr)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+)
+
+# Rolled collision-mat canvas patches inside cavity (3 horizontal rolls along X)
+def make_canvas_roll(ry, rz, rad, rlen) = (
+    cyl(rad, rlen, segs=20, axis=x, at=(0.0, ry, rz))
+    | add(cyl(rad * 0.38, rlen + 0.014, segs=14, axis=x, at=(0.0, ry, rz)))
+)
+
+_roll_1 = make_canvas_roll(-0.20, 0.26, 0.145, 1.56)
+_roll_2 = make_canvas_roll( 0.09, 0.26, 0.145, 1.54)
+_roll_3 = make_canvas_roll(-0.06, 0.49, 0.140, 1.50)
+canvas_rolls = _roll_1 | add(_roll_2) | add(_roll_3) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.90)
+
+# Dark iron lashing bands around each canvas roll
+_roll_bands = [
+    torus(0.148, 0.011, segs=20, rings=8, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(bx, -0.20, 0.26)
+    for bx in [-0.50, 0.0, 0.50]
+] + [
+    torus(0.148, 0.011, segs=20, rings=8, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(bx, 0.09, 0.26)
+    for bx in [-0.50, 0.0, 0.50]
+] + [
+    torus(0.143, 0.011, segs=20, rings=8, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(bx, -0.06, 0.49)
+    for bx in [-0.46, 0.46]
+]
+# Rear hinge barrels + front latch keepers + lid prop stay arm
+_hinges = [
+    cyl(0.020, 0.11, segs=12, axis=x, at=(hx, 0.415, 0.684))
+    for hx in [-0.60, 0.0, 0.60]
+]
+_stays = [
+    tube([(sx * 0.84, 0.16, 0.60), (sx * 0.84, 0.34, 0.95)], r=0.011, segs=8)
+    for sx in [-1, 1]
+]
+iron_hardware = (
+    _roll_bands[0] | add(_roll_bands[1:]) | add(_hinges) | add(_stays)
+    | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.46)
+)
+
+# Oak battens tucked along front inside cavity
+_battens = [
+    box(1.58, 0.055, 0.036, at=(0.0, -0.32, 0.44)),
+    box(1.58, 0.055, 0.036, at=(0.0, -0.32, 0.49)),
+    box(1.52, 0.050, 0.034, at=(-0.03, 0.28, 0.44)),
+    box(1.52, 0.050, 0.034, at=(-0.03, 0.28, 0.49)),
+]
+oak_battens = _battens[0] | add(_battens[1:]) | mat("wood_timber", color=timber_col, metallic=0.0, roughness=0.78)
+
+# Side grab handles & front brass latch clasps
+_handle_l = tube([(-0.90, -0.14, 0.46), (-0.96, -0.14, 0.46), (-0.96, 0.14, 0.46), (-0.90, 0.14, 0.46)], r=0.013, segs=12)
+_handle_r = tube([( 0.90, -0.14, 0.46), ( 0.96, -0.14, 0.46), ( 0.96, 0.14, 0.46), ( 0.90, 0.14, 0.46)], r=0.013, segs=12)
+_latches = [
+    box(0.068, 0.026, 0.09, at=(lx, -0.432, 0.59)) for lx in [-0.52, 0.52]
+]
+brass_hardware = _handle_l | add(_handle_r) | add(_latches) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# Hinged animation node: hatch_lid (built at origin with hinge along X at (0,0,0), rotated open -78 deg, then moved to back rim)
+_lid_slab = box(1.86, 0.88, 0.038, at=(0.0, -0.44, 0.019)) | bevel(sharp, 0.008, segs=1)
+_lid_rib_1 = box(1.74, 0.042, 0.032, at=(0.0, -0.22, -0.012))
+_lid_rib_2 = box(1.74, 0.042, 0.032, at=(0.0, -0.66, -0.012))
+_lid_rib_l = box(0.042, 0.78, 0.032, at=(-0.82, -0.44, -0.012))
+_lid_rib_r = box(0.042, 0.78, 0.032, at=( 0.82, -0.44, -0.012))
+_lid_handle = tube([(-0.18, -0.82, 0.038), (-0.18, -0.82, 0.088), (0.18, -0.82, 0.088), (0.18, -0.82, 0.038)], r=0.012, segs=10)
+hatch_lid = (
+    _lid_slab | add(_lid_rib_1) | add(_lid_rib_2) | add(_lid_rib_l) | add(_lid_rib_r) | add(_lid_handle)
+    | rot(-76, 0, 0)
+    | move(0.0, 0.415, 0.684)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.48)
+)
+
+assert grounded(box_body, z=0.0), "box_body must sit on z=0.0"

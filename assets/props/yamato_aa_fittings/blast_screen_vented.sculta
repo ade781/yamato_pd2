@@ -1,0 +1,48 @@
+# Sloped Louvered Steel Warship Blast Screen Panel Module (~2.4m wide x 1.8m tall)
+# Grounded at z=0.0, louvers facing +Y (blast side), stiffener gussets on -Y (rear)
+
+def m_kure_grey(g)  = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.60, roughness=0.56)
+def m_armor_grey(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.65, roughness=0.52)
+def m_iron(g)       = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.78, roughness=0.46)
+
+# Heavy bolted base channel grounded cleanly at z=0.0
+_base_plate = box(2.44, 0.46, 0.036, at=(0.0, -0.06, 0.018)) | bevel(sharp, 0.004, segs=1)
+_base_lip_f = box(2.44, 0.036, 0.10, at=(0.0, 0.152, 0.068))
+_base_lip_r = box(2.44, 0.036, 0.10, at=(0.0, -0.272, 0.068))
+base_channel = _base_plate | add(_base_lip_f) | add(_base_lip_r) | m_armor_grey()
+
+# Sloped side frame pillars (battered back 10 deg toward -Y)
+_side_l = box(0.085, 0.14, 1.74) | rot(10, 0, 0) | move(-1.16, -0.03, 0.92)
+_side_r = box(0.085, 0.14, 1.74) | rot(10, 0, 0) | move(1.16, -0.03, 0.92)
+_center_mullion = box(0.065, 0.13, 1.72) | rot(10, 0, 0) | move(0.0, -0.03, 0.92)
+_top_header = box(2.42, 0.22, 0.075) | rot(10, 0, 0) | move(0.0, -0.18, 1.79)
+_mid_sill   = box(2.40, 0.14, 0.055) | rot(10, 0, 0) | move(0.0, 0.11, 0.10)
+
+# Rear triangular vertical stiffener gusset ribs (3 along -Y)
+# extrude2d takes (X=z_height, Y=y_depth); single rot(0, -90, 0) maps (X,Y,Z) -> (Z, Y, X)
+_gusset_poly = [(0.036, -0.26), (0.036, 0.11), (1.76, -0.17), (1.76, -0.26)]
+_gusset_l = extrude2d(_gusset_poly, -0.022, 0.022) | rot(0, -90, 0) | move(-1.14, 0.0, 0.0)
+_gusset_c = extrude2d(_gusset_poly, -0.020, 0.020) | rot(0, -90, 0)
+_gusset_r = extrude2d(_gusset_poly, -0.022, 0.022) | rot(0, -90, 0) | move(1.14, 0.0, 0.0)
+
+frame_structure = _side_l | add(_side_r) | add(_center_mullion) | add(_top_header) | add(_mid_sill) | add(_gusset_l) | add(_gusset_c) | add(_gusset_r) | m_kure_grey()
+
+# 10 sloped overlapping steel blast louver blades (tilted downward toward +Y)
+_blade_parts = [
+    box(2.26, 0.185, 0.022) | rot(-28, 0, 0) | move(0.0, 0.09 - (i / 9.0) * 0.245, 0.24 + (i / 9.0) * 1.38)
+    for i in range(10)
+]
+louver_blades = union(_blade_parts) | m_armor_grey()
+
+# Base anchor bolts & side splice flange bolts
+_base_bolts = [
+    cyl(0.014, 0.028, segs=6, z0=0.030, at=(bx, by, 0.0))
+    for bx in [-1.05, -0.60, -0.18, 0.18, 0.60, 1.05] for by in [-0.21, 0.09]
+]
+_side_bolts = [
+    cyl(0.011, 0.026, segs=6, axis=x) | move(sx * 1.21, -0.03 - (bz - 0.92) * 0.176, bz)
+    for sx in [-1, 1] for bz in [0.30, 0.72, 1.14, 1.56]
+]
+hardware_bolts = union(_base_bolts) | add(_side_bolts) | m_iron()
+
+assert grounded(base_channel, z=0.0), "blast screen base channel must sit on z=0.0"

@@ -1,0 +1,79 @@
+# IJN Yamato 13.2mm Machine Gun Ready-Use Ammo Chest (~0.78m W x 0.44m D x 0.50m H)
+# Grounded at z=0.0, front face +Y. Animation node: hatch_lid
+
+kure_grey   = (0.31, 0.35, 0.38)
+lid_grey    = (0.36, 0.40, 0.43)
+dark_iron   = (0.14, 0.16, 0.18)
+brass_col   = (0.78, 0.59, 0.25)
+hazard_yel  = (0.80, 0.65, 0.18)
+
+# Low bolted deck skids (grounded at z=0.0)
+_skid_l = box(0.085, 0.42, 0.055, at=(-0.31, 0.0, 0.0275)) | bevel(sharp, 0.004, segs=1)
+_skid_r = box(0.085, 0.42, 0.055, at=(0.31, 0.0, 0.0275)) | bevel(sharp, 0.004, segs=1)
+_skid_tabs = [
+    box(0.06, 0.06, 0.018, at=(sx * 0.35, sy * 0.17, 0.009))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Compact steel chest body with rolled stiffening bead
+_chest_raw = box(0.72, 0.38, 0.36, at=(0.0, 0.0, 0.232)) | bevel(sharp, 0.008, segs=1)
+_top_lip = box(0.75, 0.41, 0.032, at=(0.0, 0.0, 0.402)) | bevel(sharp, 0.004, segs=1)
+_bot_lip = box(0.74, 0.40, 0.026, at=(0.0, 0.0, 0.068))
+_side_ribs = [
+    box(0.024, 0.032, 0.31, at=(sx * 0.368, ry, 0.232))
+    for sx in [-1, 1] for ry in [-0.09, 0.09]
+]
+_front_ribs = [box(0.030, 0.022, 0.31, at=(rx, 0.196, 0.232)) for rx in [-0.22, 0.22]]
+_back_ribs = [box(0.030, 0.022, 0.31, at=(rx, -0.196, 0.232)) for rx in [-0.22, 0.22]]
+
+# Side carry handles (forged iron)
+_handle_l = tube([(-0.36, -0.07, 0.27), (-0.412, -0.07, 0.27), (-0.412, 0.07, 0.27), (-0.36, 0.07, 0.27)], r=0.011, segs=10)
+_handle_r = tube([(0.36, -0.07, 0.27), (0.412, -0.07, 0.27), (0.412, 0.07, 0.27), (0.36, 0.07, 0.27)], r=0.011, segs=10)
+
+chest_body = (
+    _chest_raw
+    | add(_skid_l) | add(_skid_r) | add(_skid_tabs)
+    | add(_top_lip) | add(_bot_lip)
+    | add(_side_ribs) | add(_front_ribs) | add(_back_ribs)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.56)
+)
+
+carry_handles = _handle_l | add(_handle_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.48)
+
+# Hinged top hatch_lid (hinged along -Y back edge)
+_lid_raw = extrude2d([
+    (0.418, -0.215), (0.478, -0.215), (0.452, 0.215), (0.418, 0.215)
+], -0.382, 0.382) | rot(0, -90, 0) | bevel(sharp, 0.008, segs=1)
+_lid_ribs = [
+    extrude2d([
+        (0.470, -0.185), (0.490, -0.185), (0.464, 0.185), (0.444, 0.185)
+    ], rx - 0.016, rx + 0.016) | rot(0, -90, 0)
+    for rx in [-0.22, 0.0, 0.22]
+]
+_rear_hinges = [cyl(0.015, 0.068, segs=10, axis=x, at=(hx, -0.214, 0.416)) for hx in [-0.26, 0.0, 0.26]]
+hatch_lid = (
+    _lid_raw | add(_lid_ribs) | add(_rear_hinges)
+    | mat("armor_belt_grey", color=lid_grey, metallic=0.62, roughness=0.50)
+)
+
+# Brass front toggle latches & identification plate
+_latches = [
+    box(0.044, 0.030, 0.068, at=(lx, 0.210, 0.398)) | bevel(sharp, 0.003, segs=1)
+    for lx in [-0.21, 0.21]
+]
+_latch_hooks = [
+    box(0.056, 0.018, 0.022, at=(lx, 0.228, 0.380))
+    for lx in [-0.21, 0.21]
+]
+_hasp_center = box(0.038, 0.030, 0.058, at=(0.0, 0.212, 0.398))
+_plaque = box(0.18, 0.010, 0.068, at=(0.0, 0.196, 0.25))
+latches_brass = (
+    _latches[0] | add(_latches[1])
+    | add(_latch_hooks) | add(_hasp_center) | add(_plaque)
+    | mat("naval_brass", color=brass_col, metallic=0.85, roughness=0.32)
+)
+
+# Yellow MG ammo stencil stripe on front
+stencil_stripe = box(0.36, 0.010, 0.040, at=(0.0, 0.195, 0.155)) | mat("hazard_yellow", color=hazard_yel, metallic=0.08, roughness=0.66)
+
+assert grounded(chest_body, z=0.0), "13.2mm ammo chest must sit on z=0.0"

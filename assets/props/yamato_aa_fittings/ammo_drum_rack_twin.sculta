@@ -1,0 +1,109 @@
+# WWII IJN Twin-Tier Steel Deck Rack with 6 × 25mm/13mm AA Magazine Drums
+# (~1.58m x 0.62m x 1.04m), grounded at z=0.0, drum faces oriented along +Y/-Y
+
+frame_col  = (0.29, 0.33, 0.36)
+drum_col   = (0.22, 0.25, 0.28)
+iron_col   = (0.13, 0.15, 0.17)
+brass_col  = (0.76, 0.57, 0.24)
+red_col    = (0.66, 0.16, 0.12)
+
+_dxs = [-0.48, 0.0, 0.48]
+_tier_z = [0.34, 0.80]
+
+# --- Steel Deck Frame Rack (grounded at z=0.0) ---
+_foot_pads = [
+    box(0.11, 0.11, 0.022, at=(px, py, 0.011)) | bevel(top_rim, 0.004, segs=1)
+    for px in [-0.73, 0.73] for py in [-0.25, 0.25]
+]
+_foot_bolts = [
+    cyl(0.012, 0.024, segs=6, z0=0.018, at=(px + sx * 0.032, py + sy * 0.032, 0.0))
+    for px in [-0.73, 0.73] for py in [-0.25, 0.25]
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_posts = [
+    box(0.044, 0.044, 1.00, at=(px, py, 0.52)) | bevel(sharp, 0.004, segs=1)
+    for px in [-0.73, 0.73] for py in [-0.25, 0.25]
+]
+# Longitudinal rails & shelf decks for lower (z=0.145) and upper (z=0.605) tiers + top guard (z=1.01)
+_shelf_plates = [
+    box(1.50, 0.50, 0.026, at=(0.0, 0.0, sz)) | bevel(sharp, 0.004, segs=1)
+    for sz in [0.145, 0.605]
+]
+_side_bars = [
+    box(0.034, 0.54, 0.038, at=(px, 0.0, bz))
+    for px in [-0.73, 0.73] for bz in [0.145, 0.36, 0.605, 0.82, 1.005]
+]
+_front_back_rails = [
+    box(1.50, 0.032, 0.038, at=(0.0, py, bz))
+    for py in [-0.25, 0.25] for bz in [0.145, 0.605, 1.005]
+]
+# Vertical dividers between drum bays
+_dividers = [
+    box(0.024, 0.46, 0.44, at=(dx, 0.0, tz))
+    for dx in [-0.24, 0.24] for tz in [0.375, 0.815]
+]
+# Curved drum cradle wedges resting on each shelf plate
+_cradles = [
+    box(0.055, 0.34, 0.068, at=(cx + sx * 0.14, 0.0, tz - 0.165)) | bevel(top_rim, 0.008, segs=1)
+    for cx in _dxs for sx in [-1, 1] for tz in _tier_z
+]
+# Rear X-bracing bars
+_xbrace = [
+    tube([(-0.71, 0.26, 0.16), (0.71, 0.26, 0.99)], r=0.012, segs=8),
+    tube([(0.71, 0.26, 0.16), (-0.71, 0.26, 0.99)], r=0.012, segs=8),
+]
+# Top corner lifting handles
+_lift_handles = [
+    tube([
+        (sx * 0.74, -0.11, 1.01),
+        (sx * 0.80, -0.11, 1.01),
+        (sx * 0.80, 0.11, 1.01),
+        (sx * 0.74, 0.11, 1.01)
+    ], r=0.011, segs=10)
+    for sx in [-1, 1]
+]
+rack_frame = add(_foot_pads) | add(_foot_bolts) | add(_posts) | add(_shelf_plates) | add(_side_bars) | add(_front_back_rails) | add(_dividers) | add(_cradles) | add(_xbrace) | add(_lift_handles) | mat("kure_naval_grey", color=frame_col, metallic=0.62, roughness=0.52)
+
+# --- 6 Cylindrical 25mm/13mm AA Magazine Drums (revolved, rotated at origin, then moved) ---
+_drum_prof = [
+    (0.0, -0.175), (0.155, -0.175), (0.176, -0.165), (0.176, -0.135),
+    (0.168, -0.125), (0.168, -0.025), (0.175, -0.015), (0.175, 0.015),
+    (0.168, 0.025), (0.168, 0.125), (0.176, 0.135), (0.176, 0.165),
+    (0.155, 0.175), (0.0, 0.175)
+]
+_drum_unit = revolve(_drum_prof, segs=32) | rot(90, 0, 0) | smooth(40)
+_drums = [_drum_unit | move(dx, 0.0, tz) for tz in _tier_z for dx in _dxs]
+# Protruding curved feed throats at top of each drum
+_throats = [
+    box(0.072, 0.12, 0.068, at=(dx, 0.0, tz + 0.175)) | bevel(sharp, 0.005, segs=1)
+    for tz in _tier_z for dx in _dxs
+]
+aa_drums = add(_drums) | add(_throats) | mat("drum_steel", color=drum_col, metallic=0.70, roughness=0.42)
+
+# --- Brass Center Hubs, Winding Keys & Front Retaining Bars ---
+_hubs = [
+    cyl(0.042, 0.028, segs=16, axis=y, at=(dx, sy * 0.175, tz))
+    for tz in _tier_z for dx in _dxs for sy in [-1, 1]
+]
+_keys = [
+    box(0.095, 0.014, 0.018, at=(dx, -0.194, tz))
+    for tz in _tier_z for dx in _dxs
+]
+_latch_bars = [
+    box(1.44, 0.018, 0.028, at=(0.0, -0.258, tz - 0.08))
+    for tz in _tier_z
+]
+_latch_pins = [
+    cyl(0.012, 0.036, segs=8, axis=y, at=(dx, -0.268, tz - 0.08))
+    for tz in _tier_z for dx in [-0.70, -0.24, 0.24, 0.70]
+]
+rack_brass = add(_hubs) | add(_keys) | add(_latch_bars) | add(_latch_pins) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# --- Red Identification Stripes Around Each Drum ---
+_stripe_unit = pipe(0.172, 0.167, 0.032, segs=32) | move(0.0, 0.0, -0.016) | rot(90, 0, 0) | smooth(40)
+drum_stripes = add([
+    _stripe_unit | move(dx, -0.075, tz)
+    for tz in _tier_z for dx in _dxs
+]) | mat("danger_red", color=red_col, metallic=0.10, roughness=0.58)
+
+assert grounded(rack_frame, z=0.0), "ammo drum rack must sit on z=0"

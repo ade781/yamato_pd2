@@ -1,0 +1,83 @@
+# 4m Elevated Steel Warship Catwalk Walkway Module
+# Grounded at z=0.0, runs along +Y from y=-2.0 to y=+2.0, width 1.0m
+
+def m_kure_grey(g)  = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.60, roughness=0.56)
+def m_steel_deck(g) = g | mat("forecastle_steel", color=(0.26, 0.29, 0.32), metallic=0.64, roughness=0.60)
+def m_dark_boot(g)  = g | mat("boot_topping_dark", color=(0.17, 0.19, 0.21), metallic=0.68, roughness=0.52)
+def m_iron(g)       = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.78, roughness=0.46)
+
+# Twin longitudinal support I-beams (bottom flange seated cleanly at z=0.0, height 0.22m)
+_beam_bot = [box(0.14, 4.00, 0.024, at=(sx, 0.0, 0.012)) for sx in [-0.42, 0.42]]
+_beam_web = [box(0.026, 4.00, 0.172, at=(sx, 0.0, 0.110)) for sx in [-0.42, 0.42]]
+_beam_top = [box(0.14, 4.00, 0.024, at=(sx, 0.0, 0.208)) for sx in [-0.42, 0.42]]
+
+# Transverse cross-bearer ribs every 0.5m
+_cross_ys = [-1.96, -1.50, -1.00, -0.50, 0.0, 0.50, 1.00, 1.50, 1.96]
+_cross_ribs = [box(0.84, 0.042, 0.14, at=(0.0, cy, 0.130)) for cy in _cross_ys]
+
+# Diagonal web stiffener gussets along outer beam faces
+_web_gussets = [
+    box(0.056, 0.020, 0.170, at=(sx * 0.45, gy, 0.110))
+    for sx in [-1, 1] for gy in [-1.50, -0.50, 0.50, 1.50]
+]
+
+# End bolted connection flange plates at y = ±1.99
+_end_flanges = [
+    box(1.02, 0.024, 0.24, at=(0.0, sy * 1.99, 0.12)) | bevel(sharp, 0.002, segs=1)
+    for sy in [-1, 1]
+]
+support_beams = union(_beam_bot) | add(_beam_web) | add(_beam_top) | add(_cross_ribs) | add(_web_gussets) | add(_end_flanges) | m_dark_boot()
+
+# Perforated/slotted steel deck grating (z=0.220..0.252)
+# 11 longitudinal bearing bars + 25 transverse cross bars for crisp open slots
+_bear_xs = [-0.45, -0.36, -0.27, -0.18, -0.09, 0.0, 0.09, 0.18, 0.27, 0.36, 0.45]
+_bear_bars = [box(0.018, 3.96, 0.032, at=(bx, 0.0, 0.236)) for bx in _bear_xs]
+
+_slot_ys = [-1.92 + i * 0.16 for i in range(25)]
+_cross_bars = [box(0.94, 0.016, 0.022, at=(0.0, sy, 0.241)) for sy in _slot_ys]
+
+# Solid edge curb strips framing the grating panel
+_curbs = [
+    box(0.055, 4.00, 0.034, at=(sx * 0.48, 0.0, 0.237)) for sx in [-1, 1]
+]
+grating_deck = union(_bear_bars) | add(_cross_bars) | add(_curbs) | m_steel_deck()
+
+# Twin side toe-boards (kick plates) z=0.254..0.374
+_toe_boards = [
+    box(0.018, 3.96, 0.120, at=(sx * 0.495, 0.0, 0.314)) for sx in [-1, 1]
+]
+
+# Stanchion posts (5 per side) & twin tubular handrails
+_post_ys = [-1.90, -0.95, 0.0, 0.95, 1.90]
+_posts = [
+    cyl(0.020, 1.00, segs=12, z0=0.240, at=(sx * 0.495, py, 0.0))
+    for sx in [-1, 1] for py in _post_ys
+]
+_post_bases = [
+    box(0.072, 0.072, 0.020, at=(sx * 0.495, py, 0.244))
+    for sx in [-1, 1] for py in _post_ys
+]
+_post_caps = [
+    sphere(0.025, segs=10, rings=8, at=(sx * 0.495, py, 1.245))
+    for sx in [-1, 1] for py in _post_ys
+]
+_top_rails = [
+    cyl(0.018, 3.96, segs=12, axis=y, at=(sx * 0.495, 0.0, 1.225)) for sx in [-1, 1]
+]
+_mid_rails = [
+    cyl(0.015, 3.96, segs=12, axis=y, at=(sx * 0.495, 0.0, 0.785)) for sx in [-1, 1]
+]
+handrails = union(_toe_boards) | add(_posts) | add(_post_bases) | add(_post_caps) | add(_top_rails) | add(_mid_rails) | m_kure_grey()
+
+# End flange splice bolts & beam tie bolts
+_flange_bolts = [
+    cyl(0.012, 0.036, segs=6, axis=y, at=(bx, sy * 1.99, bz))
+    for sy in [-1, 1] for bx in [-0.42, -0.18, 0.18, 0.42] for bz in [0.06, 0.18]
+]
+_base_bolts = [
+    cyl(0.011, 0.022, segs=6, z0=0.016, at=(sx * 0.42 + dx, by, 0.0))
+    for sx in [-1, 1] for dx in [-0.048, 0.048] for by in [-1.85, -0.95, 0.0, 0.95, 1.85]
+]
+hardware_bolts = union(_flange_bolts) | add(_base_bolts) | m_iron()
+
+assert grounded(support_beams, z=0.0), "catwalk support beams must sit on z=0.0"

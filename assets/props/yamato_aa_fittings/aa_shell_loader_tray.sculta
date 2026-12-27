@@ -1,0 +1,92 @@
+# IJN Yamato 25mm AA Clip Loading Tray & Steel Frame Stand (~1.36m x 0.72m x 0.96m)
+# Grounded at z=0.0, +Y forward, holds 4 brass 15-round clip boxes
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.15, 0.17, 0.20)
+brass_col = (0.79, 0.60, 0.25)
+copper_col = (0.72, 0.38, 0.20)
+
+# 4 bolted deck foot pads (grounded at z=0.0) & angle-iron leg frame
+_foot_pts = [(-0.62, -0.28), (0.62, -0.28), (-0.62, 0.28), (0.62, 0.28)]
+_feet = [box(0.11, 0.11, 0.024, at=(px, py, 0.012)) | bevel(sharp, 0.004, segs=1) for (px, py) in _foot_pts]
+_bolts = [cyl(0.012, 0.018, segs=6, z0=0.020, at=(px + 0.032, py + 0.032, 0.0)) for (px, py) in _foot_pts]
+
+# Rear legs slightly taller than front legs to support sloped loading tray
+_leg_fl = box(0.045, 0.045, 0.66, at=(-0.62, 0.28, 0.35))
+_leg_fr = box(0.045, 0.045, 0.66, at=(0.62, 0.28, 0.35))
+_leg_rl = box(0.045, 0.045, 0.84, at=(-0.62, -0.28, 0.44))
+_leg_rr = box(0.045, 0.045, 0.84, at=(0.62, -0.28, 0.44))
+
+# Cross braces & lower utility shelf
+_brace_f = box(1.26, 0.036, 0.038, at=(0.0, 0.28, 0.26))
+_brace_r = box(1.26, 0.036, 0.038, at=(0.0, -0.28, 0.26))
+_brace_l = box(0.036, 0.56, 0.038, at=(-0.62, 0.0, 0.26))
+_brace_r2 = box(0.036, 0.56, 0.038, at=(0.62, 0.0, 0.26))
+_shelf = box(1.24, 0.54, 0.026, at=(0.0, 0.0, 0.285)) | bevel(sharp, 0.004, segs=1)
+_shelf_lip_f = box(1.26, 0.020, 0.048, at=(0.0, 0.27, 0.305))
+_shelf_lip_r = box(1.26, 0.020, 0.048, at=(0.0, -0.27, 0.305))
+
+# Upper side frame rails connecting front/rear legs cleanly under the angled tray
+_top_rail_l = box(0.036, 0.56, 0.038, at=(-0.62, 0.0, 0.58))
+_top_rail_r = box(0.036, 0.56, 0.038, at=(0.62, 0.0, 0.58))
+_handle_l = tube([(-0.64, -0.14, 0.58), (-0.71, -0.14, 0.58), (-0.71, 0.14, 0.58), (-0.64, 0.14, 0.58)], r=0.013, segs=10)
+_handle_r = tube([(0.64, -0.14, 0.58), (0.71, -0.14, 0.58), (0.71, 0.14, 0.58), (0.64, 0.14, 0.58)], r=0.013, segs=10)
+
+stand_frame = (
+    _feet | add(_bolts) | add(_leg_fl) | add(_leg_fr) | add(_leg_rl) | add(_leg_rr)
+    | add(_brace_f) | add(_brace_r) | add(_brace_l) | add(_brace_r2)
+    | add(_shelf) | add(_shelf_lip_f) | add(_shelf_lip_r)
+    | add(_top_rail_l) | add(_top_rail_r) | add(_handle_l) | add(_handle_r)
+    | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.54)
+)
+
+# Angled steel loading tray tilted -18 deg around X (front +Y lower, rear -Y higher)
+_tray_bed = box(1.32, 0.64, 0.032, at=(0.0, 0.0, 0.0)) | bevel(sharp, 0.005, segs=1)
+_tray_cheek_l = box(0.032, 0.66, 0.135, at=(-0.645, 0.0, 0.068)) | bevel(sharp, 0.004, segs=1)
+_tray_cheek_r = box(0.032, 0.66, 0.135, at=(0.645, 0.0, 0.068)) | bevel(sharp, 0.004, segs=1)
+_tray_back = box(1.32, 0.032, 0.145, at=(0.0, -0.312, 0.072)) | bevel(sharp, 0.004, segs=1)
+_tray_front_lip = box(1.32, 0.036, 0.088, at=(0.0, 0.310, 0.044)) | bevel(sharp, 0.004, segs=1)
+# 3 internal divider ribs separating 4 clip bays
+_dividers = [
+    box(0.022, 0.60, 0.105, at=(dx, 0.0, 0.056)) | bevel(sharp, 0.003, segs=1)
+    for dx in [-0.315, 0.0, 0.315]
+]
+loader_tray = (
+    _tray_bed | add(_tray_cheek_l) | add(_tray_cheek_r) | add(_tray_back)
+    | add(_tray_front_lip) | add(_dividers)
+    | rot(-18, 0, 0) | move(0.0, 0.0, 0.76)
+    | mat("dark_iron", color=dark_iron, metallic=0.68, roughness=0.46)
+)
+
+# 4 brass 15-round 25mm AA clip boxes seated inside the 4 angled tray bays
+_bay_xs = [-0.472, -0.158, 0.158, 0.472]
+_clips = [
+    box(0.245, 0.44, 0.138, at=(bx, 0.015, 0.086)) | bevel(sharp, 0.008, segs=1)
+    for bx in _bay_xs
+]
+_clip_ribs = [
+    box(0.258, 0.026, 0.144, at=(bx, ry, 0.086))
+    for bx in _bay_xs for ry in [-0.11, 0.02, 0.14]
+]
+_clip_tabs = [
+    box(0.095, 0.034, 0.026, at=(bx, -0.220, 0.135))
+    for bx in _bay_xs
+]
+clip_boxes_brass = (
+    _clips | add(_clip_ribs) | add(_clip_tabs)
+    | rot(-18, 0, 0) | move(0.0, 0.0, 0.76)
+    | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.30)
+)
+
+# Copper projectile/tip caps peeking slightly inside top front of each clip
+_round_tips = [
+    cyl(0.016, 0.075, segs=10, axis=y, at=(bx + ox, 0.19, 0.162))
+    for bx in _bay_xs for ox in [-0.075, -0.025, 0.025, 0.075]
+]
+shell_tips = (
+    _round_tips
+    | rot(-18, 0, 0) | move(0.0, 0.0, 0.76)
+    | mat("copper_band", color=copper_col, metallic=0.82, roughness=0.32)
+)
+
+assert grounded(stand_frame, z=0.0), "aa_shell_loader_tray must sit on z=0"

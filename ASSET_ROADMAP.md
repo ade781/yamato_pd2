@@ -56,7 +56,7 @@
 ---
 
 ## Fase 4 — Yamato AA & Ready-Use Deck Fittings *(40 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/yamato_aa_fittings/`
 - **Node Animasi Wajib:** `yaw_mount`, `gun_cradle`, `gun_barrel`, `door_hinge`, `winch_drum`, `hatch_lid`.
 - **Aset (8 grup × 5):**
@@ -192,4 +192,5 @@
 | `2026-12-26T19:55Z` | Upgrade 10× | `14×40 queued` | Ekspansi roadmap ke 10× Factory (8 subagent × 5 aset = 40/fase, `--size 512`, `ASSET_MANIFEST.md`, mulai `06:10 WIB`) | `9ce4ecc` |
 | `2026-12-26T23:25Z` | Fase 1B | `40/40 OK` | 40 aset `yamato_boats_ext/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `806ece7` |
 | `2026-12-27T00:22Z` | Fase 2 | `40/40 OK` | 40 aset `yamato_machinery/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `71ad091` |
-| `2026-12-27T01:22Z` | Fase 3 | `40/40 OK` | 40 aset `yamato_optics/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-03` |
+| `2026-12-27T01:22Z` | Fase 3 | `40/40 OK` | 40 aset `yamato_optics/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `f44ab9c` |
+| `2026-12-27T02:26Z` | Fase 4 | `40/40 OK` | 40 aset `yamato_aa_fittings/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-04` |

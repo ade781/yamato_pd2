@@ -1,0 +1,83 @@
+# IJN Yamato 4m Inclined Steel Warship Deck Companionway Stairs
+# Grounded at z=0.0, ascending toward +Y (run 3.0m, rise 2.64m, inclined length ~4.0m)
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+deck_steel = (0.21, 0.24, 0.27)
+brass_col = (0.76, 0.58, 0.25)
+
+# Twin bolted footplates at bottom (z=0.0, y=-1.52)
+_foot_l = box(0.22, 0.28, 0.045, at=(-0.46, -1.52, 0.0225)) | bevel(sharp, 0.005, segs=1)
+_foot_r = box(0.22, 0.28, 0.045, at=(0.46, -1.52, 0.0225)) | bevel(sharp, 0.005, segs=1)
+_foot_bolts = [
+    cyl(0.018, 0.026, segs=6, z0=0.042, at=(sx + bx, -1.52 + by, 0.0))
+    for sx in [-0.46, 0.46]
+    for bx in [-0.07, 0.07]
+    for by in [-0.09, 0.09]
+]
+# Top bulkhead mounting flange brackets
+_top_l = box(0.18, 0.08, 0.28, at=(-0.46, 1.54, 2.58)) | bevel(sharp, 0.005, segs=1)
+_top_r = box(0.18, 0.08, 0.28, at=(0.46, 1.54, 2.58)) | bevel(sharp, 0.005, segs=1)
+_top_bolts = [
+    cyl(0.016, 0.030, segs=6, axis=y, at=(sx + bx, 1.58, 2.58 + bz))
+    for sx in [-0.46, 0.46]
+    for bx in [-0.055, 0.055]
+    for bz in [-0.08, 0.08]
+]
+footplates = _foot_l | add(_foot_r) | add(_foot_bolts) | add(_top_l) | add(_top_r) | add(_top_bolts) | mat("forecastle_steel", color=dark_iron, metallic=0.70, roughness=0.46)
+
+# Twin inclined C-channel steel stringers (rotated at origin before move)
+# Slope angle: atan2(2.64, 3.00) = 41.35 deg -> rot(-48.65, 0, 0) tilts +Z toward +Y
+_str_l = (
+    box(0.068, 0.22, 4.02)
+    | bevel(sharp, 0.006, segs=1)
+    | rot(-48.65, 0, 0)
+    | move(-0.46, 0.0, 1.33)
+)
+_str_r = (
+    box(0.068, 0.22, 4.02)
+    | bevel(sharp, 0.006, segs=1)
+    | rot(-48.65, 0, 0)
+    | move(0.46, 0.0, 1.33)
+)
+# Cross tie rods stiffening the underside of the 4m stringer span
+_ties = [
+    cyl(0.020, 0.90, segs=10, axis=x, at=(0.0, -0.75 + i * 0.75, 0.62 + i * 0.66))
+    for i in range(3)
+]
+stringers = _str_l | add(_str_r) | add(_ties) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.48)
+
+# 11 anti-slip horizontal steel treads with front nosing grip bars
+_treads = [
+    (
+        box(0.88, 0.27, 0.038)
+        | bevel(sharp, 0.004, segs=1)
+        | add(box(0.86, 0.028, 0.014) | move(0.0, -0.10, 0.022))
+        | add(box(0.86, 0.024, 0.012) | move(0.0, -0.02, 0.021))
+        | add(box(0.86, 0.024, 0.012) | move(0.0, 0.06, 0.021))
+        | move(0.0, -1.25 + i * 0.25, 0.22 + i * 0.22)
+    )
+    for i in range(11)
+]
+treads = _treads | mat("armor_belt_grey", color=deck_steel, metallic=0.68, roughness=0.52)
+
+# Stanchion posts along both sides (4 pairs) rising vertically from stringers
+_post_ys = [-1.36, -0.45, 0.45, 1.36]
+_post_zs = [0.13, 0.93, 1.73, 2.53]
+_posts = [
+    cyl(0.022, 0.96, segs=10, z0=_post_zs[j], at=(sx, _post_ys[j], 0.0))
+    for sx in [-0.46, 0.46]
+    for j in range(4)
+]
+# Continuous inclined top handrails and mid safety rails
+_top_rail_l = cyl(0.024, 3.82, segs=12) | rot(-48.65, 0, 0) | move(-0.46, 0.0, 2.28)
+_top_rail_r = cyl(0.024, 3.82, segs=12) | rot(-48.65, 0, 0) | move(0.46, 0.0, 2.28)
+_mid_rail_l = cyl(0.016, 3.82, segs=10) | rot(-48.65, 0, 0) | move(-0.46, 0.0, 1.82)
+_mid_rail_r = cyl(0.016, 3.82, segs=10) | rot(-48.65, 0, 0) | move(0.46, 0.0, 1.82)
+handrails = _posts | add(_top_rail_l) | add(_top_rail_r) | add(_mid_rail_l) | add(_mid_rail_r) | mat("kure_naval_grey", color=kure_gray, metallic=0.64, roughness=0.44)
+
+# Brass nosing trim plate at bottom entry step
+_entry_nosing = box(0.86, 0.036, 0.016, at=(0.0, -1.36, 0.24))
+entry_trim = _entry_nosing | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(footplates, z=0.0), "deck_stairs_inclined_4m must sit on z=0"

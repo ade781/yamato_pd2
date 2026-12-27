@@ -1,0 +1,118 @@
+# ==============================================================================
+# IJN Type 96 25mm Single AA Pedestal Mount (aa_25mm_single_mount)
+# ~0.72m base dia x ~1.62m tall x ~2.28m long | Z-up, +Y forward, grounded z=0.0
+# Separate animated parts:
+#   - `yaw_mount`  pivoted at (0.0, 0.0, 0.92)
+#   - `gun_cradle` pivoted at (0.0, 0.0, 1.18)
+#   - `gun_barrel` pivoted at (0.0, 0.0, 1.18)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",     color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",     color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+def m_canvas(g) = g | mat("blast_bag_canvas",    color=(0.22, 0.20, 0.18), metallic=0.04, roughness=0.88)
+
+# 1. Bolted pedestal base & tapered column (grounded z=0.0)
+_base_disk = cyl(0.36, 0.045, segs=28, z0=0.0) | bevel(top_rim, 0.008, segs=1)
+_base_step = cyl(0.28, 0.045, segs=28, z0=0.04) | bevel(top_rim, 0.008, segs=1)
+_bolts = [
+    cyl(0.018, 0.024, segs=6, z0=0.04, at=(0.315 * cos(i * pi / 4), 0.315 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.11, 0.024, 0.16) | move(0.21, 0.0, 0.12) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_ped_col = revolve([
+    (0.0, 0.08), (0.19, 0.08), (0.165, 0.26), (0.145, 0.52),
+    (0.165, 0.54), (0.165, 0.58), (0.140, 0.60), (0.130, 0.80),
+    (0.175, 0.83), (0.185, 0.87), (0.185, 0.92), (0.0, 0.92)
+], segs=28)
+_collar_bolts = [
+    cyl(0.010, 0.018, segs=6, z0=0.91, at=(0.162 * cos(i * pi / 5), 0.162 * sin(i * pi / 5), 0.0))
+    for i in range(10)
+]
+_az_ring = cyl(0.188, 0.022, segs=28, z0=0.875) | m_brass()
+pedestal_base = (
+    (_base_disk | add(_base_step) | add(_bolts) | add(_gussets) | add(_ped_col) | add(_collar_bolts) | m_kure())
+    | add(_az_ring)
+)
+
+# 2. Rotating yoke mount & shoulder rest (`yaw_mount`, pivoted at 0, 0, 0.92)
+_yoke_hub = cyl(0.155, 0.08, segs=24, z0=0.92) | bevel(top_rim, 0.008, segs=1) | m_armor()
+_yoke_base = box(0.38, 0.16, 0.07, at=(0.0, 0.0, 0.99)) | bevel(sharp, 0.008, segs=1) | m_armor()
+_yoke_l = box(0.055, 0.14, 0.24, at=(-0.165, 0.0, 1.10)) | bevel(sharp, 0.006, segs=1) | m_kure()
+_yoke_r = box(0.055, 0.14, 0.24, at=( 0.165, 0.0, 1.10)) | bevel(sharp, 0.006, segs=1) | m_kure()
+_trun_l = cyl(0.048, 0.09, segs=16, axis=x, at=(-0.165, 0.0, 1.18)) | m_iron()
+_trun_r = cyl(0.048, 0.09, segs=16, axis=x, at=( 0.165, 0.0, 1.18)) | m_iron()
+_lock_knob = cyl(0.020, 0.06, segs=12, axis=x, at=(0.20, 0.04, 1.00)) | m_brass()
+_lock_ball = sphere(0.022, segs=10, rings=7, at=(0.235, 0.04, 1.00)) | m_brass()
+# Curved tubular shoulder rest arm & padded rest behind gunner (-Y)
+_rest_arm1 = box(0.032, 0.30, 0.032) | rot(-14, 0, 0) | move(-0.14, -0.22, 1.08) | m_armor()
+_rest_arm2 = box(0.032, 0.22, 0.032) | rot(8, 0, 0) | move(-0.14, -0.45, 1.14) | m_armor()
+_rest_cross = cyl(0.018, 0.26, segs=12, axis=z, at=(-0.14, -0.56, 1.16)) | m_armor()
+_rest_pad = box(0.075, 0.09, 0.22, at=(-0.14, -0.59, 1.16)) | bevel(sharp, 0.012, segs=1) | m_canvas()
+yaw_mount = (
+    _yoke_hub | add(_yoke_base) | add(_yoke_l) | add(_yoke_r)
+    | add(_trun_l) | add(_trun_r) | add(_lock_knob) | add(_lock_ball)
+    | add(_rest_arm1) | add(_rest_arm2) | add(_rest_cross) | add(_rest_pad)
+    | pivot((0.0, 0.0, 0.92))
+)
+
+# 3. Elevating cradle, receiver, top box magazine & sight (`gun_cradle`, pivoted at 0, 0, 1.18)
+_cradle_body = box(0.24, 0.44, 0.14, at=(0.0, 0.02, 1.16)) | bevel(sharp, 0.010, segs=1) | m_armor()
+_receiver = box(0.14, 0.48, 0.15, at=(0.0, -0.02, 1.24)) | bevel(sharp, 0.008, segs=1) | m_iron()
+_breech = box(0.15, 0.22, 0.16, at=(0.0, -0.30, 1.24)) | bevel(sharp, 0.008, segs=1) | m_iron()
+_eject_chute = box(0.06, 0.12, 0.09) | rot(0, -18, 0) | move(0.09, -0.04, 1.20) | m_armor()
+_recoil_cyl = cyl(0.036, 0.46, segs=16, axis=y, at=(0.0, 0.12, 1.095)) | m_iron()
+_recoil_cap = cyl(0.042, 0.04, segs=16, axis=y, at=(0.0, 0.35, 1.095)) | m_brass()
+# Top-mounted 15-round box magazine
+_mag_well = box(0.10, 0.14, 0.06, at=(0.0, 0.06, 1.335)) | m_armor()
+_mag_box = box(0.088, 0.21, 0.26) | rot(-10, 0, 0) | move(0.0, 0.075, 1.46) | m_kure()
+_mag_cap = box(0.096, 0.22, 0.022) | rot(-10, 0, 0) | move(0.0, 0.098, 1.59) | m_iron()
+# Side ring-and-post AA sight
+_sight_arm = box(0.12, 0.028, 0.024, at=(0.13, 0.10, 1.26)) | m_armor()
+_sight_post = cyl(0.010, 0.14, segs=10, z0=1.26, at=(0.18, 0.10, 0.0)) | m_iron()
+_sight_ring = torus(0.055, 0.008, segs=20, rings=8) | rot(90, 0, 0) | move(0.18, 0.10, 1.42) | m_brass()
+_sight_cross_h = cyl(0.004, 0.11, segs=6, axis=x, at=(0.18, 0.10, 1.42)) | m_brass()
+_sight_cross_v = cyl(0.004, 0.11, segs=6, axis=z, at=(0.18, 0.10, 1.42)) | m_brass()
+# Rear grip bars
+_grip_bar = cyl(0.014, 0.22, segs=10, axis=x, at=(0.0, -0.43, 1.20)) | m_iron()
+_grip_l = cyl(0.015, 0.12, segs=10, axis=z, at=(-0.10, -0.43, 1.15)) | m_canvas()
+_grip_r = cyl(0.015, 0.12, segs=10, axis=z, at=( 0.10, -0.43, 1.15)) | m_canvas()
+gun_cradle = (
+    _cradle_body | add(_receiver) | add(_breech) | add(_eject_chute)
+    | add(_recoil_cyl) | add(_recoil_cap)
+    | add(_mag_well) | add(_mag_box) | add(_mag_cap)
+    | add(_sight_arm) | add(_sight_post) | add(_sight_ring) | add(_sight_cross_h) | add(_sight_cross_v)
+    | add(_grip_bar) | add(_grip_l) | add(_grip_r)
+    | pivot((0.0, 0.0, 1.18))
+)
+
+# 4. Separate barrel with radial cooling jacket & flash hider (`gun_barrel`, pivoted at 0, 0, 1.18)
+_b_collar = cyl(0.052, 0.14, segs=18, axis=y, at=(0.0, 0.26, 1.24))
+_b_jacket = cyl(0.044, 0.62, segs=18, axis=y, at=(0.0, 0.56, 1.24))
+_cooling_fins = [
+    cyl(0.058, 0.018, segs=18, axis=y, at=(0.0, 0.36 + i * 0.052, 1.24))
+    for i in range(9)
+]
+_b_mid = cyl(0.030, 0.58, segs=16, axis=y, at=(0.0, 1.12, 1.24))
+_b_tip = cyl(0.023, 0.36, segs=16, axis=y, at=(0.0, 1.56, 1.24))
+_gas_tube = cyl(0.018, 0.56, segs=12, axis=y, at=(0.0, 0.56, 1.175))
+_gas_block = box(0.048, 0.055, 0.095, at=(0.0, 0.84, 1.205))
+_flash_base = cyl(0.028, 0.05, segs=16, axis=y, at=(0.0, 1.74, 1.24))
+_flash_cone = cone(0.026, 0.056, 0.16, segs=16) | rot(-90, 0, 0) | move(0.0, 1.76, 1.24)
+gun_barrel = (
+    _b_collar | add(_b_jacket) | add(_cooling_fins)
+    | add(_b_mid) | add(_b_tip)
+    | add(_gas_tube) | add(_gas_block)
+    | add(_flash_base) | add(_flash_cone)
+    | m_iron()
+    | pivot((0.0, 0.0, 1.18))
+)
+
+assert grounded(pedestal_base, z=0.0), "aa_25mm_single_mount pedestal_base must rest at z=0.0"

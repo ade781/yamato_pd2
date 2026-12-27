@@ -1,0 +1,161 @@
+# WWII IJN 4-Wheeled Low Steel Deck Rail Cart with 2 Horizontal 155mm AP Shells
+# (~0.94m x 1.56m x 0.56m), grounded at z=0.0, shells pointing forward (+Y)
+
+frame_col  = (0.28, 0.32, 0.35)
+iron_col   = (0.14, 0.16, 0.18)
+wheel_col  = (0.20, 0.22, 0.25)
+brass_col  = (0.80, 0.60, 0.24)
+shell_col  = (0.15, 0.18, 0.21)
+cap_blue   = (0.13, 0.31, 0.62)
+nose_white = (0.90, 0.90, 0.86)
+red_col    = (0.68, 0.16, 0.12)
+
+_wr = 0.11
+_wx = 0.35
+_wy = 0.48
+_sxs = [-0.20, 0.20]
+_sz  = 0.405
+
+# --- 4 Flanged Steel Rail Wheels (separate animatable nodes, bottom at z=0.0) ---
+# Standard rail wheel: flange sits on INNER side facing track center (x=0), tread on OUTER side.
+# rot(0, 90, 0) maps local +Z -> +X.
+# Left wheel (-X): tread x in [-0.032, +0.012], flange x in [+0.010, +0.028] (inner = +X).
+_tread_l  = pipe(_wr, 0.030, 0.044, segs=28) | move(0.0, 0.0, -0.032) | rot(0, 90, 0) | smooth(40)
+_flange_l = pipe(0.124, 0.030, 0.018, segs=28) | move(0.0, 0.0, 0.010) | rot(0, 90, 0) | smooth(40)
+_hub_w    = cyl(0.040, 0.074, segs=16, axis=x)
+_wheel_l  = (
+    add([_flange_l, _tread_l]) | mat("rail_wheel_steel", color=wheel_col, metallic=0.78, roughness=0.40)
+    | add(_hub_w | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.44))
+)
+
+# Right wheel (+X): mirror cleanly so flange sits on inner side (-X), tread on outer side (+X).
+_flange_r = pipe(0.124, 0.030, 0.018, segs=28) | move(0.0, 0.0, -0.028) | rot(0, 90, 0) | smooth(40)
+_tread_r  = pipe(_wr, 0.030, 0.044, segs=28) | move(0.0, 0.0, -0.012) | rot(0, 90, 0) | smooth(40)
+_wheel_r  = (
+    add([_flange_r, _tread_r]) | mat("rail_wheel_steel", color=wheel_col, metallic=0.78, roughness=0.40)
+    | add(_hub_w | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.44))
+)
+
+# Center axle at z=0.124 so wheel flanges sit cleanly on z=0.0 without dipping below 0.
+_az = 0.124
+wheel_fl = _wheel_l | move(-_wx, _wy, _az)
+wheel_fr = _wheel_r | move(_wx, _wy, _az)
+wheel_rl = _wheel_l | move(-_wx, -_wy, _az)
+wheel_rr = _wheel_r | move(_wx, -_wy, _az)
+
+# --- Low Steel Deck Cart Chassis & Underframe ---
+_axles = [
+    cyl(0.022, 0.80, segs=14, axis=x, at=(0.0, sy, _az))
+    for sy in [-_wy, _wy]
+]
+_journals = [
+    box(0.068, 0.095, 0.095, at=(sx * 0.42, sy, _az + 0.045)) | bevel(sharp, 0.005, segs=1)
+    for sx in [-1, 1] for sy in [-_wy, _wy]
+]
+_side_beams = [
+    box(0.062, 1.48, 0.088, at=(sx * 0.41, 0.0, 0.228)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1]
+]
+_end_bumpers = [
+    box(0.90, 0.070, 0.105, at=(0.0, sy * 0.735, 0.232)) | bevel(sharp, 0.006, segs=1)
+    for sy in [-1, 1]
+]
+_deck_plate = box(0.84, 1.42, 0.036, at=(0.0, 0.0, 0.268)) | bevel(top_rim, 0.005, segs=1)
+# Tow coupling eyes on front and rear bumpers
+_tow_eyes = [
+    tube([
+        (-0.06, sy * 0.76, 0.232),
+        (-0.06, sy * 0.835, 0.232),
+        (0.06, sy * 0.835, 0.232),
+        (0.06, sy * 0.76, 0.232)
+    ], r=0.015, segs=10)
+    for sy in [-1, 1]
+]
+# Contoured saddle cradle blocks supporting the 2 horizontal 155mm AP shells
+_cradle_blocks = [
+    box(0.056, 0.095, 0.095, at=(cx + sx * 0.092, cy, 0.328)) | bevel(top_rim, 0.008, segs=1)
+    for cx in _sxs for sx in [-1, 1] for cy in [-0.36, 0.28]
+]
+_cradle_bases = [
+    box(0.76, 0.095, 0.032, at=(0.0, cy, 0.30))
+    for cy in [-0.36, 0.28]
+]
+# Side retaining stanchions
+_stanchions = [
+    box(0.036, 0.046, 0.165, at=(sx * 0.39, cy, 0.368)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1] for cy in [-0.36, 0.28]
+]
+cart_chassis = add(_axles) | add(_journals) | add(_side_beams) | add(_end_bumpers) | add([_deck_plate]) | add(_tow_eyes) | add(_cradle_blocks) | add(_cradle_bases) | add(_stanchions) | mat("kure_naval_grey", color=frame_col, metallic=0.64, roughness=0.50)
+
+# --- Curved Steel Retaining Clamps & Brass Turnbuckles ---
+_clamp_straps = [
+    pipe(0.118, 0.106, 0.032, segs=28) | move(0.0, 0.0, -0.016) | rot(90, 0, 0) | move(cx, cy, _sz)
+    for cx in _sxs for cy in [-0.36, 0.28]
+]
+cart_clamps = add(_clamp_straps) | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.44)
+
+_bolts = [
+    cyl(0.014, 0.048, segs=6, z0=0.405, at=(cx + sx * 0.125, cy, 0.0))
+    for cx in _sxs for sx in [-1, 1] for cy in [-0.36, 0.28]
+]
+_maker_plates = [
+    box(0.010, 0.20, 0.056, at=(sx * 0.445, 0.0, 0.228))
+    for sx in [-1, 1]
+]
+cart_brass = add(_bolts) | add(_maker_plates) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# Red safety stripe markers on front/rear buffer bumpers
+_red_markers = [
+    box(0.16, 0.012, 0.048, at=(sx * 0.30, sy * 0.774, 0.232))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+safety_red = add(_red_markers) | mat("danger_red", color=red_col, metallic=0.10, roughness=0.56)
+
+# --- 2 Heavy Horizontal 155mm AP Shells (pointing +Y, revolved then rotated at origin) ---
+_body_prof = [
+    (0.0, -0.56), (0.094, -0.56), (0.105, -0.51), (0.105, 0.14),
+    (0.106, 0.18), (0.104, 0.21), (0.0, 0.21)
+]
+_body_unit = revolve(_body_prof, segs=32) | rot(-90, 0, 0) | smooth(45)
+shells_body = add([
+    _body_unit | move(cx, 0.0, _sz) for cx in _sxs
+]) | mat("ap_shell_steel", color=shell_col, metallic=0.80, roughness=0.34)
+
+# Twin brass driving bands near shell base (-Y)
+_band_prof = [
+    (0.0, -0.47), (0.111, -0.47), (0.111, -0.435), (0.104, -0.430),
+    (0.104, -0.415), (0.111, -0.410), (0.111, -0.375), (0.0, -0.375)
+]
+_band_unit = revolve(_band_prof, segs=32) | rot(-90, 0, 0) | smooth(40)
+shells_brass_bands = add([
+    _band_unit | move(cx, 0.0, _sz) for cx in _sxs
+]) | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.24)
+
+# Blue AP ballistic cap section
+_blue_prof = [
+    (0.0, 0.205), (0.104, 0.205), (0.098, 0.27), (0.088, 0.34),
+    (0.072, 0.41), (0.0, 0.41)
+]
+_blue_unit = revolve(_blue_prof, segs=32) | rot(-90, 0, 0) | smooth(45)
+shells_cap_blue = add([
+    _blue_unit | move(cx, 0.0, _sz) for cx in _sxs
+]) | mat("type91_blue_cap", color=cap_blue, metallic=0.22, roughness=0.38)
+
+# Crisp white nose cone + steel tip plug
+_white_prof = [
+    (0.0, 0.405), (0.072, 0.405), (0.056, 0.47), (0.036, 0.53),
+    (0.014, 0.585), (0.0, 0.585)
+]
+_white_unit = revolve(_white_prof, segs=32) | rot(-90, 0, 0) | smooth(45)
+shells_nose_white = add([
+    _white_unit | move(cx, 0.0, _sz) for cx in _sxs
+]) | mat("type91_white_nose", color=nose_white, metallic=0.10, roughness=0.42)
+
+shells_tip = add([
+    cyl(0.014, 0.022, segs=14, axis=y, at=(cx, 0.592, _sz)) for cx in _sxs
+]) | mat("ap_shell_steel", color=shell_col, metallic=0.80, roughness=0.34)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must sit on z=0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must sit on z=0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must sit on z=0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must sit on z=0"

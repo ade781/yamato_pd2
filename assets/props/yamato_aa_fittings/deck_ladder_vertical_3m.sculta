@@ -1,0 +1,103 @@
+# 3m Vertical Steel Shipboard Bulkhead Ladder with Safety Hoop Cage
+# Grounded at z=0.0, bulkhead side -Y, climber/cage side +Y
+
+def m_kure_grey(g)  = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.60, roughness=0.56)
+def m_armor_grey(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.65, roughness=0.52)
+def m_iron(g)       = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.78, roughness=0.46)
+
+# Vertical side stringer rails (flat bar steel, z=0.0..3.02m) with grounded foot pads
+_rail_l = box(0.024, 0.064, 3.02, at=(-0.23, 0.0, 1.51)) | bevel(sharp, 0.003, segs=1)
+_rail_r = box(0.024, 0.064, 3.02, at=(0.23, 0.0, 1.51)) | bevel(sharp, 0.003, segs=1)
+_foot_l = box(0.090, 0.140, 0.020, at=(-0.23, 0.0, 0.010)) | bevel(sharp, 0.002, segs=1)
+_foot_r = box(0.090, 0.140, 0.020, at=(0.23, 0.0, 0.010)) | bevel(sharp, 0.002, segs=1)
+_foot_gusset_l = box(0.020, 0.090, 0.080, at=(-0.23, -0.02, 0.050))
+_foot_gusset_r = box(0.020, 0.090, 0.080, at=(0.23, -0.02, 0.050))
+
+# Top curved grab loops extending above the bulkhead landing (z=3.02..3.46)
+_grab_l = tube([
+    (-0.23, 0.0, 2.98),
+    (-0.23, 0.0, 3.30),
+    (-0.23, -0.04, 3.43),
+    (-0.23, -0.16, 3.46),
+    (-0.23, -0.26, 3.40),
+    (-0.23, -0.28, 3.22),
+    (-0.23, -0.28, 3.00)
+], r=0.018, segs=12)
+_grab_r = tube([
+    (0.23, 0.0, 2.98),
+    (0.23, 0.0, 3.30),
+    (0.23, -0.04, 3.43),
+    (0.23, -0.16, 3.46),
+    (0.23, -0.26, 3.40),
+    (0.23, -0.28, 3.22),
+    (0.23, -0.28, 3.00)
+], r=0.018, segs=12)
+
+ladder_rails = _rail_l | add(_rail_r) | add(_foot_l) | add(_foot_r) | add(_foot_gusset_l) | add(_foot_gusset_r) | add(_grab_l) | add(_grab_r) | m_kure_grey()
+
+# 10 non-slip horizontal steel rungs (z=0.25..2.95, 0.30m pitch)
+_rung_zs = [0.25, 0.55, 0.85, 1.15, 1.45, 1.75, 2.05, 2.35, 2.65, 2.95]
+_rungs = [cyl(0.014, 0.48, segs=12, axis=x, at=(0.0, 0.0, rz)) for rz in _rung_zs]
+_rung_sleeves = [
+    cyl(0.018, 0.040, segs=8, axis=x, at=(sx, 0.0, rz))
+    for rz in _rung_zs for sx in [-0.14, 0.0, 0.14]
+]
+ladder_rungs = union(_rungs) | add(_rung_sleeves) | m_iron()
+
+# Bulkhead stand-off mounting brackets (4 tiers, reaching -Y = -0.22)
+_brk_zs = [0.35, 1.15, 1.95, 2.75]
+_brk_arms = [
+    box(0.022, 0.22, 0.056, at=(sx * 0.23, -0.11, bz))
+    for bz in _brk_zs for sx in [-1, 1]
+]
+_brk_plates = [
+    box(0.10, 0.020, 0.13, at=(sx * 0.23, -0.22, bz)) | bevel(sharp, 0.002, segs=1)
+    for bz in _brk_zs for sx in [-1, 1]
+]
+_brk_bolts = [
+    cyl(0.010, 0.024, segs=6, axis=y, at=(sx * 0.23 + dx, -0.205, bz + dz))
+    for bz in _brk_zs for sx in [-1, 1] for dx in [-0.032, 0.032] for dz in [-0.042, 0.042]
+]
+standoff_brackets = union(_brk_arms) | add(_brk_plates) | m_armor_grey()
+
+# Base & bulkhead anchor bolts
+_foot_bolts = [
+    cyl(0.011, 0.022, segs=6, z0=0.014, at=(sx * 0.23 + dx, dy, 0.0))
+    for sx in [-1, 1] for dx in [-0.026, 0.026] for dy in [-0.046, 0.046]
+]
+hardware_bolts = union(_foot_bolts) | add(_brk_bolts) | m_iron()
+
+# Safety hoop cage (5 semi-circular hoops from z=1.65 to z=2.95, extending to +Y)
+_hoop_zs = [1.65, 1.975, 2.30, 2.625, 2.95]
+_hoops = [
+    tube([
+        (-0.23, 0.02, hz),
+        (-0.32, 0.14, hz),
+        (-0.37, 0.29, hz),
+        (-0.36, 0.46, hz),
+        (-0.28, 0.61, hz),
+        (-0.15, 0.69, hz),
+        (0.00,  0.71, hz),
+        (0.15,  0.69, hz),
+        (0.28,  0.61, hz),
+        (0.36,  0.46, hz),
+        (0.37,  0.29, hz),
+        (0.32,  0.14, hz),
+        (0.23,  0.02, hz)
+    ], r=0.016, segs=10)
+    for hz in _hoop_zs
+]
+# 3 vertical flat cage strap bars connecting the hoops
+_cage_straps = [
+    box(0.042, 0.014, 1.34, at=(0.0, 0.71, 2.30)),
+    box(0.014, 0.042, 1.34, at=(-0.37, 0.37, 2.30)),
+    box(0.014, 0.042, 1.34, at=(0.37, 0.37, 2.30))
+]
+# Rear horizontal brace rings tying hoop ends to rails
+_cage_flares = [
+    box(0.040, 0.040, 0.050, at=(sx * 0.23, 0.02, hz))
+    for hz in _hoop_zs for sx in [-1, 1]
+]
+safety_cage = union(_hoops) | add(_cage_straps) | add(_cage_flares) | m_kure_grey()
+
+assert grounded(ladder_rails, z=0.0), "ladder rails must be grounded at z=0.0"

@@ -1,0 +1,112 @@
+# IJN Yamato Riveted Naval Steel Spent Brass Shell Casing Bin (~0.88m x 0.70m x 0.88m)
+# Grounded at z=0.0, +Y forward (sloped intake chute lip faces +Y)
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.80, 0.60, 0.24)
+red_warn  = (0.64, 0.18, 0.14)
+
+# 4 skid foot pads (grounded at z=0.0) & anchor bolts
+_skid_l = box(0.11, 0.60, 0.048, at=(-0.33, 0.0, 0.024)) | bevel(sharp, 0.006, segs=1)
+_skid_r = box(0.11, 0.60, 0.048, at=(0.33, 0.0, 0.024)) | bevel(sharp, 0.006, segs=1)
+_bolt_pts = [(-0.33, -0.25), (-0.33, 0.25), (0.33, -0.25), (0.33, 0.25)]
+_bolts = [cyl(0.014, 0.020, segs=6, z0=0.040, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+
+# Hollow riveted steel bin walls (open top so brass casings visibly sit inside)
+_floor = box(0.76, 0.54, 0.040, at=(0.0, 0.0, 0.068))
+_wall_f = box(0.76, 0.036, 0.60, at=(0.0, 0.252, 0.368))
+_wall_b = box(0.76, 0.036, 0.74, at=(0.0, -0.252, 0.438))
+_wall_l = box(0.036, 0.54, 0.68, at=(-0.362, 0.0, 0.408))
+_wall_r = box(0.036, 0.54, 0.68, at=(0.362, 0.0, 0.408))
+
+# Sloped front intake chute lip flaring UP & OUT toward +Y (flush with top front wall)
+_chute_lip = box(0.76, 0.22, 0.032, at=(0.0, 0.0, 0.0)) | rot(30, 0, 0) | move(0.0, 0.325, 0.722)
+_chute_side_l = box(0.032, 0.22, 0.115, at=(0.0, 0.0, 0.0)) | rot(30, 0, 0) | move(-0.364, 0.325, 0.758)
+_chute_side_r = box(0.032, 0.22, 0.115, at=(0.0, 0.0, 0.0)) | rot(30, 0, 0) | move(0.364, 0.325, 0.758)
+_chute_join_f = box(0.78, 0.052, 0.046, at=(0.0, 0.254, 0.678)) | bevel(sharp, 0.006, segs=1)
+
+# Rolled top rim collar & vertical/horizontal stiffening angle ribs
+_rim_b = box(0.80, 0.056, 0.042, at=(0.0, -0.256, 0.812)) | bevel(sharp, 0.008, segs=1)
+_rim_l = box(0.056, 0.56, 0.042, at=(-0.366, 0.0, 0.752)) | bevel(sharp, 0.008, segs=1)
+_rim_r = box(0.056, 0.56, 0.042, at=(0.366, 0.0, 0.752)) | bevel(sharp, 0.008, segs=1)
+_corner_posts = [
+    box(0.046, 0.046, 0.68, at=(sx * 0.372, sy * 0.258, 0.405))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_band_mid = [
+    box(0.80, 0.024, 0.044, at=(0.0, 0.278, 0.42)),
+    box(0.80, 0.024, 0.044, at=(0.0, -0.278, 0.42)),
+    box(0.024, 0.56, 0.044, at=(-0.388, 0.0, 0.42)),
+    box(0.024, 0.56, 0.044, at=(0.388, 0.0, 0.42))
+]
+# Side lifting grab handles
+_handle_l = tube([(-0.38, -0.11, 0.56), (-0.44, -0.11, 0.56), (-0.44, 0.11, 0.56), (-0.38, 0.11, 0.56)], r=0.014, segs=10)
+_handle_r = tube([(0.38, -0.11, 0.56), (0.44, -0.11, 0.56), (0.44, 0.11, 0.56), (0.38, 0.11, 0.56)], r=0.014, segs=10)
+
+bin_body = (
+    _skid_l | add(_skid_r) | add(_bolts)
+    | add(_floor) | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | add(_chute_lip) | add(_chute_side_l) | add(_chute_side_r) | add(_chute_join_f)
+    | add(_rim_b) | add(_rim_l) | add(_rim_r)
+    | add(_corner_posts) | add(_band_mid)
+    | add(_handle_l) | add(_handle_r)
+    | mat("kure_naval_grey", color=kure_gray, metallic=0.60, roughness=0.54)
+)
+
+# Dark interior bed fill near top so bin looks densely filled with casings
+interior_bed = box(0.70, 0.48, 0.50, at=(0.0, 0.0, 0.36)) | mat("dark_iron", color=dark_iron, metallic=0.55, roughness=0.72)
+
+# Rivet hardware bosses along front & side bands
+_rivets_f = [
+    sphere(0.010, segs=8, at=(rx, 0.292, rz))
+    for rx in [-0.30, -0.18, -0.06, 0.06, 0.18, 0.30]
+    for rz in [0.42]
+]
+_rivets_b = [
+    sphere(0.010, segs=8, at=(rx, -0.292, rz))
+    for rx in [-0.30, -0.18, -0.06, 0.06, 0.18, 0.30]
+    for rz in [0.42]
+]
+_rivets_s = [
+    sphere(0.010, segs=8, at=(sx * 0.402, ry, 0.42))
+    for sx in [-1, 1] for ry in [-0.18, -0.06, 0.06, 0.18]
+]
+rivet_trim = _rivets_f | add(_rivets_b) | add(_rivets_s) | mat("rivet_iron", color=dark_iron, metallic=0.74, roughness=0.44)
+
+# Red stencil plates on front & rear faces
+label_plate = (
+    box(0.32, 0.014, 0.075, at=(0.0, 0.278, 0.56))
+    | add(box(0.32, 0.014, 0.075, at=(0.0, -0.278, 0.56)))
+    | mat("danger_red", color=red_warn, metallic=0.14, roughness=0.65)
+)
+
+# Spent brass 25mm shell casings tumbled & peeking above the rim & chute
+_casing_specs = [
+    (-0.24, -0.12, 0.69, 22, 18, 12),
+    (-0.14, -0.05, 0.72, -18, 32, 40),
+    (-0.04, -0.14, 0.70, 28, -15, 75),
+    (0.08, -0.08, 0.73, -24, -22, 110),
+    (0.20, -0.11, 0.69, 15, 28, 30),
+    (0.27, 0.02, 0.70, -30, 12, 55),
+    (-0.26, 0.06, 0.71, 14, -26, 95),
+    (-0.15, 0.09, 0.74, 38, 14, 20),
+    (-0.03, 0.04, 0.76, -12, 36, 140),
+    (0.10, 0.08, 0.73, 25, -30, 65),
+    (0.21, 0.12, 0.70, -20, 22, 85),
+    (-0.20, 0.17, 0.69, 48, 8, 10),
+    (-0.07, 0.18, 0.71, -42, -16, 45),
+    (0.05, 0.16, 0.70, 52, 20, 125),
+    (0.17, 0.18, 0.69, -36, 26, 15),
+    (-0.10, -0.01, 0.77, 65, 18, 35),
+    (0.02, 0.01, 0.78, -58, 22, 80),
+    (0.14, -0.01, 0.76, 62, -24, 155),
+    (-0.22, 0.01, 0.74, 44, 34, 5),
+    (0.25, -0.05, 0.72, -46, -18, 100)
+]
+_casings = [
+    cyl(0.021, 0.19, segs=12, axis=z) | rot(rx, ry, rz) | move(cx, cy, cz)
+    for (cx, cy, cz, rx, ry, rz) in _casing_specs
+]
+spent_casings = _casings | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(bin_body, z=0.0), "aa_spent_brass_bin must sit on z=0"

@@ -1,0 +1,119 @@
+# ==============================================================================
+# IJN Type 96 25mm Triple AA Shielded Mount (aa_25mm_triple_shielded)
+# ~1.48m base dia x ~1.88m tall x ~2.78m long | Z-up, +Y forward, grounded z=0.0
+# Separate animated parts:
+#   - `yaw_mount`    pivoted at (0.0, 0.0, 0.92)
+#   - `gun_cradle`   pivoted at (0.0, 0.12, 1.32)
+#   - `gun_barrel_l` pivoted at (-0.22, 0.12, 1.32)
+#   - `gun_barrel_c` pivoted at ( 0.00, 0.12, 1.32)
+#   - `gun_barrel_r` pivoted at ( 0.22, 0.12, 1.32)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",     color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",     color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron",  color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+def m_wood(g)   = g | mat("teak_deck_wood",      color=(0.46, 0.34, 0.21), metallic=0.04, roughness=0.78)
+
+# 1. Heavy circular armored pedestal/barbette base (grounded z=0.0)
+_base_disk = cyl(0.74, 0.06, segs=36, z0=0.0) | bevel(top_rim, 0.012, segs=1)
+_base_step = cyl(0.58, 0.06, segs=36, z0=0.055) | bevel(top_rim, 0.010, segs=1)
+_bolts = [
+    cyl(0.022, 0.028, segs=6, z0=0.055, at=(0.665 * cos(i * pi / 8), 0.665 * sin(i * pi / 8), 0.0))
+    for i in range(16)
+]
+_gussets = [
+    box(0.20, 0.036, 0.24) | move(0.45, 0.0, 0.17) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_ped_col = revolve([
+    (0.0, 0.10), (0.42, 0.10), (0.37, 0.36), (0.35, 0.64),
+    (0.39, 0.67), (0.39, 0.72), (0.35, 0.75), (0.36, 0.84),
+    (0.43, 0.87), (0.46, 0.90), (0.46, 0.92), (0.0, 0.92)
+], segs=36)
+_hatch = box(0.22, 0.04, 0.30, at=(0.0, -0.37, 0.42)) | bevel(sharp, 0.008, segs=1)
+_az_ring = cyl(0.468, 0.030, segs=36, z0=0.86) | m_brass()
+pedestal_base = (
+    (_base_disk | add(_base_step) | add(_bolts) | add(_gussets) | add(_ped_col) | add(_hatch) | m_kure())
+    | add(_az_ring)
+)
+
+# 2. Rotating carriage + angled armored gun shield (`yaw_mount`, pivoted at 0, 0, 0.92)
+_turntable = cyl(0.48, 0.10, segs=32, z0=0.92) | bevel(top_rim, 0.010, segs=1) | m_armor()
+_deck_plat = box(1.36, 0.78, 0.08, at=(0.0, 0.02, 0.99)) | bevel(sharp, 0.010, segs=1) | m_armor()
+_cheek_l = box(0.09, 0.56, 0.38, at=(-0.48, 0.08, 1.20)) | bevel(sharp, 0.008, segs=1) | m_kure()
+_cheek_r = box(0.09, 0.56, 0.38, at=( 0.48, 0.08, 1.20)) | bevel(sharp, 0.008, segs=1) | m_kure()
+# Sloped faceted armored gun shield framing triple barrel aperture
+_sh_front_l = box(0.46, 0.055, 0.86) | bevel(sharp, 0.008, segs=1) | rot(-14, 0, 14) | move(-0.56, 0.46, 1.38) | m_kure()
+_sh_front_r = box(0.46, 0.055, 0.86) | bevel(sharp, 0.008, segs=1) | rot(-14, 0, -14) | move( 0.56, 0.46, 1.38) | m_kure()
+_sh_low = box(0.76, 0.055, 0.34) | bevel(sharp, 0.008, segs=1) | rot(-14, 0, 0) | move(0.0, 0.52, 1.12) | m_kure()
+_sh_brow = box(1.52, 0.44, 0.055) | bevel(sharp, 0.008, segs=1) | rot(-8, 0, 0) | move(0.0, 0.32, 1.78) | m_kure()
+_sh_wing_l = box(0.055, 0.78, 0.82) | bevel(sharp, 0.008, segs=1) | move(-0.75, 0.14, 1.38) | m_kure()
+_sh_wing_r = box(0.055, 0.78, 0.82) | bevel(sharp, 0.008, segs=1) | move( 0.75, 0.14, 1.38) | m_kure()
+# Shield roof optical sight hood
+_sight_hood = box(0.24, 0.22, 0.12, at=(0.34, 0.22, 1.84)) | bevel(sharp, 0.010, segs=1) | m_armor()
+# Rear gunner seats & ready-use ammo box
+_seat_l = box(0.28, 0.24, 0.045, at=(-0.56, -0.44, 1.14)) | bevel(sharp, 0.008, segs=1) | m_wood()
+_seat_r = box(0.28, 0.24, 0.045, at=( 0.56, -0.44, 1.14)) | bevel(sharp, 0.008, segs=1) | m_wood()
+_seat_st_l = box(0.05, 0.34, 0.05, at=(-0.56, -0.32, 0.99)) | m_armor()
+_seat_st_r = box(0.05, 0.34, 0.05, at=( 0.56, -0.32, 0.99)) | m_armor()
+_seat_p_l = cyl(0.025, 0.15, segs=10, z0=0.99, at=(-0.56, -0.44, 0.0)) | m_armor()
+_seat_p_r = cyl(0.025, 0.15, segs=10, z0=0.99, at=( 0.56, -0.44, 0.0)) | m_armor()
+_ammo_box = box(0.68, 0.28, 0.24, at=(0.0, -0.42, 1.08)) | bevel(sharp, 0.010, segs=1) | m_armor()
+# Side brass handwheels
+def _handwheel(sx) = (
+    cyl(0.024, 0.10, segs=12, axis=x, at=(sx * 0.78, -0.10, 1.24))
+    | add(torus(0.13, 0.015, segs=22, rings=8) | rot(0, 90, 0) | move(sx * 0.83, -0.10, 1.24))
+    | add([cyl(0.009, 0.24, segs=8, axis=z) | rot(k * 60, 0, 0) | move(sx * 0.83, -0.10, 1.24) for k in range(3)])
+    | m_brass()
+)
+yaw_mount = (
+    _turntable | add(_deck_plat) | add(_cheek_l) | add(_cheek_r)
+    | add(_sh_front_l) | add(_sh_front_r) | add(_sh_low) | add(_sh_brow)
+    | add(_sh_wing_l) | add(_sh_wing_r) | add(_sight_hood)
+    | add(_seat_l) | add(_seat_r) | add(_seat_st_l) | add(_seat_st_r)
+    | add(_seat_p_l) | add(_seat_p_r) | add(_ammo_box)
+    | add(_handwheel(-1)) | add(_handwheel(1))
+    | pivot((0.0, 0.0, 0.92))
+)
+
+# 3. Triple elevating cradle, 3 breeches & 3 top box magazines (`gun_cradle`, pivoted at 0, 0.12, 1.32)
+_cradle_main = box(0.84, 0.54, 0.18, at=(0.0, 0.14, 1.30)) | bevel(sharp, 0.010, segs=1) | m_armor()
+def _gun_housing(gx) = (
+    box(0.15, 0.54, 0.16, at=(gx, 0.08, 1.38)) | bevel(sharp, 0.008, segs=1) | m_iron()
+    | add(box(0.16, 0.24, 0.17, at=(gx, -0.22, 1.38)) | bevel(sharp, 0.008, segs=1) | m_iron())
+    | add(cyl(0.036, 0.50, segs=16, axis=y, at=(gx, 0.22, 1.22)) | m_iron())
+    | add(cyl(0.042, 0.04, segs=16, axis=y, at=(gx, 0.46, 1.22)) | m_brass())
+    | add(box(0.10, 0.14, 0.06, at=(gx, 0.16, 1.48)) | m_armor())
+    | add(box(0.088, 0.22, 0.24) | rot(-10, 0, 0) | move(gx, 0.175, 1.60) | m_kure())
+    | add(box(0.096, 0.23, 0.022) | rot(-10, 0, 0) | move(gx, 0.198, 1.72) | m_iron())
+)
+_tie_bar = cyl(0.016, 0.62, segs=10, axis=x, at=(0.0, -0.32, 1.34)) | m_iron()
+gun_cradle = (
+    _cradle_main
+    | add(_gun_housing(-0.22)) | add(_gun_housing(0.0)) | add(_gun_housing(0.22))
+    | add(_tie_bar)
+    | pivot((0.0, 0.12, 1.32))
+)
+
+# 4. Separate triple 25mm barrels extending past the armored shield aperture
+def _barrel_25mm(bx) = (
+    cyl(0.052, 0.15, segs=18, axis=y, at=(bx, 0.40, 1.38))
+    | add(cyl(0.044, 0.66, segs=18, axis=y, at=(bx, 0.72, 1.38)))
+    | add([cyl(0.058, 0.018, segs=18, axis=y, at=(bx, 0.50 + i * 0.052, 1.38)) for i in range(9)])
+    | add(cyl(0.030, 0.62, segs=16, axis=y, at=(bx, 1.30, 1.38)))
+    | add(cyl(0.023, 0.40, segs=16, axis=y, at=(bx, 1.78, 1.38)))
+    | add(cyl(0.018, 0.58, segs=12, axis=y, at=(bx, 0.72, 1.315)))
+    | add(box(0.048, 0.055, 0.095, at=(bx, 1.00, 1.345)))
+    | add(cyl(0.028, 0.05, segs=16, axis=y, at=(bx, 1.98, 1.38)))
+    | add(cone(0.026, 0.058, 0.17, segs=16) | rot(-90, 0, 0) | move(bx, 2.00, 1.38))
+    | m_iron()
+)
+gun_barrel_l = _barrel_25mm(-0.22) | pivot((-0.22, 0.12, 1.32))
+gun_barrel_c = _barrel_25mm( 0.00) | pivot(( 0.00, 0.12, 1.32))
+gun_barrel_r = _barrel_25mm( 0.22) | pivot(( 0.22, 0.12, 1.32))
+
+assert grounded(pedestal_base, z=0.0), "aa_25mm_triple_shielded pedestal_base must rest at z=0.0"

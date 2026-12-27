@@ -1,0 +1,102 @@
+# IJN Yamato WWII Naval Y-Gun / K-Gun Depth Charge Mortar Thrower (~1.50m x 1.04m x 1.38m)
+# Grounded at z=0.0, +Y forward, separate animation node: gun_yaw
+
+kure_gray  = (0.28, 0.32, 0.35)
+dark_iron  = (0.14, 0.16, 0.19)
+olive_drab = (0.25, 0.29, 0.20)
+brass_col  = (0.78, 0.59, 0.25)
+red_band   = (0.64, 0.18, 0.14)
+
+# Heavy bolted circular deck base flange (grounded at z=0.0)
+_base_plate = cyl(0.46, 0.055, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=2)
+_base_ring = cyl(0.36, 0.045, segs=32, z0=0.048) | bevel(top_rim, 0.008, segs=2)
+_base_bolts = [
+    cyl(0.020, 0.028, segs=6, z0=0.048, at=(0.405 * cos(i * pi / 4), 0.405 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.16, 0.036, 0.22, at=(0.285, 0.0, 0.145)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_ped_col = revolve([
+    (0.0, 0.085), (0.255, 0.085), (0.235, 0.22), (0.215, 0.42),
+    (0.255, 0.445), (0.255, 0.495), (0.0, 0.495)
+], segs=28)
+_access_hatch = box(0.16, 0.05, 0.20, at=(0.0, 0.225, 0.26)) | bevel(sharp, 0.006, segs=1)
+_hatch_dogs = [
+    box(0.040, 0.022, 0.018, at=(sx * 0.068, 0.255, 0.26))
+    for sx in [-1, 1]
+]
+pedestal_base = _base_plate | add(_base_ring) | add(_base_bolts) | add(_gussets) | add(_ped_col) | add(_access_hatch) | add(_hatch_dogs) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.54)
+
+# Brass azimuth collar & data plaque on pedestal
+_az_collar = cyl(0.272, 0.032, segs=32, z0=0.478) | bevel(top_rim, 0.005, segs=1)
+_plaque = box(0.14, 0.014, 0.065, at=(0.0, 0.258, 0.39))
+base_brass = _az_collar | add(_plaque) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# Separate animation node: gun_yaw (rotating Y-gun mortar yoke, breech, twin angled barrels)
+_turntable = cyl(0.248, 0.055, segs=28, z0=0.502) | bevel(top_rim, 0.008, segs=2)
+_breech_body = box(0.38, 0.34, 0.26, at=(0.0, 0.0, 0.665)) | bevel(sharp, 0.022, segs=2)
+_breech_cap = cyl(0.115, 0.10, segs=20, z0=0.775) | bevel(top_rim, 0.012, segs=2)
+_impulse_cyl = cyl(0.062, 0.175, segs=18, axis=y, at=(0.0, 0.21, 0.66))
+_impulse_cap = cyl(0.072, 0.032, segs=18, axis=y, at=(0.0, 0.295, 0.66))
+_firing_lever = box(0.028, 0.18, 0.032, at=(0.20, -0.06, 0.72)) | bevel(sharp, 0.004, segs=1)
+_lever_grip = cyl(0.018, 0.095, segs=12, axis=y, at=(0.20, -0.16, 0.74))
+_side_ribs = [
+    box(0.045, 0.28, 0.18, at=(sx * 0.205, 0.0, 0.645)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1]
+]
+
+# Twin angled mortar launch barrels (rotated at origin FIRST, then moved)
+_barrel_l_raw = revolve([
+    (0.0, 0.0), (0.105, 0.0), (0.105, 0.18), (0.092, 0.20),
+    (0.092, 0.44), (0.112, 0.46), (0.112, 0.51), (0.088, 0.51),
+    (0.088, 0.56), (0.0, 0.56)
+], segs=24)
+_barrel_l = _barrel_l_raw | rot(0, -38, 0) | move(-0.125, 0.0, 0.64)
+
+_barrel_r_raw = revolve([
+    (0.0, 0.0), (0.105, 0.0), (0.105, 0.18), (0.092, 0.20),
+    (0.092, 0.44), (0.112, 0.46), (0.112, 0.51), (0.088, 0.51),
+    (0.088, 0.56), (0.0, 0.56)
+], segs=24)
+_barrel_r = _barrel_r_raw | rot(0, 38, 0) | move(0.125, 0.0, 0.64)
+
+# Heavy yoke cradle gusset plates supporting twin barrels
+_yoke_plate = box(0.62, 0.11, 0.13, at=(0.0, 0.0, 0.725)) | bevel(sharp, 0.010, segs=1)
+_brace_l = box(0.045, 0.24, 0.22, at=(0.0, 0.0, 0.0)) | rot(0, -38, 0) | move(-0.26, 0.0, 0.65)
+_brace_r = box(0.045, 0.24, 0.22, at=(0.0, 0.0, 0.0)) | rot(0, 38, 0) | move(0.26, 0.0, 0.65)
+
+# Arbor forks atop each barrel seating the loaded depth charge drums
+_arbor_l = box(0.13, 0.36, 0.055, at=(0.0, 0.0, 0.0)) | rot(0, -38, 0) | move(-0.465, 0.0, 1.075)
+_arbor_r = box(0.13, 0.36, 0.055, at=(0.0, 0.0, 0.0)) | rot(0, 38, 0) | move(0.465, 0.0, 1.075)
+_spigot_l = cyl(0.058, 0.14, segs=16, z0=0.0) | rot(0, -38, 0) | move(-0.43, 0.0, 1.03)
+_spigot_r = cyl(0.058, 0.14, segs=16, z0=0.0) | rot(0, 38, 0) | move(0.43, 0.0, 1.03)
+
+# Loaded Type 95 naval depth charge drums seated on both arbors
+_dc_l = cyl(0.195, 0.56, segs=24, axis=y, at=(0.0, 0.0, 0.0)) | rot(0, -38, 0) | move(-0.585, 0.0, 1.225)
+_dc_r = cyl(0.195, 0.56, segs=24, axis=y, at=(0.0, 0.0, 0.0)) | rot(0, 38, 0) | move(0.585, 0.0, 1.225)
+_dc_end_l1 = cyl(0.205, 0.028, segs=24, axis=y, at=(0.0, -0.265, 0.0)) | rot(0, -38, 0) | move(-0.585, 0.0, 1.225)
+_dc_end_l2 = cyl(0.205, 0.028, segs=24, axis=y, at=(0.0, 0.265, 0.0)) | rot(0, -38, 0) | move(-0.585, 0.0, 1.225)
+_dc_end_r1 = cyl(0.205, 0.028, segs=24, axis=y, at=(0.0, -0.265, 0.0)) | rot(0, 38, 0) | move(0.585, 0.0, 1.225)
+_dc_end_r2 = cyl(0.205, 0.028, segs=24, axis=y, at=(0.0, 0.265, 0.0)) | rot(0, 38, 0) | move(0.585, 0.0, 1.225)
+
+# Hazard bands on depth charges
+_band_l = cyl(0.202, 0.055, segs=24, axis=y, at=(0.0, 0.14, 0.0)) | rot(0, -38, 0) | move(-0.585, 0.0, 1.225)
+_band_r = cyl(0.202, 0.055, segs=24, axis=y, at=(0.0, 0.14, 0.0)) | rot(0, 38, 0) | move(0.585, 0.0, 1.225)
+
+_yaw_all = (
+    _turntable | add(_breech_body) | add(_breech_cap) | add(_impulse_cyl) | add(_impulse_cap)
+    | add(_firing_lever) | add(_lever_grip) | add(_side_ribs) | add(_barrel_l) | add(_barrel_r)
+    | add(_yoke_plate) | add(_brace_l) | add(_brace_r) | add(_arbor_l) | add(_arbor_r)
+    | add(_spigot_l) | add(_spigot_r)
+)
+gun_yaw = _yaw_all | mat("armor_belt_grey", color=dark_iron, metallic=0.72, roughness=0.42)
+
+depth_charge_drums = (
+    _dc_l | add(_dc_r) | add(_dc_end_l1) | add(_dc_end_l2) | add(_dc_end_r1) | add(_dc_end_r2)
+    | mat("olive_drab", color=olive_drab, metallic=0.35, roughness=0.62)
+)
+charge_hazard_bands = _band_l | add(_band_r) | mat("danger_red", color=red_band, metallic=0.18, roughness=0.60)
+
+assert grounded(pedestal_base, z=0.0), "aa_depth_charge_mortar must sit on z=0"

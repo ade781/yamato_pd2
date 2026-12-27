@@ -1,0 +1,80 @@
+# IJN Yamato 3m Straight Modular Riveted Steel Deck Splinter Shield
+# Grounded at z=0.0, +Y forward, rear diagonal stays on -Y side
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+deck_steel = (0.21, 0.24, 0.27)
+
+# Bolted deck flange plate grounded at z=0.0
+_flange_plate = box(3.06, 0.38, 0.048, at=(0.0, -0.02, 0.024)) | bevel(sharp, 0.006, segs=1)
+_flange_bolts_f = [
+    cyl(0.018, 0.026, segs=6, z0=0.046, at=(-1.35 + i * 0.30, 0.12, 0.0))
+    for i in range(10)
+]
+_flange_bolts_r = [
+    cyl(0.018, 0.026, segs=6, z0=0.046, at=(-1.35 + i * 0.30, -0.15, 0.0))
+    for i in range(10)
+]
+
+# 4 rear diagonal bracing stays with bolted footplates grounded at z=0.0
+_stay_xs = [-1.22, -0.42, 0.42, 1.22]
+_stays = [
+    (
+        box(0.075, 0.075, 1.06)
+        | rot(-32, 0, 0)
+        | move(sx, -0.34, 0.50)
+    )
+    for sx in _stay_xs
+]
+_stay_lugs = [
+    box(0.11, 0.10, 0.18, at=(sx, -0.08, 0.94)) | bevel(sharp, 0.005, segs=1)
+    for sx in _stay_xs
+]
+_stay_feet = [
+    box(0.18, 0.22, 0.042, at=(sx, -0.62, 0.021)) | bevel(sharp, 0.005, segs=1)
+    for sx in _stay_xs
+]
+_stay_bolts = [
+    cyl(0.018, 0.026, segs=6, z0=0.040, at=(sx + bx, -0.62 + by, 0.0))
+    for sx in _stay_xs
+    for bx in [-0.055, 0.055]
+    for by in [-0.065, 0.065]
+]
+
+base_and_stays = _flange_plate | add(_flange_bolts_f) | add(_flange_bolts_r) | add(_stays) | add(_stay_lugs) | add(_stay_feet) | add(_stay_bolts) | mat("forecastle_steel", color=dark_iron, metallic=0.68, roughness=0.46)
+
+# Main straight modular steel armor plate (3.00m wide x 1.22m tall)
+_main_plate = box(3.00, 0.085, 1.16, at=(0.0, 0.0, 0.62)) | bevel(sharp, 0.006, segs=1)
+# Top rolled/beveled coping cap
+_coping_cap = box(3.04, 0.15, 0.068, at=(0.0, 0.01, 1.21)) | bevel(sharp, 0.012, segs=2)
+# Modular side joining flanges
+_side_flange_l = box(0.055, 0.18, 1.18, at=(-1.49, 0.0, 0.62)) | bevel(sharp, 0.006, segs=1)
+_side_flange_r = box(0.055, 0.18, 1.18, at=(1.49, 0.0, 0.62)) | bevel(sharp, 0.006, segs=1)
+# Vertical butt-strap seam cover plates dividing the 3m shield into 3x1m modules
+_seam_plates = [
+    box(0.09, 0.115, 1.14, at=(sx, 0.0, 0.61)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-0.98, 0.0, 0.98]
+]
+# Horizontal stiffener band across front and rear
+_horiz_band = box(3.00, 0.112, 0.062, at=(0.0, 0.0, 0.62))
+
+shield_plate = _main_plate | add(_coping_cap) | add(_side_flange_l) | add(_side_flange_r) | add(_seam_plates) | add(_horiz_band) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.48)
+
+# Rivet rows on front face along vertical seams and upper/lower edges
+_seam_rivets = [
+    cyl(0.014, 0.022, segs=8, axis=y, at=(sx, 0.058, 0.16 + j * 0.18))
+    for sx in [-0.98, 0.0, 0.98]
+    for j in range(6)
+]
+_top_rivets = [
+    cyl(0.014, 0.022, segs=8, axis=y, at=(-1.32 + i * 0.24, 0.048, 1.12))
+    for i in range(12)
+]
+_side_bolts = [
+    cyl(0.016, 0.032, segs=6, axis=x, at=(sx, -0.055, 0.22 + j * 0.26))
+    for sx in [-1.515, 1.515]
+    for j in range(4)
+]
+rivets = _seam_rivets | add(_top_rivets) | add(_side_bolts) | mat("armor_belt_grey", color=deck_steel, metallic=0.74, roughness=0.40)
+
+assert grounded(base_and_stays, z=0.0), "splinter_shield_straight_3m must sit on z=0"

@@ -1,0 +1,109 @@
+# Naval Stern Chemical Smoke-Screen Generator Drum (~1.42m x 0.88m x 1.06m)
+# Grounded at z=0.0, +Y forward (angled exhaust nozzle points aft/upward -Y/+Z)
+# Animation node: valve_wheel
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+boot_dark  = (0.09, 0.10, 0.12)
+oxide_red  = (0.52, 0.16, 0.13)
+brass_col  = (0.76, 0.58, 0.25)
+
+# Bolted steel deck baseplate (grounded at z=0.0)
+_base_slab = box(0.86, 1.32, 0.065, at=(0.0, 0.0, 0.0325)) | bevel(sharp, 0.010, segs=1)
+_bolt_pts = [
+    (-0.36, -0.58), (0.36, -0.58), (-0.36, -0.20), (0.36, -0.20),
+    (-0.36,  0.20), (0.36,  0.20), (-0.36,  0.58), (0.36,  0.58),
+]
+_deck_bolts = [cyl(0.020, 0.030, segs=6, z0=0.060, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+
+# Twin bolted steel cradle stanchions holding the drum at center z=0.60
+def make_cradle(cy) = (
+    box(0.11, 0.12, 0.36, at=(-0.27, cy, 0.24))
+    | add(box(0.11, 0.12, 0.36, at=( 0.27, cy, 0.24)))
+    | add(box(0.68, 0.12, 0.14, at=(0.0, cy, 0.26)))
+    | add(box(0.04, 0.22, 0.18, at=(-0.27, cy, 0.15)))
+    | add(box(0.04, 0.22, 0.18, at=( 0.27, cy, 0.15)))
+)
+
+_cradle_f = make_cradle( 0.34)
+_cradle_b = make_cradle(-0.34)
+_tie_beam_l = box(0.06, 0.72, 0.08, at=(-0.27, 0.0, 0.12))
+_tie_beam_r = box(0.06, 0.72, 0.08, at=( 0.27, 0.0, 0.12))
+
+steel_cradle = (
+    _base_slab | add(_deck_bolts) | add(_cradle_f) | add(_cradle_b)
+    | add(_tie_beam_l) | add(_tie_beam_r)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+)
+
+# Main horizontal chemical smoke drum (center z=0.60, radius 0.33, length 1.04 along Y)
+_drum_body = cyl(0.33, 1.02, segs=24, axis=y, at=(0.0, 0.0, 0.60))
+_cap_f = frustum(0.33, 0.22, 0.09, segs=24, z0=0.0) | rot(-90, 0, 0) | move(0.0, 0.51, 0.60)
+_cap_b = frustum(0.33, 0.22, 0.09, segs=24, z0=0.0) | rot( 90, 0, 0) | move(0.0, -0.51, 0.60)
+_flange_f = cyl(0.355, 0.036, segs=24, axis=y, at=(0.0,  0.50, 0.60))
+_flange_b = cyl(0.355, 0.036, segs=24, axis=y, at=(0.0, -0.50, 0.60))
+# Top bolted inspection hatch
+_hatch_neck = cyl(0.115, 0.06, segs=16, z0=0.90, at=(0.0, 0.10, 0.0))
+_hatch_cap = cyl(0.135, 0.028, segs=16, z0=0.955, at=(0.0, 0.10, 0.0))
+_hatch_bolts = [
+    cyl(0.011, 0.026, segs=6, z0=0.972, at=(0.108, 0.0, 0.0)) | rot(0, 0, a) | move(0.0, 0.10, 0.0)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+smoke_drum = (
+    _drum_body | add(_cap_f) | add(_cap_b) | add(_flange_f) | add(_flange_b)
+    | add(_hatch_neck) | add(_hatch_cap) | add(_hatch_bolts)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.50)
+)
+
+# Clamping steel strap bands & tension lugs around drum
+_bands = [
+    torus(0.340, 0.018, segs=24, rings=10, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | rot(0, 0, 90) | move(0.0, by, 0.60)
+    for by in [-0.34, 0.34]
+]
+_band_lugs = [
+    box(0.065, 0.075, 0.055, at=(sx * 0.355, by, 0.48))
+    for sx in [-1, 1] for by in [-0.34, 0.34]
+]
+clamp_bands = (
+    _bands[0] | add(_bands[1:]) | add(_band_lugs)
+    | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.46)
+)
+
+# Red chemical hazard identification band around center of drum
+_hazard_band = cyl(0.335, 0.11, segs=24, axis=y, at=(0.0, 0.0, 0.60))
+hazard_band = _hazard_band | mat("hull_oxide_red", color=oxide_red, metallic=0.18, roughness=0.62)
+
+# Angled exhaust smoke nozzle projecting aft/upward (-Y, +Z)
+_nozzle_base = cyl(0.11, 0.10, segs=16, axis=y, at=(0.0, -0.60, 0.60))
+_nozzle_cone = frustum(0.075, 0.135, 0.34, segs=20, z0=0.0) | rot(52, 0, 0) | move(0.0, -0.58, 0.62)
+_nozzle_lip = torus(0.135, 0.014, segs=20, rings=8, at=(0.0, 0.0, 0.0)) | rot(52, 0, 0) | move(0.0, -0.848, 0.829)
+exhaust_nozzle = (
+    _nozzle_base | add(_nozzle_cone) | add(_nozzle_lip)
+    | mat("boot_topping_dark", color=boot_dark, metallic=0.70, roughness=0.58)
+)
+
+# Side chemical feed pipe & brass valve body (on +X side)
+_pipe = tube([(0.32, 0.22, 0.60), (0.42, 0.22, 0.60), (0.42, 0.22, 0.78)], r=0.022, segs=10)
+_valve_body = cyl(0.044, 0.075, segs=12, z0=0.72, at=(0.42, 0.22, 0.0))
+_pressure_stem = cyl(0.012, 0.07, segs=8, z0=0.90, at=(0.0, -0.18, 0.0))
+_pressure_gauge = cyl(0.042, 0.024, segs=14, axis=x, at=(0.0, -0.18, 0.99))
+valve_pipe = (
+    _pipe | add(_valve_body) | add(_pressure_stem) | add(_pressure_gauge)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# Separate animation node: valve_wheel
+_vw_rim = torus(0.095, 0.012, segs=18, rings=8, at=(0.0, 0.0, 0.0))
+_vw_hub = cyl(0.024, 0.036, segs=10, z0=-0.018, at=(0.0, 0.0, 0.0))
+_vw_spokes = [
+    cyl(0.008, 0.18, segs=8, axis=x, at=(0.0, 0.0, 0.0)) | rot(0, 0, a)
+    for a in [0, 60, 120]
+]
+valve_wheel = (
+    _vw_rim | add(_vw_hub) | add(_vw_spokes)
+    | move(0.42, 0.22, 0.815)
+    | mat("hull_oxide_red", color=oxide_red, metallic=0.45, roughness=0.48)
+)
+
+assert grounded(steel_cradle, z=0.0), "steel_cradle must sit on z=0.0"

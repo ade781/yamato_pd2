@@ -1,0 +1,98 @@
+# IJN Yamato Octagonal Armored AA Gun Tub Platform (~3.9m outer dia, ~1.28m tall)
+# Grounded at z=0.0, +Y forward, rear (-Y) entrance with short step ladder
+
+kure_gray = (0.28, 0.32, 0.35)
+deck_steel = (0.21, 0.24, 0.27)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+
+# Octagonal base deck plinth grounded at z=0.0 (rotated 22.5 deg so flat faces align to X/Y)
+_base_oct = cyl(1.98, 0.14, segs=8, z0=0.0) | rot(0, 0, 22.5) | bevel(top_rim, 0.012, segs=2)
+_floor_oct = cyl(1.80, 0.04, segs=8, z0=0.13) | rot(0, 0, 22.5)
+_mount_ped = cyl(0.58, 0.07, segs=16, z0=0.16) | bevel(top_rim, 0.008, segs=1)
+_mount_bolts = [
+    cyl(0.020, 0.028, segs=6, z0=0.22, at=(0.48 * cos(i * pi / 4), 0.48 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_grate_bars = [
+    box(2.90, 0.040, 0.020, at=(0.0, i * 0.28, 0.175))
+    for i in range(-4, 5)
+]
+deck_base = _base_oct | add(_floor_oct) | add(_mount_ped) | add(_mount_bolts) | add(_grate_bars) | mat("forecastle_steel", color=deck_steel, metallic=0.62, roughness=0.56)
+
+# 7 full armored octagonal wall panels (angles 0, 45, 90, 135, 225, 270, 315 from +Y clockwise)
+# Apothem = 1.77m, side width = 1.52m, height = 1.12m (z=0.14..1.26)
+_panel_angles = [0, 45, 90, 135, 225, 270, 315]
+_panels = [
+    (
+        box(1.52, 0.12, 1.12)
+        | bevel(sharp, 0.008, segs=1)
+        | add(box(1.56, 0.16, 0.06) | move(0.0, 0.0, 0.56))
+        | add(box(1.54, 0.15, 0.05) | move(0.0, 0.0, -0.02))
+        | rot(0, 0, ang)
+        | move(-1.77 * sin(ang * pi / 180), 1.77 * cos(ang * pi / 180), 0.70)
+    )
+    for ang in _panel_angles
+]
+# Two flanking wing walls on the rear (-Y) face (ang=180) leaving 0.86m entrance gap
+_rear_l = (
+    box(0.36, 0.12, 1.12)
+    | bevel(sharp, 0.008, segs=1)
+    | add(box(0.40, 0.16, 0.06) | move(0.0, 0.0, 0.56))
+    | move(-0.61, -1.77, 0.70)
+)
+_rear_r = (
+    box(0.36, 0.12, 1.12)
+    | bevel(sharp, 0.008, segs=1)
+    | add(box(0.40, 0.16, 0.06) | move(0.0, 0.0, 0.56))
+    | move(0.61, -1.77, 0.70)
+)
+_sill = box(0.92, 0.16, 0.08, at=(0.0, -1.77, 0.18)) | bevel(sharp, 0.006, segs=1)
+
+# 8 corner vertical armored ribs & exterior gussets grounded to z=0.0
+_corner_ribs = [
+    (
+        box(0.14, 0.22, 1.24)
+        | bevel(sharp, 0.010, segs=1)
+        | add(box(0.16, 0.26, 0.32) | move(0.0, 0.08, -0.46))
+        | rot(0, 0, i * 45 + 22.5)
+        | move(-1.92 * sin((i * 45 + 22.5) * pi / 180), 1.92 * cos((i * 45 + 22.5) * pi / 180), 0.62)
+    )
+    for i in range(8)
+]
+
+# Bolted plate seam strips & bolt heads on each full panel
+_bolt_strips = [
+    (
+        box(0.08, 0.04, 1.06)
+        | move(0.0, 0.07, 0.0)
+        | add([cyl(0.016, 0.03, segs=6, axis=y, at=(0.0, 0.085, -0.40 + j * 0.20)) for j in range(5)])
+        | rot(0, 0, ang)
+        | move(-1.77 * sin(ang * pi / 180), 1.77 * cos(ang * pi / 180), 0.70)
+    )
+    for ang in _panel_angles
+]
+
+shield_armor = _panels | add(_rear_l) | add(_rear_r) | add(_sill) | add(_corner_ribs) | add(_bolt_strips) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.48)
+
+# Rear entrance steel step ladder grounded cleanly at z=0.0, sloping up into tub (+Y)
+_lad_l = box(0.055, 0.12, 0.42) | rot(-38, 0, 0) | move(-0.40, -1.96, 0.175)
+_lad_r = box(0.055, 0.12, 0.42) | rot(-38, 0, 0) | move(0.40, -1.96, 0.175)
+_step_1 = box(0.76, 0.20, 0.036, at=(0.0, -2.02, 0.095)) | bevel(sharp, 0.005, segs=1)
+_step_2 = box(0.76, 0.18, 0.036, at=(0.0, -1.89, 0.185)) | bevel(sharp, 0.005, segs=1)
+_foot_l = box(0.11, 0.18, 0.032, at=(-0.40, -2.08, 0.016))
+_foot_r = box(0.11, 0.18, 0.032, at=(0.40, -2.08, 0.016))
+_rail_l = cyl(0.020, 0.78, segs=10, z0=0.32, at=(-0.43, -1.85, 0.0))
+_rail_r = cyl(0.020, 0.78, segs=10, z0=0.32, at=(0.43, -1.85, 0.0))
+
+step_ladder = _lad_l | add(_lad_r) | add(_step_1) | add(_step_2) | add(_foot_l) | add(_foot_r) | add(_rail_l) | add(_rail_r) | mat("armor_belt_grey", color=dark_iron, metallic=0.70, roughness=0.46)
+
+# Interior ready-use ammo locker boxes on left and right inner walls
+_locker_l = box(0.32, 0.86, 0.56, at=(-1.52, 0.0, 0.44)) | bevel(sharp, 0.008, segs=1)
+_locker_r = box(0.32, 0.86, 0.56, at=(1.52, 0.0, 0.44)) | bevel(sharp, 0.008, segs=1)
+_latch_l = box(0.04, 0.06, 0.14, at=(-1.35, 0.0, 0.48))
+_latch_r = box(0.04, 0.06, 0.14, at=(1.35, 0.0, 0.48))
+ammo_lockers = _locker_l | add(_locker_r) | mat("armor_belt_grey", color=dark_iron, metallic=0.64, roughness=0.48)
+locker_latches = _latch_l | add(_latch_r) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.26)
+
+assert grounded(deck_base, z=0.0), "aa_tub_octagonal_shield must sit on z=0"

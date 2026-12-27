@@ -1,0 +1,79 @@
+# IJN Yamato Stack of 2 Wooden/Steel 25mm AA Clip Ammo Crates (~0.68m W x 0.44m D x 0.61m H)
+# Grounded at z=0.0, slightly offset upper crate for natural stacked look
+
+wood_col    = (0.42, 0.30, 0.19)
+wood_lid    = (0.46, 0.33, 0.21)
+iron_col    = (0.14, 0.16, 0.18)
+rope_col    = (0.62, 0.52, 0.34)
+stencil_col = (0.72, 0.20, 0.14)
+
+# --- Bottom Crate (grounded at z=0.0, battens underneath) ---
+_b_batten_l = box(0.065, 0.40, 0.032, at=(-0.27, 0.0, 0.016))
+_b_batten_r = box(0.065, 0.40, 0.032, at=(0.27, 0.0, 0.016))
+_b_box = box(0.64, 0.40, 0.245, at=(0.0, 0.0, 0.154)) | bevel(sharp, 0.005, segs=1)
+_b_lid = box(0.66, 0.42, 0.028, at=(0.0, 0.0, 0.289)) | bevel(sharp, 0.004, segs=1)
+# Plank cleats on ends
+_b_cleats = [
+    box(0.024, 0.38, 0.23, at=(sx * 0.326, 0.0, 0.154)) for sx in [-1, 1]
+]
+
+# --- Top Crate (slightly shifted & yawed for realism) ---
+_t_batten_l = box(0.065, 0.40, 0.032, at=(-0.27, 0.0, 0.016))
+_t_batten_r = box(0.065, 0.40, 0.032, at=(0.27, 0.0, 0.016))
+_t_box = box(0.64, 0.40, 0.245, at=(0.0, 0.0, 0.154)) | bevel(sharp, 0.005, segs=1)
+_t_lid = box(0.66, 0.42, 0.028, at=(0.0, 0.0, 0.289)) | bevel(sharp, 0.004, segs=1)
+_t_cleats = [
+    box(0.024, 0.38, 0.23, at=(sx * 0.326, 0.0, 0.154)) for sx in [-1, 1]
+]
+_top_wood = (
+    _t_box | add(_t_batten_l) | add(_t_batten_r) | add(_t_lid) | add(_t_cleats)
+    | rot(0, 0, 5) | move(0.02, -0.01, 0.303)
+)
+
+crates_wood = (
+    _b_box | add(_b_batten_l) | add(_b_batten_r) | add(_b_lid) | add(_b_cleats)
+    | add(_top_wood)
+    | mat("wood_timber", color=wood_col, metallic=0.05, roughness=0.78)
+)
+
+# Iron corner brackets & clasp straps (bottom crate)
+_b_corners = [
+    box(0.055, 0.055, 0.060, at=(sx * 0.305, sy * 0.185, cz))
+    for sx in [-1, 1] for sy in [-1, 1] for cz in [0.065, 0.255]
+]
+_b_straps = [
+    box(0.032, 0.432, 0.278, at=(rx, 0.0, 0.171)) for rx in [-0.18, 0.18]
+]
+# Iron corner brackets & clasp straps (top crate, matching rot+move)
+_t_corners_raw = (
+    box(0.055, 0.055, 0.060, at=(-0.305, -0.185, 0.065))
+    | add([
+        box(0.055, 0.055, 0.060, at=(sx * 0.305, sy * 0.185, cz))
+        for sx in [-1, 1] for sy in [-1, 1] for cz in [0.065, 0.255]
+    ])
+    | add([box(0.032, 0.432, 0.278, at=(rx, 0.0, 0.171)) for rx in [-0.18, 0.18]])
+    | rot(0, 0, 5) | move(0.02, -0.01, 0.303)
+)
+
+corner_iron = (
+    _b_corners[0] | add(_b_corners) | add(_b_straps) | add(_t_corners_raw)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.74, roughness=0.48)
+)
+
+# Hemp rope carrying handles on both ends of each crate
+_b_rope_l = tube([(-0.335, -0.085, 0.20), (-0.378, -0.065, 0.175), (-0.378, 0.065, 0.175), (-0.335, 0.085, 0.20)], r=0.013, segs=10)
+_b_rope_r = tube([(0.335, -0.085, 0.20), (0.378, -0.065, 0.175), (0.378, 0.065, 0.175), (0.335, 0.085, 0.20)], r=0.013, segs=10)
+_t_rope_l = tube([(-0.335, -0.085, 0.20), (-0.378, -0.065, 0.175), (-0.378, 0.065, 0.175), (-0.335, 0.085, 0.20)], r=0.013, segs=10) | rot(0, 0, 5) | move(0.02, -0.01, 0.303)
+_t_rope_r = tube([(0.335, -0.085, 0.20), (0.378, -0.065, 0.175), (0.378, 0.065, 0.175), (0.335, 0.085, 0.20)], r=0.013, segs=10) | rot(0, 0, 5) | move(0.02, -0.01, 0.303)
+
+rope_handles = (
+    _b_rope_l | add(_b_rope_r) | add(_t_rope_l) | add(_t_rope_r)
+    | mat("hemp_rope", color=rope_col, metallic=0.02, roughness=0.90)
+)
+
+# Stenciled red 25mm identification stripe plates on +Y front faces
+_b_stencil = box(0.28, 0.010, 0.056, at=(0.0, 0.202, 0.165))
+_t_stencil = box(0.28, 0.010, 0.056, at=(0.0, 0.202, 0.165)) | rot(0, 0, 5) | move(0.02, -0.01, 0.303)
+stencil_plates = _b_stencil | add(_t_stencil) | mat("stencil_red", color=stencil_col, metallic=0.06, roughness=0.72)
+
+assert grounded(crates_wood, z=0.0), "ammo crate stack must sit on z=0.0"

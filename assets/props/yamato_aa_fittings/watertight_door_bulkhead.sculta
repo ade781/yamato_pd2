@@ -1,0 +1,99 @@
+# Armored Naval Watertight Bulkhead Door (~1.08m wide x 1.96m tall)
+# Grounded at z=0.0, front face +Y, hinged door node: door_hinge (pivoted at X=-0.43, Y=0.068, Z=1.02)
+
+def m_kure_grey(g)  = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.60, roughness=0.54)
+def m_armor_grey(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.65, roughness=0.50)
+def m_iron(g)       = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.78, roughness=0.45)
+def m_brass(g)      = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.30)
+def m_glass(g)      = g | mat("bridge_glass_dark", color=(0.06, 0.09, 0.12), metallic=0.20, roughness=0.14)
+
+# Heavy armored bulkhead frame with raised high coaming threshold (grounded at z=0.0)
+_frame_sill  = box(1.12, 0.20, 0.20, at=(0.0, 0.0, 0.10)) | bevel(sharp, 0.008, segs=1)
+_frame_head  = box(1.12, 0.20, 0.14, at=(0.0, 0.0, 1.91)) | bevel(sharp, 0.008, segs=1)
+_frame_left  = box(0.14, 0.20, 1.64, at=(-0.49, 0.0, 1.02)) | bevel(sharp, 0.006, segs=1)
+_frame_right = box(0.14, 0.20, 1.64, at=(0.49, 0.0, 1.02)) | bevel(sharp, 0.006, segs=1)
+
+# Back bulkhead mounting flange plate around frame perimeter
+_flange_top = box(1.26, 0.036, 0.08, at=(0.0, -0.082, 1.98))
+_flange_bot = box(1.26, 0.036, 0.05, at=(0.0, -0.082, 0.025))
+_flange_l   = box(0.08, 0.036, 1.96, at=(-0.59, -0.082, 0.98))
+_flange_r   = box(0.08, 0.036, 1.96, at=(0.59, -0.082, 0.98))
+
+# Frame hinge barrel knuckles (3 along left jamb X=-0.43, Y=0.068)
+_frame_knuckles = [
+    cyl(0.026, 0.080, segs=12, z0=hz, at=(-0.43, 0.068, 0.0))
+    for hz in [0.42, 1.00, 1.56]
+]
+door_frame = _frame_sill | add(_frame_head) | add(_frame_left) | add(_frame_right) | add(_flange_top) | add(_flange_bot) | add(_flange_l) | add(_flange_r) | add(_frame_knuckles) | m_armor_grey()
+
+# Dark rubber watertight gasket channel & mounting bolts
+_gasket_t = box(0.84, 0.030, 0.032, at=(0.0, 0.048, 1.825))
+_gasket_b = box(0.84, 0.030, 0.032, at=(0.0, 0.048, 0.215))
+_gasket_l = box(0.032, 0.030, 1.62, at=(-0.405, 0.048, 1.02))
+_gasket_r = box(0.032, 0.030, 1.62, at=(0.405, 0.048, 1.02))
+_frame_bolts = [
+    cyl(0.012, 0.026, segs=6, axis=y, at=(sx * 0.59, -0.056, bz))
+    for sx in [-1, 1] for bz in [0.22, 0.62, 1.02, 1.42, 1.82]
+]
+frame_gasket_iron = _gasket_t | add(_gasket_b) | add(_gasket_l) | add(_gasket_r) | add(_frame_bolts) | m_iron()
+
+# --- HINGED DOOR ASSEMBLY (node: door_hinge, pivot at (-0.43, 0.068, 1.02)) ---
+_leaf_main  = box(0.84, 0.056, 1.64, at=(0.0, 0.072, 1.02)) | bevel(sharp, 0.012, segs=1)
+_leaf_rim_t = box(0.82, 0.020, 0.045, at=(0.0, 0.106, 1.79))
+_leaf_rim_b = box(0.82, 0.020, 0.045, at=(0.0, 0.106, 0.25))
+_leaf_rim_l = box(0.045, 0.020, 1.54, at=(-0.385, 0.106, 1.02))
+_leaf_rim_r = box(0.045, 0.020, 1.54, at=(0.385, 0.106, 1.02))
+_leaf_ribs  = [box(0.72, 0.020, 0.038, at=(0.0, 0.106, rz)) for rz in [0.60, 1.38]]
+_hinge_knuckles = [
+    cyl(0.024, 0.075, segs=12, z0=hz, at=(-0.43, 0.068, 0.0))
+    for hz in [0.50, 1.08, 1.64]
+]
+_hinge_straps = [
+    box(0.18, 0.016, 0.052, at=(-0.34, 0.108, hz + 0.037))
+    for hz in [0.50, 1.08, 1.64]
+]
+door_leaf = _leaf_main | add(_leaf_rim_t) | add(_leaf_rim_b) | add(_leaf_rim_l) | add(_leaf_rim_r) | add(_leaf_ribs) | add(_hinge_knuckles) | add(_hinge_straps) | m_kure_grey()
+
+# 6 individual dogging lever clamps (3 right, 1 top, 1 bottom, 1 left-mid)
+_dog_right_hubs  = [cyl(0.020, 0.062, segs=10, axis=y, at=(0.41, 0.120, dz)) for dz in [0.56, 1.02, 1.48]]
+_dog_right_arms  = [box(0.115, 0.020, 0.026, at=(0.362, 0.148, dz)) for dz in [0.56, 1.02, 1.48]]
+_dog_right_knobs = [cyl(0.016, 0.032, segs=8, axis=y, at=(0.315, 0.156, dz)) for dz in [0.56, 1.02, 1.48]]
+
+_dog_top_hub  = cyl(0.020, 0.062, segs=10, axis=y, at=(0.0, 0.120, 1.82))
+_dog_top_arm  = box(0.026, 0.020, 0.115, at=(0.0, 0.148, 1.772))
+_dog_top_knob = cyl(0.016, 0.032, segs=8, axis=y, at=(0.0, 0.156, 1.725))
+
+_dog_bot_hub  = cyl(0.020, 0.062, segs=10, axis=y, at=(0.0, 0.120, 0.22))
+_dog_bot_arm  = box(0.026, 0.020, 0.115, at=(0.0, 0.148, 0.268))
+_dog_bot_knob = cyl(0.016, 0.032, segs=8, axis=y, at=(0.0, 0.156, 0.315))
+
+_dog_left_hub  = cyl(0.020, 0.062, segs=10, axis=y, at=(-0.41, 0.120, 1.02))
+_dog_left_arm  = box(0.115, 0.020, 0.026, at=(-0.362, 0.148, 1.02))
+_dog_left_knob = cyl(0.016, 0.032, segs=8, axis=y, at=(-0.315, 0.156, 1.02))
+
+_hub_spindle = cyl(0.032, 0.088, segs=14, axis=y, at=(0.04, 0.130, 1.02))
+_hub_plate   = cyl(0.062, 0.022, segs=16, axis=y, at=(0.04, 0.106, 1.02))
+
+door_dogs = union(_dog_right_hubs) | add(_dog_right_arms) | add(_dog_right_knobs) | add(_dog_top_hub) | add(_dog_top_arm) | add(_dog_top_knob) | add(_dog_bot_hub) | add(_dog_bot_arm) | add(_dog_bot_knob) | add(_dog_left_hub) | add(_dog_left_arm) | add(_dog_left_knob) | add(_hub_spindle) | add(_hub_plate) | m_iron()
+
+# Brass porthole bezel (upper center z=1.49) + central brass quick-acting wheel
+_porthole_rim = torus(0.135, 0.024, segs=24, rings=12) | rot(90, 0, 0) | move(0.0, 0.106, 1.49)
+_porthole_bolts = [
+    cyl(0.008, 0.020, segs=6, axis=y) | move(0.135, 0.122, 0.0) | rot(0, a, 0) | move(0.0, 0.0, 1.49)
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+_wheel_rim = torus(0.185, 0.018, segs=24, rings=12) | rot(90, 0, 0) | move(0.04, 0.180, 1.02)
+_wheel_spokes = [
+    cyl(0.012, 0.36, segs=8, axis=x) | rot(0, a, 0) | move(0.04, 0.180, 1.02)
+    for a in [0, 60, 120]
+]
+_wheel_cap = cyl(0.026, 0.030, segs=12, axis=y, at=(0.04, 0.186, 1.02))
+_brass_plate = box(0.22, 0.012, 0.068, at=(0.0, 0.106, 0.78)) | bevel(sharp, 0.002, segs=1)
+door_brass = _porthole_rim | add(_porthole_bolts) | add(_wheel_rim) | add(_wheel_spokes) | add(_wheel_cap) | add(_brass_plate) | m_brass()
+
+# Armored dark glass lens inside porthole
+door_glass = cyl(0.118, 0.028, segs=24, axis=y, at=(0.0, 0.102, 1.49)) | m_glass()
+
+door_hinge = group("door_hinge", ["door_leaf", "door_dogs", "door_brass", "door_glass"], pivot=(-0.43, 0.068, 1.02))
+
+assert grounded(door_frame, z=0.0), "watertight door frame must sit on z=0.0"

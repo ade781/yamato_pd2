@@ -1,0 +1,72 @@
+# Low Steel Deck Rack with 4 Red Firefighting Sand Buckets (~1.42m x 0.44m x 0.60m)
+# Grounded at z=0.0, facing +Y
+
+steel_grey = (0.30, 0.34, 0.37)
+fire_red   = (0.68, 0.13, 0.10)
+dark_iron  = (0.14, 0.16, 0.18)
+sand_dark  = (0.28, 0.25, 0.20)
+brass_col  = (0.78, 0.58, 0.24)
+
+# --- Low Steel Deck Rack Frame (grounded at z=0.0) ---
+_foot_pts = [(-0.66, -0.17), (-0.66, 0.17), (0.66, -0.17), (0.66, 0.17)]
+_feet = [box(0.085, 0.085, 0.022, at=(px, py, 0.011)) for (px, py) in _foot_pts]
+_bolts = [cyl(0.013, 0.020, segs=6, z0=0.018, at=(px, py, 0.0)) for (px, py) in _foot_pts]
+
+# 4 vertical corner posts (taller at back, lower at front for easy bucket grab)
+_post_bl = box(0.040, 0.040, 0.56, at=(-0.66, -0.17, 0.29))
+_post_br = box(0.040, 0.040, 0.56, at=(0.66, -0.17, 0.29))
+_post_fl = box(0.040, 0.040, 0.29, at=(-0.66, 0.17, 0.155))
+_post_fr = box(0.040, 0.040, 0.29, at=(0.66, 0.17, 0.155))
+
+# Solid lower shelf deck supporting all 4 buckets at z=0.085
+_shelf = box(1.36, 0.37, 0.030, at=(0.0, 0.0, 0.070))
+_front_lip = box(1.36, 0.026, 0.042, at=(0.0, 0.175, 0.275))
+_rear_rail = box(1.36, 0.030, 0.042, at=(0.0, -0.175, 0.555))
+_side_bar_l = box(0.030, 0.36, 0.036, at=(-0.66, 0.0, 0.275))
+_side_bar_r = box(0.030, 0.36, 0.036, at=(0.66, 0.0, 0.275))
+
+# Top angled side braces
+_diag_l = box(0.028, 0.028, 0.38) | rot(48, 0, 0) | move(-0.66, -0.02, 0.42)
+_diag_r = box(0.028, 0.028, 0.38) | rot(48, 0, 0) | move(0.66, -0.02, 0.42)
+
+# Internal bucket divider bars along X
+_dividers = [box(0.022, 0.34, 0.026, at=(dx, 0.0, 0.24)) for dx in [-0.34, 0.0, 0.34]]
+
+rack_frame = (
+    _feet[0] | add(_feet[1]) | add(_feet[2]) | add(_feet[3])
+    | add(_post_bl) | add(_post_br) | add(_post_fl) | add(_post_fr)
+    | add(_shelf) | add(_front_lip) | add(_rear_rail)
+    | add(_side_bar_l) | add(_side_bar_r) | add(_diag_l) | add(_diag_r)
+    | add(_dividers)
+    | mat("kure_naval_grey", color=steel_grey, metallic=0.62, roughness=0.52)
+)
+
+# --- 4 Red Conical Firefighting Sand Buckets (seated at z=0.085) ---
+_buckets_spec = [(-0.51, -32), (-0.17, 24), (0.17, -18), (0.51, 36)]
+
+_b_feet = [cyl(0.108, 0.018, segs=22, z0=0.085, at=(bx, 0.0, 0.0)) for (bx, tilt) in _buckets_spec]
+_b_cones = [cone(0.104, 0.138, 0.30, segs=24) | move(bx, 0.0, 0.235) for (bx, tilt) in _buckets_spec]
+_b_rims = [torus(0.138, 0.011, segs=24, rings=8) | move(bx, 0.0, 0.385) for (bx, tilt) in _buckets_spec]
+_b_beads = [torus(0.116, 0.006, segs=22, rings=6) | move(bx, 0.0, 0.19) for (bx, tilt) in _buckets_spec]
+
+_sand_cyls = [cyl(0.128, 0.04, segs=20, z0=0.325, at=(bx, 0.0, 0.0)) for (bx, tilt) in _buckets_spec]
+_sand_mounds = [sphere(0.126, segs=18, rings=10) | scale(1.0, 1.0, 0.26) | move(bx, 0.0, 0.362) for (bx, tilt) in _buckets_spec]
+
+_ears_l = [box(0.018, 0.032, 0.040, at=(bx - 0.142, 0.0, 0.392)) for (bx, tilt) in _buckets_spec]
+_ears_r = [box(0.018, 0.032, 0.040, at=(bx + 0.142, 0.0, 0.392)) for (bx, tilt) in _buckets_spec]
+_arches = [
+    tube([
+        (-0.142, 0.0, 0.0), (-0.135, 0.0, 0.11), (-0.075, 0.0, 0.165),
+        (0.0, 0.0, 0.18), (0.075, 0.0, 0.165), (0.135, 0.0, 0.11), (0.142, 0.0, 0.0)
+    ], r=0.008, segs=8) | rot(tilt, 0, 0) | move(bx, 0.0, 0.395)
+    for (bx, tilt) in _buckets_spec
+]
+
+_tags = [box(0.088, 0.008, 0.038, at=(bx, 0.127, 0.28)) for (bx, tilt) in _buckets_spec]
+
+sand_buckets = union(_b_feet) | add(_b_cones) | add(_b_rims) | add(_b_beads) | mat("fire_red", color=fire_red, metallic=0.32, roughness=0.46)
+sand_fill = union(_sand_cyls) | add(_sand_mounds) | mat("dark_sand", color=sand_dark, metallic=0.02, roughness=0.96)
+bucket_bails = union(_ears_l) | add(_ears_r) | add(_arches) | add(_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.48)
+bucket_tags = union(_tags) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.32)
+
+assert grounded(rack_frame, z=0.0), "sand bucket rack must sit on z=0"

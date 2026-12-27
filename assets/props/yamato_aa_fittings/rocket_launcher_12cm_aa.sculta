@@ -1,0 +1,99 @@
+# IJN Yamato 12cm 28-Barrel AA Rocket Launcher Mount (~1.72m x 2.05m x 2.22m)
+# Grounded at z=0.0, +Y forward, separate animation nodes: yaw_mount, gun_cradle
+
+kure_gray = (0.28, 0.32, 0.35)
+armor_gry = (0.23, 0.27, 0.30)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.78, 0.59, 0.25)
+
+# Static armored bolted circular deck base & pedestal (grounded at z=0.0)
+_base_plate = cyl(0.76, 0.065, segs=32, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_base_bolts = [
+    cyl(0.024, 0.032, segs=6, z0=0.058, at=(0.685 * cos(i * pi / 6), 0.685 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+_gussets = [
+    box(0.22, 0.042, 0.28, at=(0.50, 0.0, 0.175)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_ped_body = revolve([
+    (0.0, 0.060), (0.49, 0.060), (0.455, 0.22), (0.425, 0.68),
+    (0.495, 0.72), (0.495, 0.79), (0.0, 0.79)
+], segs=32)
+_ped_door = box(0.24, 0.06, 0.34, at=(0.0, -0.445, 0.42)) | bevel(sharp, 0.008, segs=1)
+pedestal_base = _base_plate | add(_base_bolts) | add(_gussets) | add(_ped_body) | add(_ped_door) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.54)
+
+# Brass turret bearing race collar
+az_ring = cyl(0.515, 0.036, segs=36, z0=0.772) | bevel(top_rim, 0.006, segs=1) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# Separate animation node: yaw_mount (rotating carriage, trunnion cheeks, rear platform & operator gear)
+_deck_plate = cyl(0.54, 0.065, segs=32, z0=0.802) | bevel(top_rim, 0.010, segs=2)
+_rear_plat = box(1.26, 0.68, 0.048, at=(0.0, -0.50, 0.842)) | bevel(sharp, 0.008, segs=1)
+_rail_l = tube([(-0.60, -0.81, 0.86), (-0.60, -0.81, 1.32), (-0.60, -0.22, 1.32)], r=0.018, segs=10)
+_rail_r = tube([(0.60, -0.81, 0.86), (0.60, -0.81, 1.32), (0.60, -0.22, 1.32)], r=0.018, segs=10)
+# Twin heavy armored trunnion side cheeks (extrude2d in Z,Y plane: X->Z, Y->Y, then rot(0,-90,0) => X'=Z, Y'=Y, Z'=X)
+_cheek_l = extrude2d([
+    (0.84, -0.34), (0.84, 0.34), (1.46, 0.24), (1.46, -0.24)
+], -0.052, 0.052) | rot(0, -90, 0) | move(-0.645, 0.0, 0.0)
+_cheek_r = extrude2d([
+    (0.84, -0.34), (0.84, 0.34), (1.46, 0.24), (1.46, -0.24)
+], -0.052, 0.052) | rot(0, -90, 0) | move(0.645, 0.0, 0.0)
+# Trunnion caps & crossbeam
+_trun_l = cyl(0.088, 0.12, segs=20, axis=x, at=(-0.67, 0.0, 1.36))
+_trun_r = cyl(0.088, 0.12, segs=20, axis=x, at=(0.67, 0.0, 1.36))
+_cross_beam = box(1.22, 0.22, 0.12, at=(0.0, 0.0, 0.90))
+# Elevation gear housing & handwheel on right cheek
+_gear_box = box(0.095, 0.20, 0.22, at=(0.74, -0.14, 1.18)) | bevel(sharp, 0.008, segs=1)
+_hw_shaft = cyl(0.016, 0.14, segs=10, axis=x, at=(0.82, -0.14, 1.18))
+_hw_rim = torus(0.115, 0.015, segs=20, rings=10) | rot(0, 90, 0) | move(0.88, -0.14, 1.18)
+_hw_spoke1 = cyl(0.010, 0.22, segs=8, axis=y, at=(0.88, -0.14, 1.18))
+_hw_spoke2 = cyl(0.010, 0.22, segs=8, axis=z, at=(0.88, -0.14, 1.18))
+# Operator seat post & pad on left rear
+_seat_post = cyl(0.028, 0.38, segs=12, z0=0.86, at=(-0.44, -0.58, 0.0))
+_seat_pad = box(0.26, 0.24, 0.048, at=(-0.44, -0.58, 1.25)) | bevel(sharp, 0.010, segs=1)
+
+yaw_mount = (
+    _deck_plate | add(_rear_plat) | add(_rail_l) | add(_rail_r)
+    | add(_cheek_l) | add(_cheek_r) | add(_trun_l) | add(_trun_r)
+    | add(_cross_beam) | add(_gear_box) | add(_hw_shaft) | add(_hw_rim)
+    | add(_hw_spoke1) | add(_hw_spoke2) | add(_seat_post) | add(_seat_pad)
+    | mat("armor_belt_grey", color=armor_gry, metallic=0.62, roughness=0.50)
+)
+
+# Separate animation node: gun_cradle (28-barrel 7x4 rocket tube bank, tilted +30 deg upward toward +Y)
+_cols = [-0.465, -0.310, -0.155, 0.0, 0.155, 0.310, 0.465]
+_rows = [-0.232, -0.077, 0.077, 0.232]
+
+# Build rack & 28 tubes centered at origin, then rotate +30 deg around X, then move to trunnion pivot (0, 0, 1.36)
+_tubes = [
+    cyl(0.064, 1.48, segs=14, axis=y, at=(cx, 0.0, rz))
+    for cx in _cols for rz in _rows
+]
+# 3 clamping frame bands holding all 28 tubes rigidly
+_frame_f = box(1.16, 0.055, 0.68, at=(0.0, 0.60, 0.0)) | bevel(sharp, 0.008, segs=1)
+_frame_m = box(1.18, 0.075, 0.70, at=(0.0, 0.0, 0.0)) | bevel(sharp, 0.010, segs=1)
+_frame_r = box(1.16, 0.065, 0.68, at=(0.0, -0.60, 0.0)) | bevel(sharp, 0.008, segs=1)
+# Outer armored side rails & top/bottom protective plates
+_side_l = box(0.048, 1.42, 0.66, at=(-0.575, 0.0, 0.0)) | bevel(sharp, 0.006, segs=1)
+_side_r = box(0.048, 1.42, 0.66, at=(0.575, 0.0, 0.0)) | bevel(sharp, 0.006, segs=1)
+_top_plate = box(1.18, 1.36, 0.036, at=(0.0, 0.0, 0.345)) | bevel(sharp, 0.006, segs=1)
+_bot_plate = box(1.18, 1.36, 0.036, at=(0.0, 0.0, -0.345)) | bevel(sharp, 0.006, segs=1)
+# Rear blast deflection baffle plate
+_rear_baffle = box(1.10, 0.035, 0.62, at=(0.0, -0.76, 0.0)) | bevel(sharp, 0.005, segs=1)
+# Trunnion stub axles linking cradle to cheeks
+_axle = cyl(0.062, 1.34, segs=18, axis=x, at=(0.0, 0.0, 0.0))
+# Front slight muzzle rings on all 28 tubes for crisp silhouette
+_muzzles = [
+    cyl(0.070, 0.040, segs=14, axis=y, at=(cx, 0.725, rz))
+    for cx in _cols for rz in _rows
+]
+
+gun_cradle = (
+    _tubes | add(_frame_f) | add(_frame_m) | add(_frame_r)
+    | add(_side_l) | add(_side_r) | add(_top_plate) | add(_bot_plate)
+    | add(_rear_baffle) | add(_axle) | add(_muzzles)
+    | rot(30, 0, 0) | move(0.0, 0.0, 1.36)
+    | mat("dark_iron", color=dark_iron, metallic=0.74, roughness=0.40)
+)
+
+assert grounded(pedestal_base, z=0.0), "rocket_launcher_12cm_aa must sit on z=0"

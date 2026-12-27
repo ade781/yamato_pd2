@@ -1,0 +1,73 @@
+# IJN Yamato Type 95 Compact AA Spider-Web Ring Lead Sight (~0.52m x 0.68m x 1.28m)
+# Grounded at z=0.0, +Y forward, separate animation node: yaw_mount
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.80, 0.61, 0.26)
+
+# Static bolted bracket plinth & pedestal column (grounded at z=0.0)
+_base_plate = cyl(0.24, 0.045, segs=24, z0=0.0) | bevel(top_rim, 0.008, segs=2)
+_bolts = [
+    cyl(0.015, 0.022, segs=6, z0=0.038, at=(0.195 * cos(i * pi / 3), 0.195 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_gussets = [
+    box(0.085, 0.024, 0.11, at=(0.13, 0.0, 0.095)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+_col = revolve([
+    (0.0, 0.040), (0.118, 0.040), (0.098, 0.22), (0.084, 0.64),
+    (0.115, 0.68), (0.115, 0.74), (0.0, 0.74)
+], segs=24)
+_jbox = box(0.095, 0.085, 0.11, at=(0.10, 0.0, 0.42)) | bevel(sharp, 0.006, segs=1)
+base_plinth = _base_plate | add(_bolts) | add(_gussets) | add(_col) | add(_jbox) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.54)
+
+# Separate animation node: yaw_mount (rotating yoke, sight spine bar, spider-web rings, peep sight)
+_collar = cyl(0.112, 0.052, segs=24, z0=0.735) | bevel(top_rim, 0.006, segs=1)
+_yoke_base = box(0.24, 0.12, 0.045, at=(0.0, 0.0, 0.802)) | bevel(sharp, 0.005, segs=1)
+_yoke_l = box(0.036, 0.085, 0.24, at=(-0.102, 0.0, 0.925)) | bevel(sharp, 0.004, segs=1)
+_yoke_r = box(0.036, 0.085, 0.24, at=(0.102, 0.0, 0.925)) | bevel(sharp, 0.004, segs=1)
+_pivot_axle = cyl(0.022, 0.26, segs=16, axis=x, at=(0.0, 0.0, 1.015))
+
+# Sighting spine bar (angled slightly upward +10 deg toward +Y)
+_spine = box(0.036, 0.56, 0.036, at=(0.0, 0.0, 0.0))
+_front_stem = box(0.024, 0.028, 0.095, at=(0.0, 0.255, 0.055))
+_rear_stem = box(0.022, 0.026, 0.135, at=(0.0, -0.255, 0.075))
+
+# Spider-web AA lead ring sight (facing +Y, concentric torus rings + 8 radial wires)
+_ring_outer = torus(0.195, 0.011, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, 0.255, 0.235)
+_ring_mid = torus(0.128, 0.007, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, 0.255, 0.235)
+_ring_inner = torus(0.062, 0.005, segs=24, rings=8) | rot(90, 0, 0) | move(0.0, 0.255, 0.235)
+_spoke_v = cyl(0.0035, 0.388, segs=8, axis=z, at=(0.0, 0.255, 0.235))
+_spoke_h = cyl(0.0035, 0.388, segs=8, axis=x, at=(0.0, 0.255, 0.235))
+_spoke_d1 = cyl(0.0035, 0.388, segs=8, axis=z) | rot(0, 45, 0) | move(0.0, 0.255, 0.235)
+_spoke_d2 = cyl(0.0035, 0.388, segs=8, axis=z) | rot(0, -45, 0) | move(0.0, 0.255, 0.235)
+_center_dot = sphere(0.010, segs=12, at=(0.0, 0.255, 0.235))
+
+# Rear peep sight ring & eye cup at -Y
+_peep_ring = torus(0.036, 0.007, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, -0.255, 0.175)
+_peep_bar = cyl(0.004, 0.068, segs=8, axis=x, at=(0.0, -0.255, 0.175))
+
+_sight_head = (
+    _spine | add(_front_stem) | add(_rear_stem)
+    | add(_ring_outer) | add(_ring_mid) | add(_ring_inner)
+    | add(_spoke_v) | add(_spoke_h) | add(_spoke_d1) | add(_spoke_d2) | add(_center_dot)
+    | add(_peep_ring) | add(_peep_bar)
+    | rot(10, 0, 0) | move(0.0, 0.0, 1.015)
+)
+
+yaw_mount = (
+    _collar | add(_yoke_base) | add(_yoke_l) | add(_yoke_r) | add(_pivot_axle) | add(_sight_head)
+    | mat("sight_steel", color=dark_iron, metallic=0.76, roughness=0.38)
+)
+
+# Brass adjusters: azimuth degree collar, micrometer drums, knurled knobs, deflection arc
+_az_brass = cyl(0.128, 0.024, segs=28, z0=0.728) | bevel(top_rim, 0.004, segs=1)
+_knob_l = cyl(0.022, 0.055, segs=16, axis=x, at=(-0.145, 0.0, 1.015))
+_knob_r = cyl(0.022, 0.055, segs=16, axis=x, at=(0.145, 0.0, 1.015))
+_drum_range = cyl(0.026, 0.048, segs=18, axis=x, at=(0.042, -0.10, 1.00))
+_clamp_screw = cyl(0.014, 0.042, segs=12, axis=y, at=(0.0, 0.128, 0.742))
+_el_arc = cyl(0.058, 0.016, segs=20, axis=x, at=(0.122, 0.0, 1.015))
+brass_adjusters = _az_brass | add(_knob_l) | add(_knob_r) | add(_drum_range) | add(_clamp_screw) | add(_el_arc) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+
+assert grounded(base_plinth, z=0.0), "aa_sight_ring_type95 must sit on z=0"

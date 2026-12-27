@@ -1,0 +1,146 @@
+# WWII IJN 2-Wheeled Hand Trolley Cart Carrying 2 Upright 127mm AA Shells
+# (~0.66m x 0.72m x 1.18m), grounded at z=0.0, push handles at -Y, toe plate +Y
+
+frame_col  = (0.29, 0.33, 0.36)
+iron_col   = (0.14, 0.16, 0.18)
+rubber_col = (0.09, 0.09, 0.10)
+brass_col  = (0.80, 0.61, 0.25)
+copper_col = (0.76, 0.42, 0.23)
+shell_col  = (0.18, 0.21, 0.23)
+red_col    = (0.76, 0.16, 0.12)
+
+_wheel_r = 0.19
+_axle_y  = -0.14
+_axle_z  = _wheel_r
+_sxs     = [-0.125, 0.125]
+_sy      = 0.11
+
+# --- Separate Animatable Wheels: wheel_fl & wheel_fr (bottoms at z=0.0) ---
+_tire_unit = pipe(_wheel_r, _wheel_r - 0.032, 0.056, segs=32) | move(0.0, 0.0, -0.028) | rot(0, 90, 0) | smooth(40)
+_rim_unit  = pipe(_wheel_r - 0.030, _wheel_r - 0.052, 0.044, segs=32) | move(0.0, 0.0, -0.022) | rot(0, 90, 0) | smooth(40)
+_hub_unit  = cyl(0.042, 0.072, segs=16, axis=x)
+_cap_unit  = cyl(0.024, 0.088, segs=12, axis=x)
+_spoke_bars = [
+    box(0.018, 0.020, 0.28, at=(0.0, 0.0, 0.0)) | rot(ang, 0, 0)
+    for ang in [0, 60, 120]
+]
+_wheel_geo = (
+    (_tire_unit | mat("rubber_tire", color=rubber_col, metallic=0.05, roughness=0.86))
+    | add(_rim_unit | mat("kure_naval_grey", color=frame_col, metallic=0.62, roughness=0.48))
+    | add(add(_spoke_bars) | mat("kure_naval_grey", color=frame_col, metallic=0.62, roughness=0.48))
+    | add(_hub_unit | mat("forged_anchor_iron", color=iron_col, metallic=0.72, roughness=0.46))
+    | add(_cap_unit | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28))
+)
+wheel_fl = _wheel_geo | move(-0.295, _axle_y, _axle_z)
+wheel_fr = _wheel_geo | move(0.295, _axle_y, _axle_z)
+
+# --- Steel Hand Trolley Frame (standing stably on z=0.0 via front rest feet) ---
+_axle_bar = cyl(0.020, 0.64, segs=14, axis=x, at=(0.0, _axle_y, _axle_z))
+_toe_plate = box(0.46, 0.34, 0.022, at=(0.0, 0.09, 0.055)) | bevel(sharp, 0.004, segs=1)
+_toe_lip   = box(0.46, 0.055, 0.018, at=(0.0, 0.275, 0.048))
+_rest_feet = [
+    box(0.042, 0.065, 0.048, at=(sx * 0.18, 0.20, 0.024)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1]
+]
+# Base circular retention cups on toe plate
+_base_cups = [
+    pipe(0.082, 0.072, 0.048, segs=24) | move(sx, _sy, 0.062)
+    for sx in _sxs
+]
+# Twin curved side tubular rails rising from toe plate back up to push handles
+_rails = [
+    tube([
+        (sx * 0.22, 0.06, 0.065),
+        (sx * 0.22, -0.08, 0.19),
+        (sx * 0.22, -0.14, 0.45),
+        (sx * 0.22, -0.22, 0.78),
+        (sx * 0.22, -0.34, 1.03)
+    ], r=0.018, segs=12)
+    for sx in [-1, 1]
+]
+# Axle bracket gussets connecting frame rails to axle
+_axle_brackets = [
+    box(0.032, 0.085, 0.065, at=(sx * 0.22, _axle_y, _axle_z))
+    for sx in [-1, 1]
+]
+# Horizontal crossbars & rear push crossbar
+_crossbars = [
+    cyl(0.013, 0.44, segs=10, axis=x, at=(0.0, -0.09, 0.24)),
+    cyl(0.013, 0.44, segs=10, axis=x, at=(0.0, -0.16, 0.56)),
+    cyl(0.013, 0.44, segs=10, axis=x, at=(0.0, -0.24, 0.84)),
+]
+# Waist-height double-ring retaining cradle hugging both upright shells
+_cradle_rings = [
+    pipe(0.078, 0.066, 0.044, segs=24) | move(sx, _sy, 0.54)
+    for sx in _sxs
+]
+_cradle_arms = [
+    box(0.036, 0.24, 0.032, at=(sx * 0.20, -0.02, 0.56))
+    for sx in [-1, 1]
+]
+_cradle_bridge = box(0.28, 0.028, 0.034, at=(0.0, 0.035, 0.56))
+cart_frame = add([_axle_bar, _toe_plate, _toe_lip, _cradle_bridge]) | add(_rest_feet) | add(_base_cups) | add(_rails) | add(_axle_brackets) | add(_crossbars) | add(_cradle_rings) | add(_cradle_arms) | mat("kure_naval_grey", color=frame_col, metallic=0.64, roughness=0.48)
+
+# Dark rubber handle grips
+_grips = [
+    tube([
+        (sx * 0.22, -0.32, 1.00),
+        (sx * 0.22, -0.39, 1.11)
+    ], r=0.023, segs=12)
+    for sx in [-1, 1]
+]
+handle_grips = add(_grips) | mat("rubber_grip", color=rubber_col, metallic=0.04, roughness=0.84)
+
+# Brass retaining strap clamps on waist cradle
+_clamps = [
+    box(0.052, 0.020, 0.036, at=(sx, _sy + 0.076, 0.56))
+    for sx in _sxs
+]
+cart_brass = add(_clamps) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# --- 2 Upright 127mm Naval AA Fixed Rounds (seated on z=0.066) ---
+_case_prof = [
+    (0.0, 0.066), (0.074, 0.066), (0.074, 0.082), (0.069, 0.088),
+    (0.066, 0.58), (0.064, 0.65), (0.067, 0.675), (0.0, 0.675)
+]
+shells_brass_cases = add([
+    revolve(_case_prof, segs=28) | move(sx, _sy, 0.0) for sx in _sxs
+]) | smooth(40) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.24)
+
+_copper_prof = [
+    (0.0, 0.680), (0.067, 0.680), (0.067, 0.708), (0.0, 0.708)
+]
+shells_copper_bands = add([
+    revolve(_copper_prof, segs=28) | move(sx, _sy, 0.0) for sx in _sxs
+]) | smooth(40) | mat("copper_band", color=copper_col, metallic=0.90, roughness=0.26)
+
+_proj_prof = [
+    (0.0, 0.674), (0.063, 0.674), (0.063, 0.90),
+    (0.058, 0.95), (0.0, 0.95)
+]
+shells_steel_body = add([
+    revolve(_proj_prof, segs=28) | move(sx, _sy, 0.0) for sx in _sxs
+]) | smooth(40) | mat("ap_shell_steel", color=shell_col, metallic=0.78, roughness=0.36)
+
+_red_prof = [
+    (0.0, 0.945), (0.0585, 0.945), (0.050, 1.005), (0.0, 1.005)
+]
+shells_red_band = add([
+    revolve(_red_prof, segs=28) | move(sx, _sy, 0.0) for sx in _sxs
+]) | smooth(40) | mat("danger_red", color=red_col, metallic=0.14, roughness=0.45)
+
+_nose_prof = [
+    (0.0, 1.003), (0.050, 1.003), (0.036, 1.065), (0.020, 1.115),
+    (0.011, 1.145), (0.0, 1.145)
+]
+shells_nose = add([
+    revolve(_nose_prof, segs=28) | move(sx, _sy, 0.0) for sx in _sxs
+]) | smooth(40) | mat("ap_shell_steel", color=shell_col, metallic=0.78, roughness=0.36)
+
+shells_fuze = add([
+    cyl(0.012, 0.028, segs=12, z0=1.142, at=(sx, _sy, 0.0)) for sx in _sxs
+]) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.24)
+
+assert grounded(wheel_fl, z=0.0), "left wheel must touch z=0"
+assert grounded(wheel_fr, z=0.0), "right wheel must touch z=0"
+assert grounded(cart_frame, z=0.0), "cart rest feet must touch z=0"

@@ -1,0 +1,99 @@
+# IJN Yamato 25mm AA Ready-Use Ammunition Locker (~1.18m W x 0.62m D x 1.02m H)
+# Grounded at z=0.0, front door facing +Y. Animation node: door_hinge
+
+kure_grey   = (0.31, 0.35, 0.38)
+door_grey   = (0.36, 0.40, 0.43)
+dark_iron   = (0.14, 0.16, 0.18)
+brass_col   = (0.78, 0.59, 0.25)
+hazard_red  = (0.68, 0.16, 0.12)
+hazard_yel  = (0.82, 0.66, 0.18)
+
+# 4 raised splash-proof deck legs with bolted foot pads (grounded at z=0.0)
+_leg_pts = [(-0.48, -0.22), (0.48, -0.22), (-0.48, 0.22), (0.48, 0.22)]
+_legs = [box(0.085, 0.085, 0.12, at=(lx, ly, 0.060)) | bevel(sharp, 0.005, segs=1) for (lx, ly) in _leg_pts]
+_foot_pads = [box(0.14, 0.14, 0.022, at=(lx, ly, 0.011)) | bevel(sharp, 0.004, segs=1) for (lx, ly) in _leg_pts]
+_leg_bolts = [
+    cyl(0.012, 0.020, segs=6, z0=0.018, at=(lx + sx * 0.048, ly + sy * 0.048, 0.0))
+    for (lx, ly) in _leg_pts for sx in [-1, 1] for sy in [-1, 1]
+]
+# Cross braces connecting deck legs
+_brace_f = box(0.92, 0.04, 0.04, at=(0.0, 0.22, 0.075))
+_brace_b = box(0.92, 0.04, 0.04, at=(0.0, -0.22, 0.075))
+_brace_l = box(0.04, 0.40, 0.04, at=(-0.48, 0.0, 0.075))
+_brace_r = box(0.04, 0.40, 0.04, at=(0.48, 0.0, 0.075))
+
+# Main splash-proof steel body (sloped roof shedding water toward -Y)
+_body_raw = extrude2d([
+    (0.115, -0.29), (0.875, -0.29), (0.975, 0.29), (0.115, 0.29)
+], -0.57, 0.57) | rot(0, -90, 0)
+# Base drip flange and overhanging sloped rain hood
+_base_flange = box(1.17, 0.61, 0.036, at=(0.0, 0.0, 0.130)) | bevel(sharp, 0.005, segs=1)
+_roof_raw = extrude2d([
+    (0.862, -0.325), (0.905, -0.325), (1.015, 0.340), (0.968, 0.340)
+], -0.60, 0.60) | rot(0, -90, 0)
+
+# External stiffening ribs (back and sides)
+_back_ribs = [box(0.042, 0.032, 0.74, at=(rx, -0.298, 0.49)) for rx in [-0.36, 0.0, 0.36]]
+_side_ribs = [
+    box(0.030, 0.040, 0.74, at=(sx * 0.578, ry, 0.50))
+    for sx in [-1, 1] for ry in [-0.12, 0.12]
+]
+
+# Front recessed door gasket frame (+Y face)
+_frame_t = box(1.12, 0.032, 0.045, at=(0.0, 0.296, 0.905))
+_frame_b = box(1.12, 0.032, 0.045, at=(0.0, 0.296, 0.165))
+_frame_l = box(0.045, 0.032, 0.78, at=(-0.538, 0.296, 0.535))
+_frame_r = box(0.045, 0.032, 0.78, at=(0.538, 0.296, 0.535))
+
+# Side lifting grab bars (dark steel)
+_grab_l = tube([(-0.57, -0.10, 0.56), (-0.625, -0.10, 0.56), (-0.625, 0.10, 0.56), (-0.57, 0.10, 0.56)], r=0.013, segs=10)
+_grab_r = tube([(0.57, -0.10, 0.56), (0.625, -0.10, 0.56), (0.625, 0.10, 0.56), (0.57, 0.10, 0.56)], r=0.013, segs=10)
+
+locker_body = (
+    _body_raw
+    | add(_legs) | add(_foot_pads) | add(_leg_bolts)
+    | add(_brace_f) | add(_brace_b) | add(_brace_l) | add(_brace_r)
+    | add(_base_flange) | add(_roof_raw)
+    | add(_back_ribs) | add(_side_ribs)
+    | add(_frame_t) | add(_frame_b) | add(_frame_l) | add(_frame_r)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.56)
+)
+
+# Animated hinged door (+Y face, hinged on -X edge)
+_door_panel = box(1.03, 0.042, 0.695, at=(0.0, 0.312, 0.535)) | bevel(sharp, 0.008, segs=1)
+_door_ribs = [box(0.88, 0.018, 0.032, at=(0.0, 0.336, rz)) for rz in [0.27, 0.535, 0.80]]
+_hinge_barrels = [cyl(0.017, 0.085, segs=12, z0=hz, at=(-0.525, 0.322, 0.0)) for hz in [0.25, 0.50, 0.74]]
+_hinge_straps = [box(0.085, 0.016, 0.034, at=(-0.485, 0.334, hz + 0.042)) for hz in [0.25, 0.50, 0.74]]
+door_hinge = (
+    _door_panel
+    | add(_door_ribs) | add(_hinge_barrels) | add(_hinge_straps)
+    | mat("armor_belt_grey", color=door_grey, metallic=0.62, roughness=0.50)
+)
+
+# Hazard stripe & warning stencil band on door
+_stripe_red = box(0.76, 0.012, 0.068, at=(0.06, 0.338, 0.67))
+_stripe_yel_l = box(0.09, 0.013, 0.068, at=(-0.22, 0.338, 0.67))
+_stripe_yel_r = box(0.09, 0.013, 0.068, at=(0.34, 0.338, 0.67))
+hazard_band = _stripe_red | mat("hazard_red", color=hazard_red, metallic=0.08, roughness=0.66)
+hazard_trim = _stripe_yel_l | add(_stripe_yel_r) | mat("hazard_yellow", color=hazard_yel, metallic=0.10, roughness=0.64)
+
+# Dogging latches (naval brass) & side grab handles (forged iron)
+_dog_t1 = box(0.048, 0.032, 0.030, at=(-0.25, 0.342, 0.865))
+_dog_t2 = box(0.048, 0.032, 0.030, at=(0.25, 0.342, 0.865))
+_dog_b1 = box(0.048, 0.032, 0.030, at=(-0.25, 0.342, 0.205))
+_dog_b2 = box(0.048, 0.032, 0.030, at=(0.25, 0.342, 0.205))
+_dog_side1 = box(0.036, 0.038, 0.055, at=(0.50, 0.346, 0.66))
+_dog_side2 = box(0.036, 0.038, 0.055, at=(0.50, 0.346, 0.41))
+_latch_handles = [
+    box(0.095, 0.020, 0.022, at=(0.46, 0.362, hz)) for hz in [0.41, 0.66]
+]
+_plaque = box(0.22, 0.012, 0.082, at=(0.06, 0.338, 0.39)) | bevel(sharp, 0.003, segs=1)
+latches_brass = (
+    _dog_t1 | add(_dog_t2) | add(_dog_b1) | add(_dog_b2)
+    | add(_dog_side1) | add(_dog_side2) | add(_latch_handles) | add(_plaque)
+    | mat("naval_brass", color=brass_col, metallic=0.85, roughness=0.32)
+)
+
+grab_iron = _grab_l | add(_grab_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.50)
+
+assert grounded(locker_body, z=0.0), "25mm ready locker must sit on z=0.0"
