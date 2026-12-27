@@ -1,0 +1,139 @@
+# Lattice Steel Navigation Beacon Tower with Rotating Radar Dish
+# Heavy concrete plinth foundation, 4-leg tapered steel truss tower,
+# diagonal X-bracing, maintenance gallery with safety rail, lantern beacon,
+# and separate rotating `radar_dish` node. Grounded at z=0.0.
+
+units("m")
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.54, 0.52), metallic=0.04, roughness=0.86)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.38, 0.40, 0.42), metallic=0.60, roughness=0.48)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.70, 0.16, 0.12), metallic=0.26, roughness=0.48)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.13, 0.15, 0.16), metallic=0.50, roughness=0.54)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.25)
+def m_lens(g)   = g | mat("lantern_lens_amber", color=(0.96, 0.72, 0.18), metallic=0.08, roughness=0.10)
+
+# 1. Grounded concrete pier plinth (z=0.0 -> 0.90m)
+_plinth_low  = box(3.40, 3.40, 0.45, at=(0.0, 0.0, 0.225))
+_plinth_top  = box(2.85, 2.85, 0.45, at=(0.0, 0.0, 0.675))
+_foot_pads = [
+    box(0.56, 0.56, 0.12, at=(0.98, 0.98, 0.94)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+concrete_plinth = _plinth_low | add(_plinth_top) | add(_foot_pads) | m_conc() | align_z0()
+
+# 2. Tapered 4-leg steel lattice tower (z=0.90 -> 6.40m)
+_legs = [
+    box(0.14, 0.14, 5.62)
+    | rot(0, -6.2, 0)
+    | move(0.95, 0.0, 3.65)
+    | rot(0, 0, a)
+    for a in [45, 135, 225, 315]
+]
+# Base anchor gussets
+_gussets = [
+    box(0.32, 0.32, 0.18, at=(0.98, 0.98, 1.02)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+# Horizontal collar tiers
+_t1 = [box(1.66, 0.10, 0.10, at=(0.0, 0.79, 2.05)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+_t2 = [box(1.44, 0.095, 0.095, at=(0.0, 0.68, 3.35)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+_t3 = [box(1.22, 0.09, 0.09, at=(0.0, 0.57, 4.65)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+_t4 = [box(1.00, 0.09, 0.09, at=(0.0, 0.46, 5.95)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+
+# Diagonal X-bracing bays
+_x_b1 = [
+    box(0.06, 0.06, 2.02) | rot(0,  49.0, 0) | rot(4.4, 0, 0) | move(0.0, 0.735, 2.70) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+] + [
+    box(0.06, 0.06, 2.02) | rot(0, -49.0, 0) | rot(4.4, 0, 0) | move(0.0, 0.735, 2.70) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_x_b2 = [
+    box(0.055, 0.055, 1.84) | rot(0,  44.5, 0) | rot(4.4, 0, 0) | move(0.0, 0.625, 4.00) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+] + [
+    box(0.055, 0.055, 1.84) | rot(0, -44.5, 0) | rot(4.4, 0, 0) | move(0.0, 0.625, 4.00) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_x_b3 = [
+    box(0.052, 0.052, 1.68) | rot(0,  40.0, 0) | rot(4.4, 0, 0) | move(0.0, 0.515, 5.30) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+] + [
+    box(0.052, 0.052, 1.68) | rot(0, -40.0, 0) | rot(4.4, 0, 0) | move(0.0, 0.515, 5.30) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+
+# Access ladder on +Y face connecting plinth to gallery deck
+_lad_rails = [
+    box(0.04, 0.04, 5.52) | rot(4.4, 0, 0) | move(x_off, 0.72, 3.68)
+    for x_off in [-0.20, 0.20]
+]
+_lad_rungs = [
+    box(0.40, 0.025, 0.025, at=(0.0, 0.90 - i * 0.032, 1.25 + i * 0.42))
+    for i in range(13)
+]
+
+lattice_tower = (
+    add(_legs) | add(_gussets)
+    | add(_t1) | add(_t2) | add(_t3) | add(_t4)
+    | add(_x_b1) | add(_x_b2) | add(_x_b3)
+    | add(_lad_rails) | add(_lad_rungs)
+    | m_steel()
+)
+
+# 3. Red warning daymark band plates near upper bay (z=4.70 -> 5.75m)
+_day_plates = [
+    box(0.86, 0.04, 0.86, at=(0.0, 0.56, 5.28)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+daymark_panels = add(_day_plates) | m_red()
+
+# 4. Upper maintenance gallery platform & handrail (z=6.32 -> 7.25m)
+_gal_deck = box(1.96, 1.96, 0.14, at=(0.0, 0.0, 6.39))
+_gal_posts = [
+    box(0.05, 0.05, 0.86, at=(0.90, y_p, 6.89)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+    for y_p in [-0.90, 0.0, 0.90]
+]
+_gal_rails_top = [
+    box(1.88, 0.045, 0.045, at=(0.0, 0.90, 7.30)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_gal_rails_mid = [
+    box(1.88, 0.036, 0.036, at=(0.0, 0.90, 6.88)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+gallery_deck = (
+    _gal_deck | add(_gal_posts) | add(_gal_rails_top) | add(_gal_rails_mid)
+    | m_dark()
+)
+
+# 5. Beacon lantern house on gallery (z=6.46 -> 7.82m)
+_lan_base = cyl(0.42, 0.48, segs=24, z0=6.46, at=(0.0, 0.0, 0.0))
+_lan_bars = [
+    cyl(0.022, 0.48, segs=8, z0=6.92, at=(0.35, 0.0, 0.0)) | rot(0, 0, a)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_lan_roof = revolve([
+    (0.00, 7.38), (0.44, 7.38), (0.40, 7.54),
+    (0.22, 7.66), (0.10, 7.72), (0.04, 7.82), (0.00, 7.82)
+], segs=24)
+beacon_housing = _lan_base | add(_lan_bars) | add(_lan_roof) | m_dark()
+
+beacon_lens = cyl(0.28, 0.44, segs=24, z0=6.94, at=(0.0, 0.0, 0.0)) | smooth(35) | m_lens()
+
+# 6. Animated `radar_dish` node mounted atop beacon roof mast (z=7.82 -> 8.70m)
+_pedestal = cyl(0.14, 0.40, segs=18, z0=7.82, at=(0.0, 0.0, 0.0))
+_hub = box(0.26, 0.22, 0.22, at=(0.0, 0.0, 8.32))
+_bar_frame = box(1.36, 0.075, 0.16, at=(0.0, 0.14, 8.32))
+_dish_back = box(1.26, 0.05, 0.28, at=(0.0, 0.18, 8.32))
+_end_caps = [
+    box(0.08, 0.12, 0.30, at=(x_e, 0.16, 8.32))
+    for x_e in [-0.66, 0.66]
+]
+radar_dish = (
+    _pedestal | add(_hub) | add(_bar_frame) | add(_dish_back) | add(_end_caps)
+    | m_brass()
+)
+
+assert grounded(concrete_plinth, z=0.0), "concrete_plinth must sit on z=0.0"

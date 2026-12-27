@@ -1,0 +1,101 @@
+# Torpedo Net Winding Barge (~7.8m L x 3.6m W x 3.1m H)
+# Flat steel pontoon hull with timber deck, A-frame gantry, wound net spool drum, bollards & stern cabin
+# Facing +Y, grounded cleanly at z=0.0. Separate animated node: `bob_pivot`
+
+units("m")
+
+def m_hull(g)       = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.42), metallic=0.35, roughness=0.58)
+def m_oxide(g)      = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.12), metallic=0.22, roughness=0.64)
+def m_dark_steel(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.46)
+def m_deck(g)       = g | mat("teak_deck_wood",     color=(0.44, 0.34, 0.22), metallic=0.0,  roughness=0.86)
+def m_net_iron(g)   = g | mat("torpedo_net_steel",  color=(0.24, 0.23, 0.21), metallic=0.68, roughness=0.66)
+def m_brass(g)      = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.86, roughness=0.30)
+def m_buoy_red(g)   = g | mat("lifebuoy_red",       color=(0.78, 0.15, 0.12), metallic=0.05, roughness=0.52)
+
+# 1. Separate `bob_pivot` node: flat pontoon steel barge hull with chamfered bow/stern ramps (z=0.0 -> 0.88m)
+_hull_profile = [
+    (-3.75, 0.38), (-3.15, 0.0), (3.15, 0.0), (3.85, 0.44),
+    (3.85, 0.88), (-3.75, 0.88)
+]
+_hull_body = extrude2d(_hull_profile, -1.78, 1.78) | rot(90, 0, 90) | align_z0()
+_rub_rail_l = box(0.14, 7.20, 0.16, at=(-1.82, 0.05, 0.72)) | bevel("all", 0.02, segs=1)
+_rub_rail_r = box(0.14, 7.20, 0.16, at=(1.82, 0.05, 0.72)) | bevel("all", 0.02, segs=1)
+_bulwark_l = box(0.12, 6.40, 0.34, at=(-1.70, -0.05, 1.05))
+_bulwark_r = box(0.12, 6.40, 0.34, at=(1.70, -0.05, 1.05))
+_bulwark_b = box(3.52, 0.14, 0.34, at=(0.0, -3.20, 1.05))
+bob_pivot = (
+    _hull_body | add(_rub_rail_l) | add(_rub_rail_r)
+    | add(_bulwark_l) | add(_bulwark_r) | add(_bulwark_b)
+    | m_hull()
+)
+
+# 2. Lower hull oxide boot-topping skirt band
+_oxide_band = box(3.60, 6.72, 0.24, at=(0.0, 0.02, 0.14))
+hull_boot = _oxide_band | m_oxide()
+
+# 3. Planked timber working deck
+_deck_slab = box(3.28, 6.78, 0.08, at=(0.0, 0.08, 0.92)) | bevel("all", 0.015, segs=1)
+_deck_planks = [
+    box(0.28, 6.66, 0.03, at=(px, 0.08, 0.97))
+    for px in [-1.36, -0.98, -0.60, -0.22, 0.22, 0.60, 0.98, 1.36]
+]
+barge_deck = _deck_slab | add(_deck_planks) | m_deck()
+
+# 4. Forward steel winch A-frame gantry & bow fairlead rollers (+Y)
+_gantry_l = box(0.18, 0.24, 2.05, at=(-1.32, 2.15, 1.98))
+_gantry_r = box(0.18, 0.24, 2.05, at=(1.32, 2.15, 1.98))
+_gantry_brace_l = box(0.14, 0.16, 1.78) | rot(36, 0, 0) | move(-1.32, 1.56, 1.68)
+_gantry_brace_r = box(0.14, 0.16, 1.78) | rot(36, 0, 0) | move(1.32, 1.56, 1.68)
+_gantry_beam = box(3.04, 0.28, 0.24, at=(0.0, 2.15, 3.02)) | bevel("all", 0.02, segs=1)
+_hoist_sheave = cyl(0.16, 0.18, segs=14, axis=x, at=(0.0, 2.15, 2.74))
+_hoist_strap = box(0.10, 0.12, 0.22, at=(0.0, 2.15, 2.88))
+_fairlead_l = cyl(0.18, 0.42, segs=16, z0=0.96, at=(-0.92, 3.35, 0.0))
+_fairlead_r = cyl(0.18, 0.42, segs=16, z0=0.96, at=(0.92, 3.35, 0.0))
+_bollards = [
+    cyl(0.11, 0.34, segs=12, z0=0.98, at=(bx, by, 0.0))
+    for bx in [-1.42, 1.42] for by in [-2.75, 2.95]
+]
+_bollard_caps = [
+    cyl(0.15, 0.06, segs=12, z0=1.30, at=(bx, by, 0.0))
+    for bx in [-1.42, 1.42] for by in [-2.75, 2.95]
+]
+_spool_stands = [
+    box(0.24, 0.92, 1.18, at=(sx, 0.55, 1.56)) | bevel("all", 0.02, segs=1)
+    for sx in [-1.26, 1.26]
+]
+_spool_flanges = [
+    cyl(0.86, 0.10, segs=24, axis=x, at=(sx, 0.55, 1.88))
+    for sx in [-1.06, 1.06]
+]
+_spool_axle = cyl(0.13, 2.74, segs=16, axis=x, at=(0.0, 0.55, 1.88))
+barge_steelwork = (
+    _gantry_l | add(_gantry_r) | add(_gantry_brace_l) | add(_gantry_brace_r)
+    | add(_gantry_beam) | add(_hoist_sheave) | add(_hoist_strap)
+    | add(_fairlead_l) | add(_fairlead_r)
+    | add(_bollards) | add(_bollard_caps)
+    | add(_spool_stands) | add(_spool_flanges) | add(_spool_axle)
+    | m_dark_steel()
+)
+
+# 5. Heavy wound torpedo net drum coil (ringed steel mesh texture)
+_net_core = cyl(0.68, 2.02, segs=24, axis=x, at=(0.0, 0.55, 1.88))
+_net_rings = [
+    torus(0.70, 0.065, segs=10, rings=24) | rot(0, 90, 0) | move(rx, 0.55, 1.88)
+    for rx in [-0.82, -0.58, -0.34, -0.10, 0.14, 0.38, 0.62, 0.84]
+]
+net_spool_coil = _net_core | add(_net_rings) | m_net_iron()
+
+# 6. Aft compact tool/winch control cabin (-Y)
+_cabin = box(1.92, 1.48, 1.38, at=(0.0, -2.18, 1.66)) | bevel("all", 0.03, segs=1)
+_cabin_roof = box(2.10, 1.68, 0.14, at=(0.0, -2.18, 2.38)) | bevel("all", 0.02, segs=1)
+_cabin_door = box(0.62, 0.08, 1.08, at=(0.0, -1.42, 1.54))
+_cabin_win_b = box(0.84, 0.06, 0.42, at=(0.0, -2.93, 1.92))
+_vent_stack = cyl(0.08, 0.52, segs=12, z0=2.42, at=(0.68, -2.42, 0.0))
+aft_cabin = _cabin | add(_cabin_roof) | add(_cabin_door) | add(_cabin_win_b) | add(_vent_stack) | m_hull()
+
+# 7. Brass winch handwheel & side lifebuoy
+_wheel = torus(0.24, 0.03, segs=10, rings=18) | rot(0, 90, 0) | move(1.42, 0.55, 1.88)
+brass_wheel = _wheel | m_brass()
+
+_lifebuoy = torus(0.32, 0.075, segs=12, rings=20) | rot(0, 90, 0) | move(-1.02, -2.18, 1.82)
+lifebuoy = _lifebuoy | m_buoy_red()

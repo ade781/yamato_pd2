@@ -1,0 +1,76 @@
+# ==============================================================================
+# Concrete Sea Wall Caisson Breakwater Block
+# ~4.4m wide x 3.2m deep x 3.2m tall | Z-up, +Y seaward, grounded z=0.0
+# Static heavy harbor defense / pier structure
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dark(g) = g | mat("concrete_wet_dark",  color=(0.34, 0.34, 0.31), metallic=0.04, roughness=0.86)
+def m_timber(g)    = g | mat("wood_timber",        color=(0.34, 0.24, 0.15), metallic=0.0,  roughness=0.88)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.80, roughness=0.46)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.34)
+
+# 1. Stepped wet tidal concrete footing slab (z=0.0 -> 0.58m)
+_footing = box(4.40, 3.16, 0.56, at=(0.0, 0.0, 0.28)) | bevel("all", 0.05, segs=1) | m_conc_dark()
+_toe_apr = box(4.36, 0.58, 0.34) | rot(26, 0, 0) | move(0.0, 1.54, 0.22) | m_conc_dark()
+caisson_base = (_footing | add(_toe_apr)) | align_z0()
+
+# 2. Main concrete caisson body with vertical harbor face (-Y) & sloping seaward face (+Y)
+_body_core   = box(4.16, 2.56, 2.08, at=(0.0, -0.14, 1.56)) | bevel("all", 0.04, segs=1) | m_conc()
+_sea_batter  = box(4.12, 0.92, 2.18) | rot(16, 0, 0) | move(0.0, 1.02, 1.50) | m_conc()
+
+# Vertical structural pilasters on both ends & front
+_pilasters = [
+    box(0.32, 0.28, 2.10, at=(px, -1.40, 1.58))
+    for px in [-1.82, 0.0, 1.82]
+]
+_side_ribs = [
+    box(0.24, 2.36, 0.26, at=(sx, -0.14, 0.92))
+    for sx in [-2.08, 2.08]
+]
+caisson_body = _body_core | add(_sea_batter) | add(_pilasters) | add(_side_ribs)
+
+# 3. Top deck cap & seaward wave-deflector parapet wall
+_top_deck = box(4.24, 2.66, 0.24, at=(0.0, -0.10, 2.66)) | bevel("all", 0.03, segs=1) | m_conc()
+_parapet  = box(4.24, 0.62, 0.60, at=(0.0,  0.88, 2.98)) | bevel("all", 0.04, segs=1) | m_conc()
+_para_lip = box(4.26, 0.36, 0.16, at=(0.0,  1.10, 3.24)) | bevel("all", 0.03, segs=1) | m_conc()
+_cell_rim = [
+    box(1.52, 0.12, 0.12, at=(cx, -0.34, 2.82))
+    for cx in [-0.94, 0.94]
+]
+_cell_div = [
+    box(0.14, 1.16, 0.12, at=(cx, -0.58, 2.82))
+    for cx in [-1.72, 0.0, 1.72]
+]
+wave_parapet = _top_deck | add(_parapet) | add(_para_lip) | add(_cell_rim) | add(_cell_div)
+
+# 4. Harbor-side vertical timber rubbing fenders with steel straps
+_fender_piles = [
+    box(0.22, 0.22, 2.52, at=(fx, -1.52, 1.38)) | bevel("all", 0.02, segs=1)
+    for fx in [-1.24, 1.24]
+]
+_fender_straps = [
+    box(0.28, 0.26, 0.08, at=(fx, -1.52, sz))
+    for fx in [-1.24, 1.24] for sz in [0.82, 2.18]
+]
+timber_fenders = add(_fender_piles) | m_timber() | add(add(_fender_straps) | m_iron())
+
+# 5. Heavy iron lifting rings, mooring bollards & bronze tidal plaque
+_ring_plates = [
+    box(0.32, 0.32, 0.06, at=(rx, ry, 2.80))
+    for rx in [-1.58, 1.58] for ry in [-1.02, 0.16]
+]
+_lift_rings = [
+    torus(0.12, 0.028, segs=10, rings=20) | rot(90, 0, 0) | move(rx, ry, 2.90)
+    for rx in [-1.58, 1.58] for ry in [-1.02, 0.16]
+]
+_bollard = cyl(0.11, 0.38, segs=14, z0=2.76, at=(0.0, -1.04, 0.0))
+_bol_cap = cyl(0.15, 0.06, segs=14, z0=3.12, at=(0.0, -1.04, 0.0))
+_plaque  = box(0.46, 0.04, 0.28, at=(0.0, -1.55, 2.18)) | m_brass()
+iron_hardware = (
+    add(_ring_plates) | add(_lift_rings) | add(_bollard) | add(_bol_cap) | m_iron()
+    | add(_plaque)
+)

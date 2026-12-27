@@ -1,0 +1,88 @@
+# ==============================================================================
+# Large Cylindrical Salvage / Diving Buoy with Beacon Frame
+# ~2.2m dia x 3.45m tall | Z-up, +Y forward, grounded z=0.0
+# Animation node: bob_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.35, roughness=0.60)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.64, 0.16, 0.13), metallic=0.25, roughness=0.52)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.65, 0.14), metallic=0.18, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.80, roughness=0.44)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.30, 0.33, 0.35), metallic=0.70, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.24)
+def m_lens(g)   = g | mat("beacon_amber_lens",  color=(0.95, 0.62, 0.12), metallic=0.08, roughness=0.12)
+
+# 1. Grounded bottom skirt / ballast ring (z=0.0 -> 0.56m)
+_bot_skirt = revolve([
+    (0.00, 0.00), (0.86, 0.00), (0.94, 0.08),
+    (0.98, 0.34), (0.98, 0.58), (0.00, 0.58)
+], segs=36) | smooth(42) | m_dark()
+
+# 2. Main cylindrical riveted salvage drum
+_mid_band = revolve([
+    (0.00, 0.57), (0.98, 0.57), (0.98, 1.38), (0.00, 1.38)
+], segs=36) | smooth(42) | m_red()
+
+_top_band = revolve([
+    (0.00, 1.37), (0.98, 1.37), (0.98, 1.98),
+    (0.92, 2.08), (0.72, 2.16), (0.00, 2.16)
+], segs=36) | smooth(42) | m_yellow()
+
+# 3. Heavy bumper fender bands & circumferential rivet studs
+_fender_lo = pipe(1.06, 0.96, 0.14, segs=36) | move(0.0, 0.0, 0.62) | smooth(40) | m_dark()
+_fender_hi = pipe(1.06, 0.96, 0.14, segs=36) | move(0.0, 0.0, 1.84) | smooth(40) | m_dark()
+_rivets_hi = [
+    cyl(0.022, 0.036, segs=8, axis=x, at=(0.985, 0.0, 1.46)) | rot(0, 0, i * 18)
+    for i in range(20)
+]
+_rivets_lo = [
+    cyl(0.022, 0.036, segs=8, axis=x, at=(0.985, 0.0, 1.30)) | rot(0, 0, i * 18)
+    for i in range(20)
+]
+_rivets_mesh = add(_rivets_hi) | add(_rivets_lo) | m_iron()
+
+# 4. Side lifting padeyes & top bolted hatch flange + brass manifold
+_padeyes = [
+    box(0.18, 0.06, 0.22, at=(1.00, 0.0, 1.62)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_padeyes_mesh = add(_padeyes) | m_iron()
+
+_hatch_flange = cyl(0.42, 0.08, segs=24, z0=2.14, at=(0.0, 0.0, 0.0)) | m_iron()
+_hatch_lid    = cyl(0.34, 0.07, segs=20, z0=2.22, at=(0.0, 0.0, 0.0)) | m_steel()
+_air_valve    = cyl(0.055, 0.18, segs=12, z0=2.28, at=(0.16, 0.0, 0.0)) | m_brass()
+_valve_cap    = torus(0.065, 0.018, segs=8, rings=16) | move(0.16, 0.0, 2.46) | m_red()
+
+# 5. Top 4-leg beacon mast frame & amber Fresnel lamp (z=2.12 -> 3.44m)
+_legs = [
+    box(0.055, 0.055, 0.96)
+    | rot(0, -14, 0)
+    | move(0.38, 0.0, 2.58)
+    | rot(0, 0, a)
+    for a in [45, 135, 225, 315]
+]
+_collar = [
+    box(0.56, 0.048, 0.048, at=(0.0, 0.26, 2.74)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_beacon_plate = cyl(0.30, 0.06, segs=18, z0=3.02, at=(0.0, 0.0, 0.0))
+_frame_mesh   = add(_legs) | add(_collar) | add(_beacon_plate) | m_steel()
+
+_lamp_base = cyl(0.14, 0.10, segs=16, z0=3.08, at=(0.0, 0.0, 0.0)) | m_brass()
+_lamp_lens = cyl(0.11, 0.20, segs=16, z0=3.18, at=(0.0, 0.0, 0.0)) | smooth(40) | m_lens()
+_lamp_cap  = cyl(0.13, 0.06, segs=16, z0=3.38, at=(0.0, 0.0, 0.0)) | m_brass()
+_lamp_fin  = sphere(0.045, segs=12) | move(0.0, 0.0, 3.46) | m_brass()
+
+# Complete floating salvage buoy unified under bob_pivot (grounded strictly at z=0.0)
+bob_pivot = (
+    _bot_skirt | add(_mid_band) | add(_top_band)
+    | add(_fender_lo) | add(_fender_hi) | add(_rivets_mesh)
+    | add(_padeyes_mesh) | add(_hatch_flange) | add(_hatch_lid)
+    | add(_air_valve) | add(_valve_cap)
+    | add(_frame_mesh) | add(_lamp_base) | add(_lamp_lens)
+    | add(_lamp_cap) | add(_lamp_fin)
+    | align_z0()
+)

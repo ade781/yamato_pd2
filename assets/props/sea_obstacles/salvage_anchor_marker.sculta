@@ -1,0 +1,69 @@
+# Salvage Anchor Marker with Rope & Small Surface Buoy (~1.9m x 1.6m x 2.35m)
+# Forged Admiralty-style iron anchor resting at z=0.0, taut hemp rope rising to red/white marker buoy
+# Facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.48)
+def m_rust(g)   = g | mat("anchor_rust_patch",  color=(0.38, 0.21, 0.13), metallic=0.35, roughness=0.78)
+def m_rope(g)   = g | mat("hemp_rope",          color=(0.58, 0.46, 0.29), metallic=0.0,  roughness=0.94)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.74, 0.15, 0.12), metallic=0.14, roughness=0.50)
+def m_white(g)  = g | mat("marker_white",       color=(0.88, 0.87, 0.82), metallic=0.08, roughness=0.54)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+
+# 1. Grounded forged iron Admiralty salvage anchor resting flat/canting on seabed pad (z=0.0)
+_crown = sphere(0.14, segs=14) | move(0.0, -0.58, 0.14)
+_shank = cyl(0.075, 1.38, segs=14, axis=y, at=(0.0, 0.10, 0.14))
+_arm_l = cyl(0.062, 0.54, segs=12) | rot(0, -68, -28) | move(-0.24, -0.44, 0.18)
+_arm_r = cyl(0.062, 0.54, segs=12) | rot(0, 68, 28) | move(0.24, -0.44, 0.18)
+_fluke_l = cone(0.15, 0.015, 0.28, segs=4) | rot(90, -25, 0) | move(-0.46, -0.28, 0.22)
+_fluke_r = cone(0.15, 0.015, 0.28, segs=4) | rot(90, 25, 0) | move(0.46, -0.28, 0.22)
+_stock_bar = cyl(0.048, 1.18, segs=12, axis=x, at=(0.0, 0.64, 0.14))
+_stock_ball_l = sphere(0.088, segs=12) | move(-0.62, 0.64, 0.14)
+_stock_ball_r = sphere(0.088, segs=12) | move(0.62, 0.64, 0.14)
+_shackle = torus(0.11, 0.026, segs=10, rings=18) | rot(90, 0, 0) | move(0.0, 0.86, 0.14)
+anchor_body = (
+    _crown | add(_shank) | add(_arm_l) | add(_arm_r)
+    | add(_fluke_l) | add(_fluke_r) | add(_stock_bar)
+    | add(_stock_ball_l) | add(_stock_ball_r) | add(_shackle)
+    | align_z0()
+    | m_iron()
+)
+
+# 2. Small weathered stone/rust anchor rest collar on seabed for grounded contact
+_bed_collar = cyl(0.16, 0.08, segs=10, z0=0.0, at=(0.0, -0.58, 0.0))
+anchor_rust = _bed_collar | m_rust()
+
+# 3. Coiled reserve rope at base & taut mooring line rising to marker buoy
+_coil_1 = torus(0.24, 0.028, segs=8, rings=20) | move(0.0, 0.88, 0.028)
+_coil_2 = torus(0.20, 0.026, segs=8, rings=20) | move(0.0, 0.88, 0.072)
+_riser_rope = tube([
+    (0.0, 0.88, 0.14),
+    (0.08, 0.72, 0.45),
+    (0.02, 0.42, 0.92),
+    (-0.05, 0.22, 1.32),
+    (0.0, 0.15, 1.62)
+], r=0.026, segs=10)
+marker_rope = _coil_1 | add(_coil_2) | add(_riser_rope) | m_rope()
+
+# 4. Small red/white salvage marker float buoy suspended cleanly on taut line
+_buoy_prof = [
+    (0.00, 1.56),
+    (0.10, 1.56),
+    (0.24, 1.68),
+    (0.29, 1.84),
+    (0.29, 1.98),
+    (0.22, 2.12),
+    (0.08, 2.20),
+    (0.00, 2.20),
+]
+marker_buoy = revolve(_buoy_prof, segs=24) | move(0.0, 0.15, 0.0) | smooth(40) | m_red()
+
+_buoy_stripe = pipe(0.298, 0.280, 0.12, segs=24) | move(0.0, 0.15, 1.85)
+buoy_stripe = _buoy_stripe | m_white()
+
+# 5. Brass top grab ring & bottom tether eyelet
+_top_stem = cyl(0.032, 0.14, segs=12, z0=2.16, at=(0.0, 0.15, 0.0))
+_top_ring = torus(0.075, 0.018, segs=8, rings=16) | rot(90, 0, 0) | move(0.0, 0.15, 2.34)
+_bot_eye = torus(0.055, 0.016, segs=8, rings=14) | rot(90, 0, 0) | move(0.0, 0.15, 1.55)
+buoy_fittings = _top_stem | add(_top_ring) | add(_bot_eye) | m_brass()

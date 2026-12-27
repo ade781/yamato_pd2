@@ -1,0 +1,87 @@
+# Segmented Oil Spill Containment Boom Barrier Float
+# 3 articulated cylindrical high-visibility orange/red float segments linked by
+# heavy bolted steel hinge plates, weighted dark rubber curtain skirt beneath,
+# and ballast chain weights along bottom edge. Grounded at z=0.0.
+# Animated node: `bob_pivot`.
+
+units("m")
+
+def m_orange(g) = g | mat("boom_safety_orange", color=(0.90, 0.34, 0.08), metallic=0.14, roughness=0.46)
+def m_dark(g)   = g | mat("boom_skirt_rubber",  color=(0.12, 0.13, 0.14), metallic=0.18, roughness=0.76)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.78, roughness=0.46)
+def m_white(g)  = g | mat("channel_band_white", color=(0.90, 0.89, 0.84), metallic=0.08, roughness=0.50)
+
+# 1. Weighted bottom ballast skirt resting cleanly on z=0.0 (3 segments along X)
+_skirt_segs = [
+    box(1.18, 0.06, 0.42, at=(x_c, 0.0, 0.25))
+    for x_c in [-1.28, 0.0, 1.28]
+]
+_ballast_foot = [
+    box(1.20, 0.12, 0.08, at=(x_c, 0.0, 0.04))
+    for x_c in [-1.28, 0.0, 1.28]
+]
+skirt_rubber = add(_skirt_segs) | add(_ballast_foot) | m_dark() | align_z0()
+
+# 2. Animated `bob_pivot`: 3 buoyant cylindrical orange float logs mounted on skirt
+_float_logs = [
+    revolve([
+        (0.00, -0.56), (0.14, -0.56), (0.20, -0.50), (0.22, -0.44),
+        (0.22,  0.44), (0.20,  0.50), (0.14,  0.56), (0.00,  0.56)
+    ], segs=24) | rot(0, 90, 0) | move(x_c, 0.0, 0.56)
+    for x_c in [-1.28, 0.0, 1.28]
+]
+_top_fins = [
+    box(1.06, 0.04, 0.12, at=(x_c, 0.0, 0.80))
+    for x_c in [-1.28, 0.0, 1.28]
+]
+bob_pivot = add(_float_logs) | add(_top_fins) | m_orange()
+
+# Reflective white marker bands near ends of each float
+_stripes = [
+    pipe(0.228, 0.214, 0.10, segs=24) | rot(0, 90, 0) | move(x_c + dx, 0.0, 0.56)
+    for x_c in [-1.28, 0.0, 1.28]
+    for dx in [-0.30, 0.30]
+]
+marker_bands = add(_stripes) | m_white()
+
+# 3. Heavy bolted steel connector hinge plates, pins & towing brackets
+_hinge_plates = [
+    box(0.16, 0.16, 0.64, at=(x_j, 0.0, 0.40))
+    for x_j in [-0.64, 0.64]
+]
+_end_plates = [
+    box(0.10, 0.16, 0.64, at=(x_e, 0.0, 0.40))
+    for x_e in [-1.92, 1.92]
+]
+_hinge_pins = [
+    cyl(0.032, 0.70, segs=12, z0=0.08, at=(x_j, 0.0, 0.0))
+    for x_j in [-0.64, 0.64]
+]
+_tow_eyes = [
+    torus(0.075, 0.020, segs=10, rings=18) | rot(0, 0, 90) | move(x_t, 0.0, 0.56)
+    for x_t in [-2.00, 2.00]
+]
+# Clamping straps around each float cylinder
+_straps = [
+    pipe(0.232, 0.214, 0.055, segs=24) | rot(0, 90, 0) | move(x_c, 0.0, 0.56)
+    for x_c in [-1.28, 0.0, 1.28]
+]
+# Vertical tension cables/ribs on skirt
+_ribs = [
+    box(0.045, 0.095, 0.40, at=(x_c + dx, 0.0, 0.25))
+    for x_c in [-1.28, 0.0, 1.28]
+    for dx in [-0.42, 0.0, 0.42]
+]
+# Symmetrical ballast chain links along bottom edge
+_chain = [
+    torus(0.040, 0.012, segs=8, rings=14) | rot(90, 0, 0) | move(-1.75 + i * 0.25, y_side, 0.055)
+    for i in range(15)
+    for y_side in [-0.06, 0.06]
+]
+iron_hardware = (
+    add(_hinge_plates) | add(_end_plates) | add(_hinge_pins)
+    | add(_tow_eyes) | add(_straps) | add(_ribs) | add(_chain)
+    | m_iron()
+)
+
+assert grounded(skirt_rubber, z=0.0), "skirt_rubber must sit on z=0.0"

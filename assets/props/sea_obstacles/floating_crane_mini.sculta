@@ -1,0 +1,113 @@
+# ==============================================================================
+# Mini Floating Crane Pontoon with Jib Boom & Hook
+# ~5.2m long (+Y) x 3.4m wide x 4.9m tall | Z-up, +Y forward, grounded z=0.0
+# Animation node: boom_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.34, roughness=0.56)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.35, roughness=0.62)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.13), metallic=0.25, roughness=0.56)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.33), metallic=0.70, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.80, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.24)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.84, 0.64, 0.14), metallic=0.14, roughness=0.54)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.25, 0.15), metallic=0.0,  roughness=0.88)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.13, 0.16), metallic=0.15, roughness=0.12)
+
+# 1. Wide steel crane pontoon hull (z=0.0 -> 0.90m)
+_hull_bot = box(3.20, 4.90, 0.32, at=(0.0, 0.0, 0.16)) | bevel("all", 0.04, segs=1) | m_dark()
+_hull_mid = box(3.30, 5.06, 0.26, at=(0.0, 0.0, 0.44)) | bevel("all", 0.03, segs=1) | m_red()
+_hull_top = box(3.38, 5.18, 0.32, at=(0.0, 0.0, 0.72)) | bevel("all", 0.025, segs=1) | m_grey()
+_deck     = box(3.26, 5.06, 0.06, at=(0.0, 0.0, 0.89)) | m_steel()
+_fenders  = [
+    box(0.12, 4.60, 0.14, at=(sx, 0.0, 0.68))
+    for sx in [-1.72, 1.72]
+]
+_corner_bumpers = [
+    cyl(0.15, 0.60, segs=12, z0=0.28, at=(sx, sy, 0.0))
+    for sx in [-1.66, 1.66] for sy in [-2.50, 2.50]
+]
+pontoon_hull = (
+    _hull_bot | add(_hull_mid) | add(_hull_top) | add(_deck)
+    | add(_fenders) | add(_corner_bumpers) | m_dark()
+)
+# Re-apply cleanly so pontoon hull retains multi-material layers:
+pontoon_hull = (
+    _hull_bot | add(_hull_mid) | add(_hull_top) | add(_deck)
+    | add(add(_fenders) | m_timber())
+    | add(add(_corner_bumpers) | m_dark())
+    | align_z0()
+)
+
+# 2. Deck fittings: bollards, tool crate, hatch
+_bollards = [
+    cyl(0.08, 0.36, segs=12, z0=0.92, at=(sx, sy, 0.0))
+    for sx in [-1.42, 1.42] for sy in [-2.22, 2.22]
+]
+_bollard_caps = [
+    cyl(0.11, 0.05, segs=12, z0=1.26, at=(sx, sy, 0.0))
+    for sx in [-1.42, 1.42] for sy in [-2.22, 2.22]
+]
+_tool_crate = box(0.76, 0.54, 0.48, at=(-1.02, 1.68, 1.16)) | bevel("all", 0.02, segs=1) | m_timber()
+_hatch      = box(0.72, 0.72, 0.10, at=( 1.02, 1.68, 0.96)) | bevel("all", 0.02, segs=1) | m_iron()
+deck_fittings = add(_bollards) | add(_bollard_caps) | m_iron() | add(_tool_crate) | add(_hatch)
+
+# 3. Crane pedestal, slewing ring, operator cab & counterweight (y=-0.55)
+_ped_base  = cyl(0.92, 0.28, segs=24, z0=0.92, at=(0.0, -0.55, 0.0)) | m_iron()
+_slew_ring = cyl(0.84, 0.16, segs=24, z0=1.20, at=(0.0, -0.55, 0.0)) | m_steel()
+_turntable = box(1.56, 2.04, 0.20, at=(0.0, -0.78, 1.46)) | bevel("all", 0.02, segs=1) | m_grey()
+_cw_block  = box(1.52, 0.58, 0.92, at=(0.0, -1.68, 1.98)) | bevel("all", 0.03, segs=1) | m_conc()
+_cw_stripe = box(1.56, 0.60, 0.12, at=(0.0, -1.68, 1.72)) | m_yellow()
+
+_cab_body  = box(0.92, 1.24, 1.42, at=(-0.34, -0.62, 2.26)) | bevel("all", 0.025, segs=1) | m_grey()
+_cab_roof  = box(1.00, 1.32, 0.09, at=(-0.34, -0.62, 2.98)) | bevel("all", 0.02, segs=1) | m_steel()
+_cab_win_f = box(0.70, 0.05, 0.56, at=(-0.34,  0.00, 2.48)) | m_glass()
+_cab_win_l = box(0.05, 0.72, 0.52, at=(-0.80, -0.46, 2.48)) | m_glass()
+_exhaust   = cyl(0.055, 0.58, segs=10, z0=2.84, at=(0.24, -1.16, 0.0)) | m_iron()
+
+crane_house = (
+    _ped_base | add(_slew_ring) | add(_turntable)
+    | add(_cw_block) | add(_cw_stripe)
+    | add(_cab_body) | add(_cab_roof) | add(_cab_win_f) | add(_cab_win_l) | add(_exhaust)
+)
+
+# 4. Winch drum & hinge cheeks on right side of turntable
+_cheek_l = box(0.08, 0.64, 0.58, at=(0.26, -0.20, 1.82)) | m_steel()
+_cheek_r = box(0.08, 0.64, 0.58, at=(0.74, -0.20, 1.82)) | m_steel()
+_drum    = cyl(0.22, 0.44, segs=18) | rot(0, 90, 0) | move(0.50, -0.42, 1.86) | m_dark()
+_axle    = cyl(0.06, 0.68, segs=12) | rot(0, 90, 0) | move(0.50, -0.02, 1.84) | m_iron()
+winch_unit = _cheek_l | add(_cheek_r) | add(_drum) | add(_axle)
+
+# 5. Animated Jib Boom Pivot (boom_pivot)
+# Hinged at (0.38, -0.02, 1.84), angled forward-upward (+Y, +Z)
+_spar_l = box(0.09, 0.09, 3.65) | rot(-38, 0, 0) | move(0.18, 1.12, 3.24) | m_yellow()
+_spar_r = box(0.09, 0.09, 3.65) | rot(-38, 0, 0) | move(0.58, 1.12, 3.24) | m_yellow()
+_boom_rungs = [
+    box(0.46, 0.06, 0.06) | rot(-38, 0, 0) | move(0.38, 0.24 + i * 0.36, 2.12 + i * 0.46)
+    for i in range(6)
+]
+_boom_rungs_mesh = add(_boom_rungs) | m_steel()
+
+_boom_cap   = box(0.56, 0.28, 0.22, at=(0.38, 2.26, 4.66)) | m_iron()
+_sheave     = cyl(0.16, 0.08, segs=16) | rot(0, 90, 0) | move(0.38, 2.38, 4.66) | m_brass()
+_gantry_l   = box(0.06, 0.08, 1.05, at=(0.24, -0.52, 2.48)) | m_steel()
+_gantry_r   = box(0.06, 0.08, 1.05, at=(0.52, -0.52, 2.48)) | m_steel()
+_gantry_top = box(0.38, 0.12, 0.10, at=(0.38, -0.52, 2.98)) | m_iron()
+_guy_cable  = cyl(0.018, 3.26, segs=8) | rot(-58.8, 0, 0) | move(0.38, 0.87, 3.82) | m_dark()
+_hoist_line = cyl(0.020, 1.65, segs=8, z0=3.02, at=(0.38, 2.48, 0.0)) | m_dark()
+
+_hook_block = box(0.24, 0.22, 0.32, at=(0.38, 2.48, 2.90)) | bevel("all", 0.02, segs=1) | m_yellow()
+_hook_neck  = cyl(0.036, 0.14, segs=10, z0=2.62, at=(0.38, 2.48, 0.0)) | m_iron()
+_hook_curve = torus(0.11, 0.032, segs=10, rings=20) | rot(90, 0, 0) | move(0.38, 2.48, 2.52) | m_iron()
+
+boom_pivot = (
+    _spar_l | add(_spar_r) | add(_boom_rungs_mesh)
+    | add(_boom_cap) | add(_sheave)
+    | add(_gantry_l) | add(_gantry_r) | add(_gantry_top)
+    | add(_guy_cable) | add(_hoist_line)
+    | add(_hook_block) | add(_hook_neck) | add(_hook_curve)
+)

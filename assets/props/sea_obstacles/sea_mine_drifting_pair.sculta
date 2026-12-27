@@ -1,0 +1,93 @@
+# Drifting Naval Mine Pair (Two Tethered Hertz-Horned Contact Mines + Marker Float)
+# Grounded at z=0.0, Z-up, +Y forward
+# Animated node: bob_pivot (floating twin mines + marker float)
+
+units("m")
+
+def m_mine(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.17), metallic=0.82, roughness=0.45)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.10, 0.12, 0.13), metallic=0.60, roughness=0.55)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.68, 0.17, 0.14), metallic=0.22, roughness=0.48)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.68, 0.14), metallic=0.14, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.24)
+def m_cable(g)  = g | mat("forged_anchor_iron", color=(0.22, 0.23, 0.24), metallic=0.86, roughness=0.38)
+
+# Helper: single spherical Hertz contact mine centered at (0,0,0), r=0.38m
+_mr = 0.38
+_horn_unit = (
+    cyl(0.044, 0.036, segs=10, z0=0.0)
+    | add(cone(0.030, 0.016, 0.105, segs=10, z0=0.032))
+    | add(cyl(0.016, 0.032, segs=8, z0=0.115))
+)
+_single_mine = (
+    (sphere(_mr, segs=28, rings=18) | smooth(45))
+    | add(pipe(_mr + 0.032, _mr - 0.012, 0.045, segs=28))
+    | add([
+        cyl(0.010, 0.062, segs=8, z0=-0.031) | move(_mr + 0.020, 0.0, 0.0) | rot(0, 0, i * 30)
+        for i in range(12)
+    ])
+    | add([
+        _horn_unit | move(0.0, 0.0, _mr - 0.018) | rot(44, 0, 0) | rot(0, 0, i * 72)
+        for i in range(5)
+    ])
+    | add([
+        _horn_unit | move(0.0, 0.0, _mr - 0.018) | rot(88, 0, 0) | rot(0, 0, i * 72 + 36)
+        for i in range(5)
+    ])
+    | add(cyl(0.11, 0.048, segs=16, z0=_mr - 0.025))
+    | add(cyl(0.11, 0.048, segs=16, z0=-_mr - 0.023))
+)
+
+# 1. Grounded tether anchor ring & stabilizer ballast weight at z=0.0
+_ballast_left  = cyl(0.12, 0.08, segs=16, z0=0.0) | move(-0.72,  0.18, 0.0)
+_ballast_right = cyl(0.12, 0.08, segs=16, z0=0.0) | move( 0.72, -0.18, 0.0)
+_tether_plate  = box(0.26, 0.26, 0.05) | bevel("all", 0.008) | move(0.0, 0.0, 0.025)
+tether_weights = _ballast_left | add(_ballast_right) | add(_tether_plate) | align_z0() | m_dark()
+
+# 2. Animated floating drifting mine pair (bob_pivot)
+_mine_l = _single_mine | rot(10, -8, 18)  | move(-0.72,  0.18, 0.48)
+_mine_r = _single_mine | rot(-8, 10, -24) | move( 0.72, -0.18, 0.44)
+
+# Linking steel tether cable arcing smoothly between the two mines
+_tether_links = [
+    cyl(0.014, 0.24, segs=10) | rot(0, 90, 0) | rot(0, 0, -14) | move(-0.28, 0.07, 0.34),
+    cyl(0.014, 0.24, segs=10) | rot(0, 90, 0) | rot(0, 0, -14) | move(-0.08, 0.02, 0.30),
+    cyl(0.014, 0.24, segs=10) | rot(0, 90, 0) | rot(0, 0, -14) | move( 0.12, -0.03, 0.30),
+    cyl(0.014, 0.24, segs=10) | rot(0, 90, 0) | rot(0, 0, -14) | move( 0.30, -0.08, 0.33),
+]
+_drop_l = cyl(0.012, 0.14, segs=8, z0=0.06) | move(-0.72,  0.18, 0.0)
+_drop_r = cyl(0.012, 0.10, segs=8, z0=0.06) | move( 0.72, -0.18, 0.0)
+_drop_mid = cyl(0.012, 0.22, segs=8, z0=0.04)
+_shackles = [
+    torus(0.040, 0.010, segs=8, rings=14) | rot(90, 0, 0) | move(-0.34,  0.09, 0.42),
+    torus(0.040, 0.010, segs=8, rings=14) | rot(90, 0, 0) | move( 0.34, -0.09, 0.40),
+]
+
+bob_pivot = (
+    _mine_l | add(_mine_r) | add(_tether_links) | add(_drop_l) | add(_drop_r) | add(_drop_mid)
+    | m_mine()
+)
+
+# 3. Red marker float buoy at center of tether + hazard collar bands
+marker_float = (
+    (cyl(0.11, 0.18, segs=20, z0=0.22) | smooth(35))
+    | add(pipe(0.125, 0.105, 0.032, segs=20) | move(0.0, 0.0, 0.31))
+    | add(pipe(_mr + 0.014, _mr - 0.012, 0.055, segs=28) | rot(10, -8, 18) | move(-0.72, 0.18, 0.40))
+    | add(pipe(_mr + 0.014, _mr - 0.012, 0.055, segs=28) | rot(-8, 10, -24) | move(0.72, -0.18, 0.36))
+    | m_red()
+)
+
+shackle_fittings = (
+    add(_shackles)
+    | add(cyl(0.025, 0.06, segs=12, z0=0.40))
+    | m_brass()
+)
+
+horn_tips = add([
+    cyl(0.020, 0.026, segs=8, z0=0.0) | move(0.0, 0.0, _mr + 0.105) | rot(44, 0, 0) | rot(0, 0, i * 72) | rot(10, -8, 18) | move(-0.72, 0.18, 0.48)
+    for i in range(5)
+] + [
+    cyl(0.020, 0.026, segs=8, z0=0.0) | move(0.0, 0.0, _mr + 0.105) | rot(44, 0, 0) | rot(0, 0, i * 72) | rot(-8, 10, -24) | move(0.72, -0.18, 0.44)
+    for i in range(5)
+]) | m_yellow()
+
+assert grounded(tether_weights, z=0.0), "tether_weights must rest at z=0.0"

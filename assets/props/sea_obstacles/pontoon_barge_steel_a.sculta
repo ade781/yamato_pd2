@@ -1,0 +1,111 @@
+# Flat Steel Pontoon Barge Type A with Twin-Bitt Bollards & Mooring Ropes
+# Dimensions: ~3.4m W x 6.8m L x ~1.02m H, grounded cleanly at z=0.0
+# Z-up, +Y forward (bow)
+# Animation node: bob_pivot
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.39), metallic=0.68, roughness=0.48)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.74, roughness=0.52)
+def m_boot(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.14, 0.15), metallic=0.42, roughness=0.58)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_timber(g) = g | mat("wood_timber",        color=(0.34, 0.25, 0.16), metallic=0.02, roughness=0.88)
+def m_rope(g)   = g | mat("rope_hemp",          color=(0.64, 0.54, 0.37), metallic=0.0,  roughness=0.92)
+
+# 1. Main welded steel flat pontoon hull (bob_pivot), grounded at z=0.0
+# Central box hull + raked bow/stern swim ends formed by solid rotated prism blocks
+_hull_main = box(3.20, 5.40, 0.66, at=(0.0, 0.0, 0.33)) | bevel("all", 0.02, segs=1)
+_bow_cap   = box(3.20, 0.72, 0.44, at=(0.0, 3.04, 0.44)) | bevel("all", 0.018, segs=1)
+_stern_cap = box(3.20, 0.72, 0.44, at=(0.0, -3.04, 0.44)) | bevel("all", 0.018, segs=1)
+_bow_rake  = box(3.16, 0.76, 0.28) | rot(-20, 0, 0) | move(0.0, 2.94, 0.28)
+_stern_rake = box(3.16, 0.76, 0.28) | rot(20, 0, 0) | move(0.0, -2.94, 0.28)
+_gunwale_l = box(0.14, 6.76, 0.12, at=(-1.53, 0.0, 0.72)) | bevel("all", 0.015, segs=1)
+_gunwale_r = box(0.14, 6.76, 0.12, at=( 1.53, 0.0, 0.72)) | bevel("all", 0.015, segs=1)
+_gunwale_f = box(3.20, 0.14, 0.12, at=(0.0,  3.33, 0.72)) | bevel("all", 0.015, segs=1)
+_gunwale_b = box(3.20, 0.14, 0.12, at=(0.0, -3.33, 0.72)) | bevel("all", 0.015, segs=1)
+_side_ribs = [
+    box(0.08, 0.10, 0.56, at=(sx * 1.62, ry, 0.34))
+    for sx in [-1, 1] for ry in [-2.0, -1.0, 0.0, 1.0, 2.0]
+]
+bob_pivot = (
+    _hull_main
+    | add(_bow_cap) | add(_stern_cap)
+    | add(_bow_rake) | add(_stern_rake)
+    | add(_gunwale_l) | add(_gunwale_r) | add(_gunwale_f) | add(_gunwale_b)
+    | add(_side_ribs)
+    | align_z0()
+    | m_grey()
+)
+
+# 2. Dark boot-topping lower waterline belt
+_boot_l = box(0.06, 5.16, 0.20, at=(-1.62, 0.0, 0.10))
+_boot_r = box(0.06, 5.16, 0.20, at=( 1.62, 0.0, 0.10))
+_boot_f = box(3.28, 0.06, 0.16, at=(0.0,  2.60, 0.08))
+_boot_b = box(3.28, 0.06, 0.16, at=(0.0, -2.60, 0.08))
+hull_boot = _boot_l | add(_boot_r) | add(_boot_f) | add(_boot_b) | m_boot()
+
+# 3. Recessed armor-steel deck plating, stiffener strips & central manhole hatch
+_deck_plate = box(2.92, 6.50, 0.04, at=(0.0, 0.0, 0.68)) | bevel("all", 0.008, segs=1)
+_deck_ribs  = [
+    box(2.86, 0.06, 0.025, at=(0.0, dy, 0.705))
+    for dy in [-2.2, -1.1, 0.0, 1.1, 2.2]
+]
+_hatch_coam = box(0.92, 0.92, 0.09, at=(0.0, -0.40, 0.725)) | bevel("all", 0.012, segs=1)
+_hatch_lid  = box(0.84, 0.84, 0.04, at=(0.0, -0.40, 0.785)) | bevel("all", 0.010, segs=1)
+_hatch_dogs = [
+    box(0.04, 0.12, 0.03, at=(sx * 0.42, -0.40 + oy, 0.79))
+    for sx in [-1, 1] for oy in [-0.22, 0.22]
+]
+_hatch_wheel = torus(0.11, 0.016, segs=10, rings=18) | move(0.0, -0.40, 0.83)
+deck_plating = (
+    _deck_plate | add(_deck_ribs)
+    | add(_hatch_coam) | add(_hatch_lid) | add(_hatch_dogs) | add(_hatch_wheel)
+    | m_armor()
+)
+
+# 4. Heavy timber side rubbing strakes
+_strakes = [
+    box(0.12, 6.40, 0.12, at=(sx * 1.66, 0.0, 0.56)) | bevel("all", 0.015, segs=1)
+    for sx in [-1, 1]
+]
+_end_fenders = [
+    box(3.10, 0.11, 0.12, at=(0.0, sy * 3.43, 0.54)) | bevel("all", 0.015, segs=1)
+    for sy in [-1, 1]
+]
+hull_fenders = add(_strakes) | add(_end_fenders) | m_timber()
+
+# 5. Four corner twin-bitt mooring bollards & side fairlead chocks
+def make_bitt(bx, by) = (
+    box(0.32, 0.62, 0.05, at=(bx, by, 0.725)) | bevel("all", 0.008, segs=1)
+    | add(cyl(0.085, 0.28, segs=14, z0=0.74, at=(bx, by - 0.16, 0.0)))
+    | add(cyl(0.085, 0.28, segs=14, z0=0.74, at=(bx, by + 0.16, 0.0)))
+    | add(cyl(0.105, 0.04, segs=14, z0=1.00, at=(bx, by - 0.16, 0.0)))
+    | add(cyl(0.105, 0.04, segs=14, z0=1.00, at=(bx, by + 0.16, 0.0)))
+)
+_b_fl = make_bitt(-1.26,  2.72)
+_b_fr = make_bitt( 1.26,  2.72)
+_b_rl = make_bitt(-1.26, -2.72)
+_b_rr = make_bitt( 1.26, -2.72)
+_cleats = [
+    box(0.08, 0.42, 0.05, at=(sx * 1.40, 0.0, 0.77))
+    | add(box(0.06, 0.10, 0.08, at=(sx * 1.40, -0.10, 0.73)))
+    | add(box(0.06, 0.10, 0.08, at=(sx * 1.40,  0.10, 0.73)))
+    for sx in [-1, 1]
+]
+bollards = _b_fl | add(_b_fr) | add(_b_rl) | add(_b_rr) | add(_cleats) | m_iron()
+
+# 6. Coiled hemp mooring ropes on bow & stern deck + looped over bow bollards
+def make_coil(cx, cy, cz, r_outer) = (
+    torus(r_outer, 0.032, segs=10, rings=22) | move(cx, cy, cz)
+    | add(torus(r_outer - 0.065, 0.032, segs=10, rings=20) | move(cx, cy, cz))
+    | add(torus(r_outer - 0.130, 0.032, segs=10, rings=18) | move(cx, cy, cz))
+    | add(torus(r_outer - 0.035, 0.030, segs=10, rings=20) | move(cx, cy, cz + 0.052))
+    | add(torus(r_outer - 0.100, 0.030, segs=10, rings=18) | move(cx, cy, cz + 0.052))
+)
+_coil_bow = make_coil(0.0, 2.35, 0.732, 0.28)
+_coil_stern = make_coil(0.65, -2.10, 0.732, 0.25)
+_b_wrap_l = torus(0.115, 0.024, segs=10, rings=18) | move(-1.26, 2.88, 0.86)
+_b_wrap_r = torus(0.115, 0.024, segs=10, rings=18) | move( 1.26, 2.88, 0.86)
+mooring_ropes = _coil_bow | add(_coil_stern) | add(_b_wrap_l) | add(_b_wrap_r) | m_rope()
+
+assert grounded(bob_pivot, z=0.0)

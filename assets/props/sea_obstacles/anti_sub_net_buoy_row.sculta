@@ -1,0 +1,40 @@
+# Anti-Submarine Net Buoy Row (3 Linked Spherical Buoys) (~5.60m W x 1.24m D x 1.32m H)
+# Grounded at z=0.0, +Y front, animation node: bob_pivot
+
+units("m")
+
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.46, 0.16, 0.13), metallic=0.18, roughness=0.68)
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.40, 0.43, 0.46), metallic=0.60, roughness=0.48)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.52)
+
+def make_buoy(bx) = (
+    sphere(0.56, segs=22) | scale(1.0, 1.0, 0.92) | move(bx, 0.0, 0.56)
+)
+
+# Three heavy spherical steel net buoys aligned along X
+_b_l = make_buoy(-2.10)
+_b_c = make_buoy(0.0)
+_b_r = make_buoy(2.10)
+_buoy_bodies = _b_l | add(_b_c) | add(_b_r) | m_oxide()
+
+# Equatorial welded steel bumper rings and top inspection caps
+_rings = [torus(0.568, 0.036, segs=10, rings=26) | move(bx, 0.0, 0.56) for bx in [-2.10, 0.0, 2.10]]
+_caps = [cyl(0.18, 0.09, segs=14, z0=1.04, at=(bx, 0.0, 0.0)) | bevel("all", 0.015, segs=1) for bx in [-2.10, 0.0, 2.10]]
+_straps_x = [torus(0.575, 0.022, segs=10, rings=26) | rot(90, 0, 0) | scale(1.0, 1.0, 0.92) | move(bx, 0.0, 0.56) for bx in [-2.10, 0.0, 2.10]]
+_buoy_trim = add(_rings) | add(_caps) | add(_straps_x) | m_grey()
+
+# Connecting heavy jackstay cable & chain links between buoys
+_wire_main = cyl(0.028, 4.90, segs=10, axis=x) | move(0.0, 0.0, 0.56)
+_top_lugs = [torus(0.09, 0.024, segs=10, rings=18) | rot(90, 0, 0) | move(bx, 0.0, 1.18) for bx in [-2.10, 0.0, 2.10]]
+_bot_lugs = [torus(0.09, 0.024, segs=10, rings=18) | rot(90, 0, 0) | move(bx, 0.0, 0.09) for bx in [-2.10, 0.0, 2.10]]
+# Short slack chain arcs between buoys
+_arc_1 = tube([(-1.54, 0.0, 0.56), (-1.05, 0.0, 0.34), (-0.56, 0.0, 0.56)], r=0.024, segs=8)
+_arc_2 = tube([(0.56, 0.0, 0.56), (1.05, 0.0, 0.34), (1.54, 0.0, 0.56)], r=0.024, segs=8)
+_chain_links = (
+    [torus(0.075, 0.019, segs=8, rings=14) | rot(90, 0, 0) | move(lx, 0.0, 0.56) for lx in [-1.38, -1.05, -0.72, 0.72, 1.05, 1.38]]
+    + [torus(0.075, 0.019, segs=8, rings=14) | rot(0, 90, 0) | move(lx, 0.0, 0.56) for lx in [-1.22, -0.88, 0.88, 1.22]]
+)
+_hardware = _wire_main | add(_top_lugs) | add(_bot_lugs) | add(_arc_1) | add(_arc_2) | add(_chain_links) | m_iron()
+
+# Separate animated bobbing node group
+bob_pivot = _buoy_bodies | add(_buoy_trim) | add(_hardware) | align_z0()

@@ -1,0 +1,136 @@
+# Submarine Net Gate Float Pair
+# Twin heavy cylindrical steel pontoons linked by steel truss cross-beams
+# Separate animated node: `gate_hinge` (central hinged net-gate yoke & coupling bar)
+# Grounded at z=0.0 on heavy timber/steel resting chocks; +Y is forward.
+
+units("m")
+
+def m_grey(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.55, roughness=0.52)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.64, 0.17, 0.13), metallic=0.25, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.80, roughness=0.45)
+def m_boot(g)     = g | mat("boot_topping_dark",  color=(0.14, 0.14, 0.15), metallic=0.20, roughness=0.68)
+def m_timber(g)   = g | mat("wood_timber",        color=(0.36, 0.25, 0.16), metallic=0.0,  roughness=0.88)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.30)
+
+# 1. Grounded timber chock skids (z=0.0 -> 0.30m)
+_skid_rails = [
+    box(4.60, 0.24, 0.14, at=(0.0, y_pos, 0.07)) | bevel("all", 0.015, segs=1)
+    for y_pos in [-1.05, 0.0, 1.05]
+]
+_saddle_blocks = [
+    box(0.24, 0.22, 0.26) | rot(0, tilt, 0) | move(x_side + dx, y_pos, 0.22) | bevel("all", 0.015, segs=1)
+    for x_side in [-1.35, 1.35]
+    for y_pos in [-1.05, 1.05]
+    for (dx, tilt) in [(-0.46, -24), (0.46, 24)]
+]
+chock_skids = add(_skid_rails) | add(_saddle_blocks) | align_z0() | m_timber()
+
+# 2. Twin cylindrical steel pontoon floats (axis along +Y, center z=0.82m, r=0.62m)
+_pontoon_prof = [
+    (0.00, -1.72),
+    (0.28, -1.72),
+    (0.50, -1.56),
+    (0.62, -1.34),
+    (0.62,  1.34),
+    (0.50,  1.56),
+    (0.28,  1.72),
+    (0.00,  1.72),
+]
+_pontoon_l = revolve(_pontoon_prof, segs=28) | rot(-90, 0, 0) | move(-1.35, 0.0, 0.82) | smooth(38)
+_pontoon_r = revolve(_pontoon_prof, segs=28) | rot(-90, 0, 0) | move( 1.35, 0.0, 0.82) | smooth(38)
+float_hulls = add([_pontoon_l, _pontoon_r]) | m_grey()
+
+# Red waterline oxide bands on lower half of each float
+_band_prof = [
+    (0.628, -1.26), (0.628, -0.82), (0.642, -0.82), (0.642, -1.26), (0.628, -1.26)
+]
+_bands = [
+    revolve(_band_prof, segs=28) | rot(-90, 0, 0) | move(x_side, y_off, 0.82)
+    for x_side in [-1.35, 1.35]
+    for y_off in [0.0, 2.08]
+]
+float_bands = add(_bands) | m_oxide()
+
+# Circumferential reinforcing ribs & bow/stern bumper rings
+_ribs = [
+    torus(0.635, 0.036, segs=10, rings=28) | rot(-90, 0, 0) | move(x_side, y_pos, 0.82)
+    for x_side in [-1.35, 1.35]
+    for y_pos in [-1.25, -0.42, 0.42, 1.25]
+]
+_top_hatches = [
+    cyl(0.20, 0.12, segs=16, z0=1.40, at=(x_side, y_pos, 0.0)) | bevel("top", 0.015, segs=1)
+    for x_side in [-1.35, 1.35]
+    for y_pos in [-0.75, 0.75]
+]
+_hatch_dogs = [
+    box(0.05, 0.08, 0.05, at=(x_side + 0.19, y_pos, 1.48))
+    for x_side in [-1.35, 1.35]
+    for y_pos in [-0.75, 0.75]
+]
+_bollards = [
+    cyl(0.075, 0.24, segs=14, z0=1.40, at=(x_side, y_pos, 0.0))
+    for x_side in [-1.35, 1.35]
+    for y_pos in [-1.10, 1.10]
+]
+_bollard_caps = [
+    cyl(0.10, 0.05, segs=14, z0=1.64, at=(x_side, y_pos, 0.0))
+    for x_side in [-1.35, 1.35]
+    for y_pos in [-1.10, 1.10]
+]
+float_fittings = (
+    add(_ribs) | add(_top_hatches) | add(_hatch_dogs)
+    | add(_bollards) | add(_bollard_caps)
+    | m_boot()
+)
+
+# 3. Heavy steel cross-beams & walkway grating between twin floats
+_cross_beams = [
+    box(2.70, 0.22, 0.18, at=(0.0, y_pos, 1.22)) | bevel("all", 0.015, segs=1)
+    for y_pos in [-0.95, 0.0, 0.95]
+]
+_lower_ties = [
+    box(2.40, 0.14, 0.12, at=(0.0, y_pos, 0.50)) | bevel("all", 0.01, segs=1)
+    for y_pos in [-0.85, 0.85]
+]
+_diag_braces = [
+    box(0.10, 1.18, 0.10) | rot(0, 0, ang) | move(0.0, y_mid, 1.22)
+    for y_mid in [-0.475, 0.475]
+    for ang in [48, -48]
+]
+_hinge_lugs = [
+    box(0.14, 0.28, 0.34, at=(x_lug, 1.18, 1.18)) | bevel("all", 0.015, segs=1)
+    for x_lug in [-0.42, 0.42]
+]
+_walkway_planks = [
+    box(1.48, 0.18, 0.05, at=(0.0, y_p, 1.34))
+    for y_p in [-0.82, -0.58, -0.34, -0.10, 0.14, 0.38, 0.62, 0.86]
+]
+cross_frame = add(_cross_beams) | add(_lower_ties) | add(_diag_braces) | add(_hinge_lugs) | m_iron()
+walkway_deck = add(_walkway_planks) | m_timber()
+
+# 4. Separate animated node: `gate_hinge` (central hinged submarine net gate yoke & pin)
+_hinge_pin = cyl(0.055, 1.06, segs=16, axis=x, at=(0.0, 1.18, 1.20))
+_yoke_arms = [
+    box(0.12, 0.96, 0.18) | rot(-16, 0, 0) | move(x_a, 1.56, 1.08) | bevel("all", 0.015, segs=1)
+    for x_a in [-0.32, 0.32]
+]
+_yoke_bar = box(0.92, 0.18, 0.18, at=(0.0, 1.98, 0.95)) | bevel("all", 0.015, segs=1)
+_drop_shackle = torus(0.14, 0.036, segs=10, rings=20) | rot(90, 0, 0) | move(0.0, 2.04, 0.74)
+_side_shackles = [
+    torus(0.10, 0.028, segs=10, rings=18) | rot(0, 90, 0) | move(x_s, 1.98, 0.82)
+    for x_s in [-0.36, 0.36]
+]
+gate_hinge = (
+    add([_hinge_pin, _yoke_bar, _drop_shackle])
+    | add(_yoke_arms) | add(_side_shackles)
+    | m_iron()
+)
+
+# Brass indicator pin caps on hinge axle
+_pin_caps = [
+    cyl(0.072, 0.06, segs=14, axis=x, at=(x_c, 1.18, 1.20))
+    for x_c in [-0.54, 0.54]
+]
+hinge_brass = add(_pin_caps) | m_brass()
+
+assert grounded(chock_skids, z=0.0), "chock skids must sit cleanly on z=0.0"

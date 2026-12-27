@@ -1,0 +1,61 @@
+# Pair of Coastal Water Depth Measurement Staffs / Tide Gauges (~2.1m W x 0.6m D x 3.65m H)
+# Heavy concrete base shoes grounded at z=0.0, two graduated red/white timber poles & diagonal iron brace
+# Facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_white(g)  = g | mat("gauge_white",        color=(0.89, 0.88, 0.83), metallic=0.05, roughness=0.58)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.74, 0.15, 0.12), metallic=0.08, roughness=0.52)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.25, 0.16), metallic=0.0,  roughness=0.88)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.86, roughness=0.30)
+
+# 1. Grounded concrete anchor footing blocks & low timber tie beam (z=0.0 -> 0.34m)
+_base_l = box(0.58, 0.58, 0.32, at=(-0.72, 0.0, 0.16)) | bevel("all", 0.04, segs=1)
+_base_r = box(0.54, 0.54, 0.28, at=(0.72, 0.0, 0.14)) | bevel("all", 0.04, segs=1)
+_cross_tie = box(1.24, 0.20, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.02, segs=1)
+concrete_bases = _base_l | add(_base_r) | add(_cross_tie) | m_conc()
+
+# 2. Primary tall tide staff (-X, z=0.30 -> 3.55m) & secondary shorter staff (+X, z=0.26 -> 2.68m)
+_staff_l_core = box(0.16, 0.07, 3.22, at=(-0.72, 0.0, 1.91)) | bevel("all", 0.01, segs=1)
+_staff_r_core = box(0.14, 0.065, 2.40, at=(0.72, 0.0, 1.46)) | bevel("all", 0.01, segs=1)
+staff_backs = _staff_l_core | add(_staff_r_core) | m_timber()
+
+# 3. White painted front (+Y) & back (-Y) graduated board faces
+_face_l = box(0.18, 0.10, 3.04, at=(-0.72, 0.0, 1.96))
+_face_r = box(0.16, 0.095, 2.22, at=(0.72, 0.0, 1.50))
+gauge_white_faces = _face_l | add(_face_r) | m_white()
+
+# 4. Red alternating depth graduation bands visible on both front (+Y) & back (-Y)
+_bands_l = [
+    box(0.19, 0.115, 0.22, at=(-0.72, 0.0, bz))
+    for bz in [0.68, 1.18, 1.68, 2.18, 2.68, 3.18]
+]
+_bands_r = [
+    box(0.17, 0.110, 0.20, at=(0.72, 0.0, bz))
+    for bz in [0.64, 1.12, 1.60, 2.08]
+]
+_top_disc_l = cyl(0.16, 0.04, segs=16, axis=y, at=(-0.72, 0.0, 3.44))
+_top_disc_r = box(0.24, 0.04, 0.24) | rot(0, 45, 0) | move(0.72, 0.0, 2.58)
+gauge_red_bands = add(_bands_l) | add(_bands_r) | add(_top_disc_l) | add(_top_disc_r) | m_red()
+
+# 5. Iron mounting clamps, collar shoes, top caps & cross-brace rod linking the pair
+_shoe_l = box(0.24, 0.22, 0.16, at=(-0.72, 0.0, 0.36))
+_shoe_r = box(0.22, 0.20, 0.14, at=(0.72, 0.0, 0.32))
+_clamps_l = [box(0.22, 0.12, 0.06, at=(-0.72, 0.0, cz)) for cz in [1.05, 1.95, 2.85]]
+_clamps_r = [box(0.20, 0.11, 0.06, at=(0.72, 0.0, cz)) for cz in [0.95, 1.75, 2.38]]
+_cross_bar = cyl(0.026, 1.48, segs=10, axis=x, at=(0.0, -0.02, 1.42))
+_diag_brace = cyl(0.022, 1.72, segs=10) | rot(0, 56, 0) | move(0.0, -0.02, 0.92)
+_cap_l = box(0.21, 0.11, 0.06, at=(-0.72, 0.0, 3.55))
+_cap_r = box(0.19, 0.10, 0.06, at=(0.72, 0.0, 2.68))
+iron_hardware = (
+    _shoe_l | add(_shoe_r) | add(_clamps_l) | add(_clamps_r)
+    | add(_cross_bar) | add(_diag_brace) | add(_cap_l) | add(_cap_r)
+    | m_iron()
+)
+
+# 6. Brass plumb indicator tabs & cap bolts
+_finial_l = sphere(0.052, segs=12) | move(-0.72, 0.0, 3.63)
+_finial_r = sphere(0.046, segs=12) | move(0.72, 0.0, 2.75)
+brass_finials = _finial_l | add(_finial_r) | m_brass()

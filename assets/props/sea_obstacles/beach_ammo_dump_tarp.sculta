@@ -1,0 +1,108 @@
+# Beach Ammo Dump under Canvas Tarp — Stacked ammo crates on wooden dunnage covered by draped tarp & tie-down ropes
+# Grounded at z=0.0, facing +Y
+# Animation nodes: none (static beach supply prop)
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",      color=(0.44, 0.32, 0.19), metallic=0.02, roughness=0.86)
+def m_olive(g)  = g | mat("olive_drab",       color=(0.28, 0.31, 0.21), metallic=0.12, roughness=0.72)
+def m_tarp(g)   = g | mat("blast_bag_canvas", color=(0.48, 0.44, 0.33), metallic=0.02, roughness=0.90)
+def m_rope(g)   = g | mat("wood_timber",      color=(0.60, 0.48, 0.30), metallic=0.0,  roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",      color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Grounded wooden pallet / dunnage sleepers (2.10m W x 1.56m D, top at z=0.12)
+_skids = [
+    box(0.14, 1.52, 0.08, at=(sx, 0.0, 0.04)) | bevel("all", 0.008, segs=1)
+    for sx in [-0.90, -0.30, 0.30, 0.90]
+]
+_deck = [
+    box(2.08, 0.16, 0.04, at=(0.0, sy, 0.10)) | bevel("all", 0.006, segs=1)
+    for sy in [-0.66, -0.44, -0.22, 0.0, 0.22, 0.44, 0.66]
+]
+pallet_base = _skids[0] | add(_skids[1:]) | add(_deck) | m_timber() | align_z0()
+
+# 2. Stacked ammo crates resting firmly on pallet (z=0.12..1.04)
+# Lower row (visible under raised tarp edges)
+_c_fl = box(0.62, 0.56, 0.36, at=(-0.60,  0.38, 0.30)) | bevel("all", 0.012, segs=1)
+_c_fc = box(0.58, 0.54, 0.36, at=( 0.02,  0.38, 0.30)) | bevel("all", 0.012, segs=1)
+_c_fr = box(0.62, 0.56, 0.36, at=( 0.64,  0.38, 0.30)) | bevel("all", 0.012, segs=1)
+_c_bl = box(0.62, 0.56, 0.36, at=(-0.60, -0.34, 0.30)) | bevel("all", 0.012, segs=1)
+_c_bc = box(0.58, 0.54, 0.36, at=( 0.02, -0.34, 0.30)) | bevel("all", 0.012, segs=1)
+_c_br = box(0.62, 0.56, 0.36, at=( 0.64, -0.34, 0.30)) | bevel("all", 0.012, segs=1)
+
+# Middle row
+_m_l = box(0.58, 0.52, 0.32, at=(-0.44,  0.04, 0.64)) | bevel("all", 0.012, segs=1)
+_m_r = box(0.58, 0.52, 0.32, at=( 0.42, -0.02, 0.64)) | bevel("all", 0.012, segs=1)
+_m_f = box(0.56, 0.42, 0.30, at=( 0.00,  0.36, 0.63)) | bevel("all", 0.012, segs=1)
+_m_b = box(0.56, 0.42, 0.30, at=( 0.00, -0.32, 0.63)) | bevel("all", 0.012, segs=1)
+
+# Two front-side exposed ammo boxes sitting slightly proud (+Y approach side)
+_exp_1 = box(0.46, 0.30, 0.24, at=(-0.64, 0.54, 0.24)) | bevel("all", 0.010, segs=1)
+_exp_2 = box(0.42, 0.28, 0.22, at=( 0.56, 0.56, 0.23)) | bevel("all", 0.010, segs=1)
+ammo_crates = (
+    _c_fl | add(_c_fc) | add(_c_fr) | add(_c_bl) | add(_c_bc) | add(_c_br)
+    | add(_m_l) | add(_m_r) | add(_m_f) | add(_m_b)
+    | add(_exp_1) | add(_exp_2)
+    | m_olive()
+)
+
+# Brass latches & side battens on exposed front crates
+_latches = [
+    box(0.06, 0.025, 0.08, at=(lx, 0.69, 0.26)) for lx in [-0.76, -0.52]
+] + [
+    box(0.06, 0.025, 0.08, at=(lx, 0.70, 0.24)) for lx in [0.46, 0.66]
+]
+crate_latches = _latches[0] | add(_latches[1:]) | m_brass()
+
+# 3. Draped canvas tarp over the stacked dump (cohesive pitched body + soft overhanging skirts)
+_tarp_body = box(1.94, 1.44, 0.62, at=(0.0, -0.02, 0.62)) | bevel("all", 0.08, segs=2)
+_tarp_ridge = box(1.76, 1.32, 0.26, at=(0.0, -0.02, 0.90)) | bevel("all", 0.09, segs=2)
+# Soft canvas crown ridge & longitudinal fold ribs
+_folds = [
+    cyl(0.045, 1.24, segs=12, axis=y, at=(fx, -0.02, 1.00 - abs(fx) * 0.08))
+    for fx in [-0.48, 0.0, 0.48]
+]
+# Back skirt hanging down near pallet
+_skirt_back = box(1.92, 0.14, 0.56, at=(0.0, -0.68, 0.42)) | bevel("all", 0.04, segs=2)
+# Front partial skirt curled higher to clearly reveal exposed ammo crates underneath
+_skirt_front = box(1.88, 0.14, 0.34, at=(0.0, 0.66, 0.68)) | bevel("all", 0.04, segs=2)
+
+tarp_canvas = (
+    _tarp_body | add(_tarp_ridge) | add(_folds) | add(_skirt_back) | add(_skirt_front)
+    | m_tarp()
+)
+
+# 4. Tie-down ropes draped across the tarp & anchored to ground stakes
+_ropes = [
+    tube([
+        (rx, -1.04, 0.08),
+        (rx, -0.74, 0.48),
+        (rx, -0.58, 0.90),
+        (rx,  0.00, 1.07),
+        (rx,  0.58, 0.90),
+        (rx,  0.74, 0.56),
+        (rx,  1.04, 0.08),
+    ], r=0.016, segs=8)
+    for rx in [-0.62, 0.0, 0.62]
+]
+# Cross cinch rope wrapping horizontally around mid-height
+_cinch = tube([
+    (-0.98, -0.74, 0.46),
+    ( 0.00, -0.76, 0.46),
+    ( 0.98, -0.74, 0.46),
+    ( 1.00,  0.00, 0.46),
+    ( 0.98,  0.74, 0.46),
+    ( 0.00,  0.76, 0.46),
+    (-0.98,  0.74, 0.46),
+    (-1.00,  0.00, 0.46),
+    (-0.98, -0.74, 0.46),
+], r=0.014, segs=8)
+tie_ropes = _ropes[0] | add(_ropes[1:]) | add(_cinch) | m_rope()
+
+# Driven iron ground stakes holding the tie-down ropes at z=0.0
+_stakes = [
+    cyl(0.022, 0.30, segs=8) | rot(sx * 18, 0, 0) | move(rx, sx * 1.06, 0.12)
+    for rx in [-0.62, 0.0, 0.62] for sx in [-1, 1]
+]
+ground_stakes = _stakes[0] | add(_stakes[1:]) | m_iron() | align_z0()

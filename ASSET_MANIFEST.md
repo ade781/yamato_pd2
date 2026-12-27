@@ -597,3 +597,53 @@
 | Fase 13 | `assets/island_nature/tidal_pool_rock_ring.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Cincin batu karang kolam pasang surut biru-teal, grounding `z=0.0` |
 | Fase 13 | `assets/island_nature/jungle_floor_log_moss.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Batang kayu tumbang berlumut, jamur & pakis, grounding `z=0.0` |
 | Fase 13 | `assets/island_nature/cliff_arch_natural.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Lengkungan batu tebing pantai alami (~9.8m), grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/czech_hedgehog_steel.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rintangan baja I-beam Czech Hedgehog tunggal, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/czech_hedgehog_cluster_3.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Gugusan 3 Czech Hedgehog terhubung rantai, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/dragon_teeth_concrete_row.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Barisan 4 piramida beton anti-tank berfondasi, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/log_ramp_beach_obstacle.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Rintangan kayu miring pantai -30°, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/steel_rail_stake_post.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Pancang baja rel miring dengan blok beton, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/tetrahedron_beach_steel.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Rintangan tetrahedron baja las pantai, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/concrete_barricade_block.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Blok barikade beton berlubang angkat, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/anti_boat_boom_float.sculta` | `WT=ok NM=0 B=0` | 1 | `bob_pivot` | Pelampung boom anti-perahu twin pontoon, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/anti_sub_net_buoy_row.sculta` | `WT=ok NM=0 B=0` | 1 | `bob_pivot` | Deretan 3 pelampung jaring anti-kapal selam, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/anti_sub_net_section.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Seksi jaring baja anti-kapal selam berpelampung, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/sea_mine_moored_cable.sculta` | `WT=ok NM=0 B=0` | 6 | `bob_pivot` | Ranjau laut bertanduk Hertz dengan jangkar kabel, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/sea_mine_magnetic_bottom.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Ranjau laut magnetik silinder dasar laut, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/sea_mine_drifting_pair.sculta` | `WT=ok NM=0 B=0` | 5 | `bob_pivot` | Sepasang ranjau laut apung bertaut kabel, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/mine_depot_rack_4.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rak depot kayu/baja 2×2 untuk 4 ranjau laut, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/mine_sweeper_float_red.sculta` | `WT=ok NM=0 B=0` | 6 | `bob_pivot` | Pelampung penyapu ranjau paravane merah, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/channel_marker_buoy_port.sculta` | `WT=ok NM=0 B=0` | 9 | `bob_pivot` | Pelampung alur pelayaran merah sisi kiri, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/channel_marker_buoy_stbd.sculta` | `WT=ok NM=0 B=0` | 8 | `bob_pivot` | Pelampung alur pelayaran hijau sisi kanan, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/navigation_beacon_lattice.sculta` | `WT=ok NM=0 B=0` | 7 | `radar_dish` | Menara suar navigasi kisi + radar berputar, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/anchorage_buoy_heavy.sculta` | `WT=ok NM=0 B=0` | 7 | `bob_pivot` | Pelampung tambat jangkar silinder baja besar, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/oil_boom_barrier_float.sculta` | `WT=ok NM=0 B=0` | 4 | `bob_pivot` | Pelampung penghalang tumpahan minyak 3 segmen, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/pontoon_barge_steel_a.sculta` | `WT=ok NM=0 B=0` | 6 | `bob_pivot` | Tongkang ponton baja datar tipe A, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/pontoon_barge_steel_b.sculta` | `WT=ok NM=0 B=0` | 6 | `bob_pivot` | Tongkang ponton baja tipe B dengan fender & pagar, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/pontoon_bridge_ramp.sculta` | `WT=ok NM=0 B=0` | 8 | `boom_pivot` | Ramp jembatan apung berengsel & ponton depan, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/floating_dock_timber_6m.sculta` | `WT=ok NM=0 B=0` | 5 | `bob_pivot` | Modul dermaga apung kayu 6m di atas 8 drum, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/floating_dock_cleat_unit.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Unit dermaga apung kecil ber-cleat & tangga, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/floating_fuel_barge_sm.sculta` | `WT=ok NM=0 B=0` | 1 | `bob_pivot` | Tongkang bahan bakar apung kecil 2 tangki, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/floating_crane_mini.sculta` | `WT=ok NM=0 B=0` | 5 | `boom_pivot` | Ponton derek apung mini lengan kisi kuning, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/catamaran_work_raft.sculta` | `WT=ok NM=0 B=0` | 1 | `bob_pivot` | Rakit kerja katamaran dua lambung, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/salvage_buoy_cylinder.sculta` | `WT=ok NM=0 B=0` | 1 | `bob_pivot` | Pelampung selam/salvage silinder berlampu, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/sea_wall_caisson_block.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Blok kaison beton penahan ombak dermaga, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_landing_marker_flag.sculta` | `WT=ok NM=0 B=0` | 10 | `flag_cloth` | Tiang bendera penanda pendaratan pantai, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_ammo_dump_tarp.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Tumpukan kotak amunisi pantai berterpal, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_radio_tripod.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Radio lapangan pantai di atas tripod antena, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_stretchers_pair.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Sepasang tandu medis pantai kayu & kanvas, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_water_can_pile.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Tumpukan jerigen air pantai 2 lapis di palet, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/coastal_bell_tower_sm.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Menara lonceng kayu pesisir kecil beratap tembaga, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/lighthouse_lantern_top.sculta` | `WT=ok NM=0 B=0` | 8 | `radar_dish` | Kepala lentera mercusuar berkaca Fresnel & optik putar, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/wreck_buoy_flashing.sculta` | `WT=ok NM=0 B=0` | 2 | `bob_pivot` | Pelampung penanda bangkai kapal berlampu amber, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/tide_marker_board.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Papan pengukur pasang surut bertiang, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/rescue_dory_beached.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Perahu dayung penyelamat terdampar lengkap dengan dayung, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/submarine_gate_float_pair.sculta` | `WT=ok NM=0 B=0` | 8 | `gate_hinge` | Sepasang pelampung gerbang jaring kapal selam, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/harbor_chain_boom_unit.sculta` | `WT=ok NM=0 B=0` | 8 | `boom_pivot` | Unit boom rantai penutup pelabuhan, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_mine_warning_sign.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Papan peringatan bahaya ranjau pantai dua sisi, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/concrete_groin_wall_6m.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Dinding pemecah ombak beton (groin) 6m bertangga, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/timber_breakwater_frame.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Rangka tiang kayu pemecah ombak X-brace, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/floating_target_pyramid.sculta` | `WT=ok NM=0 B=0` | 7 | `bob_pivot` | Rakit sasaran tembak meriam bentuk piramida, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/torpedo_net_barge.sculta` | `WT=ok NM=0 B=0` | 8 | `bob_pivot` | Tongkang penggulung jaring torpedo ber-gantry, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/salvage_anchor_marker.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Jangkar Admiralty penanda penyelamatan bertali, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/coastal_depth_staff_pair.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Sepasang tiang pengukur kedalaman air pantai, grounding `z=0.0` |
+| Fase 14 | `assets/props/sea_obstacles/beach_supply_net_bundle.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bundel kargo peti & drum terikat jaring tali, grounding `z=0.0` |

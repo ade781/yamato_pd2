@@ -1,0 +1,88 @@
+# Angled Timber Beach Ramp Obstacle (Belgian / Rommel Asparagus Ramp) with Braces
+# Grounded at z=0.0, facing +Y (sloping UP toward landward -Y, low end seaward +Y)
+
+units("m")
+
+def m_timber(g)   = g | mat("wood_timber",        color=(0.36, 0.26, 0.17), metallic=0.0,  roughness=0.88)
+def m_darkwood(g) = g | mat("wood_weathered",     color=(0.26, 0.19, 0.13), metallic=0.0,  roughness=0.92)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.17, 0.17), metallic=0.78, roughness=0.55)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+
+# 1. Grounded front/rear concrete footing blocks under timber sills
+_foot_fl = box(0.46, 0.56, 0.18, at=(-1.10,  1.25, 0.09)) | bevel("all", 0.02, segs=1)
+_foot_fr = box(0.46, 0.56, 0.18, at=( 1.10,  1.25, 0.09)) | bevel("all", 0.02, segs=1)
+_foot_bl = box(0.46, 0.56, 0.18, at=(-1.10, -1.05, 0.09)) | bevel("all", 0.02, segs=1)
+_foot_br = box(0.46, 0.56, 0.18, at=( 1.10, -1.05, 0.09)) | bevel("all", 0.02, segs=1)
+concrete_footings = _foot_fl | add(_foot_fr) | add(_foot_bl) | add(_foot_br) | m_concrete()
+
+# 2. Ground sill beams & vertical rear support posts (weathered dark timber)
+_sill_f = box(2.68, 0.20, 0.18, at=(0.0,  1.25, 0.24))
+_sill_b = box(2.68, 0.20, 0.18, at=(0.0, -1.05, 0.24))
+_skid_l = box(0.18, 2.52, 0.16, at=(-1.10, 0.10, 0.24))
+_skid_r = box(0.18, 2.52, 0.16, at=( 1.10, 0.10, 0.24))
+
+# Vertical rear posts supporting high end of ramp
+_post_l = box(0.18, 0.18, 1.48, at=(-1.10, -1.05, 0.98))
+_post_c = box(0.16, 0.16, 1.48, at=( 0.00, -1.05, 0.98))
+_post_r = box(0.18, 0.18, 1.48, at=( 1.10, -1.05, 0.98))
+
+# Mid vertical knee posts
+_mpost_l = box(0.15, 0.15, 0.86, at=(-1.10, 0.10, 0.67))
+_mpost_r = box(0.15, 0.15, 0.86, at=( 1.10, 0.10, 0.67))
+
+# Diagonal side braces from rear sill up to mid ramp
+_brace_l = box(0.11, 0.13, 1.42) | rot(-44, 0, 0) | move(-1.10, -0.52, 0.78)
+_brace_r = box(0.11, 0.13, 1.42) | rot(-44, 0, 0) | move( 1.10, -0.52, 0.78)
+
+# Rear horizontal cross-ledger beam
+_ledger_top = box(2.54, 0.14, 0.18, at=(0.0, -1.05, 1.56))
+_ledger_mid = box(2.54, 0.12, 0.14, at=(0.0, -1.05, 0.88))
+
+# Rear X-bracing
+_xbrace_1 = box(2.42, 0.09, 0.10) | rot(0,  26, 0) | move(0.0, -1.16, 0.90)
+_xbrace_2 = box(2.42, 0.09, 0.10) | rot(0, -26, 0) | move(0.0, -1.16, 0.90)
+
+timber_frame = (
+    _sill_f | add(_sill_b) | add(_skid_l) | add(_skid_r)
+    | add(_post_l) | add(_post_c) | add(_post_r)
+    | add(_mpost_l) | add(_mpost_r)
+    | add(_brace_l) | add(_brace_r)
+    | add(_ledger_top) | add(_ledger_mid)
+    | add(_xbrace_1) | add(_xbrace_2)
+    | m_darkwood()
+)
+
+# 3. Three heavy inclined main ramp timbers (tilted -30 deg: low seaward +Y, high landward -Y)
+# Midpoint at (y=0.10, z=0.98): front tip (y=+1.32, z=0.28), rear high end (y=-1.12, z=1.68)
+_ramp_l = cyl(0.105, 2.86, segs=10, axis=y) | rot(-30, 0, 0) | move(-1.10, 0.10, 0.98)
+_ramp_c = cyl(0.105, 2.86, segs=10, axis=y) | rot(-30, 0, 0) | move( 0.00, 0.10, 0.98)
+_ramp_r = cyl(0.105, 2.86, segs=10, axis=y) | rot(-30, 0, 0) | move( 1.10, 0.10, 0.98)
+
+# Transverse timber cross-planks seated flush on top of the inclined ramp timbers
+_planks = [
+    box(2.58, 0.24, 0.075) | rot(-30, 0, 0) | move(0.0, 0.10 + t * 0.95 + 0.06, 0.98 - t * 0.548 + 0.11)
+    for t in [-1.0, -0.5, 0.0, 0.5, 1.0]
+]
+timber_ramp = _ramp_l | add(_ramp_c) | add(_ramp_r) | add(_planks) | m_timber()
+
+# 4. Iron strap brackets, bolt heads & nose steel contact spikes (Rommel asparagus style)
+_straps = [
+    box(0.24, 0.24, 0.045, at=(sx, -1.05, 1.72))
+    for sx in [-1.10, 0.0, 1.10]
+] + [
+    box(0.22, 0.22, 0.045, at=(sx,  1.25, 0.34))
+    for sx in [-1.10, 0.0, 1.10]
+]
+# Steel contact cutter plate & spikes along upper crest
+_crest_bar = box(2.60, 0.055, 0.14) | rot(-30, 0, 0) | move(0.0, -1.10, 1.80)
+_spikes = [
+    cone(0.028, 0.004, 0.16, segs=6) | rot(-30, 0, 0) | move(sx, -1.14, 1.90)
+    for sx in [-1.10, -0.55, 0.0, 0.55, 1.10]
+]
+_bolts = [
+    cyl(0.018, 0.22, segs=6, axis=x, at=(sx, -1.05, 1.56))
+    for sx in [-1.10, 1.10]
+]
+iron_hardware = add(_straps) | add(_crest_bar) | add(_spikes) | add(_bolts) | m_iron()
+
+assert grounded(concrete_footings, z=0.0), "log ramp footings must sit on z=0.0"

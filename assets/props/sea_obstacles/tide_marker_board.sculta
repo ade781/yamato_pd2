@@ -1,0 +1,64 @@
+# Harbor Tide Marker Gauge Board on Timber Piling
+# Grounded concrete footing at z = 0.0, Z-up, +Y forward (scale face faces +Y)
+# Dimensions: ~0.9m wide x ~0.9m deep x ~3.6m tall
+
+units("m")
+
+def m_white(g)    = g | mat("paint_hull_white",   color=(0.88, 0.87, 0.83), metallic=0.04, roughness=0.58)
+def m_black(g)    = g | mat("boot_topping_dark",  color=(0.10, 0.11, 0.12), metallic=0.10, roughness=0.68)
+def m_red(g)      = g | mat("hull_oxide_red",     color=(0.68, 0.16, 0.12), metallic=0.08, roughness=0.56)
+def m_timber(g)   = g | mat("wood_timber",        color=(0.34, 0.24, 0.15), metallic=0.03, roughness=0.86)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.45)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.50, 0.51, 0.49), metallic=0.02, roughness=0.90)
+
+# 1. Grounded concrete piling footing block (z = 0.0 -> 0.42m)
+_foot_base = box(0.84, 0.84, 0.22, at=(0.0, -0.06, 0.11)) | bevel("all", 0.02, segs=1)
+_foot_cap  = box(0.60, 0.60, 0.22, at=(0.0, -0.06, 0.31)) | bevel("all", 0.02, segs=1)
+footing = _foot_base | add(_foot_cap) | m_concrete()
+
+# 2. Main vertical timber piling & rear diagonal brace strut (z = 0.40 -> 3.56m)
+_post = box(0.20, 0.20, 3.16, at=(0.0, -0.08, 1.98)) | bevel("all", 0.015, segs=1)
+_post_cap = cone(0.16, 0.04, 0.14, segs=4, z0=3.54) | rot(0, 0, 45) | move(0.0, -0.08, 0.0)
+_brace = box(0.11, 0.11, 1.56) | rot(-20.1, 0, 0) | move(0.0, -0.36, 0.79)
+_brace_shoe = box(0.28, 0.28, 0.12, at=(0.0, -0.62, 0.06))
+piling = _post | add(_post_cap) | add(_brace) | add(_brace_shoe) | m_timber()
+
+# 3. White painted wooden tide gauge board mounted on +Y face (z = 0.44 -> 3.36m)
+_board_main = box(0.46, 0.06, 2.92, at=(0.0, 0.06, 1.90)) | bevel("all", 0.008, segs=1)
+_header_plate = box(0.56, 0.075, 0.22, at=(0.0, 0.065, 3.32)) | bevel("all", 0.01, segs=1)
+tide_board = _board_main | add(_header_plate) | m_white()
+
+# 4. Bold black meter/half-meter graduation bars on +Y face
+_black_ticks = [
+    box(0.24, 0.018, 0.075, at=(-0.10, 0.095, 0.62 + i * 0.28))
+    for i in range(9) if i % 2 == 0
+] + [
+    box(0.14, 0.018, 0.048, at=(0.14, 0.095, 0.76 + i * 0.28))
+    for i in range(8)
+]
+_border_l = box(0.025, 0.020, 2.86, at=(-0.215, 0.092, 1.90))
+_border_r = box(0.025, 0.020, 2.86, at=( 0.215, 0.092, 1.90))
+scale_ticks_black = add(_black_ticks) | add(_border_l) | add(_border_r) | m_black()
+
+# 5. Red high-water / warning zone graduation bars & header stripe
+_red_ticks = [
+    box(0.24, 0.018, 0.075, at=(-0.10, 0.095, 0.62 + i * 0.28))
+    for i in range(9) if i % 2 == 1
+] + [
+    box(0.46, 0.020, 0.06, at=(0.0, 0.102, 3.32))
+]
+scale_ticks_red = add(_red_ticks) | m_red()
+
+# 6. Iron mounting strap collars & bolts wrapping piling
+_straps = [
+    box(0.26, 0.26, 0.065, at=(0.0, -0.06, z))
+    for z in [0.68, 1.88, 3.08]
+]
+_bolts = [
+    cyl(0.018, 0.045, segs=8, axis=y, at=(sx * 0.16, 0.095, z))
+    for sx in [-1, 1] for z in [0.68, 1.88, 3.08]
+]
+_top_ring = torus(0.065, 0.016, segs=8, rings=16) | rot(90, 0, 0) | move(0.0, 0.08, 3.52)
+iron_hardware = add(_straps) | add(_bolts) | add(_top_ring) | m_iron()
+
+assert grounded(footing, z=0.0), "tide marker footing must sit cleanly on z=0.0"

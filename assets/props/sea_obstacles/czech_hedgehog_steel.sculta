@@ -1,0 +1,76 @@
+# Single Riveted I-Beam Czech Hedgehog Anti-Tank / Beach Landing Obstacle
+# Exact 3-leg tripod geometry (mutual 90-deg axes at 54.7356 deg from vertical, 120 deg azimuth)
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.17, 0.17, 0.18), metallic=0.80, roughness=0.52)
+def m_rust(g)    = g | mat("rust_steel",         color=(0.32, 0.21, 0.15), metallic=0.58, roughness=0.72)
+def m_armor(g)   = g | mat("armor_belt_grey",    color=(0.28, 0.30, 0.32), metallic=0.74, roughness=0.46)
+def m_rivet(g)   = g | mat("forecastle_steel",   color=(0.38, 0.39, 0.41), metallic=0.82, roughness=0.38)
+
+# Helper: steel I-beam centered at origin along Z axis
+def ibeam_z(len, w, h, tf, tw) = (
+    box(tw, h - 2.0 * tf, len)
+    | add(box(w, tf, len, at=(0.0,  (h - tf) * 0.5, 0.0)))
+    | add(box(w, tf, len, at=(0.0, -(h - tf) * 0.5, 0.0)))
+)
+
+# Helper: place one leg at azimuth az (0, 120, 240 deg) and tilt 54.7356 deg from vertical
+def tripod_part(g, az) = g | rot(0, 54.7356, 0) | rot(0, 0, az)
+
+# 3 mutually perpendicular heavy steel I-beams (1.76m long)
+_b_raw = ibeam_z(1.76, 0.15, 0.17, 0.026, 0.022)
+_beams = (
+    tripod_part(_b_raw, 0)
+    | add(tripod_part(_b_raw, 120))
+    | add(tripod_part(_b_raw, 240))
+)
+
+# Weathered rusty reinforcement collar bands near all 6 tips
+_c_raw = box(0.175, 0.195, 0.075, at=(0.0, 0.0, 0.72)) | add(box(0.175, 0.195, 0.075, at=(0.0, 0.0, -0.72)))
+_collars = (
+    tripod_part(_c_raw, 0)
+    | add(tripod_part(_c_raw, 120))
+    | add(tripod_part(_c_raw, 240))
+)
+
+# Flat welded foot pads at the 3 lower beam tips (negative Z end)
+_fp_raw = box(0.19, 0.21, 0.032, at=(0.0, 0.0, -0.865))
+_feet = (
+    tripod_part(_fp_raw, 0)
+    | add(tripod_part(_fp_raw, 120))
+    | add(tripod_part(_fp_raw, 240))
+)
+
+# Central riveted gusset plates locking the 3 mutually perpendicular beams
+_g_raw = box(0.32, 0.028, 0.34, at=(0.0, 0.0, 0.0)) | bevel("all", 0.005, segs=1)
+_gussets = (
+    tripod_part(_g_raw, 0)
+    | add(tripod_part(_g_raw, 120))
+    | add(tripod_part(_g_raw, 240))
+)
+
+# Hex rivet heads on the central gusset plates
+_rv_raw = add([
+    cyl(0.015, 0.056, segs=6, axis=y, at=(rx, 0.0, rz))
+    for rx in [-0.10, 0.10]
+    for rz in [-0.11, 0.11]
+])
+_rivets = (
+    tripod_part(_rv_raw, 0)
+    | add(tripod_part(_rv_raw, 120))
+    | add(tripod_part(_rv_raw, 240))
+)
+
+# Exact shared vertical lift so the lowest points of feet rest cleanly at z=0.0
+# Beams are symmetric around z=0, feet extend only downward on the -Z ends
+_z_shift = size_z(_beams | add(_feet)) - size_z(_beams) * 0.5
+
+hedgehog_beams   = _beams   | move(0.0, 0.0, _z_shift) | m_iron()
+hedgehog_collars = _collars | move(0.0, 0.0, _z_shift) | m_rust()
+hedgehog_feet    = _feet    | move(0.0, 0.0, _z_shift) | m_rust()
+hedgehog_gussets = _gussets | move(0.0, 0.0, _z_shift) | m_armor()
+hedgehog_rivets  = _rivets  | move(0.0, 0.0, _z_shift) | m_rivet()
+
+assert grounded(hedgehog_feet, z=0.0), "hedgehog feet must sit on z=0.0"

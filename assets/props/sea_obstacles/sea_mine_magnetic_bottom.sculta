@@ -1,0 +1,93 @@
+# Cylindrical Bottom Magnetic Influence Sea Mine (WWII IJN Type-3 style)
+# Grounded horizontally along +Y on heavy cradle bands at z=0.0
+
+units("m")
+
+def m_hull(g)   = g | mat("kure_naval_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.11, 0.13, 0.14), metallic=0.68, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.25)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.68, 0.14), metallic=0.14, roughness=0.48)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.64, 0.16, 0.13), metallic=0.18, roughness=0.50)
+
+# Mine axis along +Y, centerline at z=0.35m (so cradle feet sit flush at z=0.0)
+_zc = 0.35
+
+# 1. Main streamlined cylindrical steel body (y=-0.95 -> +1.05m)
+_mine_prof = [
+    (0.00, -0.96),
+    (0.24, -0.96),
+    (0.30, -0.88),
+    (0.31,  0.56),
+    (0.30,  0.68),
+    (0.25,  0.86),
+    (0.16,  0.98),
+    (0.06,  1.05),
+    (0.00,  1.05),
+]
+mine_body = revolve(_mine_prof, segs=36) | rot(-90, 0, 0) | move(0.0, 0.0, _zc) | smooth(42) | m_hull()
+
+# 2. Magnetic coil stiffener hoops, rear shroud ring & bolted end flanges
+_hoops = [
+    pipe(0.335, 0.295, 0.055, segs=36) | rot(-90, 0, 0) | move(0.0, y, _zc)
+    for y in [-0.72, -0.32, 0.08, 0.48]
+]
+_rear_shroud = pipe(0.325, 0.285, 0.14, segs=36) | rot(-90, 0, 0) | move(0.0, -1.00, _zc)
+_tail_fins = [
+    box(0.022, 0.24, 0.16) | rot(0, a, 0) | move(0.0, -0.98, _zc)
+    for a in [0, 90]
+]
+_rivets = [
+    cyl(0.011, 0.022, segs=8, axis=x) | move(0.332, 0.0, 0.0) | rot(0, i * 30, 0) | move(0.0, 0.48, _zc)
+    for i in range(12)
+]
+_rivets_rear = [
+    cyl(0.011, 0.022, segs=8, axis=x) | move(0.332, 0.0, 0.0) | rot(0, i * 30, 0) | move(0.0, -0.72, _zc)
+    for i in range(12)
+]
+mine_structure = (
+    add(_hoops) | add(_rear_shroud) | add(_tail_fins)
+    | add(_rivets) | add(_rivets_rear)
+    | m_dark()
+)
+
+# 3. Grounded steel seabed rest cradles (z=0.0 -> 0.36m)
+_cradle_front = box(0.68, 0.12, 0.05) | bevel("all", 0.008) | move(0.0,  0.42, 0.025)
+_cradle_rear  = box(0.68, 0.12, 0.05) | bevel("all", 0.008) | move(0.0, -0.52, 0.025)
+_chock_blocks = [
+    box(0.14, 0.11, 0.22) | rot(0, sx * 28, 0) | move(sx * 0.26, y, 0.14)
+    for sx in [-1, 1] for y in [-0.52, 0.42]
+]
+_skid_rails = [
+    box(0.06, 1.18, 0.04) | move(sx * 0.31, -0.05, 0.02)
+    for sx in [-1, 1]
+]
+seabed_cradle = (
+    _cradle_front | add(_cradle_rear) | add(_chock_blocks) | add(_skid_rails)
+    | align_z0()
+    | m_dark()
+)
+
+# 4. Painted yellow & red hazard identification bands
+hazard_yellow = (
+    pipe(0.318, 0.295, 0.14, segs=36) | rot(-90, 0, 0) | move(0.0, 0.28, _zc)
+    | smooth(40) | m_yellow()
+)
+hazard_red = (
+    pipe(0.318, 0.295, 0.12, segs=36) | rot(-90, 0, 0) | move(0.0, -0.52, _zc)
+    | smooth(40) | m_red()
+)
+
+# 5. Brass hydrostatic pressure sensor bezel (+Y nose), arming hatch & lifting bails
+_nose_cap = cyl(0.095, 0.06, segs=20) | rot(-90, 0, 0) | move(0.0, 1.01, _zc)
+_nose_ring = pipe(0.115, 0.075, 0.035, segs=20) | rot(-90, 0, 0) | move(0.0, 0.99, _zc)
+_arming_plug = cyl(0.075, 0.04, segs=16, z0=0.0) | move(0.0, -0.12, _zc + 0.29)
+_lift_bails = [
+    torus(0.048, 0.011, segs=10, rings=16) | rot(90, 0, 0) | move(0.0, y, _zc + 0.33)
+    for y in [-0.45, 0.35]
+]
+sensor_fittings = (
+    _nose_cap | add(_nose_ring) | add(_arming_plug) | add(_lift_bails)
+    | m_brass()
+)
+
+assert grounded(seabed_cradle, z=0.0), "seabed_cradle must rest at z=0.0"

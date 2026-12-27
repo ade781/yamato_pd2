@@ -1,0 +1,118 @@
+# Steel Pontoon Barge Type B with Perimeter Guardrails, Push-Knees & Tire Fenders
+# Dimensions: ~3.7m W x 7.1m L x ~1.66m H, grounded cleanly at z=0.0
+# Z-up, +Y forward (push-knee bow)
+# Animation node: bob_pivot
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.38), metallic=0.68, roughness=0.48)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.76, roughness=0.50)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.13), metallic=0.22, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.46)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.45, 0.35, 0.23), metallic=0.02, roughness=0.84)
+def m_tire(g)   = g | mat("rubber_tire_dark",   color=(0.08, 0.085, 0.09), metallic=0.04, roughness=0.82)
+
+# 1. Main steel pontoon hull with bow push-knees (bob_pivot), grounded at z=0.0
+_hull_core = box(3.30, 5.60, 0.72, at=(0.0, 0.0, 0.36)) | bevel("all", 0.02, segs=1)
+_bow_top   = box(3.30, 0.70, 0.46, at=(0.0, 3.08, 0.49)) | bevel("all", 0.018, segs=1)
+_stern_top = box(3.30, 0.70, 0.46, at=(0.0, -3.08, 0.49)) | bevel("all", 0.018, segs=1)
+_bow_rake  = box(3.26, 0.72, 0.28) | rot(-22, 0, 0) | move(0.0, 2.98, 0.29)
+_stern_rake = box(3.26, 0.72, 0.28) | rot(22, 0, 0) | move(0.0, -2.98, 0.29)
+
+# Raised steel perimeter coaming lip
+_coam_l = box(0.15, 6.82, 0.14, at=(-1.575, 0.0, 0.79)) | bevel("all", 0.015, segs=1)
+_coam_r = box(0.15, 6.82, 0.14, at=( 1.575, 0.0, 0.79)) | bevel("all", 0.015, segs=1)
+_coam_f = box(3.30, 0.15, 0.14, at=(0.0,  3.35, 0.79)) | bevel("all", 0.015, segs=1)
+_coam_b = box(3.30, 0.15, 0.14, at=(0.0, -3.35, 0.79)) | bevel("all", 0.015, segs=1)
+
+# Twin vertical bow push-knees at +Y
+_knee_l = box(0.28, 0.28, 1.18, at=(-0.95, 3.44, 0.90)) | bevel("all", 0.02, segs=1)
+_knee_r = box(0.28, 0.28, 1.18, at=( 0.95, 3.44, 0.90)) | bevel("all", 0.02, segs=1)
+_knee_brace_l = box(0.16, 0.42, 0.16) | rot(38, 0, 0) | move(-0.95, 3.16, 0.96)
+_knee_brace_r = box(0.16, 0.42, 0.16) | rot(38, 0, 0) | move( 0.95, 3.16, 0.96)
+
+# Vertical side stiffener ribs
+_side_ribs = [
+    box(0.08, 0.10, 0.62, at=(sx * 1.67, ry, 0.38))
+    for sx in [-1, 1] for ry in [-2.2, -1.1, 0.0, 1.1, 2.2]
+]
+
+bob_pivot = (
+    _hull_core | add(_bow_top) | add(_stern_top) | add(_bow_rake) | add(_stern_rake)
+    | add(_coam_l) | add(_coam_r) | add(_coam_f) | add(_coam_b)
+    | add(_knee_l) | add(_knee_r) | add(_knee_brace_l) | add(_knee_brace_r)
+    | add(_side_ribs)
+    | align_z0()
+    | m_grey()
+)
+
+# 2. Anti-fouling red oxide lower hull band
+_red_l = box(0.06, 5.36, 0.22, at=(-1.67, 0.0, 0.11))
+_red_r = box(0.06, 5.36, 0.22, at=( 1.67, 0.0, 0.11))
+_red_f = box(3.38, 0.06, 0.18, at=(0.0,  2.70, 0.09))
+_red_b = box(3.38, 0.06, 0.18, at=(0.0, -2.70, 0.09))
+hull_lower = _red_l | add(_red_r) | add(_red_f) | add(_red_b) | m_red()
+
+# 3. Teak timber cargo deck planking (9 longitudinal planks)
+_planks = [
+    box(0.295, 6.48, 0.05, at=(px, 0.0, 0.745)) | bevel("all", 0.006, segs=1)
+    for px in [-1.28, -0.96, -0.64, -0.32, 0.0, 0.32, 0.64, 0.96, 1.28]
+]
+deck_timber = _planks[0] | add(_planks[1:]) | m_teak()
+
+# 4. Perimeter tubular steel guardrails along port, starboard & stern
+_posts_l = [cyl(0.024, 0.80, segs=10, z0=0.84, at=(-1.57, py, 0.0)) for py in [-3.30, -2.20, -1.10, 0.0, 1.10, 2.20, 3.00]]
+_posts_r = [cyl(0.024, 0.80, segs=10, z0=0.84, at=( 1.57, py, 0.0)) for py in [-3.30, -2.20, -1.10, 0.0, 1.10, 2.20, 3.00]]
+_posts_b = [cyl(0.024, 0.80, segs=10, z0=0.84, at=(px, -3.30, 0.0)) for px in [-0.78, 0.0, 0.78]]
+_rail_top_l = cyl(0.026, 6.32, segs=10, axis=y, at=(-1.57, -0.15, 1.63))
+_rail_top_r = cyl(0.026, 6.32, segs=10, axis=y, at=( 1.57, -0.15, 1.63))
+_rail_mid_l = cyl(0.018, 6.30, segs=10, axis=y, at=(-1.57, -0.15, 1.24))
+_rail_mid_r = cyl(0.018, 6.30, segs=10, axis=y, at=( 1.57, -0.15, 1.24))
+_rail_top_b = cyl(0.026, 3.16, segs=10, axis=x, at=(0.0, -3.30, 1.63))
+_rail_mid_b = cyl(0.018, 3.14, segs=10, axis=x, at=(0.0, -3.30, 1.24))
+_caps = [sphere(0.030, segs=10, at=(sx, py, 1.63)) for sx in [-1.57, 1.57] for py in [-3.30, 3.00]]
+guardrails = (
+    add(_posts_l) | add(_posts_r) | add(_posts_b)
+    | add(_rail_top_l) | add(_rail_top_r)
+    | add(_rail_mid_l) | add(_rail_mid_r)
+    | add(_rail_top_b) | add(_rail_mid_b)
+    | add(_caps)
+    | m_iron()
+)
+
+# 5. Hanging heavy rubber tire fenders (4 per side) & bow knee rubber pads
+_tires_l = [
+    torus(0.20, 0.085, segs=12, rings=22) | rot(0, 90, 0) | move(-1.74, ty, 0.44)
+    for ty in [-2.10, -0.70, 0.70, 2.10]
+]
+_tires_r = [
+    torus(0.20, 0.085, segs=12, rings=22) | rot(0, 90, 0) | move( 1.74, ty, 0.44)
+    for ty in [-2.10, -0.70, 0.70, 2.10]
+]
+_knee_pads = [
+    box(0.26, 0.08, 1.06, at=(sx * 0.95, 3.60, 0.90)) | bevel("all", 0.015, segs=1)
+    for sx in [-1, 1]
+]
+fenders_rubber = add(_tires_l) | add(_tires_r) | add(_knee_pads) | m_tire()
+
+# 6. Four corner twin-bitt bollards & deck tie-down pad-eyes
+def make_bitt(bx, by) = (
+    box(0.28, 0.56, 0.05, at=(bx, by, 0.79)) | bevel("all", 0.008, segs=1)
+    | add(cyl(0.075, 0.25, segs=14, z0=0.80, at=(bx, by - 0.14, 0.0)))
+    | add(cyl(0.075, 0.25, segs=14, z0=0.80, at=(bx, by + 0.14, 0.0)))
+    | add(cyl(0.095, 0.035, segs=14, z0=1.04, at=(bx, by - 0.14, 0.0)))
+    | add(cyl(0.095, 0.035, segs=14, z0=1.04, at=(bx, by + 0.14, 0.0)))
+)
+_b_all = (
+    make_bitt(-1.26,  2.72)
+    | add(make_bitt( 1.26,  2.72))
+    | add(make_bitt(-1.26, -2.72))
+    | add(make_bitt( 1.26, -2.72))
+)
+_padeyes = [
+    box(0.10, 0.16, 0.10, at=(sx * 1.10, py, 0.80))
+    for sx in [-1, 1] for py in [-1.40, 0.0, 1.40]
+]
+bollards_hardware = _b_all | add(_padeyes) | m_armor()
+
+assert grounded(bob_pivot, z=0.0)

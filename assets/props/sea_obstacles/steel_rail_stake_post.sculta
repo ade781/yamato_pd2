@@ -1,0 +1,61 @@
+# Angled Steel Railway Rail Stake Post with Tapered Concrete Base Block
+# Grounded at z=0.0, facing +Y (leaning forward toward +Y)
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.49, 0.48, 0.45), metallic=0.02, roughness=0.92)
+def m_rail(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.17, 0.18), metallic=0.82, roughness=0.48)
+def m_rust(g)     = g | mat("rust_steel",         color=(0.31, 0.21, 0.15), metallic=0.58, roughness=0.72)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.28, 0.30, 0.32), metallic=0.74, roughness=0.44)
+
+# 1. Heavy tapered poured-concrete base block (0.90m W x 0.96m D x 0.48m H)
+_block = (
+    cone(0.65, 0.51, 0.48, segs=4, z0=0.0)
+    | rot(0, 0, 45)
+    | scale(1.0, 1.065, 1.0)
+    | bevel("all", 0.025, segs=1)
+)
+
+# Recessed drainage rim collar at concrete base foot
+_pad = box(0.98, 1.04, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.015, segs=1)
+concrete_base = _block | add(_pad) | m_concrete()
+
+# 2. Bolted steel anchor plate & triangular gusset collar seated on concrete top
+_plate = box(0.46, 0.52, 0.04, at=(0.0, 0.02, 0.50)) | bevel("all", 0.008, segs=1)
+_anchor_bolts = [
+    cyl(0.018, 0.06, segs=6, axis=z, at=(bx, by, 0.52))
+    for bx in [-0.16, 0.16]
+    for by in [-0.18, 0.22]
+]
+# Rear tension gusset plates seated flush against the concrete base plate and rail
+_gusset_l = box(0.032, 0.24, 0.34, at=(-0.085, -0.10, 0.68))
+_gusset_r = box(0.032, 0.24, 0.34, at=( 0.085, -0.10, 0.68))
+base_steel = _plate | add(_anchor_bolts) | add(_gusset_l) | add(_gusset_r) | m_armor()
+
+# 3. Heavy angled railroad rail I-profile stake leaning forward toward +Y
+# Base embedded into concrete top at (0, -0.18, 0.38), rising to ~z=2.32
+def rail_profile(len) = (
+    box(0.034, 0.13, len)
+    | add(box(0.155, 0.032, len, at=(0.0, -0.065, 0.0)))
+    | add(box(0.105, 0.052, len, at=(0.0,  0.070, 0.0)))
+)
+_rail_main = rail_profile(2.38) | rot(-32, 0, 0) | move(0.0, 0.44, 1.38)
+
+# Cross-bar anti-hull cutter welded near the upper third
+_cross_bar = box(0.56, 0.055, 0.095) | rot(-32, 0, 0) | move(0.0, 0.80, 1.96)
+steel_rail = _rail_main | add(_cross_bar) | m_rail()
+
+# 4. Weathered rusted chisel tip cap & bolted warning collar band
+_tip_cap = (
+    cone(0.095, 0.006, 0.22, segs=4)
+    | rot(0, 0, 45)
+    | rot(-32, 0, 0)
+    | move(0.0, 1.11, 2.45)
+)
+_collar_band = box(0.19, 0.20, 0.09) | rot(-32, 0, 0) | move(0.0, 0.12, 0.87)
+_collar_bolts = [
+    cyl(0.014, 0.23, segs=6, axis=x) | rot(-32, 0, 0) | move(0.0, 0.12, 0.87)
+]
+rail_rust = _tip_cap | add(_collar_band) | add(_collar_bolts) | m_rust()
+
+assert grounded(concrete_base, z=0.0), "steel rail concrete base must sit on z=0.0"

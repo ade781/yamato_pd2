@@ -1,0 +1,95 @@
+# Beach Water Can Pile — Stacked 20L steel jerrycans & water keg on a wooden timber pallet
+# Grounded at z=0.0, facing +Y
+# Animation nodes: none (static beach supply prop)
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.46, 0.34, 0.20), metallic=0.02, roughness=0.86)
+def m_can_od(g) = g | mat("olive_drab",         color=(0.28, 0.33, 0.24), metallic=0.42, roughness=0.52)
+def m_can_bl(g) = g | mat("kure_naval_grey",    color=(0.30, 0.38, 0.44), metallic=0.46, roughness=0.50)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_rope(g)   = g | mat("wood_timber",        color=(0.60, 0.48, 0.30), metallic=0.0,  roughness=0.92)
+
+# 1. Grounded wooden pallet (1.28m W x 1.08m D, top at z=0.12)
+_runners = [
+    box(0.11, 1.04, 0.09, at=(rx, 0.0, 0.045)) | bevel("all", 0.008, segs=1)
+    for rx in [-0.54, 0.0, 0.54]
+]
+_slats = [
+    box(1.28, 0.14, 0.03, at=(0.0, sy, 0.105)) | bevel("all", 0.005, segs=1)
+    for sy in [-0.44, -0.22, 0.0, 0.22, 0.44]
+]
+pallet_base = _runners[0] | add(_runners[1:]) | add(_slats) | m_timber() | align_z0()
+
+# Reusable WWII 20L Jerrycan (0.17m thick x 0.34m deep x 0.46m tall, bottom at z=0)
+def jerrycan(cx, cy, cz, ang) = (
+    # Main pressed steel body
+    box(0.17, 0.34, 0.46, at=(0.0, 0.0, 0.23)) | bevel("all", 0.022, segs=2)
+    # Recessed/raised X-emboss ribs on sides (rot BEFORE move!)
+    | add(box(0.184, 0.22, 0.024) | rot( 38, 0, 0) | move(0.0, 0.0, 0.23))
+    | add(box(0.184, 0.22, 0.024) | rot(-38, 0, 0) | move(0.0, 0.0, 0.23))
+    # Triple top carry handles
+    | add(box(0.024, 0.20, 0.022, at=(-0.052, -0.02, 0.47)))
+    | add(box(0.024, 0.20, 0.022, at=( 0.000, -0.02, 0.47)))
+    | add(box(0.024, 0.20, 0.022, at=( 0.052, -0.02, 0.47)))
+    # Angled pour spout neck (+Y front top)
+    | add(cyl(0.026, 0.06, segs=12) | rot(-25, 0, 0) | move(0.0, 0.11, 0.465))
+    | rot(0, 0, ang) | move(cx, cy, cz)
+)
+
+# 2. Bottom layer of water jerrycans resting firmly on pallet (z=0.12)
+_bot_od = [
+    jerrycan(-0.46, -0.24, 0.12, 0),
+    jerrycan(-0.26, -0.24, 0.12, 0),
+    jerrycan(-0.06, -0.24, 0.12, 0),
+    jerrycan( 0.14, -0.24, 0.12, 0),
+    jerrycan( 0.34, -0.24, 0.12, 0),
+    jerrycan(-0.46,  0.22, 0.12, 180),
+    jerrycan(-0.26,  0.22, 0.12, 180),
+]
+_bot_bl = [
+    jerrycan(-0.06,  0.22, 0.12, 180),
+    jerrycan( 0.14,  0.22, 0.12, 180),
+    jerrycan( 0.34,  0.22, 0.12, 180),
+]
+
+# 3. Upper stacked layer (z=0.58) — neat partial pyramid for readable silhouette
+_top_bl = [
+    jerrycan(-0.34, -0.04, 0.58, 90),
+    jerrycan(-0.34,  0.18, 0.58, 90),
+]
+_top_od = [
+    jerrycan( 0.12, -0.08, 0.58, -12),
+    jerrycan( 0.34,  0.04, 0.58, 18),
+]
+
+# Horizontal wooden divider board between lower and upper layers (z=0.57..0.59)
+_mid_board = box(0.96, 0.72, 0.022, at=(-0.06, 0.0, 0.58)) | bevel("all", 0.004, segs=1)
+pallet_divider = _mid_board | m_timber()
+
+cans_olive = _bot_od[0] | add(_bot_od[1:]) | add(_top_od) | m_can_od()
+cans_naval = _bot_bl[0] | add(_bot_bl[1:]) | add(_top_bl) | m_can_bl()
+
+# Brass screw caps on top layer spouts for specular highlight
+_caps = [
+    cyl(0.028, 0.022, segs=12, at=(-0.23, -0.04, 1.075)),
+    cyl(0.028, 0.022, segs=12, at=(-0.23,  0.18, 1.075)),
+    cyl(0.028, 0.022, segs=12, at=( 0.10,  0.03, 1.075)),
+    cyl(0.028, 0.022, segs=12, at=( 0.37,  0.14, 1.075)),
+]
+can_caps = _caps[0] | add(_caps[1:]) | m_brass()
+
+# Hemp lashing rope binding the lower row securely to the pallet
+_lash = tube([
+    (-0.58, -0.44, 0.38),
+    ( 0.46, -0.44, 0.38),
+    ( 0.46,  0.42, 0.38),
+    (-0.58,  0.42, 0.38),
+    (-0.58, -0.44, 0.38),
+], r=0.014, segs=8)
+_tie_down = tube([
+    (-0.58, -0.46, 0.12),
+    (-0.58, -0.46, 0.38),
+    (-0.58, -0.44, 0.39),
+], r=0.012, segs=8)
+lashing_rope = _lash | add(_tie_down) | m_rope()

@@ -1,0 +1,89 @@
+# Beach Landing Marker Flag — Tall painted wooden/steel pole with weighted beach base & separate waving flag cloth
+# Grounded at z=0.0, facing +Y
+# Animation node: flag_cloth (separated cloth for wind wave/flutter animation)
+
+units("m")
+
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.80, roughness=0.46)
+def m_timber(g)  = g | mat("wood_timber",        color=(0.42, 0.30, 0.18), metallic=0.02, roughness=0.86)
+def m_canvas(g)  = g | mat("blast_bag_canvas",   color=(0.76, 0.18, 0.14), metallic=0.02, roughness=0.82)
+def m_white(g)   = g | mat("concrete_grey",      color=(0.86, 0.84, 0.78), metallic=0.02, roughness=0.84)
+def m_sandbag(g) = g | mat("blast_bag_canvas",   color=(0.64, 0.56, 0.42), metallic=0.0,  roughness=0.92)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.78, 0.60, 0.22), metallic=0.88, roughness=0.28)
+def m_rope(g)    = g | mat("wood_timber",        color=(0.60, 0.48, 0.30), metallic=0.0,  roughness=0.92)
+
+# 1. Weighted base: octagonal concrete footing + sandbags collar (grounded z=0.0)
+_base_plate = cyl(0.32, 0.08, segs=8, z0=0.0)
+_base_cone  = cyl(0.24, 0.10, segs=8, z0=0.08)
+_collar     = cyl(0.085, 0.18, segs=12, z0=0.18)
+base_concrete = _base_plate | add(_base_cone) | m_white() | align_z0()
+
+# Four sandbags tucked around the base collar
+_sb_list = [
+    box(0.34, 0.18, 0.12) | bevel("all", 0.045, segs=2) | rot(0, 0, ang) | move(cos(ang * pi / 180.0) * 0.20, sin(ang * pi / 180.0) * 0.20, 0.10)
+    for ang in [0, 90, 180, 270]
+]
+base_sandbags = _sb_list[0] | add(_sb_list[1:]) | m_sandbag()
+
+# Steel socket flange & ground stakes (bottoms cleanly at z=0.0)
+_stakes = [
+    cyl(0.018, 0.28, segs=8) | rot(20, 0, 0) | rot(0, 0, ang) | move(cos(ang * pi / 180.0) * 0.36, sin(ang * pi / 180.0) * 0.36, 0.14)
+    for ang in [45, 135, 225, 315]
+]
+_socket_ring = torus(0.09, 0.016, segs=10, rings=16) | move(0.0, 0.0, 0.34)
+socket_iron = _collar | add(_stakes) | add(_socket_ring) | m_iron() | align_z0()
+
+# 2. Main marker pole with painted alternating visibility bands (height 3.15m)
+_pole_core = cyl(0.036, 3.00, segs=16, z0=0.18)
+_band_1 = cyl(0.039, 0.28, segs=16, z0=0.72)
+_band_2 = cyl(0.039, 0.28, segs=16, z0=1.28)
+_band_3 = cyl(0.039, 0.28, segs=16, z0=1.84)
+pole_shaft = _pole_core | m_timber()
+pole_bands = _band_1 | add(_band_2) | add(_band_3) | m_white()
+
+# Wooden marker cross-panel near mid-height (+Y facing beach approach)
+_sign_board = box(0.46, 0.035, 0.24, at=(0.0, 0.055, 1.56)) | bevel("all", 0.008, segs=1)
+_sign_stripe = box(0.38, 0.042, 0.06, at=(0.0, 0.057, 1.56))
+marker_board = _sign_board | m_white()
+marker_stripe = _sign_stripe | m_canvas()
+
+# Brass finial ball, ferrule rings, and flag halyard rope
+_finial_neck = cyl(0.046, 0.06, segs=14, z0=3.14)
+_finial_ball = sphere(0.068, segs=16, at=(0.0, 0.0, 3.25))
+_ring_top = torus(0.045, 0.010, segs=8, rings=14) | move(0.0, 0.0, 3.06)
+_ring_bot = torus(0.045, 0.010, segs=8, rings=14) | move(0.0, 0.0, 2.34)
+_cleat = box(0.024, 0.075, 0.14, at=(0.0, 0.055, 1.12)) | bevel("all", 0.006, segs=1)
+pole_brass = _finial_neck | add(_finial_ball) | add(_ring_top) | add(_ring_bot) | add(_cleat) | m_brass()
+
+# Halyard rope running along +Y side from cleat to top ring
+_halyard = tube([
+    (0.0, 0.048, 1.12),
+    (0.0, 0.056, 1.90),
+    (0.0, 0.052, 2.68),
+    (0.0, 0.048, 3.06),
+], r=0.008, segs=8)
+# Guy ropes from upper ring to base stakes
+_guys = [
+    tube([
+        (cos(ang * pi / 180.0) * 0.042, sin(ang * pi / 180.0) * 0.042, 1.96),
+        (cos(ang * pi / 180.0) * 0.22, sin(ang * pi / 180.0) * 0.22, 1.05),
+        (cos(ang * pi / 180.0) * 0.36, sin(ang * pi / 180.0) * 0.36, 0.22),
+    ], r=0.007, segs=6)
+    for ang in [45, 135, 225, 315]
+]
+rigging_rope = _halyard | add(_guys) | m_rope()
+
+# 3. Separate Animation Node: flag_cloth (waving landing marker pennant, pointing -Y downwind)
+_flag_main = extrude2d([
+    (0.0,   0.00),
+    (0.98,  0.14),
+    (0.84,  0.34),
+    (0.98,  0.54),
+    (0.0,   0.68),
+], -0.016, 0.016) | rot(90, 0, -90) | move(0.0, -0.036, 2.36)
+
+# Subtle wind-wave ribs along flag body for silhouette richness
+_wave_1 = box(0.042, 0.18, 0.60, at=( 0.014, -0.24, 2.70)) | bevel("all", 0.016, segs=2)
+_wave_2 = box(0.042, 0.18, 0.56, at=(-0.014, -0.50, 2.70)) | bevel("all", 0.016, segs=2)
+_wave_3 = box(0.038, 0.16, 0.46, at=( 0.012, -0.74, 2.70)) | bevel("all", 0.014, segs=2)
+flag_cloth = _flag_main | add(_wave_1) | add(_wave_2) | add(_wave_3) | m_canvas()

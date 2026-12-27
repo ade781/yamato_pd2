@@ -1,0 +1,59 @@
+# Row of Concrete Anti-Tank Dragon's Teeth Pyramids on Reinforced Foundation
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_base(g)     = g | mat("concrete_dark",      color=(0.40, 0.39, 0.36), metallic=0.02, roughness=0.95)
+def m_rebar(g)    = g | mat("forged_anchor_iron", color=(0.24, 0.19, 0.16), metallic=0.68, roughness=0.68)
+
+# 1. Continuous reinforced concrete foundation slab (5.40m W x 1.70m D x 0.28m H)
+_slab_main = box(5.40, 1.70, 0.28, at=(0.0, 0.0, 0.14)) | bevel("all", 0.03, segs=1)
+_slab_lip_f = box(5.26, 0.18, 0.10, at=(0.0,  0.80, 0.05))
+_slab_lip_b = box(5.26, 0.18, 0.10, at=(0.0, -0.80, 0.05))
+# Subtle expansion joint ribs across the foundation deck
+_joints = [
+    box(0.05, 1.56, 0.04, at=(jx, 0.0, 0.275))
+    for jx in [-1.35, 0.0, 1.35]
+]
+foundation_slab = _slab_main | add(_slab_lip_f) | add(_slab_lip_b) | add(_joints) | m_base()
+
+# 2. Truncated concrete pyramid tooth builder (base sits at z=0.25)
+def dragon_tooth(w_bot, d_bot, w_top, d_top, h) = (
+    cone(w_bot * 0.7071, w_top * 0.7071, h, segs=4, z0=0.0)
+    | rot(0, 0, 45)
+    | scale(1.0, d_bot / w_bot, 1.0)
+    | bevel("all", 0.028, segs=1)
+)
+
+# Row of 4 tall concrete pyramids with slight natural height variation
+_t1 = dragon_tooth(1.06, 1.18, 0.28, 0.30, 1.24) | move(-2.025, 0.00, 0.25)
+_t2 = dragon_tooth(1.08, 1.20, 0.28, 0.32, 1.34) | move(-0.675, 0.04, 0.25)
+_t3 = dragon_tooth(1.06, 1.18, 0.30, 0.30, 1.28) | move( 0.675, -0.03, 0.25)
+_t4 = dragon_tooth(1.04, 1.16, 0.26, 0.28, 1.18) | move( 2.025, 0.02, 0.25)
+
+# Low concrete buttress curbs tying neighboring teeth at the base
+_curbs = [
+    box(0.32, 0.56, 0.16, at=(cx, 0.0, 0.33)) | bevel("all", 0.015, segs=1)
+    for cx in [-1.35, 0.0, 1.35]
+]
+concrete_teeth = _t1 | add(_t2) | add(_t3) | add(_t4) | add(_curbs) | m_concrete()
+
+# 3. Exposed iron lifting eyes & rebar stubs embedded at pyramid tops
+_hooks = [
+    torus(0.055, 0.014, segs=12, rings=8) | rot(90, 0, 0) | move(tx, ty, 0.25 + th + 0.03)
+    for tx, ty, th in [
+        (-2.025,  0.00, 1.24),
+        (-0.675,  0.04, 1.34),
+        ( 0.675, -0.03, 1.28),
+        ( 2.025,  0.02, 1.18)
+    ]
+]
+# Steel anchor rebar rods protruding slightly from front slab apron
+_rebar_pins = [
+    cyl(0.016, 0.18, segs=6, axis=z, at=(rx, 0.72, 0.28))
+    for rx in [-2.35, -1.35, 0.0, 1.35, 2.35]
+]
+iron_hardware = add(_hooks) | add(_rebar_pins) | m_rebar()
+
+assert grounded(foundation_slab, z=0.0), "dragon teeth foundation slab must sit on z=0.0"

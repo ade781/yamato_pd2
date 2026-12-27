@@ -1,0 +1,51 @@
+# Anti-Boat Boom Float with Steel Frame, Spikes & Mooring Chains (~2.50m L x 1.56m W x 1.08m H)
+# Grounded at z=0.0, +Y front, animation node: bob_pivot
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.39, 0.42, 0.45), metallic=0.62, roughness=0.48)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.45, 0.16, 0.13), metallic=0.18, roughness=0.68)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.52)
+def m_boot(g) = g | mat("boot_topping_dark", color=(0.14, 0.15, 0.16), metallic=0.22, roughness=0.72)
+
+# Lower twin submerged pontoon drums (grounded at z=0.0)
+_drum_l = cyl(0.32, 2.00, segs=22, axis=y) | move(-0.46, 0.0, 0.32)
+_drum_r = cyl(0.32, 2.00, segs=22, axis=y) | move(0.46, 0.0, 0.32)
+_cap_lf = sphere(0.32, segs=18) | scale(1.0, 0.55, 1.0) | move(-0.46, 1.00, 0.32)
+_cap_lb = sphere(0.32, segs=18) | scale(1.0, 0.55, 1.0) | move(-0.46, -1.00, 0.32)
+_cap_rf = sphere(0.32, segs=18) | scale(1.0, 0.55, 1.0) | move(0.46, 1.00, 0.32)
+_cap_rb = sphere(0.32, segs=18) | scale(1.0, 0.55, 1.0) | move(0.46, -1.00, 0.32)
+_pontoons = _drum_l | add(_drum_r) | add(_cap_lf) | add(_cap_lb) | add(_cap_rf) | add(_cap_rb) | m_oxide()
+
+# Upper steel collar bands around each pontoon
+_bands = (
+    [torus(0.33, 0.025, segs=10, rings=24) | rot(90, 0, 0) | move(-0.46, by, 0.32) for by in [-0.72, 0.0, 0.72]]
+    + [torus(0.33, 0.025, segs=10, rings=24) | rot(90, 0, 0) | move(0.46, by, 0.32) for by in [-0.72, 0.0, 0.72]]
+)
+_band_mesh = add(_bands) | m_boot()
+
+# Welded steel deck chassis & cross beams
+_cross = [box(1.48, 0.14, 0.10, at=(0.0, cy, 0.66)) | bevel("all", 0.015, segs=1) for cy in [-0.74, 0.0, 0.74]]
+_rail_l = box(0.11, 1.96, 0.11, at=(-0.64, 0.0, 0.70)) | bevel("all", 0.015, segs=1)
+_rail_r = box(0.11, 1.96, 0.11, at=(0.64, 0.0, 0.70)) | bevel("all", 0.015, segs=1)
+_spine = box(0.16, 2.28, 0.12, at=(0.0, 0.0, 0.69)) | bevel("all", 0.015, segs=1)
+_frame_deck = add(_cross) | add(_rail_l) | add(_rail_r) | add(_spine) | m_grey()
+
+# Anti-boarding steel spikes / shark-tooth rack along centerline (rotate at origin before moving)
+_spikes = [
+    cone(0.056, 0.010, 0.36, segs=8, z0=0.0) | rot(-10 if i % 2 == 0 else 10, 0, 0) | move(0.0, -0.76 + i * 0.38, 0.72)
+    for i in range(5)
+]
+_spike_bar = add(_spikes)
+
+# Front & rear towing mooring shackles and heavy chain links
+_lug_f = torus(0.085, 0.024, segs=10, rings=18) | rot(0, 90, 0) | move(0.0, 1.18, 0.69)
+_lug_b = torus(0.085, 0.024, segs=10, rings=18) | rot(0, 90, 0) | move(0.0, -1.18, 0.69)
+_chain_f1 = torus(0.075, 0.020, segs=10, rings=16) | rot(90, 0, 0) | move(0.0, 1.30, 0.60)
+_chain_f2 = torus(0.075, 0.020, segs=10, rings=16) | rot(0, 90, 0) | move(0.0, 1.36, 0.48)
+_chain_b1 = torus(0.075, 0.020, segs=10, rings=16) | rot(90, 0, 0) | move(0.0, -1.30, 0.60)
+_chain_b2 = torus(0.075, 0.020, segs=10, rings=16) | rot(0, 90, 0) | move(0.0, -1.36, 0.48)
+_iron_fittings = _spike_bar | add(_lug_f) | add(_lug_b) | add(_chain_f1) | add(_chain_f2) | add(_chain_b1) | add(_chain_b2) | m_iron()
+
+# Separate animated bobbing node group
+bob_pivot = _pontoons | add(_band_mesh) | add(_frame_deck) | add(_iron_fittings) | align_z0()

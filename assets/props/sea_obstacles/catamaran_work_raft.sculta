@@ -1,0 +1,102 @@
+# ==============================================================================
+# Twin-Hull Catamaran Work Raft with Safety Rail & Deck Gear
+# ~4.6m long (+Y) x 2.8m wide x 1.56m tall | Z-up, +Y forward, grounded z=0.0
+# Animation node: bob_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.32, roughness=0.58)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.35, roughness=0.62)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.62, 0.16, 0.13), metallic=0.22, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.33), metallic=0.70, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.44)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.48, 0.36, 0.22), metallic=0.0,  roughness=0.84)
+def m_timber(g) = g | mat("wood_timber",        color=(0.35, 0.24, 0.14), metallic=0.0,  roughness=0.88)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.64, 0.58, 0.45), metallic=0.0,  roughness=0.92)
+
+# 1. Twin pontoon hulls centered at x = -0.96, +0.96 (z=0.0 -> 0.54m)
+_pontoons_bot = [
+    box(0.68, 4.10, 0.24, at=(hx, 0.0, 0.12)) | bevel("all", 0.04, segs=1)
+    for hx in [-0.96, 0.96]
+]
+_pontoons_top = [
+    box(0.74, 4.30, 0.28, at=(hx, 0.0, 0.38)) | bevel("all", 0.03, segs=1)
+    for hx in [-0.96, 0.96]
+]
+_pontoon_bows = [
+    box(0.68, 0.42, 0.38) | rot(32, 0, 0) | move(hx, 2.22, 0.34)
+    for hx in [-0.96, 0.96]
+]
+_pontoon_sterns = [
+    box(0.68, 0.36, 0.38) | rot(-28, 0, 0) | move(hx, -2.20, 0.34)
+    for hx in [-0.96, 0.96]
+]
+_rub_rails = [
+    box(0.08, 3.90, 0.10, at=(rx, 0.0, 0.40))
+    for rx in [-1.35, 1.35]
+]
+_hulls_lower = add(_pontoons_bot) | m_red()
+_hulls_upper = add(_pontoons_top) | add(_pontoon_bows) | add(_pontoon_sterns) | m_grey()
+_rub_mesh    = add(_rub_rails) | m_dark()
+
+# 2. Steel cross-beams connecting the twin hulls
+_beams = [
+    box(2.58, 0.16, 0.14, at=(0.0, by, 0.52))
+    for by in [-1.72, -0.86, 0.0, 0.86, 1.72]
+]
+_beams_mesh = add(_beams) | m_iron()
+
+# 3. Teak timber work deck planks
+_planks = [
+    box(0.24, 3.88, 0.07, at=(-1.12 + i * 0.28, 0.0, 0.62))
+    for i in range(9)
+]
+_deck_mesh = add(_planks) | m_teak()
+
+# 4. Tubular perimeter safety guardrail (open bow boarding gap)
+_post_coords = [
+    (-1.22, -1.84), (-1.22, -0.62), (-1.22, 0.62), (-1.22, 1.84),
+    ( 1.22, -1.84), ( 1.22, -0.62), ( 1.22, 0.62), ( 1.22, 1.84),
+    (-0.42, -1.84), ( 0.42, -1.84),
+]
+_posts = [
+    cyl(0.026, 0.90, segs=10, z0=0.64, at=(px, py, 0.0))
+    for (px, py) in _post_coords
+]
+_rail_l_top = cyl(0.026, 3.72, segs=10) | rot(90, 0, 0) | move(-1.22, 0.0, 1.52)
+_rail_l_mid = cyl(0.022, 3.72, segs=10) | rot(90, 0, 0) | move(-1.22, 0.0, 1.08)
+_rail_r_top = cyl(0.026, 3.72, segs=10) | rot(90, 0, 0) | move( 1.22, 0.0, 1.52)
+_rail_r_mid = cyl(0.022, 3.72, segs=10) | rot(90, 0, 0) | move( 1.22, 0.0, 1.08)
+_rail_b_top = cyl(0.026, 2.48, segs=10) | rot(0, 90, 0) | move(0.0, -1.84, 1.52)
+_rail_b_mid = cyl(0.022, 2.48, segs=10) | rot(0, 90, 0) | move(0.0, -1.84, 1.08)
+_rails_mesh = (
+    add(_posts)
+    | add(_rail_l_top) | add(_rail_l_mid)
+    | add(_rail_r_top) | add(_rail_r_mid)
+    | add(_rail_b_top) | add(_rail_b_mid)
+    | m_steel()
+)
+
+# 5. Deck gear: corner bollards, tool chest, coiled rope, life ring
+_bollards = [
+    cyl(0.055, 0.24, segs=10, z0=0.64, at=(bx, by, 0.0))
+    for bx in [-1.14, 1.14] for by in [-1.72, 1.72]
+]
+_bollards_mesh = add(_bollards) | m_iron()
+
+_chest     = box(0.92, 0.48, 0.44, at=(-0.56, -1.26, 0.87)) | bevel("all", 0.02, segs=1) | m_timber()
+_chest_lid = box(0.96, 0.52, 0.06, at=(-0.56, -1.26, 1.10)) | bevel("all", 0.015, segs=1) | m_timber()
+_rope_coil = torus(0.24, 0.055, segs=10, rings=22) | move(0.66, -1.16, 0.71) | m_canvas()
+_rope_top  = torus(0.18, 0.048, segs=10, rings=20) | move(0.66, -1.16, 0.77) | m_canvas()
+_lifebuoy  = torus(0.26, 0.058, segs=12, rings=24) | rot(0, 90, 0) | move(1.28, 0.20, 1.16) | m_red()
+
+# Complete catamaran raft unified under bob_pivot (grounded strictly at z=0.0)
+bob_pivot = (
+    _hulls_lower | add(_hulls_upper) | add(_rub_mesh)
+    | add(_beams_mesh) | add(_deck_mesh) | add(_rails_mesh)
+    | add(_bollards_mesh) | add(_chest) | add(_chest_lid)
+    | add(_rope_coil) | add(_rope_top) | add(_lifebuoy)
+    | align_z0()
+)

@@ -1,0 +1,97 @@
+# Heavy Cylindrical Steel Anchorage Mooring Buoy
+# Large riveted dark-grey & red naval mooring drum with thick rubber fender ring,
+# top recessed hawse ring, forged mooring shackle bail, and bottom anchor lugs.
+# Grounded at z=0.0. Animated node: `bob_pivot`.
+
+units("m")
+
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.66, 0.15, 0.12), metallic=0.28, roughness=0.50)
+def m_grey(g)   = g | mat("armor_belt_grey",    color=(0.30, 0.32, 0.34), metallic=0.58, roughness=0.50)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.13), metallic=0.35, roughness=0.72)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.44)
+def m_white(g)  = g | mat("channel_band_white", color=(0.86, 0.85, 0.80), metallic=0.10, roughness=0.54)
+def m_timber(g) = g | mat("wood_timber",        color=(0.34, 0.24, 0.16), metallic=0.0,  roughness=0.88)
+
+# 1. Grounded storage cradle sleepers at z=0.0
+_skids = [
+    box(3.10, 0.28, 0.20, at=(0.0, y_s, 0.10))
+    for y_s in [-0.72, 0.72]
+]
+_cross_ties = [
+    box(0.26, 1.72, 0.18, at=(x_t, 0.0, 0.09))
+    for x_t in [-1.15, 0.0, 1.15]
+]
+cradle_timber = add(_skids) | add(_cross_ties) | m_timber() | align_z0()
+
+# 2. Animated `bob_pivot`: Heavy cylindrical horizontal-axis steel drum buoy
+_drum_prof = [
+    (0.00, -1.28),
+    (0.35, -1.28),
+    (0.68, -1.22),
+    (0.84, -1.10),
+    (0.90, -0.96),
+    (0.90,  0.96),
+    (0.84,  1.10),
+    (0.68,  1.22),
+    (0.35,  1.28),
+    (0.00,  1.28),
+]
+_drum_body = revolve(_drum_prof, segs=36) | rot(0, 90, 0) | move(0.0, 0.0, 1.08)
+# Upper hatch/hawse collar
+_top_collar = cyl(0.26, 0.12, segs=20, z0=1.94, at=(0.0, 0.0, 0.0))
+bob_pivot = _drum_body | add(_top_collar) | m_red()
+
+# Heavy grey stiffening girth bands around the drum
+_bands = [
+    pipe(0.928, 0.892, 0.16, segs=36) | rot(0, 90, 0) | move(x_b, 0.0, 1.08)
+    for x_b in [-0.66, 0.0, 0.66]
+]
+stiffening_bands = add(_bands) | m_grey()
+
+# White warning stripe rings near ends
+_white_bands = [
+    pipe(0.916, 0.895, 0.14, segs=36) | rot(0, 90, 0) | move(x_w, 0.0, 1.08)
+    for x_w in [-0.90, 0.90]
+]
+marker_stripes = add(_white_bands) | m_white()
+
+# Thick rubber/dark-steel bumper fender hoops
+_fenders = [
+    torus(0.92, 0.068, segs=36, rings=12) | rot(0, 90, 0) | move(x_f, 0.0, 1.08)
+    for x_f in [-0.36, 0.36]
+]
+bumper_fenders = add(_fenders) | m_dark()
+
+# Forged end mooring spindles, heavy shackles, and top lifting bail
+_spindles = [
+    cyl(0.11, 0.30, segs=18, axis=x, at=(x_s, 0.0, 1.08))
+    for x_s in [-1.36, 1.36]
+]
+_end_rings = [
+    torus(0.16, 0.038, segs=12, rings=24) | rot(0, 0, 90) | move(x_r, 0.0, 1.08)
+    for x_r in [-1.52, 1.52]
+]
+_top_bail = torus(0.18, 0.035, segs=12, rings=24) | rot(90, 0, 0) | move(0.0, 0.0, 2.16)
+_top_lugs = [
+    box(0.08, 0.08, 0.16, at=(x_l, 0.0, 2.04))
+    for x_l in [-0.17, 0.17]
+]
+_drain_plugs = [
+    cyl(0.045, 0.06, segs=12, axis=x, at=(x_p, 0.0, 1.55))
+    for x_p in [-1.24, 1.24]
+]
+iron_hardware = (
+    add(_spindles) | add(_end_rings)
+    | add(_top_bail) | add(_top_lugs) | add(_drain_plugs)
+    | m_iron()
+)
+
+# Side timber rub battens anchored to cradle against rolling
+_chocks = [
+    box(0.28, 0.24, 0.28, at=(x_c, y_c, 0.30))
+    for x_c in [-0.66, 0.66]
+    for y_c in [-0.68, 0.68]
+]
+chock_blocks = add(_chocks) | m_timber()
+
+assert grounded(cradle_timber, z=0.0), "cradle_timber must sit on z=0.0"

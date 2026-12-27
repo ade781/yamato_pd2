@@ -1,0 +1,180 @@
+# Small Timber Framed Coastal Warning Bell Tower
+# Grounded at z = 0.0, Z-up, +Y forward
+# Dimensions: ~2.6m x 2.6m base, ~5.6m tall
+
+units("m")
+
+def m_timber(g)    = g | mat("wood_timber",         color=(0.37, 0.25, 0.16), metallic=0.03, roughness=0.84)
+def m_dark_wood(g) = g | mat("teak_deck_wood",      color=(0.24, 0.16, 0.10), metallic=0.04, roughness=0.78)
+def m_copper(g)    = g | mat("weathered_copper",    color=(0.26, 0.44, 0.37), metallic=0.42, roughness=0.52)
+def m_iron(g)      = g | mat("forged_anchor_iron",  color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)     = g | mat("naval_brass",         color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.25)
+def m_concrete(g)  = g | mat("concrete_grey",       color=(0.50, 0.51, 0.49), metallic=0.02, roughness=0.90)
+def m_rope(g)      = g | mat("manila_hawser_rope",  color=(0.64, 0.52, 0.34), metallic=0.02, roughness=0.92)
+
+# 1. Four concrete corner footings grounded at z = 0.0 (height 0.34m)
+_footings = [
+    box(0.56, 0.56, 0.34, at=(sx * 0.98, sy * 0.98, 0.17)) | bevel("all", 0.03, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_pad_center = box(2.34, 2.34, 0.12, at=(0.0, 0.0, 0.06)) | bevel("all", 0.02, segs=1)
+foundation = add(_footings) | add(_pad_center) | m_concrete()
+
+# 2. Tapered 4-post heavy timber frame (z = 0.32 -> 3.45m)
+# Posts taper from (0.98, 0.98) at z=0.32 to (0.68, 0.68) at z=3.45 (tilt ~5.4 deg per axis)
+_posts = [
+    box(0.18, 0.18, 3.22)
+    | rot(sy * 5.4, -sx * 5.4, 0)
+    | move(sx * 0.83, sy * 0.83, 1.88)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Lower sill beams (z = 0.38m)
+_sills = [
+    box(2.04, 0.16, 0.16, at=(0.0, sy * 0.96, 0.40))
+    for sy in [-1, 1]
+] + [
+    box(0.16, 2.04, 0.16, at=(sx * 0.96, 0.0, 0.40))
+    for sx in [-1, 1]
+]
+
+# Mid horizontal girts (z = 1.85m)
+_mids = [
+    box(1.72, 0.14, 0.14, at=(0.0, sy * 0.83, 1.85))
+    for sy in [-1, 1]
+] + [
+    box(0.14, 1.72, 0.14, at=(sx * 0.83, 0.0, 1.85))
+    for sx in [-1, 1]
+]
+
+# Diagonal X-bracing on lower bay (z = 0.40 -> 1.85m) on 3 sides (open front +Y for access)
+_x_lower = [
+    box(0.10, 0.08, 2.12) | rot(0,  46, 0) | rot(5.4, 0, 0) | move(0.0, -0.895, 1.125),
+    box(0.10, 0.08, 2.12) | rot(0, -46, 0) | rot(5.4, 0, 0) | move(0.0, -0.895, 1.125),
+] + [
+    box(0.08, 0.10, 2.12) | rot( 46, 0, 0) | rot(0, -sx * 5.4, 0) | move(sx * 0.895, 0.0, 1.125)
+    for sx in [-1, 1]
+] + [
+    box(0.08, 0.10, 2.12) | rot(-46, 0, 0) | rot(0, -sx * 5.4, 0) | move(sx * 0.895, 0.0, 1.125)
+    for sx in [-1, 1]
+]
+
+# Diagonal X-bracing on upper bay (z = 1.85 -> 3.35m) on all 4 sides
+_x_upper = [
+    box(0.09, 0.075, 1.98) | rot(0,  44, 0) | rot(-sy * 5.4, 0, 0) | move(0.0, sy * 0.755, 2.60)
+    for sy in [-1, 1]
+] + [
+    box(0.09, 0.075, 1.98) | rot(0, -44, 0) | rot(-sy * 5.4, 0, 0) | move(0.0, sy * 0.755, 2.60)
+    for sy in [-1, 1]
+] + [
+    box(0.075, 0.09, 1.98) | rot( 44, 0, 0) | rot(0, -sx * 5.4, 0) | move(sx * 0.755, 0.0, 2.60)
+    for sx in [-1, 1]
+] + [
+    box(0.075, 0.09, 1.98) | rot(-44, 0, 0) | rot(0, -sx * 5.4, 0) | move(sx * 0.755, 0.0, 2.60)
+    for sx in [-1, 1]
+]
+
+# Upper belfry corner posts (z = 3.45 -> 4.68m)
+_belfry_posts = [
+    box(0.14, 0.14, 1.28, at=(sx * 0.66, sy * 0.66, 4.08))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Top plate beams under roof
+_top_plates = [
+    box(1.56, 0.16, 0.16, at=(0.0, sy * 0.66, 4.68))
+    for sy in [-1, 1]
+] + [
+    box(0.16, 1.56, 0.16, at=(sx * 0.66, 0.0, 4.68))
+    for sx in [-1, 1]
+]
+
+# Timber access ladder on +Y face (leaning slightly inward)
+_lad_rails = [
+    box(0.055, 0.09, 3.42) | rot(5.5, 0, 0) | move(sx * 0.24, 0.84, 1.82)
+    for sx in [-1, 1]
+]
+_lad_rungs = [
+    box(0.50, 0.045, 0.045, at=(0.0, 0.99 - i * 0.030, 0.38 + i * 0.31))
+    for i in range(10)
+]
+
+timber_frame = (
+    add(_posts) | add(_sills) | add(_mids)
+    | add(_x_lower) | add(_x_upper)
+    | add(_belfry_posts) | add(_top_plates)
+    | add(_lad_rails) | add(_lad_rungs)
+    | m_timber()
+)
+
+# 3. Belfry platform deck & waist balustrade railings (z = 3.38 -> 3.92m)
+_deck = box(1.76, 1.76, 0.12, at=(0.0, 0.0, 3.42)) | bevel("all", 0.015, segs=1)
+_deck_edge = [
+    box(1.82, 0.08, 0.14, at=(0.0, sy * 0.86, 3.44)) for sy in [-1, 1]
+] + [
+    box(0.08, 1.82, 0.14, at=(sx * 0.86, 0.0, 3.44)) for sx in [-1, 1]
+]
+_rails_top = [
+    box(1.42, 0.07, 0.07, at=(0.0, sy * 0.66, 3.96)) for sy in [-1, 1]
+] + [
+    box(0.07, 1.42, 0.07, at=(sx * 0.66, 0.0, 3.96)) for sx in [-1, 1]
+]
+_balusters = [
+    box(0.045, 0.045, 0.48, at=(x, sy * 0.66, 3.72))
+    for sy in [-1, 1] for x in [-0.36, 0.0, 0.36]
+] + [
+    box(0.045, 0.045, 0.48, at=(sx * 0.66, y, 3.72))
+    for sx in [-1, 1] for y in [-0.36, 0.0, 0.36]
+]
+belfry_deck = _deck | add(_deck_edge) | add(_rails_top) | add(_balusters) | m_dark_wood()
+
+# 4. Pyramidal weathered copper belfry roof & spire finial (z = 4.72 -> 6.08m)
+_roof_base = box(1.94, 1.94, 0.10, at=(0.0, 0.0, 4.77)) | bevel("all", 0.015, segs=1)
+_roof_pyr = cone(1.34, 0.06, 0.88, segs=4, z0=4.80) | rot(0, 0, 45)
+_roof_cap = cyl(0.11, 0.08, segs=16, z0=5.64)
+_spire = cyl(0.022, 0.42, segs=10, z0=5.70)
+_finial_ball = sphere(0.065, segs=14, at=(0.0, 0.0, 6.02))
+copper_roof = _roof_base | add(_roof_pyr) | add(_roof_cap) | add(_spire) | add(_finial_ball) | m_copper()
+
+# 5. Iron base straps, bell yoke, cross-beam & hanging hardware
+_post_shoes = [
+    box(0.24, 0.24, 0.22, at=(sx * 0.96, sy * 0.96, 0.42))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_yoke_beam = box(1.36, 0.10, 0.10, at=(0.0, 0.0, 4.38))
+_yoke_drop = [
+    box(0.055, 0.09, 0.24, at=(sx * 0.19, 0.0, 4.26)) for sx in [-1, 1]
+]
+_bell_axle = cyl(0.032, 0.56, segs=12, axis=x, at=(0.0, 0.0, 4.18))
+_pull_lever = tube([(0.0, 0.0, 4.18), (0.0, 0.34, 4.12)], r=0.020, segs=8)
+iron_hardware = add(_post_shoes) | add(_yoke_beam) | add(_yoke_drop) | add(_bell_axle) | add(_pull_lever) | m_iron()
+
+# 6. Cast naval brass coastal warning bell & clapper
+_bell_prof = [
+    (0.00, 4.22),
+    (0.10, 4.21),
+    (0.17, 4.15),
+    (0.20, 4.02),
+    (0.23, 3.88),
+    (0.31, 3.74),
+    (0.36, 3.66),
+    (0.33, 3.64),
+    (0.28, 3.73),
+    (0.19, 3.90),
+    (0.14, 4.10),
+    (0.00, 4.10),
+]
+_clapper_rod = cyl(0.016, 0.48, segs=10, z0=3.62)
+_clapper_ball = sphere(0.056, segs=14, at=(0.0, 0.0, 3.58))
+brass_bell = revolve(_bell_prof, segs=28) | add(_clapper_rod) | add(_clapper_ball) | smooth(42) | m_brass()
+
+# 7. Pull rope hanging from bell lever down through belfry deck
+_rope = tube([
+    (0.0, 0.34, 4.12),
+    (0.02, 0.36, 3.20),
+    (0.01, 0.35, 2.20),
+    (0.03, 0.34, 1.42),
+], r=0.018, segs=8)
+_rope_knot = sphere(0.042, segs=12, at=(0.03, 0.34, 1.40))
+bell_rope = _rope | add(_rope_knot) | m_rope()
+
+assert grounded(foundation, z=0.0), "foundation must sit on z=0.0"

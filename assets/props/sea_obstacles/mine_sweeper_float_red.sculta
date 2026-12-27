@@ -1,0 +1,99 @@
+# Red Torpedo-Shaped Minesweeper Float (Oropesa Paravane Float)
+# Streamlined red float with white visibility stripe, nose towing bridle & tail fins
+# Grounded on deck/dock chock cradle at z=0.0, Z-up, +Y forward
+# Animated node: bob_pivot (floating red torpedo body + fins + bridle)
+
+units("m")
+
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.74, 0.14, 0.12), metallic=0.22, roughness=0.40)
+def m_white(g)  = g | mat("float_stripe_white", color=(0.90, 0.90, 0.88), metallic=0.08, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.14, 0.15), metallic=0.68, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.24)
+def m_timber(g) = g | mat("wood_timber",        color=(0.35, 0.25, 0.16), metallic=0.0,  roughness=0.86)
+
+# 1. Grounded timber deck/dock cradle chocks (z=0.0 -> 0.42m)
+_cradle_skids = [
+    box(0.09, 1.48, 0.08) | bevel("all", 0.008) | move(sx * 0.28, 0.0, 0.04)
+    for sx in [-1, 1]
+]
+_cradle_cross = [
+    box(0.68, 0.12, 0.12) | bevel("all", 0.008) | move(0.0, y, 0.12)
+    for y in [-0.46, 0.46]
+]
+_cradle_saddles = [
+    box(0.14, 0.11, 0.24) | rot(0, sx * 28, 0) | move(sx * 0.24, y, 0.22)
+    for sx in [-1, 1] for y in [-0.46, 0.46]
+]
+cradle_stand = (
+    add(_cradle_skids) | add(_cradle_cross) | add(_cradle_saddles)
+    | align_z0()
+    | m_timber()
+)
+
+# 2. Animated torpedo float body (bob_pivot), centerline at z=0.48m, nose at +Y
+_zc = 0.48
+_torp_prof = [
+    (0.00, -1.24),
+    (0.04, -1.22),
+    (0.09, -1.10),
+    (0.18, -0.86),
+    (0.26, -0.52),
+    (0.28, -0.18),
+    (0.28,  0.48),
+    (0.26,  0.72),
+    (0.20,  0.94),
+    (0.11,  1.10),
+    (0.04,  1.18),
+    (0.00,  1.20),
+]
+_hull = revolve(_torp_prof, segs=36) | rot(-90, 0, 0) | move(0.0, 0.0, _zc) | smooth(44)
+_v_fin_top = box(0.024, 0.36, 0.34) | bevel("all", 0.006) | move(0.0, -0.88, _zc + 0.26)
+_v_fin_bot = box(0.024, 0.34, 0.24) | bevel("all", 0.006) | move(0.0, -0.88, _zc - 0.20)
+_h_fin_l   = box(0.42, 0.34, 0.024) | bevel("all", 0.006) | move(-0.30, -0.88, _zc)
+_h_fin_r   = box(0.42, 0.34, 0.024) | bevel("all", 0.006) | move( 0.30, -0.88, _zc)
+_endplate_l = box(0.022, 0.30, 0.18) | move(-0.50, -0.90, _zc)
+_endplate_r = box(0.022, 0.30, 0.18) | move( 0.50, -0.90, _zc)
+
+bob_pivot = (
+    _hull
+    | add(_v_fin_top) | add(_v_fin_bot)
+    | add(_h_fin_l) | add(_h_fin_r)
+    | add(_endplate_l) | add(_endplate_r)
+    | m_red()
+)
+
+# 3. High-visibility white recognition bands
+float_stripe = (
+    (pipe(0.285, 0.265, 0.14, segs=36) | rot(-90, 0, 0) | move(0.0, 0.32, _zc))
+    | add(pipe(0.285, 0.265, 0.08, segs=36) | rot(-90, 0, 0) | move(0.0, -0.18, _zc))
+    | smooth(40) | m_white()
+)
+
+# 4. Dark steel stiffener bands, riveted seam & bottom keel vane
+_band_f = pipe(0.292, 0.270, 0.042, segs=36) | rot(-90, 0, 0) | move(0.0,  0.54, _zc)
+_band_r = pipe(0.292, 0.270, 0.042, segs=36) | rot(-90, 0, 0) | move(0.0, -0.34, _zc)
+_keel_bar = box(0.032, 0.72, 0.12) | move(0.0, 0.08, _zc - 0.28)
+_tail_cap = cyl(0.048, 0.09, segs=16) | rot(-90, 0, 0) | move(0.0, -1.22, _zc)
+float_trim = _band_f | add(_band_r) | add(_keel_bar) | add(_tail_cap) | m_dark()
+
+# 5. Forward steel towing bridle yoke & lifting rings
+_nose_collar = pipe(0.145, 0.095, 0.052, segs=20) | rot(-90, 0, 0) | move(0.0, 1.04, _zc)
+_bridle_arms = [
+    box(0.028, 0.34, 0.042) | rot(0, 0, -sx * 18) | move(sx * 0.135, 1.18, _zc)
+    for sx in [-1, 1]
+]
+_tow_bar = box(0.38, 0.040, 0.044) | move(0.0, 1.32, _zc)
+_tow_ring = torus(0.058, 0.013, segs=10, rings=16) | move(0.0, 1.38, _zc)
+tow_bridle = (
+    _nose_collar | add(_bridle_arms) | add(_tow_bar) | add(_tow_ring)
+    | m_iron()
+)
+
+# 6. Brass pressure valve, top lifting bail & inspection hatch
+_top_bail_f = torus(0.048, 0.011, segs=10, rings=16) | rot(90, 0, 0) | move(0.0,  0.42, _zc + 0.30)
+_top_bail_r = torus(0.048, 0.011, segs=10, rings=16) | rot(90, 0, 0) | move(0.0, -0.34, _zc + 0.30)
+_valve_cap  = cyl(0.055, 0.042, segs=16, z0=0.0) | move(0.0, 0.08, _zc + 0.26)
+brass_fittings = _top_bail_f | add(_top_bail_r) | add(_valve_cap) | m_brass()
+
+assert grounded(cradle_stand, z=0.0), "cradle_stand must rest at z=0.0"

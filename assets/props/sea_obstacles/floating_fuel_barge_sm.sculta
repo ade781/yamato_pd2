@@ -1,0 +1,134 @@
+# ==============================================================================
+# Small Floating Fuel Barge with Deck Tanks & Pump Station
+# ~6.0m long (+Y) x 2.8m wide x 2.25m tall | Z-up, +Y forward, grounded z=0.0
+# Animation node: bob_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.32, roughness=0.58)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.35, roughness=0.62)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.13), metallic=0.25, roughness=0.56)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.33), metallic=0.68, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.80, 0.62, 0.24), metallic=0.88, roughness=0.26)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.25, 0.15), metallic=0.0,  roughness=0.88)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.30, 0.34, 0.22), metallic=0.18, roughness=0.72)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.13, 0.16), metallic=0.15, roughness=0.12)
+
+# 1. Flat-bottomed steel barge pontoon hull (z=0.0 -> 0.88m)
+_hull_bot   = box(2.58, 5.40, 0.30, at=(0.0, 0.0, 0.15)) | bevel("all", 0.04, segs=1) | m_dark()
+_hull_mid   = box(2.68, 5.64, 0.26, at=(0.0, 0.0, 0.43)) | bevel("all", 0.03, segs=1) | m_red()
+_hull_top   = box(2.74, 5.80, 0.30, at=(0.0, 0.0, 0.71)) | bevel("all", 0.025, segs=1) | m_grey()
+_deck_plate = box(2.64, 5.68, 0.08, at=(0.0, 0.0, 0.88)) | m_steel()
+
+# Raked bow & stern wedge caps for authentic barge profile
+_bow_rake   = box(2.60, 0.48, 0.56) | rot(26, 0, 0)  | move(0.0,  2.80, 0.52) | m_grey()
+_stern_rake = box(2.60, 0.42, 0.56) | rot(-24, 0, 0) | move(0.0, -2.80, 0.52) | m_grey()
+
+# Low perimeter gunwale coaming
+_coam_l = box(0.09, 5.56, 0.22, at=(-1.32, 0.0, 0.99)) | m_grey()
+_coam_r = box(0.09, 5.56, 0.22, at=( 1.32, 0.0, 0.99)) | m_grey()
+_coam_f = box(2.72, 0.09, 0.22, at=(0.0,  2.78, 0.99)) | m_grey()
+_coam_b = box(2.72, 0.09, 0.22, at=(0.0, -2.78, 0.99)) | m_grey()
+
+# Heavy timber rubbing strakes & dark corner fenders
+_strake_l = box(0.11, 5.10, 0.14, at=(-1.42, 0.0, 0.66)) | m_timber()
+_strake_r = box(0.11, 5.10, 0.14, at=( 1.42, 0.0, 0.66)) | m_timber()
+_fenders = [
+    cyl(0.14, 0.62, segs=12, z0=0.28, at=(sx, sy, 0.0))
+    for sx in [-1.36, 1.36] for sy in [-2.68, 2.68]
+]
+_fenders_mesh = add(_fenders) | m_dark()
+
+# 4 corner mooring bollards
+_bollards = [
+    cyl(0.075, 0.34, segs=12, z0=0.92, at=(sx, sy, 0.0))
+    for sx in [-1.14, 1.14] for sy in [-2.52, 2.52]
+]
+_bollard_caps = [
+    cyl(0.10, 0.05, segs=12, z0=1.24, at=(sx, sy, 0.0))
+    for sx in [-1.14, 1.14] for sy in [-2.52, 2.52]
+]
+_bollards_mesh = add(_bollards) | add(_bollard_caps) | m_iron()
+
+# 2. Twin horizontal cylindrical fuel tanks on timber saddles (y=+0.65)
+_saddles = [
+    box(0.78, 0.18, 0.34, at=(tx, ty, 1.07))
+    for tx in [-0.62, 0.62] for ty in [-0.15, 0.70, 1.55]
+]
+_saddles_mesh = add(_saddles) | m_timber()
+
+_tank_l = cyl(0.48, 2.50, segs=24) | rot(90, 0, 0) | move(-0.62, 0.70, 1.56) | smooth(40) | m_grey()
+_tank_r = cyl(0.48, 2.50, segs=24) | rot(90, 0, 0) | move( 0.62, 0.70, 1.56) | smooth(40) | m_grey()
+_tank_ends = [
+    sphere(0.48, segs=18) | scale(1.0, 0.38, 1.0) | move(tx, ty, 1.56)
+    for tx in [-0.62, 0.62] for ty in [-0.55, 1.95]
+]
+_tank_ends_mesh = add(_tank_ends) | smooth(40) | m_grey()
+
+# Red hazard bands around tanks
+_tank_bands = [
+    pipe(0.498, 0.480, 0.14, segs=24) | rot(90, 0, 0) | move(tx, ty, 1.56)
+    for tx in [-0.62, 0.62] for ty in [0.05, 1.48]
+]
+_tank_bands_mesh = add(_tank_bands) | m_red()
+
+# Top inspection hatches & brass filler caps
+_hatches = [
+    cyl(0.18, 0.12, segs=16, z0=2.00, at=(tx, 0.70, 0.0))
+    for tx in [-0.62, 0.62]
+]
+_hatch_caps = [
+    cyl(0.21, 0.04, segs=16, z0=2.12, at=(tx, 0.70, 0.0))
+    for tx in [-0.62, 0.62]
+]
+_vent_pipes = [
+    cyl(0.032, 0.24, segs=10, z0=2.00, at=(tx, 1.45, 0.0))
+    for tx in [-0.62, 0.62]
+]
+_tank_fittings = add(_hatches) | add(_hatch_caps) | m_iron()
+_vent_fittings = add(_vent_pipes) | m_brass()
+
+# 3. Deck pump station & manifold piping (y=-1.25)
+_pump_skid   = box(1.56, 0.86, 0.12, at=(0.0, -1.25, 0.96)) | m_iron()
+_pump_motor  = cyl(0.22, 0.56, segs=16) | rot(0, 90, 0) | move(-0.28, -1.25, 1.24) | m_olive()
+_pump_casing = cyl(0.20, 0.26, segs=16) | rot(0, 90, 0) | move( 0.24, -1.25, 1.22) | m_iron()
+_pipe_cross  = cyl(0.048, 1.40, segs=12) | rot(0, 90, 0) | move(0.0, -0.78, 1.22) | m_steel()
+_pipe_l      = cyl(0.048, 0.62, segs=12) | rot(90, 0, 0) | move(-0.62, -0.52, 1.22) | m_steel()
+_pipe_r      = cyl(0.048, 0.62, segs=12) | rot(90, 0, 0) | move( 0.62, -0.52, 1.22) | m_steel()
+_pipe_feed   = cyl(0.045, 0.52, segs=12) | rot(90, 0, 0) | move(0.36, -0.78, 1.22) | m_steel()
+
+_valve_stem  = cyl(0.025, 0.24, segs=10, z0=1.22, at=(0.36, -0.78, 0.0)) | m_brass()
+_valve_wheel = torus(0.11, 0.022, segs=8, rings=18) | move(0.36, -0.78, 1.46) | m_red()
+
+# Hose reel on starboard aft side
+_reel_stand_l = box(0.06, 0.34, 0.48, at=(0.92, -1.85, 1.16)) | m_iron()
+_reel_stand_r = box(0.06, 0.34, 0.48, at=(1.22, -1.85, 1.16)) | m_iron()
+_reel_drum    = cyl(0.24, 0.26, segs=18) | rot(0, 90, 0) | move(1.07, -1.85, 1.28) | m_dark()
+_reel_flange  = [
+    cyl(0.30, 0.03, segs=18) | rot(0, 90, 0) | move(rx, -1.85, 1.28)
+    for rx in [0.95, 1.19]
+]
+_reel_mesh = _reel_stand_l | add(_reel_stand_r) | add(_reel_drum) | add(_reel_flange)
+
+# 4. Small aft deck locker / gauge box
+_locker_body = box(0.86, 0.62, 0.92, at=(-0.74, -2.05, 1.38)) | bevel("all", 0.02, segs=1) | m_grey()
+_locker_roof = box(0.94, 0.70, 0.08, at=(-0.74, -2.05, 1.86)) | bevel("all", 0.015, segs=1) | m_steel()
+_locker_win  = box(0.46, 0.04, 0.28, at=(-0.74, -1.73, 1.56)) | m_glass()
+
+# Complete floating barge unified under bob_pivot (grounded strictly at z=0.0)
+bob_pivot = (
+    _hull_bot | add(_hull_mid) | add(_hull_top) | add(_deck_plate)
+    | add(_bow_rake) | add(_stern_rake)
+    | add(_coam_l) | add(_coam_r) | add(_coam_f) | add(_coam_b)
+    | add(_strake_l) | add(_strake_r) | add(_fenders_mesh) | add(_bollards_mesh)
+    | add(_saddles_mesh) | add(_tank_l) | add(_tank_r) | add(_tank_ends_mesh)
+    | add(_tank_bands_mesh) | add(_tank_fittings) | add(_vent_fittings)
+    | add(_pump_skid) | add(_pump_motor) | add(_pump_casing)
+    | add(_pipe_cross) | add(_pipe_l) | add(_pipe_r) | add(_pipe_feed)
+    | add(_valve_stem) | add(_valve_wheel) | add(_reel_mesh)
+    | add(_locker_body) | add(_locker_roof) | add(_locker_win)
+    | align_z0()
+)

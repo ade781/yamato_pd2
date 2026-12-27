@@ -1,0 +1,76 @@
+# Cluster of 3 Czech Hedgehog Beach Obstacles Linked by Heavy Tension Chain
+# Exact 3-leg tripod geometry (mutual 90-deg axes at 54.7356 deg from vertical)
+# Grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.16, 0.16, 0.17), metallic=0.80, roughness=0.52)
+def m_rust(g)    = g | mat("rust_steel",         color=(0.31, 0.21, 0.15), metallic=0.58, roughness=0.72)
+def m_armor(g)   = g | mat("armor_belt_grey",    color=(0.28, 0.30, 0.32), metallic=0.72, roughness=0.48)
+def m_chain(g)   = g | mat("forged_chain_dark",  color=(0.20, 0.18, 0.17), metallic=0.78, roughness=0.58)
+
+def ibeam_z(len, w, h, tf, tw) = (
+    box(tw, h - 2.0 * tf, len)
+    | add(box(w, tf, len, at=(0.0,  (h - tf) * 0.5, 0.0)))
+    | add(box(w, tf, len, at=(0.0, -(h - tf) * 0.5, 0.0)))
+)
+
+def tripod_part(g, az) = g | rot(0, 54.7356, 0) | rot(0, 0, az)
+
+def hedgehog_body(len, s) = (
+    tripod_part(ibeam_z(len, 0.145 * s, 0.165 * s, 0.025 * s, 0.021 * s), 0)
+    | add(tripod_part(ibeam_z(len, 0.145 * s, 0.165 * s, 0.025 * s, 0.021 * s), 120))
+    | add(tripod_part(ibeam_z(len, 0.145 * s, 0.165 * s, 0.025 * s, 0.021 * s), 240))
+)
+
+def hedgehog_gusset(s) = (
+    tripod_part(box(0.30 * s, 0.026 * s, 0.32 * s) | bevel("all", 0.005, segs=1), 0)
+    | add(tripod_part(box(0.30 * s, 0.026 * s, 0.32 * s) | bevel("all", 0.005, segs=1), 120))
+    | add(tripod_part(box(0.30 * s, 0.026 * s, 0.32 * s) | bevel("all", 0.005, segs=1), 240))
+)
+
+def hedgehog_rivets(s) = (
+    tripod_part(add([cyl(0.014 * s, 0.052 * s, segs=6, axis=y, at=(rx * s, 0.0, rz * s)) for rx in [-0.095, 0.095] for rz in [-0.105, 0.105]]), 0)
+    | add(tripod_part(add([cyl(0.014 * s, 0.052 * s, segs=6, axis=y, at=(rx * s, 0.0, rz * s)) for rx in [-0.095, 0.095] for rz in [-0.105, 0.105]]), 120))
+    | add(tripod_part(add([cyl(0.014 * s, 0.052 * s, segs=6, axis=y, at=(rx * s, 0.0, rz * s)) for rx in [-0.095, 0.095] for rz in [-0.105, 0.105]]), 240))
+)
+
+# Three staggered hedgehogs in a defensive triangle facing +Y
+_h1_raw = hedgehog_body(1.68, 1.00) | rot(0, 0,  18)
+_h1_z = size_z(_h1_raw) * 0.5
+_h1_b = _h1_raw | align_z0() | move(-1.35,  0.55, 0.0)
+_h1_g = hedgehog_gusset(1.00) | rot(0, 0,  18) | move(-1.35,  0.55, _h1_z)
+_h1_r = hedgehog_rivets(1.00) | rot(0, 0,  18) | move(-1.35,  0.55, _h1_z)
+
+_h2_raw = hedgehog_body(1.62, 0.96) | rot(0, 0, -28)
+_h2_z = size_z(_h2_raw) * 0.5
+_h2_b = _h2_raw | align_z0() | move( 1.38,  0.42, 0.0)
+_h2_g = hedgehog_gusset(0.96) | rot(0, 0, -28) | move( 1.38,  0.42, _h2_z)
+_h2_r = hedgehog_rivets(0.96) | rot(0, 0, -28) | move( 1.38,  0.42, _h2_z)
+
+_h3_raw = hedgehog_body(1.74, 1.04) | rot(0, 0,  62)
+_h3_z = size_z(_h3_raw) * 0.5
+_h3_b = _h3_raw | align_z0() | move( 0.05, -0.95, 0.0)
+_h3_g = hedgehog_gusset(1.04) | rot(0, 0,  62) | move( 0.05, -0.95, _h3_z)
+_h3_r = hedgehog_rivets(1.04) | rot(0, 0,  62) | move( 0.05, -0.95, _h3_z)
+
+# Heavy low sagging iron chain links bridging h1-h3 and h3-h2 hubs
+_c_links_l = [
+    torus(0.048, 0.014, segs=10, rings=8)
+    | rot(90 if i % 2 == 0 else 0, 0, -47)
+    | move(-1.35 + (i / 14.0) * 1.40, 0.55 - (i / 14.0) * 1.50, 0.06 + 0.36 * ((i - 7.0) / 7.0) * ((i - 7.0) / 7.0))
+    for i in range(15)
+]
+_c_links_r = [
+    torus(0.048, 0.014, segs=10, rings=8)
+    | rot(90 if i % 2 == 0 else 0, 0, 46)
+    | move(0.05 + (i / 14.0) * 1.33, -0.95 + (i / 14.0) * 1.37, 0.06 + 0.36 * ((i - 7.0) / 7.0) * ((i - 7.0) / 7.0))
+    for i in range(15)
+]
+
+cluster_beams   = _h1_b | add(_h2_b) | add(_h3_b) | m_iron()
+cluster_gussets = _h1_g | add(_h2_g) | add(_h3_g) | m_rust()
+cluster_rivets  = _h1_r | add(_h2_r) | add(_h3_r) | m_armor()
+cluster_chains  = add(_c_links_l) | add(_c_links_r) | m_chain()
+
+assert grounded(cluster_beams, z=0.0), "hedgehog cluster must sit on z=0.0"

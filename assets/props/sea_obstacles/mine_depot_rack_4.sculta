@@ -1,0 +1,104 @@
+# Naval Mine Depot Timber & Steel Storage Rack Holding 4 Horned Contact Mines
+# 2x2 bay heavy timber skids with steel corner brackets, grounded at z=0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.26, 0.17), metallic=0.0,  roughness=0.86)
+def m_steel(g)  = g | mat("boot_topping_dark",  color=(0.14, 0.16, 0.17), metallic=0.68, roughness=0.50)
+def m_mine(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.58, 0.17, 0.14), metallic=0.22, roughness=0.50)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.68, 0.14), metallic=0.14, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.25)
+
+# 1. Grounded heavy timber base skids & cross bearers (z=0.0 -> 0.42m)
+_skids_x = [
+    box(2.38, 0.16, 0.14) | bevel("all", 0.010) | move(0.0, sy * 0.88, 0.07)
+    for sy in [-1, 1]
+]
+_mid_skid = box(2.38, 0.16, 0.14) | bevel("all", 0.010) | move(0.0, 0.0, 0.07)
+_cross_y = [
+    box(0.16, 1.98, 0.12) | bevel("all", 0.008) | move(sx * 1.04, 0.0, 0.19)
+    for sx in [-1, 1]
+] + [
+    box(0.16, 1.98, 0.12) | bevel("all", 0.008) | move(0.0, 0.0, 0.19)
+]
+# Angled timber cradle chocks under each of the 4 mines
+_mine_centers = [(-0.54, -0.48), (0.54, -0.48), (-0.54, 0.48), (0.54, 0.48)]
+_chocks = [
+    box(0.10, 0.28, 0.18) | rot(0, sx * 32, 0) | move(mc[0] + sx * 0.24, mc[1], 0.30)
+    for mc in _mine_centers for sx in [-1, 1]
+]
+# Vertical corner bumper posts & top perimeter guard rails
+_posts = [
+    box(0.11, 0.11, 0.72) | bevel("all", 0.008) | move(sx * 1.10, sy * 0.94, 0.48)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_side_rails_x = [
+    box(2.32, 0.07, 0.08) | bevel("all", 0.006) | move(0.0, sy * 0.94, 0.76)
+    for sy in [-1, 1]
+]
+_side_rails_y = [
+    box(0.07, 1.96, 0.08) | bevel("all", 0.006) | move(sx * 1.10, 0.0, 0.76)
+    for sx in [-1, 1]
+]
+timber_rack = (
+    add(_skids_x) | add(_mid_skid) | add(_cross_y)
+    | add(_chocks) | add(_posts)
+    | add(_side_rails_x) | add(_side_rails_y)
+    | align_z0()
+    | m_timber()
+)
+
+# 2. Steel corner L-brackets & tie-rod bolts
+_brackets = [
+    box(0.18, 0.18, 0.18) | move(sx * 1.09, sy * 0.93, 0.16)
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(0.14, 0.14, 0.12) | move(sx * 1.09, sy * 0.93, 0.76)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_floor_plates = [
+    box(0.24, 0.24, 0.03) | move(sx * 1.10, sy * 0.94, 0.015)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+steel_hardware = add(_brackets) | add(_floor_plates) | m_steel()
+
+# 3. Four seated spherical Hertz-horned sea mines (r=0.36m, centered at z=0.62m)
+_mr = 0.36
+_mz = 0.62
+_horn = (
+    cyl(0.042, 0.034, segs=10, z0=0.0)
+    | add(cone(0.028, 0.015, 0.10, segs=10, z0=0.03))
+    | add(cyl(0.015, 0.03, segs=8, z0=0.11))
+)
+_mine_unit = (
+    (sphere(_mr, segs=24, rings=16) | smooth(45))
+    | add(pipe(_mr + 0.028, _mr - 0.012, 0.042, segs=24))
+    | add([
+        _horn | move(0.0, 0.0, _mr - 0.016) | rot(42, 0, 0) | rot(0, 0, i * 90)
+        for i in range(4)
+    ])
+    | add(cyl(0.10, 0.045, segs=14, z0=_mr - 0.02))
+)
+mines_body = add([
+    _mine_unit | rot(0, 0, idx * 35) | move(_mine_centers[idx][0], _mine_centers[idx][1], _mz)
+    for idx in range(4)
+]) | m_mine()
+
+mines_red_bands = add([
+    pipe(_mr + 0.012, _mr - 0.012, 0.055, segs=24) | move(_mine_centers[idx][0], _mine_centers[idx][1], _mz - 0.10)
+    for idx in range(4)
+]) | m_red()
+
+mines_yellow_caps = add([
+    cyl(0.020, 0.026, segs=8, z0=0.0) | move(0.0, 0.0, _mr + 0.10) | rot(42, 0, 0) | rot(0, 0, i * 90) | rot(0, 0, idx * 35) | move(_mine_centers[idx][0], _mine_centers[idx][1], _mz)
+    for idx in range(4)
+    for i in range(4)
+]) | m_yellow()
+
+depot_fittings = add([
+    torus(0.042, 0.010, segs=8, rings=12) | rot(90, 0, 0) | move(_mine_centers[idx][0], _mine_centers[idx][1], _mz + _mr + 0.04)
+    for idx in range(4)
+]) | m_brass()
+
+assert grounded(timber_rack, z=0.0), "timber_rack must rest at z=0.0"

@@ -1,0 +1,109 @@
+# Small Floating Dock Unit with Heavy Mooring Cleats & Steel Boarding Ladder
+# Dimensions: ~2.3m W x 3.2m L x ~1.58m H, grounded cleanly at z=0.0
+# Z-up, +Y forward (boarding ladder edge)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.39), metallic=0.68, roughness=0.48)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.74, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.44)
+def m_timber(g) = g | mat("wood_timber",        color=(0.34, 0.24, 0.15), metallic=0.02, roughness=0.88)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.36, 0.24), metallic=0.02, roughness=0.83)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.80, 0.62, 0.24), metallic=0.88, roughness=0.26)
+def m_rope(g)   = g | mat("rope_hemp",          color=(0.64, 0.54, 0.37), metallic=0.0,  roughness=0.92)
+def m_tire(g)   = g | mat("rubber_tire_dark",   color=(0.08, 0.085, 0.09), metallic=0.04, roughness=0.82)
+
+# 1. Four cylindrical steel float drums (2 x 2) grounded cleanly at z=0.0
+def make_drum(dx, dy) = (
+    cyl(0.24, 1.10, segs=24) | rot(90, 0, 0) | move(dx, dy, 0.24)
+    | add(pipe(0.258, 0.236, 0.045, segs=24) | rot(90, 0, 0) | move(dx, dy - 0.30, 0.24))
+    | add(pipe(0.258, 0.236, 0.045, segs=24) | rot(90, 0, 0) | move(dx, dy + 0.30, 0.24))
+)
+_drums = [
+    make_drum(dx, dy)
+    for dx in [-0.66, 0.66]
+    for dy in [-0.68, 0.68]
+]
+float_drums = _drums[0] | add(_drums[1:]) | align_z0() | m_grey()
+
+# 2. Timber perimeter skirt frame & internal joists
+_str_l = box(0.16, 2.76, 0.18, at=(-0.98, 0.0, 0.54)) | bevel("all", 0.012, segs=1)
+_str_r = box(0.16, 2.76, 0.18, at=( 0.98, 0.0, 0.54)) | bevel("all", 0.012, segs=1)
+_end_f = box(2.12, 0.16, 0.18, at=(0.0,  1.30, 0.54)) | bevel("all", 0.012, segs=1)
+_end_b = box(2.12, 0.16, 0.18, at=(0.0, -1.30, 0.54)) | bevel("all", 0.012, segs=1)
+_joists = [box(1.90, 0.10, 0.12, at=(0.0, jy, 0.52)) for jy in [-0.65, 0.0, 0.65]]
+dock_frame = _str_l | add(_str_r) | add(_end_f) | add(_end_b) | add(_joists) | m_timber()
+
+# 3. Teak deck planks (9 transverse planks across 2.76m)
+_planks = [
+    box(2.08, 0.265, 0.052, at=(0.0, -1.18 + i * 0.295, 0.656)) | bevel("all", 0.006, segs=1)
+    for i in range(9)
+]
+dock_deck = _planks[0] | add(_planks[1:]) | m_teak()
+
+# 4. Corner rubber bumper pads
+_bumpers = [
+    box(0.22, 0.22, 0.20, at=(sx * 1.07, sy * 1.38, 0.56)) | bevel("all", 0.025, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+corner_bumpers = add(_bumpers) | m_tire()
+
+# 5. Heavy mooring cleats & corner bollard
+def make_cleat(cx, cy) = (
+    box(0.13, 0.28, 0.032, at=(cx, cy, 0.695))
+    | add(box(0.065, 0.085, 0.075, at=(cx, cy - 0.08, 0.735)))
+    | add(box(0.065, 0.085, 0.075, at=(cx, cy + 0.08, 0.735)))
+    | add(box(0.082, 0.48, 0.048, at=(cx, cy, 0.785)) | bevel("all", 0.008, segs=1))
+)
+_cleat_l = make_cleat(-0.92, -0.55)
+_cleat_r = make_cleat( 0.92, -0.55)
+_bollard = (
+    cyl(0.19, 0.045, segs=16, z0=0.68, at=(-0.74, 0.96, 0.0))
+    | add(cyl(0.095, 0.34, segs=16, z0=0.72, at=(-0.74, 0.96, 0.0)))
+    | add(cyl(0.125, 0.045, segs=16, z0=1.05, at=(-0.74, 0.96, 0.0)))
+    | add(cyl(0.032, 0.34, segs=10) | rot(0, 90, 0) | move(-0.74, 0.96, 0.94))
+)
+_corner_brackets = [
+    box(0.14, 0.14, 0.16, at=(sx * 1.00, sy * 1.32, 0.54))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+mooring_cleats = _cleat_l | add(_cleat_r) | add(_bollard) | add(_corner_brackets) | m_iron()
+
+# 6. Front (+Y) steel boarding ladder with grab handrails extending down to z=0.0
+_lad_rails = [
+    cyl(0.022, 1.54, segs=10, z0=0.0, at=(lx, 1.48, 0.0))
+    for lx in [-0.28, 0.28]
+]
+_lad_tops = [
+    box(0.045, 0.42, 0.045, at=(lx, 1.29, 1.54)) | bevel("all", 0.01, segs=1)
+    for lx in [-0.28, 0.28]
+]
+_lad_backs = [
+    cyl(0.022, 0.88, segs=10, z0=0.67, at=(lx, 1.10, 0.0))
+    for lx in [-0.28, 0.28]
+]
+_lad_rungs = [
+    cyl(0.018, 0.56, segs=10, axis=x, at=(0.0, 1.48, rz))
+    for rz in [0.18, 0.44, 0.70, 0.96, 1.22]
+]
+boarding_ladder = (
+    add(_lad_rails) | add(_lad_tops) | add(_lad_backs) | add(_lad_rungs)
+    | m_armor()
+)
+
+# 7. Brass ladder deck flange plates & coiled mooring rope near bollard
+_flanges = [
+    cyl(0.055, 0.03, segs=12, z0=0.68, at=(lx, 1.10, 0.0))
+    for lx in [-0.28, 0.28]
+]
+ladder_flanges = add(_flanges) | m_brass()
+
+_coil = (
+    torus(0.22, 0.028, segs=10, rings=20) | move(0.68, 0.62, 0.71)
+    | add(torus(0.16, 0.028, segs=10, rings=18) | move(0.68, 0.62, 0.71))
+    | add(torus(0.19, 0.026, segs=10, rings=18) | move(0.68, 0.62, 0.758))
+)
+rope_coil = _coil | m_rope()
+
+assert grounded(float_drums, z=0.0)
+assert grounded(boarding_ladder, z=0.0)

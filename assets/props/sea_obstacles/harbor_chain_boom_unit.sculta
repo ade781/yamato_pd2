@@ -1,0 +1,113 @@
+# Harbor Chain Boom Unit
+# Heavy steel float pontoon with timber rubbing fenders, mooring bollards,
+# and articulated chain boom arm on separate node `boom_pivot`.
+# Grounded cleanly at z=0.0; +Y is forward.
+
+units("m")
+
+def m_grey(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.55, roughness=0.52)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.64, 0.17, 0.13), metallic=0.25, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_timber(g)   = g | mat("wood_timber",        color=(0.35, 0.24, 0.15), metallic=0.0,  roughness=0.88)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.85, roughness=0.30)
+
+# 1. Grounded keel skids & cross bearers (z=0.0 -> 0.18m)
+_keel_skids = [
+    box(0.24, 3.30, 0.14, at=(x_s, 0.0, 0.07)) | bevel("all", 0.015, segs=1)
+    for x_s in [-0.72, 0.72]
+]
+_keel_ties = [
+    box(1.92, 0.20, 0.12, at=(0.0, y_t, 0.14)) | bevel("all", 0.012, segs=1)
+    for y_t in [-1.25, 0.0, 1.25]
+]
+boom_skids = add(_keel_skids) | add(_keel_ties) | align_z0() | m_timber()
+
+# 2. Main steel box-float hull (z=0.20 -> 1.06m) with lower oxide skirt
+_hull_lower = box(1.88, 3.20, 0.36, at=(0.0, 0.0, 0.38)) | bevel("all", 0.035, segs=1)
+hull_lower = _hull_lower | m_oxide()
+
+_hull_upper = box(1.96, 3.36, 0.52, at=(0.0, 0.0, 0.80)) | bevel("all", 0.04, segs=1)
+_deck_plate = box(1.76, 3.12, 0.08, at=(0.0, 0.0, 1.08)) | bevel("all", 0.015, segs=1)
+_bow_bumper = box(1.96, 0.28, 0.42, at=(0.0, 1.72, 0.78)) | bevel("all", 0.04, segs=1)
+_stern_bumper = box(1.96, 0.28, 0.42, at=(0.0, -1.72, 0.78)) | bevel("all", 0.04, segs=1)
+hull_upper = add([_hull_upper, _deck_plate, _bow_bumper, _stern_bumper]) | m_grey()
+
+# 3. Heavy timber rubbing fenders along both sides
+_fender_beams = [
+    box(0.16, 3.24, 0.18, at=(x_f, 0.0, z_f)) | bevel("all", 0.018, segs=1)
+    for x_f in [-1.05, 1.05]
+    for z_f in [0.64, 0.94]
+]
+_fender_posts = [
+    box(0.14, 0.16, 0.54, at=(x_f, y_p, 0.78))
+    for x_f in [-1.05, 1.05]
+    for y_p in [-1.30, -0.45, 0.45, 1.30]
+]
+fenders = add(_fender_beams) | add(_fender_posts) | m_timber()
+
+# 4. Corner bollards, deck cleat & pedestal ring
+_bollards = [
+    cyl(0.08, 0.30, segs=14, z0=1.10, at=(x_b, y_b, 0.0))
+    for x_b in [-0.66, 0.66]
+    for y_b in [-1.18, 1.18]
+]
+_bollard_caps = [
+    cyl(0.11, 0.055, segs=14, z0=1.40, at=(x_b, y_b, 0.0))
+    for x_b in [-0.66, 0.66]
+    for y_b in [-1.18, 1.18]
+]
+_pivot_pedestal = cyl(0.28, 0.22, segs=20, z0=1.10, at=(0.0, 0.85, 0.0)) | bevel("top", 0.02, segs=1)
+_stern_eye = torus(0.14, 0.036, segs=10, rings=20) | rot(90, 0, 0) | move(0.0, -1.90, 0.78)
+_hull_rivets = [
+    cyl(0.022, 0.04, segs=8, axis=x, at=(x_r, y_r, 0.80))
+    for x_r in [-0.99, 0.99]
+    for y_r in [-1.4, -0.9, -0.4, 0.1, 0.6, 1.1, 1.5]
+]
+deck_iron = (
+    add(_bollards) | add(_bollard_caps)
+    | add([_pivot_pedestal, _stern_eye])
+    | add(_hull_rivets)
+    | m_iron()
+)
+
+# 5. Rear heavy mooring chain tail draped straight aft along deck
+_tail_links = [
+    torus(0.11, 0.032, segs=8, rings=16) | rot(r_x, r_y, 0) | move(0.0, y_l, 1.16)
+    for (y_l, r_x, r_y) in [
+        (-0.35, 90, 0),
+        (-0.54, 0, 90),
+        (-0.73, 90, 0),
+        (-0.92, 0, 90),
+        (-1.11, 90, 0),
+        (-1.30, 0, 90),
+    ]
+]
+rear_chain = add(_tail_links) | m_iron()
+
+# 6. Separate animated node: `boom_pivot` (articulated chain boom arm & leading links)
+_pivot_drum = cyl(0.20, 0.34, segs=20, z0=1.30, at=(0.0, 0.85, 0.0)) | bevel("top", 0.02, segs=1)
+_boom_arm = box(0.24, 1.65, 0.18, at=(0.0, 1.62, 1.44)) | bevel("all", 0.02, segs=1)
+_boom_gusset_l = box(0.08, 0.62, 0.22) | rot(-14, 0, 0) | move(-0.14, 1.18, 1.38)
+_boom_gusset_r = box(0.08, 0.62, 0.22) | rot(-14, 0, 0) | move( 0.14, 1.18, 1.38)
+_boom_eye = torus(0.15, 0.04, segs=10, rings=20) | rot(90, 0, 0) | move(0.0, 2.48, 1.42)
+_front_links = [
+    torus(0.115, 0.034, segs=8, rings=16) | rot(r_x, r_y, 0) | move(0.0, y_l, z_l)
+    for (y_l, z_l, r_x, r_y) in [
+        (2.60, 1.32, 0, 90),
+        (2.63, 1.15, 90, 0),
+        (2.63, 0.96, 0, 90),
+        (2.63, 0.77, 90, 0),
+        (2.63, 0.58, 0, 90),
+    ]
+]
+_tip_band = box(0.28, 0.14, 0.22, at=(0.0, 2.36, 1.44)) | bevel("all", 0.015, segs=1)
+boom_pivot = (
+    add([_pivot_drum, _boom_arm, _boom_gusset_l, _boom_gusset_r, _boom_eye, _tip_band])
+    | add(_front_links)
+    | m_iron()
+)
+
+# Brass pivot bearing cap on top of boom_pivot
+pivot_cap = cyl(0.13, 0.06, segs=16, z0=1.64, at=(0.0, 0.85, 0.0)) | bevel("top", 0.015, segs=1) | m_brass()
+
+assert grounded(boom_skids, z=0.0), "boom skids must sit cleanly on z=0.0"

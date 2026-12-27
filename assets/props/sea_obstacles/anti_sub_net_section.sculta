@@ -1,0 +1,48 @@
+# Modular Anti-Submarine Steel Ring Net Section with Floats (~4.80m W x 0.90m D x 3.20m H)
+# Grounded at z=0.0, +Y front
+
+units("m")
+
+def m_conc(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.45, 0.16, 0.13), metallic=0.18, roughness=0.68)
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.39, 0.42, 0.45), metallic=0.62, roughness=0.48)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.52)
+
+# Heavy concrete bottom ballast anchor beam (grounded at z=0.0)
+ballast_beam = box(4.60, 0.52, 0.28, at=(0.0, 0.0, 0.14)) | bevel("all", 0.03, segs=1) | m_conc()
+
+# Three top cylindrical support floats
+_f_l = cyl(0.30, 0.88, segs=20, axis=y) | move(-1.75, 0.0, 2.86)
+_f_c = cyl(0.30, 0.88, segs=20, axis=y) | move(0.0, 0.0, 2.86)
+_f_r = cyl(0.30, 0.88, segs=20, axis=y) | move(1.75, 0.0, 2.86)
+top_floats = _f_l | add(_f_c) | add(_f_r) | m_oxide()
+
+# Steel end frames, top header bar, and float collar straps
+_header = cyl(0.052, 4.72, segs=12, axis=x) | move(0.0, 0.0, 2.52)
+_post_l = cyl(0.052, 2.40, segs=12, z0=0.20, at=(-2.20, 0.0, 0.0))
+_post_r = cyl(0.052, 2.40, segs=12, z0=0.20, at=(2.20, 0.0, 0.0))
+_straps = [
+    torus(0.312, 0.022, segs=10, rings=22) | rot(90, 0, 0) | move(fx, fy, 2.86)
+    for fx in [-1.75, 0.0, 1.75] for fy in [-0.28, 0.28]
+]
+_shackles = [torus(0.075, 0.020, segs=8, rings=14) | rot(90, 0, 0) | move(fx, 0.0, 2.54) for fx in [-1.75, 0.0, 1.75]]
+_cradles = [box(0.24, 0.62, 0.14, at=(fx, 0.0, 2.56)) | bevel("all", 0.015, segs=1) for fx in [-1.75, 0.0, 1.75]]
+net_frame = _header | add(_post_l) | add(_post_r) | add(_straps) | add(_shackles) | add(_cradles) | m_grey()
+
+# Interlaced steel grommet rings (classic WWII anti-submarine net curtain)
+# 5 columns x 3 rows of overlapping heavy steel rings
+_net_rings = [
+    torus(0.41, 0.030, segs=8, rings=20) | rot(90, 0, 0) | move(-1.60 + c * 0.80, 0.0, 0.66 + r * 0.72)
+    for c in range(5) for r in range(3)
+]
+# Vertical secondary tie cables between columns
+_vert_wires = [
+    cyl(0.018, 2.28, segs=8, z0=0.26, at=(-1.20 + c * 0.80, 0.0, 0.0))
+    for c in range(4)
+]
+# Horizontal cross cables
+_horiz_wires = [
+    cyl(0.018, 4.40, segs=8, axis=x) | move(0.0, 0.0, hz)
+    for hz in [1.02, 1.74]
+]
+net_curtain = add(_net_rings) | add(_vert_wires) | add(_horiz_wires) | m_iron()

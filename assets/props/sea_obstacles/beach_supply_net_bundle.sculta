@@ -1,0 +1,87 @@
+# Beach Supply Cargo Net Bundle (~2.3m W x 2.1m D x 1.75m H)
+# Timber skid pallet base with stacked wooden crates, steel fuel drums, crossed hemp cargo net & lift ring
+# Facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.0,  roughness=0.88)
+def m_crate(g)  = g | mat("crate_pine_wood",    color=(0.56, 0.43, 0.27), metallic=0.0,  roughness=0.86)
+def m_drum(g)   = g | mat("olive_drab",         color=(0.28, 0.31, 0.22), metallic=0.45, roughness=0.58)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.46)
+def m_rope(g)   = g | mat("hemp_rope",          color=(0.58, 0.46, 0.29), metallic=0.0,  roughness=0.94)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.86, roughness=0.30)
+
+# 1. Grounded timber skid pallet base (z=0.0 -> 0.16m)
+_skids = [
+    box(0.16, 1.92, 0.10, at=(sx, 0.0, 0.05))
+    for sx in [-0.82, 0.0, 0.82]
+]
+_deck_slats = [
+    box(2.04, 0.24, 0.06, at=(0.0, sy, 0.13))
+    for sy in [-0.78, -0.46, -0.14, 0.18, 0.50, 0.78]
+]
+pallet_base = add(_skids) | add(_deck_slats) | m_timber()
+
+# 2. Stacked wooden supply crates (lower wide + upper smaller skewed crate)
+_crate_1 = box(1.04, 0.86, 0.58, at=(-0.42, 0.24, 0.45)) | bevel("all", 0.015, segs=1)
+_crate_2 = box(0.92, 0.72, 0.50, at=(-0.42, -0.52, 0.41)) | bevel("all", 0.015, segs=1)
+_crate_3 = box(0.86, 0.76, 0.48, at=(0.10, 0.05, 0.98)) | bevel("all", 0.015, segs=1) | rot(0, 0, 8)
+_battens_1 = [
+    box(1.07, 0.06, 0.60, at=(-0.42, by, 0.45))
+    for by in [-0.14, 0.62]
+]
+_battens_3 = [
+    box(0.89, 0.06, 0.50, at=(0.10, by, 0.98)) | rot(0, 0, 8)
+    for by in [-0.28, 0.38]
+]
+cargo_crates = _crate_1 | add(_crate_2) | add(_crate_3) | add(_battens_1) | add(_battens_3) | m_crate()
+
+# 3. Pair of olive-drab steel fuel drums on +X side (upright + horizontal chocked)
+_drum_body_1 = cyl(0.28, 0.86, segs=20, z0=0.16, at=(0.56, 0.34, 0.0))
+_drum_hoops_1 = [
+    torus(0.286, 0.020, segs=8, rings=20) | move(0.56, 0.34, hz)
+    for hz in [0.18, 0.45, 0.72, 1.00]
+]
+_drum_body_2 = cyl(0.28, 0.86, segs=20, axis=y, at=(0.56, -0.44, 0.44))
+_drum_hoops_2 = [
+    torus(0.286, 0.020, segs=8, rings=20) | rot(90, 0, 0) | move(0.56, hy, 0.44)
+    for hy in [-0.84, -0.58, -0.30, -0.04]
+]
+fuel_drums = _drum_body_1 | add(_drum_hoops_1) | add(_drum_body_2) | add(_drum_hoops_2) | m_drum()
+
+# 4. Drum bung caps, corner brackets & top steel crane lifting shackle ring
+_bung_1 = cyl(0.036, 0.04, segs=10, z0=1.01, at=(0.68, 0.42, 0.0))
+_lift_ring = torus(0.11, 0.024, segs=10, rings=18) | rot(90, 0, 0) | move(0.0, 0.0, 1.62)
+_lift_pin = cyl(0.03, 0.14, segs=10, axis=x, at=(0.0, 0.0, 1.50))
+_strap_bands = [
+    box(0.04, 0.88, 0.60, at=(sx, 0.24, 0.45))
+    for sx in [-0.80, -0.04]
+]
+steel_fittings = _bung_1 | add(_lift_ring) | add(_lift_pin) | add(_strap_bands) | m_iron()
+
+# 5. Crossed hemp cargo net ropes draping over crates & drums to apex lift ring
+_rope_paths = [
+    [(-0.96, -0.84, 0.16), (-0.98, -0.70, 0.62), (-0.56, -0.42, 1.12), (0.0, 0.0, 1.52)],
+    [(0.96, -0.84, 0.16),  (0.92, -0.68, 0.66),  (0.52, -0.36, 1.14),  (0.0, 0.0, 1.52)],
+    [(-0.96, 0.84, 0.16),  (-0.98, 0.66, 0.72),  (-0.54, 0.42, 1.18),  (0.0, 0.0, 1.52)],
+    [(0.96, 0.84, 0.16),   (0.90, 0.64, 0.84),   (0.52, 0.40, 1.22),   (0.0, 0.0, 1.52)],
+    [(0.0, -0.92, 0.16),   (-0.04, -0.86, 0.62), (-0.02, -0.42, 1.20), (0.0, 0.0, 1.52)],
+    [(0.0, 0.92, 0.16),    (-0.04, 0.72, 0.78),  (0.02, 0.42, 1.24),   (0.0, 0.0, 1.52)],
+]
+_ropes = [tube(p, r=0.028, segs=8) for p in _rope_paths]
+_perimeter_rope = tube([
+    (-0.96, -0.86, 0.22), (0.96, -0.86, 0.22),
+    (0.96, 0.86, 0.22), (-0.96, 0.86, 0.22),
+    (-0.96, -0.86, 0.22)
+], r=0.026, segs=8)
+_mid_rope = tube([
+    (-0.98, -0.72, 0.64), (0.92, -0.70, 0.66),
+    (0.92, 0.66, 0.84), (-0.98, 0.68, 0.72),
+    (-0.98, -0.72, 0.64)
+], r=0.024, segs=8)
+_knot_band = torus(0.075, 0.028, segs=8, rings=14) | move(0.0, 0.0, 1.48)
+cargo_net = add(_ropes) | add(_perimeter_rope) | add(_mid_rope) | add(_knot_band) | m_rope()
+
+# 6. Small brass cargo tag plate on front crate
+_tag = box(0.18, 0.02, 0.10, at=(-0.42, 0.68, 0.56))
+cargo_tag = _tag | m_brass()

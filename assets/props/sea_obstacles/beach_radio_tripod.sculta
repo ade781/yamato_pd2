@@ -1,0 +1,101 @@
+# Beach Field Radio on Antenna Tripod — Military portable transceiver atop a braced 3-leg tripod
+# Grounded at z=0.0, facing +Y
+# Animation node: yaw_pivot (rotating radio head, handset & whip/loop antenna mount)
+
+units("m")
+
+def m_olive(g)  = g | mat("olive_drab",         color=(0.27, 0.31, 0.21), metallic=0.35, roughness=0.62)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.20), metallic=0.18, roughness=0.18)
+def m_rubber(g) = g | mat("boot_topping_dark",  color=(0.10, 0.10, 0.11), metallic=0.04, roughness=0.88)
+
+# 1. Grounded 3-leg heavy field tripod (feet at z=0.0, apex hub at z=1.08)
+_legs = [
+    cyl(0.022, 1.24, segs=12)
+    | rot(-26, 0, 0)
+    | rot(0, 0, ang)
+    | move(sin(ang * pi / 180.0) * 0.28, -cos(ang * pi / 180.0) * 0.28, 0.56)
+    for ang in [0, 120, 240]
+]
+# Spiked beach foot pads at z=0.0
+_feet = [
+    cyl(0.058, 0.04, segs=12, z0=0.0)
+    | move(sin(ang * pi / 180.0) * 0.54, -cos(ang * pi / 180.0) * 0.54, 0.0)
+    for ang in [0, 120, 240]
+]
+# Mid-height triangular spreader struts tying legs to center column
+_hub_low = cyl(0.068, 0.07, segs=12, z0=0.48)
+_col_mid = cyl(0.026, 0.62, segs=12, z0=0.48)
+_spreaders = [
+    box(0.026, 0.34, 0.026)
+    | rot(0, 0, ang)
+    | move(sin(ang * pi / 180.0) * 0.17, -cos(ang * pi / 180.0) * 0.17, 0.51)
+    for ang in [0, 120, 240]
+]
+_apex_hub = cyl(0.095, 0.11, segs=16, z0=1.02)
+tripod_frame = (
+    _legs[0] | add(_legs[1:]) | add(_feet)
+    | add(_hub_low) | add(_col_mid) | add(_spreaders) | add(_apex_hub)
+    | m_steel() | align_z0()
+)
+
+# Field battery box strapped under the tripod spreader (rests at z=0.04 on skid feet)
+_bat_body = box(0.32, 0.24, 0.22, at=(0.0, 0.0, 0.15)) | bevel("all", 0.012, segs=1)
+_bat_feet = [
+    box(0.06, 0.24, 0.04, at=(sx * 0.11, 0.0, 0.02)) for sx in [-1, 1]
+]
+battery_box = _bat_body | add(_bat_feet) | m_olive()
+
+# Coiled power cable linking battery box to tripod column
+_pwr_cable = tube([
+    (0.14, 0.04, 0.22),
+    (0.18, 0.08, 0.42),
+    (0.08, 0.05, 0.68),
+    (0.04, 0.02, 1.02),
+], r=0.010, segs=8)
+power_cable = _pwr_cable | m_rubber()
+
+# 2. Separate Animation Node: yaw_pivot (rotating radio transceiver head + antenna + handset)
+_mount_plate = cyl(0.13, 0.04, segs=16, z0=1.13)
+_chassis = box(0.46, 0.30, 0.34, at=(0.0, 0.0, 1.34)) | bevel("all", 0.016, segs=2)
+# Top carry frame handles
+_hdl_l = tube([(-0.20, -0.09, 1.50), (-0.20, -0.09, 1.58), (-0.20, 0.09, 1.58), (-0.20, 0.09, 1.50)], r=0.014, segs=8)
+_hdl_r = tube([( 0.20, -0.09, 1.50), ( 0.20, -0.09, 1.58), ( 0.20, 0.09, 1.58), ( 0.20, 0.09, 1.50)], r=0.014, segs=8)
+# Speaker louver grill (+Y front face, left)
+_louvers = [
+    box(0.13, 0.018, 0.014, at=(-0.12, 0.152, 1.30 + i * 0.032))
+    for i in range(5)
+]
+# Handset cradle & resting handset on right side
+_cradle = box(0.045, 0.075, 0.09, at=(0.245, 0.0, 1.34))
+_handset_bar = cyl(0.018, 0.22, segs=10, axis=z, at=(0.268, 0.0, 1.34))
+_hs_ear = cyl(0.030, 0.036, segs=12, axis=x, at=(0.256, 0.0, 1.44))
+_hs_mic = cyl(0.028, 0.036, segs=12, axis=x, at=(0.256, 0.0, 1.24))
+
+# Antenna base socket & tall flexible whip antenna + DF loop ring
+_ant_base = cyl(0.028, 0.10, segs=12, z0=1.50, at=(-0.16, -0.06, 0.0))
+_whip_low = cyl(0.010, 0.62, segs=10, z0=1.60, at=(-0.16, -0.06, 0.0))
+_whip_top = cyl(0.006, 0.56, segs=8, z0=2.20, at=(-0.16, -0.06, 0.0))
+_df_mast  = cyl(0.014, 0.16, segs=10, z0=1.50, at=( 0.12, -0.06, 0.0))
+_df_loop  = torus(0.16, 0.014, segs=10, rings=24) | rot(90, 0, 0) | move(0.12, -0.06, 1.82)
+
+_yp_body = _mount_plate | add(_chassis) | add(_hdl_l) | add(_hdl_r) | add(_louvers) | add(_cradle)
+_yp_ant  = _ant_base | add(_whip_low) | add(_whip_top) | add(_df_mast) | add(_df_loop)
+_yp_dial = cyl(0.044, 0.022, segs=16, axis=y, at=(0.10, 0.155, 1.41))
+_yp_knobs = [
+    cyl(0.022, 0.028, segs=12, axis=y, at=(kx, 0.156, 1.28))
+    for kx in [0.04, 0.12, 0.19]
+]
+yaw_pivot = (
+    _yp_body | add(_handset_bar) | add(_hs_ear) | add(_hs_mic)
+    | add(_yp_ant) | add(_yp_dial) | add(_yp_knobs)
+    | m_olive()
+)
+
+# Subtle dark glass gauge lens & brass tuning bezel as static detail on chassis
+_meter_glass = cyl(0.036, 0.012, segs=16, axis=y, at=(0.10, 0.166, 1.41))
+meter_glass = _meter_glass | m_glass()
+_bezel = torus(0.042, 0.008, segs=8, rings=16) | rot(90, 0, 0) | move(0.10, 0.158, 1.41)
+tuning_bezel = _bezel | m_brass()

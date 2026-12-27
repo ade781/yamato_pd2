@@ -1,0 +1,81 @@
+# Concrete Groin Wall 6m (Stepped Breakwater)
+# 6.0m long stepped coastal concrete groin aligned along +Y (-3.0..+3.0m)
+# Multi-tier battered concrete courses, expansion joints, coping cap, tie-bolts
+# Grounded cleanly at z=0.0; +Y is forward (seaward nose tapered).
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.56, 0.56, 0.54), metallic=0.0,  roughness=0.90)
+def m_wet(g)      = g | mat("concrete_wet_dark",  color=(0.35, 0.36, 0.35), metallic=0.02, roughness=0.72)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.48)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.56, 0.24), metallic=0.80, roughness=0.35)
+
+# 1. Wet lower foundation plinth & stepped lower footing (z=0.0 -> 0.55m, total length 6.0m)
+_base_slab = box(2.36, 6.00, 0.32, at=(0.0, 0.0, 0.16)) | bevel("all", 0.03, segs=1)
+_toe_apron_l = box(0.38, 5.70, 0.18, at=(-1.28, 0.0, 0.09)) | bevel("all", 0.025, segs=1)
+_toe_apron_r = box(0.38, 5.70, 0.18, at=( 1.28, 0.0, 0.09)) | bevel("all", 0.025, segs=1)
+_step_1 = box(2.04, 5.82, 0.28, at=(0.0, -0.02, 0.44)) | bevel("all", 0.03, segs=1)
+# Riprap wave-breaker blocks clustered at seaward base
+_riprap = [
+    box(0.46, 0.44, 0.30) | rot(rx, ry, rz) | move(px, py, 0.15) | bevel("all", 0.03, segs=1)
+    for (px, py, rx, ry, rz) in [
+        (-1.42,  2.15, 0,  0,  24),
+        ( 1.44,  2.05, 0,  0, -18),
+        (-1.38, -1.65, 0,  0,  15),
+        ( 1.42, -1.85, 0,  0, -32),
+        ( 0.00,  3.12, 0,  0,  12),
+    ]
+]
+groin_wet_base = add([_base_slab, _toe_apron_l, _toe_apron_r, _step_1]) | add(_riprap) | align_z0() | m_wet()
+
+# 2. Stepped upper concrete courses (z=0.56 -> 1.88m)
+_step_2 = box(1.66, 5.60, 0.38, at=(0.0, -0.08, 0.76)) | bevel("all", 0.03, segs=1)
+_step_3 = box(1.28, 5.34, 0.40, at=(0.0, -0.16, 1.14)) | bevel("all", 0.03, segs=1)
+_step_4 = box(0.94, 5.06, 0.38, at=(0.0, -0.24, 1.52)) | bevel("all", 0.03, segs=1)
+_coping = box(1.06, 5.14, 0.16, at=(0.0, -0.24, 1.78)) | bevel("all", 0.025, segs=1)
+
+# Buttress ribs leaning cleanly inward against the stepped flanks
+_buttresses = [
+    box(0.28, 0.32, 0.98) | rot(0, tilt, 0) | move(x_b, y_b, 0.94) | bevel("all", 0.02, segs=1)
+    for y_b in [-2.0, -0.65, 0.70, 1.95]
+    for (x_b, tilt) in [(-0.82, 18), (0.82, -18)]
+]
+groin_body = add([_step_2, _step_3, _step_4, _coping]) | add(_buttresses) | m_concrete()
+
+# 3. Recessed-look expansion joint strips & mooring iron fittings
+_joint_bands = [
+    box(1.10, 0.04, 0.19, at=(0.0, y_j, 1.78))
+    for y_j in [-1.40, 0.0, 1.40]
+]
+_tie_plates = [
+    box(0.18, 0.18, 0.04, at=(x_t, y_t, 1.14))
+    for y_t in [-1.95, -0.65, 0.65, 1.95]
+    for x_t in [-0.65, 0.65]
+]
+_tie_bolts = [
+    cyl(0.035, 0.07, segs=8, axis=x, at=(x_t, y_t, 1.14))
+    for y_t in [-1.95, -0.65, 0.65, 1.95]
+    for x_t in [-0.68, 0.68]
+]
+_top_bollards = [
+    cyl(0.08, 0.24, segs=14, z0=1.86, at=(0.0, y_p, 0.0))
+    for y_p in [-2.10, 1.65]
+]
+_bollard_caps = [
+    cyl(0.11, 0.05, segs=14, z0=2.10, at=(0.0, y_p, 0.0))
+    for y_p in [-2.10, 1.65]
+]
+_drain_pipes = [
+    pipe(0.08, 0.055, 1.78, segs=14) | rot(0, 90, 0) | move(0.0, y_d, 0.72)
+    for y_d in [-1.30, 0.05, 1.35]
+]
+groin_iron = (
+    add(_joint_bands) | add(_tie_plates) | add(_tie_bolts)
+    | add(_top_bollards) | add(_bollard_caps) | add(_drain_pipes)
+    | m_iron()
+)
+
+# Small brass survey marker plaque on landward coping end
+survey_plaque = cyl(0.07, 0.025, segs=16, z0=1.86, at=(0.0, -2.52, 0.0)) | m_brass()
+
+assert grounded(groin_wet_base, z=0.0), "groin base must sit cleanly on z=0.0"

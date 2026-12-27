@@ -1,0 +1,104 @@
+# Moored Hertz-Horned Naval Contact Mine with Sinker Anchor & Cable
+# Grounded at z=0.0 (anchor sinker base), Z-up, +Y forward
+# Animated node: bob_pivot (floating mine body + horns + upper shackle)
+
+units("m")
+
+def m_mine(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.44)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.58, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.10, 0.12, 0.13), metallic=0.60, roughness=0.54)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.25)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.55, 0.17, 0.14), metallic=0.22, roughness=0.52)
+def m_cable(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.22), metallic=0.86, roughness=0.38)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.84, 0.66, 0.14), metallic=0.14, roughness=0.48)
+
+# 1. Grounded cast-iron anchor sinker box with 4 corner feet/skids (z=0.0 -> 0.44m)
+_sinker_base = box(0.92, 0.92, 0.10) | move(0.0, 0.0, 0.05)
+_sinker_core = box(0.76, 0.76, 0.30) | bevel("all", 0.025) | move(0.0, 0.0, 0.23)
+_sinker_rim  = box(0.84, 0.84, 0.06) | bevel("all", 0.012) | move(0.0, 0.0, 0.38)
+_corner_feet = [
+    cyl(0.095, 0.10, segs=12, z0=0.0) | move(sx * 0.40, sy * 0.40, 0.0)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_gussets = [
+    box(0.06, 0.22, 0.26) | rot(0, 0, a) | move(0.0, 0.0, 0.22)
+    for a in [0, 90]
+]
+_drum_cheeks = [
+    cyl(0.18, 0.04, segs=20, axis=x) | move(sx * 0.14, 0.0, 0.50)
+    for sx in [-1, 1]
+]
+_drum_axle = cyl(0.055, 0.36, segs=14, axis=x) | move(0.0, 0.0, 0.50)
+anchor_sinker = (
+    _sinker_base | add(_sinker_core) | add(_sinker_rim)
+    | add(_corner_feet) | add(_gussets)
+    | add(_drum_cheeks) | add(_drum_axle)
+    | align_z0()
+    | m_dark()
+)
+
+# 2. Mooring cable reel & taut vertical steel cable (z=0.40 -> 1.44m)
+_reel_coil = cyl(0.13, 0.22, segs=24, axis=x) | move(0.0, 0.0, 0.50)
+_mooring_cable = cyl(0.016, 0.90, segs=12, z0=0.56)
+_cable_ferrule_low = cyl(0.032, 0.08, segs=12, z0=0.58)
+_cable_ferrule_hi  = cyl(0.032, 0.08, segs=12, z0=1.36)
+mooring_cable = (
+    _reel_coil | add(_mooring_cable)
+    | add(_cable_ferrule_low) | add(_cable_ferrule_hi)
+    | m_cable()
+)
+
+# 3. Brass depth-lock mechanism on anchor top
+_depth_box = cyl(0.055, 0.10, segs=14, z0=0.40) | move(0.28, 0.22, 0.0)
+_anchor_ring = torus(0.048, 0.012, segs=10, rings=16) | rot(90, 0, 0) | move(0.0, 0.0, 1.43)
+anchor_fittings = _depth_box | add(_anchor_ring) | m_brass()
+
+# 4. Animated floating mine body (bob_pivot) centered at z=1.94m
+_cz = 1.94
+_mr = 0.46
+
+_sphere = sphere(_mr, segs=32, rings=20) | smooth(45) | move(0.0, 0.0, _cz)
+_eq_flange = pipe(_mr + 0.038, _mr - 0.015, 0.055, segs=32) | move(0.0, 0.0, _cz)
+_eq_bolts = [
+    cyl(0.012, 0.075, segs=8, z0=_cz - 0.0375) | move(_mr + 0.024, 0.0, 0.0) | rot(0, 0, i * 22.5)
+    for i in range(16)
+]
+_lower_collar = cyl(0.14, 0.11, segs=18, z0=_cz - _mr - 0.05)
+_bottom_yoke  = box(0.08, 0.035, 0.10) | move(0.0, 0.0, _cz - _mr - 0.07)
+_top_hatch    = cyl(0.16, 0.06, segs=20, z0=_cz + _mr - 0.03)
+_top_lug      = torus(0.055, 0.013, segs=10, rings=16) | rot(90, 0, 0) | move(0.0, 0.0, _cz + _mr + 0.05)
+
+# Hertz chemical horns (5 upper ring + 1 zenith)
+_horn_unit = (
+    cyl(0.055, 0.045, segs=12, z0=0.0)
+    | add(cone(0.038, 0.020, 0.13, segs=12, z0=0.04))
+    | add(cyl(0.020, 0.04, segs=10, z0=0.14))
+)
+_horns_upper = [
+    _horn_unit | move(0.0, 0.0, _mr - 0.02) | rot(46, 0, 0) | rot(0, 0, i * 72) | move(0.0, 0.0, _cz)
+    for i in range(5)
+]
+_horns_mid = [
+    _horn_unit | move(0.0, 0.0, _mr - 0.02) | rot(86, 0, 0) | rot(0, 0, i * 72 + 36) | move(0.0, 0.0, _cz)
+    for i in range(5)
+]
+_horn_band = pipe(_mr + 0.012, _mr - 0.015, 0.075, segs=32) | move(0.0, 0.0, _cz - 0.12)
+
+bob_pivot = (
+    _sphere | add(_eq_flange) | add(_eq_bolts)
+    | add(_lower_collar) | add(_bottom_yoke)
+    | add(_top_hatch) | add(_top_lug)
+    | add(_horns_upper) | add(_horns_mid)
+    | m_mine()
+)
+
+mine_stripe_lower = _horn_band | m_red()
+mine_horn_caps = add([
+    cyl(0.026, 0.032, segs=10, z0=0.0) | move(0.0, 0.0, _mr + 0.13) | rot(46, 0, 0) | rot(0, 0, i * 72) | move(0.0, 0.0, _cz)
+    for i in range(5)
+] + [
+    cyl(0.026, 0.032, segs=10, z0=0.0) | move(0.0, 0.0, _mr + 0.13) | rot(86, 0, 0) | rot(0, 0, i * 72 + 36) | move(0.0, 0.0, _cz)
+    for i in range(5)
+]) | m_yellow()
+
+assert grounded(anchor_sinker, z=0.0), "anchor_sinker must rest at z=0.0"

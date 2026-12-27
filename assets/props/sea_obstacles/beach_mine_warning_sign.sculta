@@ -1,0 +1,104 @@
+# Beach Mine Warning Sign
+# Timber double-post warning signboard with framed painted board,
+# red border, raised horned naval mine emblem, and grounded base crib.
+# Grounded at z=0.0; +Y is forward (sign face normal toward +Y).
+
+units("m")
+
+def m_timber(g)   = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.0,  roughness=0.88)
+def m_board(g)    = g | mat("warning_cream",      color=(0.86, 0.82, 0.70), metallic=0.05, roughness=0.62)
+def m_red(g)      = g | mat("hull_oxide_red",     color=(0.70, 0.14, 0.12), metallic=0.10, roughness=0.52)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.46)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.56, 0.56, 0.54), metallic=0.0,  roughness=0.90)
+
+# 1. Grounded concrete footing pads (z=0.0 -> 0.14m)
+_foot_pads = [
+    box(0.42, 0.44, 0.14, at=(x_p, 0.0, 0.07)) | bevel("all", 0.02, segs=1)
+    for x_p in [-0.52, 0.52]
+]
+_center_plinth = box(0.90, 0.28, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.015, segs=1)
+footings = add(_foot_pads) | add([_center_plinth]) | align_z0() | m_concrete()
+
+# 2. Timber posts, rear diagonal braces, and top rain cap
+_posts = [
+    box(0.11, 0.11, 2.08, at=(x_p, 0.0, 1.14)) | bevel("all", 0.012, segs=1)
+    for x_p in [-0.52, 0.52]
+]
+_braces = [
+    box(0.08, 0.09, 0.80) | rot(-36, 0, 0) | move(x_p, -0.23, 0.40)
+    for x_p in [-0.52, 0.52]
+]
+_brace_feet = [
+    box(0.18, 0.24, 0.10, at=(x_p, -0.45, 0.05)) | bevel("all", 0.012, segs=1)
+    for x_p in [-0.52, 0.52]
+]
+_cross_rails = [
+    box(1.26, 0.07, 0.09, at=(0.0, -0.07, z_r)) | bevel("all", 0.01, segs=1)
+    for z_r in [1.34, 1.94]
+]
+_frame_top = box(1.38, 0.12, 0.08, at=(0.0, 0.04, 2.08)) | bevel("all", 0.01, segs=1)
+_frame_bot = box(1.38, 0.12, 0.08, at=(0.0, 0.04, 1.22)) | bevel("all", 0.01, segs=1)
+_frame_l   = box(0.08, 0.12, 0.80, at=(-0.65, 0.04, 1.65)) | bevel("all", 0.01, segs=1)
+_frame_r   = box(0.08, 0.12, 0.80, at=( 0.65, 0.04, 1.65)) | bevel("all", 0.01, segs=1)
+_rain_cap  = box(1.48, 0.26, 0.05) | rot(-10, 0, 0) | move(0.0, 0.04, 2.15)
+timber_frame = (
+    add(_posts) | add(_braces) | add(_brace_feet)
+    | add(_cross_rails)
+    | add([_frame_top, _frame_bot, _frame_l, _frame_r, _rain_cap])
+    | m_timber()
+)
+
+# 3. Painted cream warning board face (double-sided visibility on framed core)
+sign_board = box(1.26, 0.075, 0.82, at=(0.0, 0.04, 1.65)) | bevel("all", 0.008, segs=1) | m_board()
+
+# 4. High-visibility red border stripes & bottom warning bar on front (+Y) & rear (-Y) faces
+_red_faces = [
+    box(1.16, 0.018, 0.055, at=(0.0, y_f, 1.98))
+    for y_f in [-0.002, 0.082]
+]
+_red_bot = [
+    box(1.16, 0.018, 0.115, at=(0.0, y_f, 1.33))
+    for y_f in [-0.002, 0.082]
+]
+_red_sides = [
+    box(0.055, 0.018, 0.62, at=(x_s, y_f, 1.66))
+    for y_f in [-0.002, 0.082]
+    for x_s in [-0.555, 0.555]
+]
+_red_chev = [
+    box(0.28, 0.016, 0.052) | rot(0, ang, 0) | move(x_c, y_f, 1.86)
+    for y_f in [-0.002, 0.082]
+    for (x_c, ang) in [(-0.42, 40), (0.42, -40)]
+]
+_red_bar = [
+    box(0.36, 0.016, 0.042, at=(0.0, y_f, 1.48))
+    for y_f in [-0.003, 0.083]
+]
+warning_red = add(_red_faces) | add(_red_bot) | add(_red_sides) | add(_red_chev) | add(_red_bar) | m_red()
+
+# 5. Raised dark-iron horned naval mine silhouette emblem & mounting bolts (both faces)
+_mine_bodies = [
+    cyl(0.145, 0.024, segs=20, axis=y, at=(0.0, y_m, 1.71))
+    for y_m in [-0.010, 0.090]
+]
+_horn_ring = [
+    box(0.028, 0.022, 0.40) | rot(0, ang, 0) | move(0.0, y_m, 1.71)
+    for y_m in [-0.010, 0.090]
+    for ang in [0, 45, 90, 135]
+]
+_bolts = [
+    cyl(0.018, 0.04, segs=8, axis=y, at=(x_b, y_b, z_b))
+    for y_b in [-0.105, 0.095]
+    for x_b in [-0.52, 0.52]
+    for z_b in [1.34, 1.94]
+]
+mine_emblem = add(_mine_bodies) | add(_horn_ring) | add(_bolts) | m_iron()
+
+# Base ground tie-rod plates
+_tie_plates = [
+    box(0.15, 0.15, 0.03, at=(x_p, 0.0, 0.15))
+    for x_p in [-0.52, 0.52]
+]
+iron_bases = add(_tie_plates) | m_iron()
+
+assert grounded(footings, z=0.0), "footings must sit cleanly on z=0.0"

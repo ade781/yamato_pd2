@@ -1,0 +1,100 @@
+# Timber Breakwater Frame
+# Cross-braced heavy piling breakwater frame with iron gusset plates and bolts.
+# Grounded at z=0.0 on heavy mud-sill beams; +Y is forward (length 4.0m).
+
+units("m")
+
+def m_timber(g)   = g | mat("wood_timber",        color=(0.35, 0.24, 0.15), metallic=0.0,  roughness=0.88)
+def m_oak(g)      = g | mat("teak_deck_wood",     color=(0.46, 0.34, 0.21), metallic=0.0,  roughness=0.82)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.80, roughness=0.45)
+
+# 1. Grounded mud-sill timbers (z=0.0 -> 0.18m)
+_long_sills = [
+    box(0.24, 4.00, 0.18, at=(x_s, 0.0, 0.09)) | bevel("all", 0.015, segs=1)
+    for x_s in [-0.78, 0.78]
+]
+_cross_sills = [
+    box(2.08, 0.22, 0.16, at=(0.0, y_s, 0.08)) | bevel("all", 0.015, segs=1)
+    for y_s in [-1.65, -0.55, 0.55, 1.65]
+]
+mudsills = add(_long_sills) | add(_cross_sills) | align_z0() | m_timber()
+
+# 2. Vertical main timber pilings (4 bents along +Y)
+_vert_piles = [
+    cyl(0.13, 2.26, segs=14, z0=0.14, at=(x_p, y_p, 0.0))
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for x_p in [-0.62, 0.62]
+]
+# Battered outer brace struts (slanted inward from base sill to upper beam)
+_batter_struts = [
+    box(0.14, 0.14, 2.02) | rot(0, tilt, 0) | move(x_b, y_p, 1.08)
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for (x_b, tilt) in [(-0.80, 13), (0.80, -13)]
+]
+# Horizontal longitudinal wales (stringers)
+_wales = [
+    box(0.13, 4.04, 0.18, at=(x_w, 0.0, z_w)) | bevel("all", 0.012, segs=1)
+    for x_w in [-0.76, 0.76]
+    for z_w in [0.68, 1.48, 2.12]
+]
+# Transverse cap beams connecting left & right pilings
+_cap_beams = [
+    box(1.76, 0.20, 0.18, at=(0.0, y_p, 2.34)) | bevel("all", 0.015, segs=1)
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+]
+# Diagonal X-bracing across the transverse bents
+_trans_x = [
+    box(0.10, 0.12, 1.88) | rot(0, ang, 0) | move(0.0, y_p, 1.38)
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for ang in [36, -36]
+]
+# Diagonal X-bracing along both outer faces (3 bays)
+_side_x = [
+    box(0.09, 1.72, 0.12) | rot(ang, 0, 0) | move(x_s, y_mid, 1.38)
+    for x_s in [-0.78, 0.78]
+    for y_mid in [-1.10, 0.0, 1.10]
+    for ang in [48, -48]
+]
+timber_structure = (
+    add(_vert_piles) | add(_batter_struts) | add(_wales)
+    | add(_cap_beams) | add(_trans_x) | add(_side_x)
+    | m_timber()
+)
+
+# 3. Slatted timber top catwalk planks (centered symmetrically)
+_catwalk_planks = [
+    box(0.22, 4.02, 0.06, at=(x_c, 0.0, 2.46)) | bevel("all", 0.008, segs=1)
+    for x_c in [-0.39, -0.13, 0.13, 0.39]
+]
+catwalk = add(_catwalk_planks) | m_oak()
+
+# 4. Iron gusset plates, piling iron collar bands, and bolt heads
+_gussets = [
+    box(0.035, 0.28, 0.28, at=(x_g, y_p, z_g))
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for x_g in [-0.84, 0.84]
+    for z_g in [0.68, 1.48, 2.12]
+]
+_bolt_heads = [
+    cyl(0.028, 0.055, segs=6, axis=x, at=(x_b, y_p + dy, z_g + dz))
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for x_b in [-0.86, 0.86]
+    for z_g in [0.68, 1.48, 2.12]
+    for (dy, dz) in [(-0.08, -0.08), (0.08, -0.08), (-0.08, 0.08), (0.08, 0.08)]
+]
+_pile_bands = [
+    pipe(0.145, 0.125, 0.08, segs=14) | move(x_p, y_p, 2.34)
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for x_p in [-0.62, 0.62]
+]
+_pile_caps = [
+    cyl(0.145, 0.04, segs=14, z0=2.40, at=(x_p, y_p, 0.0))
+    for y_p in [-1.65, -0.55, 0.55, 1.65]
+    for x_p in [-0.62, 0.62]
+]
+iron_hardware = (
+    add(_gussets) | add(_bolt_heads) | add(_pile_bands) | add(_pile_caps)
+    | m_iron()
+)
+
+assert grounded(mudsills, z=0.0), "mudsills must sit cleanly on z=0.0"

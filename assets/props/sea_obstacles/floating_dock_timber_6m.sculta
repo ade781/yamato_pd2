@@ -1,0 +1,85 @@
+# 6 m Floating Timber Dock Module with Steel Float Drums
+# Dimensions: ~2.4m W x 6.0m L x ~0.78m H, grounded cleanly at z=0.0
+# Z-up, +Y forward
+# Animation node: bob_pivot (steel buoyancy float drum array)
+
+units("m")
+
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.13), metallic=0.28, roughness=0.52)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.39), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_timber(g) = g | mat("wood_timber",        color=(0.33, 0.24, 0.15), metallic=0.02, roughness=0.88)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.36, 0.24), metallic=0.02, roughness=0.83)
+
+# 1. Eight cylindrical steel buoyancy float drums (2 x 4) grounded at z=0.0 (bob_pivot)
+def make_drum(dx, dy) = (
+    cyl(0.24, 1.12, segs=24) | rot(90, 0, 0) | move(dx, dy, 0.24)
+    | add(pipe(0.258, 0.236, 0.045, segs=24) | rot(90, 0, 0) | move(dx, dy - 0.32, 0.24))
+    | add(pipe(0.258, 0.236, 0.045, segs=24) | rot(90, 0, 0) | move(dx, dy + 0.32, 0.24))
+)
+_drums = [
+    make_drum(dx, dy)
+    for dx in [-0.72, 0.72]
+    for dy in [-2.18, -0.73, 0.73, 2.18]
+]
+bob_pivot = _drums[0] | add(_drums[1:]) | align_z0() | m_red()
+
+# 2. Heavy timber stringer frame & cross joists resting on the float drums
+_str_l = box(0.16, 5.96, 0.18, at=(-1.04, 0.0, 0.54)) | bevel("all", 0.012, segs=1)
+_str_r = box(0.16, 5.96, 0.18, at=( 1.04, 0.0, 0.54)) | bevel("all", 0.012, segs=1)
+_str_c = box(0.14, 5.84, 0.16, at=( 0.0,  0.0, 0.53))
+_end_f = box(2.24, 0.16, 0.18, at=(0.0,  2.92, 0.54)) | bevel("all", 0.012, segs=1)
+_end_b = box(2.24, 0.16, 0.18, at=(0.0, -2.92, 0.54)) | bevel("all", 0.012, segs=1)
+_joists = [
+    box(2.04, 0.10, 0.12, at=(0.0, jy, 0.52))
+    for jy in [-2.40, -1.60, -0.80, 0.0, 0.80, 1.60, 2.40]
+]
+_rub_l = box(0.08, 5.96, 0.12, at=(-1.16, 0.0, 0.56)) | bevel("all", 0.01, segs=1)
+_rub_r = box(0.08, 5.96, 0.12, at=( 1.16, 0.0, 0.56)) | bevel("all", 0.01, segs=1)
+timber_frame = (
+    _str_l | add(_str_r) | add(_str_c)
+    | add(_end_f) | add(_end_b)
+    | add(_joists)
+    | add(_rub_l) | add(_rub_r)
+    | m_timber()
+)
+
+# 3. Crisp transverse teak deck planks (20 planks across 6.0m length)
+_planks = [
+    box(2.20, 0.255, 0.052, at=(0.0, -2.755 + i * 0.29, 0.656)) | bevel("all", 0.006, segs=1)
+    for i in range(20)
+]
+timber_deck = _planks[0] | add(_planks[1:]) | m_teak()
+
+# 4. Drum retaining steel straps & corner iron angle brackets
+_straps = [
+    box(0.54, 0.06, 0.03, at=(dx, dy, 0.48))
+    for dx in [-0.72, 0.72]
+    for dy in [-2.18, -0.73, 0.73, 2.18]
+]
+_corner_plates = [
+    box(0.18, 0.18, 0.18, at=(sx * 1.12, sy * 2.94, 0.56)) | bevel("all", 0.01, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_guide_hoops = [
+    torus(0.16, 0.024, segs=10, rings=18) | move(sx * 1.28, sy * 2.50, 0.56)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+frame_hardware = add(_straps) | add(_corner_plates) | add(_guide_hoops) | m_iron()
+
+# 5. Four cast-iron/naval-grey horn mooring cleats along dock edges
+def make_cleat(cx, cy) = (
+    box(0.12, 0.26, 0.03, at=(cx, cy, 0.695))
+    | add(box(0.06, 0.08, 0.07, at=(cx, cy - 0.07, 0.73)))
+    | add(box(0.06, 0.08, 0.07, at=(cx, cy + 0.07, 0.73)))
+    | add(box(0.075, 0.44, 0.045, at=(cx, cy, 0.775)) | bevel("all", 0.008, segs=1))
+)
+mooring_cleats = (
+    make_cleat(-1.00,  2.10)
+    | add(make_cleat( 1.00,  2.10))
+    | add(make_cleat(-1.00, -2.10))
+    | add(make_cleat( 1.00, -2.10))
+    | m_grey()
+)
+
+assert grounded(bob_pivot, z=0.0)

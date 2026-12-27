@@ -1,0 +1,68 @@
+# Beach Medical Stretchers Pair — Two WWII wooden & canvas folding litters side by side
+# Grounded at z=0.0, facing +Y
+# Animation nodes: none (static beach medical prop)
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.48, 0.35, 0.21), metallic=0.02, roughness=0.84)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.68, 0.62, 0.49), metallic=0.0,  roughness=0.92)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.62, 0.14, 0.12), metallic=0.04, roughness=0.72)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.46)
+def m_leather(g)= g | mat("boot_topping_dark",  color=(0.24, 0.15, 0.09), metallic=0.04, roughness=0.80)
+
+def make_stretcher_wood(ox, oy, ang) = (
+    # Two long side carrying poles (2.28m long along Y, width 0.56m)
+    box(0.046, 2.28, 0.046, at=(-0.28, 0.0, 0.18))
+    | add(box(0.046, 2.28, 0.046, at=( 0.28, 0.0, 0.18)))
+    # Carved rounded handle end caps
+    | add(cyl(0.020, 0.20, segs=10, axis=y, at=(-0.28,  1.14, 0.18)))
+    | add(cyl(0.020, 0.20, segs=10, axis=y, at=( 0.28,  1.14, 0.18)))
+    | add(cyl(0.020, 0.20, segs=10, axis=y, at=(-0.28, -1.14, 0.18)))
+    | add(cyl(0.020, 0.20, segs=10, axis=y, at=( 0.28, -1.14, 0.18)))
+    | rot(0, 0, ang) | move(ox, oy, 0.0)
+)
+
+def make_stretcher_legs(ox, oy, ang) = (
+    # Four iron U-leg stirrups resting firmly at z=0.0 + cross spreader bars
+    box(0.036, 0.040, 0.18, at=(-0.28,  0.72, 0.09))
+    | add(box(0.036, 0.040, 0.18, at=( 0.28,  0.72, 0.09)))
+    | add(box(0.036, 0.040, 0.18, at=(-0.28, -0.72, 0.09)))
+    | add(box(0.036, 0.040, 0.18, at=( 0.28, -0.72, 0.09)))
+    # Skid runner feet on sand (z=0.0..0.02)
+    | add(box(0.068, 0.14, 0.020, at=(-0.28,  0.72, 0.010)))
+    | add(box(0.068, 0.14, 0.020, at=( 0.28,  0.72, 0.010)))
+    | add(box(0.068, 0.14, 0.020, at=(-0.28, -0.72, 0.010)))
+    | add(box(0.068, 0.14, 0.020, at=( 0.28, -0.72, 0.010)))
+    # Hinged transverse metal spreader bars under canvas
+    | add(box(0.56, 0.030, 0.024, at=(0.0,  0.72, 0.155)))
+    | add(box(0.56, 0.030, 0.024, at=(0.0, -0.72, 0.155)))
+    | rot(0, 0, ang) | move(ox, oy, 0.0)
+)
+
+def make_stretcher_canvas(ox, oy, ang) = (
+    # Taut canvas sling bed spanning between poles with gentle pillow fold at +Y head end
+    box(0.54, 1.78, 0.028, at=(0.0, 0.0, 0.185)) | bevel("all", 0.008, segs=1)
+    | add(box(0.52, 0.28, 0.068, at=(0.0, 0.72, 0.215)) | bevel("all", 0.022, segs=2))
+    | rot(0, 0, ang) | move(ox, oy, 0.0)
+)
+
+def make_stretcher_cross(ox, oy, ang) = (
+    # Red medical cross emblem painted on center canvas
+    box(0.24, 0.072, 0.008, at=(0.0, 0.04, 0.203))
+    | add(box(0.072, 0.24, 0.008, at=(0.0, 0.04, 0.203)))
+    | rot(0, 0, ang) | move(ox, oy, 0.0)
+)
+
+def make_stretcher_straps(ox, oy, ang) = (
+    # Two leather patient restraint straps buckled across the bed
+    box(0.56, 0.048, 0.036, at=(0.0,  0.34, 0.194))
+    | add(box(0.56, 0.048, 0.036, at=(0.0, -0.34, 0.194)))
+    | rot(0, 0, ang) | move(ox, oy, 0.0)
+)
+
+# Stretcher 1 (left, aligned almost straight) & Stretcher 2 (right, slightly angled naturally)
+stretcher_wood = make_stretcher_wood(-0.48, 0.02, 4.0) | add(make_stretcher_wood(0.50, -0.05, -6.0)) | m_timber()
+stretcher_legs = make_stretcher_legs(-0.48, 0.02, 4.0) | add(make_stretcher_legs(0.50, -0.05, -6.0)) | m_iron() | align_z0()
+stretcher_canvas = make_stretcher_canvas(-0.48, 0.02, 4.0) | add(make_stretcher_canvas(0.50, -0.05, -6.0)) | m_canvas()
+stretcher_crosses = make_stretcher_cross(-0.48, 0.02, 4.0) | add(make_stretcher_cross(0.50, -0.05, -6.0)) | m_red()
+stretcher_straps = make_stretcher_straps(-0.48, 0.02, 4.0) | add(make_stretcher_straps(0.50, -0.05, -6.0)) | m_leather()

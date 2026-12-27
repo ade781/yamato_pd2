@@ -1,0 +1,117 @@
+# Beached Wooden Rescue Dory with Oars & Lifebuoy
+# Grounded at z = 0.0, Z-up, +Y bow forward
+# Dimensions: ~1.58m beam x ~4.16m length x ~0.76m height
+
+units("m")
+
+def m_hull(g)   = g | mat("paint_hull_white",   color=(0.82, 0.80, 0.74), metallic=0.05, roughness=0.62)
+def m_trim(g)   = g | mat("hull_oxide_red",     color=(0.62, 0.18, 0.14), metallic=0.06, roughness=0.58)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.44, 0.30, 0.18), metallic=0.03, roughness=0.78)
+def m_oar(g)    = g | mat("teak_deck_wood",     color=(0.56, 0.40, 0.24), metallic=0.02, roughness=0.72)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.25)
+def m_rope(g)   = g | mat("manila_hawser_rope", color=(0.68, 0.56, 0.36), metallic=0.02, roughness=0.90)
+
+# 1. Flat-bottomed flared-side rescue dory hull shell (outer loft - inner cavity loft)
+_outer_hull = loft([
+    (0.02, [
+        ( 0.00,  1.88), (-0.30,  1.15), (-0.46,  0.10), (-0.40, -0.95), (-0.24, -1.84),
+        ( 0.24, -1.84), ( 0.40, -0.95), ( 0.46,  0.10), ( 0.30,  1.15),
+    ]),
+    (0.24, [
+        ( 0.00,  1.96), (-0.44,  1.18), (-0.61,  0.10), (-0.54, -0.96), (-0.32, -1.90),
+        ( 0.32, -1.90), ( 0.54, -0.96), ( 0.61,  0.10), ( 0.44,  1.18),
+    ]),
+    (0.50, [
+        ( 0.00,  2.04), (-0.56,  1.20), (-0.74,  0.10), (-0.66, -0.98), (-0.40, -1.94),
+        ( 0.40, -1.94), ( 0.66, -0.98), ( 0.74,  0.10), ( 0.56,  1.20),
+    ]),
+    (0.64, [
+        ( 0.00,  2.10), (-0.62,  1.20), (-0.80,  0.10), (-0.72, -0.98), (-0.44, -1.96),
+        ( 0.44, -1.96), ( 0.72, -0.98), ( 0.80,  0.10), ( 0.62,  1.20),
+    ]),
+])
+
+_inner_cavity = loft([
+    (0.10, [
+        ( 0.00,  1.72), (-0.24,  1.08), (-0.39,  0.10), (-0.33, -0.90), (-0.19, -1.72),
+        ( 0.19, -1.72), ( 0.33, -0.90), ( 0.39,  0.10), ( 0.24,  1.08),
+    ]),
+    (0.28, [
+        ( 0.00,  1.82), (-0.38,  1.12), (-0.54,  0.10), (-0.47, -0.92), (-0.27, -1.78),
+        ( 0.27, -1.78), ( 0.47, -0.92), ( 0.54,  0.10), ( 0.38,  1.12),
+    ]),
+    (0.52, [
+        ( 0.00,  1.92), (-0.50,  1.14), (-0.67,  0.10), (-0.59, -0.94), (-0.34, -1.84),
+        ( 0.34, -1.84), ( 0.59, -0.94), ( 0.67,  0.10), ( 0.50,  1.14),
+    ]),
+    (0.72, [
+        ( 0.00,  1.98), (-0.56,  1.14), (-0.73,  0.10), (-0.65, -0.94), (-0.38, -1.86),
+        ( 0.38, -1.86), ( 0.65, -0.94), ( 0.73,  0.10), ( 0.56,  1.14),
+    ]),
+])
+
+# Raised bow sheer cap
+_bow_cap = box(0.18, 0.26, 0.14) | rot(-14, 0, 0) | move(0.0, 2.02, 0.64)
+dory_hull = (_outer_hull | sub(_inner_cavity) | add(_bow_cap)) | align_z0() | m_hull()
+
+# 2. Red gunwale rub rails along port & starboard rims + outer keel strip
+_gunwale_l = tube([
+    (-0.43, -1.94, 0.62),
+    (-0.71, -0.96, 0.62),
+    (-0.79,  0.10, 0.62),
+    (-0.61,  1.18, 0.62),
+    (-0.04,  2.06, 0.64),
+], r=0.042, segs=10)
+_gunwale_r = tube([
+    (0.43, -1.94, 0.62),
+    (0.71, -0.96, 0.62),
+    (0.79,  0.10, 0.62),
+    (0.61,  1.18, 0.62),
+    (0.04,  2.06, 0.64),
+], r=0.042, segs=10)
+_transom_rail = tube([(-0.43, -1.94, 0.62), (0.43, -1.94, 0.62)], r=0.040, segs=10)
+_keel_bar = box(0.10, 3.40, 0.036, at=(0.0, 0.00, 0.018))
+gunwales = _gunwale_l | add(_gunwale_r) | add(_transom_rail) | add(_keel_bar) | m_trim()
+
+# 3. Interior timber bench thwarts, duckboard floor grating & hull ribs
+_thwart_stern = box(0.96, 0.28, 0.045, at=(0.0, -1.28, 0.42)) | bevel("all", 0.008, segs=1)
+_thwart_mid   = box(1.26, 0.28, 0.045, at=(0.0,  0.04, 0.42)) | bevel("all", 0.008, segs=1)
+_thwart_bow   = box(0.94, 0.28, 0.045, at=(0.0,  1.10, 0.44)) | bevel("all", 0.008, segs=1)
+_duckboards = [
+    box(0.085, 2.24, 0.028, at=(sx * 0.135, -0.05, 0.11))
+    for sx in [-2, -1, 0, 1, 2]
+]
+_ribs = [
+    box(0.78, 0.05, 0.05, at=(0.0, y, 0.115))
+    for y in [-1.15, -0.60, -0.05, 0.50, 1.05]
+]
+interior_wood = (
+    _thwart_stern | add(_thwart_mid) | add(_thwart_bow)
+    | add(_duckboards) | add(_ribs)
+    | m_wood()
+)
+
+# 4. Pair of wooden oars resting across thwarts
+_oar_shaft_1 = cyl(0.024, 2.40, segs=10, axis=y) | rot(0, 0, 10) | move(-0.24, -0.05, 0.47)
+_oar_blade_1 = box(0.14, 0.62, 0.022) | rot(0, 0, 10) | move(-0.44, -1.20, 0.47) | bevel("all", 0.005, segs=1)
+_oar_shaft_2 = cyl(0.024, 2.40, segs=10, axis=y) | rot(0, 0, -10) | move(0.24, -0.02, 0.47)
+_oar_blade_2 = box(0.14, 0.62, 0.022) | rot(0, 0, -10) | move(0.45, -1.16, 0.47) | bevel("all", 0.005, segs=1)
+oars = _oar_shaft_1 | add(_oar_blade_1) | add(_oar_shaft_2) | add(_oar_blade_2) | m_oar()
+
+# 5. Brass oarlocks & bow mooring ring
+_oarlocks = [
+    torus(0.048, 0.012, segs=8, rings=14) | rot(90, 0, 0) | move(sx * 0.78, 0.12, 0.68)
+    for sx in [-1, 1]
+]
+_bow_ring = torus(0.055, 0.014, segs=8, rings=16) | rot(90, 0, 0) | move(0.0, 2.12, 0.62)
+brass_hardware = add(_oarlocks) | add(_bow_ring) | m_brass()
+
+# 6. Rescue lifebuoy ring resting on stern thwart + coiled bow painter rope
+_buoy_ring = torus(0.24, 0.064, segs=12, rings=24) | rot(18, 0, 0) | move(0.0, -1.52, 0.52)
+_rope_coil = [
+    torus(0.095 + i * 0.030, 0.015, segs=8, rings=18) | move(0.0, 1.48, 0.12 + i * 0.010)
+    for i in range(3)
+]
+rescue_gear = (_buoy_ring | m_trim()) | add(add(_rope_coil) | m_rope())
+
+assert grounded(dory_hull, z=0.0), "rescue dory hull must sit cleanly at z=0.0"
