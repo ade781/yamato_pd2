@@ -1,0 +1,81 @@
+# ==============================================================================
+# Heavy Timber Vehicle Loading Ramp Wedge (wooden_ramp_loading)
+# ~1.58m wide x 3.24m long x 0.54m tall | Z-up, +Y high end, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g) = g | mat("ramp_timber",    color=(0.45, 0.33, 0.20), metallic=0.02, roughness=0.88)
+def m_plank(g)  = g | mat("ramp_plank",     color=(0.51, 0.38, 0.24), metallic=0.02, roughness=0.86)
+def m_steel(g)  = g | mat("tread_steel",    color=(0.24, 0.26, 0.27), metallic=0.74, roughness=0.46)
+def m_hazard(g) = g | mat("curb_hazard",    color=(0.78, 0.54, 0.14), metallic=0.08, roughness=0.64)
+
+# Slope geometry: from (y=-1.60, z=0.02) to (y=+1.60, z=0.42)
+# dy = 3.20, dz = 0.40 -> slope angle = atan2(0.40, 3.20) = 7.125 deg
+_slope_deg = 7.125
+
+# 1. Four longitudinal heavy timber wedge stringers (extruded in YZ plane, grounded z=0.0)
+_wedge_pts = [(-1.60, 0.0), (1.60, 0.0), (1.60, 0.42), (-1.60, 0.02)]
+_stringer_one = extrude2d(_wedge_pts, -0.055, 0.055) | rot(90, 0, 0) | rot(0, 0, 90)
+_stringers = [_stringer_one | move(sx, 0.0, 0.0) for sx in [-0.66, -0.22, 0.22, 0.66]]
+
+# Transverse cross joists & sill beam at high (+Y) end
+_joists = [
+    box(1.42, 0.10, 0.36, at=(0.0, 1.50, 0.18)),
+    box(1.42, 0.09, 0.24, at=(0.0, 0.62, 0.12)),
+    box(1.42, 0.09, 0.14, at=(0.0, -0.28, 0.07))
+]
+
+ramp_structure = add(_stringers) | add(_joists) | m_timber()
+
+# 2. Sloped individual heavy timber deck planks along the ramp surface
+# Centerline height along slope: z(y) = 0.22 + 0.125 * y; plank thickness 0.065m -> center offset +0.032m
+_planks = [
+    box(1.56, 0.18, 0.065)
+    | rot(_slope_deg, 0, 0)
+    | move(0.0, -1.44 + i * 0.196, 0.252 + 0.125 * (-1.44 + i * 0.196))
+    for i in range(16)
+]
+ramp_deck = add(_planks) | m_plank()
+
+# 3. Heavy timber side curb rails seated solidly onto the deck planks (x = ±0.71m)
+_curb_rails = [
+    box(0.11, 2.98, 0.10)
+    | rot(_slope_deg, 0, 0)
+    | move(sx * 0.71, 0.04, 0.315 + 0.125 * 0.04)
+    for sx in [-1, 1]
+]
+_curb_marks = [
+    box(0.118, 0.34, 0.085)
+    | rot(_slope_deg, 0, 0)
+    | move(sx * 0.71, -1.16, 0.315 + 0.125 * -1.16)
+    for sx in [-1, 1]
+]
+side_curbs = (add(_curb_rails) | m_timber()) | add((add(_curb_marks) | m_hazard()))
+
+# 4. Steel approach tread plate at low (-Y) toe and dock lip plate at high (+Y) end
+_low_plate = (
+    box(1.58, 0.34, 0.024)
+    | rot(_slope_deg, 0, 0)
+    | move(0.0, -1.62, 0.042)
+)
+_low_ribs = [
+    box(1.52, 0.022, 0.014)
+    | rot(_slope_deg, 0, 0)
+    | move(0.0, -1.72 + i * 0.08, 0.044 + i * 0.010)
+    for i in range(4)
+]
+_high_plate = (
+    box(1.58, 0.28, 0.036)
+    | rot(_slope_deg, 0, 0)
+    | move(0.0, 1.54, 0.452)
+)
+_high_lip_support = box(1.44, 0.12, 0.08, at=(0.0, 1.56, 0.405))
+_side_brackets = [
+    box(0.045, 0.16, 0.14, at=(sx * 0.735, 1.52, 0.28))
+    for sx in [-1, 1]
+]
+steel_plates = _low_plate | add(_low_ribs) | add(_high_plate) | add(_high_lip_support) | add(_side_brackets) | m_steel()
+
+assert grounded(ramp_structure, z=0.0), "loading ramp structure must rest cleanly at z=0.0"

@@ -1,0 +1,127 @@
+# ==============================================================================
+# Heavy Timber Pallet with 5 Mixed Military Supply Crates (cargo_crate_pallet_mix)
+# ~1.50m wide x 1.18m deep x 1.02m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_pallet(g)  = g | mat("pallet_timber",   color=(0.46, 0.34, 0.20), metallic=0.02, roughness=0.88)
+def m_olive(g)   = g | mat("crate_olive",     color=(0.30, 0.34, 0.23), metallic=0.04, roughness=0.82)
+def m_tan(g)     = g | mat("crate_tan",       color=(0.56, 0.46, 0.30), metallic=0.02, roughness=0.84)
+def m_slat(g)    = g | mat("crate_slat_wood", color=(0.54, 0.40, 0.24), metallic=0.02, roughness=0.86)
+def m_inner(g)   = g | mat("crate_inner",     color=(0.18, 0.16, 0.13), metallic=0.05, roughness=0.92)
+def m_iron(g)    = g | mat("crate_iron",      color=(0.20, 0.22, 0.22), metallic=0.72, roughness=0.46)
+def m_stencil(g) = g | mat("crate_stencil",   color=(0.82, 0.74, 0.48), metallic=0.02, roughness=0.74)
+
+# 1. Heavy Timber Pallet (1.50 x 1.16, top surface at z = 0.145m)
+_runners = [
+    box(1.50, 0.12, 0.025, at=(0.0, ry, 0.0125))
+    for ry in [-0.50, 0.0, 0.50]
+]
+_blocks = [
+    box(0.14, 0.12, 0.095, at=(bx, by, 0.0725))
+    for bx in [-0.66, 0.0, 0.66]
+    for by in [-0.50, 0.0, 0.50]
+]
+_deck_planks = [
+    box(0.18, 1.16, 0.025, at=(-0.66 + i * 0.22, 0.0, 0.1325))
+    for i in range(7)
+]
+wood_pallet = add(_runners) | add(_blocks) | add(_deck_planks) | m_pallet()
+
+# 2. Crate 1: Large olive-drab military crate (bottom-left, top at z=0.645)
+_c1_core = box(0.84, 0.64, 0.50)
+_c1_battens = [
+    box(0.86, 0.06, 0.06, at=(0.0, sy * 0.30, sz * 0.22)) for sy in [-1, 1] for sz in [-1, 1]
+] + [
+    box(0.06, 0.66, 0.06, at=(sx * 0.40, 0.0, sz * 0.22)) for sx in [-1, 1] for sz in [-1, 1]
+] + [
+    box(0.06, 0.06, 0.50, at=(sx * 0.40, sy * 0.30, 0.0)) for sx in [-1, 1] for sy in [-1, 1]
+]
+_c1_stencil = box(0.38, 0.015, 0.09, at=(-0.05, -0.326, 0.04)) | m_stencil()
+_c1_straps = [
+    box(0.032, 0.67, 0.51, at=(sx * 0.24, 0.0, 0.0)) for sx in [-1, 1]
+]
+crate_large_bottom = (
+    (_c1_core | add(_c1_battens) | m_olive())
+    | add(add(_c1_straps) | m_iron())
+    | add(_c1_stencil)
+    | move(-0.26, -0.20, 0.395)
+)
+
+# 3. Crate 2: Open-slat wooden crate (bottom-right, top at z=0.585)
+_c2_inner = box(0.46, 0.48, 0.36) | m_inner()
+_c2_posts = [
+    box(0.05, 0.05, 0.44, at=(sx * 0.24, sy * 0.25, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_c2_slats_y = [
+    box(0.54, 0.025, 0.075, at=(0.0, sy * 0.268, sz))
+    for sy in [-1, 1] for sz in [-0.14, 0.0, 0.14]
+]
+_c2_slats_x = [
+    box(0.025, 0.56, 0.075, at=(sx * 0.258, 0.0, sz))
+    for sx in [-1, 1] for sz in [-0.14, 0.0, 0.14]
+]
+_c2_top_slats = [
+    box(0.54, 0.09, 0.025, at=(0.0, -0.18 + i * 0.18, 0.208))
+    for i in range(3)
+]
+crate_slat_bottom = (
+    _c2_inner
+    | add((add(_c2_posts) | add(_c2_slats_y) | add(_c2_slats_x) | add(_c2_top_slats)) | m_slat())
+    | move(0.44, -0.20, 0.365)
+)
+
+# 4. Crate 3: Long low ammo/parts box (front edge, top at z=0.445)
+_c3_body = box(1.12, 0.34, 0.30) | bevel(sharp, 0.015, segs=1) | m_olive()
+_c3_lid  = box(1.14, 0.36, 0.04, at=(0.0, 0.0, 0.13)) | m_olive()
+_c3_latches = [box(0.04, 0.03, 0.09, at=(lx, 0.18, 0.09)) for lx in [-0.36, 0.36]]
+_c3_handles = [box(0.04, 0.14, 0.035, at=(sx * 0.57, 0.0, 0.02)) for sx in [-1, 1]]
+_c3_mark = box(0.32, 0.015, 0.06, at=(0.0, 0.175, 0.0)) | m_stencil()
+crate_ammo_front = (
+    _c3_body
+    | add(_c3_lid)
+    | add((add(_c3_latches) | add(_c3_handles)) | m_iron())
+    | add(_c3_mark)
+    | move(-0.08, 0.35, 0.295)
+)
+
+# 5. Crate 4: Medium tan stenciled crate stacked on top of Crate 1 (base z=0.645 -> center 0.825)
+_c4_core = box(0.58, 0.44, 0.36)
+_c4_trim = [
+    box(0.60, 0.045, 0.045, at=(0.0, sy * 0.205, sz * 0.16)) for sy in [-1, 1] for sz in [-1, 1]
+] + [
+    box(0.045, 0.46, 0.045, at=(sx * 0.275, 0.0, sz * 0.16)) for sx in [-1, 1] for sz in [-1, 1]
+]
+_c4_mark = box(0.26, 0.014, 0.07, at=(0.04, -0.228, 0.02)) | m_stencil()
+crate_med_top = (
+    ((_c4_core | add(_c4_trim)) | m_tan())
+    | add(_c4_mark)
+    | rot(0, 0, 7)
+    | move(-0.27, -0.19, 0.825)
+)
+
+# 6. Crate 5: Smaller wooden slat box stacked on top of Crate 2 (base z=0.585 -> center 0.715)
+_c5_inner = box(0.34, 0.32, 0.20) | m_inner()
+_c5_frame = [
+    box(0.036, 0.036, 0.26, at=(sx * 0.18, sy * 0.17, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(0.40, 0.022, 0.06, at=(0.0, sy * 0.185, sz))
+    for sy in [-1, 1] for sz in [-0.075, 0.075]
+] + [
+    box(0.022, 0.38, 0.06, at=(sx * 0.195, 0.0, sz))
+    for sx in [-1, 1] for sz in [-0.075, 0.075]
+] + [
+    box(0.40, 0.08, 0.022, at=(0.0, sy * 0.10, 0.12)) for sy in [-1, 1]
+]
+crate_slat_top = (
+    _c5_inner
+    | add(add(_c5_frame) | m_slat())
+    | rot(0, 0, -9)
+    | move(0.42, -0.18, 0.715)
+)
+
+assert grounded(wood_pallet, z=0.0), "cargo crate pallet must rest cleanly at z=0.0"

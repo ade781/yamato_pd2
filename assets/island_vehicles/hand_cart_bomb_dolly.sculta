@@ -1,0 +1,115 @@
+# ==============================================================================
+# Airfield Bomb Loader Hand Dolly Cart (hand_cart_bomb_dolly)
+# ~1.0m W x 2.4m L x 0.72m H | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)   = g | mat("olive_drab",          color=(0.30, 0.34, 0.22), metallic=0.22, roughness=0.72)
+def m_steel(g)   = g | mat("kure_naval_grey",     color=(0.32, 0.35, 0.37), metallic=0.72, roughness=0.46)
+def m_iron(g)    = g | mat("forged_anchor_iron",  color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.52)
+def m_rubber(g)  = g | mat("rubber_tire",         color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.88)
+def m_brass(g)   = g | mat("naval_brass",         color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_yellow(g)  = g | mat("bomb_yellow_band",    color=(0.86, 0.70, 0.16), metallic=0.14, roughness=0.50)
+def m_strap(g)   = g | mat("blast_bag_canvas",    color=(0.48, 0.44, 0.34), metallic=0.04, roughness=0.86)
+
+# Helper: pneumatic dolly wheel centered at (wx, wy, 0.16), bottom at z=0.0
+def _make_wheel(wx, wy) = (
+    cyl(0.16, 0.082, segs=22, axis=x, at=(wx, wy, 0.16)) | m_rubber()
+    | add(cyl(0.105, 0.090, segs=18, axis=x, at=(wx, wy, 0.16)) | m_olive())
+    | add(cyl(0.042, 0.108, segs=14, axis=x, at=(wx, wy, 0.16)) | m_iron())
+    | add([
+        cyl(0.011, 0.102, segs=8, axis=x,
+            at=(wx, wy + 0.068 * cos(i * 1.047198), 0.16 + 0.068 * sin(i * 1.047198))) | m_steel()
+        for i in range(6)
+    ])
+)
+
+wheel_fl = _make_wheel(-0.46,  0.56)
+wheel_fr = _make_wheel( 0.46,  0.56)
+wheel_rl = _make_wheel(-0.46, -0.56)
+wheel_rr = _make_wheel( 0.46, -0.56)
+
+# 1. Steel dolly chassis, axles, cradle saddles & rear push bar
+_axle_f = cyl(0.028, 0.90, segs=12, axis=x, at=(0.0,  0.56, 0.16))
+_axle_r = cyl(0.028, 0.90, segs=12, axis=x, at=(0.0, -0.56, 0.16))
+
+_rail_l = box(0.06, 1.56, 0.06, at=(-0.34, 0.0, 0.25))
+_rail_r = box(0.06, 1.56, 0.06, at=( 0.34, 0.0, 0.25))
+_cross_f = box(0.74, 0.07, 0.06, at=(0.0,  0.72, 0.25))
+_cross_r = box(0.74, 0.07, 0.06, at=(0.0, -0.72, 0.25))
+_cross_m1 = box(0.74, 0.06, 0.05, at=(0.0,  0.34, 0.245))
+_cross_m2 = box(0.74, 0.06, 0.05, at=(0.0, -0.34, 0.245))
+_deck_plate = box(0.64, 1.38, 0.026, at=(0.0, 0.0, 0.275))
+
+# Axle drop brackets
+_brk = [
+    box(0.05, 0.07, 0.11, at=(sx, sy, 0.205))
+    for sx in [-0.34, 0.34] for sy in [-0.56, 0.56]
+]
+
+# Front & rear cradle saddles supporting the bomb body
+def _saddle(sy) = (
+    box(0.46, 0.09, 0.09, at=(0.0, sy, 0.315))
+    | add(box(0.11, 0.09, 0.17, at=(-0.19, sy, 0.38)))
+    | add(box(0.11, 0.09, 0.17, at=( 0.19, sy, 0.38)))
+)
+
+# Rear short push/bumper bar
+_push_bar = (
+    tube([(-0.30, -0.74, 0.27), (-0.30, -0.84, 0.52)], r=0.020, segs=8)
+    | add(tube([( 0.30, -0.74, 0.27), ( 0.30, -0.84, 0.52)], r=0.020, segs=8))
+    | add(tube([(-0.30, -0.84, 0.52), ( 0.30, -0.84, 0.52)], r=0.022, segs=8))
+)
+
+# Front angled A-frame tow handle with T-grip
+_tow_l = tube([(-0.26, 0.74, 0.25), (-0.04, 1.48, 0.60)], r=0.022, segs=8)
+_tow_r = tube([( 0.26, 0.74, 0.25), ( 0.04, 1.48, 0.60)], r=0.022, segs=8)
+_tow_grip = cyl(0.024, 0.44, segs=10, axis=x, at=(0.0, 1.48, 0.60))
+_tow_eye_l = cyl(0.032, 0.04, segs=10, axis=x, at=(-0.22, 1.48, 0.60))
+_tow_eye_r = cyl(0.032, 0.04, segs=10, axis=x, at=( 0.22, 1.48, 0.60))
+
+dolly_chassis = (
+    _axle_f | add(_axle_r) | add(_rail_l) | add(_rail_r)
+    | add(_cross_f) | add(_cross_r) | add(_cross_m1) | add(_cross_m2)
+    | add(_deck_plate) | add(_brk) | add(_saddle(0.34)) | add(_saddle(-0.34))
+    | add(_push_bar) | add(_tow_l) | add(_tow_r) | m_steel()
+    | add(_tow_grip | add(_tow_eye_l) | add(_tow_eye_r) | m_iron())
+)
+
+# 2. 250kg aircraft bomb (olive body, yellow band, brass fuze, 4 tail fins + shroud)
+_bz = 0.48
+_bomb_cyl = cyl(0.165, 0.66, segs=24, axis=y, at=(0.0, 0.06, _bz)) | m_olive()
+_bomb_nose = cone(0.165, 0.045, 0.42, segs=24) | rot(-90, 0, 0) | move(0.0, 0.60, _bz) | m_olive()
+_bomb_fuze = cyl(0.038, 0.09, segs=14, axis=y, at=(0.0, 0.83, _bz)) | m_brass()
+_bomb_fuze_tip = sphere(0.026, segs=12) | move(0.0, 0.88, _bz) | m_brass()
+_bomb_band = cyl(0.168, 0.085, segs=24, axis=y, at=(0.0, 0.30, _bz)) | m_yellow()
+_bomb_tail = cone(0.165, 0.062, 0.46, segs=24) | rot(90, 0, 0) | move(0.0, -0.50, _bz) | m_olive()
+
+# 4 cruciform tail fins + box shroud ring
+_fin_v = box(0.020, 0.28, 0.36, at=(0.0, -0.68, _bz)) | m_olive()
+_fin_h = box(0.36, 0.28, 0.020, at=(0.0, -0.68, _bz)) | m_olive()
+_fin_ring = (
+    box(0.36, 0.14, 0.018, at=(0.0, -0.74, _bz + 0.175))
+    | add(box(0.36, 0.14, 0.018, at=(0.0, -0.74, _bz - 0.175)))
+    | add(box(0.018, 0.14, 0.36, at=( 0.175, -0.74, _bz)))
+    | add(box(0.018, 0.14, 0.36, at=(-0.175, -0.74, _bz)))
+    | m_olive()
+)
+
+# Canvas securing straps over bomb at saddles
+_strap_f = torus(0.176, 0.018, segs=22, rings=8) | rot(90, 0, 0) | move(0.0,  0.34, _bz) | m_strap()
+_strap_r = torus(0.176, 0.018, segs=22, rings=8) | rot(90, 0, 0) | move(0.0, -0.34, _bz) | m_strap()
+
+bomb_payload = (
+    _bomb_cyl | add(_bomb_nose) | add(_bomb_fuze) | add(_bomb_fuze_tip)
+    | add(_bomb_band) | add(_bomb_tail) | add(_fin_v) | add(_fin_h)
+    | add(_fin_ring) | add(_strap_f) | add(_strap_r)
+)
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_fr, z=0.0)
+assert grounded(wheel_rl, z=0.0)
+assert grounded(wheel_rr, z=0.0)

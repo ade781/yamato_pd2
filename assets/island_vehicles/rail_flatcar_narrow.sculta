@@ -1,0 +1,105 @@
+# ==============================================================================
+# Narrow-Gauge Island Base Rail Flatcar (rail_flatcar_narrow)
+# ~4.4m L (incl. buffers) x 1.58m W x 0.78m deck H | Z-up, +Y forward, z=0.0
+# Separate animated parts:
+#   - `wheel_fl` pivoted at (-0.42,  1.26, 0.24)
+#   - `wheel_fr` pivoted at ( 0.42,  1.26, 0.24)
+#   - `wheel_rl` pivoted at (-0.42, -1.26, 0.24)
+#   - `wheel_rr` pivoted at ( 0.42, -1.26, 0.24)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g) = g | mat("forged_iron",    color=(0.20, 0.21, 0.23), metallic=0.80, roughness=0.40)
+def m_rust(g)  = g | mat("rail_oxide",     color=(0.30, 0.20, 0.16), metallic=0.62, roughness=0.62)
+def m_wood(g)  = g | mat("wood_timber",    color=(0.48, 0.37, 0.23), metallic=0.02, roughness=0.86)
+def m_dark(g)  = g | mat("chassis_dark",   color=(0.14, 0.15, 0.16), metallic=0.72, roughness=0.50)
+
+# 1. Four flanged narrow-gauge steel rail wheels (flange bottom grounded at z=0.0)
+def _rail_wheel(sx, wy) = (
+    # Outer tread
+    cyl(0.21, 0.11, segs=22, axis=x, at=(sx * 0.42, wy, 0.24)) | m_steel()
+    # Inner larger flange resting cleanly at z=0.0
+    | add(cyl(0.24, 0.032, segs=24, axis=x, at=(sx * 0.365, wy, 0.24)) | m_steel())
+    # Hub & axle stub
+    | add(cyl(0.085, 0.15, segs=12, axis=x, at=(sx * 0.42, wy, 0.24)) | m_dark())
+    | pivot((sx * 0.42, wy, 0.24))
+)
+wheel_fl = _rail_wheel(-1,  1.26)
+wheel_fr = _rail_wheel( 1,  1.26)
+wheel_rl = _rail_wheel(-1, -1.26)
+wheel_rr = _rail_wheel( 1, -1.26)
+
+# 2. Steel underframe chassis, axles, journal boxes & side sill channels
+_axles = [
+    cyl(0.055, 1.12, segs=12, axis=x, at=(0.0, y, 0.24))
+    for y in [-1.26, 1.26]
+]
+_journals = [
+    box(0.16, 0.24, 0.26, at=(sx * 0.56, y, 0.34)) | bevel(sharp, 0.015, segs=1)
+    for sx in [-1, 1] for y in [-1.26, 1.26]
+]
+_springs = [
+    box(0.10, 0.56, 0.09, at=(sx * 0.56, y, 0.48))
+    for sx in [-1, 1] for y in [-1.26, 1.26]
+]
+_long_l = box(0.12, 3.84, 0.18, at=(-0.56, 0.0, 0.58)) | m_dark()
+_long_r = box(0.12, 3.84, 0.18, at=( 0.56, 0.0, 0.58)) | m_dark()
+_cross = [
+    box(1.38, 0.10, 0.16, at=(0.0, y, 0.58))
+    for y in [-1.84, -1.26, -0.42, 0.42, 1.26, 1.84]
+]
+_side_l = box(0.06, 3.92, 0.14, at=(-0.76, 0.0, 0.64)) | m_steel()
+_side_r = box(0.06, 3.92, 0.14, at=( 0.76, 0.0, 0.64)) | m_steel()
+_end_f = box(1.56, 0.08, 0.16, at=(0.0,  1.96, 0.64)) | m_steel()
+_end_b = box(1.56, 0.08, 0.16, at=(0.0, -1.96, 0.64)) | m_steel()
+_brake_cyl = cyl(0.10, 0.52, segs=12, axis=y, at=(0.0, 0.0, 0.44)) | m_rust()
+chassis = (
+    _long_l | add(_long_r)
+    | add(_axles | m_dark()) | add(_journals | m_dark()) | add(_springs | m_rust())
+    | add(_cross | m_dark())
+    | add(_side_l) | add(_side_r) | add(_end_f) | add(_end_b) | add(_brake_cyl)
+)
+
+# 3. Weathered timber plank deck (10 longitudinal planks with subtle bevels)
+_planks = [
+    box(0.142, 3.86, 0.085, at=(-0.675 + k * 0.15, 0.0, 0.715)) | bevel(sharp, 0.01, segs=1)
+    for k in range(10)
+]
+_corner_plates = [
+    box(0.14, 0.14, 0.15, at=(sx * 0.74, sy * 1.94, 0.68))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+deck = (_planks | m_wood()) | add(_corner_plates | m_steel())
+
+# 4. Side stake pockets (4 per side) & corner tie-down bollards
+_pockets = [
+    box(0.08, 0.11, 0.14, at=(sx * 0.81, y, 0.66)) | bevel(sharp, 0.01, segs=1)
+    for sx in [-1, 1] for y in [-1.52, -0.52, 0.52, 1.52]
+]
+_bollards = [
+    cyl(0.038, 0.16, segs=10, z0=0.74, at=(sx * 0.68, sy * 1.82, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Hand-brake wheel on side corner
+_brake_shaft = cyl(0.022, 0.42, segs=8, axis=x, at=(0.82, 1.52, 0.52)) | m_dark()
+_brake_wheel = torus(0.16, 0.020, segs=16, rings=8) | rot(0, 90, 0) | move(0.92, 1.52, 0.52) | m_rust()
+stake_pockets = (_pockets | m_steel()) | add(_bollards | m_dark()) | add(_brake_shaft) | add(_brake_wheel)
+
+# 5. Front & rear central buffer couplings (+Y and -Y)
+def _buffer(sy) = (
+    # Central buffer shank
+    box(0.18, 0.24, 0.14, at=(0.0, sy * 2.08, 0.58))
+    # Heavy circular buffer face plate
+    | add(cyl(0.16, 0.055, segs=18, axis=y, at=(0.0, sy * 2.21, 0.58)))
+    # Lower coupling link eye
+    | add(torus(0.065, 0.018, segs=14, rings=8) | move(0.0, sy * 2.26, 0.46))
+    | m_dark()
+)
+buffers = _buffer(1) | add(_buffer(-1))
+
+assert grounded(wheel_fl, z=0.0), "Rail wheel FL must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "Rail wheel FR must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "Rail wheel RL must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "Rail wheel RR must rest at z=0.0"

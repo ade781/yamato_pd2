@@ -1,0 +1,144 @@
+# Military Field Ambulance Van
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr, door_hinge_l, door_hinge_r
+
+cream_col   = (0.84, 0.80, 0.70)
+olive_col   = (0.28, 0.31, 0.21)
+steel_col   = (0.17, 0.19, 0.20)
+rubber_col  = (0.10, 0.10, 0.10)
+glass_col   = (0.10, 0.16, 0.20)
+red_col     = (0.76, 0.10, 0.10)
+white_col   = (0.94, 0.93, 0.90)
+light_col   = (0.92, 0.88, 0.70)
+
+_wr = 0.42
+_ww = 0.22
+
+_t_fl = cyl(_wr, _ww, segs=28, axis=x)
+_r_fl = cyl(_wr * 0.55, _ww + 0.03, segs=20, axis=x)
+wheel_fl = _t_fl | add(_r_fl) | move(-0.86, 1.72, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_fr = cyl(_wr, _ww, segs=28, axis=x)
+_r_fr = cyl(_wr * 0.55, _ww + 0.03, segs=20, axis=x)
+wheel_fr = _t_fr | add(_r_fr) | move(0.86, 1.72, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rl = cyl(_wr, _ww, segs=28, axis=x)
+_r_rl = cyl(_wr * 0.55, _ww + 0.03, segs=20, axis=x)
+wheel_rl = _t_rl | add(_r_rl) | move(-0.86, -1.58, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rr = cyl(_wr, _ww, segs=28, axis=x)
+_r_rr = cyl(_wr * 0.55, _ww + 0.03, segs=20, axis=x)
+wheel_rr = _t_rr | add(_r_rr) | move(0.86, -1.58, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_rims = [
+    cyl(_wr * 0.48, _ww + 0.04, segs=16, axis=x, at=(-0.86, 1.72, _wr)),
+    cyl(_wr * 0.48, _ww + 0.04, segs=16, axis=x, at=(0.86, 1.72, _wr)),
+    cyl(_wr * 0.48, _ww + 0.04, segs=16, axis=x, at=(-0.86, -1.58, _wr)),
+    cyl(_wr * 0.48, _ww + 0.04, segs=16, axis=x, at=(0.86, -1.58, _wr)),
+]
+wheel_rims = _rims[0] | add(_rims[1:]) | mat("olive_drab", color=olive_col, metallic=0.22, roughness=0.58)
+
+# Olive chassis, bumpers, fenders, running boards
+_rail_l = box(0.14, 5.10, 0.20, at=(-0.42, -0.02, 0.66))
+_rail_r = box(0.14, 5.10, 0.20, at=(0.42, -0.02, 0.66))
+_axle_f = cyl(0.055, 1.72, segs=12, axis=x, at=(0.0, 1.72, _wr))
+_axle_r = cyl(0.065, 1.72, segs=12, axis=x, at=(0.0, -1.58, _wr))
+_bump_f = box(2.04, 0.16, 0.22, at=(0.0, 2.60, 0.66)) | bevel(sharp, 0.025, segs=1)
+_bump_r = box(2.04, 0.14, 0.16, at=(0.0, -2.62, 0.66)) | bevel(sharp, 0.02, segs=1)
+_step_r = box(1.42, 0.24, 0.05, at=(0.0, -2.68, 0.50))
+_step_l = box(0.28, 0.90, 0.05, at=(-0.86, 0.88, 0.46))
+_step_r_s = box(0.28, 0.90, 0.05, at=(0.86, 0.88, 0.46))
+_fend_fl = box(0.42, 0.92, 0.10, at=(-0.82, 1.72, 0.94)) | bevel(sharp, 0.03, segs=1)
+_fend_fr = box(0.42, 0.92, 0.10, at=(0.82, 1.72, 0.94)) | bevel(sharp, 0.03, segs=1)
+_fend_rl = box(0.42, 0.94, 0.08, at=(-0.82, -1.58, 0.92))
+_fend_rr = box(0.42, 0.94, 0.08, at=(0.82, -1.58, 0.92))
+chassis = (
+    _rail_l | add(_rail_r) | add(_axle_f) | add(_axle_r)
+    | add(_bump_f) | add(_bump_r) | add(_step_r) | add(_step_l) | add(_step_r_s)
+    | add(_fend_fl) | add(_fend_fr) | add(_fend_rl) | add(_fend_rr)
+    | mat("olive_drab", color=olive_col, metallic=0.22, roughness=0.64)
+)
+
+# Rounded cream medical van body & cab
+_hood = box(1.16, 1.06, 0.64, at=(0.0, 1.98, 1.12)) | bevel(top_rim, 0.08, segs=2)
+_grille_bg = box(0.84, 0.06, 0.48, at=(0.0, 2.52, 1.12))
+_grille_bars = [
+    box(0.032, 0.04, 0.44, at=(-0.32 + i * 0.08, 2.54, 1.12))
+    for i in range(9)
+]
+_cab = box(1.86, 0.98, 1.44, at=(0.0, 0.96, 1.48)) | bevel(top_rim, 0.06, segs=2)
+_van_body = box(2.04, 3.04, 1.74, at=(0.0, -1.04, 1.63)) | bevel(top_rim, 0.08, segs=2)
+_roof_cap = box(2.00, 3.00, 0.14, at=(0.0, -1.04, 2.54)) | bevel(top_rim, 0.07, segs=3)
+_vent_f = cyl(0.11, 0.10, segs=16, z0=2.56, at=(0.0, -0.35, 0.0))
+_vent_r = cyl(0.11, 0.10, segs=16, z0=2.56, at=(0.0, -1.72, 0.0))
+_hl_h_l = cyl(0.095, 0.16, segs=16, axis=y, at=(-0.60, 2.38, 1.08))
+_hl_h_r = cyl(0.095, 0.16, segs=16, axis=y, at=(0.60, 2.38, 1.08))
+van_body = (
+    _hood | add(_grille_bg) | add(_grille_bars) | add(_cab)
+    | add(_van_body) | add(_roof_cap) | add(_vent_f) | add(_vent_r)
+    | add(_hl_h_l) | add(_hl_h_r)
+    | mat("ambulance_cream", color=cream_col, metallic=0.08, roughness=0.46)
+)
+
+# White backing squares for Red Cross emblems
+_bg_l = box(0.03, 0.92, 0.92, at=(-1.03, -1.04, 1.72))
+_bg_r = box(0.03, 0.92, 0.92, at=(1.03, -1.04, 1.72))
+_bg_t = box(1.02, 1.02, 0.03, at=(0.0, -1.04, 2.615))
+cross_backings = _bg_l | add(_bg_r) | add(_bg_t) | mat("emblem_white", color=white_col, metallic=0.02, roughness=0.52)
+
+# Red Cross emblems (sides + roof)
+_rc_l_h = box(0.04, 0.68, 0.22, at=(-1.04, -1.04, 1.72))
+_rc_l_v = box(0.04, 0.22, 0.68, at=(-1.04, -1.04, 1.72))
+_rc_r_h = box(0.04, 0.68, 0.22, at=(1.04, -1.04, 1.72))
+_rc_r_v = box(0.04, 0.22, 0.68, at=(1.04, -1.04, 1.72))
+_rc_t_h = box(0.76, 0.24, 0.04, at=(0.0, -1.04, 2.63))
+_rc_t_v = box(0.24, 0.76, 0.04, at=(0.0, -1.04, 2.63))
+red_crosses = (
+    _rc_l_h | add(_rc_l_v) | add(_rc_r_h) | add(_rc_r_v) | add(_rc_t_h) | add(_rc_t_v)
+    | mat("red_cross", color=red_col, metallic=0.05, roughness=0.38)
+)
+
+# Cab & side frosted windows
+_ws_l = box(0.72, 0.04, 0.44, at=(-0.40, 1.46, 1.84))
+_ws_r = box(0.72, 0.04, 0.44, at=(0.40, 1.46, 1.84))
+_sw_l = box(0.04, 0.58, 0.40, at=(-0.94, 0.96, 1.84))
+_sw_r = box(0.04, 0.58, 0.40, at=(0.94, 0.96, 1.84))
+_vw_l = box(0.04, 0.44, 0.28, at=(-1.03, -2.02, 2.12))
+_vw_r = box(0.04, 0.44, 0.28, at=(1.03, -2.02, 2.12))
+van_glass = _ws_l | add(_ws_r) | add(_sw_l) | add(_sw_r) | add(_vw_l) | add(_vw_r) | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+
+_hl_l = cyl(0.080, 0.03, segs=16, axis=y, at=(-0.60, 2.46, 1.08))
+_hl_r = cyl(0.080, 0.03, segs=16, axis=y, at=(0.60, 2.46, 1.08))
+headlights = _hl_l | add(_hl_r) | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.12)
+
+_tl_l = cyl(0.050, 0.04, segs=12, axis=y, at=(-0.82, -2.58, 0.84))
+_tl_r = cyl(0.050, 0.04, segs=12, axis=y, at=(0.82, -2.58, 0.84))
+taillights = _tl_l | add(_tl_r) | mat("taillight_red", color=red_col, metallic=0.15, roughness=0.22)
+
+# Animated rear double doors with windows and handles
+_dl_panel = box(0.88, 0.07, 1.56, at=(0.44, 0.0, 0.0)) | bevel(sharp, 0.015, segs=1)
+_dl_win = box(0.36, 0.085, 0.34, at=(0.46, -0.005, 0.36))
+_dl_handle = box(0.04, 0.07, 0.18, at=(0.78, -0.05, -0.04))
+_dl_h1 = cyl(0.03, 0.10, segs=10, z0=0.46, at=(0.0, -0.04, 0.0))
+_dl_h2 = cyl(0.03, 0.10, segs=10, z0=-0.56, at=(0.0, -0.04, 0.0))
+door_hinge_l = (
+    _dl_panel | add(_dl_win) | add(_dl_handle) | add(_dl_h1) | add(_dl_h2)
+    | move(-0.90, -2.56, 1.60)
+    | mat("ambulance_cream", color=cream_col, metallic=0.08, roughness=0.46)
+)
+
+_dr_panel = box(0.88, 0.07, 1.56, at=(-0.44, 0.0, 0.0)) | bevel(sharp, 0.015, segs=1)
+_dr_win = box(0.36, 0.085, 0.34, at=(-0.46, -0.005, 0.36))
+_dr_handle = box(0.04, 0.07, 0.18, at=(-0.78, -0.05, -0.04))
+_dr_h1 = cyl(0.03, 0.10, segs=10, z0=0.46, at=(0.0, -0.04, 0.0))
+_dr_h2 = cyl(0.03, 0.10, segs=10, z0=-0.56, at=(0.0, -0.04, 0.0))
+door_hinge_r = (
+    _dr_panel | add(_dr_win) | add(_dr_handle) | add(_dr_h1) | add(_dr_h2)
+    | move(0.90, -2.56, 1.60)
+    | mat("ambulance_cream", color=cream_col, metallic=0.08, roughness=0.46)
+)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"

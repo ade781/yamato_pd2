@@ -1,0 +1,104 @@
+# ==============================================================================
+# IJA/IJN 20mm AA Gun Flatbed Truck (aa_gun_truck_20mm)
+# ~5.6m L x 2.1m W x 2.6m H | Z-up, +Y forward, grounded z=0.0
+# Separate live-articulated parts:
+#   - `yaw_pivot`  pivoted at (0.0, -1.05, 1.72)
+#   - `gun_barrel` pivoted at (0.0, -0.82, 2.22)
+#   - `wheel_fl`   pivoted at (-0.88, 1.78, 0.44)
+#   - `wheel_fr`   pivoted at ( 0.88, 1.78, 0.44)
+#   - `wheel_rl`   pivoted at (-0.88, -0.68, 0.44)
+#   - `wheel_rr`   pivoted at ( 0.88, -0.68, 0.44)
+#   - `wheel_rl2`  pivoted at (-0.88, -1.68, 0.44)
+#   - `wheel_rr2`  pivoted at ( 0.88, -1.68, 0.44)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",      color=(0.30, 0.34, 0.21), metallic=0.18, roughness=0.72)
+def m_wood(g)   = g | mat("wood_timber",     color=(0.45, 0.34, 0.20), metallic=0.02, roughness=0.86)
+def m_dark(g)   = g | mat("armor_belt_grey", color=(0.22, 0.23, 0.24), metallic=0.55, roughness=0.55)
+def m_tire(g)   = g | mat("rubber_tire",     color=(0.12, 0.12, 0.12), metallic=0.04, roughness=0.90)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.24, 0.25, 0.24), metallic=0.72, roughness=0.45)
+def m_gun(g)    = g | mat("aa_gunmetal",     color=(0.17, 0.19, 0.21), metallic=0.84, roughness=0.32)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.12, 0.16, 0.18), metallic=0.20, roughness=0.15)
+def m_brass(g)  = g | mat("naval_brass",     color=(0.76, 0.58, 0.22), metallic=0.84, roughness=0.28)
+def m_canvas(g) = g | mat("blast_bag_canvas", color=(0.56, 0.51, 0.39), metallic=0.02, roughness=0.92)
+
+# 1. Truck chassis frame, bumper & axles
+_frame = box(1.16, 5.20, 0.22, at=(0.0, 0.0, 0.58)) | m_dark()
+_bumper = box(1.94, 0.16, 0.18, at=(0.0, 2.66, 0.58)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_axle_f = cyl(0.06, 1.66, segs=10, axis=x, at=(0.0, 1.78, 0.44)) | m_steel()
+_axle_r1 = cyl(0.06, 1.66, segs=10, axis=x, at=(0.0, -0.68, 0.44)) | m_steel()
+_axle_r2 = cyl(0.06, 1.66, segs=10, axis=x, at=(0.0, -1.68, 0.44)) | m_steel()
+
+# Engine hood, grille & headlights
+_hood = box(1.18, 1.42, 0.66, at=(0.0, 1.82, 1.02)) | bevel(sharp, 0.05, segs=1) | m_olive()
+_grille = box(1.06, 0.10, 0.56, at=(0.0, 2.52, 0.98)) | m_dark()
+_fend_fl = box(0.42, 1.18, 0.08, at=(-0.86, 1.78, 0.94)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fend_fr = box(0.42, 1.18, 0.08, at=( 0.86, 1.78, 0.94)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_hl_l = cyl(0.085, 0.14, segs=12, axis=y, at=(-0.72, 2.46, 0.98)) | m_steel()
+_hl_r = cyl(0.085, 0.14, segs=12, axis=y, at=( 0.72, 2.46, 0.98)) | m_steel()
+_hl_ll = cyl(0.07, 0.03, segs=12, axis=y, at=(-0.72, 2.54, 0.98)) | m_brass()
+_hl_rl = cyl(0.07, 0.03, segs=12, axis=y, at=( 0.72, 2.54, 0.98)) | m_brass()
+
+# Enclosed truck cab with canvas roof & dark glass windshield
+_cab_low = box(1.78, 1.06, 0.76, at=(0.0, 0.88, 1.08)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_cab_up = box(1.72, 0.98, 0.62, at=(0.0, 0.84, 1.74)) | bevel(sharp, 0.03, segs=1) | m_olive()
+_cab_roof = box(1.78, 1.06, 0.10, at=(0.0, 0.84, 2.08)) | bevel(sharp, 0.03, segs=1) | m_canvas()
+_windshield = box(1.52, 0.08, 0.42, at=(0.0, 1.32, 1.74)) | m_glass()
+
+# Wooden flatbed deck with low drop-sides & AA gun pedestal
+_bed_floor = box(2.04, 3.04, 0.16, at=(0.0, -1.16, 0.98)) | bevel(sharp, 0.02, segs=1) | m_wood()
+_side_l = box(0.08, 3.04, 0.34, at=(-0.98, -1.16, 1.22)) | m_wood()
+_side_r = box(0.08, 3.04, 0.34, at=( 0.98, -1.16, 1.22)) | m_wood()
+_tailgate = box(2.04, 0.08, 0.34, at=(0.0, -2.64, 1.22)) | m_wood()
+_pedestal = cyl(0.36, 0.68, segs=16, z0=1.06, at=(0.0, -1.05, 0.0)) | m_steel()
+_ammo_box = box(0.56, 0.38, 0.34, at=(-0.62, -0.05, 1.23)) | bevel(sharp, 0.02, segs=1) | m_olive()
+
+truck = (
+    _frame | add(_bumper) | add(_axle_f) | add(_axle_r1) | add(_axle_r2)
+    | add(_hood) | add(_grille) | add(_fend_fl) | add(_fend_fr)
+    | add(_hl_l) | add(_hl_r) | add(_hl_ll) | add(_hl_rl)
+    | add(_cab_low) | add(_cab_up) | add(_cab_roof) | add(_windshield)
+    | add(_bed_floor) | add(_side_l) | add(_side_r) | add(_tailgate)
+    | add(_pedestal) | add(_ammo_box)
+)
+
+# 2. Six separate wheeled nodes grounded cleanly at z=0.0 (radius = 0.44)
+def _wheel(wx, wy) = (
+    cyl(0.44, 0.25, segs=18, axis=x, at=(wx, wy, 0.44)) | m_tire()
+    | add(cyl(0.24, 0.27, segs=14, axis=x, at=(wx, wy, 0.44)) | m_dark())
+    | add(cyl(0.10, 0.31, segs=10, axis=x, at=(wx, wy, 0.44)) | m_steel())
+    | pivot((wx, wy, 0.44))
+)
+wheel_fl  = _wheel(-0.88,  1.78)
+wheel_fr  = _wheel( 0.88,  1.78)
+wheel_rl  = _wheel(-0.88, -0.68)
+wheel_rr  = _wheel( 0.88, -0.68)
+wheel_rl2 = _wheel(-0.88, -1.68)
+wheel_rr2 = _wheel( 0.88, -1.68)
+
+# 3. SEPARATE ROTATING PART `yaw_pivot` (pedestal 20mm AA mount) pivoted at (0.0, -1.05, 1.72)
+_aa_base = cyl(0.44, 0.14, segs=18, z0=1.72, at=(0.0, -1.05, 0.0)) | m_steel()
+_aa_trunnion_l = box(0.12, 0.46, 0.56, at=(-0.26, -0.96, 2.06)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_aa_trunnion_r = box(0.12, 0.46, 0.56, at=( 0.26, -0.96, 2.06)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_aa_shield_l = box(0.36, 0.06, 0.86) | rot(-12, 0, 10) | move(-0.30, -0.74, 2.26) | m_olive()
+_aa_shield_r = box(0.36, 0.06, 0.86) | rot(-12, 0, -10) | move( 0.30, -0.74, 2.26) | m_olive()
+_aa_seat = box(0.38, 0.34, 0.08, at=(0.0, -1.52, 1.88)) | m_wood()
+_aa_hw = torus(0.15, 0.02, segs=14, rings=8) | rot(0, 90, 0) | move(-0.40, -1.02, 2.14) | m_gun()
+yaw_pivot = (
+    _aa_base | add(_aa_trunnion_l) | add(_aa_trunnion_r)
+    | add(_aa_shield_l) | add(_aa_shield_r) | add(_aa_seat) | add(_aa_hw)
+    | pivot((0.0, -1.05, 1.72))
+)
+
+# 4. SEPARATE ELEVATING PART `gun_barrel` (20mm Type 98 AA cannon) pivoted at (0.0, -0.82, 2.22)
+_b_cradle = box(0.30, 0.58, 0.20, at=(0.0, -0.88, 2.22)) | m_steel()
+_b_drum = cyl(0.14, 0.09, segs=14, axis=z, at=(0.0, -0.86, 2.40)) | m_dark()
+_b_tube = cyl(0.036, 1.72, segs=12, axis=y, at=(0.0, 0.14, 2.22)) | m_gun()
+_b_flash = cone(0.036, 0.068, 0.18, segs=12) | rot(-90, 0, 0) | move(0.0, 1.04, 2.22) | m_gun()
+gun_barrel = _b_cradle | add(_b_drum) | add(_b_tube) | add(_b_flash) | pivot((0.0, -0.82, 2.22))
+
+assert grounded(wheel_fl, z=0.0), "Front-left truck wheel must rest at z=0.0"
+assert grounded(wheel_rl2, z=0.0), "Rear-left outer truck wheel must rest at z=0.0"

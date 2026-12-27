@@ -1,0 +1,80 @@
+# ==============================================================================
+# Tracked Artillery Prime Mover Tractor (tractor_prime_mover)
+# ~4.4m L x 2.0m W x 2.3m H | Z-up, +Y forward, grounded z=0.0
+# Features enclosed canvas cab, slatted radiator, rear tow hitch, cargo bed
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",      color=(0.30, 0.34, 0.21), metallic=0.18, roughness=0.72)
+def m_canvas(g) = g | mat("blast_bag_canvas", color=(0.56, 0.51, 0.39), metallic=0.02, roughness=0.92)
+def m_wood(g)   = g | mat("wood_timber",     color=(0.46, 0.34, 0.20), metallic=0.02, roughness=0.86)
+def m_dark(g)   = g | mat("track_iron",      color=(0.15, 0.14, 0.13), metallic=0.65, roughness=0.62)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.24, 0.25, 0.24), metallic=0.74, roughness=0.44)
+def m_rust(g)   = g | mat("exhaust_rust",    color=(0.38, 0.21, 0.13), metallic=0.35, roughness=0.82)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.12, 0.16, 0.18), metallic=0.20, roughness=0.15)
+def m_brass(g)  = g | mat("naval_brass",     color=(0.76, 0.58, 0.22), metallic=0.84, roughness=0.28)
+
+# 1. Lower hull, engine hood & slatted front radiator
+_tub = box(1.18, 3.80, 0.48, at=(0.0, 0.0, 0.62)) | bevel(sharp, 0.03, segs=1) | m_olive()
+_bumper = box(1.88, 0.16, 0.18, at=(0.0, 2.02, 0.64)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_hood = box(1.18, 1.32, 0.72, at=(0.0, 1.18, 1.12)) | bevel(sharp, 0.05, segs=1) | m_olive()
+_rad_frame = box(1.12, 0.14, 0.64, at=(0.0, 1.88, 1.10)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_rad_slats = [box(0.92, 0.05, 0.04, at=(0.0, 1.96, 0.88 + i * 0.09)) | m_dark() for i in range(6)]
+_hl_l = cyl(0.085, 0.14, segs=12, axis=y, at=(-0.66, 1.86, 1.10)) | m_steel()
+_hl_r = cyl(0.085, 0.14, segs=12, axis=y, at=( 0.66, 1.86, 1.10)) | m_steel()
+_hl_ll = cyl(0.07, 0.03, segs=12, axis=y, at=(-0.66, 1.94, 1.10)) | m_brass()
+_hl_rl = cyl(0.07, 0.03, segs=12, axis=y, at=( 0.66, 1.94, 1.10)) | m_brass()
+
+# Vertical exhaust stack alongside hood
+_exhaust = cyl(0.055, 1.18, segs=12, z0=1.10, at=(0.68, 0.78, 0.0)) | m_rust()
+
+# Enclosed canvas cab with curved bow frame & dark windshield
+_cab_low = box(1.82, 1.14, 0.70, at=(0.0, 0.14, 1.16)) | bevel(sharp, 0.03, segs=1) | m_olive()
+_cab_top = box(1.78, 1.12, 0.74, at=(0.0, 0.14, 1.84)) | bevel(top_rim, 0.10, segs=2) | m_canvas()
+_windshield = box(1.48, 0.08, 0.42, at=(0.0, 0.70, 1.82)) | m_glass()
+_side_win_l = box(0.08, 0.56, 0.36, at=(-0.88, 0.18, 1.82)) | m_glass()
+_side_win_r = box(0.08, 0.56, 0.36, at=( 0.88, 0.18, 1.82)) | m_glass()
+
+# Rear cargo bed with wooden slatted sides & towable artillery supplies
+_bed_floor = box(1.94, 1.66, 0.14, at=(0.0, -1.26, 0.90)) | bevel(sharp, 0.02, segs=1) | m_wood()
+_bed_side_l = box(0.08, 1.66, 0.42, at=(-0.93, -1.26, 1.16)) | m_wood()
+_bed_side_r = box(0.08, 1.66, 0.42, at=( 0.93, -1.26, 1.16)) | m_wood()
+_bed_tail = box(1.94, 0.08, 0.42, at=(0.0, -2.05, 1.16)) | m_wood()
+_ammo_crate1 = box(0.68, 0.52, 0.38, at=(-0.44, -1.16, 1.16)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_ammo_crate2 = box(0.56, 0.48, 0.32, at=( 0.46, -1.32, 1.13)) | bevel(sharp, 0.02, segs=1) | m_wood()
+
+# Heavy rear pintle tow hitch assembly
+_hitch_plate = box(0.56, 0.16, 0.32, at=(0.0, -1.98, 0.62)) | m_steel()
+_hitch_ring = torus(0.11, 0.03, segs=14, rings=8) | move(0.0, -2.18, 0.62) | m_steel()
+
+# Track fenders
+_fend_l = box(0.42, 3.84, 0.08, at=(-0.78, 0.0, 0.80)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fend_r = box(0.42, 3.84, 0.08, at=( 0.78, 0.0, 0.80)) | bevel(sharp, 0.02, segs=1) | m_olive()
+
+body = (
+    _tub | add(_bumper) | add(_hood) | add(_rad_frame) | add(_rad_slats)
+    | add(_hl_l) | add(_hl_r) | add(_hl_ll) | add(_hl_rl) | add(_exhaust)
+    | add(_cab_low) | add(_cab_top) | add(_windshield) | add(_side_win_l) | add(_side_win_r)
+    | add(_bed_floor) | add(_bed_side_l) | add(_bed_side_r) | add(_bed_tail)
+    | add(_ammo_crate1) | add(_ammo_crate2)
+    | add(_hitch_plate) | add(_hitch_ring)
+    | add(_fend_l) | add(_fend_r)
+)
+
+# 2. Left & right crawler tracks grounded cleanly at z=0.0
+def _track_side(sx) = (
+    box(0.36, 3.04, 0.10, at=(sx * 0.78, 0.0, 0.05))
+    | add(box(0.36, 3.16, 0.09, at=(sx * 0.78, 0.0, 0.64)))
+    | add(box(0.36, 0.68, 0.10) | rot(46, 0, 0) | move(sx * 0.78, 1.72, 0.29))
+    | add(box(0.36, 0.64, 0.10) | rot(-48, 0, 0) | move(sx * 0.78, -1.68, 0.28))
+    | add([cyl(0.24, 0.26, segs=14, axis=x, at=(sx * 0.78, y, 0.32)) for y in [-1.08, -0.36, 0.36, 1.08]])
+    | add(cyl(0.25, 0.28, segs=14, axis=x, at=(sx * 0.78, 1.80, 0.46)))
+    | add(cyl(0.23, 0.26, segs=14, axis=x, at=(sx * 0.78, -1.78, 0.44)))
+    | add([cyl(0.09, 0.24, segs=10, axis=x, at=(sx * 0.78, y, 0.57)) for y in [-0.62, 0.62]])
+    | m_dark()
+)
+tracks = _track_side(-1) | add(_track_side(1))
+
+assert grounded(tracks, z=0.0), "Tractor prime mover tracks must rest cleanly at z=0.0"

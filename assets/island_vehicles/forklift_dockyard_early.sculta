@@ -1,0 +1,84 @@
+# ==============================================================================
+# Early 1940s Dockyard Industrial Forklift (forklift_dockyard_early)
+# ~3.10m long x 1.22m wide x 2.18m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_body(g)    = g | mat("dock_yellow",   color=(0.64, 0.50, 0.18), metallic=0.22, roughness=0.66)
+def m_body_d(g)  = g | mat("dock_grey",     color=(0.24, 0.26, 0.27), metallic=0.45, roughness=0.58)
+def m_steel(g)   = g | mat("mast_steel",    color=(0.17, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_chrome(g)  = g | mat("hydraulic_rod", color=(0.56, 0.58, 0.60), metallic=0.88, roughness=0.26)
+def m_hazard(g)  = g | mat("hazard_stripe", color=(0.76, 0.44, 0.12), metallic=0.14, roughness=0.60)
+def m_tire(g)    = g | mat("rubber_tire",   color=(0.10, 0.10, 0.11), metallic=0.04, roughness=0.90)
+def m_rim(g)     = g | mat("wheel_rim",     color=(0.30, 0.30, 0.28), metallic=0.52, roughness=0.50)
+def m_seat(g)    = g | mat("seat_leather",  color=(0.24, 0.18, 0.13), metallic=0.04, roughness=0.86)
+
+def _make_wheel(px, py, pz, r_maj, r_min, w_rim) = (
+    torus(r_maj, r_min, segs=24, rings=12) | rot(0, 90, 0) | m_tire()
+    | add(cylinder(r_maj - 0.03, w_rim, segs=18) | rot(0, 90, 0) | m_rim())
+    | add(cylinder(r_maj * 0.38, w_rim + 0.035, segs=12) | rot(0, 90, 0) | m_steel())
+    | move(px, py, pz)
+)
+
+# 4 separate animation wheel nodes (front drive r=0.30, rear steer r=0.21)
+wheel_fl = _make_wheel(-0.48,  0.38, 0.30, 0.20, 0.10, 0.18)
+wheel_fr = _make_wheel( 0.48,  0.38, 0.30, 0.20, 0.10, 0.18)
+wheel_rl = _make_wheel(-0.42, -0.88, 0.21, 0.14, 0.07, 0.14)
+wheel_rr = _make_wheel( 0.42, -0.88, 0.21, 0.14, 0.07, 0.14)
+
+# 1. Lower chassis, axles & heavy cast-iron counterweight rear body
+_axle_f = cylinder(0.055, 0.98, segs=12) | rot(0, 90, 0) | move(0.0,  0.38, 0.30) | m_steel()
+_axle_r = cylinder(0.045, 0.86, segs=12) | rot(0, 90, 0) | move(0.0, -0.88, 0.21) | m_steel()
+_floor  = box(0.92, 1.48, 0.12, at=(0.0, -0.24, 0.32)) | m_body_d()
+_hood   = box(0.88, 0.88, 0.56, at=(0.0, -0.44, 0.66)) | bevel(top_rim, 0.04, segs=1) | m_body()
+_cweight = box(1.06, 0.48, 0.72, at=(0.0, -1.04, 0.62)) | bevel(sharp, 0.07, segs=2) | m_body_d()
+_cweight_band = box(1.08, 0.08, 0.14, at=(0.0, -1.27, 0.46)) | m_hazard()
+_rear_louvers = [box(0.56, 0.04, 0.035, at=(0.0, -1.28, 0.68 + i * 0.065)) | m_steel() for i in range(4)]
+
+# Front cowl & foot well guard
+_cowl = box(0.86, 0.24, 0.68, at=(0.0, 0.32, 0.68)) | bevel(top_rim, 0.03, segs=1) | m_body()
+_step_l = box(0.14, 0.52, 0.06, at=(-0.48, -0.10, 0.34)) | m_steel()
+_step_r = box(0.14, 0.52, 0.06, at=( 0.48, -0.10, 0.34)) | m_steel()
+
+# 2. Driver seat, steering column, control levers & rear roll hoop
+_seat_base = box(0.46, 0.42, 0.10, at=(0.0, -0.46, 0.99)) | bevel(top_rim, 0.025, segs=1) | m_seat()
+_seat_back = box(0.46, 0.10, 0.38, at=(0.0, -0.64, 1.20)) | bevel(top_rim, 0.025, segs=1) | m_seat()
+_steer_col = cylinder(0.026, 0.58, segs=10) | rot(36, 0, 0) | move(0.0, 0.14, 1.10) | m_steel()
+_steer_rim = torus(0.17, 0.020, segs=20, rings=8) | rot(36, 0, 0) | move(0.0, -0.02, 1.32) | m_tire()
+_levers    = [cylinder(0.014, 0.34, segs=8) | rot(14, 0, 0) | move(0.24 + i * 0.08, 0.04, 1.06) | m_steel() for i in range(2)]
+_hoop_posts = [cylinder(0.026, 0.72, segs=10) | move(sx * 0.40, -0.78, 1.30) | m_steel() for sx in [-1, 1]]
+_hoop_top   = cylinder(0.026, 0.80, segs=10) | rot(0, 90, 0) | move(0.0, -0.78, 1.66) | m_steel()
+_exhaust    = cylinder(0.032, 0.36, segs=10) | move(0.32, -0.96, 1.14) | m_steel()
+
+# 3. Vertical steel mast rails, crossbars & hydraulic lift cylinder
+_mast_rails = [box(0.09, 0.14, 1.94, at=(sx * 0.34, 0.64, 1.21)) | m_steel() for sx in [-1, 1]]
+_mast_mount = [box(0.10, 0.24, 0.16, at=(sx * 0.34, 0.48, 0.34)) | m_steel() for sx in [-1, 1]]
+_mast_xtop  = box(0.76, 0.12, 0.10, at=(0.0, 0.64, 2.13)) | m_steel()
+_mast_xmid  = box(0.74, 0.10, 0.08, at=(0.0, 0.64, 1.24)) | m_steel()
+_mast_xbot  = box(0.74, 0.12, 0.10, at=(0.0, 0.64, 0.32)) | m_steel()
+_hyd_cyl    = cylinder(0.055, 1.18, segs=14) | move(0.0, 0.64, 0.88) | m_body_d()
+_hyd_rod    = cylinder(0.032, 0.64, segs=12) | move(0.0, 0.64, 1.78) | m_chrome()
+
+# 4. Fork carriage, load backrest & dual forged steel L-forks
+_carriage   = box(0.84, 0.07, 0.38, at=(0.0, 0.76, 0.36)) | m_steel()
+_back_posts = [box(0.04, 0.04, 0.42, at=(sx * 0.36, 0.76, 0.76)) | m_steel() for sx in [-1, 1]]
+_back_bar   = box(0.76, 0.04, 0.04, at=(0.0, 0.76, 0.96)) | m_steel()
+_fork_shanks = [box(0.11, 0.05, 0.46, at=(sx * 0.26, 0.82, 0.30)) | m_steel() for sx in [-1, 1]]
+_fork_tines  = [box(0.11, 0.96, 0.045, at=(sx * 0.26, 1.28, 0.09)) | bevel(sharp, 0.008, segs=1) | m_steel() for sx in [-1, 1]]
+
+chassis_body = (
+    _axle_f | add(_axle_r) | add(_floor) | add(_hood) | add(_cweight) | add(_cweight_band)
+    | add(_rear_louvers) | add(_cowl) | add(_step_l) | add(_step_r)
+    | add(_seat_base) | add(_seat_back) | add(_steer_col) | add(_steer_rim) | add(_levers)
+    | add(_hoop_posts) | add(_hoop_top) | add(_exhaust)
+    | add(_mast_rails) | add(_mast_mount) | add(_mast_xtop) | add(_mast_xmid) | add(_mast_xbot)
+    | add(_hyd_cyl) | add(_hyd_rod)
+    | add(_carriage) | add(_back_posts) | add(_back_bar) | add(_fork_shanks) | add(_fork_tines)
+)
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_fr, z=0.0)
+assert grounded(wheel_rl, z=0.0)
+assert grounded(wheel_rr, z=0.0)

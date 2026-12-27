@@ -1,0 +1,151 @@
+# ==============================================================================
+# WWII 6-Ton Mobile Airfield Crane Truck (crane_truck_mobile_6t)
+# ~6.7m L x 2.38m W x ~4.6m boom tip | Z-up, +Y forward, grounded z=0.0
+# Separate animated parts:
+#   - `wheel_fl`   pivoted at (-0.96,  2.02, 0.48)
+#   - `wheel_fr`   pivoted at ( 0.96,  2.02, 0.48)
+#   - `wheel_rl`   pivoted at (-0.96, -0.58, 0.48)
+#   - `wheel_rr`   pivoted at ( 0.96, -0.58, 0.48)
+#   - `wheel_rl2`  pivoted at (-0.96, -1.78, 0.48)
+#   - `wheel_rr2`  pivoted at ( 0.96, -1.78, 0.48)
+#   - `yaw_pivot`  pivoted at ( 0.00, -1.18, 1.16)
+#   - `crane_boom` pivoted at ( 0.00, -1.85, 1.82)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g) = g | mat("olive_drab",       color=(0.30, 0.34, 0.24), metallic=0.16, roughness=0.70)
+def m_armor(g) = g | mat("armor_belt_grey",  color=(0.27, 0.29, 0.26), metallic=0.42, roughness=0.58)
+def m_steel(g) = g | mat("forged_iron",      color=(0.18, 0.19, 0.20), metallic=0.80, roughness=0.40)
+def m_tire(g)  = g | mat("tire_rubber",      color=(0.10, 0.10, 0.11), metallic=0.04, roughness=0.92)
+def m_wood(g)  = g | mat("wood_timber",      color=(0.45, 0.35, 0.22), metallic=0.02, roughness=0.86)
+def m_glass(g) = g | mat("bridge_glass_dark", color=(0.16, 0.22, 0.26), metallic=0.25, roughness=0.14)
+def m_brass(g) = g | mat("naval_brass",      color=(0.76, 0.58, 0.22), metallic=0.85, roughness=0.28)
+def m_cable(g) = g | mat("cable_steel",      color=(0.22, 0.22, 0.24), metallic=0.85, roughness=0.35)
+
+# 1. Six heavy military tires & steel rims (grounded cleanly at z=0.0)
+def _wheel(wx, wy) = (
+    cyl(0.48, 0.34, segs=24, axis=x, at=(wx, wy, 0.48)) | m_tire()
+    | add(cyl(0.28, 0.36, segs=18, axis=x, at=(wx, wy, 0.48)) | m_olive())
+    | add(cyl(0.12, 0.40, segs=12, axis=x, at=(wx, wy, 0.48)) | m_steel())
+    | pivot((wx, wy, 0.48))
+)
+wheel_fl  = _wheel(-0.96,  2.02)
+wheel_fr  = _wheel( 0.96,  2.02)
+wheel_rl  = _wheel(-0.96, -0.58)
+wheel_rr  = _wheel( 0.96, -0.58)
+wheel_rl2 = _wheel(-0.96, -1.78)
+wheel_rr2 = _wheel( 0.96, -1.78)
+
+# 2. Truck frame chassis, axles, flatbed deck & deployed outriggers
+_rail_l = box(0.14, 5.45, 0.26, at=(-0.48, 0.16, 0.72)) | m_steel()
+_rail_r = box(0.14, 5.45, 0.26, at=( 0.48, 0.16, 0.72)) | m_steel()
+_axles = [
+    cyl(0.09, 1.88, segs=12, axis=x, at=(0.0, y, 0.48))
+    for y in [-1.78, -0.58, 2.02]
+]
+_bumper_f = box(2.16, 0.18, 0.26, at=(0.0, 2.94, 0.70)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_bumper_r = box(2.16, 0.16, 0.22, at=(0.0, -2.62, 0.72)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_fuel_l = cyl(0.22, 0.78, segs=14, axis=y, at=(-0.82, 0.56, 0.72)) | m_armor()
+_fuel_r = cyl(0.22, 0.78, segs=14, axis=y, at=( 0.82, 0.56, 0.72)) | m_armor()
+# Heavy rear flatbed steel deck supporting crane slewing ring
+_deck = box(2.26, 3.05, 0.16, at=(0.0, -1.16, 0.98)) | bevel(sharp, 0.02, segs=1) | m_wood()
+_deck_rim = box(2.30, 3.09, 0.09, at=(0.0, -1.16, 0.94)) | m_steel()
+# Outrigger box beams & vertical jack pads (slightly clear of ground z=0.05)
+_out_beams = [
+    box(2.86, 0.22, 0.22, at=(0.0, y, 0.76))
+    for y in [-0.22, -2.14]
+]
+_out_jacks = [
+    cyl(0.065, 0.62, segs=10, z0=0.09, at=(sx * 1.38, y, 0.0))
+    | add(box(0.28, 0.28, 0.05, at=(sx * 1.38, y, 0.06)))
+    for sx in [-1, 1] for y in [-0.22, -2.14]
+]
+_slew_base = cyl(0.76, 0.12, segs=24, z0=1.06, at=(0.0, -1.18, 0.0)) | m_steel()
+chassis = (
+    _rail_l | add(_rail_r) | add(_axles | m_steel())
+    | add(_bumper_f) | add(_bumper_r) | add(_fuel_l) | add(_fuel_r)
+    | add(_deck) | add(_deck_rim)
+    | add(_out_beams | m_armor()) | add(_out_jacks | m_steel())
+    | add(_slew_base)
+)
+
+# 3. Classic WWII steel truck cab & hood (+Y)
+_hood = box(1.06, 1.32, 0.78, at=(0.0, 2.10, 1.32)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_grille = [
+    box(0.82, 0.05, 0.04, at=(0.0, 2.77, 1.04 + k * 0.10))
+    for k in range(6)
+]
+_fend_l = box(0.48, 1.24, 0.12, at=(-0.94, 2.02, 1.08)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fend_r = box(0.48, 1.24, 0.12, at=( 0.94, 2.02, 1.08)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_cab_low = box(1.88, 1.28, 0.88, at=(0.0, 0.92, 1.38)) | bevel(sharp, 0.03, segs=1) | m_olive()
+_cab_top = box(1.84, 1.18, 0.78, at=(0.0, 0.88, 2.14)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_windshield = box(1.56, 0.08, 0.46, at=(0.0, 1.48, 2.16)) | m_glass()
+_win_l = box(0.08, 0.82, 0.44, at=(-0.91, 0.96, 2.16)) | m_glass()
+_win_r = box(0.08, 0.82, 0.44, at=( 0.91, 0.96, 2.16)) | m_glass()
+_lamps = [
+    cyl(0.095, 0.16, segs=12, axis=y, at=(sx * 0.72, 2.66, 1.22))
+    for sx in [-1, 1]
+]
+cab = (
+    _hood | add(_grille | m_steel()) | add(_fend_l) | add(_fend_r)
+    | add(_cab_low) | add(_cab_top) | add(_windshield) | add(_win_l) | add(_win_r)
+    | add(_lamps | m_brass())
+)
+
+# 4. SEPARATE ROTATING PART `yaw_pivot` (crane turret cab, counterweight & gantry)
+_turntable = cyl(0.72, 0.18, segs=24, z0=1.18, at=(0.0, -1.18, 0.0)) | m_steel()
+_turret_body = box(1.48, 1.72, 0.96, at=(0.0, -1.04, 1.82)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_counterweight = box(1.54, 0.56, 0.78, at=(0.0, -0.02, 1.72)) | bevel(sharp, 0.04, segs=1) | m_armor()
+_op_win = box(0.56, 0.76, 0.42, at=(-0.74, -1.36, 1.98)) | m_glass()
+_winch_drum = cyl(0.22, 0.78, segs=16, axis=x, at=(0.0, -1.56, 1.76)) | m_cable()
+# A-frame gantry mast for hoist cables (tilted slightly forward/vertical from turret roof)
+_gantry_l = box(0.11, 0.11, 1.18) | rot(-16, 0, 0) | move(-0.46, -1.04, 2.74) | m_steel()
+_gantry_r = box(0.11, 0.11, 1.18) | rot(-16, 0, 0) | move( 0.46, -1.04, 2.74) | m_steel()
+_gantry_top = cyl(0.08, 1.06, segs=12, axis=x, at=(0.0, -0.88, 3.28)) | m_steel()
+# Hoist stay cables running exactly from gantry top (-0.88, 3.28) to boom tip sheave (-4.96, 4.86)
+# dy = -4.08, dz = +1.58 => len = 4.38, rot_x = +68.8 deg, midpoint = (-2.92, 4.07)
+_stay_l = cyl(0.022, 4.38, segs=8) | rot(68.8, 0, 0) | move(-0.34, -2.92, 4.07) | m_cable()
+_stay_r = cyl(0.022, 4.38, segs=8) | rot(68.8, 0, 0) | move( 0.34, -2.92, 4.07) | m_cable()
+yaw_pivot = (
+    _turntable | add(_turret_body) | add(_counterweight) | add(_op_win)
+    | add(_winch_drum) | add(_gantry_l) | add(_gantry_r) | add(_gantry_top)
+    | add(_stay_l) | add(_stay_r)
+    | pivot((0.0, -1.18, 1.16))
+)
+
+# 5. SEPARATE PART `crane_boom` (lattice arm angled upward & rearward -Y, clearing cab)
+def _boom_local() = (
+    # Four main longitudinal chords along +Z (then rotated back -46 deg around X)
+    box(0.09, 0.09, 4.20, at=(-0.28, -0.22, 2.10))
+    | add(box(0.09, 0.09, 4.20, at=( 0.28, -0.22, 2.10)))
+    | add(box(0.09, 0.09, 4.20, at=(-0.28,  0.22, 2.10)))
+    | add(box(0.09, 0.09, 4.20, at=( 0.28,  0.22, 2.10)))
+    # Horizontal rung cross-braces
+    | add([box(0.62, 0.06, 0.06, at=(0.0, -0.22, 0.42 + k * 0.68)) for k in range(6)])
+    | add([box(0.62, 0.06, 0.06, at=(0.0,  0.22, 0.42 + k * 0.68)) for k in range(6)])
+    | add([box(0.06, 0.48, 0.06, at=(-0.28, 0.0, 0.42 + k * 0.68)) for k in range(6)])
+    | add([box(0.06, 0.48, 0.06, at=( 0.28, 0.0, 0.42 + k * 0.68)) for k in range(6)])
+    # Tip sheave head & pulley
+    | add(box(0.66, 0.56, 0.32, at=(0.0, 0.0, 4.22)))
+    | add(cyl(0.22, 0.14, segs=16, axis=x, at=(0.0, 0.0, 4.38)))
+    | m_steel()
+)
+_boom_arm = _boom_local() | rot(46, 0, 0) | move(0.0, -1.85, 1.82)
+# Suspended hoist cable & heavy hook block hanging straight down from boom tip
+# tip local (0, 0, 4.38) rotated +46 deg around X -> dy = -4.38*sin(46)=-3.15, dz = 4.38*cos(46)=3.04
+_hook_cable = cyl(0.025, 1.75, segs=8, z0=3.12, at=(0.0, -5.00, 0.0)) | m_cable()
+_hook_block = box(0.24, 0.28, 0.36, at=(0.0, -5.00, 3.00)) | bevel(sharp, 0.02, segs=1) | m_brass()
+_hook_ring = torus(0.10, 0.028, segs=14, rings=8) | rot(90, 0, 0) | move(0.0, -5.00, 2.72) | m_steel()
+crane_boom = (
+    _boom_arm | add(_hook_cable) | add(_hook_block) | add(_hook_ring)
+    | pivot((0.0, -1.85, 1.82))
+)
+
+assert grounded(wheel_fl, z=0.0), "Front left wheel must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "Front right wheel must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "Rear left wheel 1 must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "Rear right wheel 1 must rest at z=0.0"
+assert grounded(wheel_rl2, z=0.0), "Rear left wheel 2 must rest at z=0.0"
+assert grounded(wheel_rr2, z=0.0), "Rear right wheel 2 must rest at z=0.0"

@@ -1,0 +1,75 @@
+# ==============================================================================
+# Wooden Shipping Pallet with 4 Ribbed 200L Oil/Fuel Drums (oil_barrel_pallet_4)
+# ~1.30m wide x 1.30m deep x 1.03m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)   = g | mat("pallet_timber",   color=(0.48, 0.36, 0.22), metallic=0.02, roughness=0.88)
+def m_olive(g)  = g | mat("drum_olive",      color=(0.28, 0.33, 0.22), metallic=0.42, roughness=0.58)
+def m_red(g)    = g | mat("drum_red",        color=(0.56, 0.18, 0.14), metallic=0.42, roughness=0.56)
+def m_blue(g)   = g | mat("drum_blue",       color=(0.18, 0.29, 0.44), metallic=0.44, roughness=0.56)
+def m_brass(g)  = g | mat("bung_brass",      color=(0.74, 0.58, 0.26), metallic=0.78, roughness=0.34)
+def m_rope(g)   = g | mat("lashing_rope",    color=(0.64, 0.54, 0.34), metallic=0.02, roughness=0.94)
+
+# 1. Wooden Shipping Pallet (top deck surface at z = 0.145m)
+_runners = [
+    box(0.14, 1.28, 0.025, at=(rx, 0.0, 0.0125))
+    for rx in [-0.54, 0.0, 0.54]
+]
+_blocks = [
+    box(0.14, 0.14, 0.095, at=(bx, by, 0.0725))
+    for bx in [-0.54, 0.0, 0.54]
+    for by in [-0.54, 0.0, 0.54]
+]
+_top_planks = [
+    box(1.28, 0.145, 0.025, at=(0.0, -0.54 + i * 0.18, 0.1325))
+    for i in range(7)
+]
+wood_pallet = add(_runners) | add(_blocks) | add(_top_planks) | m_wood()
+
+# 2. Ribbed 200L Oil/Fuel Drum Builder (height=0.88m, radius=0.285m, resting on z=0.145)
+def make_drum_shell(dx, dy) = (
+    cyl(0.285, 0.88, segs=24, z0=0.145, at=(dx, dy, 0.0))
+    | add(torus(0.285, 0.016, segs=24, rings=10) | move(dx, dy, 0.435))
+    | add(torus(0.285, 0.016, segs=24, rings=10) | move(dx, dy, 0.735))
+    | add(torus(0.282, 0.013, segs=24, rings=10) | move(dx, dy, 0.158))
+    | add(torus(0.282, 0.014, segs=24, rings=10) | move(dx, dy, 1.012))
+)
+
+def make_bungs(dx, dy) = (
+    cyl(0.030, 0.028, segs=12, z0=1.010, at=(dx + 0.13, dy + 0.06, 0.0))
+    | add(cyl(0.016, 0.028, segs=10, z0=1.010, at=(dx - 0.14, dy - 0.05, 0.0)))
+)
+
+drums_olive = (
+    make_drum_shell(-0.31, -0.31)
+    | add(make_drum_shell(0.31, 0.31))
+    | m_olive()
+)
+drum_red  = make_drum_shell( 0.31, -0.31) | m_red()
+drum_blue = make_drum_shell(-0.31,  0.31) | m_blue()
+
+drum_bungs = (
+    make_bungs(-0.31, -0.31)
+    | add(make_bungs( 0.31, -0.31))
+    | add(make_bungs(-0.31,  0.31))
+    | add(make_bungs( 0.31,  0.31))
+    | m_brass()
+)
+
+# 3. Horizontal Rope Lashing & Corner Tie-Downs
+def _lash_band(zc) = (
+    box(1.22, 0.036, 0.036, at=(0.0,  0.605, zc))
+    | add(box(1.22, 0.036, 0.036, at=(0.0, -0.605, zc)))
+    | add(box(0.036, 1.22, 0.036, at=( 0.605, 0.0, zc)))
+    | add(box(0.036, 1.22, 0.036, at=(-0.605, 0.0, zc)))
+)
+_tie_downs = [
+    box(0.030, 0.030, 0.72, at=(sx * 0.595, sy * 0.595, 0.50))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+rope_lashing = _lash_band(0.50) | add(_lash_band(0.84)) | add(_tie_downs) | m_rope()
+
+assert grounded(wood_pallet, z=0.0), "pallet base must rest cleanly at z=0.0"

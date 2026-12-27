@@ -1,0 +1,111 @@
+# ==============================================================================
+# IJA/IJN Type 95 Ha-Go Light Tank (tank_type95_ha_go)
+# ~4.3m L x 2.07m W x 2.28m H | Z-up, +Y forward, grounded z=0.0
+# Separate live-articulated parts:
+#   - `yaw_pivot`  pivoted at (0.0, 0.05, 1.38)
+#   - `gun_barrel` pivoted at (0.0, 0.56, 1.66)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",      color=(0.31, 0.34, 0.21), metallic=0.18, roughness=0.72)
+def m_earth(g)  = g | mat("ija_earth",       color=(0.39, 0.31, 0.20), metallic=0.14, roughness=0.76)
+def m_dark(g)   = g | mat("track_iron",      color=(0.15, 0.14, 0.13), metallic=0.65, roughness=0.62)
+def m_gun(g)    = g | mat("aa_gunmetal",     color=(0.18, 0.20, 0.22), metallic=0.82, roughness=0.34)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.24, 0.25, 0.23), metallic=0.72, roughness=0.45)
+def m_rust(g)   = g | mat("exhaust_rust",    color=(0.38, 0.21, 0.13), metallic=0.35, roughness=0.82)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.12, 0.16, 0.18), metallic=0.20, roughness=0.15)
+def m_brass(g)  = g | mat("naval_brass",     color=(0.76, 0.58, 0.22), metallic=0.84, roughness=0.28)
+
+# 1. Lower hull tub & sloped glacis / rear engine deck
+_tub = box(1.22, 3.60, 0.62, at=(0.0, 0.0, 0.62)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_nose_low = box(1.22, 0.58, 0.42) | bevel(sharp, 0.03, segs=1) | rot(28, 0, 0) | move(0.0, 1.88, 0.56) | m_olive()
+_glacis = box(1.26, 0.85, 0.36) | bevel(sharp, 0.03, segs=1) | rot(-22, 0, 0) | move(0.0, 1.56, 0.96) | m_olive()
+_upper_hull = box(1.36, 2.38, 0.48, at=(0.0, 0.16, 1.14)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_engine_deck = box(1.28, 1.28, 0.38, at=(0.0, -1.26, 1.06)) | bevel(sharp, 0.04, segs=1) | m_earth()
+_rear_slope = box(1.22, 0.50, 0.36) | bevel(sharp, 0.03, segs=1) | rot(30, 0, 0) | move(0.0, -1.86, 0.82) | m_olive()
+
+# Driver visor & front hull MG housing (asymmetric Type 95 front)
+_driver_box = box(0.48, 0.38, 0.28, at=(0.30, 1.38, 1.24)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_driver_slit = box(0.28, 0.08, 0.07, at=(0.30, 1.58, 1.24)) | m_glass()
+_hull_mg_ball = sphere(0.11, segs=10, rings=7) | move(-0.34, 1.50, 1.18) | m_steel()
+_hull_mg_brl = cyl(0.024, 0.42, segs=10, axis=y, at=(-0.34, 1.72, 1.18)) | m_gun()
+
+# Sloped side fenders over tracks
+_fender_l = box(0.42, 4.02, 0.08, at=(-0.82, 0.02, 0.84)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fender_r = box(0.42, 4.02, 0.08, at=( 0.82, 0.02, 0.84)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fender_fl = box(0.42, 0.42, 0.07) | rot(32, 0, 0) | move(-0.82, 2.08, 0.72) | m_olive()
+_fender_fr = box(0.42, 0.42, 0.07) | rot(32, 0, 0) | move( 0.82, 2.08, 0.72) | m_olive()
+_fender_rl = box(0.42, 0.38, 0.07) | rot(-30, 0, 0) | move(-0.82, -2.02, 0.73) | m_olive()
+_fender_rr = box(0.42, 0.38, 0.07) | rot(-30, 0, 0) | move( 0.82, -2.02, 0.73) | m_olive()
+
+# Perforated exhaust shroud on right fender (signature Ha-Go feature)
+_exhaust_pipe = cyl(0.085, 1.25, segs=12, axis=y, at=(0.82, -0.78, 0.98)) | m_rust()
+_exhaust_shroud = box(0.24, 1.32, 0.19, at=(0.82, -0.78, 0.99)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_tool_box = box(0.22, 0.78, 0.18, at=(-0.82, -0.58, 0.96)) | bevel(sharp, 0.02, segs=1) | m_earth()
+
+# Headlight & engine deck grilles
+_headlight = cyl(0.08, 0.14, segs=12, axis=y, at=(0.56, 1.88, 0.96)) | m_steel()
+_headlight_lens = cyl(0.065, 0.03, segs=12, axis=y, at=(0.56, 1.96, 0.96)) | m_brass()
+_grille_l = box(0.42, 0.62, 0.06, at=(-0.28, -1.24, 1.27)) | m_dark()
+_grille_r = box(0.42, 0.62, 0.06, at=( 0.28, -1.24, 1.27)) | m_dark()
+
+# Rivet strips along hull edge for authentic Ha-Go silhouette
+_rivets_l = [sphere(0.025, segs=6, rings=5) | move(-0.69, -0.8 + i * 0.36, 1.36) | m_steel() for i in range(6)]
+_rivets_r = [sphere(0.025, segs=6, rings=5) | move( 0.69, -0.8 + i * 0.36, 1.36) | m_steel() for i in range(6)]
+
+hull = (
+    _tub | add(_nose_low) | add(_glacis) | add(_upper_hull) | add(_engine_deck) | add(_rear_slope)
+    | add(_driver_box) | add(_driver_slit) | add(_hull_mg_ball) | add(_hull_mg_brl)
+    | add(_fender_l) | add(_fender_r) | add(_fender_fl) | add(_fender_fr) | add(_fender_rl) | add(_fender_rr)
+    | add(_exhaust_pipe) | add(_exhaust_shroud) | add(_tool_box)
+    | add(_headlight) | add(_headlight_lens) | add(_grille_l) | add(_grille_r)
+    | add(_rivets_l) | add(_rivets_r)
+)
+
+# 2. Left & right bogie tracks (grounded cleanly at z = 0.0!)
+def _track_side(sx) = (
+    # Lower flat track run resting exactly at z=0.0..0.10
+    box(0.32, 3.16, 0.10, at=(sx * 0.82, 0.0, 0.05))
+    # Upper return track run
+    | add(box(0.32, 3.30, 0.09, at=(sx * 0.82, 0.0, 0.68)))
+    # Sloped front track ramp to drive sprocket
+    | add(box(0.32, 0.72, 0.10) | rot(46, 0, 0) | move(sx * 0.82, 1.78, 0.31))
+    # Sloped rear track ramp to idler
+    | add(box(0.32, 0.64, 0.10) | rot(-48, 0, 0) | move(sx * 0.82, -1.74, 0.30))
+    # 4 road wheels (r=0.25, centered at z=0.33, sitting inside track belt)
+    | add([cyl(0.25, 0.24, segs=16, axis=x, at=(sx * 0.82, y, 0.33)) for y in [-1.12, -0.38, 0.38, 1.12]])
+    # Bogie bell-crank suspension arms
+    | add([box(0.14, 0.78, 0.14, at=(sx * 0.66, y, 0.42)) for y in [-0.75, 0.75]])
+    # Front toothed drive sprocket & rear idler wheel
+    | add(cyl(0.26, 0.26, segs=14, axis=x, at=(sx * 0.82, 1.88, 0.48)))
+    | add(cyl(0.23, 0.24, segs=14, axis=x, at=(sx * 0.82, -1.86, 0.46)))
+    # 2 upper return rollers
+    | add([cyl(0.09, 0.22, segs=10, axis=x, at=(sx * 0.82, y, 0.60)) for y in [-0.62, 0.62]])
+    | m_dark()
+)
+tracks = _track_side(-1) | add(_track_side(1))
+
+# 3. SEPARATE ROTATING PART `yaw_pivot` (asymmetric conical Ha-Go turret) pivoted at (0.0, 0.05, 1.38)
+_t_ring = cyl(0.58, 0.10, segs=20, z0=1.38, at=(0.0, 0.05, 0.0)) | m_dark()
+_t_body = cone(0.62, 0.50, 0.52, segs=18) | move(0.0, 0.05, 1.72) | m_olive()
+_t_bustle = box(0.62, 0.46, 0.42, at=(0.0, -0.44, 1.69)) | bevel(sharp, 0.04, segs=1) | m_earth()
+_t_cupola = cyl(0.26, 0.18, segs=14, z0=1.96, at=(0.04, -0.02, 0.0)) | m_olive()
+_t_hatch = cyl(0.24, 0.05, segs=14, z0=2.14, at=(0.04, -0.02, 0.0)) | m_steel()
+_t_mantlet = box(0.46, 0.26, 0.30, at=(0.0, 0.56, 1.66)) | bevel(sharp, 0.03, segs=1) | m_steel()
+# Rear turret machine gun (signature Japanese tank feature)
+_t_rear_mg = cyl(0.022, 0.36, segs=10, axis=y, at=(0.14, -0.80, 1.72)) | m_gun()
+yaw_pivot = (
+    _t_ring | add(_t_body) | add(_t_bustle) | add(_t_cupola) | add(_t_hatch)
+    | add(_t_mantlet) | add(_t_rear_mg)
+    | pivot((0.0, 0.05, 1.38))
+)
+
+# 4. SEPARATE ELEVATING PART `gun_barrel` (37mm Type 94 gun) pivoted at (0.0, 0.56, 1.66)
+_b_cradle = cyl(0.072, 0.34, segs=14, axis=y, at=(0.0, 0.72, 1.66)) | m_steel()
+_b_tube = cyl(0.042, 1.18, segs=14, axis=y, at=(0.0, 1.42, 1.66)) | m_gun()
+_b_muzzle = cyl(0.054, 0.09, segs=14, axis=y, at=(0.0, 1.98, 1.66)) | m_gun()
+gun_barrel = _b_cradle | add(_b_tube) | add(_b_muzzle) | pivot((0.0, 0.56, 1.66))
+
+assert grounded(tracks, z=0.0), "Type 95 Ha-Go tracks must rest cleanly at z=0.0"

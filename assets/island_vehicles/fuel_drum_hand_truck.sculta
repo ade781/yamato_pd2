@@ -1,0 +1,111 @@
+# 2-Wheeled Steel Fuel Drum Hand Truck carrying 1 upright 200L Oil Drum
+# Grounded at z=0.0, +Y forward, 2 separate animated wheels (wheel_fl, wheel_fr)
+
+frame_red  = (0.64, 0.16, 0.13)
+drum_blue  = (0.16, 0.30, 0.48)
+band_red   = (0.76, 0.15, 0.12)
+iron_col   = (0.18, 0.19, 0.21)
+rubber_col = (0.09, 0.09, 0.10)
+brass_col  = (0.76, 0.56, 0.22)
+
+# --- Separate Wheels (radius = 0.14m -> center z = 0.14m, grounded at z=0.0) ---
+_w_tire = torus(0.098, 0.042, segs=24, rings=14) | rot(0, 90, 0)
+_w_rim  = cyl(0.072, 0.056, segs=18) | rot(0, 90, 0)
+_w_hub  = cyl(0.028, 0.074, segs=14) | rot(0, 90, 0)
+_w_base = _w_tire | add(_w_rim) | add(_w_hub)
+
+wheel_fl = _w_base | move(-0.31, -0.22, 0.14) | mat("truck_rubber", color=rubber_col, metallic=0.04, roughness=0.86)
+wheel_fr = _w_base | move( 0.31, -0.22, 0.14) | mat("truck_rubber", color=rubber_col, metallic=0.04, roughness=0.86)
+
+# --- Hand Truck Tubular Steel Frame ---
+# Toe plate resting flat on ground z=0.0 (+Y front cradle under drum)
+_toe_plate = box(0.46, 0.38, 0.016) | bevel(sharp, 0.003, segs=1) | move(0.0, 0.14, 0.008)
+# Rear axle stabilizer bar & brackets
+_axle = cyl(0.016, 0.62, segs=12) | rot(0, 90, 0) | move(0.0, -0.22, 0.14)
+_brk_l = box(0.024, 0.16, 0.13) | move(-0.23, -0.14, 0.11)
+_brk_r = box(0.024, 0.16, 0.13) | move( 0.23, -0.14, 0.11)
+
+# Twin upright rails rising from toe plate rear (-0.05) slightly back to handles (-0.28)
+_rail_l = tube([
+    (-0.22,  0.00, 0.02),
+    (-0.22, -0.14, 0.14),
+    (-0.22, -0.20, 0.62),
+    (-0.22, -0.22, 1.06),
+    (-0.22, -0.34, 1.24),
+], r=0.018, segs=12)
+_rail_r = tube([
+    ( 0.22,  0.00, 0.02),
+    ( 0.22, -0.14, 0.14),
+    ( 0.22, -0.20, 0.62),
+    ( 0.22, -0.22, 1.06),
+    ( 0.22, -0.34, 1.24),
+], r=0.018, segs=12)
+
+# Curved horizontal drum-cradle straps hugging rear of drum (drum center y=0.14, r=0.29)
+_cradle_low = tube([
+    (-0.22, -0.14, 0.30),
+    (-0.14, -0.155, 0.30),
+    ( 0.00, -0.16,  0.30),
+    ( 0.14, -0.155, 0.30),
+    ( 0.22, -0.14, 0.30),
+], r=0.014, segs=10)
+_cradle_mid = tube([
+    (-0.22, -0.145, 0.60),
+    (-0.14, -0.16,  0.60),
+    ( 0.00, -0.165, 0.60),
+    ( 0.14, -0.16,  0.60),
+    ( 0.22, -0.145, 0.60),
+], r=0.014, segs=10)
+_cradle_top = tube([
+    (-0.22, -0.18, 0.90),
+    ( 0.00, -0.18, 0.90),
+    ( 0.22, -0.18, 0.90),
+], r=0.015, segs=10)
+
+# Sliding drum chime hook gripping top rim of the 200L drum
+_chime_post = tube([(0.0, -0.18, 0.90), (0.0, -0.18, 0.96), (0.0, -0.12, 0.96), (0.0, -0.12, 0.91)], r=0.012, segs=10)
+
+truck_frame = (
+    _toe_plate | add(_axle) | add(_brk_l) | add(_brk_r)
+    | add(_rail_l) | add(_rail_r)
+    | add(_cradle_low) | add(_cradle_mid) | add(_cradle_top)
+    | add(_chime_post)
+    | mat("truck_red", color=frame_red, metallic=0.45, roughness=0.48)
+)
+
+# Rubber hand grips aligned cleanly along the angled handle tips (-0.22,-0.22,1.06)->(-0.22,-0.34,1.24)
+_grip_l = cyl(0.022, 0.14, segs=12) | rot(33.7, 0, 0) | move(-0.22, -0.30, 1.18)
+_grip_r = cyl(0.022, 0.14, segs=12) | rot(33.7, 0, 0) | move( 0.22, -0.30, 1.18)
+handle_grips = (
+    _grip_l | add(_grip_r)
+    | mat("grip_rubber", color=rubber_col, metallic=0.0, roughness=0.88)
+)
+
+# --- Upright 200L Oil Drum (resting flush on toe plate at z=0.016, h=0.88m -> top z=0.896m) ---
+_drum_body = cyl(0.285, 0.88, segs=32) | move(0.0, 0.14, 0.456)
+# Rolled strengthening hoops (2 mid hoops + top/bottom chimes)
+_hoop_b = torus(0.285, 0.014, segs=32, rings=10) | move(0.0, 0.14, 0.030)
+_hoop_1 = torus(0.285, 0.012, segs=32, rings=10) | move(0.0, 0.14, 0.31)
+_hoop_2 = torus(0.285, 0.012, segs=32, rings=10) | move(0.0, 0.14, 0.60)
+_hoop_t = torus(0.285, 0.014, segs=32, rings=10) | move(0.0, 0.14, 0.888)
+
+oil_drum_blue = (
+    _drum_body | add(_hoop_b) | add(_hoop_1) | add(_hoop_2) | add(_hoop_t)
+    | mat("drum_blue", color=drum_blue, metallic=0.40, roughness=0.52)
+)
+
+# Crisp painted red hazard band around the middle of the drum
+_red_band = cyl(0.287, 0.19, segs=32) | move(0.0, 0.14, 0.455)
+drum_red_band = _red_band | mat("drum_red_band", color=band_red, metallic=0.28, roughness=0.56)
+
+# Brass top bung plugs (2" and 3/4")
+_bung_lg = cyl(0.032, 0.018, segs=12) | move(-0.14, 0.20, 0.905)
+_bung_sm = cyl(0.018, 0.018, segs=12) | move( 0.15, 0.18, 0.905)
+brass_bungs = (
+    _bung_lg | add(_bung_sm)
+    | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.32)
+)
+
+assert grounded(truck_frame, z=0.0), "hand truck toe plate must sit on z=0.0"
+assert grounded(wheel_fl, z=0.0), "wheel_fl must sit on z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must sit on z=0.0"

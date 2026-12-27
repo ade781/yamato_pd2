@@ -1,0 +1,143 @@
+# ==============================================================================
+# WWII Aviation Fuel Bowser Tanker Truck (fuel_bowser_truck)
+# ~6.5m long x 2.2m wide x 2.45m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",         color=(0.28, 0.31, 0.21), metallic=0.18, roughness=0.74)
+def m_tank(g)   = g | mat("bowser_grey",        color=(0.40, 0.42, 0.41), metallic=0.38, roughness=0.56)
+def m_red(g)    = g | mat("hazard_red",         color=(0.68, 0.14, 0.12), metallic=0.22, roughness=0.58)
+def m_white(g)  = g | mat("hazard_white",       color=(0.86, 0.84, 0.78), metallic=0.12, roughness=0.66)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.68, roughness=0.48)
+def m_tire(g)   = g | mat("tire_rubber",        color=(0.09, 0.09, 0.09), metallic=0.04, roughness=0.90)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.16), metallic=0.25, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.62, 0.30), metallic=0.85, roughness=0.28)
+def m_lens(g)   = g | mat("headlight_lens",     color=(0.88, 0.86, 0.72), metallic=0.15, roughness=0.12)
+def m_hose(g)   = g | mat("fuel_hose",          color=(0.12, 0.12, 0.13), metallic=0.06, roughness=0.86)
+
+def _wheel_single(width=0.26, r=0.46) = (
+    (cyl(r, width, segs=22, axis=x) | bevel(sharp, 0.03, segs=1) | m_tire())
+    | add(cyl(0.28, width + 0.016, segs=18, axis=x) | m_olive())
+    | add(cyl(0.14, width + 0.045, segs=14, axis=x) | m_iron())
+    | add(torus(0.21, 0.02, segs=16, rings=8) | rot(0, 90, 0) | move(width * 0.5, 0, 0) | m_iron())
+    | add(torus(0.21, 0.02, segs=16, rings=8) | rot(0, 90, 0) | move(-width * 0.5, 0, 0) | m_iron())
+)
+
+wheel_fl  = _wheel_single(0.26, 0.46) | move(-0.92,  2.10, 0.46)
+wheel_fr  = _wheel_single(0.26, 0.46) | move( 0.92,  2.10, 0.46)
+wheel_rl  = _wheel_single(0.42, 0.46) | move(-0.88, -0.95, 0.46)
+wheel_rr  = _wheel_single(0.42, 0.46) | move( 0.88, -0.95, 0.46)
+wheel_rl2 = _wheel_single(0.42, 0.46) | move(-0.88, -2.02, 0.46)
+wheel_rr2 = _wheel_single(0.42, 0.46) | move( 0.88, -2.02, 0.46)
+
+# 1. Heavy steel chassis + catwalks + axles + front bumper
+_rail_l = box(0.12, 6.05, 0.22, at=(-0.44, 0.02, 0.72)) | m_iron()
+_rail_r = box(0.12, 6.05, 0.22, at=( 0.44, 0.02, 0.72)) | m_iron()
+_xmem = [box(0.88, 0.14, 0.18, at=(0.0, cy, 0.72)) | m_iron() for cy in [-2.6, -1.5, -0.4, 0.85, 2.1, 2.9]]
+_axle_f  = cyl(0.065, 1.84, segs=12, axis=x, at=(0.0,  2.10, 0.46)) | m_iron()
+_axle_r1 = cyl(0.075, 1.76, segs=12, axis=x, at=(0.0, -0.95, 0.46)) | m_iron()
+_axle_r2 = cyl(0.075, 1.76, segs=12, axis=x, at=(0.0, -2.02, 0.46)) | m_iron()
+_diff1 = sphere(0.16, segs=12, rings=10) | move(0.0, -0.95, 0.46) | m_iron()
+_diff2 = sphere(0.16, segs=12, rings=10) | move(0.0, -2.02, 0.46) | m_iron()
+_bumper_f = box(2.14, 0.16, 0.22, at=(0.0, 3.10, 0.70)) | bevel(sharp, 0.02, segs=1) | m_iron()
+_bumper_r = box(2.04, 0.14, 0.18, at=(0.0, -3.02, 0.72)) | m_red()
+_step_l = box(0.32, 1.15, 0.06, at=(-0.92, 0.94, 0.56)) | m_iron()
+_step_r = box(0.32, 1.15, 0.06, at=( 0.92, 0.94, 0.56)) | m_iron()
+# Side catwalk decks along tank flanks
+_cat_l = box(0.24, 2.65, 0.06, at=(-0.96, -1.05, 0.96)) | m_iron()
+_cat_r = box(0.24, 2.65, 0.06, at=( 0.96, -1.05, 0.96)) | m_iron()
+_exting = cyl(0.09, 0.48, segs=12, z0=0.98, at=(0.94, 0.05, 0.0)) | m_red()
+chassis = (
+    _rail_l | add(_rail_r) | add(_xmem)
+    | add(_axle_f) | add(_axle_r1) | add(_axle_r2) | add(_diff1) | add(_diff2)
+    | add(_bumper_f) | add(_bumper_r) | add(_step_l) | add(_step_r)
+    | add(_cat_l) | add(_cat_r) | add(_exting)
+)
+
+# 2. Front steel cab + hood + fenders + headlights
+_hood = box(1.16, 1.24, 0.72, at=(0.0, 2.26, 1.20)) | bevel(top_rim, 0.09, segs=2) | m_olive()
+_grille_bg = box(0.92, 0.08, 0.64, at=(0.0, 2.90, 1.18)) | m_iron()
+_grille_bars = [box(0.035, 0.06, 0.58, at=(-0.38 + i * 0.095, 2.95, 1.18)) | m_olive() for i in range(9)]
+_cab_low = box(1.76, 1.24, 0.78, at=(0.0, 1.06, 1.22)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_cab_up = box(1.66, 1.10, 0.66, at=(0.0, 0.98, 1.90)) | bevel(top_rim, 0.08, segs=2) | m_olive()
+_ws_l = box(0.68, 0.08, 0.42, at=(-0.37, 1.53, 1.88)) | m_glass()
+_ws_r = box(0.68, 0.08, 0.42, at=( 0.37, 1.53, 1.88)) | m_glass()
+_ws_div = box(0.07, 0.10, 0.46, at=(0.0, 1.54, 1.88)) | m_olive()
+_sw_l = box(0.08, 0.76, 0.40, at=(-0.83, 1.00, 1.88)) | m_glass()
+_sw_r = box(0.08, 0.76, 0.40, at=( 0.83, 1.00, 1.88)) | m_glass()
+_roof_beacon = cyl(0.09, 0.12, segs=12, z0=2.22, at=(0.0, 1.05, 0.0)) | m_red()
+_fender_prof = [
+    (-0.56, 0.00), (-0.52, 0.34), (-0.30, 0.56), (0.0, 0.62), (0.34, 0.56), (0.56, 0.32), (0.60, 0.08),
+    (0.52, 0.08), (0.48, 0.28), (0.30, 0.48), (0.0, 0.54), (-0.26, 0.48), (-0.44, 0.28), (-0.48, 0.00)
+]
+_fender_raw = extrude2d(_fender_prof, -0.22, 0.22) | rot(90, 0, 90)
+_fender_l = _fender_raw | move(-0.86, 2.10, 0.52) | m_olive()
+_fender_r = _fender_raw | move( 0.86, 2.10, 0.52) | m_olive()
+_hl_l = cyl(0.11, 0.16, segs=14, axis=y, at=(-0.74, 2.78, 1.12)) | m_olive()
+_hl_r = cyl(0.11, 0.16, segs=14, axis=y, at=( 0.74, 2.78, 1.12)) | m_olive()
+_lens_l = cyl(0.095, 0.04, segs=14, axis=y, at=(-0.74, 2.87, 1.12)) | m_lens()
+_lens_r = cyl(0.095, 0.04, segs=14, axis=y, at=( 0.74, 2.87, 1.12)) | m_lens()
+cab = (
+    _hood | add(_grille_bg) | add(_grille_bars)
+    | add(_cab_low) | add(_cab_up)
+    | add(_ws_l) | add(_ws_r) | add(_ws_div) | add(_sw_l) | add(_sw_r) | add(_roof_beacon)
+    | add(_fender_l) | add(_fender_r)
+    | add(_hl_l) | add(_hl_r) | add(_lens_l) | add(_lens_r)
+)
+
+# 3. Cylindrical fuel tank with red/white hazard bands + saddles + top domes
+_cradles = [box(1.28, 0.18, 0.34, at=(0.0, cy, 0.96)) | m_iron() for cy in [-2.05, -1.05, -0.05]]
+_tank_core = cyl(0.76, 2.90, segs=26, axis=y, at=(0.0, -1.05, 1.66)) | m_tank()
+_cap_f = sphere(0.76, segs=22, rings=14) | scale(1.0, 0.28, 1.0) | move(0.0,  0.40, 1.66) | m_tank()
+_cap_r = sphere(0.76, segs=22, rings=14) | scale(1.0, 0.28, 1.0) | move(0.0, -2.50, 1.66) | m_red()
+# Red / white hazard bands around tank body
+_band_r1 = cyl(0.778, 0.28, segs=26, axis=y, at=(0.0, -0.25, 1.66)) | m_red()
+_band_w1 = cyl(0.782, 0.14, segs=26, axis=y, at=(0.0, -0.46, 1.66)) | m_white()
+_band_r2 = cyl(0.778, 0.28, segs=26, axis=y, at=(0.0, -1.85, 1.66)) | m_red()
+_band_w2 = cyl(0.782, 0.14, segs=26, axis=y, at=(0.0, -1.64, 1.66)) | m_white()
+# Top filler domes & walkway safety rails
+_domes = [
+    cyl(0.22, 0.18, segs=16, z0=2.30, at=(0.0, dy, 0.0)) | m_iron()
+    for dy in [-1.90, -1.05, -0.20]
+]
+_dome_lids = [
+    cyl(0.25, 0.05, segs=16, z0=2.47, at=(0.0, dy, 0.0)) | m_brass()
+    for dy in [-1.90, -1.05, -0.20]
+]
+_rail_top_l = cyl(0.022, 2.35, segs=8, axis=y, at=(-0.44, -1.05, 2.48)) | m_white()
+_rail_top_r = cyl(0.022, 2.35, segs=8, axis=y, at=( 0.44, -1.05, 2.48)) | m_white()
+_rail_posts = [
+    cyl(0.02, 0.28, segs=8, z0=2.22, at=(sx * 0.44, py, 0.0)) | m_white()
+    for sx in [-1, 1] for py in [-2.10, -1.05, 0.00]
+]
+fuel_tank = (
+    add(_cradles) | add(_tank_core) | add(_cap_f) | add(_cap_r)
+    | add(_band_r1) | add(_band_w1) | add(_band_r2) | add(_band_w2)
+    | add(_domes) | add(_dome_lids) | add(_rail_top_l) | add(_rail_top_r) | add(_rail_posts)
+)
+
+# 4. Rear pump manifold frame & hose reel (winch_drum animation node)
+_m_base = box(1.56, 0.52, 0.12, at=(0.0, -2.76, 0.90)) | m_iron()
+_m_box = box(1.48, 0.40, 0.62, at=(0.0, -2.72, 1.24)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_pipe_l = cyl(0.055, 0.46, segs=10, axis=y, at=(-0.46, -2.86, 1.22)) | m_brass()
+_pipe_r = cyl(0.055, 0.46, segs=10, axis=y, at=( 0.46, -2.86, 1.22)) | m_brass()
+_valve_l = torus(0.08, 0.016, segs=12, rings=8) | rot(90, 0, 0) | move(-0.46, -3.10, 1.22) | m_red()
+_valve_r = torus(0.08, 0.016, segs=12, rings=8) | rot(90, 0, 0) | move( 0.46, -3.10, 1.22) | m_red()
+rear_manifold = _m_base | add(_m_box) | add(_pipe_l) | add(_pipe_r) | add(_valve_l) | add(_valve_r)
+
+winch_drum = (
+    (cyl(0.24, 0.36, segs=18, axis=x) | m_hose())
+    | add(cyl(0.28, 0.035, segs=18, axis=x, at=(-0.19, 0.0, 0.0)) | m_iron())
+    | add(cyl(0.28, 0.035, segs=18, axis=x, at=( 0.19, 0.0, 0.0)) | m_iron())
+    | add(cyl(0.05, 0.48, segs=10, axis=x) | m_brass())
+    | move(0.0, -2.96, 1.28)
+)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"
+assert grounded(wheel_rl2, z=0.0), "wheel_rl2 must touch z=0.0"
+assert grounded(wheel_rr2, z=0.0), "wheel_rr2 must touch z=0.0"

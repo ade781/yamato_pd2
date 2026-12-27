@@ -1,0 +1,124 @@
+# ==============================================================================
+# Towed Olive Airfield Diesel Generator Trailer (generator_trailer_wheeled)
+# ~1.92m W x 3.65m L x 2.24m H | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes: wheel_fl, wheel_fr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)   = g | mat("olive_drab",          color=(0.30, 0.34, 0.22), metallic=0.24, roughness=0.72)
+def m_olive_d(g) = g | mat("olive_dark",          color=(0.21, 0.24, 0.16), metallic=0.28, roughness=0.76)
+def m_steel(g)   = g | mat("forged_anchor_iron",  color=(0.17, 0.18, 0.20), metallic=0.80, roughness=0.48)
+def m_rubber(g)  = g | mat("rubber_tire",         color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.88)
+def m_brass(g)   = g | mat("naval_brass",         color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_panel(g)   = g | mat("bridge_glass_dark",   color=(0.12, 0.14, 0.16), metallic=0.30, roughness=0.42)
+def m_white(g)   = g | mat("dial_white",          color=(0.90, 0.89, 0.85), metallic=0.06, roughness=0.50)
+def m_red(g)     = g | mat("hazard_red",          color=(0.78, 0.14, 0.12), metallic=0.18, roughness=0.46)
+
+# Helper: heavy generator trailer wheel centered at (wx, -0.05, 0.34), bottom z=0.0
+def _make_wheel(wx) = (
+    cyl(0.34, 0.16, segs=26, axis=x, at=(wx, -0.05, 0.34)) | m_rubber()
+    | add(cyl(0.215, 0.170, segs=20, axis=x, at=(wx, -0.05, 0.34)) | m_olive())
+    | add(cyl(0.072, 0.196, segs=14, axis=x, at=(wx, -0.05, 0.34)) | m_steel())
+    | add([
+        cyl(0.016, 0.182, segs=8, axis=x,
+            at=(wx, -0.05 + 0.135 * cos(i * 1.047198), 0.34 + 0.135 * sin(i * 1.047198))) | m_steel()
+        for i in range(6)
+    ])
+)
+
+wheel_fl = _make_wheel(-0.88)
+wheel_fr = _make_wheel( 0.88)
+
+# 1. Steel flatbed trailer chassis, axle, wheel fenders, tow bar & rear jack stands
+_axle = cyl(0.046, 1.72, segs=12, axis=x, at=(0.0, -0.05, 0.34))
+_frame = box(1.48, 2.58, 0.12, at=(0.0, 0.0, 0.44))
+
+def _fender(fx) = (
+    box(0.26, 0.62, 0.036, at=(fx, -0.05, 0.72))
+    | add(box(0.26, 0.36, 0.036) | rot(-38, 0, 0) | move(fx,  0.34, 0.62))
+    | add(box(0.26, 0.36, 0.036) | rot( 38, 0, 0) | move(fx, -0.44, 0.62))
+)
+
+# Front A-frame tow bar + pintle ring
+_tow_l = tube([(-0.54, 1.28, 0.42), (-0.06, 2.26, 0.36)], r=0.040, segs=8)
+_tow_r = tube([( 0.54, 1.28, 0.42), ( 0.06, 2.26, 0.36)], r=0.040, segs=8)
+_tow_cross = box(0.68, 0.07, 0.06, at=(0.0, 1.66, 0.39))
+_tow_eye = torus(0.078, 0.024, segs=16, rings=8) | move(0.0, 2.34, 0.36)
+
+# Rear stabilizing jack legs grounded cleanly at z=0.0
+def _jack_leg(jx) = (
+    cyl(0.032, 0.42, segs=10, z0=0.03, at=(jx, -1.16, 0.0))
+    | add(cyl(0.11, 0.036, segs=14, z0=0.0, at=(jx, -1.16, 0.0)))
+)
+
+trailer_chassis = (
+    _axle | add(_frame) | add(_fender(-0.88)) | add(_fender(0.88))
+    | add(_tow_l) | add(_tow_r) | add(_tow_cross) | add(_tow_eye)
+    | add(_jack_leg(-0.58)) | add(_jack_leg(0.58)) | m_olive_d()
+)
+
+# 2. Louvered steel generator canopy housing + roof + lifting eyes + front radiator
+_hull = box(1.26, 2.16, 1.02, at=(0.0, 0.02, 1.01)) | bevel(top_rim, 0.05, segs=2) | m_olive()
+_roof = box(1.32, 2.24, 0.06, at=(0.0, 0.02, 1.54)) | bevel(top_rim, 0.02, segs=1) | m_olive_d()
+
+# Side cooling louver banks on both -X and +X flanks
+_louvers_l = [
+    box(0.045, 0.62, 0.038, at=(-0.635, ly, 0.78 + i * 0.088)) | m_olive_d()
+    for ly in [-0.46, 0.42] for i in range(6)
+]
+_louvers_r = [
+    box(0.045, 0.62, 0.038, at=( 0.635, ly, 0.78 + i * 0.088)) | m_olive_d()
+    for ly in [-0.46, 0.42] for i in range(6)
+]
+# Vertical door seam ribs + handles
+_seams = [
+    box(0.028, 0.030, 0.90, at=(sx, sy, 1.00)) | m_steel()
+    for sx in [-0.632, 0.632] for sy in [-0.82, -0.02, 0.78]
+]
+
+# Front radiator grille on +Y face
+_rad_frame = box(0.84, 0.06, 0.72, at=(0.0, 1.11, 1.02)) | m_steel()
+_rad_fins = [
+    box(0.74, 0.075, 0.026, at=(0.0, 1.12, 0.74 + i * 0.08)) | m_olive_d()
+    for i in range(8)
+]
+
+# 4 roof lifting eye rings
+_lift_eyes = [
+    torus(0.055, 0.015, segs=12, rings=8) | rot(0, 90, 0) | move(lx, ly, 1.60) | m_steel()
+    for lx in [-0.52, 0.52] for ly in [-0.86, 0.86]
+]
+
+generator_canopy = (
+    _hull | add(_roof) | add(_louvers_l) | add(_louvers_r)
+    | add(_seams) | add(_rad_frame) | add(_rad_fins) | add(_lift_eyes)
+)
+
+# 3. Roof exhaust pipe with muffler canister & curved outlet
+_ex_riser = cyl(0.048, 0.22, segs=12, z0=1.54, at=(0.36, 0.54, 0.0))
+_ex_muff = cyl(0.095, 0.42, segs=16, z0=1.70, at=(0.36, 0.54, 0.0))
+_ex_top = cyl(0.048, 0.16, segs=12, z0=2.10, at=(0.36, 0.54, 0.0))
+_ex_bend = tube([(0.36, 0.54, 2.22), (0.36, 0.46, 2.26), (0.36, 0.34, 2.20)], r=0.046, segs=10)
+exhaust_system = _ex_riser | add(_ex_muff) | add(_ex_top) | add(_ex_bend) | m_steel()
+
+# 4. Rear recessed electrical control panel with 3 analog gauges, switches & output sockets
+_cp_box = box(0.92, 0.10, 0.68, at=(0.0, -1.08, 1.02)) | m_steel()
+_cp_face = box(0.82, 0.03, 0.58, at=(0.0, -1.135, 1.02)) | m_panel()
+_gauges = [
+    (cyl(0.072, 0.035, segs=16, axis=y, at=(-0.22 + i * 0.22, -1.15, 1.16)) | m_brass())
+    | add(cyl(0.056, 0.040, segs=14, axis=y, at=(-0.22 + i * 0.22, -1.152, 1.16)) | m_white())
+    for i in range(3)
+]
+_e_stop = cyl(0.036, 0.05, segs=12, axis=y, at=(0.24, -1.16, 0.90)) | m_red()
+_sockets = [
+    cyl(0.042, 0.055, segs=12, axis=y, at=(-0.24 + i * 0.14, -1.16, 0.86)) | m_brass()
+    for i in range(3)
+]
+
+control_panel = _cp_box | add(_cp_face) | add(_gauges) | add(_e_stop) | add(_sockets)
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_fr, z=0.0)
+assert grounded(trailer_chassis, z=0.0)

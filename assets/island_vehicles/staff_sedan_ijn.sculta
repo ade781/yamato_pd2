@@ -1,0 +1,127 @@
+# 1940s IJN Officer Staff Sedan Car
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+body_col    = (0.11, 0.13, 0.11)
+chrome_col  = (0.80, 0.82, 0.84)
+brass_col   = (0.78, 0.60, 0.24)
+rubber_col  = (0.09, 0.09, 0.09)
+steel_col   = (0.14, 0.15, 0.16)
+glass_col   = (0.08, 0.13, 0.17)
+light_col   = (0.92, 0.88, 0.70)
+red_col     = (0.64, 0.10, 0.09)
+
+_wr = 0.36
+_ww = 0.19
+
+_t_fl = cyl(_wr, _ww, segs=28, axis=x)
+_r_fl = cyl(_wr * 0.54, _ww + 0.025, segs=20, axis=x)
+wheel_fl = _t_fl | add(_r_fl) | move(-0.76, 1.48, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.84)
+
+_t_fr = cyl(_wr, _ww, segs=28, axis=x)
+_r_fr = cyl(_wr * 0.54, _ww + 0.025, segs=20, axis=x)
+wheel_fr = _t_fr | add(_r_fr) | move(0.76, 1.48, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.84)
+
+_t_rl = cyl(_wr, _ww, segs=28, axis=x)
+_r_rl = cyl(_wr * 0.54, _ww + 0.025, segs=20, axis=x)
+wheel_rl = _t_rl | add(_r_rl) | move(-0.76, -1.38, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.84)
+
+_t_rr = cyl(_wr, _ww, segs=28, axis=x)
+_r_rr = cyl(_wr * 0.54, _ww + 0.025, segs=20, axis=x)
+wheel_rr = _t_rr | add(_r_rr) | move(0.76, -1.38, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.84)
+
+# Chrome hubcaps
+_caps = [
+    cyl(0.14, 0.05, segs=18, axis=x, at=(-0.86, 1.48, _wr)),
+    cyl(0.14, 0.05, segs=18, axis=x, at=(0.86, 1.48, _wr)),
+    cyl(0.14, 0.05, segs=18, axis=x, at=(-0.86, -1.38, _wr)),
+    cyl(0.14, 0.05, segs=18, axis=x, at=(0.86, -1.38, _wr)),
+]
+
+# Undercarriage & running boards
+_under = box(1.36, 4.10, 0.14, at=(0.0, 0.04, 0.40))
+_axle_f = cyl(0.045, 1.52, segs=10, axis=x, at=(0.0, 1.48, _wr))
+_axle_r = cyl(0.050, 1.52, segs=10, axis=x, at=(0.0, -1.38, _wr))
+_rb_l = box(0.28, 1.88, 0.06, at=(-0.78, 0.04, 0.36)) | bevel(sharp, 0.015, segs=1)
+_rb_r = box(0.28, 1.88, 0.06, at=(0.78, 0.04, 0.36)) | bevel(sharp, 0.015, segs=1)
+chassis = _under | add(_axle_f) | add(_axle_r) | add(_rb_l) | add(_rb_r) | mat("forged_anchor_iron", color=steel_col, metallic=0.55, roughness=0.58)
+
+# Glossy dark IJN black/olive sedan body
+_lower_body = box(1.48, 2.55, 0.56, at=(0.0, -0.32, 0.72)) | bevel(top_rim, 0.06, segs=2)
+_hood = box(1.02, 1.40, 0.50, at=(0.0, 1.48, 0.78)) | bevel(top_rim, 0.12, segs=3)
+_trunk = box(1.36, 0.74, 0.46, at=(0.0, -1.84, 0.72)) | bevel(top_rim, 0.12, segs=3)
+_cabin = box(1.40, 1.96, 0.58, at=(0.0, -0.18, 1.24)) | bevel(top_rim, 0.10, segs=3)
+_roof = box(1.36, 1.84, 0.14, at=(0.0, -0.20, 1.55)) | bevel(top_rim, 0.08, segs=3)
+# Teardrop front & rear fenders
+_fend_fl = box(0.36, 1.18, 0.44, at=(-0.76, 1.48, 0.62)) | bevel(top_rim, 0.12, segs=3)
+_fend_fr = box(0.36, 1.18, 0.44, at=(0.76, 1.48, 0.62)) | bevel(top_rim, 0.12, segs=3)
+_fend_rl = box(0.36, 1.14, 0.42, at=(-0.76, -1.38, 0.60)) | bevel(top_rim, 0.12, segs=3)
+_fend_rr = box(0.36, 1.14, 0.42, at=(0.76, -1.38, 0.60)) | bevel(top_rim, 0.12, segs=3)
+# Headlight pods
+_hl_pod_l = cyl(0.10, 0.22, segs=18, axis=y, at=(-0.62, 1.92, 0.84))
+_hl_pod_r = cyl(0.10, 0.22, segs=18, axis=y, at=(0.62, 1.92, 0.84))
+sedan_body = (
+    _lower_body | add(_hood) | add(_trunk) | add(_cabin) | add(_roof)
+    | add(_fend_fl) | add(_fend_fr) | add(_fend_rl) | add(_fend_rr)
+    | add(_hl_pod_l) | add(_hl_pod_r)
+    | mat("staff_black_olive", color=body_col, metallic=0.38, roughness=0.22)
+)
+
+# Cabin windows
+_ws_f = box(1.18, 0.05, 0.36, at=(0.0, 0.78, 1.26))
+_ws_r = box(1.06, 0.05, 0.32, at=(0.0, -1.14, 1.26))
+_sw_fl = box(0.04, 0.68, 0.34, at=(-0.70, 0.18, 1.26))
+_sw_fr = box(0.04, 0.68, 0.34, at=(0.70, 0.18, 1.26))
+_sw_rl = box(0.04, 0.68, 0.34, at=(-0.70, -0.60, 1.26))
+_sw_rr = box(0.04, 0.68, 0.34, at=(0.70, -0.60, 1.26))
+cabin_glass = _ws_f | add(_ws_r) | add(_sw_fl) | add(_sw_fr) | add(_sw_rl) | add(_sw_rr) | mat("bridge_glass_dark", color=glass_col, metallic=0.30, roughness=0.06)
+
+# Chrome bumpers, grille slats, door handles, hubcaps, trim strip
+_bump_f = box(1.74, 0.12, 0.12, at=(0.0, 2.28, 0.44)) | bevel(sharp, 0.03, segs=2)
+_bump_r = box(1.74, 0.12, 0.12, at=(0.0, -2.28, 0.44)) | bevel(sharp, 0.03, segs=2)
+_ov_fl = box(0.08, 0.10, 0.24, at=(-0.44, 2.34, 0.48))
+_ov_fr = box(0.08, 0.10, 0.24, at=(0.44, 2.34, 0.48))
+_ov_rl = box(0.08, 0.10, 0.24, at=(-0.44, -2.34, 0.48))
+_ov_rr = box(0.08, 0.10, 0.24, at=(0.44, -2.34, 0.48))
+_grille_frame = box(0.58, 0.08, 0.48, at=(0.0, 2.18, 0.78)) | bevel(sharp, 0.02, segs=1)
+_grille_slats = [
+    box(0.026, 0.04, 0.44, at=(-0.20 + i * 0.08, 2.22, 0.78))
+    for i in range(6)
+]
+_trim_l = box(0.025, 2.40, 0.035, at=(-0.745, -0.25, 0.90))
+_trim_r = box(0.025, 2.40, 0.035, at=(0.745, -0.25, 0.90))
+_dh_fl = box(0.04, 0.14, 0.03, at=(-0.76, 0.05, 0.98))
+_dh_fr = box(0.04, 0.14, 0.03, at=(0.76, 0.05, 0.98))
+_dh_rl = box(0.04, 0.14, 0.03, at=(-0.76, -0.68, 0.98))
+_dh_rr = box(0.04, 0.14, 0.03, at=(0.76, -0.68, 0.98))
+chrome_trim = (
+    _bump_f | add(_bump_r) | add(_ov_fl) | add(_ov_fr) | add(_ov_rl) | add(_ov_rr)
+    | add(_grille_frame) | add(_grille_slats)
+    | add(_trim_l) | add(_trim_r)
+    | add(_dh_fl) | add(_dh_fr) | add(_dh_rl) | add(_dh_rr)
+    | add(_caps)
+    | mat("chrome_steel", color=chrome_col, metallic=0.90, roughness=0.16)
+)
+
+# Small imperial brass crest on nose
+_crest = cyl(0.055, 0.03, segs=16, axis=y, at=(0.0, 2.22, 0.98))
+crest_brass = _crest | mat("imperial_gold", color=brass_col, metallic=0.92, roughness=0.22)
+
+# Rear-mounted spare wheel
+_sp_tire = cyl(0.32, 0.16, segs=24, axis=y, at=(0.0, -2.26, 0.80))
+_sp_hub = cyl(0.14, 0.19, segs=16, axis=y, at=(0.0, -2.26, 0.80))
+spare_wheel = _sp_tire | add(_sp_hub) | mat("rubber_tire", color=rubber_col, metallic=0.05, roughness=0.80)
+
+# Headlights & taillights
+_hl_l = cyl(0.082, 0.03, segs=16, axis=y, at=(-0.62, 2.04, 0.84))
+_hl_r = cyl(0.082, 0.03, segs=16, axis=y, at=(0.62, 2.04, 0.84))
+headlights = _hl_l | add(_hl_r) | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.10)
+
+_tl_l = cyl(0.048, 0.04, segs=12, axis=y, at=(-0.60, -2.20, 0.66))
+_tl_r = cyl(0.048, 0.04, segs=12, axis=y, at=(0.60, -2.20, 0.66))
+taillights = _tl_l | add(_tl_r) | mat("taillight_red", color=red_col, metallic=0.15, roughness=0.22)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"

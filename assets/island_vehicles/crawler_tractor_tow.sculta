@@ -1,0 +1,98 @@
+# ==============================================================================
+# Tracked Airfield Crawler Towing Tractor (crawler_tractor_tow)
+# ~3.40m long x 1.72m wide x 2.10m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)   = g | mat("olive_drab",    color=(0.31, 0.34, 0.25), metallic=0.18, roughness=0.72)
+def m_olive_d(g) = g | mat("olive_dark",    color=(0.22, 0.24, 0.19), metallic=0.25, roughness=0.74)
+def m_steel(g)   = g | mat("track_steel",   color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.50)
+def m_track(g)   = g | mat("track_iron",    color=(0.13, 0.13, 0.14), metallic=0.72, roughness=0.64)
+def m_hazard(g)  = g | mat("hazard_stripe", color=(0.78, 0.50, 0.12), metallic=0.14, roughness=0.60)
+def m_seat(g)    = g | mat("seat_canvas",   color=(0.38, 0.34, 0.25), metallic=0.02, roughness=0.90)
+def m_lamp(g)    = g | mat("lamp_lens",     color=(0.86, 0.84, 0.72), metallic=0.15, roughness=0.18)
+
+# Stadium profile for caterpillar track belt (Y in [-1.26, +1.26], Z in [0.0, 0.72])
+def _stadium(y_len=0.90, r=0.36, n=14) = (
+    [(y_len + r * cos(-pi/2 + pi * i / n), r + r * sin(-pi/2 + pi * i / n)) for i in range(n + 1)]
+    + [(-y_len + r * cos(pi/2 + pi * i / n), r + r * sin(pi/2 + pi * i / n)) for i in range(n + 1)]
+)
+
+_track_outer_poly = _stadium(0.90, 0.36, 14)
+
+def _make_track(sx) = (
+    extrude2d(_track_outer_poly, -0.19, 0.19) | rot(90, 0, 0) | rot(0, 0, 90) | m_track()
+    | add(box(0.42, 1.80, 0.30, at=(0.0, 0.0, 0.36)) | m_olive_d())
+    | add(cylinder(0.28, 0.44, segs=16) | rot(0, 90, 0) | move(0.0,  0.90, 0.36) | m_steel())
+    | add(cylinder(0.28, 0.44, segs=16) | rot(0, 90, 0) | move(0.0, -0.90, 0.36) | m_steel())
+    | add(cylinder(0.14, 0.48, segs=12) | rot(0, 90, 0) | move(0.0,  0.90, 0.36) | m_olive_d())
+    | add(cylinder(0.14, 0.48, segs=12) | rot(0, 90, 0) | move(0.0, -0.90, 0.36) | m_olive_d())
+    | add([cylinder(0.12, 0.43, segs=10) | rot(0, 90, 0) | move(0.0, -0.54 + i * 0.36, 0.15) | m_steel() for i in range(4)])
+    | add([box(0.42, 0.06, 0.04, at=(0.0, -0.84 + i * 0.24, 0.72)) | m_steel() for i in range(8)])
+    | add([box(0.42, 0.06, 0.03, at=(0.0, -0.84 + i * 0.24, 0.015)) | m_steel() for i in range(8)])
+    | move(sx * 0.66, 0.0, 0.0)
+)
+
+# Grounded twin track assemblies
+track_left  = _make_track(-1)
+track_right = _make_track( 1)
+
+# 1. Central chassis, cross-axles & front bumper
+_hull_base = box(0.96, 2.26, 0.34, at=(0.0, 0.04, 0.56)) | m_olive_d()
+_front_axle = cylinder(0.07, 1.38, segs=12) | rot(0, 90, 0) | move(0.0, 0.90, 0.36) | m_steel()
+_rear_axle  = cylinder(0.08, 1.38, segs=12) | rot(0, 90, 0) | move(0.0, -0.90, 0.36) | m_steel()
+_front_bumper = box(1.12, 0.20, 0.20, at=(0.0, 1.38, 0.58)) | bevel(sharp, 0.025, segs=1) | m_steel()
+_front_band   = box(1.14, 0.05, 0.10, at=(0.0, 1.46, 0.58)) | m_hazard()
+
+# 2. Engine hood, radiator grille & side louvers
+_engine_hood = box(0.84, 1.66, 0.68, at=(0.0, 0.44, 1.02)) | bevel(top_rim, 0.045, segs=2) | m_olive()
+_rad_nose    = box(0.86, 0.18, 0.68, at=(0.0, 1.24, 1.00)) | bevel(sharp, 0.03, segs=1) | m_olive_d()
+_rad_bars    = [box(0.035, 0.05, 0.54, at=(-0.28 + i * 0.093, 1.33, 1.00)) | m_steel() for i in range(7)]
+_side_panels = [box(0.04, 0.88, 0.34, at=(sx * 0.43, 0.52, 0.98)) | m_olive_d() for sx in [-1, 1]]
+_track_guards = [box(0.42, 1.98, 0.06, at=(sx * 0.66, -0.02, 0.84)) | bevel(top_rim, 0.015, segs=1) | m_olive() for sx in [-1, 1]]
+_headlights = [
+    cylinder(0.085, 0.10, segs=14) | rot(90, 0, 0) | move(sx * 0.52, 1.20, 1.12) | m_steel()
+    | add(cylinder(0.068, 0.02, segs=14) | rot(90, 0, 0) | move(sx * 0.52, 1.25, 1.12) | m_lamp())
+    for sx in [-1, 1]
+]
+
+# 3. Vertical exhaust stack & air cleaner
+_exhaust_pipe = cylinder(0.040, 0.82, segs=12) | move(0.26, 0.82, 1.68) | m_steel()
+_exhaust_muff = cylinder(0.068, 0.34, segs=14) | move(0.26, 0.82, 1.60) | m_steel()
+_exhaust_tip  = cylinder(0.040, 0.14, segs=10) | rot(38, 0, 0) | move(0.26, 0.86, 2.08) | m_steel()
+_air_cleaner  = cylinder(0.075, 0.30, segs=12) | move(-0.26, 0.72, 1.48) | m_olive_d()
+_air_cap      = cylinder(0.095, 0.06, segs=14) | move(-0.26, 0.72, 1.64) | m_steel()
+
+# 4. Open driver cab, bench seat, controls & canopy roof
+_dash = box(0.92, 0.18, 0.44, at=(0.0, -0.34, 1.12)) | m_olive_d()
+_seat_base = box(0.92, 0.46, 0.12, at=(0.0, -0.82, 0.96)) | bevel(top_rim, 0.03, segs=1) | m_seat()
+_seat_back = box(0.92, 0.12, 0.42, at=(0.0, -1.04, 1.18)) | bevel(top_rim, 0.03, segs=1) | m_seat()
+_levers = [cylinder(0.016, 0.48, segs=8) | rot(18, 0, 0) | move(sx * 0.14, -0.44, 1.16) | m_steel() for sx in [-1, 1]]
+_fuel_box = box(0.94, 0.36, 0.28, at=(0.0, -0.88, 0.78)) | m_olive()
+
+_canopy_posts = [
+    cylinder(0.028, 1.18, segs=10) | move(sx * 0.50, sy, 1.40) | m_steel()
+    for sx in [-1, 1] for sy in [-1.06, -0.26]
+]
+_canopy_roof = box(1.22, 1.18, 0.07, at=(0.0, -0.66, 2.00)) | bevel(top_rim, 0.025, segs=1) | m_olive()
+_canopy_trim = box(1.26, 1.22, 0.04, at=(0.0, -0.66, 1.97)) | m_steel()
+
+# 5. Heavy rear drawbar & forged tow hook
+_drawbar_beam = box(0.84, 0.16, 0.10, at=(0.0, -1.26, 0.44)) | m_steel()
+_drawbar_arm  = box(0.18, 0.42, 0.08, at=(0.0, -1.42, 0.44)) | m_steel()
+_tow_hook_base = box(0.16, 0.18, 0.14, at=(0.0, -1.60, 0.46)) | m_steel()
+_tow_hook_ring = torus(0.09, 0.032, segs=16, rings=8) | rot(0, 0, 0) | move(0.0, -1.68, 0.46) | m_hazard()
+
+chassis_body = (
+    _hull_base | add(_front_axle) | add(_rear_axle) | add(_front_bumper) | add(_front_band)
+    | add(_engine_hood) | add(_rad_nose) | add(_rad_bars) | add(_side_panels) | add(_track_guards) | add(_headlights)
+    | add(_exhaust_pipe) | add(_exhaust_muff) | add(_exhaust_tip) | add(_air_cleaner) | add(_air_cap)
+    | add(_dash) | add(_seat_base) | add(_seat_back) | add(_levers) | add(_fuel_box)
+    | add(_canopy_posts) | add(_canopy_roof) | add(_canopy_trim)
+    | add(_drawbar_beam) | add(_drawbar_arm) | add(_tow_hook_base) | add(_tow_hook_ring)
+)
+
+assert grounded(track_left, z=0.0)
+assert grounded(track_right, z=0.0)

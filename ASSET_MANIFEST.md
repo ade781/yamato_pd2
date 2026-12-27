@@ -208,3 +208,43 @@
 | Fase 5 | `assets/props/yamato_interiors/workshop_lathe_bench.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Mesin bubut baja di meja kerja bengkel kapal, grounding `z=0.0` |
 | Fase 5 | `assets/props/yamato_interiors/tool_chest_heavy_iron.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Peti perkakas mekanik besi berpaku keling, grounding `z=0.0` |
 | Fase 5 | `assets/props/yamato_interiors/emergency_lamp_cage.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Lampu darurat baterai portabel sangkar kawat, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/truck_cargo_2ton.sculta` | `WT=ok NM=0 B=0` | 9 | `wheel_fl/fr/rl/rr/rl2/rr2` | Truk kargo militer 2,5 ton 6×6 rangka tenda, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/fuel_bowser_truck.sculta` | `WT=ok NM=0 B=0` | 11 | `wheel_fl/fr/rl/rr/rl2/rr2`, `winch_drum` | Truk tangki BBM pesawat bergaris bahaya, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/water_tanker_truck.sculta` | `WT=ok NM=0 B=0` | 10 | `wheel_fl/fr/rl/rr/rl2/rr2` | Truk tangki air pangkalan 6×6, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/truck_flatbed_ammo.sculta` | `WT=ok NM=0 B=0` | 10 | `wheel_fl/fr/rl/rr/rl2/rr2` | Truk flatbed peti amunisi & drum minyak, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/truck_radio_van.sculta` | `WT=ok NM=0 B=0` | 9 | `wheel_fl/fr/rl/rr`, `radar_dish` | Truk box komunikasi radio + antena DF, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/truck_workshop_box.sculta` | `WT=ok NM=0 B=0` | 15 | `wheel_fl/fr/rl/rr`, `door_hinge_l/r` | Truk bengkel lapangan box pintu ganda, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/truck_dump_engineering.sculta` | `WT=ok NM=0 B=0` | 14 | `wheel_fl/fr/rl/rr/rl2/rr2` | Truk dump zeni 6×6 bak hidrolik, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/truck_fire_crash_tender.sculta` | `WT=ok NM=0 B=0` | 16 | `wheel_fl/fr/rl/rr/rl2/rr2`, `yaw_pivot` | Truk pemadam darurat landasan merah, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/staff_sedan_ijn.sculta` | `WT=ok NM=0 B=0` | 12 | `wheel_fl/fr/rl/rr` | Sedan perwira IJN 1940-an, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/ambulance_van_field.sculta` | `WT=ok NM=0 B=0` | 14 | `wheel_fl/fr/rl/rr`, `door_hinge_l/r` | Mobil ambulans lapangan palang merah, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/jeep_scout_4x4.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl/fr/rl/rr` | Jeep intai ringan 4×4 + ban cadangan, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/tug_tractor_airfield.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl/fr/rl/rr` | Traktor penarik pesawat landasan pacu, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/crawler_tractor_tow.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis — `track_left/right`)* | Traktor rantai penarik pesawat + kanopi, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/motorcycle_sidecar_ijn.sculta` | `WT=ok NM=0 B=0` | 4 | `wheel_fl`, `wheel_rl`, `wheel_rr` | Sepeda motor sespan militer IJN Type 97, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/forklift_dockyard_early.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl/fr/rl/rr` | Forklift galangan awal 1940-an, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/hand_cart_bomb_dolly.sculta` | `WT=ok NM=0 B=0` | 6 | `wheel_fl/fr/rl/rr` | Dolly bom pesawat 250 kg, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/torpedo_trolley_airfield.sculta` | `WT=ok NM=0 B=0` | 6 | `wheel_fl/fr/rl/rr` | Troli torpedo udara Type 91 propeler kuningan, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/fuel_pump_trailer.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl/fr` | Trailer pompa BBM pesawat 2 roda, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/generator_trailer_wheeled.sculta` | `WT=ok NM=0 B=0` | 6 | `wheel_fl/fr` | Trailer genset diesel pangkalan udara, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/searchlight_trailer_unit.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_fl/fr`, `drum_yaw` | Trailer lampu sorot pantai/landasan, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/tank_type95_ha_go.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_pivot`, `gun_barrel` | Tank ringan Type 95 Ha-Go meriam 37 mm, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/tank_type97_chi_ha.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_pivot`, `gun_barrel` | Tank sedang Type 97 Chi-Ha antena tapal kuda, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/armored_car_type93.sculta` | `WT=ok NM=0 B=0` | 9 | `yaw_pivot`, `gun_barrel`, `wheel_fl/fr/rl/rr/rl2/rr2` | Mobil lapis baja 6-roda Type 93, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/aa_gun_truck_20mm.sculta` | `WT=ok NM=0 B=0` | 9 | `yaw_pivot`, `gun_barrel`, `wheel_fl/fr/rl/rr/rl2/rr2` | Truk meriam AA 20 mm 6×6, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/tractor_prime_mover.sculta` | `WT=ok NM=0 B=0` | 2 | *(statis)* | Traktor rantai penarik artileri, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/ammo_trailer_tracked.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Trailer amunisi berantai lapis baja, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/bulldozer_airfield_clear.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Buldoser pembersih landasan pacu, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/road_roller_runway.sculta` | `WT=ok NM=0 B=0` | 6 | `front_drum`, `wheel_rl`, `wheel_rr` | Alat berat pemadat landasan pacu, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/crane_truck_mobile_6t.sculta` | `WT=ok NM=0 B=0` | 10 | `wheel_fl/fr/rl/rr/rl2/rr2`, `yaw_pivot`, `crane_boom` | Truk derek mobile 6 ton + boom kisi, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/rail_flatcar_narrow.sculta` | `WT=ok NM=0 B=0` | 8 | `wheel_fl/fr/rl/rr` | Gerbong datar rel sempit pangkalan, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/aircraft_chocks_pair.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Sepasang ganjal roda pesawat kuning-hitam, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/aircraft_tow_bar_steel.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Batang tarik pesawat baja kuning, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/engine_starter_cart.sculta` | `WT=ok NM=0 B=0` | 11 | `wheel_fl/fr` | Troli baterai starter mesin pesawat, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/wing_maintenance_stand.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tangga perawatan sayap pesawat beroda, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/fuel_drum_hand_truck.sculta` | `WT=ok NM=0 B=0` | 7 | `wheel_fl/fr` | Troli tangan drum minyak 200 L, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/spare_wheel_rack_6.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Rak motor pool 6 ban cadangan truk, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/tire_stack_rubber.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tumpukan 5 ban karet kendaraan militer, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/oil_barrel_pallet_4.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Palet kayu 4 drum minyak 200 L, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/cargo_crate_pallet_mix.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Palet 5 peti suplai militer campuran, grounding `z=0.0` |
+| Fase 6 | `assets/island_vehicles/wooden_ramp_loading.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Ramp kayu miring bongkar-muat kendaraan, grounding `z=0.0` |

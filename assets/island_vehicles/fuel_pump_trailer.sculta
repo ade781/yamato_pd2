@@ -1,0 +1,127 @@
+# ==============================================================================
+# Towed Aviation Fuel Pump Trailer (fuel_pump_trailer)
+# ~1.72m W x 3.45m L x 1.62m H | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes: wheel_fl, wheel_fr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)   = g | mat("olive_drab",          color=(0.30, 0.34, 0.22), metallic=0.22, roughness=0.72)
+def m_tank(g)    = g | mat("kure_naval_grey",     color=(0.48, 0.50, 0.48), metallic=0.58, roughness=0.44)
+def m_red(g)     = g | mat("hull_oxide_red",      color=(0.76, 0.16, 0.12), metallic=0.18, roughness=0.50)
+def m_white(g)   = g | mat("hazard_white",        color=(0.90, 0.89, 0.86), metallic=0.08, roughness=0.54)
+def m_steel(g)   = g | mat("forged_anchor_iron",  color=(0.18, 0.20, 0.22), metallic=0.78, roughness=0.48)
+def m_rubber(g)  = g | mat("rubber_tire",         color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.88)
+def m_brass(g)   = g | mat("naval_brass",         color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+
+# Helper: trailer wheel centered at (wx, 0.0, 0.30), bottom at z=0.0
+def _make_wheel(wx) = (
+    cyl(0.30, 0.145, segs=26, axis=x, at=(wx, 0.0, 0.30)) | m_rubber()
+    | add(cyl(0.195, 0.155, segs=20, axis=x, at=(wx, 0.0, 0.30)) | m_olive())
+    | add(cyl(0.068, 0.182, segs=14, axis=x, at=(wx, 0.0, 0.30)) | m_steel())
+    | add([
+        cyl(0.016, 0.168, segs=8, axis=x,
+            at=(wx, 0.125 * cos(i * 1.047198), 0.30 + 0.125 * sin(i * 1.047198))) | m_steel()
+        for i in range(6)
+    ])
+)
+
+wheel_fl = _make_wheel(-0.78)
+wheel_fr = _make_wheel( 0.78)
+
+# 1. Chassis frame, axle, wheel fenders, A-frame tow bar & rear stand leg
+_axle = cyl(0.044, 1.54, segs=12, axis=x, at=(0.0, 0.0, 0.30))
+_rail_l = box(0.08, 2.36, 0.10, at=(-0.56, -0.02, 0.39))
+_rail_r = box(0.08, 2.36, 0.10, at=( 0.56, -0.02, 0.39))
+_cross_f = box(1.20, 0.09, 0.10, at=(0.0,  1.12, 0.39))
+_cross_r = box(1.20, 0.09, 0.10, at=(0.0, -1.14, 0.39))
+_deck = box(1.16, 2.24, 0.04, at=(0.0, -0.02, 0.45))
+
+# Simple angled sheet-metal fenders over each wheel
+def _fender(fx) = (
+    box(0.24, 0.56, 0.032, at=(fx, 0.0, 0.65))
+    | add(box(0.24, 0.32, 0.032) | rot(-38, 0, 0) | move(fx,  0.34, 0.56))
+    | add(box(0.24, 0.32, 0.032) | rot( 38, 0, 0) | move(fx, -0.34, 0.56))
+)
+
+# Front A-frame tow bar + pintle eye ring
+_tow_l = tube([(-0.46, 1.12, 0.39), (-0.06, 2.08, 0.36)], r=0.036, segs=8)
+_tow_r = tube([( 0.46, 1.12, 0.39), ( 0.06, 2.08, 0.36)], r=0.036, segs=8)
+_tow_cross = box(0.56, 0.06, 0.06, at=(0.0, 1.48, 0.38))
+_tow_eye = torus(0.072, 0.022, segs=16, rings=8) | move(0.0, 2.16, 0.36)
+
+# Rear stand leg grounded cleanly at z=0.0
+_stand_leg = (
+    cyl(0.030, 0.42, segs=10, z0=0.03, at=(0.0, -1.06, 0.0))
+    | add(cyl(0.11, 0.035, segs=14, z0=0.0, at=(0.0, -1.06, 0.0)))
+    | add(tube([(0.0, -1.06, 0.24), (0.0, -0.78, 0.44)], r=0.020, segs=8))
+)
+
+trailer_chassis = (
+    _axle | add(_rail_l) | add(_rail_r) | add(_cross_f) | add(_cross_r)
+    | add(_deck) | add(_fender(-0.78)) | add(_fender(0.78))
+    | add(_tow_l) | add(_tow_r) | add(_tow_cross) | add(_tow_eye)
+    | add(_stand_leg) | m_olive()
+)
+
+# 2. Cylindrical horizontal aviation fuel tank with hazard stripes & manway hatch
+_tz = 0.96
+_tank_body = cyl(0.46, 1.48, segs=28, axis=y, at=(0.0, 0.14, _tz)) | m_tank()
+_cap_f = sphere(0.46, segs=24) | scale(1.0, 0.34, 1.0) | move(0.0,  0.88, _tz) | m_tank()
+_cap_r = sphere(0.46, segs=24) | scale(1.0, 0.34, 1.0) | move(0.0, -0.60, _tz) | m_tank()
+_stripe_r1 = cyl(0.466, 0.14, segs=28, axis=y, at=(0.0,  0.28, _tz)) | m_red()
+_stripe_w  = cyl(0.466, 0.12, segs=28, axis=y, at=(0.0,  0.14, _tz)) | m_white()
+_stripe_r2 = cyl(0.466, 0.14, segs=28, axis=y, at=(0.0,  0.00, _tz)) | m_red()
+
+# Tank support cradles & retention straps
+_cradles = [
+    box(0.92, 0.10, 0.24, at=(0.0, cy, 0.57)) | m_steel()
+    for cy in [-0.36, 0.62]
+]
+_straps = [
+    torus(0.468, 0.018, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, cy, _tz) | m_steel()
+    for cy in [-0.36, 0.62]
+]
+# Top manway filler hatch + valve dome
+_hatch = (
+    cyl(0.18, 0.14, segs=18, z0=1.39, at=(0.0, 0.14, 0.0)) | m_steel()
+    | add(cyl(0.20, 0.04, segs=18, z0=1.52, at=(0.0, 0.14, 0.0)) | m_red())
+    | add(cyl(0.045, 0.07, segs=12, z0=1.55, at=(0.0, 0.14, 0.0)) | m_brass())
+)
+
+fuel_tank = (
+    _tank_body | add(_cap_f) | add(_cap_r)
+    | add(_stripe_r1) | add(_stripe_w) | add(_stripe_r2)
+    | add(_cradles) | add(_straps) | add(_hatch)
+)
+
+# 3. Rear pump cabinet, manifold pipe, pressure gauge & hose reel
+_pump_box = box(0.96, 0.34, 0.54, at=(0.0, -0.95, 0.74)) | m_olive()
+_pipe_in = tube([(0.24, -0.62, 0.72), (0.24, -0.96, 0.72)], r=0.040, segs=10) | m_brass()
+_gauge_dial = cyl(0.072, 0.045, segs=16, axis=y, at=(0.24, -1.13, 0.88)) | m_brass()
+_gauge_face = cyl(0.056, 0.050, segs=14, axis=y, at=(0.24, -1.135, 0.88)) | m_white()
+_valve_wheel = torus(0.075, 0.014, segs=14, rings=8) | rot(90, 0, 0) | move(0.24, -1.17, 0.68) | m_red()
+
+# Hose reel on rear-left top of pump cabinet
+_reel_stand_l = box(0.04, 0.18, 0.24, at=(-0.44, -0.95, 1.12)) | m_steel()
+_reel_stand_r = box(0.04, 0.18, 0.24, at=(-0.04, -0.95, 1.12)) | m_steel()
+_reel_flange_l = cyl(0.22, 0.022, segs=20, axis=x, at=(-0.42, -0.95, 1.22)) | m_steel()
+_reel_flange_r = cyl(0.22, 0.022, segs=20, axis=x, at=(-0.06, -0.95, 1.22)) | m_steel()
+_hose_coils = [
+    torus(0.165, 0.030, segs=22, rings=10) | rot(0, 90, 0) | move(-0.36 + i * 0.06, -0.95, 1.22) | m_rubber()
+    for i in range(5)
+]
+_nozzle = (
+    cyl(0.020, 0.16, segs=10, z0=0.92, at=(-0.50, -0.95, 0.0)) | m_brass()
+)
+
+pump_assembly = (
+    _pump_box | add(_pipe_in) | add(_gauge_dial) | add(_gauge_face)
+    | add(_valve_wheel) | add(_reel_stand_l) | add(_reel_stand_r)
+    | add(_reel_flange_l) | add(_reel_flange_r) | add(_hose_coils) | add(_nozzle)
+)
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_fr, z=0.0)
+assert grounded(trailer_chassis, z=0.0)

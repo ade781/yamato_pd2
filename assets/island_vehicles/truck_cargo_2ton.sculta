@@ -1,0 +1,147 @@
+# ==============================================================================
+# WWII IJN 2.5-Ton Military Cargo Truck (truck_cargo_2ton)
+# ~6.4m long x 2.2m wide x 2.7m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",         color=(0.28, 0.31, 0.21), metallic=0.18, roughness=0.74)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.36, 0.35), metallic=0.22, roughness=0.70)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.68, roughness=0.48)
+def m_tire(g)   = g | mat("tire_rubber",        color=(0.09, 0.09, 0.09), metallic=0.04, roughness=0.90)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.44, 0.33, 0.21), metallic=0.04, roughness=0.84)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.56, 0.50, 0.36), metallic=0.02, roughness=0.94)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.16), metallic=0.25, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.62, 0.30), metallic=0.85, roughness=0.28)
+def m_lens(g)   = g | mat("headlight_lens",     color=(0.88, 0.86, 0.72), metallic=0.15, roughness=0.12)
+
+# Helper: wheel centered at origin, axis=X, radius=0.46 -> grounded at z=0 when moved to z=0.46
+def _wheel_single(width=0.26, r=0.46) = (
+    (cyl(r, width, segs=22, axis=x) | bevel(sharp, 0.03, segs=1) | m_tire())
+    | add(cyl(0.28, width + 0.016, segs=18, axis=x) | m_olive())
+    | add(cyl(0.14, width + 0.045, segs=14, axis=x) | m_iron())
+    | add(torus(0.21, 0.02, segs=16, rings=8) | rot(0, 90, 0) | move(width * 0.5, 0, 0) | m_iron())
+    | add(torus(0.21, 0.02, segs=16, rings=8) | rot(0, 90, 0) | move(-width * 0.5, 0, 0) | m_iron())
+)
+
+# 6 separate wheels (animation nodes)
+wheel_fl  = _wheel_single(0.26, 0.46) | move(-0.92,  2.05, 0.46)
+wheel_fr  = _wheel_single(0.26, 0.46) | move( 0.92,  2.05, 0.46)
+wheel_rl  = _wheel_single(0.42, 0.46) | move(-0.88, -1.05, 0.46)
+wheel_rr  = _wheel_single(0.42, 0.46) | move( 0.88, -1.05, 0.46)
+wheel_rl2 = _wheel_single(0.42, 0.46) | move(-0.88, -2.08, 0.46)
+wheel_rr2 = _wheel_single(0.42, 0.46) | move( 0.88, -2.08, 0.46)
+
+# 1. Steel ladder chassis, axles, bumper, running boards, fuel tank & exhaust
+_rail_l = box(0.12, 5.95, 0.20, at=(-0.44, 0.05, 0.72)) | m_iron()
+_rail_r = box(0.12, 5.95, 0.20, at=( 0.44, 0.05, 0.72)) | m_iron()
+_xmem = [box(0.88, 0.14, 0.16, at=(0.0, cy, 0.72)) | m_iron() for cy in [-2.6, -1.55, -0.45, 0.85, 2.05, 2.85]]
+_axle_f  = cyl(0.065, 1.84, segs=12, axis=x, at=(0.0,  2.05, 0.46)) | m_iron()
+_axle_r1 = cyl(0.075, 1.76, segs=12, axis=x, at=(0.0, -1.05, 0.46)) | m_iron()
+_axle_r2 = cyl(0.075, 1.76, segs=12, axis=x, at=(0.0, -2.08, 0.46)) | m_iron()
+_diff1 = sphere(0.16, segs=12, rings=10) | move(0.0, -1.05, 0.46) | m_iron()
+_diff2 = sphere(0.16, segs=12, rings=10) | move(0.0, -2.08, 0.46) | m_iron()
+_driveshaft = cyl(0.045, 3.2, segs=10, axis=y, at=(0.0, -0.45, 0.56)) | m_iron()
+# Leaf springs
+_springs = [
+    box(0.09, 0.86, 0.09, at=(sx * 0.56, sy, 0.59)) | m_iron()
+    for sx in [-1, 1] for sy in [2.05, -1.56]
+]
+# Heavy front bumper + tow hooks
+_bumper_f = box(2.14, 0.16, 0.22, at=(0.0, 3.06, 0.70)) | bevel(sharp, 0.02, segs=1) | m_iron()
+_hooks_f = [box(0.06, 0.14, 0.08, at=(sx * 0.46, 3.16, 0.70)) | m_iron() for sx in [-1, 1]]
+_bumper_r = box(1.90, 0.12, 0.16, at=(0.0, -2.96, 0.72)) | m_iron()
+# Side running boards & frame fuel tank
+_step_l = box(0.32, 1.18, 0.06, at=(-0.92, 0.88, 0.56)) | m_iron()
+_step_r = box(0.32, 1.18, 0.06, at=( 0.92, 0.88, 0.56)) | m_iron()
+_ftank = cyl(0.20, 0.88, segs=14, axis=y, at=(-0.74, -0.05, 0.70)) | m_iron()
+_muffler = cyl(0.10, 0.62, segs=12, axis=y, at=(0.74, 0.05, 0.62)) | m_iron()
+chassis = (
+    _rail_l | add(_rail_r) | add(_xmem)
+    | add(_axle_f) | add(_axle_r1) | add(_axle_r2) | add(_diff1) | add(_diff2) | add(_driveshaft)
+    | add(_springs) | add(_bumper_f) | add(_hooks_f) | add(_bumper_r)
+    | add(_step_l) | add(_step_r) | add(_ftank) | add(_muffler)
+)
+
+# 2. Steel cab, hood, radiator grille, curved fenders, headlights & mirrors
+_hood = box(1.16, 1.24, 0.72, at=(0.0, 2.22, 1.20)) | bevel(top_rim, 0.09, segs=2) | m_olive()
+_grille_bg = box(0.92, 0.08, 0.64, at=(0.0, 2.86, 1.18)) | m_iron()
+_grille_bars = [box(0.035, 0.06, 0.58, at=(-0.38 + i * 0.095, 2.91, 1.18)) | m_olive() for i in range(9)]
+_cab_low = box(1.76, 1.26, 0.78, at=(0.0, 1.02, 1.22)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_cab_up = box(1.66, 1.12, 0.66, at=(0.0, 0.94, 1.90)) | bevel(top_rim, 0.08, segs=2) | m_olive()
+_windshield_l = box(0.68, 0.08, 0.42, at=(-0.37, 1.50, 1.88)) | m_glass()
+_windshield_r = box(0.68, 0.08, 0.42, at=( 0.37, 1.50, 1.88)) | m_glass()
+_win_divider = box(0.07, 0.10, 0.46, at=(0.0, 1.51, 1.88)) | m_olive()
+_side_win_l = box(0.08, 0.78, 0.40, at=(-0.83, 0.96, 1.88)) | m_glass()
+_side_win_r = box(0.08, 0.78, 0.40, at=( 0.83, 0.96, 1.88)) | m_glass()
+_rear_win = box(0.86, 0.08, 0.34, at=(0.0, 0.38, 1.90)) | m_glass()
+_roof_visor = box(1.68, 0.22, 0.06, at=(0.0, 1.58, 2.18)) | m_olive()
+# Curved front fenders over front wheels (y=2.05, r=0.46)
+_fender_prof = [
+    (-0.56, 0.00), (-0.52, 0.34), (-0.30, 0.56), (0.0, 0.62), (0.34, 0.56), (0.56, 0.32), (0.60, 0.08),
+    (0.52, 0.08), (0.48, 0.28), (0.30, 0.48), (0.0, 0.54), (-0.26, 0.48), (-0.44, 0.28), (-0.48, 0.00)
+]
+_fender_raw = extrude2d(_fender_prof, -0.22, 0.22) | rot(90, 0, 90)
+_fender_l = _fender_raw | move(-0.86, 2.05, 0.52) | m_olive()
+_fender_r = _fender_raw | move( 0.86, 2.05, 0.52) | m_olive()
+# Dual headlights + brass bezels + side mirrors
+_hl_l = cyl(0.11, 0.16, segs=14, axis=y, at=(-0.74, 2.74, 1.12)) | m_olive()
+_hl_r = cyl(0.11, 0.16, segs=14, axis=y, at=( 0.74, 2.74, 1.12)) | m_olive()
+_hl_lens_l = cyl(0.095, 0.04, segs=14, axis=y, at=(-0.74, 2.83, 1.12)) | m_lens()
+_hl_lens_r = cyl(0.095, 0.04, segs=14, axis=y, at=( 0.74, 2.83, 1.12)) | m_lens()
+_mirror_l = box(0.04, 0.09, 0.16, at=(-0.98, 1.38, 1.84)) | m_iron()
+_mirror_r = box(0.04, 0.09, 0.16, at=( 0.98, 1.38, 1.84)) | m_iron()
+_marm_l = cyl(0.015, 0.18, segs=8, axis=x, at=(-0.89, 1.38, 1.84)) | m_iron()
+_marm_r = cyl(0.015, 0.18, segs=8, axis=x, at=( 0.89, 1.38, 1.84)) | m_iron()
+_handles = [box(0.04, 0.14, 0.04, at=(sx * 0.90, 0.74, 1.34)) | m_brass() for sx in [-1, 1]]
+cab = (
+    _hood | add(_grille_bg) | add(_grille_bars)
+    | add(_cab_low) | add(_cab_up)
+    | add(_windshield_l) | add(_windshield_r) | add(_win_divider)
+    | add(_side_win_l) | add(_side_win_r) | add(_rear_win) | add(_roof_visor)
+    | add(_fender_l) | add(_fender_r)
+    | add(_hl_l) | add(_hl_r) | add(_hl_lens_l) | add(_hl_lens_r)
+    | add(_mirror_l) | add(_mirror_r) | add(_marm_l) | add(_marm_r) | add(_handles)
+)
+
+# 3. Slatted wood cargo bed + steel stakes + arched canvas hoop ribs
+_bed_sills = [box(0.10, 3.22, 0.14, at=(sx * 0.44, -1.36, 0.89)) | m_iron() for sx in [-1, 1]]
+_bed_floor = box(2.12, 3.30, 0.10, at=(0.0, -1.36, 1.00)) | m_wood()
+_bed_cross = [box(2.06, 0.10, 0.09, at=(0.0, -2.85 + i * 0.74, 0.92)) | m_iron() for i in range(5)]
+# Slatted timber sidewalls (3 planks per side)
+_slats_l = [box(0.07, 3.26, 0.16, at=(-1.04, -1.36, 1.18 + i * 0.22)) | m_wood() for i in range(3)]
+_slats_r = [box(0.07, 3.26, 0.16, at=( 1.04, -1.36, 1.18 + i * 0.22)) | m_wood() for i in range(3)]
+_slats_f = [box(2.08, 0.07, 0.16, at=(0.0, 0.26, 1.18 + i * 0.22)) | m_wood() for i in range(3)]
+_tailgate = [box(2.08, 0.07, 0.16, at=(0.0, -2.98, 1.18 + i * 0.22)) | m_wood() for i in range(3)]
+# Vertical stake posts
+_stakes_side = [
+    box(0.07, 0.07, 0.84, at=(sx * 1.07, -2.90 + i * 0.77, 1.44)) | m_iron()
+    for sx in [-1, 1] for i in range(5)
+]
+# 5 Arched canvas hoop ribs (steel bows) spanning over cargo bed
+_hoop_pts = [
+    (-1.02, 0.0, 1.72), (-1.00, 0.0, 2.28), (-0.72, 0.0, 2.60),
+    ( 0.00, 0.0, 2.70),
+    ( 0.72, 0.0, 2.60), ( 1.00, 0.0, 2.28), ( 1.02, 0.0, 1.72)
+]
+_hoops = [tube(_hoop_pts, r=0.028, segs=10) | move(0.0, -2.85 + i * 0.75, 0.0) | m_olive() for i in range(5)]
+# Longitudinal ridge pole & side purlins connecting hoops
+_ridge = cyl(0.026, 3.08, segs=10, axis=y, at=(0.0, -1.35, 2.70)) | m_wood()
+_purlin_l = cyl(0.022, 3.08, segs=8, axis=y, at=(-0.72, -1.35, 2.60)) | m_wood()
+_purlin_r = cyl(0.022, 3.08, segs=8, axis=y, at=( 0.72, -1.35, 2.60)) | m_wood()
+# Rolled canvas tarp bundle resting on front side bow
+_tarp_roll = cyl(0.11, 2.95, segs=12, axis=y, at=(-0.94, -1.36, 1.82)) | m_canvas()
+cargo_bed = (
+    add(_bed_sills) | add(_bed_floor) | add(_bed_cross)
+    | add(_slats_l) | add(_slats_r) | add(_slats_f) | add(_tailgate)
+    | add(_stakes_side) | add(_hoops) | add(_ridge) | add(_purlin_l) | add(_purlin_r)
+    | add(_tarp_roll)
+)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"
+assert grounded(wheel_rl2, z=0.0), "wheel_rl2 must touch z=0.0"
+assert grounded(wheel_rr2, z=0.0), "wheel_rr2 must touch z=0.0"

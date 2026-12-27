@@ -1,0 +1,121 @@
+# Long Yellow-Painted Steel Aircraft Tow Bar resting on wooden pads
+# Grounded at z=0.0, +Y forward (fork clamp at +Y, tractor hitch ring at -Y)
+
+yellow_col = (0.86, 0.68, 0.10)
+black_col  = (0.12, 0.13, 0.14)
+steel_col  = (0.28, 0.30, 0.32)
+wood_col   = (0.56, 0.42, 0.25)
+rubber_col = (0.10, 0.10, 0.11)
+
+# Two low wooden rest pads supporting the tow bar cleanly at z=0.0
+# Pad top height = 0.068m; main shaft radius = 0.036m -> shaft center z = 0.104m
+_pad_prof = [
+    (-0.24, 0.0),
+    ( 0.24, 0.0),
+    ( 0.24, 0.048),
+    ( 0.21, 0.068),
+    (-0.21, 0.068),
+    (-0.24, 0.048),
+]
+# extrude along Z [-0.07, 0.07] -> rot(90, 0, 0) puts width X, depth Y, height Z
+_pad_shape = extrude2d(_pad_prof, -0.07, 0.07) | rot(90, 0, 0)
+_pad_rear  = _pad_shape | move(0.0, -0.78, 0.0)
+_pad_front = _pad_shape | move(0.0,  0.78, 0.0)
+
+# Small wooden V-cradle blocks on each pad preventing the bar from rolling
+_chock_l = box(0.055, 0.11, 0.028) | move(-0.065, -0.78, 0.082)
+_chock_r = box(0.055, 0.11, 0.028) | move( 0.065, -0.78, 0.082)
+_chock_fl = box(0.055, 0.11, 0.028) | move(-0.065,  0.78, 0.082)
+_chock_fr = box(0.055, 0.11, 0.028) | move( 0.065,  0.78, 0.082)
+
+wood_pads = (
+    _pad_rear | add(_pad_front)
+    | add(_chock_l) | add(_chock_r) | add(_chock_fl) | add(_chock_fr)
+    | mat("wood_timber", color=wood_col, metallic=0.0, roughness=0.86)
+)
+
+# Main yellow tubular steel shaft along Y (from y=-1.18 to y=+1.16, center z=0.104)
+_shaft = cyl(0.036, 2.34, segs=20) | rot(90, 0, 0) | move(0.0, -0.01, 0.104)
+# Tapered/reinforced collars at both ends & mid-span
+_collar_r = cyl(0.046, 0.09, segs=20) | rot(90, 0, 0) | move(0.0, -1.09, 0.104)
+_collar_m = cyl(0.045, 0.12, segs=20) | rot(90, 0, 0) | move(0.0,  0.06, 0.104)
+_collar_f = cyl(0.048, 0.10, segs=20) | rot(90, 0, 0) | move(0.0,  1.16, 0.104)
+
+# Twin crew carry handles near rear section
+_handle_l = tube([
+    (-0.032, -0.95, 0.104), (-0.115, -0.95, 0.104),
+    (-0.115, -0.68, 0.104), (-0.032, -0.68, 0.104)
+], r=0.011, segs=10)
+_handle_r = tube([
+    (0.032, -0.95, 0.104), (0.115, -0.95, 0.104),
+    (0.115, -0.68, 0.104), (0.032, -0.68, 0.104)
+], r=0.011, segs=10)
+
+# Fork yoke cross-bar & twin forward arms painted yellow (+Y end)
+_yoke_plate = box(0.32, 0.065, 0.088) | bevel(sharp, 0.008, segs=1) | move(0.0, 1.18, 0.104)
+_arm_l = box(0.042, 0.30, 0.068) | bevel(sharp, 0.006, segs=1) | move(-0.135, 1.35, 0.104)
+_arm_r = box(0.042, 0.30, 0.068) | bevel(sharp, 0.006, segs=1) | move( 0.135, 1.35, 0.104)
+# Angled stiffening gussets on fork yoke
+_gus_l = box(0.10, 0.018, 0.045) | rot(0, 0, 38) | move(-0.075, 1.12, 0.104)
+_gus_r = box(0.10, 0.018, 0.045) | rot(0, 0, -38) | move( 0.075, 1.12, 0.104)
+
+# Rear hitch clevis block (-Y end)
+_clevis_base = box(0.11, 0.10, 0.084) | bevel(sharp, 0.006, segs=1) | move(0.0, -1.21, 0.104)
+
+tow_bar_yellow = (
+    _shaft | add(_collar_r) | add(_collar_m) | add(_collar_f)
+    | add(_handle_l) | add(_handle_r)
+    | add(_yoke_plate) | add(_arm_l) | add(_arm_r)
+    | add(_gus_l) | add(_gus_r) | add(_clevis_base)
+    | mat("tow_yellow", color=yellow_col, metallic=0.18, roughness=0.46)
+)
+
+# High-visibility black hazard stripe bands around main shaft
+_band_positions = [-0.42, -0.26, 0.42, 0.58]
+_bands = [
+    cyl(0.039, 0.075, segs=20) | rot(90, 0, 0) | move(0.0, by, 0.104)
+    for by in _band_positions
+]
+hazard_bands = (
+    _bands[0] | add(_bands[1:])
+    | mat("hazard_black", color=black_col, metallic=0.10, roughness=0.60)
+)
+
+# Forged dark steel rear lunette hitch ring, fork jaw pins, lock bar & hardware
+_hitch_ring = torus(0.068, 0.017, segs=24, rings=12) | move(0.0, -1.325, 0.104)
+_hitch_neck = cyl(0.022, 0.055, segs=14) | rot(90, 0, 0) | move(0.0, -1.255, 0.104)
+
+# Fork clamp pins, T-handle lock rod & shear bolt
+_jaw_pin_l = cyl(0.018, 0.095, segs=14) | rot(0, 90, 0) | move(-0.135, 1.44, 0.104)
+_jaw_pin_r = cyl(0.018, 0.095, segs=14) | rot(0, 90, 0) | move( 0.135, 1.44, 0.104)
+_lock_bar  = cyl(0.012, 0.36, segs=12) | rot(0, 90, 0) | move(0.0, 1.28, 0.155)
+_lock_knob_l = sphere(0.020, segs=12) | move(-0.185, 1.28, 0.155)
+_lock_knob_r = sphere(0.020, segs=12) | move( 0.185, 1.28, 0.155)
+_shear_pin = cyl(0.010, 0.11, segs=10) | move(0.0, 1.18, 0.104)
+
+# Pad anchor bolts
+_pad_bolts = [
+    cyl(0.011, 0.014, segs=6) | move(sx * 0.17, sy * 0.78, 0.065)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+steel_hardware = (
+    _hitch_ring | add(_hitch_neck)
+    | add(_jaw_pin_l) | add(_jaw_pin_r)
+    | add(_lock_bar) | add(_lock_knob_l) | add(_lock_knob_r)
+    | add(_shear_pin) | add(_pad_bolts)
+    | mat("tow_steel", color=steel_col, metallic=0.82, roughness=0.38)
+)
+
+# Rubber contact bumpers on inner fork jaws + grip sleeves on carry handles
+_bump_l = cyl(0.024, 0.075, segs=14) | rot(0, 90, 0) | move(-0.088, 1.44, 0.104)
+_bump_r = cyl(0.024, 0.075, segs=14) | rot(0, 90, 0) | move( 0.088, 1.44, 0.104)
+_grip_l = cyl(0.015, 0.14, segs=12) | rot(90, 0, 0) | move(-0.115, -0.815, 0.104)
+_grip_r = cyl(0.015, 0.14, segs=12) | rot(90, 0, 0) | move( 0.115, -0.815, 0.104)
+
+rubber_parts = (
+    _bump_l | add(_bump_r) | add(_grip_l) | add(_grip_r)
+    | mat("rubber_dark", color=rubber_col, metallic=0.0, roughness=0.88)
+)
+
+assert grounded(wood_pads, z=0.0), "tow bar pads must sit on z=0.0"

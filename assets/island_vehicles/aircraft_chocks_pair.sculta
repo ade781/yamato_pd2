@@ -1,0 +1,143 @@
+# Pair of Airfield Aircraft Wheel Chocks (yellow/black striped wood + braided rope)
+# Grounded at z=0.0, tire cradle centered at y=0.0, +Y forward
+
+yellow_col = (0.86, 0.68, 0.10)
+black_col  = (0.11, 0.12, 0.13)
+wood_end   = (0.58, 0.44, 0.26)
+iron_col   = (0.18, 0.20, 0.22)
+rope_col   = (0.64, 0.54, 0.35)
+
+# Triangular chock profile in XY (X = local y depth, Y = z height),
+# extruded along Z [-0.22, 0.22], then rotated at origin so:
+# X' = Z (width along X), Y' = X (depth along Y), Z' = Y (height along Z)
+# Tire face is slightly concave/sloped toward y=0.
+_wedge_prof = [
+    (0.0, 0.0),
+    (0.22, 0.0),
+    (0.22, 0.055),
+    (0.185, 0.165),
+    (0.145, 0.165),
+    (0.0, 0.028),
+]
+
+# Build one yellow wedge at origin facing -Y (slope faces -Y toward tire at y=0)
+# rot(0, -90, 0): (x,y,z) -> (-z, y, x) then rot(0, 0, -90): ...
+# Cleaner: rot(90, 0, 0) maps (x,y,z) -> (x, -z, y), wait:
+# Let's use explicit rotation: start with profile in (X=depth, Y=height), extrude Z [-0.22, 0.22]
+# rot(90, 0, 0): X'=X, Y'=-Z, Z'=Y  -> depth along X, height along Z, width along Y
+# Then rot(0, 0, 90): X''=Z, Y''=X, Z''=Y -> width along X, depth along Y, height along Z!
+_w_base_pos = (
+    extrude2d(_wedge_prof, -0.22, 0.22)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90)
+    | bevel(sharp, 0.005, segs=1)
+)
+_w_base_neg = _w_base_pos | rot(0, 0, 180)
+
+_chock_pos = _w_base_pos | move(0.0, 0.24, 0.0)
+_chock_neg = _w_base_neg | move(0.0, -0.24, 0.0)
+
+chock_yellow = (
+    _chock_pos
+    | add(_chock_neg)
+    | mat("chock_yellow", color=yellow_col, metallic=0.04, roughness=0.62)
+)
+
+# Black painted hazard stripe bands wrapped cleanly slightly proud (0.003m) around the wedges
+_stripe_prof = [
+    (0.002, 0.001),
+    (0.222, 0.001),
+    (0.222, 0.056),
+    (0.186, 0.168),
+    (0.144, 0.168),
+    (-0.002, 0.030),
+]
+_s_strip_pos = (
+    extrude2d(_stripe_prof, -0.026, 0.026)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90)
+)
+_s_strip_neg = _s_strip_pos | rot(0, 0, 180)
+
+_stripes_list = (
+    [_s_strip_pos | move(sx, 0.24, 0.0) for sx in [-0.145, -0.048, 0.048, 0.145]]
+    + [_s_strip_neg | move(sx, -0.24, 0.0) for sx in [-0.145, -0.048, 0.048, 0.145]]
+)
+
+chock_stripes = (
+    _stripes_list[0]
+    | add(_stripes_list[1:])
+    | mat("chock_black", color=black_col, metallic=0.04, roughness=0.70)
+)
+
+# Slightly recessed raw timber end caps showing wood grain ends
+_end_prof = [
+    (0.015, 0.010),
+    (0.208, 0.010),
+    (0.208, 0.050),
+    (0.175, 0.150),
+    (0.148, 0.150),
+    (0.015, 0.034),
+]
+_end_cap_pos = (
+    extrude2d(_end_prof, -0.008, 0.008)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90)
+)
+_end_cap_neg = _end_cap_pos | rot(0, 0, 180)
+
+_end_caps = [
+    _end_cap_pos | move(-0.221, 0.24, 0.0),
+    _end_cap_pos | move(0.221, 0.24, 0.0),
+    _end_cap_neg | move(-0.221, -0.24, 0.0),
+    _end_cap_neg | move(0.221, -0.24, 0.0),
+]
+wood_ends = (
+    _end_caps[0]
+    | add(_end_caps[1:])
+    | mat("wood_timber", color=wood_end, metallic=0.0, roughness=0.84)
+)
+
+# Forged eye-bolts screwed into the +X ends of both chocks for rope tether
+_eye_ring_a = torus(0.022, 0.006, segs=16, rings=10) | rot(0, 90, 0) | move(0.252, 0.355, 0.058)
+_eye_stem_a = cyl(0.007, 0.035, segs=10) | rot(0, 90, 0) | move(0.220, 0.355, 0.058)
+_eye_wash_a = cyl(0.016, 0.006, segs=12) | rot(0, 90, 0) | move(0.226, 0.355, 0.058)
+
+_eye_ring_b = torus(0.022, 0.006, segs=16, rings=10) | rot(0, 90, 0) | move(0.252, -0.355, 0.058)
+_eye_stem_b = cyl(0.007, 0.035, segs=10) | rot(0, 90, 0) | move(0.220, -0.355, 0.058)
+_eye_wash_b = cyl(0.016, 0.006, segs=12) | rot(0, 90, 0) | move(0.226, -0.355, 0.058)
+
+# Side pull cleats / corner reinforcement bolts
+_side_bolts = [
+    cyl(0.011, 0.012, segs=6) | rot(0, 90, 0) | move(sx * 0.226, sy * 0.38, 0.042)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+iron_hardware = (
+    _eye_ring_a | add(_eye_stem_a) | add(_eye_wash_a)
+    | add(_eye_ring_b) | add(_eye_stem_b) | add(_eye_wash_b)
+    | add(_side_bolts)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.78, roughness=0.48)
+)
+
+# Braided Manila rope loop connecting the two chocks, resting gently on z=0.011
+_rope_pts = [
+    (0.262,  0.355, 0.058),
+    (0.315,  0.320, 0.032),
+    (0.365,  0.220, 0.013),
+    (0.385,  0.080, 0.012),
+    (0.390,  0.000, 0.012),
+    (0.385, -0.080, 0.012),
+    (0.365, -0.220, 0.013),
+    (0.315, -0.320, 0.032),
+    (0.262, -0.355, 0.058),
+]
+_rope_main = tube(_rope_pts, r=0.011, segs=10)
+# Rope knot / splice collars at each eye-bolt
+_knot_a = sphere(0.016, segs=12) | move(0.268, 0.348, 0.055)
+_knot_b = sphere(0.016, segs=12) | move(0.268, -0.348, 0.055)
+tether_rope = (
+    _rope_main | add(_knot_a) | add(_knot_b)
+    | mat("rope_manila", color=rope_col, metallic=0.0, roughness=0.92)
+)
+
+assert grounded(chock_yellow, z=0.0), "aircraft wheel chocks must rest on z=0.0"

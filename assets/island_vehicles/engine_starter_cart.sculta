@@ -1,0 +1,168 @@
+# Airfield Battery/Huffer Engine Starter Cart
+# Grounded at z=0.0, +Y forward, 2 separate animated wheels (wheel_fl, wheel_fr)
+
+olive_col  = (0.31, 0.35, 0.25)
+yellow_col = (0.85, 0.67, 0.11)
+iron_col   = (0.16, 0.17, 0.19)
+rubber_col = (0.09, 0.09, 0.10)
+batt_col   = (0.14, 0.14, 0.15)
+brass_col  = (0.76, 0.56, 0.22)
+copper_col = (0.72, 0.40, 0.20)
+red_col    = (0.72, 0.15, 0.12)
+dial_col   = (0.90, 0.88, 0.80)
+
+# --- Separate Wheels (radius = 0.22m, center at z = 0.22m -> grounded at z=0.0) ---
+_w_tire = torus(0.162, 0.058, segs=28, rings=16) | rot(0, 90, 0)
+_w_rim  = cyl(0.122, 0.072, segs=20) | rot(0, 90, 0)
+_w_hub  = cyl(0.044, 0.095, segs=16) | rot(0, 90, 0)
+_w_lugs = [
+    cyl(0.011, 0.090, segs=6) | rot(0, 90, 0) | move(0.0, 0.075 * cos(a), 0.075 * sin(a))
+    for a in [0.0, 1.0472, 2.0944, 3.1416, 4.1888, 5.2360]
+]
+_w_base = _w_tire | add(_w_rim) | add(_w_hub) | add(_w_lugs)
+
+wheel_fl = _w_base | move(-0.42, -0.06, 0.22) | mat("wheel_rubber_dark", color=rubber_col, metallic=0.05, roughness=0.84)
+wheel_fr = _w_base | move( 0.42, -0.06, 0.22) | mat("wheel_rubber_dark", color=rubber_col, metallic=0.05, roughness=0.84)
+
+# --- Heavy Steel Chassis Frame, Axle, Front Support Leg & Rear Push Handle ---
+_axle = cyl(0.022, 0.84, segs=14) | rot(0, 90, 0) | move(0.0, -0.06, 0.22)
+_frame_rail_l = box(0.048, 0.96, 0.055) | move(-0.31, 0.0, 0.25)
+_frame_rail_r = box(0.048, 0.96, 0.055) | move( 0.31, 0.0, 0.25)
+_frame_cross_f = box(0.67, 0.055, 0.055) | move(0.0,  0.46, 0.25)
+_frame_cross_r = box(0.67, 0.055, 0.055) | move(0.0, -0.46, 0.25)
+_frame_cross_m = box(0.67, 0.055, 0.045) | move(0.0,  0.00, 0.25)
+_deck_plate = box(0.62, 0.90, 0.022) | move(0.0, 0.0, 0.278)
+
+# Front resting support legs (grounded cleanly at z=0.0)
+_leg_l = box(0.036, 0.036, 0.228) | move(-0.26, 0.42, 0.126)
+_leg_r = box(0.036, 0.036, 0.228) | move( 0.26, 0.42, 0.126)
+_foot_l = box(0.085, 0.105, 0.018) | move(-0.26, 0.42, 0.009)
+_foot_r = box(0.085, 0.105, 0.018) | move( 0.26, 0.42, 0.009)
+_leg_brace = box(0.52, 0.028, 0.028) | move(0.0, 0.42, 0.12)
+
+# Rear tubular push handle
+_push_bar = tube([
+    (-0.29, -0.46, 0.27),
+    (-0.29, -0.58, 0.62),
+    (-0.29, -0.66, 0.88),
+    ( 0.29, -0.66, 0.88),
+    ( 0.29, -0.58, 0.62),
+    ( 0.29, -0.46, 0.27),
+], r=0.018, segs=12)
+
+# Side cable hooks on right side (+X)
+_hook_f = tube([(0.335,  0.18, 0.56), (0.415,  0.18, 0.56), (0.415,  0.18, 0.62)], r=0.009, segs=8)
+_hook_r = tube([(0.335, -0.06, 0.56), (0.415, -0.06, 0.56), (0.415, -0.06, 0.62)], r=0.009, segs=8)
+
+chassis_frame = (
+    _axle | add(_frame_rail_l) | add(_frame_rail_r)
+    | add(_frame_cross_f) | add(_frame_cross_r) | add(_frame_cross_m)
+    | add(_deck_plate) | add(_leg_l) | add(_leg_r)
+    | add(_foot_l) | add(_foot_r) | add(_leg_brace)
+    | add(_push_bar) | add(_hook_f) | add(_hook_r)
+    | mat("cart_iron", color=iron_col, metallic=0.72, roughness=0.48)
+)
+
+# --- Dual Heavy Battery Boxes ---
+_batt_l = box(0.27, 0.36, 0.28) | bevel(sharp, 0.008, segs=1) | move(-0.155, -0.18, 0.43)
+_batt_r = box(0.27, 0.36, 0.28) | bevel(sharp, 0.008, segs=1) | move( 0.155, -0.18, 0.43)
+_batt_lid_l = box(0.284, 0.374, 0.028) | bevel(sharp, 0.004, segs=1) | move(-0.155, -0.18, 0.58)
+_batt_lid_r = box(0.284, 0.374, 0.028) | bevel(sharp, 0.004, segs=1) | move( 0.155, -0.18, 0.58)
+# Battery cell vent caps (3 per battery)
+_caps = [
+    cyl(0.017, 0.020, segs=12) | move(bx, by, 0.592)
+    for bx in [-0.155, 0.155]
+    for by in [-0.28, -0.18, -0.08]
+]
+# Hold-down frame bars
+_strap_top = box(0.61, 0.032, 0.014) | move(0.0, -0.18, 0.602)
+
+battery_boxes = (
+    _batt_l | add(_batt_r) | add(_batt_lid_l) | add(_batt_lid_r)
+    | add(_caps) | add(_strap_top)
+    | mat("battery_case", color=batt_col, metallic=0.08, roughness=0.62)
+)
+
+# --- Front Sloped Control Hood / Huffer Housing (olive drab + yellow bumper) ---
+_hood_prof = [
+    (0.02, 0.29),
+    (0.46, 0.29),
+    (0.46, 0.66),
+    (0.32, 0.80),
+    (0.02, 0.80),
+]
+_hood_body = (
+    extrude2d(_hood_prof, -0.305, 0.305)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90)
+    | bevel(sharp, 0.008, segs=1)
+)
+# Vent louvers on sides
+_louvers = [
+    box(0.016, 0.24, 0.016) | move(sx * 0.31, 0.22, lz)
+    for sx in [-1, 1]
+    for lz in [0.42, 0.48, 0.54, 0.60]
+]
+control_hood = (
+    _hood_body | add(_louvers)
+    | mat("olive_drab", color=olive_col, metallic=0.22, roughness=0.58)
+)
+
+# Safety yellow front bumper bar & hood trim stripe
+_bumper_f = box(0.68, 0.045, 0.072) | bevel(sharp, 0.006, segs=1) | move(0.0, 0.485, 0.27)
+_stripe_l = box(0.012, 0.40, 0.045) | move(-0.312, 0.24, 0.36)
+_stripe_r = box(0.012, 0.40, 0.045) | move( 0.312, 0.24, 0.36)
+yellow_trim = (
+    _bumper_f | add(_stripe_l) | add(_stripe_r)
+    | mat("cart_yellow", color=yellow_col, metallic=0.14, roughness=0.50)
+)
+
+# --- Instrument Gauge Panel (on sloped face at ~45 deg) ---
+_gauge_bezel_l = cyl(0.052, 0.024, segs=20) | rot(45, 0, 0) | move(-0.12, 0.388, 0.728)
+_gauge_bezel_r = cyl(0.052, 0.024, segs=20) | rot(45, 0, 0) | move( 0.12, 0.388, 0.728)
+_switch_rot    = cyl(0.020, 0.028, segs=12) | rot(45, 0, 0) | move( 0.00, 0.398, 0.718)
+_plaque        = box(0.18, 0.012, 0.052) | rot(45, 0, 0) | move(0.0, 0.435, 0.678)
+# Battery terminal posts (brass)
+_term_posts = [
+    cyl(0.014, 0.042, segs=12) | move(tx, -0.31, 0.59)
+    for tx in [-0.23, -0.08, 0.08, 0.23]
+]
+brass_parts = (
+    _gauge_bezel_l | add(_gauge_bezel_r) | add(_switch_rot)
+    | add(_plaque) | add(_term_posts)
+    | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.32)
+)
+
+_dial_l = cyl(0.042, 0.010, segs=20) | rot(45, 0, 0) | move(-0.12, 0.402, 0.742)
+_dial_r = cyl(0.042, 0.010, segs=20) | rot(45, 0, 0) | move( 0.12, 0.402, 0.742)
+gauge_dials = (
+    _dial_l | add(_dial_r)
+    | mat("gauge_dial", color=dial_col, metallic=0.05, roughness=0.40)
+)
+
+# Copper inter-battery bus bar
+_bus_bar = box(0.18, 0.024, 0.010) | move(0.0, -0.31, 0.618)
+copper_parts = _bus_bar | mat("copper_bus", color=copper_col, metallic=0.86, roughness=0.30)
+
+# --- Coiled Jumper Cable on Right Hooks & Starter Clamps ---
+_coil_1 = torus(0.145, 0.015, segs=24, rings=10) | rot(0, 90, 0) | move(0.382, 0.06, 0.435)
+_coil_2 = torus(0.138, 0.014, segs=24, rings=10) | rot(0, 90, 0) | move(0.410, 0.06, 0.438)
+_cable_coil = _coil_1 | add(_coil_2)
+_grip_handle = cyl(0.022, 0.50, segs=14) | rot(0, 90, 0) | move(0.0, -0.66, 0.88)
+_clamp_blk = box(0.048, 0.13, 0.036) | move(0.38, 0.24, 0.48)
+rubber_cables = (
+    _cable_coil | add(_grip_handle) | add(_clamp_blk)
+    | mat("cable_rubber", color=rubber_col, metallic=0.04, roughness=0.80)
+)
+
+# Red positive starter clamp & warning beacon lamp on hood
+_clamp_red = box(0.048, 0.13, 0.036) | move(0.38, 0.24, 0.55)
+_warn_lamp = sphere(0.020, segs=12) | move(0.0, 0.402, 0.768)
+red_accents = (
+    _clamp_red | add(_warn_lamp)
+    | mat("danger_red", color=red_col, metallic=0.12, roughness=0.45)
+)
+
+assert grounded(chassis_frame, z=0.0), "starter cart front legs must sit on z=0.0"
+assert grounded(wheel_fl, z=0.0), "wheel_fl must sit on z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must sit on z=0.0"

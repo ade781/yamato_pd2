@@ -1,0 +1,195 @@
+# Airfield Crash Fire Tender Truck (6x6)
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr, wheel_rl2, wheel_rr2, yaw_pivot
+
+red_col     = (0.68, 0.12, 0.10)
+red_dark    = (0.50, 0.08, 0.07)
+steel_col   = (0.16, 0.18, 0.19)
+chrome_col  = (0.80, 0.82, 0.84)
+brass_col   = (0.76, 0.58, 0.24)
+rubber_col  = (0.10, 0.10, 0.10)
+hose_col    = (0.76, 0.72, 0.62)
+glass_col   = (0.10, 0.15, 0.19)
+light_col   = (0.92, 0.88, 0.68)
+beacon_col  = (0.85, 0.16, 0.10)
+
+_wr = 0.50
+_ww = 0.28
+
+_t_fl = cyl(_wr, _ww, segs=28, axis=x)
+_r_fl = cyl(_wr * 0.56, _ww + 0.03, segs=20, axis=x)
+_h_fl = cyl(_wr * 0.22, _ww + 0.08, segs=12, axis=x)
+wheel_fl = _t_fl | add(_r_fl) | add(_h_fl) | move(-0.96, 2.30, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_fr = cyl(_wr, _ww, segs=28, axis=x)
+_r_fr = cyl(_wr * 0.56, _ww + 0.03, segs=20, axis=x)
+_h_fr = cyl(_wr * 0.22, _ww + 0.08, segs=12, axis=x)
+wheel_fr = _t_fr | add(_r_fr) | add(_h_fr) | move(0.96, 2.30, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rl = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rl = cyl(_wr * 0.56, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rl = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rl = _t_rl | add(_r_rl) | add(_h_rl) | move(-0.94, -1.25, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rr = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rr = cyl(_wr * 0.56, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rr = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rr = _t_rr | add(_r_rr) | add(_h_rr) | move(0.94, -1.25, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rl2 = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rl2 = cyl(_wr * 0.56, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rl2 = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rl2 = _t_rl2 | add(_r_rl2) | add(_h_rl2) | move(-0.94, -2.36, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rr2 = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rr2 = cyl(_wr * 0.56, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rr2 = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rr2 = _t_rr2 | add(_r_rr2) | add(_h_rr2) | move(0.94, -2.36, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_rims = [
+    cyl(_wr * 0.50, _ww + 0.04, segs=16, axis=x, at=(-0.96, 2.30, _wr)),
+    cyl(_wr * 0.50, _ww + 0.04, segs=16, axis=x, at=(0.96, 2.30, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(-0.94, -1.25, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(0.94, -1.25, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(-0.94, -2.36, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(0.94, -2.36, _wr)),
+]
+wheel_rims = _rims[0] | add(_rims[1:]) | mat("fire_red", color=red_col, metallic=0.25, roughness=0.42)
+
+# Heavy chassis & axles
+_rail_l = box(0.16, 6.45, 0.24, at=(-0.45, -0.05, 0.84))
+_rail_r = box(0.16, 6.45, 0.24, at=(0.45, -0.05, 0.84))
+_axle_f = cyl(0.07, 1.92, segs=12, axis=x, at=(0.0, 2.30, _wr))
+_axle_r1 = cyl(0.085, 1.88, segs=12, axis=x, at=(0.0, -1.25, _wr))
+_axle_r2 = cyl(0.085, 1.88, segs=12, axis=x, at=(0.0, -2.36, _wr))
+_bumper_f = box(2.26, 0.22, 0.30, at=(0.0, 3.30, 0.84)) | bevel(sharp, 0.03, segs=1)
+_brush_l = box(0.06, 0.08, 0.56, at=(-0.58, 3.32, 1.18))
+_brush_r = box(0.06, 0.08, 0.56, at=(0.58, 3.32, 1.18))
+_brush_t = box(1.24, 0.06, 0.06, at=(0.0, 3.32, 1.44))
+_bumper_r = box(2.24, 0.16, 0.18, at=(0.0, -3.26, 0.80))
+_rear_step = box(1.92, 0.26, 0.06, at=(0.0, -3.38, 0.64))
+_step_l = box(0.32, 0.90, 0.05, at=(-0.96, 1.38, 0.58))
+_step_r = box(0.32, 0.90, 0.05, at=(0.96, 1.38, 0.58))
+_fender_fl = box(0.48, 1.02, 0.10, at=(-0.92, 2.30, 1.12)) | bevel(sharp, 0.03, segs=1)
+_fender_fr = box(0.48, 1.02, 0.10, at=(0.92, 2.30, 1.12)) | bevel(sharp, 0.03, segs=1)
+_mud_rl = box(0.56, 2.28, 0.08, at=(-0.94, -1.80, 1.08))
+_mud_rr = box(0.56, 2.28, 0.08, at=(0.94, -1.80, 1.08))
+chassis = (
+    _rail_l | add(_rail_r) | add(_axle_f) | add(_axle_r1) | add(_axle_r2)
+    | add(_bumper_f) | add(_brush_l) | add(_brush_r) | add(_brush_t)
+    | add(_bumper_r) | add(_rear_step) | add(_step_l) | add(_step_r)
+    | add(_fender_fl) | add(_fender_fr) | add(_mud_rl) | add(_mud_rr)
+    | mat("forged_anchor_iron", color=steel_col, metallic=0.65, roughness=0.52)
+)
+
+# Cab & fire tank body
+_hood = box(1.30, 1.30, 0.76, at=(0.0, 2.52, 1.34)) | bevel(top_rim, 0.07, segs=2)
+_grille_bg = box(0.96, 0.06, 0.58, at=(0.0, 3.18, 1.34))
+_cab_lower = box(2.02, 1.02, 0.78, at=(0.0, 1.38, 1.34)) | bevel(sharp, 0.03, segs=1)
+_cab_upper = box(1.96, 0.94, 0.72, at=(0.0, 1.34, 2.04)) | bevel(top_rim, 0.05, segs=2)
+_cab_roof = box(2.02, 1.02, 0.12, at=(0.0, 1.36, 2.42)) | bevel(top_rim, 0.04, segs=2)
+# Tank & side equipment lockers
+_tank_main = box(2.24, 3.92, 1.56, at=(0.0, -1.16, 1.76)) | bevel(top_rim, 0.06, segs=2)
+_locker_l1 = box(0.08, 1.08, 0.88, at=(-1.14, -0.05, 1.54)) | bevel(sharp, 0.015, segs=1)
+_locker_l2 = box(0.08, 1.08, 0.88, at=(-1.14, -1.80, 1.54)) | bevel(sharp, 0.015, segs=1)
+_locker_r1 = box(0.08, 1.08, 0.88, at=(1.14, -0.05, 1.54)) | bevel(sharp, 0.015, segs=1)
+_locker_r2 = box(0.08, 1.08, 0.88, at=(1.14, -1.80, 1.54)) | bevel(sharp, 0.015, segs=1)
+_hl_h_l = cyl(0.11, 0.18, segs=16, axis=y, at=(-0.70, 3.04, 1.32))
+_hl_h_r = cyl(0.11, 0.18, segs=16, axis=y, at=(0.70, 3.04, 1.32))
+# Roof safety rail around tank top
+_rr_l = box(0.05, 3.72, 0.06, at=(-1.04, -1.16, 2.74))
+_rr_r = box(0.05, 3.72, 0.06, at=(1.04, -1.16, 2.74))
+_rr_b = box(2.12, 0.05, 0.06, at=(0.0, -3.02, 2.74))
+_posts = [
+    cyl(0.025, 0.24, segs=8, z0=2.52, at=(sx, sy, 0.0))
+    for sx in [-1.04, 1.04]
+    for sy in [-3.02, -1.80, -0.55, 0.65]
+]
+fire_body = (
+    _hood | add(_grille_bg) | add(_cab_lower) | add(_cab_upper) | add(_cab_roof)
+    | add(_tank_main) | add(_locker_l1) | add(_locker_l2) | add(_locker_r1) | add(_locker_r2)
+    | add(_hl_h_l) | add(_hl_h_r)
+    | add(_rr_l) | add(_rr_r) | add(_rr_b) | add(_posts)
+    | mat("fire_red", color=red_col, metallic=0.22, roughness=0.36)
+)
+
+# Chrome grille slats, ladder rails, and rear pump manifold
+_grille_bars = [
+    box(0.036, 0.04, 0.54, at=(-0.36 + i * 0.09, 3.20, 1.34))
+    for i in range(9)
+]
+_lad_l_t = box(0.04, 3.20, 0.05, at=(-1.20, -1.25, 2.38))
+_lad_l_b = box(0.04, 3.20, 0.05, at=(-1.20, -1.25, 2.08))
+_lad_l_rungs = [
+    box(0.04, 0.03, 0.30, at=(-1.20, -2.65 + i * 0.40, 2.23))
+    for i in range(8)
+]
+_lad_r_t = box(0.04, 3.20, 0.05, at=(1.20, -1.25, 2.38))
+_lad_r_b = box(0.04, 3.20, 0.05, at=(1.20, -1.25, 2.08))
+_lad_r_rungs = [
+    box(0.04, 0.03, 0.30, at=(1.20, -2.65 + i * 0.40, 2.23))
+    for i in range(8)
+]
+_pump_panel = box(1.36, 0.08, 0.72, at=(0.0, -3.14, 1.48))
+_handle_l1 = box(0.04, 0.16, 0.04, at=(-1.19, -0.05, 1.54))
+_handle_l2 = box(0.04, 0.16, 0.04, at=(-1.19, -1.80, 1.54))
+_handle_r1 = box(0.04, 0.16, 0.04, at=(1.19, -0.05, 1.54))
+_handle_r2 = box(0.04, 0.16, 0.04, at=(1.19, -1.80, 1.54))
+chrome_trim = (
+    _grille_bars[0] | add(_grille_bars[1:])
+    | add(_lad_l_t) | add(_lad_l_b) | add(_lad_l_rungs)
+    | add(_lad_r_t) | add(_lad_r_b) | add(_lad_r_rungs)
+    | add(_pump_panel) | add(_handle_l1) | add(_handle_l2) | add(_handle_r1) | add(_handle_r2)
+    | mat("chrome_steel", color=chrome_col, metallic=0.88, roughness=0.20)
+)
+
+# Hose reels (side-rear mounted drums with rolled canvas hose)
+_reel_l_core = cyl(0.24, 0.28, segs=20, axis=x, at=(-1.12, -2.72, 1.66))
+_reel_r_core = cyl(0.24, 0.28, segs=20, axis=x, at=(1.12, -2.72, 1.66))
+hose_reels = _reel_l_core | add(_reel_r_core) | mat("blast_bag_canvas", color=hose_col, metallic=0.04, roughness=0.88)
+
+_reel_flanges = [
+    cyl(0.28, 0.03, segs=20, axis=x, at=(-1.25, -2.72, 1.66)),
+    cyl(0.28, 0.03, segs=20, axis=x, at=(-0.99, -2.72, 1.66)),
+    cyl(0.28, 0.03, segs=20, axis=x, at=(0.99, -2.72, 1.66)),
+    cyl(0.28, 0.03, segs=20, axis=x, at=(1.25, -2.72, 1.66)),
+    cyl(0.065, 0.14, segs=12, axis=y, at=(-0.38, -3.20, 1.44)),
+    cyl(0.065, 0.14, segs=12, axis=y, at=(0.0, -3.20, 1.44)),
+    cyl(0.065, 0.14, segs=12, axis=y, at=(0.38, -3.20, 1.44)),
+]
+brass_fittings = _reel_flanges[0] | add(_reel_flanges[1:]) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Cab glass, headlights, beacon
+_ws_l = box(0.80, 0.04, 0.44, at=(-0.44, 1.82, 2.04))
+_ws_r = box(0.80, 0.04, 0.44, at=(0.44, 1.82, 2.04))
+_sw_l = box(0.04, 0.64, 0.42, at=(-0.99, 1.35, 2.04))
+_sw_r = box(0.04, 0.64, 0.42, at=(0.99, 1.35, 2.04))
+cab_glass = _ws_l | add(_ws_r) | add(_sw_l) | add(_sw_r) | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+
+_hl_l = cyl(0.092, 0.03, segs=16, axis=y, at=(-0.70, 3.13, 1.32))
+_hl_r = cyl(0.092, 0.03, segs=16, axis=y, at=(0.70, 3.13, 1.32))
+headlights = _hl_l | add(_hl_r) | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.12)
+
+_beacon_base = cyl(0.11, 0.06, segs=16, z0=2.48, at=(0.0, 1.46, 0.0))
+_beacon_dome = sphere(0.095, segs=16, rings=10) | move(0.0, 1.46, 2.58)
+roof_beacon = _beacon_base | add(_beacon_dome) | mat("beacon_red", color=beacon_col, metallic=0.15, roughness=0.16)
+
+# Animated roof water cannon monitor (yaw_pivot)
+_mon_base = cyl(0.18, 0.22, segs=20, z0=0.0)
+_mon_stem = cyl(0.09, 0.30, segs=16, z0=0.20)
+_mon_yoke = box(0.24, 0.22, 0.16, at=(0.0, 0.0, 0.50))
+_mon_barrel = cyl(0.075, 0.66, segs=18, axis=y) | rot(10, 0, 0) | move(0.0, 0.32, 0.56)
+_mon_nozzle = cyl(0.052, 0.22, segs=16, axis=y) | rot(10, 0, 0) | move(0.0, 0.72, 0.63)
+_mon_handle = box(0.04, 0.30, 0.04, at=(0.0, -0.26, 0.52))
+yaw_pivot = (
+    _mon_base | add(_mon_stem) | add(_mon_yoke) | add(_mon_barrel) | add(_mon_nozzle) | add(_mon_handle)
+    | move(0.0, 0.18, 2.54)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"
+assert grounded(wheel_rl2, z=0.0), "wheel_rl2 must touch z=0.0"
+assert grounded(wheel_rr2, z=0.0), "wheel_rr2 must touch z=0.0"

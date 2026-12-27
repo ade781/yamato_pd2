@@ -1,0 +1,114 @@
+# ==============================================================================
+# WWII IJN Type 97 Military Motorcycle with Sidecar (motorcycle_sidecar_ijn)
+# ~2.25m long x 1.62m wide x 1.18m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)   = g | mat("ijn_khaki_olive", color=(0.33, 0.31, 0.22), metallic=0.22, roughness=0.68)
+def m_olive_d(g) = g | mat("ijn_olive_dark",  color=(0.22, 0.22, 0.17), metallic=0.28, roughness=0.72)
+def m_steel(g)   = g | mat("forged_steel",    color=(0.20, 0.21, 0.23), metallic=0.80, roughness=0.42)
+def m_chrome(g)  = g | mat("exhaust_steel",   color=(0.46, 0.45, 0.42), metallic=0.82, roughness=0.38)
+def m_tire(g)    = g | mat("rubber_tire",     color=(0.10, 0.10, 0.11), metallic=0.04, roughness=0.90)
+def m_leather(g) = g | mat("saddle_leather",  color=(0.26, 0.16, 0.10), metallic=0.04, roughness=0.84)
+def m_lamp(g)    = g | mat("lamp_lens",       color=(0.86, 0.84, 0.72), metallic=0.15, roughness=0.18)
+def m_glass(g)   = g | mat("bridge_glass_dark", color=(0.16, 0.24, 0.28), metallic=0.25, roughness=0.16)
+
+# Helper: spoked-style military motorcycle wheel (radius = 0.33m)
+def _make_wheel(px, py, pz) = (
+    torus(0.25, 0.08, segs=24, rings=12) | rot(0, 90, 0) | m_tire()
+    | add(cylinder(0.18, 0.10, segs=18) | rot(0, 90, 0) | m_olive_d())
+    | add(cylinder(0.065, 0.15, segs=12) | rot(0, 90, 0) | m_steel())
+    | move(px, py, pz)
+)
+
+# 3 separate animation wheel nodes (grounded z=0.0)
+wheel_fl = _make_wheel(-0.38,  0.76, 0.33)
+wheel_rl = _make_wheel(-0.38, -0.68, 0.33)
+wheel_rr = _make_wheel( 0.64, -0.56, 0.33)
+
+# 1. Motorcycle main frame, engine & fenders (centered at x = -0.38)
+_forks = [
+    cylinder(0.022, 0.72, segs=10) | rot(26, 0, 0) | move(-0.38 + sx * 0.10, 0.60, 0.63) | m_steel()
+    for sx in [-1, 1]
+]
+_stem_head = cylinder(0.036, 0.22, segs=10) | rot(26, 0, 0) | move(-0.38, 0.44, 0.90) | m_olive_d()
+_triple_clamp = box(0.24, 0.08, 0.05, at=(-0.38, 0.46, 0.92)) | m_steel()
+
+_frame_top  = cylinder(0.025, 0.62, segs=10) | rot(86, 0, 0) | move(-0.38, 0.14, 0.80) | m_olive_d()
+_frame_down = cylinder(0.025, 0.64, segs=10) | rot(-32, 0, 0) | move(-0.38, 0.30, 0.64) | m_olive_d()
+_frame_low  = box(0.18, 0.92, 0.07, at=(-0.38, -0.14, 0.34)) | m_steel()
+_swing_l    = box(0.05, 0.50, 0.08, at=(-0.47, -0.46, 0.34)) | m_olive_d()
+_swing_r    = box(0.05, 0.50, 0.08, at=(-0.29, -0.46, 0.34)) | m_olive_d()
+
+# Curved fender arcs approximated cleanly with segmented boxes
+_fender_f = (
+    box(0.19, 0.38, 0.04, at=(-0.38, 0.76, 0.70)) | bevel(top_rim, 0.015, segs=1) | m_olive()
+    | add(box(0.19, 0.24, 0.04) | rot(36, 0, 0) | move(-0.38, 0.54, 0.62) | m_olive())
+    | add(box(0.19, 0.22, 0.04) | rot(-36, 0, 0) | move(-0.38, 0.98, 0.62) | m_olive())
+)
+_fender_r = (
+    box(0.20, 0.42, 0.04, at=(-0.38, -0.68, 0.70)) | bevel(top_rim, 0.015, segs=1) | m_olive()
+    | add(box(0.20, 0.26, 0.04) | rot(36, 0, 0) | move(-0.38, -0.92, 0.61) | m_olive())
+)
+
+# Handlebars, grips & central headlight
+_hbar_bar  = cylinder(0.016, 0.72, segs=10) | rot(0, 90, 0) | move(-0.38, 0.40, 1.00) | m_steel()
+_grips     = [cylinder(0.023, 0.14, segs=10) | rot(0, 90, 0) | move(-0.38 + sx * 0.34, 0.38, 1.00) | m_tire() for sx in [-1, 1]]
+_risers    = [cylinder(0.018, 0.12, segs=8) | move(-0.38 + sx * 0.08, 0.42, 0.96) | m_steel() for sx in [-1, 1]]
+_headlight = (
+    cylinder(0.09, 0.14, segs=16) | rot(90, 0, 0) | move(-0.38, 0.59, 0.92) | m_olive_d()
+    | add(cylinder(0.075, 0.02, segs=16) | rot(90, 0, 0) | move(-0.38, 0.66, 0.92) | m_lamp())
+    | add(box(0.06, 0.14, 0.05, at=(-0.38, 0.51, 0.92)) | m_steel())
+)
+
+# Fuel tank, V-twin engine, exhaust pipes, saddle seat & rear rack
+_tank = box(0.28, 0.46, 0.22, at=(-0.38, 0.18, 0.84)) | bevel(top_rim, 0.07, segs=2) | m_olive()
+_engine_crank = box(0.24, 0.30, 0.22, at=(-0.38, 0.04, 0.42)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_cyl_f = cylinder(0.078, 0.24, segs=12) | rot(-24, 0, 0) | move(-0.38, 0.12, 0.60) | m_steel()
+_cyl_r = cylinder(0.078, 0.24, segs=12) | rot( 24, 0, 0) | move(-0.38, -0.06, 0.60) | m_steel()
+_exhaust_l = cylinder(0.028, 0.92, segs=10) | rot(90, 0, 0) | move(-0.54, -0.44, 0.34) | m_chrome()
+_saddle = box(0.28, 0.30, 0.09, at=(-0.38, -0.26, 0.78)) | bevel(top_rim, 0.035, segs=1) | m_leather()
+_rack   = box(0.26, 0.38, 0.04, at=(-0.38, -0.68, 0.75)) | m_olive_d()
+
+# 2. Sidecar tubular chassis & cross-struts connecting to motorcycle
+_sc_strut_f = cylinder(0.026, 0.68, segs=10) | rot(0, 90, 0) | move(0.02,  0.18, 0.34) | m_steel()
+_sc_strut_r = cylinder(0.026, 0.98, segs=10) | rot(0, 90, 0) | move(0.14, -0.56, 0.34) | m_steel()
+_sc_brace_f = cylinder(0.020, 0.52, segs=8) | rot(0, 62, 0) | move(-0.14, 0.20, 0.56) | m_steel()
+_sc_frame   = box(0.62, 1.18, 0.06, at=(0.24, -0.14, 0.32)) | m_steel()
+
+# 3. Sidecar boat-nosed tub body, open cockpit seat, wind screen & outer fender
+_sc_floor = box(0.56, 1.48, 0.08, at=(0.24, -0.08, 0.38)) | m_olive_d()
+_sc_nose  = box(0.56, 0.52, 0.34, at=(0.24,  0.48, 0.56)) | bevel(top_rim, 0.08, segs=2) | m_olive()
+_sc_side_l = box(0.07, 1.06, 0.36, at=(-0.01, -0.26, 0.56)) | bevel(top_rim, 0.02, segs=1) | m_olive()
+_sc_side_r = box(0.07, 1.06, 0.36, at=( 0.49, -0.26, 0.56)) | bevel(top_rim, 0.02, segs=1) | m_olive()
+_sc_rear   = box(0.56, 0.28, 0.38, at=(0.24, -0.78, 0.58)) | bevel(top_rim, 0.04, segs=1) | m_olive()
+_sc_seat   = box(0.42, 0.36, 0.10, at=(0.24, -0.28, 0.47)) | bevel(top_rim, 0.025, segs=1) | m_leather()
+_sc_back   = box(0.42, 0.10, 0.34, at=(0.24, -0.52, 0.64)) | bevel(top_rim, 0.025, segs=1) | m_leather()
+_sc_screen = box(0.46, 0.03, 0.20) | rot(-18, 0, 0) | move(0.24, 0.20, 0.80) | m_glass()
+_sc_fender = (
+    box(0.22, 0.42, 0.04, at=(0.64, -0.56, 0.70)) | bevel(top_rim, 0.015, segs=1) | m_olive()
+    | add(box(0.22, 0.24, 0.04) | rot(-36, 0, 0) | move(0.64, -0.32, 0.62) | m_olive())
+    | add(box(0.22, 0.24, 0.04) | rot( 36, 0, 0) | move(0.64, -0.80, 0.62) | m_olive())
+)
+_sc_lamp = (
+    cylinder(0.05, 0.09, segs=12) | rot(90, 0, 0) | move(0.64, -0.34, 0.72) | m_olive_d()
+    | add(cylinder(0.04, 0.02, segs=12) | rot(90, 0, 0) | move(0.64, -0.29, 0.72) | m_lamp())
+)
+_sc_pack = box(0.38, 0.24, 0.20, at=(0.24, -0.82, 0.86)) | bevel(sharp, 0.025, segs=1) | m_olive_d()
+
+chassis_body = (
+    add(_forks) | add(_stem_head) | add(_triple_clamp)
+    | add(_frame_top) | add(_frame_down) | add(_frame_low) | add(_swing_l) | add(_swing_r)
+    | add(_fender_f) | add(_fender_r)
+    | add(_hbar_bar) | add(_grips) | add(_risers) | add(_headlight)
+    | add(_tank) | add(_engine_crank) | add(_cyl_f) | add(_cyl_r) | add(_exhaust_l) | add(_saddle) | add(_rack)
+    | add(_sc_strut_f) | add(_sc_strut_r) | add(_sc_brace_f) | add(_sc_frame)
+    | add(_sc_floor) | add(_sc_nose) | add(_sc_side_l) | add(_sc_side_r) | add(_sc_rear)
+    | add(_sc_seat) | add(_sc_back) | add(_sc_screen) | add(_sc_fender) | add(_sc_lamp) | add(_sc_pack)
+)
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_rl, z=0.0)
+assert grounded(wheel_rr, z=0.0)

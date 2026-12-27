@@ -1,0 +1,98 @@
+# ==============================================================================
+# Heavy Airfield Aircraft Towing Tug Tractor (tug_tractor_airfield)
+# ~2.95m long x 1.48m wide x 1.38m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_body(g)    = g | mat("tug_yellow_olive", color=(0.56, 0.48, 0.22), metallic=0.22, roughness=0.68)
+def m_body_d(g)  = g | mat("tug_dark_olive",   color=(0.30, 0.32, 0.26), metallic=0.28, roughness=0.68)
+def m_steel(g)   = g | mat("heavy_steel",      color=(0.18, 0.20, 0.22), metallic=0.76, roughness=0.46)
+def m_hazard(g)  = g | mat("hazard_stripe",    color=(0.78, 0.50, 0.12), metallic=0.14, roughness=0.60)
+def m_tire(g)    = g | mat("rubber_tire",      color=(0.10, 0.10, 0.11), metallic=0.04, roughness=0.90)
+def m_rim(g)     = g | mat("wheel_rim",        color=(0.38, 0.34, 0.20), metallic=0.48, roughness=0.52)
+def m_seat(g)    = g | mat("seat_leather",     color=(0.24, 0.18, 0.14), metallic=0.05, roughness=0.86)
+def m_lamp(g)    = g | mat("lamp_lens",        color=(0.86, 0.84, 0.72), metallic=0.15, roughness=0.18)
+
+def _make_wheel(px, py, pz, r_maj, r_min, w_rim) = (
+    torus(r_maj, r_min, segs=26, rings=14) | rot(0, 90, 0) | m_tire()
+    | add(cylinder(r_maj - 0.04, w_rim, segs=20) | rot(0, 90, 0) | m_rim())
+    | add(cylinder(r_maj * 0.36, w_rim + 0.04, segs=14) | rot(0, 90, 0) | m_steel())
+    | add([cylinder(0.018, w_rim + 0.035, segs=8) | rot(0, 90, 0) | move(0.0, r_maj * 0.62 * cos(i * 2 * pi / 6), r_maj * 0.62 * sin(i * 2 * pi / 6)) | m_steel() for i in range(6)])
+    | move(px, py, pz)
+)
+
+# Separate animation wheel nodes (rear heavy drive r=0.40, front steer r=0.28)
+wheel_fl = _make_wheel(-0.56,  0.86, 0.28, 0.19, 0.09, 0.16)
+wheel_fr = _make_wheel( 0.56,  0.86, 0.28, 0.19, 0.09, 0.16)
+wheel_rl = _make_wheel(-0.60, -0.76, 0.40, 0.27, 0.13, 0.24)
+wheel_rr = _make_wheel( 0.60, -0.76, 0.40, 0.27, 0.13, 0.24)
+
+# 1. Weighted low-slung chassis frame & axles
+_axle_f = cylinder(0.055, 1.12, segs=12) | rot(0, 90, 0) | move(0.0,  0.86, 0.28) | m_steel()
+_axle_r = cylinder(0.075, 1.20, segs=14) | rot(0, 90, 0) | move(0.0, -0.76, 0.40) | m_steel()
+_belly  = box(0.98, 2.24, 0.30, at=(0.0, -0.02, 0.42)) | bevel(sharp, 0.03, segs=1) | m_body_d()
+
+# 2. Stubby thick steel front bumper & push pads
+_bumper_main = box(1.44, 0.22, 0.44, at=(0.0, 1.36, 0.46)) | bevel(sharp, 0.035, segs=1) | m_steel()
+_push_band   = box(1.46, 0.06, 0.16, at=(0.0, 1.46, 0.46)) | m_hazard()
+_front_clevis = box(0.22, 0.14, 0.12, at=(0.0, 1.50, 0.34)) | m_steel()
+
+# 3. Ballast side fenders & sloped engine hood
+_side_skirt = [box(0.28, 1.20, 0.40, at=(sx * 0.56, 0.04, 0.54)) | bevel(top_rim, 0.03, segs=1) | m_body() for sx in [-1, 1]]
+_rear_arch  = [box(0.32, 0.90, 0.12, at=(sx * 0.58, -0.76, 0.88)) | bevel(top_rim, 0.025, segs=1) | m_body() for sx in [-1, 1]]
+_hood_body  = box(0.84, 1.18, 0.54, at=(0.0, 0.68, 0.78)) | bevel(top_rim, 0.04, segs=2) | m_body()
+_hood_nose  = box(0.82, 0.18, 0.48, at=(0.0, 1.24, 0.76)) | bevel(sharp, 0.03, segs=1) | m_body_d()
+_grille_bars = [box(0.68, 0.04, 0.035, at=(0.0, 1.33, 0.60 + i * 0.075)) | m_steel() for i in range(5)]
+_side_louvers = [
+    box(0.03, 0.42, 0.035, at=(sx * 0.43, 0.72, 0.68 + i * 0.07)) | m_steel()
+    for sx in [-1, 1] for i in range(4)
+]
+_headlights = [
+    cylinder(0.08, 0.10, segs=14) | rot(90, 0, 0) | move(sx * 0.42, 1.18, 0.88) | m_steel()
+    | add(cylinder(0.065, 0.02, segs=14) | rot(90, 0, 0) | move(sx * 0.42, 1.23, 0.88) | m_lamp())
+    for sx in [-1, 1]
+]
+
+# 4. Heavy rear counterweight & tow hitch
+_cweight = box(1.36, 0.56, 0.66, at=(0.0, -1.08, 0.60)) | bevel(sharp, 0.04, segs=2) | m_body_d()
+_cweight_band = box(1.38, 0.08, 0.14, at=(0.0, -1.35, 0.52)) | m_hazard()
+_tow_plate = box(0.32, 0.18, 0.24, at=(0.0, -1.42, 0.44)) | m_steel()
+_tow_jaw_t = box(0.20, 0.22, 0.06, at=(0.0, -1.52, 0.50)) | m_steel()
+_tow_jaw_b = box(0.20, 0.22, 0.06, at=(0.0, -1.52, 0.36)) | m_steel()
+_tow_pin   = cylinder(0.026, 0.24, segs=10) | move(0.0, -1.56, 0.44) | m_hazard()
+
+# 5. Open driver cockpit: seat, steering column, levers & exhaust stack
+_deck_floor = box(0.96, 0.90, 0.08, at=(0.0, -0.36, 0.58)) | m_steel()
+_seat_base  = box(0.48, 0.44, 0.12, at=(0.0, -0.62, 0.82)) | bevel(top_rim, 0.03, segs=1) | m_seat()
+_seat_back  = box(0.48, 0.10, 0.38, at=(0.0, -0.82, 1.02)) | bevel(top_rim, 0.03, segs=1) | m_seat()
+_seat_ped   = box(0.28, 0.28, 0.20, at=(0.0, -0.62, 0.68)) | m_steel()
+_steer_col  = cylinder(0.028, 0.56, segs=10) | rot(46, 0, 0) | move(0.0, 0.02, 0.98) | m_steel()
+_steer_rim  = torus(0.18, 0.022, segs=20, rings=8) | rot(46, 0, 0) | move(0.0, -0.18, 1.18) | m_tire()
+_lever_l    = cylinder(0.015, 0.38, segs=8) | rot(16, 0, 0) | move(-0.28, -0.12, 0.78) | m_steel()
+_lever_r    = cylinder(0.015, 0.34, segs=8) | rot(10, 0, 0) | move( 0.28, -0.18, 0.76) | m_steel()
+_grab_rails = [
+    box(0.03, 0.46, 0.03, at=(sx * 0.54, -0.58, 1.00)) | m_steel()
+    | add(box(0.03, 0.03, 0.10, at=(sx * 0.54, -0.78, 0.95)) | m_steel())
+    | add(box(0.03, 0.03, 0.10, at=(sx * 0.54, -0.38, 0.95)) | m_steel())
+    for sx in [-1, 1]
+]
+_exhaust    = cylinder(0.032, 0.56, segs=10) | move(0.36, 0.42, 1.12) | m_steel()
+_exhaust_cap = cylinder(0.055, 0.18, segs=12) | move(0.36, 0.42, 1.16) | m_steel()
+
+chassis_body = (
+    _axle_f | add(_axle_r) | add(_belly)
+    | add(_bumper_main) | add(_push_band) | add(_front_clevis)
+    | add(_side_skirt) | add(_rear_arch) | add(_hood_body) | add(_hood_nose)
+    | add(_grille_bars) | add(_side_louvers) | add(_headlights)
+    | add(_cweight) | add(_cweight_band) | add(_tow_plate) | add(_tow_jaw_t) | add(_tow_jaw_b) | add(_tow_pin)
+    | add(_deck_floor) | add(_seat_base) | add(_seat_back) | add(_seat_ped)
+    | add(_steer_col) | add(_steer_rim) | add(_lever_l) | add(_lever_r) | add(_grab_rails)
+    | add(_exhaust) | add(_exhaust_cap)
+)
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_fr, z=0.0)
+assert grounded(wheel_rl, z=0.0)
+assert grounded(wheel_rr, z=0.0)

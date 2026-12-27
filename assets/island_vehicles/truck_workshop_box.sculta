@@ -1,0 +1,207 @@
+# Military Field Maintenance Workshop Box Truck
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr, door_hinge_l, door_hinge_r
+
+olive_col   = (0.28, 0.31, 0.21)
+olive_dark  = (0.19, 0.22, 0.15)
+steel_col   = (0.18, 0.20, 0.21)
+rubber_col  = (0.10, 0.10, 0.10)
+rim_col     = (0.24, 0.27, 0.19)
+glass_col   = (0.10, 0.15, 0.19)
+brass_col   = (0.72, 0.56, 0.25)
+chrome_col  = (0.76, 0.78, 0.80)
+canvas_col  = (0.48, 0.44, 0.33)
+light_col   = (0.88, 0.85, 0.68)
+red_col     = (0.64, 0.12, 0.10)
+
+_wr = 0.48
+_ww = 0.26
+
+# Helper pattern: wheel built at origin, oriented along X axis
+_w_tire_fl = cyl(_wr, _ww, segs=28, axis=x)
+_w_rim_fl  = cyl(_wr * 0.56, _ww + 0.03, segs=20, axis=x)
+_w_hub_fl  = cyl(_wr * 0.22, _ww + 0.08, segs=12, axis=x)
+wheel_fl = _w_tire_fl | add(_w_rim_fl) | add(_w_hub_fl) | move(-0.92, 2.05, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_w_tire_fr = cyl(_wr, _ww, segs=28, axis=x)
+_w_rim_fr  = cyl(_wr * 0.56, _ww + 0.03, segs=20, axis=x)
+_w_hub_fr  = cyl(_wr * 0.22, _ww + 0.08, segs=12, axis=x)
+wheel_fr = _w_tire_fr | add(_w_rim_fr) | add(_w_hub_fr) | move(0.92, 2.05, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+# Dual-width rear wheels
+_w_tire_rl = cyl(_wr, _ww * 1.65, segs=28, axis=x)
+_w_rim_rl  = cyl(_wr * 0.56, _ww * 1.65 + 0.03, segs=20, axis=x)
+_w_hub_rl  = cyl(_wr * 0.24, _ww * 1.65 + 0.08, segs=12, axis=x)
+wheel_rl = _w_tire_rl | add(_w_rim_rl) | add(_w_hub_rl) | move(-0.88, -1.65, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_w_tire_rr = cyl(_wr, _ww * 1.65, segs=28, axis=x)
+_w_rim_rr  = cyl(_wr * 0.56, _ww * 1.65 + 0.03, segs=20, axis=x)
+_w_hub_rr  = cyl(_wr * 0.24, _ww * 1.65 + 0.08, segs=12, axis=x)
+wheel_rr = _w_tire_rr | add(_w_rim_rr) | add(_w_hub_rr) | move(0.88, -1.65, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+# Steel wheel hubs / rim caps as part of chassis-independent hub appearance
+_hub_caps = [
+    cyl(_wr * 0.52, _ww + 0.04, segs=16, axis=x, at=(-0.92, 2.05, _wr)),
+    cyl(_wr * 0.52, _ww + 0.04, segs=16, axis=x, at=(0.92, 2.05, _wr)),
+    cyl(_wr * 0.52, _ww * 1.65 + 0.04, segs=16, axis=x, at=(-0.88, -1.65, _wr)),
+    cyl(_wr * 0.52, _ww * 1.65 + 0.04, segs=16, axis=x, at=(0.88, -1.65, _wr)),
+]
+wheel_rims = _hub_caps[0] | add(_hub_caps[1:]) | mat("olive_drab", color=rim_col, metallic=0.25, roughness=0.58)
+
+# Chassis frame, axles, differentials, fuel tank, bumpers
+_rail_l = box(0.14, 5.95, 0.22, at=(-0.44, -0.05, 0.78))
+_rail_r = box(0.14, 5.95, 0.22, at=(0.44, -0.05, 0.78))
+_cross1 = box(1.02, 0.16, 0.18, at=(0.0, 2.72, 0.78))
+_cross2 = box(1.02, 0.16, 0.18, at=(0.0, 0.65, 0.78))
+_cross3 = box(1.02, 0.16, 0.18, at=(0.0, -2.85, 0.78))
+_axle_f = cyl(0.065, 1.84, segs=12, axis=x, at=(0.0, 2.05, _wr))
+_axle_r = cyl(0.085, 1.78, segs=12, axis=x, at=(0.0, -1.65, _wr))
+_diff_r = sphere(0.17, segs=14, rings=10) | move(0.0, -1.65, _wr)
+_driveshaft = cyl(0.048, 2.40, segs=10, axis=y, at=(0.0, -0.45, 0.58))
+_bumper_f = box(2.14, 0.16, 0.24, at=(0.0, 3.00, 0.78)) | bevel(sharp, 0.025, segs=1)
+_tow_l = box(0.06, 0.12, 0.08, at=(-0.62, 3.10, 0.78))
+_tow_r = box(0.06, 0.12, 0.08, at=(0.62, 3.10, 0.78))
+_bumper_r = box(2.12, 0.14, 0.16, at=(0.0, -3.08, 0.78)) | bevel(sharp, 0.02, segs=1)
+_step_r = box(1.80, 0.22, 0.05, at=(0.0, -3.14, 0.62))
+_tank_r = cyl(0.20, 0.85, segs=16, axis=y, at=(0.76, 0.10, 0.68))
+_step_cab_l = box(0.32, 0.85, 0.05, at=(-0.92, 1.12, 0.54))
+_step_cab_r = box(0.32, 0.85, 0.05, at=(0.92, 1.12, 0.54))
+_exhaust = cyl(0.036, 1.35, segs=10, axis=y, at=(-0.66, 0.20, 0.62))
+_fender_fl = box(0.46, 0.96, 0.10, at=(-0.88, 2.05, 1.06)) | bevel(sharp, 0.03, segs=1)
+_fender_fr = box(0.46, 0.96, 0.10, at=(0.88, 2.05, 1.06)) | bevel(sharp, 0.03, segs=1)
+_fender_fl_f = box(0.46, 0.10, 0.36, at=(-0.88, 2.52, 0.90))
+_fender_fr_f = box(0.46, 0.10, 0.36, at=(0.88, 2.52, 0.90))
+_fender_fl_b = box(0.46, 0.10, 0.44, at=(-0.88, 1.56, 0.82))
+_fender_fr_b = box(0.46, 0.10, 0.44, at=(0.88, 1.56, 0.82))
+_mud_rl = box(0.56, 1.18, 0.08, at=(-0.88, -1.65, 1.04))
+_mud_rr = box(0.56, 1.18, 0.08, at=(0.88, -1.65, 1.04))
+chassis = (
+    _rail_l | add(_rail_r) | add(_cross1) | add(_cross2) | add(_cross3)
+    | add(_axle_f) | add(_axle_r) | add(_diff_r) | add(_driveshaft)
+    | add(_bumper_f) | add(_tow_l) | add(_tow_r) | add(_bumper_r) | add(_step_r)
+    | add(_tank_r) | add(_step_cab_l) | add(_step_cab_r) | add(_exhaust)
+    | add(_fender_fl) | add(_fender_fr) | add(_fender_fl_f) | add(_fender_fr_f)
+    | add(_fender_fl_b) | add(_fender_fr_b) | add(_mud_rl) | add(_mud_rr)
+    | mat("forged_anchor_iron", color=steel_col, metallic=0.62, roughness=0.58)
+)
+
+# Cab and hood
+_hood = box(1.24, 1.24, 0.72, at=(0.0, 2.26, 1.26)) | bevel(top_rim, 0.06, segs=2)
+_grille_bg = box(0.92, 0.06, 0.56, at=(0.0, 2.89, 1.26))
+_grille_bars = [
+    box(0.035, 0.04, 0.52, at=(-0.36 + i * 0.09, 2.91, 1.26))
+    for i in range(9)
+]
+_cab_lower = box(1.94, 0.96, 0.78, at=(0.0, 1.18, 1.26)) | bevel(sharp, 0.03, segs=1)
+_cab_upper = box(1.88, 0.88, 0.72, at=(0.0, 1.14, 1.98)) | bevel(top_rim, 0.05, segs=2)
+_cab_roof = box(1.94, 0.96, 0.12, at=(0.0, 1.16, 2.36)) | bevel(top_rim, 0.04, segs=2)
+_hl_housing_l = cyl(0.11, 0.18, segs=16, axis=y, at=(-0.66, 2.74, 1.24))
+_hl_housing_r = cyl(0.11, 0.18, segs=16, axis=y, at=(0.66, 2.74, 1.24))
+_mirror_arm_l = box(0.22, 0.03, 0.03, at=(-1.04, 1.48, 1.92))
+_mirror_arm_r = box(0.22, 0.03, 0.03, at=(1.04, 1.48, 1.92))
+_mirror_l = box(0.04, 0.10, 0.18, at=(-1.14, 1.48, 1.98))
+_mirror_r = box(0.04, 0.10, 0.18, at=(1.14, 1.48, 1.98))
+cab_body = (
+    _hood | add(_grille_bg) | add(_grille_bars)
+    | add(_cab_lower) | add(_cab_upper) | add(_cab_roof)
+    | add(_hl_housing_l) | add(_hl_housing_r)
+    | add(_mirror_arm_l) | add(_mirror_arm_r) | add(_mirror_l) | add(_mirror_r)
+    | mat("olive_drab", color=olive_col, metallic=0.22, roughness=0.64)
+)
+
+# Cab glass (split windshield + side windows)
+_ws_l = box(0.76, 0.04, 0.44, at=(-0.42, 1.59, 1.98))
+_ws_r = box(0.76, 0.04, 0.44, at=(0.42, 1.59, 1.98))
+_sw_l = box(0.04, 0.60, 0.42, at=(-0.95, 1.15, 1.98))
+_sw_r = box(0.04, 0.60, 0.42, at=(0.95, 1.15, 1.98))
+cab_glass = _ws_l | add(_ws_r) | add(_sw_l) | add(_sw_r) | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+
+# Headlight lenses and taillights
+_hl_l = cyl(0.092, 0.03, segs=16, axis=y, at=(-0.66, 2.83, 1.24))
+_hl_r = cyl(0.092, 0.03, segs=16, axis=y, at=(0.66, 2.83, 1.24))
+headlights = _hl_l | add(_hl_r) | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.12)
+
+_tl_l = cyl(0.055, 0.04, segs=12, axis=y, at=(-0.82, -3.12, 0.80))
+_tl_r = cyl(0.055, 0.04, segs=12, axis=y, at=(0.82, -3.12, 0.80))
+taillights = _tl_l | add(_tl_r) | mat("taillight_red", color=red_col, metallic=0.15, roughness=0.25)
+
+# Workshop box body (enclosed rear van, y = -3.00 .. 0.62)
+_box_main = box(2.22, 3.62, 1.96, at=(0.0, -1.19, 1.96)) | bevel(sharp, 0.035, segs=1)
+_box_roof = box(2.26, 3.66, 0.12, at=(0.0, -1.19, 2.98)) | bevel(top_rim, 0.04, segs=2)
+_ribs_l = [
+    box(0.04, 0.07, 1.88, at=(-1.12, -2.75 + i * 0.62, 1.96))
+    for i in range(6)
+]
+_ribs_r = [
+    box(0.04, 0.07, 1.88, at=(1.12, -2.75 + i * 0.62, 1.96))
+    for i in range(6)
+]
+_side_locker_l = box(0.14, 1.10, 0.42, at=(-1.04, -0.35, 0.72)) | bevel(sharp, 0.02, segs=1)
+_side_locker_r = box(0.14, 1.10, 0.42, at=(1.04, -0.35, 0.72)) | bevel(sharp, 0.02, segs=1)
+_win_frame_l1 = box(0.05, 0.66, 0.48, at=(-1.12, -0.35, 2.18))
+_win_frame_l2 = box(0.05, 0.66, 0.48, at=(-1.12, -2.05, 2.18))
+_win_frame_r1 = box(0.05, 0.66, 0.48, at=(1.12, -0.35, 2.18))
+_win_frame_r2 = box(0.05, 0.66, 0.48, at=(1.12, -2.05, 2.18))
+# Roof skylight vent box & stove flue
+_skylight_base = box(0.92, 1.15, 0.16, at=(0.0, -1.05, 3.10)) | bevel(top_rim, 0.02, segs=1)
+_vent_pipe = cyl(0.055, 0.34, segs=12, z0=3.02, at=(0.68, -2.35, 0.0))
+_vent_cap = cyl(0.10, 0.04, segs=14, z0=3.35, at=(0.68, -2.35, 0.0))
+# Roof edge rails
+_rrail_l = box(0.05, 3.40, 0.06, at=(-1.02, -1.19, 3.08))
+_rrail_r = box(0.05, 3.40, 0.06, at=(1.02, -1.19, 3.08))
+# Rear corner frame pillars
+_rear_frame_l = box(0.10, 0.08, 1.94, at=(-1.06, -3.00, 1.96))
+_rear_frame_r = box(0.10, 0.08, 1.94, at=(1.06, -3.00, 1.96))
+_rear_frame_t = box(2.22, 0.08, 0.12, at=(0.0, -3.00, 2.88))
+
+workshop_box = (
+    _box_main | add(_box_roof) | add(_ribs_l) | add(_ribs_r)
+    | add(_side_locker_l) | add(_side_locker_r)
+    | add(_win_frame_l1) | add(_win_frame_l2) | add(_win_frame_r1) | add(_win_frame_r2)
+    | add(_skylight_base) | add(_vent_pipe) | add(_vent_cap)
+    | add(_rrail_l) | add(_rrail_r)
+    | add(_rear_frame_l) | add(_rear_frame_r) | add(_rear_frame_t)
+    | mat("olive_drab", color=olive_col, metallic=0.20, roughness=0.66)
+)
+
+# Workshop side windows & skylight glass
+_bw_l1 = box(0.03, 0.54, 0.36, at=(-1.14, -0.35, 2.18))
+_bw_l2 = box(0.03, 0.54, 0.36, at=(-1.14, -2.05, 2.18))
+_bw_r1 = box(0.03, 0.54, 0.36, at=(1.14, -0.35, 2.18))
+_bw_r2 = box(0.03, 0.54, 0.36, at=(1.14, -2.05, 2.18))
+_sky_glass = box(0.76, 0.96, 0.04, at=(0.0, -1.05, 3.19))
+box_glass = _bw_l1 | add(_bw_l2) | add(_bw_r1) | add(_bw_r2) | add(_sky_glass) | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+
+# Spare tire mounted on left flank behind cab
+_sp_tire = cyl(0.42, 0.24, segs=24, axis=x, at=(-1.18, 0.28, 1.38))
+_sp_rim = cyl(0.22, 0.27, segs=16, axis=x, at=(-1.18, 0.28, 1.38))
+_sp_brk = box(0.18, 0.16, 0.30, at=(-1.08, 0.28, 1.38))
+spare_tire = _sp_tire | add(_sp_rim) | add(_sp_brk) | mat("rubber_tire", color=rubber_col, metallic=0.05, roughness=0.84)
+
+# Animated rear double doors (hinges at outer rear edges)
+_dl_panel = box(0.96, 0.07, 1.76, at=(0.48, 0.0, 0.0)) | bevel(sharp, 0.015, segs=1)
+_dl_win = box(0.38, 0.085, 0.34, at=(0.50, -0.005, 0.42))
+_dl_hinge1 = cyl(0.032, 0.12, segs=10, z0=0.52, at=(0.0, -0.04, 0.0))
+_dl_hinge2 = cyl(0.032, 0.12, segs=10, z0=-0.62, at=(0.0, -0.04, 0.0))
+_dl_handle = box(0.04, 0.07, 0.22, at=(0.86, -0.05, -0.06))
+door_hinge_l = (
+    _dl_panel | add(_dl_win) | add(_dl_hinge1) | add(_dl_hinge2) | add(_dl_handle)
+    | move(-0.98, -3.02, 1.92)
+    | mat("olive_drab_dark", color=olive_dark, metallic=0.22, roughness=0.64)
+)
+
+_dr_panel = box(0.96, 0.07, 1.76, at=(-0.48, 0.0, 0.0)) | bevel(sharp, 0.015, segs=1)
+_dr_win = box(0.38, 0.085, 0.34, at=(-0.50, -0.005, 0.42))
+_dr_hinge1 = cyl(0.032, 0.12, segs=10, z0=0.52, at=(0.0, -0.04, 0.0))
+_dr_hinge2 = cyl(0.032, 0.12, segs=10, z0=-0.62, at=(0.0, -0.04, 0.0))
+_dr_handle = box(0.04, 0.07, 0.22, at=(-0.86, -0.05, -0.06))
+door_hinge_r = (
+    _dr_panel | add(_dr_win) | add(_dr_hinge1) | add(_dr_hinge2) | add(_dr_handle)
+    | move(0.98, -3.02, 1.92)
+    | mat("olive_drab_dark", color=olive_dark, metallic=0.22, roughness=0.64)
+)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"

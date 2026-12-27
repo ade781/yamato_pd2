@@ -1,0 +1,50 @@
+# ==============================================================================
+# Staggered Stack of 5 Heavy Military Rubber Tires (tire_stack_rubber)
+# ~1.02m wide x 1.00m deep x 1.35m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rubber(g)   = g | mat("tire_rubber",     color=(0.11, 0.11, 0.12), metallic=0.02, roughness=0.92)
+def m_sidewall(g) = g | mat("tire_sidewall",   color=(0.15, 0.15, 0.16), metallic=0.04, roughness=0.86)
+def m_rim(g)      = g | mat("bead_rim_dark",   color=(0.20, 0.22, 0.21), metallic=0.35, roughness=0.68)
+
+# Heavy military tire lying flat: r_maj=0.31, r_min=0.135 -> height = 0.27m, outer radius = 0.445m
+def _one_tire_body(segs=28) = (
+    torus(0.31, 0.135, segs=segs, rings=16)
+    | add([
+        box(0.055, 0.042, 0.185) | move(0.432, 0.0, 0.0) | rot(0, 0, i * 20.0)
+        for i in range(18)
+    ])
+    | m_rubber()
+)
+
+def _one_tire_side(segs=28) = (
+    torus(0.285, 0.032, segs=segs, rings=10) | move(0.0, 0.0, 0.103)
+    | add(torus(0.285, 0.032, segs=segs, rings=10) | move(0.0, 0.0, -0.103))
+    | m_sidewall()
+)
+
+def _one_bead_rim() = (
+    torus(0.188, 0.020, segs=24, rings=10) | move(0.0, 0.0, 0.095)
+    | add(torus(0.188, 0.020, segs=24, rings=10) | move(0.0, 0.0, -0.095))
+    | m_rim()
+)
+
+def place_tire(x, y, z, rz) = (
+    _one_tire_body()
+    | add(_one_tire_side())
+    | add(_one_bead_rim())
+    | rot(0, 0, rz)
+    | move(x, y, z)
+)
+
+# Bottom tire centered cleanly on z = 0.0 (center z = 0.135)
+tire_1 = place_tire( 0.00,  0.00, 0.135,  0.0)
+tire_2 = place_tire( 0.06, -0.04, 0.405, 17.0)
+tire_3 = place_tire(-0.04,  0.06, 0.675, -14.0)
+tire_4 = place_tire( 0.05,  0.03, 0.945, 31.0)
+tire_5 = place_tire(-0.03, -0.03, 1.215, 11.0)
+
+assert grounded(tire_1, z=0.0), "bottom tire must rest cleanly at z=0.0"

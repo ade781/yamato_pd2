@@ -1,0 +1,113 @@
+# ==============================================================================
+# Motor-Pool 6-Tire Spare Wheel Rack (spare_wheel_rack_6)
+# ~2.56m wide x 0.88m deep x 1.06m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rubber(g)  = g | mat("tire_rubber",      color=(0.11, 0.11, 0.12), metallic=0.02, roughness=0.92)
+def m_steel(g)   = g | mat("rack_steel",       color=(0.24, 0.27, 0.25), metallic=0.68, roughness=0.52)
+def m_rim(g)     = g | mat("wheel_olive_rim",  color=(0.30, 0.34, 0.24), metallic=0.46, roughness=0.58)
+def m_bolt(g)    = g | mat("lug_steel",        color=(0.56, 0.58, 0.60), metallic=0.82, roughness=0.34)
+def m_plate(g)   = g | mat("stencil_plate",    color=(0.78, 0.62, 0.22), metallic=0.14, roughness=0.60)
+
+# Helper: single heavy military truck tire standing upright (axle along X)
+# r_maj=0.305, r_min=0.135 -> outer radius = 0.44m, width = 0.27m
+# Build torus + tread lugs in XY plane (axis Z), THEN rotate upright around Y.
+def make_tire(cx) = (
+    torus(0.305, 0.135, segs=26, rings=14)
+    | add([
+        box(0.038, 0.048, 0.19) | move(0.432, 0.0, 0.0) | rot(0, 0, i * 22.5)
+        for i in range(16)
+    ])
+    | rot(0, 90, 0)
+    | move(cx, 0.0, 0.62)
+    | m_rubber()
+)
+
+def make_rim(cx) = (
+    cyl(0.22, 0.16, segs=20, z0=-0.08)
+    | add(torus(0.215, 0.022, segs=20, rings=10) | move(0.0, 0.0, 0.075))
+    | add(torus(0.215, 0.022, segs=20, rings=10) | move(0.0, 0.0, -0.075))
+    | add(cyl(0.082, 0.24, segs=14, z0=-0.12))
+    | rot(0, 90, 0)
+    | move(cx, 0.0, 0.62)
+    | m_rim()
+)
+
+def make_lugs(cx) = (
+    add([
+        cyl(0.015, 0.22, segs=8, z0=-0.11, at=(0.125 * cos(i * pi / 3.0), 0.125 * sin(i * pi / 3.0), 0.0))
+        for i in range(6)
+    ])
+    | rot(0, 90, 0)
+    | move(cx, 0.0, 0.62)
+    | m_bolt()
+)
+
+# 1. Steel Rack Frame (grounded z=0.0 via 6 bolted foot plates)
+_foot_coords = [(-1.20, -0.32), (-1.20, 0.32), (0.0, -0.32), (0.0, 0.32), (1.20, -0.32), (1.20, 0.32)]
+_feet = [box(0.14, 0.14, 0.03, at=(fx, fy, 0.015)) for fx, fy in _foot_coords]
+
+# Corner uprights & center support posts
+_corner_posts = [
+    box(0.065, 0.065, 0.96, at=(sx * 1.20, sy * 0.32, 0.51))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_center_posts = [
+    box(0.055, 0.055, 0.26, at=(0.0, sy * 0.32, 0.16))
+    for sy in [-1, 1]
+]
+
+# Longitudinal tire cradle rails (y = ±0.22, top surface at z = 0.24 so tires nestle cleanly)
+_cradle_f = box(2.46, 0.065, 0.065, at=(0.0,  0.22, 0.208))
+_cradle_b = box(2.46, 0.065, 0.065, at=(0.0, -0.22, 0.208))
+
+# End crossbars & diagonal braces
+_end_cross_low  = [box(0.065, 0.70, 0.060, at=(sx * 1.20, 0.0, 0.208)) for sx in [-1, 1]]
+_end_cross_high = [box(0.065, 0.70, 0.060, at=(sx * 1.20, 0.0, 0.96))  for sx in [-1, 1]]
+_mid_cross_low  = box(0.055, 0.70, 0.055, at=(0.0, 0.0, 0.208))
+_end_diags = [
+    box(0.045, 0.88, 0.045) | rot(47, 0, 0) | move(sx * 1.20, 0.0, 0.58)
+    for sx in [-1, 1]
+]
+
+# Rear & front upper retention bars
+_rear_bar  = box(2.46, 0.055, 0.055, at=(0.0, -0.32, 0.84))
+_front_bar = box(2.46, 0.045, 0.045, at=(0.0,  0.32, 0.44))
+_top_rear  = box(2.46, 0.050, 0.050, at=(0.0, -0.32, 0.96))
+
+# Small vertical gussets at cradle joints
+_gussets = [
+    box(0.045, 0.14, 0.12, at=(sx * 1.20, sy * 0.24, 0.18))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+_tag_plate = box(0.018, 0.26, 0.14, at=(1.24, 0.0, 0.82)) | m_plate()
+
+rack_frame = (
+    add(_feet)
+    | add(_corner_posts)
+    | add(_center_posts)
+    | add(_cradle_f)
+    | add(_cradle_b)
+    | add(_end_cross_low)
+    | add(_end_cross_high)
+    | add(_mid_cross_low)
+    | add(_end_diags)
+    | add(_rear_bar)
+    | add(_front_bar)
+    | add(_top_rear)
+    | add(_gussets)
+    | m_steel()
+    | add(_tag_plate)
+)
+
+# 2. Six Upright Military Truck Tires + Steel Rims + Lug Nuts
+_xs = [-0.875, -0.525, -0.175, 0.175, 0.525, 0.875]
+tires_rubber = add([make_tire(x) for x in _xs])
+wheel_rims   = add([make_rim(x) for x in _xs])
+wheel_lugs   = add([make_lugs(x) for x in _xs])
+
+assert grounded(rack_frame, z=0.0), "spare wheel rack frame must rest at z=0.0"

@@ -1,0 +1,186 @@
+# Airfield Engineering Dump Truck (6x6)
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr, wheel_rl2, wheel_rr2
+
+olive_col   = (0.31, 0.33, 0.22)
+bed_col     = (0.26, 0.28, 0.20)
+steel_col   = (0.17, 0.19, 0.20)
+chrome_col  = (0.76, 0.78, 0.80)
+rubber_col  = (0.10, 0.10, 0.10)
+rim_col     = (0.25, 0.27, 0.19)
+glass_col   = (0.10, 0.15, 0.19)
+light_col   = (0.90, 0.86, 0.68)
+red_col     = (0.64, 0.12, 0.10)
+
+_wr = 0.50
+_ww = 0.28
+
+_t_fl = cyl(_wr, _ww, segs=28, axis=x)
+_r_fl = cyl(_wr * 0.55, _ww + 0.03, segs=20, axis=x)
+_h_fl = cyl(_wr * 0.22, _ww + 0.08, segs=12, axis=x)
+wheel_fl = _t_fl | add(_r_fl) | add(_h_fl) | move(-0.95, 2.15, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_fr = cyl(_wr, _ww, segs=28, axis=x)
+_r_fr = cyl(_wr * 0.55, _ww + 0.03, segs=20, axis=x)
+_h_fr = cyl(_wr * 0.22, _ww + 0.08, segs=12, axis=x)
+wheel_fr = _t_fr | add(_r_fr) | add(_h_fr) | move(0.95, 2.15, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rl = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rl = cyl(_wr * 0.55, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rl = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rl = _t_rl | add(_r_rl) | add(_h_rl) | move(-0.92, -1.05, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rr = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rr = cyl(_wr * 0.55, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rr = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rr = _t_rr | add(_r_rr) | add(_h_rr) | move(0.92, -1.05, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rl2 = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rl2 = cyl(_wr * 0.55, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rl2 = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rl2 = _t_rl2 | add(_r_rl2) | add(_h_rl2) | move(-0.92, -2.18, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_t_rr2 = cyl(_wr, _ww * 1.45, segs=28, axis=x)
+_r_rr2 = cyl(_wr * 0.55, _ww * 1.45 + 0.03, segs=20, axis=x)
+_h_rr2 = cyl(_wr * 0.23, _ww * 1.45 + 0.08, segs=12, axis=x)
+wheel_rr2 = _t_rr2 | add(_r_rr2) | add(_h_rr2) | move(0.92, -2.18, _wr) | mat("rubber_tire", color=rubber_col, metallic=0.04, roughness=0.86)
+
+_rims = [
+    cyl(_wr * 0.50, _ww + 0.04, segs=16, axis=x, at=(-0.95, 2.15, _wr)),
+    cyl(_wr * 0.50, _ww + 0.04, segs=16, axis=x, at=(0.95, 2.15, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(-0.92, -1.05, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(0.92, -1.05, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(-0.92, -2.18, _wr)),
+    cyl(_wr * 0.50, _ww * 1.45 + 0.04, segs=16, axis=x, at=(0.92, -2.18, _wr)),
+]
+wheel_rims = _rims[0] | add(_rims[1:]) | mat("olive_drab", color=rim_col, metallic=0.25, roughness=0.58)
+
+# Chassis rails, tandem axles, heavy front bumper
+_rail_l = box(0.16, 6.00, 0.24, at=(-0.44, 0.0, 0.84))
+_rail_r = box(0.16, 6.00, 0.24, at=(0.44, 0.0, 0.84))
+_cross1 = box(1.06, 0.18, 0.20, at=(0.0, 2.86, 0.84))
+_cross2 = box(1.06, 0.18, 0.20, at=(0.0, 0.65, 0.84))
+_cross3 = box(1.06, 0.20, 0.22, at=(0.0, -2.86, 0.84))
+_axle_f = cyl(0.07, 1.90, segs=12, axis=x, at=(0.0, 2.15, _wr))
+_axle_r1 = cyl(0.085, 1.84, segs=12, axis=x, at=(0.0, -1.05, _wr))
+_axle_r2 = cyl(0.085, 1.84, segs=12, axis=x, at=(0.0, -2.18, _wr))
+_diff_r1 = sphere(0.17, segs=14, rings=10) | move(0.0, -1.05, _wr)
+_diff_r2 = sphere(0.17, segs=14, rings=10) | move(0.0, -2.18, _wr)
+_bogie_l = box(0.14, 1.38, 0.14, at=(-0.60, -1.62, 0.64))
+_bogie_r = box(0.14, 1.38, 0.14, at=(0.60, -1.62, 0.64))
+_bumper_f = box(2.22, 0.20, 0.28, at=(0.0, 3.12, 0.84)) | bevel(sharp, 0.03, segs=1)
+_brush_l = box(0.06, 0.08, 0.56, at=(-0.56, 3.14, 1.18))
+_brush_r = box(0.06, 0.08, 0.56, at=(0.56, 3.14, 1.18))
+_brush_t = box(1.20, 0.06, 0.06, at=(0.0, 3.14, 1.44))
+_tow_l = box(0.08, 0.14, 0.10, at=(-0.68, 3.24, 0.84))
+_tow_r = box(0.08, 0.14, 0.10, at=(0.68, 3.24, 0.84))
+_fuel_tank = cyl(0.21, 0.82, segs=16, axis=y, at=(0.76, 0.18, 0.76))
+_step_l = box(0.32, 0.86, 0.05, at=(-0.94, 1.24, 0.60))
+_step_r = box(0.32, 0.86, 0.05, at=(0.94, 1.24, 0.60))
+_fender_fl = box(0.48, 1.00, 0.10, at=(-0.90, 2.15, 1.12)) | bevel(sharp, 0.03, segs=1)
+_fender_fr = box(0.48, 1.00, 0.10, at=(0.90, 2.15, 1.12)) | bevel(sharp, 0.03, segs=1)
+_fender_fl_f = box(0.48, 0.10, 0.38, at=(-0.90, 2.64, 0.94))
+_fender_fr_f = box(0.48, 0.10, 0.38, at=(0.90, 2.64, 0.94))
+_fender_fl_b = box(0.48, 0.10, 0.44, at=(-0.90, 1.66, 0.88))
+_fender_fr_b = box(0.48, 0.10, 0.44, at=(0.90, 1.66, 0.88))
+_mud_rl = box(0.56, 2.26, 0.08, at=(-0.92, -1.62, 1.08))
+_mud_rr = box(0.56, 2.26, 0.08, at=(0.92, -1.62, 1.08))
+_hinge_l = box(0.14, 0.24, 0.20, at=(-0.48, -2.86, 1.02))
+_hinge_r = box(0.14, 0.24, 0.20, at=(0.48, -2.86, 1.02))
+chassis = (
+    _rail_l | add(_rail_r) | add(_cross1) | add(_cross2) | add(_cross3)
+    | add(_axle_f) | add(_axle_r1) | add(_axle_r2) | add(_diff_r1) | add(_diff_r2)
+    | add(_bogie_l) | add(_bogie_r)
+    | add(_bumper_f) | add(_brush_l) | add(_brush_r) | add(_brush_t)
+    | add(_tow_l) | add(_tow_r) | add(_fuel_tank) | add(_step_l) | add(_step_r)
+    | add(_fender_fl) | add(_fender_fr) | add(_fender_fl_f) | add(_fender_fr_f)
+    | add(_fender_fl_b) | add(_fender_fr_b) | add(_mud_rl) | add(_mud_rr)
+    | add(_hinge_l) | add(_hinge_r)
+    | mat("forged_anchor_iron", color=steel_col, metallic=0.64, roughness=0.56)
+)
+
+# Cab and hood
+_hood = box(1.26, 1.26, 0.74, at=(0.0, 2.38, 1.32)) | bevel(top_rim, 0.06, segs=2)
+_grille_bg = box(0.94, 0.06, 0.58, at=(0.0, 3.02, 1.32))
+_grille_bars = [
+    box(0.036, 0.04, 0.54, at=(-0.36 + i * 0.09, 3.04, 1.32))
+    for i in range(9)
+]
+_cab_lower = box(1.96, 0.96, 0.78, at=(0.0, 1.28, 1.32)) | bevel(sharp, 0.03, segs=1)
+_cab_upper = box(1.90, 0.88, 0.70, at=(0.0, 1.24, 2.02)) | bevel(top_rim, 0.05, segs=2)
+_cab_roof = box(1.96, 0.96, 0.12, at=(0.0, 1.26, 2.40)) | bevel(top_rim, 0.04, segs=2)
+_hl_h_l = cyl(0.11, 0.18, segs=16, axis=y, at=(-0.68, 2.86, 1.30))
+_hl_h_r = cyl(0.11, 0.18, segs=16, axis=y, at=(0.68, 2.86, 1.30))
+_mir_arm_l = box(0.22, 0.03, 0.03, at=(-1.05, 1.58, 1.96))
+_mir_arm_r = box(0.22, 0.03, 0.03, at=(1.05, 1.58, 1.96))
+_mir_l = box(0.04, 0.10, 0.18, at=(-1.15, 1.58, 2.02))
+_mir_r = box(0.04, 0.10, 0.18, at=(1.15, 1.58, 2.02))
+cab_body = (
+    _hood | add(_grille_bg) | add(_grille_bars)
+    | add(_cab_lower) | add(_cab_upper) | add(_cab_roof)
+    | add(_hl_h_l) | add(_hl_h_r)
+    | add(_mir_arm_l) | add(_mir_arm_r) | add(_mir_l) | add(_mir_r)
+    | mat("olive_drab", color=olive_col, metallic=0.22, roughness=0.64)
+)
+
+_ws_l = box(0.76, 0.04, 0.44, at=(-0.42, 1.69, 2.02))
+_ws_r = box(0.76, 0.04, 0.44, at=(0.42, 1.69, 2.02))
+_sw_l = box(0.04, 0.60, 0.42, at=(-0.96, 1.25, 2.02))
+_sw_r = box(0.04, 0.60, 0.42, at=(0.96, 1.25, 2.02))
+cab_glass = _ws_l | add(_ws_r) | add(_sw_l) | add(_sw_r) | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+
+_hl_l = cyl(0.092, 0.03, segs=16, axis=y, at=(-0.68, 2.95, 1.30))
+_hl_r = cyl(0.092, 0.03, segs=16, axis=y, at=(0.68, 2.95, 1.30))
+headlights = _hl_l | add(_hl_r) | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.12)
+
+_tl_l = cyl(0.055, 0.04, segs=12, axis=y, at=(-0.78, -2.98, 0.84))
+_tl_r = cyl(0.055, 0.04, segs=12, axis=y, at=(0.78, -2.98, 0.84))
+taillights = _tl_l | add(_tl_r) | mat("taillight_red", color=red_col, metallic=0.15, roughness=0.25)
+
+# Angled ribbed steel dump bed (built relative to rear pivot, rotated +16 deg around X at origin)
+_bed_floor = box(2.24, 3.56, 0.16, at=(0.0, 1.78, 0.08))
+_bed_subl  = box(0.14, 3.44, 0.16, at=(-0.48, 1.78, -0.06))
+_bed_subr  = box(0.14, 3.44, 0.16, at=(0.48, 1.78, -0.06))
+_side_l    = box(0.10, 3.56, 0.94, at=(-1.07, 1.78, 0.59)) | bevel(top_rim, 0.02, segs=1)
+_side_r    = box(0.10, 3.56, 0.94, at=(1.07, 1.78, 0.59)) | bevel(top_rim, 0.02, segs=1)
+_front_wall = box(2.24, 0.10, 1.06, at=(0.0, 3.51, 0.65))
+_canopy    = box(2.24, 0.52, 0.08, at=(0.0, 3.74, 1.18)) | bevel(sharp, 0.015, segs=1)
+_tailgate  = box(2.14, 0.10, 0.92, at=(0.0, 0.05, 0.58))
+_ribs_l = [
+    box(0.06, 0.10, 0.92, at=(-1.14, 0.34 + i * 0.62, 0.59))
+    for i in range(6)
+]
+_ribs_r = [
+    box(0.06, 0.10, 0.92, at=(1.14, 0.34 + i * 0.62, 0.59))
+    for i in range(6)
+]
+_ribs_tg = [
+    box(0.10, 0.05, 0.88, at=(-0.80 + i * 0.40, -0.02, 0.58))
+    for i in range(5)
+]
+dump_bed = (
+    _bed_floor | add(_bed_subl) | add(_bed_subr)
+    | add(_side_l) | add(_side_r) | add(_front_wall) | add(_canopy) | add(_tailgate)
+    | add(_ribs_l) | add(_ribs_r) | add(_ribs_tg)
+    | rot(16, 0, 0)
+    | move(0.0, -2.86, 1.12)
+    | mat("olive_drab_dark", color=bed_col, metallic=0.30, roughness=0.60)
+)
+
+# Telescoping hydraulic lift ram beneath the tipped bed
+_ram_base = cyl(0.11, 0.36, segs=16, z0=0.0)
+_ram_mid  = cyl(0.08, 0.28, segs=16, z0=0.30)
+_ram_top  = cyl(0.055, 0.24, segs=16, z0=0.54)
+hydraulic_ram = (
+    _ram_base | add(_ram_mid) | add(_ram_top)
+    | rot(-10, 0, 0)
+    | move(0.0, -0.58, 0.86)
+    | mat("chrome_steel", color=chrome_col, metallic=0.88, roughness=0.22)
+)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"
+assert grounded(wheel_rl2, z=0.0), "wheel_rl2 must touch z=0.0"
+assert grounded(wheel_rr2, z=0.0), "wheel_rr2 must touch z=0.0"

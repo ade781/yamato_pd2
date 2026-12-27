@@ -1,0 +1,127 @@
+# ==============================================================================
+# WWII Airfield Clearing Bulldozer (bulldozer_airfield_clear)
+# ~4.7m L (incl. blade) x 2.95m blade W x 2.52m H | Z-up, +Y forward, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)   = g | mat("olive_drab",    color=(0.31, 0.34, 0.23), metallic=0.18, roughness=0.68)
+def m_yellow(g)  = g | mat("dozer_ochre",   color=(0.56, 0.45, 0.19), metallic=0.22, roughness=0.62)
+def m_steel(g)   = g | mat("forged_iron",   color=(0.20, 0.21, 0.22), metallic=0.80, roughness=0.40)
+def m_blade(g)   = g | mat("blade_steel",   color=(0.34, 0.35, 0.34), metallic=0.72, roughness=0.44)
+def m_rubber(g)  = g | mat("track_rubber",  color=(0.11, 0.11, 0.11), metallic=0.06, roughness=0.88)
+def m_exhaust(g) = g | mat("soot_iron",     color=(0.14, 0.13, 0.13), metallic=0.65, roughness=0.72)
+def m_seat(g)    = g | mat("seat_leather",  color=(0.26, 0.18, 0.12), metallic=0.04, roughness=0.80)
+def m_glass(g)   = g | mat("headlamp_lens", color=(0.82, 0.80, 0.68), metallic=0.15, roughness=0.18)
+
+# 1. Twin heavy caterpillar track assemblies grounded cleanly at z=0.0
+def _track_frame(sx) = (
+    # Lower and upper track belts (distinct widths from sprocket/idler to avoid coplanar seams)
+    box(0.48, 2.36, 0.11, at=(sx * 0.84, -0.20, 0.055))
+    | add(box(0.48, 2.36, 0.11, at=(sx * 0.84, -0.20, 0.715)))
+    # Front idler & rear drive sprocket
+    | add(cyl(0.38, 0.44, segs=18, axis=x, at=(sx * 0.84,  0.98, 0.385)))
+    | add(cyl(0.38, 0.44, segs=18, axis=x, at=(sx * 0.84, -1.38, 0.385)))
+    # Inner track roller beam & 5 bottom road rollers
+    | add(box(0.28, 2.18, 0.32, at=(sx * 0.84, -0.20, 0.36)))
+    | add([cyl(0.14, 0.36, segs=12, axis=x, at=(sx * 0.84, -1.02 + k * 0.41, 0.20)) for k in range(5)])
+    # 2 top carrier rollers
+    | add([cyl(0.10, 0.36, segs=10, axis=x, at=(sx * 0.84, y, 0.62)) for y in [-0.72, 0.32]])
+    # Track grouser cleat bars
+    | add([box(0.51, 0.07, 0.04, at=(sx * 0.84, -1.24 + k * 0.26, 0.03)) for k in range(10)])
+    | add([box(0.51, 0.07, 0.04, at=(sx * 0.84, -1.24 + k * 0.26, 0.76)) for k in range(10)])
+    | m_rubber()
+)
+_track_hubs = [
+    cyl(0.16, 0.56, segs=12, axis=x, at=(sx * 0.84, y, 0.385))
+    for sx in [-1, 1] for y in [-1.38, 0.98]
+]
+tracks = _track_frame(-1) | add(_track_frame(1)) | add(_track_hubs | m_steel())
+
+# 2. Heavy undercarriage chassis & rear drawbar hitch
+_belly = box(1.18, 2.36, 0.44, at=(0.0, -0.20, 0.56)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_final_drive = cyl(0.32, 1.48, segs=14, axis=x, at=(0.0, -1.36, 0.42)) | m_steel()
+_drawbar = box(0.34, 0.42, 0.12, at=(0.0, -1.58, 0.46)) | m_steel()
+_draw_pin = cyl(0.05, 0.26, segs=10, z0=0.38, at=(0.0, -1.72, 0.0)) | m_steel()
+chassis = _belly | add(_final_drive) | add(_drawbar) | add(_draw_pin)
+
+# 3. Engine hood, radiator grille, side fenders & operator station
+_hood = box(1.06, 1.62, 0.86, at=(0.0, 0.32, 1.18)) | bevel(sharp, 0.05, segs=1) | m_olive()
+_rad_nose = box(1.12, 0.24, 0.94, at=(0.0, 1.12, 1.20)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_grille_slats = [
+    box(0.84, 0.06, 0.045, at=(0.0, 1.24, 0.86 + k * 0.10))
+    for k in range(7)
+]
+_fender_top = [
+    box(0.56, 1.24, 0.10, at=(sx * 0.86, -0.84, 0.96)) | bevel(sharp, 0.02, segs=1)
+    for sx in [-1, 1]
+]
+# Operator cab floor, rear fuel tank, bench seat & control levers
+_floor = box(1.36, 0.96, 0.10, at=(0.0, -0.86, 0.82)) | m_steel()
+_fuel_tank = box(1.26, 0.42, 0.56, at=(0.0, -1.46, 1.18)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_seat_base = box(1.08, 0.44, 0.28, at=(0.0, -1.04, 1.02)) | m_olive()
+_seat_cush = box(1.04, 0.42, 0.12, at=(0.0, -1.02, 1.22)) | bevel(sharp, 0.03, segs=1) | m_seat()
+_seat_back = box(1.04, 0.12, 0.44, at=(0.0, -1.24, 1.44)) | bevel(sharp, 0.03, segs=1) | m_seat()
+_levers = [
+    cyl(0.025, 0.62, segs=8) | rot(-16, 0, 0) | move(lx, -0.58, 1.16)
+    for lx in [-0.22, -0.06, 0.12, 0.30]
+]
+# Twin headlamps on front radiator cheeks
+_lamps = [
+    cyl(0.085, 0.16, segs=12, axis=y, at=(sx * 0.42, 1.20, 1.50))
+    for sx in [-1, 1]
+]
+_lenses = [
+    cyl(0.065, 0.04, segs=12, axis=y, at=(sx * 0.42, 1.29, 1.50))
+    for sx in [-1, 1]
+]
+body_hull = (
+    _hood | add(_rad_nose) | add(_grille_slats | m_steel())
+    | add(_fender_top | m_olive()) | add(_floor) | add(_fuel_tank)
+    | add(_seat_base) | add(_seat_cush) | add(_seat_back)
+    | add(_levers | m_steel()) | add(_lamps | m_steel()) | add(_lenses | m_glass())
+)
+
+# 4. Vertical exhaust stack, muffler & air cleaner on engine hood
+_ex_pipe = cyl(0.052, 0.92, segs=12, z0=1.54, at=(0.30, 0.46, 0.0)) | m_exhaust()
+_ex_muff = cyl(0.092, 0.36, segs=14, z0=1.74, at=(0.30, 0.46, 0.0)) | m_exhaust()
+_ex_tip  = cone(0.052, 0.072, 0.10, segs=12) | rot(-18, 0, 0) | move(0.30, 0.48, 2.46) | m_exhaust()
+_air_can = cyl(0.11, 0.36, segs=14, z0=1.54, at=(-0.28, 0.56, 0.0)) | m_steel()
+exhaust = _ex_pipe | add(_ex_muff) | add(_ex_tip) | add(_air_can)
+
+# 5. Open 4-post steel canopy roof protecting operator
+_post_fl = cyl(0.045, 1.48, segs=10, z0=0.96, at=(-0.64, -0.44, 0.0)) | m_steel()
+_post_fr = cyl(0.045, 1.48, segs=10, z0=0.96, at=( 0.64, -0.44, 0.0)) | m_steel()
+_post_rl = cyl(0.045, 1.48, segs=10, z0=0.96, at=(-0.64, -1.52, 0.0)) | m_steel()
+_post_rr = cyl(0.045, 1.48, segs=10, z0=0.96, at=( 0.64, -1.52, 0.0)) | m_steel()
+_roof = box(1.52, 1.38, 0.08, at=(0.0, -0.98, 2.46)) | bevel(sharp, 0.025, segs=1) | m_olive()
+canopy = _post_fl | add(_post_fr) | add(_post_rl) | add(_post_rr) | add(_roof)
+
+# 6. Wide curved steel dozer blade (+Y), push arms & front hydraulic lift cylinders
+_blade_mid = box(2.96, 0.14, 0.58, at=(0.0, 2.02, 0.48)) | bevel(sharp, 0.02, segs=1) | m_blade()
+_blade_top = box(2.96, 0.14, 0.36) | rot(-24, 0, 0) | move(0.0, 1.94, 0.90) | m_blade()
+_blade_low = box(2.96, 0.12, 0.28) | rot( 26, 0, 0) | move(0.0, 2.06, 0.14) | m_steel()
+# Curved side cheek plates
+_cheek_l = box(0.09, 0.42, 0.92, at=(-1.46, 1.88, 0.52)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_cheek_r = box(0.09, 0.42, 0.92, at=( 1.46, 1.88, 0.52)) | bevel(sharp, 0.02, segs=1) | m_olive()
+# Push arms connecting blade back to outer track frame trunnions
+_arm_l = box(0.14, 2.42, 0.18, at=(-1.12, 0.72, 0.38)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_arm_r = box(0.14, 2.42, 0.18, at=( 1.12, 0.72, 0.38)) | bevel(sharp, 0.02, segs=1) | m_olive()
+# Rear diagonal stabilizer struts & top lift A-frame yoke
+_brace_l = box(0.10, 0.96, 0.12) | rot(0, 0, -28) | move(-0.76, 1.56, 0.54) | m_steel()
+_brace_r = box(0.10, 0.96, 0.12) | rot(0, 0,  28) | move( 0.76, 1.56, 0.54) | m_steel()
+# Twin hydraulic lift cylinders flanking radiator nose (top pinned to nose at y~1.18,z~1.48; rod down to blade y~1.82,z~0.48)
+_cyl_l = cyl(0.068, 0.86, segs=12) | rot(32, 0, 0) | move(-0.62, 1.38, 1.18) | m_steel()
+_cyl_r = cyl(0.068, 0.86, segs=12) | rot(32, 0, 0) | move( 0.62, 1.38, 1.18) | m_steel()
+_rod_l = cyl(0.036, 0.62, segs=10) | rot(32, 0, 0) | move(-0.62, 1.68, 0.70) | m_blade()
+_rod_r = cyl(0.036, 0.62, segs=10) | rot(32, 0, 0) | move( 0.62, 1.68, 0.70) | m_blade()
+dozer_blade = (
+    _blade_mid | add(_blade_top) | add(_blade_low)
+    | add(_cheek_l) | add(_cheek_r)
+    | add(_arm_l) | add(_arm_r)
+    | add(_brace_l) | add(_brace_r)
+    | add(_cyl_l) | add(_cyl_r) | add(_rod_l) | add(_rod_r)
+)
+
+assert grounded(tracks, z=0.0), "Bulldozer tracks must rest at z=0.0"

@@ -1,0 +1,105 @@
+# ==============================================================================
+# IJA Type 97 Chi-Ha Medium Tank (tank_type97_chi_ha)
+# ~5.5m L x 2.33m W x 2.23m H | Z-up, +Y forward, grounded z=0.0
+# Separate live-articulated parts:
+#   - `yaw_pivot`  pivoted at (0.0, 0.16, 1.32)
+#   - `gun_barrel` pivoted at (0.0, 0.80, 1.62)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",      color=(0.31, 0.34, 0.21), metallic=0.18, roughness=0.72)
+def m_earth(g)  = g | mat("ija_earth",       color=(0.40, 0.32, 0.20), metallic=0.14, roughness=0.76)
+def m_dark(g)   = g | mat("track_iron",      color=(0.15, 0.14, 0.13), metallic=0.65, roughness=0.62)
+def m_gun(g)    = g | mat("aa_gunmetal",     color=(0.18, 0.20, 0.22), metallic=0.82, roughness=0.34)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.24, 0.25, 0.23), metallic=0.72, roughness=0.45)
+def m_rust(g)   = g | mat("exhaust_rust",    color=(0.38, 0.21, 0.13), metallic=0.35, roughness=0.82)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.12, 0.16, 0.18), metallic=0.20, roughness=0.15)
+def m_brass(g)  = g | mat("naval_brass",     color=(0.76, 0.58, 0.22), metallic=0.84, roughness=0.28)
+
+# 1. Longer Chi-Ha lower hull, stepped glacis & rear engine deck
+_tub = box(1.38, 4.68, 0.60, at=(0.0, 0.0, 0.62)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_nose_low = box(1.38, 0.62, 0.40) | bevel(sharp, 0.03, segs=1) | rot(30, 0, 0) | move(0.0, 2.40, 0.54) | m_olive()
+_glacis = box(1.42, 0.94, 0.34) | bevel(sharp, 0.03, segs=1) | rot(-24, 0, 0) | move(0.0, 2.02, 0.94) | m_olive()
+_upper_hull = box(1.52, 2.92, 0.46, at=(0.0, 0.22, 1.12)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_engine_deck = box(1.46, 1.56, 0.38, at=(0.0, -1.62, 1.06)) | bevel(sharp, 0.04, segs=1) | m_earth()
+_rear_slope = box(1.40, 0.56, 0.36) | bevel(sharp, 0.03, segs=1) | rot(32, 0, 0) | move(0.0, -2.36, 0.80) | m_olive()
+
+# Driver visor & hull bow MG
+_driver_box = box(0.56, 0.44, 0.28, at=(0.36, 1.66, 1.24)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_driver_slit = box(0.32, 0.08, 0.07, at=(0.36, 1.89, 1.24)) | m_glass()
+_hull_mg_ball = sphere(0.115, segs=10, rings=7) | move(-0.38, 1.72, 1.16) | m_steel()
+_hull_mg_brl = cyl(0.024, 0.46, segs=10, axis=y, at=(-0.38, 1.96, 1.16)) | m_gun()
+
+# Wide fenders & twin exhaust mufflers
+_fender_l = box(0.46, 5.10, 0.08, at=(-0.92, 0.0, 0.84)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fender_r = box(0.46, 5.10, 0.08, at=( 0.92, 0.0, 0.84)) | bevel(sharp, 0.02, segs=1) | m_olive()
+_fender_fl = box(0.46, 0.46, 0.07) | rot(32, 0, 0) | move(-0.92, 2.60, 0.72) | m_olive()
+_fender_fr = box(0.46, 0.46, 0.07) | rot(32, 0, 0) | move( 0.92, 2.60, 0.72) | m_olive()
+_fender_rl = box(0.46, 0.42, 0.07) | rot(-30, 0, 0) | move(-0.92, -2.56, 0.72) | m_olive()
+_fender_rr = box(0.46, 0.42, 0.07) | rot(-30, 0, 0) | move( 0.92, -2.56, 0.72) | m_olive()
+
+_exhaust_l = box(0.24, 1.48, 0.18, at=(-0.92, -1.10, 0.97)) | bevel(sharp, 0.03, segs=1) | m_rust()
+_exhaust_r = box(0.24, 1.48, 0.18, at=( 0.92, -1.10, 0.97)) | bevel(sharp, 0.03, segs=1) | m_rust()
+_grille_l = box(0.48, 0.78, 0.06, at=(-0.34, -1.60, 1.27)) | m_dark()
+_grille_r = box(0.48, 0.78, 0.06, at=( 0.34, -1.60, 1.27)) | m_dark()
+_headlight = cyl(0.085, 0.14, segs=12, axis=y, at=(0.56, 2.38, 0.94)) | m_steel()
+_hl_lens = cyl(0.07, 0.03, segs=12, axis=y, at=(0.56, 2.46, 0.94)) | m_brass()
+
+hull = (
+    _tub | add(_nose_low) | add(_glacis) | add(_upper_hull) | add(_engine_deck) | add(_rear_slope)
+    | add(_driver_box) | add(_driver_slit) | add(_hull_mg_ball) | add(_hull_mg_brl)
+    | add(_fender_l) | add(_fender_r) | add(_fender_fl) | add(_fender_fr) | add(_fender_rl) | add(_fender_rr)
+    | add(_exhaust_l) | add(_exhaust_r) | add(_grille_l) | add(_grille_r)
+    | add(_headlight) | add(_hl_lens)
+)
+
+# 2. Left & right 6-wheel Chi-Ha tracks (grounded cleanly at z = 0.0!)
+def _track_side(sx) = (
+    box(0.36, 4.18, 0.10, at=(sx * 0.92, 0.0, 0.05))
+    | add(box(0.36, 4.32, 0.09, at=(sx * 0.92, 0.0, 0.68)))
+    | add(box(0.36, 0.76, 0.10) | rot(46, 0, 0) | move(sx * 0.92, 2.28, 0.31))
+    | add(box(0.36, 0.68, 0.10) | rot(-48, 0, 0) | move(sx * 0.92, -2.24, 0.30))
+    # 6 road wheels (r=0.25, centered at z=0.33)
+    | add([cyl(0.25, 0.26, segs=16, axis=x, at=(sx * 0.92, y, 0.33)) for y in [-1.68, -1.01, -0.34, 0.34, 1.01, 1.68]])
+    # Suspension coil spring tubes
+    | add([cyl(0.08, 0.72, segs=10, axis="y", at=(sx * 0.72, py, 0.48)) for py in [-1.34, 0.0, 1.34]])
+    # Front drive sprocket & rear idler
+    | add(cyl(0.27, 0.28, segs=16, axis=x, at=(sx * 0.92, 2.38, 0.49)))
+    | add(cyl(0.24, 0.26, segs=14, axis=x, at=(sx * 0.92, -2.34, 0.46)))
+    # 3 upper return rollers
+    | add([cyl(0.09, 0.24, segs=10, axis=x, at=(sx * 0.92, y, 0.60)) for y in [-1.15, 0.0, 1.15]])
+    | m_dark()
+)
+tracks = _track_side(-1) | add(_track_side(1))
+
+# 3. SEPARATE ROTATING PART `yaw_pivot` (offset Chi-Ha turret + handrail antenna) pivoted at (0.0, 0.16, 1.32)
+_t_ring = cyl(0.72, 0.10, segs=22, z0=1.32, at=(0.0, 0.16, 0.0)) | m_dark()
+_t_body = cone(0.76, 0.64, 0.56, segs=20) | move(0.0, 0.16, 1.68) | m_olive()
+_t_bustle = box(0.78, 0.52, 0.44, at=(0.0, -0.44, 1.66)) | bevel(sharp, 0.04, segs=1) | m_earth()
+_t_cupola = cyl(0.29, 0.20, segs=16, z0=1.94, at=(0.14, 0.08, 0.0)) | m_olive()
+_t_hatch = cyl(0.27, 0.05, segs=16, z0=2.14, at=(0.14, 0.08, 0.0)) | m_steel()
+_t_mantlet = box(0.56, 0.28, 0.34, at=(0.0, 0.80, 1.62)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_t_rear_mg = cyl(0.024, 0.38, segs=10, axis=y, at=(0.18, -0.84, 1.68)) | m_gun()
+
+# Signature horseshoe handrail radio antenna wrapping the turret
+_ant_ring = torus(0.76, 0.022, segs=24, rings=8) | move(0.0, 0.12, 2.08) | m_steel()
+_ant_posts = [
+    cyl(0.018, 0.32, segs=8, z0=1.78, at=(0.74 * cos(a), 0.12 + 0.74 * sin(a), 0.0)) | m_steel()
+    for a in [0.2, 1.1, 2.0, 3.14, 4.2, 5.1, 6.0]
+]
+
+yaw_pivot = (
+    _t_ring | add(_t_body) | add(_t_bustle) | add(_t_cupola) | add(_t_hatch)
+    | add(_t_mantlet) | add(_t_rear_mg) | add(_ant_ring) | add(_ant_posts)
+    | pivot((0.0, 0.16, 1.32))
+)
+
+# 4. SEPARATE ELEVATING PART `gun_barrel` (short 57mm Type 97 gun) pivoted at (0.0, 0.80, 1.62)
+_b_cradle = cyl(0.095, 0.36, segs=14, axis=y, at=(0.0, 0.96, 1.62)) | m_steel()
+_b_tube = cyl(0.062, 0.98, segs=14, axis=y, at=(0.0, 1.50, 1.62)) | m_gun()
+_b_muzzle = cyl(0.078, 0.08, segs=14, axis=y, at=(0.0, 1.96, 1.62)) | m_gun()
+gun_barrel = _b_cradle | add(_b_tube) | add(_b_muzzle) | pivot((0.0, 0.80, 1.62))
+
+assert grounded(tracks, z=0.0), "Type 97 Chi-Ha tracks must rest cleanly at z=0.0"

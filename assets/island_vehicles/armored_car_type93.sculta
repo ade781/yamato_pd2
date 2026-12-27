@@ -1,0 +1,93 @@
+# ==============================================================================
+# IJN Type 93 (Sumida/Chiyoda) 6-Wheeled Armored Scout Car (armored_car_type93)
+# ~4.8m L x 1.8m W x 2.3m H | Z-up, +Y forward, grounded z=0.0
+# Separate live-articulated parts:
+#   - `yaw_pivot`  pivoted at (0.0, -0.32, 1.68)
+#   - `gun_barrel` pivoted at (0.0, 0.14, 1.98)
+#   - `wheel_fl`   pivoted at (-0.82, 1.56, 0.42)
+#   - `wheel_fr`   pivoted at ( 0.82, 1.56, 0.42)
+#   - `wheel_rl`   pivoted at (-0.82, -0.68, 0.42)
+#   - `wheel_rr`   pivoted at ( 0.82, -0.68, 0.42)
+#   - `wheel_rl2`  pivoted at (-0.82, -1.58, 0.42)
+#   - `wheel_rr2`  pivoted at ( 0.82, -1.58, 0.42)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey", color=(0.35, 0.37, 0.39), metallic=0.38, roughness=0.58)
+def m_dark(g)   = g | mat("armor_belt_grey", color=(0.24, 0.26, 0.28), metallic=0.55, roughness=0.52)
+def m_tire(g)   = g | mat("rubber_tire",     color=(0.12, 0.12, 0.12), metallic=0.04, roughness=0.90)
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.22, 0.23, 0.24), metallic=0.75, roughness=0.42)
+def m_gun(g)    = g | mat("aa_gunmetal",     color=(0.16, 0.18, 0.20), metallic=0.82, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",     color=(0.76, 0.58, 0.22), metallic=0.84, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark", color=(0.12, 0.16, 0.18), metallic=0.20, roughness=0.15)
+
+# 1. Chassis rails, axles & armored body
+_chassis = box(1.18, 4.30, 0.24, at=(0.0, 0.0, 0.52)) | m_dark()
+_bumper = box(1.76, 0.14, 0.16, at=(0.0, 2.28, 0.56)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_axle_f = cyl(0.06, 1.56, segs=10, axis=x, at=(0.0, 1.56, 0.42)) | m_steel()
+_axle_r1 = cyl(0.06, 1.56, segs=10, axis=x, at=(0.0, -0.68, 0.42)) | m_steel()
+_axle_r2 = cyl(0.06, 1.56, segs=10, axis=x, at=(0.0, -1.58, 0.42)) | m_steel()
+
+# Engine hood with sloped radiator grille
+_hood = box(1.18, 1.48, 0.64, at=(0.0, 1.38, 0.94)) | bevel(sharp, 0.05, segs=1) | m_grey()
+_radiator = box(1.06, 0.16, 0.58) | rot(-14, 0, 0) | move(0.0, 2.14, 0.92) | m_dark()
+_rad_slats = [box(0.88, 0.05, 0.04, at=(0.0, 2.22, 0.72 + i * 0.10)) | m_steel() for i in range(5)]
+
+# Fighting compartment with sloped riveted armor walls
+_cab_low = box(1.66, 2.74, 0.58, at=(0.0, -0.68, 0.92)) | bevel(sharp, 0.04, segs=1) | m_grey()
+_cab_up = box(1.52, 2.46, 0.52, at=(0.0, -0.64, 1.44)) | bevel(sharp, 0.06, segs=1) | m_grey()
+_windshield_plate = box(1.48, 0.14, 0.50) | rot(-20, 0, 0) | move(0.0, 0.56, 1.38) | m_grey()
+_visor_l = box(0.38, 0.08, 0.10, at=(-0.36, 0.66, 1.44)) | m_glass()
+_visor_r = box(0.38, 0.08, 0.10, at=( 0.36, 0.66, 1.44)) | m_glass()
+_rear_plate = box(1.44, 0.14, 0.52) | rot(16, 0, 0) | move(0.0, -1.86, 1.36) | m_grey()
+
+# Sloped front & rear fenders
+_fend_fl = box(0.38, 1.12, 0.08, at=(-0.82, 1.56, 0.88)) | bevel(sharp, 0.02, segs=1) | m_dark()
+_fend_fr = box(0.38, 1.12, 0.08, at=( 0.82, 1.56, 0.88)) | bevel(sharp, 0.02, segs=1) | m_dark()
+_fend_rl = box(0.38, 2.02, 0.08, at=(-0.82, -1.12, 0.88)) | bevel(sharp, 0.02, segs=1) | m_dark()
+_fend_rr = box(0.38, 2.02, 0.08, at=( 0.82, -1.12, 0.88)) | bevel(sharp, 0.02, segs=1) | m_dark()
+
+# Twin headlights & spare tire mounted on rear side
+_hl_l = cyl(0.09, 0.14, segs=12, axis=y, at=(-0.66, 2.10, 0.98)) | m_steel()
+_hl_r = cyl(0.09, 0.14, segs=12, axis=y, at=( 0.66, 2.10, 0.98)) | m_steel()
+_hl_ll = cyl(0.075, 0.03, segs=12, axis=y, at=(-0.66, 2.18, 0.98)) | m_brass()
+_hl_rl = cyl(0.075, 0.03, segs=12, axis=y, at=( 0.66, 2.18, 0.98)) | m_brass()
+
+body = (
+    _chassis | add(_bumper) | add(_axle_f) | add(_axle_r1) | add(_axle_r2)
+    | add(_hood) | add(_radiator) | add(_rad_slats)
+    | add(_cab_low) | add(_cab_up) | add(_windshield_plate) | add(_visor_l) | add(_visor_r) | add(_rear_plate)
+    | add(_fend_fl) | add(_fend_fr) | add(_fend_rl) | add(_fend_rr)
+    | add(_hl_l) | add(_hl_r) | add(_hl_ll) | add(_hl_rl)
+)
+
+# 2. Six separate wheeled nodes grounded cleanly at z=0.0 (radius = 0.42)
+def _wheel(wx, wy) = (
+    cyl(0.42, 0.24, segs=18, axis=x, at=(wx, wy, 0.42)) | m_tire()
+    | add(cyl(0.24, 0.26, segs=14, axis=x, at=(wx, wy, 0.42)) | m_dark())
+    | add(cyl(0.10, 0.30, segs=10, axis=x, at=(wx, wy, 0.42)) | m_steel())
+    | pivot((wx, wy, 0.42))
+)
+wheel_fl  = _wheel(-0.82,  1.56)
+wheel_fr  = _wheel( 0.82,  1.56)
+wheel_rl  = _wheel(-0.82, -0.68)
+wheel_rr  = _wheel( 0.82, -0.68)
+wheel_rl2 = _wheel(-0.82, -1.58)
+wheel_rr2 = _wheel( 0.82, -1.58)
+
+# 3. SEPARATE ROTATING PART `yaw_pivot` (cylindrical naval scout turret) pivoted at (0.0, -0.32, 1.68)
+_t_ring = cyl(0.56, 0.08, segs=20, z0=1.68, at=(0.0, -0.32, 0.0)) | m_dark()
+_t_body = cyl(0.54, 0.50, segs=18, z0=1.74, at=(0.0, -0.32, 0.0)) | bevel(top_rim, 0.05, segs=1) | m_grey()
+_t_dome = sphere(0.32, segs=12, rings=8) | scale(1.0, 1.0, 0.36) | move(0.0, -0.32, 2.24) | m_dark()
+_t_mantlet = box(0.38, 0.22, 0.24, at=(0.0, 0.14, 1.98)) | bevel(sharp, 0.02, segs=1) | m_steel()
+yaw_pivot = _t_ring | add(_t_body) | add(_t_dome) | add(_t_mantlet) | pivot((0.0, -0.32, 1.68))
+
+# 4. SEPARATE ELEVATING PART `gun_barrel` (water-cooled/heavy MG) pivoted at (0.0, 0.14, 1.98)
+_b_jacket = cyl(0.048, 0.58, segs=12, axis=y, at=(0.0, 0.44, 1.98)) | m_steel()
+_b_tube = cyl(0.024, 0.42, segs=10, axis=y, at=(0.0, 0.86, 1.98)) | m_gun()
+gun_barrel = _b_jacket | add(_b_tube) | pivot((0.0, 0.14, 1.98))
+
+assert grounded(wheel_fl, z=0.0), "Front-left wheel must rest at z=0.0"
+assert grounded(wheel_rl2, z=0.0), "Rear-left outer wheel must rest at z=0.0"

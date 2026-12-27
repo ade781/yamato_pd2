@@ -1,0 +1,129 @@
+# ==============================================================================
+# WWII Military Communications Radio Van Truck (truck_radio_van)
+# ~5.8m long x 2.2m wide x 3.9m tall (incl. whip antenna) | Z-up, +Y forward
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_olive(g)  = g | mat("olive_drab",         color=(0.28, 0.31, 0.21), metallic=0.18, roughness=0.74)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.38, 0.37), metallic=0.22, roughness=0.70)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.68, roughness=0.48)
+def m_tire(g)   = g | mat("tire_rubber",        color=(0.09, 0.09, 0.09), metallic=0.04, roughness=0.90)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.14, 0.16), metallic=0.25, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.62, 0.30), metallic=0.85, roughness=0.28)
+def m_lens(g)   = g | mat("headlight_lens",     color=(0.88, 0.86, 0.72), metallic=0.15, roughness=0.12)
+
+def _wheel_single(width=0.26, r=0.45) = (
+    (cyl(r, width, segs=22, axis=x) | bevel(sharp, 0.03, segs=1) | m_tire())
+    | add(cyl(0.27, width + 0.016, segs=18, axis=x) | m_olive())
+    | add(cyl(0.14, width + 0.045, segs=14, axis=x) | m_iron())
+    | add(torus(0.20, 0.02, segs=16, rings=8) | rot(0, 90, 0) | move(width * 0.5, 0, 0) | m_iron())
+    | add(torus(0.20, 0.02, segs=16, rings=8) | rot(0, 90, 0) | move(-width * 0.5, 0, 0) | m_iron())
+)
+
+# 4 separate wheels (animation nodes)
+wheel_fl = _wheel_single(0.26, 0.45) | move(-0.90,  1.88, 0.45)
+wheel_fr = _wheel_single(0.26, 0.45) | move( 0.90,  1.88, 0.45)
+wheel_rl = _wheel_single(0.38, 0.45) | move(-0.88, -1.52, 0.45)
+wheel_rr = _wheel_single(0.38, 0.45) | move( 0.88, -1.52, 0.45)
+
+# 1. Steel chassis + generator box + bumper + rear entry step
+_rail_l = box(0.12, 5.38, 0.20, at=(-0.44, 0.06, 0.70)) | m_iron()
+_rail_r = box(0.12, 5.38, 0.20, at=( 0.44, 0.06, 0.70)) | m_iron()
+_xmem = [box(0.88, 0.14, 0.16, at=(0.0, cy, 0.70)) | m_iron() for cy in [-2.3, -1.5, -0.5, 0.7, 1.88, 2.65]]
+_axle_f = cyl(0.065, 1.80, segs=12, axis=x, at=(0.0,  1.88, 0.45)) | m_iron()
+_axle_r = cyl(0.075, 1.76, segs=12, axis=x, at=(0.0, -1.52, 0.45)) | m_iron()
+_diff_r = sphere(0.16, segs=12, rings=10) | move(0.0, -1.52, 0.45) | m_iron()
+_bumper_f = box(2.10, 0.16, 0.22, at=(0.0, 2.84, 0.68)) | bevel(sharp, 0.02, segs=1) | m_iron()
+_bumper_r = box(2.04, 0.12, 0.16, at=(0.0, -2.68, 0.70)) | m_iron()
+_step_l = box(0.30, 1.08, 0.06, at=(-0.90, 0.78, 0.54)) | m_iron()
+_step_r = box(0.30, 1.08, 0.06, at=( 0.90, 0.78, 0.54)) | m_iron()
+# Under-body radio battery/generator locker
+_gen_box = box(0.38, 0.88, 0.36, at=(-0.78, -0.22, 0.74)) | m_olive()
+# Rear entry step beneath double doors
+_rear_step_br = [box(0.06, 0.22, 0.26, at=(sx * 0.46, -2.74, 0.56)) | m_iron() for sx in [-1, 1]]
+_rear_step_pl = box(1.06, 0.26, 0.06, at=(0.0, -2.82, 0.44)) | m_iron()
+chassis = (
+    _rail_l | add(_rail_r) | add(_xmem)
+    | add(_axle_f) | add(_axle_r) | add(_diff_r)
+    | add(_bumper_f) | add(_bumper_r) | add(_step_l) | add(_step_r)
+    | add(_gen_box) | add(_rear_step_br) | add(_rear_step_pl)
+)
+
+# 2. Front steel cab + sloped hood + curved fenders + headlights
+_hood = box(1.16, 1.18, 0.70, at=(0.0, 2.04, 1.18)) | bevel(top_rim, 0.09, segs=2) | m_olive()
+_grille_bg = box(0.92, 0.08, 0.62, at=(0.0, 2.65, 1.16)) | m_iron()
+_grille_bars = [box(0.035, 0.06, 0.56, at=(-0.38 + i * 0.095, 2.70, 1.16)) | m_olive() for i in range(9)]
+_cab_low = box(1.74, 1.18, 0.76, at=(0.0, 0.90, 1.20)) | bevel(sharp, 0.04, segs=1) | m_olive()
+_cab_up = box(1.64, 1.04, 0.66, at=(0.0, 0.84, 1.88)) | bevel(top_rim, 0.08, segs=2) | m_olive()
+_ws_l = box(0.68, 0.08, 0.42, at=(-0.37, 1.36, 1.86)) | m_glass()
+_ws_r = box(0.68, 0.08, 0.42, at=( 0.37, 1.36, 1.86)) | m_glass()
+_ws_div = box(0.07, 0.10, 0.46, at=(0.0, 1.37, 1.86)) | m_olive()
+_sw_l = box(0.08, 0.72, 0.38, at=(-0.82, 0.86, 1.86)) | m_glass()
+_sw_r = box(0.08, 0.72, 0.38, at=( 0.82, 0.86, 1.86)) | m_glass()
+_fender_prof = [
+    (-0.54, 0.00), (-0.50, 0.33), (-0.28, 0.55), (0.0, 0.60), (0.32, 0.55), (0.54, 0.31), (0.58, 0.08),
+    (0.50, 0.08), (0.46, 0.27), (0.28, 0.47), (0.0, 0.52), (-0.24, 0.47), (-0.42, 0.27), (-0.46, 0.00)
+]
+_fender_raw = extrude2d(_fender_prof, -0.22, 0.22) | rot(90, 0, 90)
+_fender_l = _fender_raw | move(-0.84, 1.88, 0.50) | m_olive()
+_fender_r = _fender_raw | move( 0.84, 1.88, 0.50) | m_olive()
+_hl_l = cyl(0.11, 0.16, segs=14, axis=y, at=(-0.72, 2.54, 1.10)) | m_olive()
+_hl_r = cyl(0.11, 0.16, segs=14, axis=y, at=( 0.72, 2.54, 1.10)) | m_olive()
+_lens_l = cyl(0.095, 0.04, segs=14, axis=y, at=(-0.72, 2.63, 1.10)) | m_lens()
+_lens_r = cyl(0.095, 0.04, segs=14, axis=y, at=( 0.72, 2.63, 1.10)) | m_lens()
+cab = (
+    _hood | add(_grille_bg) | add(_grille_bars)
+    | add(_cab_low) | add(_cab_up)
+    | add(_ws_l) | add(_ws_r) | add(_ws_div) | add(_sw_l) | add(_sw_r)
+    | add(_fender_l) | add(_fender_r)
+    | add(_hl_l) | add(_hl_r) | add(_lens_l) | add(_lens_r)
+)
+
+# 3. Enclosed box-body communications shelter + side louvers + rear double doors
+_box_main = box(2.14, 2.94, 1.84, at=(0.0, -1.16, 1.82)) | bevel(top_rim, 0.14, segs=2) | m_olive()
+_box_skirt_l = box(0.08, 2.86, 0.24, at=(-1.06, -1.16, 0.86)) | m_grey()
+_box_skirt_r = box(0.08, 2.86, 0.24, at=( 1.06, -1.16, 0.86)) | m_grey()
+# Side ventilation louver panels (left & right)
+_louver_l = [box(0.06, 0.62, 0.055, at=(-1.08, -1.90, 1.56 + i * 0.11)) | m_iron() for i in range(6)]
+_louver_r = [box(0.06, 0.62, 0.055, at=( 1.08, -1.90, 1.56 + i * 0.11)) | m_iron() for i in range(6)]
+# Side small armored observation windows + rain brow
+_win_l = box(0.07, 0.68, 0.44, at=(-1.07, -0.58, 2.02)) | m_glass()
+_win_r = box(0.07, 0.68, 0.44, at=( 1.07, -0.58, 2.02)) | m_glass()
+_brow_l = box(0.14, 0.78, 0.04, at=(-1.10, -0.58, 2.26)) | m_iron()
+_brow_r = box(0.14, 0.78, 0.04, at=( 1.10, -0.58, 2.26)) | m_iron()
+# Rear double door seam, hinges, brass latch & small door windows
+_door_seam = box(0.04, 0.06, 1.56, at=(0.0, -2.63, 1.72)) | m_iron()
+_door_win_l = box(0.32, 0.06, 0.36, at=(-0.28, -2.63, 2.08)) | m_glass()
+_door_win_r = box(0.32, 0.06, 0.36, at=( 0.28, -2.63, 2.08)) | m_glass()
+_door_latch = box(0.08, 0.07, 0.18, at=(0.06, -2.65, 1.62)) | m_brass()
+_hinges = [box(0.10, 0.06, 0.08, at=(sx * 0.66, -2.64, hz)) | m_iron() for sx in [-1, 1] for hz in [1.26, 2.18]]
+# Roof ventilator dome + spare cable drum bracket
+_roof_vent = cyl(0.18, 0.16, segs=14, z0=2.72, at=(0.0, -2.02, 0.0)) | m_grey()
+_roof_cap = cone(0.24, 0.06, 0.10, segs=14, z0=2.86, at=(0.0, -2.02, 0.0)) | m_grey()
+van_body = (
+    _box_main | add(_box_skirt_l) | add(_box_skirt_r)
+    | add(_louver_l) | add(_louver_r)
+    | add(_win_l) | add(_win_r) | add(_brow_l) | add(_brow_r)
+    | add(_door_seam) | add(_door_win_l) | add(_door_win_r) | add(_door_latch) | add(_hinges)
+    | add(_roof_vent) | add(_roof_cap)
+)
+
+# 4. Roof DF loop antenna (radar_dish animation node) & whip antenna mast
+radar_dish = (
+    (cyl(0.05, 0.36, segs=12, z0=0.0) | m_iron())
+    | add(torus(0.34, 0.026, segs=22, rings=10) | rot(90, 0, 0) | move(0.0, 0.0, 0.68) | m_brass())
+    | add(cyl(0.06, 0.10, segs=12, z0=0.34) | m_brass())
+    | move(0.0, -0.78, 2.74)
+)
+
+_whip_base = cyl(0.08, 0.20, segs=12, z0=2.72, at=(-0.74, -2.18, 0.0)) | m_iron()
+_whip_ins = cyl(0.05, 0.16, segs=10, z0=2.90, at=(-0.74, -2.18, 0.0)) | m_brass()
+_whip_rod = cone(0.026, 0.008, 1.35, segs=10, z0=3.04, at=(-0.74, -2.18, 0.0)) | m_iron()
+antenna_mast = _whip_base | add(_whip_ins) | add(_whip_rod)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"
