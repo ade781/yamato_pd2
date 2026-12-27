@@ -1,0 +1,76 @@
+# ==============================================================================
+# IJN Yamato Signal Halyard Pulley Box (signal_halyard_pulley_box)
+# Bolted naval deck signal halyard winch & pulley guide box with twin brass
+# cleats & sheave pins | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.41), metallic=0.45, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.29), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.30)
+def m_rope(g)   = g | mat("blast_bag_canvas",   color=(0.64, 0.56, 0.42), metallic=0.02, roughness=0.92)
+
+# 1. Bolted deck flange & pulley guide housing box (grounded z=0.0)
+_base = box(1.24, 0.88, 0.07, at=(0.0, 0.0, 0.035)) | bevel(sharp, 0.01, segs=1)
+_bolts = [
+    cyl(0.024, 0.04, segs=6, z0=0.06, at=(bx, by, 0.0))
+    for bx in [-0.54, 0.0, 0.54] for by in [-0.36, 0.36]
+]
+# Main housing body & vertical side cheek plates
+_pedestal = box(1.04, 0.68, 0.56, at=(0.0, -0.04, 0.35)) | bevel(sharp, 0.016, segs=1)
+_cheek_l = box(0.07, 0.56, 0.46, at=(-0.48, 0.02, 0.82)) | bevel(sharp, 0.01, segs=1)
+_cheek_r = box(0.07, 0.56, 0.46, at=( 0.48, 0.02, 0.82)) | bevel(sharp, 0.01, segs=1)
+_cheek_m = box(0.05, 0.52, 0.42, at=( 0.00, 0.02, 0.80)) | bevel(sharp, 0.008, segs=1)
+# Front upper pulley hood lip
+_hood = box(1.06, 0.24, 0.06, at=(0.0, 0.20, 1.05)) | bevel(sharp, 0.01, segs=1)
+_rear_plate = box(1.04, 0.07, 0.44, at=(0.0, -0.24, 0.81)) | bevel(sharp, 0.01, segs=1)
+# Front cleat mounting shelf ledge
+_cleat_shelf = box(1.08, 0.22, 0.07, at=(0.0, 0.35, 0.58)) | bevel(sharp, 0.008, segs=1)
+guide_housing = (
+    _base | add(_bolts) | add(_pedestal) | add(_cheek_l) | add(_cheek_r)
+    | add(_cheek_m) | add(_hood) | add(_rear_plate) | add(_cleat_shelf) | m_grey()
+)
+
+# 2. Separate animated winch_drum mounted on side cheek axis (left bay: x = -0.44..-0.025)
+_drum_core = cyl(0.14, 0.34, segs=18) | rot(0, 90, 0) | move(-0.24, 0.02, 0.82) | m_iron()
+_drum_fl_l = cyl(0.20, 0.032, segs=18) | rot(0, 90, 0) | move(-0.40, 0.02, 0.82) | m_steel()
+_drum_fl_r = cyl(0.20, 0.032, segs=18) | rot(0, 90, 0) | move(-0.08, 0.02, 0.82) | m_steel()
+_rope_wraps = [
+    torus(0.155, 0.018, segs=18, rings=8) | rot(0, 90, 0) | move(rx, 0.02, 0.82) | m_rope()
+    for rx in [-0.35, -0.313, -0.276, -0.24, -0.203, -0.166, -0.13]
+]
+# Hand crank arm attached to left end of winch shaft
+_crank_arm = box(0.03, 0.055, 0.28, at=(-0.56, 0.02, 0.94)) | m_steel()
+_crank_grip = cyl(0.024, 0.14, segs=12) | rot(0, 90, 0) | move(-0.625, 0.02, 1.06) | m_brass()
+winch_drum = _drum_core | add(_drum_fl_l) | add(_drum_fl_r) | add(_rope_wraps) | add(_crank_arm) | add(_crank_grip)
+
+# 3. Pulley guide sheaves in right bay (x = 0.025..0.445)
+_sheave_1 = cyl(0.13, 0.055, segs=18) | rot(0, 90, 0) | move(0.15, 0.10, 0.84)
+_groove_1 = torus(0.13, 0.020, segs=18, rings=8) | rot(0, 90, 0) | move(0.15, 0.10, 0.84)
+_sheave_2 = cyl(0.13, 0.055, segs=18) | rot(0, 90, 0) | move(0.32, 0.10, 0.84)
+_groove_2 = torus(0.13, 0.020, segs=18, rings=8) | rot(0, 90, 0) | move(0.32, 0.10, 0.84)
+sheave_pulleys = _sheave_1 | add(_groove_1) | add(_groove_2) | add(_sheave_2) | m_iron()
+
+# 4. Twin brass horn cleats on front shelf (+Y) & brass sheave axle pins
+def _brass_cleat(cx, cy, cz) = (
+    box(0.14, 0.08, 0.03, at=(cx, cy, cz + 0.015))
+    | add(cyl(0.022, 0.09, segs=10, z0=cz + 0.025, at=(cx - 0.035, cy, 0.0)))
+    | add(cyl(0.022, 0.09, segs=10, z0=cz + 0.025, at=(cx + 0.035, cy, 0.0)))
+    | add(cone(0.024, 0.012, 0.12, segs=10) | rot(0, 90, 0) | move(cx + 0.06, cy, cz + 0.115))
+    | add(cone(0.024, 0.012, 0.12, segs=10) | rot(0, -90, 0) | move(cx - 0.06, cy, cz + 0.115))
+    | add(cyl(0.026, 0.04, segs=10) | rot(0, 90, 0) | move(cx, cy, cz + 0.115))
+)
+_cleat_l = _brass_cleat(-0.28, 0.36, 0.615)
+_cleat_r = _brass_cleat( 0.28, 0.36, 0.615)
+_axle_winch = cyl(0.032, 1.12, segs=12) | rot(0, 90, 0) | move(-0.02, 0.02, 0.82)
+_axle_sheave = cyl(0.024, 0.56, segs=12) | rot(0, 90, 0) | move(0.24, 0.10, 0.84)
+_pin_caps = [
+    cyl(0.042, 0.03, segs=6) | rot(0, 90, 0) | move(0.52, 0.10, 0.84),
+    cyl(0.042, 0.03, segs=6) | rot(0, 90, 0) | move(0.52, 0.02, 0.82),
+]
+brass_cleats = _cleat_l | add(_cleat_r) | add(_axle_winch) | add(_axle_sheave) | add(_pin_caps) | m_brass()
+
+assert grounded(guide_housing, z=0.0), "signal_halyard_pulley_box guide_housing must rest at z=0.0"

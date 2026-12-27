@@ -1,0 +1,154 @@
+# IJN Yamato Type 98 15m Main Fire-Control Director Tower
+# Grounded at z=0.0, +Y forward (rangefinder optical ports & sighting hoods face +Y)
+# Animated node: `director_yaw` pivoted at (0.0, 0.0, 3.15)
+
+units("m")
+
+def m_kure(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_steel(g) = g | mat("forecastle_steel", color=(0.20, 0.23, 0.26), metallic=0.72, roughness=0.46)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.78, roughness=0.44)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Armored barbette pedestal (z=0.0 -> 3.00)
+_base_flange = cyl(2.35, 0.20, segs=24, z0=0.0) | bevel(top_rim, 0.03, segs=1)
+_bolt_ring = [
+    cyl(0.055, 0.09, segs=8, z0=0.18, at=(2.18 * cos(i * 0.39269908), 2.18 * sin(i * 0.39269908), 0.0))
+    for i in range(16)
+]
+_barbette_lower = cyl(2.05, 1.35, segs=24, z0=0.18) | bevel(top_rim, 0.04, segs=1)
+_barbette_mid_ring = cyl(2.12, 0.16, segs=24, z0=1.48) | bevel(sharp, 0.02, segs=1)
+_barbette_upper = cyl(1.98, 1.36, segs=24, z0=1.62) | bevel(top_rim, 0.04, segs=1)
+_barbette_ribs = [
+    box(0.14, 0.20, 2.72) | rot(0, 0, i * 45) | move(2.02 * cos((i * 45 + 90) * 0.01745329), 2.02 * sin((i * 45 + 90) * 0.01745329), 1.56)
+    for i in range(8)
+]
+# Rear armored access hatch (-Y side)
+_hatch_frame = box(0.86, 0.18, 1.38, at=(0.0, -2.04, 1.02)) | bevel(sharp, 0.02, segs=1)
+_hatch_door = box(0.70, 0.12, 1.22, at=(0.0, -2.12, 1.02)) | bevel(sharp, 0.02, segs=1)
+_hatch_hinges = [
+    cyl(0.035, 0.14, segs=8, z0=hz, at=(-0.38, -2.16, 0.0)) for hz in [0.64, 1.26]
+]
+# Climbing ladder on starboard side (+X)
+_lad_rails = [
+    cyl(0.028, 2.65, segs=8, z0=0.22, at=(2.16, ly, 0.0)) for ly in [-0.22, 0.22]
+]
+_lad_rungs = [
+    cyl(0.020, 0.46, segs=8, axis=y, at=(2.16, 0.0, 0.42 + i * 0.34)) for i in range(7)
+]
+pedestal_base = (
+    _base_flange | add(_bolt_ring)
+    | add(_barbette_lower) | add(_barbette_mid_ring) | add(_barbette_upper)
+    | add(_barbette_ribs)
+    | add(_hatch_frame) | add(_hatch_door) | add(_hatch_hinges)
+    | add(_lad_rails) | add(_lad_rungs)
+    | m_armor()
+)
+
+# 2. Dark iron slewing ring collar & raceway (z=2.96 -> 3.22)
+_slew_base = cyl(2.08, 0.16, segs=24, z0=2.96) | bevel(sharp, 0.02, segs=1)
+_slew_gear = cyl(1.94, 0.16, segs=24, z0=3.10) | bevel(sharp, 0.02, segs=1)
+_slew_bolts = [
+    cyl(0.042, 0.08, segs=6, z0=3.06, at=(2.00 * cos(i * 0.31415927), 2.00 * sin(i * 0.31415927), 0.0))
+    for i in range(20)
+]
+slewing_ring = _slew_base | add(_slew_gear) | add(_slew_bolts) | m_iron()
+
+# 3. Brass pedestal plaque & hatch wheel
+_hatch_wheel = torus(0.11, 0.020, segs=14, rings=8) | rot(90, 0, 0) | move(0.16, -2.21, 1.02)
+_plaque = box(0.36, 0.03, 0.16, at=(0.0, 2.08, 2.28)) | bevel(sharp, 0.006, segs=1)
+pedestal_brass = _hatch_wheel | add(_plaque) | m_brass()
+
+# 4. SEPARATE ANIMATED NODE `director_yaw` — pivoted at (0.0, 0.0, 3.15)
+# Central armored director cupola (z=3.18 -> 5.45)
+_cab_main = box(3.60, 3.10, 1.65, at=(0.0, -0.05, 4.02)) | bevel(sharp, 0.12, segs=1)
+_cab_nose = box(2.85, 0.90, 1.48, at=(0.0, 1.50, 3.98)) | bevel(sharp, 0.10, segs=1)
+_cab_rear = box(2.60, 0.72, 1.38, at=(0.0, -1.62, 3.96)) | bevel(sharp, 0.10, segs=1)
+_cab_skirt = cyl(1.92, 0.18, segs=24, z0=3.18) | bevel(sharp, 0.02, segs=1)
+_cab_roof = box(3.40, 2.95, 0.24, at=(0.0, -0.05, 4.92)) | bevel(top_rim, 0.08, segs=1)
+_cupola_dome = cyl(1.15, 0.36, segs=16, z0=5.02) | bevel(top_rim, 0.08, segs=1)
+_roof_hatch = cyl(0.42, 0.14, segs=12, z0=5.34, at=(0.0, -0.35, 0.0)) | bevel(top_rim, 0.03, segs=1)
+
+# Twin 15m optical rangefinder ears extending along X (-7.50m to +7.50m)
+_rf_center_collar = cyl(0.56, 3.96, segs=20, axis=x, at=(0.0, 0.20, 4.46)) | bevel(sharp, 0.03, segs=1)
+_rf_arm_l = cyl(0.43, 5.70, segs=20, axis=x, at=(-4.65, 0.20, 4.46)) | bevel(sharp, 0.03, segs=1)
+_rf_arm_r = cyl(0.43, 5.70, segs=20, axis=x, at=(4.65, 0.20, 4.46)) | bevel(sharp, 0.03, segs=1)
+# Stepped reinforcing collar rings along each arm
+_rf_rings = [
+    cyl(0.485, 0.20, segs=20, axis=x, at=(sx * rx, 0.20, 4.46))
+    for sx in [-1, 1] for rx in [2.35, 4.10, 5.85, 7.05]
+]
+# Heavy end optical housings (total span ~15.0m: x = -7.50 to +7.50)
+_rf_end_l = box(0.95, 1.04, 1.06, at=(-7.05, 0.26, 4.46)) | bevel(sharp, 0.06, segs=1)
+_rf_end_r = box(0.95, 1.04, 1.06, at=(7.05, 0.26, 4.46)) | bevel(sharp, 0.06, segs=1)
+# Twin forward-facing (+Y) armored rain hoods / sun visors over objective lenses
+_hood_l_top = box(0.76, 0.68, 0.10, at=(-7.05, 0.94, 4.86)) | bevel(sharp, 0.02, segs=1)
+_hood_l_sl = box(0.10, 0.62, 0.78, at=(-7.38, 0.90, 4.46))
+_hood_l_sr = box(0.10, 0.62, 0.78, at=(-6.72, 0.90, 4.46))
+_hood_r_top = box(0.76, 0.68, 0.10, at=(7.05, 0.94, 4.86)) | bevel(sharp, 0.02, segs=1)
+_hood_r_sl = box(0.10, 0.62, 0.78, at=(6.72, 0.90, 4.46))
+_hood_r_sr = box(0.10, 0.62, 0.78, at=(7.38, 0.90, 4.46))
+# Objective lens bezel rings recessed inside hoods
+_lens_bezels = [
+    cyl(0.28, 0.18, segs=16, axis=y, at=(sx * 7.05, 0.80, 4.46)) | bevel(sharp, 0.02, segs=1)
+    for sx in [-1, 1]
+]
+# Structural under-arm gusset struts tying 15m arms to cupola base
+_strut_l = tube([(-1.75, 0.20, 3.45), (-3.85, 0.20, 4.22)], r=0.11, segs=10)
+_strut_r = tube([(1.75, 0.20, 3.45), (3.85, 0.20, 4.22)], r=0.11, segs=10)
+
+# Twin roof-mounted sighting periscopes facing +Y
+_peri_stalks = [
+    cyl(0.11, 1.05, segs=12, z0=4.98, at=(sx * 0.78, 0.62, 0.0)) for sx in [-1, 1]
+]
+_peri_heads = [
+    box(0.28, 0.36, 0.26, at=(sx * 0.78, 0.72, 6.08)) | bevel(sharp, 0.03, segs=1)
+    for sx in [-1, 1]
+]
+_peri_hoods = [
+    box(0.24, 0.22, 0.06, at=(sx * 0.78, 0.92, 6.18)) for sx in [-1, 1]
+]
+# Center auxiliary observation turret periscope
+_peri_c = cyl(0.085, 0.86, segs=12, z0=5.32, at=(0.0, 0.36, 0.0))
+_peri_c_head = box(0.22, 0.30, 0.22, at=(0.0, 0.44, 6.20)) | bevel(sharp, 0.02, segs=1)
+
+# Forward +Y armored sighting hoods & brow visors
+_sight_hoods = [
+    box(0.56, 0.42, 0.36, at=(sx * 0.76, 1.98, 4.28)) | bevel(sharp, 0.03, segs=1)
+    for sx in [-1, 1]
+]
+_brow_visor = box(2.50, 0.34, 0.12, at=(0.0, 2.02, 4.60)) | bevel(sharp, 0.02, segs=1)
+
+# Side & roof grab rails
+_rail_posts_l = [
+    cyl(0.028, 0.62, segs=8, z0=4.98, at=(-1.55, py, 0.0)) for py in [-1.25, 0.0, 1.25]
+]
+_rail_posts_r = [
+    cyl(0.028, 0.62, segs=8, z0=4.98, at=(1.55, py, 0.0)) for py in [-1.25, 0.0, 1.25]
+]
+_rail_top_l = tube([(-1.55, -1.25, 5.58), (-1.55, 1.25, 5.58)], r=0.026, segs=8)
+_rail_top_r = tube([(1.55, -1.25, 5.58), (1.55, 1.25, 5.58)], r=0.026, segs=8)
+_rail_rear = tube([(-1.55, -1.25, 5.58), (1.55, -1.25, 5.58)], r=0.026, segs=8)
+# Side hand grab bars on cab cheeks
+_side_grab_l = tube([(-1.80, -0.85, 3.85), (-1.94, -0.85, 3.85), (-1.94, -0.35, 3.85), (-1.80, -0.35, 3.85)], r=0.024, segs=8)
+_side_grab_r = tube([(1.80, -0.85, 3.85), (1.94, -0.85, 3.85), (1.94, -0.35, 3.85), (1.80, -0.35, 3.85)], r=0.024, segs=8)
+
+director_yaw = (
+    _cab_main | add(_cab_nose) | add(_cab_rear) | add(_cab_skirt)
+    | add(_cab_roof) | add(_cupola_dome) | add(_roof_hatch)
+    | add(_rf_center_collar) | add(_rf_arm_l) | add(_rf_arm_r)
+    | add(_rf_rings) | add(_rf_end_l) | add(_rf_end_r)
+    | add(_hood_l_top) | add(_hood_l_sl) | add(_hood_l_sr)
+    | add(_hood_r_top) | add(_hood_r_sl) | add(_hood_r_sr)
+    | add(_lens_bezels) | add(_strut_l) | add(_strut_r)
+    | add(_peri_stalks) | add(_peri_heads) | add(_peri_hoods)
+    | add(_peri_c) | add(_peri_c_head)
+    | add(_sight_hoods) | add(_brow_visor)
+    | add(_rail_posts_l) | add(_rail_posts_r)
+    | add(_rail_top_l) | add(_rail_top_r) | add(_rail_rear)
+    | add(_side_grab_l) | add(_side_grab_r)
+    | m_kure()
+    | pivot((0.0, 0.0, 3.15))
+)
+
+assert grounded(pedestal_base, z=0.0), "Type 98 15m director pedestal must rest at z=0.0"

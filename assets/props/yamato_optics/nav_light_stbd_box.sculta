@@ -1,0 +1,65 @@
+# Starboard-Side Green Naval Navigation Running Light Box (~0.66m tall)
+# Grounded at z=0.0, Z-up, +Y forward, inboard screen on -X, green lens shining forward-starboard (+X/+Y)
+
+kure_grey  = (0.27, 0.30, 0.34)
+dark_steel = (0.14, 0.16, 0.19)
+brass_col  = (0.76, 0.58, 0.25)
+green_col  = (0.07, 0.66, 0.24)
+green_glow = (0.12, 0.94, 0.36)
+
+# Heavy bolted base plate, housing shell, angled screen wings, and vent hood (grounded z=0.0)
+_base_plate = box(0.42, 0.58, 0.034, at=(0.0, 0.02, 0.017)) | bevel(sharp, 0.006, segs=1)
+_base_bolts = [
+    cyl(0.014, 0.018, segs=6, z0=0.028, at=(bx, by, 0.0))
+    for bx in [-0.165, 0.165] for by in [-0.21, 0.02, 0.25]
+]
+_lower_deck = box(0.32, 0.34, 0.11, at=(0.02, -0.02, 0.088)) | bevel(sharp, 0.010, segs=1)
+# Main rear backshell blocking aft light
+_back_wall = box(0.30, 0.12, 0.36, at=(0.02, -0.13, 0.32)) | bevel(sharp, 0.012, segs=1)
+_upper_deck = box(0.32, 0.34, 0.068, at=(0.02, -0.02, 0.50)) | bevel(sharp, 0.010, segs=1)
+# Inboard longitudinal screen wing (-X) preventing glare across ship bow
+_inboard_wing = box(0.028, 0.56, 0.44, at=(-0.145, 0.04, 0.31)) | bevel(sharp, 0.005, segs=1)
+_wing_flange_top = box(0.075, 0.56, 0.024, at=(-0.165, 0.04, 0.522)) | bevel(sharp, 0.004, segs=1)
+_wing_flange_bot = box(0.075, 0.56, 0.024, at=(-0.165, 0.04, 0.095)) | bevel(sharp, 0.004, segs=1)
+# Angled rear outboard baffle wing (+X, tied solidly into back wall corner)
+_outboard_wing = box(0.028, 0.24, 0.42, at=(0.0, 0.0, 0.0)) | rot(0, 0, 24) | move(0.155, -0.095, 0.31)
+# Top ventilator hood / chimney cap
+_vent_base = cyl(0.118, 0.048, segs=24, z0=0.525, at=(0.02, -0.02, 0.0))
+_vent_neck = cyl(0.088, 0.056, segs=24, z0=0.565, at=(0.02, -0.02, 0.0))
+_vent_cap  = revolve([
+    (0.0, 0.608), (0.128, 0.608), (0.132, 0.620), (0.105, 0.642),
+    (0.055, 0.658), (0.0, 0.662)
+], segs=28) | move(0.02, -0.02, 0.0)
+housing_box = (
+    _base_plate | add(_base_bolts) | add(_lower_deck) | add(_back_wall) | add(_upper_deck)
+    | add(_inboard_wing) | add(_wing_flange_top) | add(_wing_flange_bot) | add(_outboard_wing)
+    | add(_vent_base) | add(_vent_neck) | add(_vent_cap)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.50)
+)
+
+# Curved ribbed green Fresnel lens inside housing aperture
+fresnel_lens_green = revolve([
+    (0.0, 0.145), (0.126, 0.145), (0.134, 0.172), (0.125, 0.198),
+    (0.136, 0.230), (0.126, 0.262), (0.138, 0.296), (0.126, 0.330),
+    (0.136, 0.362), (0.125, 0.394), (0.134, 0.422), (0.124, 0.448),
+    (0.124, 0.470), (0.0, 0.470)
+], segs=32) | move(0.02, 0.01, 0.0) | mat("nav_stbd_green_glow", color=green_col, metallic=0.10, roughness=0.12, emissive=green_glow)
+
+# Brass bezel rings, protective guard bars across starboard-forward arc, latch & gland
+_bezel_bot = torus(0.136, 0.014, segs=32, rings=8) | move(0.02, 0.01, 0.150)
+_bezel_top = torus(0.136, 0.014, segs=32, rings=8) | move(0.02, 0.01, 0.464)
+_guard_bars = [
+    cyl(0.008, 0.320, segs=8, z0=0.148, at=(0.02 + 0.146 * cos(ang * pi / 180), 0.01 + 0.146 * sin(ang * pi / 180), 0.0))
+    for ang in [-25, 10, 45, 80, 115]
+]
+_guard_ring = torus(0.146, 0.008, segs=32, rings=8) | move(0.02, 0.01, 0.308)
+_gland_nut = cyl(0.020, 0.052, segs=6, z0=0.032, at=(0.02, -0.21, 0.0))
+_gland_box = box(0.056, 0.052, 0.072, at=(0.02, -0.21, 0.088)) | bevel(sharp, 0.005, segs=1)
+_latch_bar = box(0.032, 0.018, 0.095, at=(-0.172, 0.25, 0.31)) | bevel(sharp, 0.004, segs=1)
+brass_guards = (
+    _bezel_bot | add(_bezel_top) | add(_guard_bars) | add(_guard_ring)
+    | add(_gland_nut) | add(_gland_box) | add(_latch_bar)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+assert grounded(housing_box, z=0.0), "nav_light_stbd_box base must sit on z=0"

@@ -1,0 +1,96 @@
+# IJN Compact 8cm Deck Watch Binocular on Slender Tripod/Pedestal Stand
+# Grounded at z=0.0, forward/objective lenses toward +Y, operator eyepieces toward -Y
+# Rotating head grouped as "yaw_pivot" with pivot=(0.0, 0.0, 1.24)
+
+naval_grey  = (0.28, 0.32, 0.35)
+dark_iron   = (0.14, 0.16, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+glass_dark  = (0.09, 0.18, 0.28)
+rubber_col  = (0.08, 0.08, 0.09)
+
+# --- STATIC SLENDER TRIPOD/PEDESTAL STAND (grounded at z=0.0) ---
+_foot_pads = [
+    cyl(0.082, 0.032, segs=20, z0=0.0, at=(0.32 * cos(i * 2 * pi / 3 + pi / 6), 0.32 * sin(i * 2 * pi / 3 + pi / 6), 0.0)) | bevel(top_rim, 0.006, segs=1)
+    for i in range(3)
+]
+_foot_bolts = [
+    cyl(0.014, 0.018, segs=6, z0=0.028, at=(0.36 * cos(i * 2 * pi / 3 + pi / 6), 0.36 * sin(i * 2 * pi / 3 + pi / 6), 0.0))
+    for i in range(3)
+]
+_center_foot = cyl(0.095, 0.032, segs=20, z0=0.0) | bevel(top_rim, 0.006, segs=1)
+base_feet = _center_foot | add(_foot_pads) | add(_foot_bolts) | mat("kure_naval_grey", color=naval_grey, metallic=0.60, roughness=0.54)
+
+# Central slender pedestal column + three tripod bracing legs + triangular tie ring
+_col = revolve([
+    (0.0, 0.025), (0.068, 0.025), (0.056, 0.10), (0.054, 0.34),
+    (0.072, 0.36), (0.072, 0.40), (0.052, 0.42), (0.050, 0.86),
+    (0.078, 0.89), (0.078, 0.96), (0.056, 0.98), (0.054, 1.15),
+    (0.088, 1.18), (0.092, 1.24), (0.0, 1.24)
+], segs=24)
+_legs = [
+    tube([
+        (0.32 * cos(i * 2 * pi / 3 + pi / 6), 0.32 * sin(i * 2 * pi / 3 + pi / 6), 0.026),
+        (0.066 * cos(i * 2 * pi / 3 + pi / 6), 0.066 * sin(i * 2 * pi / 3 + pi / 6), 0.925)
+    ], r=0.022, segs=12)
+    for i in range(3)
+]
+_tie_struts = [
+    tube([
+        (0.062 * cos(i * 2 * pi / 3 + pi / 6), 0.062 * sin(i * 2 * pi / 3 + pi / 6), 0.38),
+        (0.218 * cos(i * 2 * pi / 3 + pi / 6), 0.218 * sin(i * 2 * pi / 3 + pi / 6), 0.38)
+    ], r=0.015, segs=10)
+    for i in range(3)
+]
+stand_frame = _col | add(_legs) | add(_tie_struts) | mat("kure_naval_grey", color=naval_grey, metallic=0.60, roughness=0.50)
+
+# Brass azimuth collar & clamp thumb screw
+_az_ring = cyl(0.098, 0.024, segs=26, z0=1.20)
+_clamp_pin = cyl(0.011, 0.052, segs=10, axis=x, at=(0.098, 0.0, 1.21))
+_clamp_head = cyl(0.018, 0.016, segs=14, axis=x, at=(0.125, 0.0, 1.21))
+stand_brass = _az_ring | add(_clamp_pin) | add(_clamp_head) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# --- ROTATING HEAD (yaw_pivot at (0, 0, 1.24)) ---
+_yoke_hub = cyl(0.082, 0.055, segs=24, z0=1.235) | bevel(top_rim, 0.007, segs=1)
+_yoke_cross = box(0.24, 0.092, 0.048, at=(0.0, 0.0, 1.29)) | bevel(sharp, 0.007, segs=1)
+_yoke_arm_l = box(0.038, 0.075, 0.14, at=(-0.112, 0.0, 1.36)) | bevel(sharp, 0.006, segs=1)
+_yoke_arm_r = box(0.038, 0.075, 0.14, at=(0.112, 0.0, 1.36)) | bevel(sharp, 0.006, segs=1)
+_trun_l = cyl(0.030, 0.052, segs=16, axis=x, at=(-0.114, 0.0, 1.415))
+_trun_r = cyl(0.030, 0.052, segs=16, axis=x, at=(0.114, 0.0, 1.415))
+_ctrl_stem = box(0.024, 0.17, 0.024) | rot(-20, 0, 0) | move(0.0, -0.10, 1.30)
+_ctrl_grip = cyl(0.015, 0.085, segs=12, axis=z) | rot(18, 0, 0) | move(0.0, -0.185, 1.265)
+head_yoke = _yoke_hub | add(_yoke_cross) | add(_yoke_arm_l) | add(_yoke_arm_r) | add(_trun_l) | add(_trun_r) | add(_ctrl_stem) | add(_ctrl_grip) | mat("forged_anchor_iron", color=dark_iron, metallic=0.70, roughness=0.44)
+
+# Compact twin 8cm optical barrels (+Y objectives, -Y eyepieces)
+_bar_l = cyl(0.052, 0.28, segs=22, axis=y, at=(-0.078, 0.09, 1.42))
+_bar_r = cyl(0.052, 0.28, segs=22, axis=y, at=(0.078, 0.09, 1.42))
+_hood_l = pipe(0.056, 0.044, 0.075, segs=22) | rot(90, 0, 0) | move(-0.078, 0.255, 1.42)
+_hood_r = pipe(0.056, 0.044, 0.075, segs=22) | rot(90, 0, 0) | move(0.078, 0.255, 1.42)
+_bridge = box(0.185, 0.145, 0.11, at=(0.0, -0.045, 1.42)) | bevel(sharp, 0.010, segs=2)
+_eye_l = cyl(0.022, 0.085, segs=16, axis=y, at=(-0.036, -0.15, 1.422))
+_eye_r = cyl(0.022, 0.085, segs=16, axis=y, at=(0.036, -0.15, 1.422))
+bino_body = _bar_l | add(_bar_r) | add(_hood_l) | add(_hood_r) | add(_bridge) | add(_eye_l) | add(_eye_r) | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.44)
+
+# Brass objective bezels & focus wheel
+_bezel_l = pipe(0.060, 0.044, 0.020, segs=22) | rot(90, 0, 0) | move(-0.078, 0.218, 1.42)
+_bezel_r = pipe(0.060, 0.044, 0.020, segs=22) | rot(90, 0, 0) | move(0.078, 0.218, 1.42)
+_focus_wheel = cyl(0.018, 0.026, segs=14, axis=z, at=(0.0, -0.065, 1.48))
+_eye_ring_l = cyl(0.025, 0.016, segs=16, axis=y, at=(-0.036, -0.185, 1.422))
+_eye_ring_r = cyl(0.025, 0.016, segs=16, axis=y, at=(0.036, -0.185, 1.422))
+bino_brass = _bezel_l | add(_bezel_r) | add(_focus_wheel) | add(_eye_ring_l) | add(_eye_ring_r) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Optical glass lenses
+_obj_l = cyl(0.044, 0.016, segs=20, axis=y, at=(-0.078, 0.228, 1.42))
+_obj_r = cyl(0.044, 0.016, segs=20, axis=y, at=(0.078, 0.228, 1.42))
+_elens_l = cyl(0.017, 0.014, segs=14, axis=y, at=(-0.036, -0.194, 1.422))
+_elens_r = cyl(0.017, 0.014, segs=14, axis=y, at=(0.036, -0.194, 1.422))
+bino_glass = _obj_l | add(_obj_r) | add(_elens_l) | add(_elens_r) | mat("bridge_glass_dark", color=glass_dark, metallic=0.35, roughness=0.06)
+
+# Rubber eyecups & control grip sleeve
+_pad_l = torus(0.021, 0.009, segs=16, rings=8) | rot(90, 0, 0) | move(-0.036, -0.198, 1.422)
+_pad_r = torus(0.021, 0.009, segs=16, rings=8) | rot(90, 0, 0) | move(0.036, -0.198, 1.422)
+_grip_sleeve = cyl(0.019, 0.072, segs=12, axis=z) | rot(18, 0, 0) | move(0.0, -0.185, 1.265)
+bino_rubber = _pad_l | add(_pad_r) | add(_grip_sleeve) | mat("rubber_grip", color=rubber_col, metallic=0.0, roughness=0.84)
+
+yaw_pivot = group("yaw_pivot", ["head_yoke", "bino_body", "bino_brass", "bino_glass", "bino_rubber"], pivot=(0.0, 0.0, 1.24))
+
+assert grounded(base_feet, z=0.0), "binocular_pedestal_8cm feet must sit on z=0"

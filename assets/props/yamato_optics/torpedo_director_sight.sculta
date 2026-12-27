@@ -1,0 +1,109 @@
+# IJN Torpedo Launch Director Pedestal Sight
+# Grounded at z=0.0, forward sighting vanes facing +Y
+# Separate animation node: director_yaw (pivot at 0, 0, 1.08)
+
+kure_grey  = (0.28, 0.32, 0.35)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.78, 0.60, 0.25)
+optic_col  = (0.10, 0.22, 0.34)
+rubber_col = (0.09, 0.09, 0.10)
+
+# Stationary bolted deck flange & tapered pedestal column (grounded at z=0.0)
+_base_disk = cyl(0.42, 0.070, segs=32, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_base_step = cyl(0.30, 0.065, segs=28, z0=0.055) | bevel(top_rim, 0.010, segs=1)
+_bolts = [
+    cyl(0.020, 0.030, segs=6, z0=0.065, at=(0.365 * cos(i * pi / 5), 0.365 * sin(i * pi / 5), 0.0))
+    for i in range(10)
+]
+_gussets = [
+    box(0.14, 0.032, 0.20, at=(0.24, 0.0, 0.14)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_ped_col = revolve([
+    (0.0, 0.10), (0.22, 0.10), (0.19, 0.28), (0.165, 0.45),
+    (0.195, 0.48), (0.195, 0.54), (0.165, 0.57), (0.160, 0.86),
+    (0.245, 0.92), (0.275, 0.98), (0.275, 1.07), (0.0, 1.07)
+], segs=32)
+_hatch = box(0.15, 0.045, 0.22, at=(0.0, -0.17, 0.36)) | bevel(sharp, 0.008, segs=1)
+_jbox = box(0.12, 0.11, 0.18, at=(0.18, -0.05, 0.72)) | bevel(sharp, 0.008, segs=1)
+base_pedestal = (
+    _base_disk | add(_base_step) | add(_bolts) | add(_gussets)
+    | add(_ped_col) | add(_hatch) | add(_jbox)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+)
+
+# Prominent brass azimuth dial collar ring at pedestal top
+_dial_collar = cyl(0.286, 0.042, segs=36, z0=1.025)
+_dial_rim = torus(0.282, 0.016, segs=36, rings=8) | move(0.0, 0.0, 1.072)
+_tick_nubs = [
+    box(0.014, 0.022, 0.020, at=(0.288 * cos(i * pi / 6), 0.288 * sin(i * pi / 6), 1.048)) | rot(0, 0, i * 30)
+    for i in range(12)
+]
+base_brass_dial = (
+    _dial_collar | add(_dial_rim) | add(_tick_nubs)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# --- ROTATING DIRECTOR_YAW ASSEMBLY (pivot at 0, 0, 1.08) ---
+_head_plate = cyl(0.255, 0.065, segs=32, z0=1.08) | bevel(top_rim, 0.010, segs=1)
+_drum_body = cyl(0.165, 0.18, segs=28, z0=1.13, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.012, segs=1)
+# Twin angled torpedo sighting vane arms fanning forward (+Y)
+_vane_arm_l = box(0.045, 0.56, 0.055) | rot(0, 0, 18) | move(-0.18, 0.22, 1.24)
+_vane_arm_r = box(0.045, 0.56, 0.055) | rot(0, 0, -18) | move(0.18, 0.22, 1.24)
+_vane_post_l = box(0.032, 0.048, 0.24, at=(-0.26, 0.46, 1.35))
+_vane_post_r = box(0.032, 0.048, 0.24, at=(0.26, 0.46, 1.35))
+_vane_cross = box(0.56, 0.036, 0.038, at=(0.0, 0.46, 1.28))
+# Rear control bracket (-Y)
+_rear_arm = box(0.26, 0.22, 0.09, at=(0.0, -0.18, 1.20)) | bevel(sharp, 0.010, segs=1)
+# Central lead-angle sighting telescope (+Y)
+_scope_mount = box(0.07, 0.16, 0.12, at=(0.0, 0.04, 1.35))
+_scope_body = cyl(0.044, 0.48, segs=20, axis=y, at=(0.0, 0.10, 1.43))
+_scope_hood = pipe(0.052, 0.040, 0.12, segs=20) | rot(90, 0, 0) | move(0.0, 0.36, 1.43)
+yaw_head = (
+    _head_plate | add(_drum_body)
+    | add(_vane_arm_l) | add(_vane_arm_r) | add(_vane_post_l) | add(_vane_post_r) | add(_vane_cross)
+    | add(_rear_arm) | add(_scope_mount) | add(_scope_body) | add(_scope_hood)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.44)
+)
+
+# Brass computing dial face, pointer needle, sighting rings & traverse wheel
+_deflect_dial = cyl(0.145, 0.025, segs=24, z0=1.30, at=(0.0, 0.0, 0.0))
+_pointer = box(0.016, 0.34, 0.012, at=(0.0, 0.12, 1.335))
+_ring_l = torus(0.044, 0.008, segs=18, rings=8) | rot(90, 0, 0) | move(-0.26, 0.46, 1.49)
+_ring_r = torus(0.044, 0.008, segs=18, rings=8) | rot(90, 0, 0) | move(0.26, 0.46, 1.49)
+_scope_bez = torus(0.048, 0.009, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 0.415, 1.43)
+_index_arrow = box(0.024, 0.075, 0.018, at=(0.0, 0.27, 1.09))
+_tr_wheel = torus(0.095, 0.013, segs=20, rings=8) | rot(0, 90, 0) | move(0.22, -0.18, 1.20)
+_tr_shaft = cyl(0.016, 0.10, segs=12, axis=x, at=(0.17, -0.18, 1.20))
+_tr_spokes = [
+    cyl(0.009, 0.18, segs=8, axis=z, at=(0.0, 0.0, -0.09)) | rot(i * 60, 0, 0) | move(0.22, -0.18, 1.20)
+    for i in range(3)
+]
+yaw_brass = (
+    _deflect_dial | add(_pointer) | add(_ring_l) | add(_ring_r)
+    | add(_scope_bez) | add(_index_arrow)
+    | add(_tr_wheel) | add(_tr_shaft) | add(_tr_spokes)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Twin rear spade grip handles & rubber sleeves (-Y)
+_grip_l = tube([(-0.12, -0.26, 1.20), (-0.16, -0.36, 1.24), (-0.16, -0.38, 1.38)], r=0.017, segs=10)
+_grip_r = tube([(0.12, -0.26, 1.20), (0.16, -0.36, 1.24), (0.16, -0.38, 1.38)], r=0.017, segs=10)
+yaw_grips = (
+    _grip_l | add(_grip_r)
+    | mat("bakelite_rubber", color=rubber_col, metallic=0.0, roughness=0.80)
+)
+
+# Scope lens
+yaw_glass = (
+    cyl(0.039, 0.024, segs=18, axis=y, at=(0.0, 0.34, 1.43))
+    | mat("bridge_glass_dark", color=optic_col, metallic=0.25, roughness=0.06)
+)
+
+director_yaw = group(
+    "director_yaw",
+    ["yaw_head", "yaw_brass", "yaw_grips", "yaw_glass"],
+    pivot=(0.0, 0.0, 1.08)
+)
+
+assert grounded(base_pedestal, z=0.0), "torpedo_director_sight base must sit on z=0.0"

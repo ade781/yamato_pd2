@@ -1,0 +1,59 @@
+# IJN Yamato Armored Bridge Window Glare Sun-Screen Visor (~1.80m x 0.72m x 1.18m)
+# Grounded on deck plinth at z=0.0, +Y forward (sun-facing exterior side)
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+
+# Heavy bolted steel deck plinth base grounded at z=0.0
+_plinth = box(1.80, 0.44, 0.12, at=(0.0, -0.10, 0.06)) | bevel(top_rim, 0.010, segs=2)
+_plinth_lip = box(1.70, 0.34, 0.06, at=(0.0, -0.10, 0.14)) | bevel(top_rim, 0.008, segs=1)
+_p_bolts = [
+    cyl(0.018, 0.026, segs=6, z0=0.115, at=(bx, by, 0.0))
+    for bx in [-0.78, -0.26, 0.26, 0.78] for by in [-0.26, 0.06]
+]
+deck_plinth = _plinth | add(_plinth_lip) | add(_p_bolts) | mat("kure_naval_grey", color=kure_gray, metallic=0.60, roughness=0.56)
+
+# Twin vertical lower stanchions & sloped armored side wing brackets
+_st_l = box(0.085, 0.16, 0.42, at=(-0.82, -0.10, 0.36)) | bevel(sharp, 0.008, segs=1)
+_st_r = box(0.085, 0.16, 0.42, at=(0.82, -0.10, 0.36)) | bevel(sharp, 0.008, segs=1)
+# Sloped armored side cheek wings built as side polygon in XY then rotated to YZ plane
+# Rot(0, -90, 0): X' = Z, Y' = Y, Z' = X -> put height in X, depth in Y
+_wing_poly = [
+    (0.46, -0.18), (1.14, -0.18), (1.14, 0.42), (0.98, 0.44), (0.46, -0.02)
+]
+_wing_l = extrude2d(_wing_poly, -0.032, 0.032) | rot(0, -90, 0) | move(-0.82, 0.0, 0.0)
+_wing_r = extrude2d(_wing_poly, -0.032, 0.032) | rot(0, -90, 0) | move(0.82, 0.0, 0.0)
+# Diagonal gusset braces anchoring stanchions up to sloped side wings
+_gus_l = box(0.048, 0.065, 0.48) | rot(-32, 0, 0) | move(-0.82, 0.06, 0.48)
+_gus_r = box(0.048, 0.065, 0.48) | rot(-32, 0, 0) | move(0.82, 0.06, 0.48)
+side_brackets = _st_l | add(_st_r) | add(_wing_l) | add(_wing_r) | add(_gus_l) | add(_gus_r) | mat("kure_naval_grey", color=kure_gray, metallic=0.60, roughness=0.52)
+
+# Upper armored brow frame, bottom sill rail, and center mullion
+_brow_top = box(1.78, 0.66, 0.055, at=(0.0, 0.13, 1.135)) | bevel(sharp, 0.010, segs=2)
+_brow_lip = box(1.78, 0.045, 0.095, at=(0.0, 0.445, 1.105)) | bevel(sharp, 0.008, segs=1)
+_sill_bar = box(1.72, 0.14, 0.052, at=(0.0, -0.10, 0.49)) | bevel(sharp, 0.006, segs=1)
+_center_mul = extrude2d([
+    (0.49, -0.16), (1.13, -0.16), (1.13, 0.42), (0.98, 0.43), (0.49, -0.02)
+], -0.026, 0.026) | rot(0, -90, 0)
+visor_frame = _brow_top | add(_brow_lip) | add(_sill_bar) | add(_center_mul) | mat("armor_visor_grey", color=kure_gray, metallic=0.62, roughness=0.50)
+
+# 7 angled dark gunmetal glare-blocking louver slats spanning between side wing brackets
+_slats = [
+    box(1.62, 0.165, 0.018) | rot(-26, 0, 0) | move(0.0, -0.06 + i * 0.072, 0.56 + i * 0.082)
+    for i in range(7)
+]
+louver_slats = _slats[0] | add(_slats[1:]) | mat("louver_gunmetal", color=dark_iron, metallic=0.72, roughness=0.40)
+
+# Twin brass side tilt quadrant arcs & locking hand knobs
+_arc_l = cyl(0.036, 0.065, segs=16, axis=x, at=(-0.865, -0.08, 0.50))
+_arc_r = cyl(0.036, 0.065, segs=16, axis=x, at=(0.865, -0.08, 0.50))
+_knob_l = cyl(0.028, 0.045, segs=12, axis=x, at=(-0.905, -0.08, 0.50))
+_knob_r = cyl(0.028, 0.045, segs=12, axis=x, at=(0.905, -0.08, 0.50))
+_rivets = [
+    cyl(0.012, 0.022, segs=8, axis=y, at=(rx, 0.468, 1.12))
+    for rx in [-0.72, -0.48, -0.24, 0.0, 0.24, 0.48, 0.72]
+]
+brass_adjusters = _arc_l | add(_arc_r) | add(_knob_l) | add(_knob_r) | add(_rivets) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+assert grounded(deck_plinth, z=0.0), "sun_screen_bridge_visor must sit on z=0"

@@ -1,0 +1,67 @@
+# Naval Compass Bearing Repeater Stand (Pelorus / Azimuth Circle Repeater)
+# Grounded at z=0.0, forward lubber mark toward +Y
+
+naval_grey  = (0.28, 0.32, 0.35)
+dark_iron   = (0.14, 0.16, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+dial_col    = (0.10, 0.11, 0.13)
+glass_dark  = (0.14, 0.26, 0.36)
+
+# --- BOLTED PEDESTAL BASE (grounded at z=0.0) ---
+_base_disk = cyl(0.30, 0.052, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=2)
+_base_step = cyl(0.21, 0.052, segs=28, z0=0.042) | bevel(top_rim, 0.008, segs=1)
+_base_bolts = [
+    cyl(0.016, 0.022, segs=6, z0=0.046, at=(0.258 * cos(i * pi / 4), 0.258 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_base_gussets = [
+    box(0.095, 0.024, 0.14) | rot(0, 0, i * 90) | move(0.165 * cos(i * pi / 2), 0.165 * sin(i * pi / 2), 0.10)
+    for i in range(4)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=naval_grey, metallic=0.58, roughness=0.54)
+
+# Tapered pelorus stand column with cable junction box & armored cable
+_ped_col = revolve([
+    (0.0, 0.07), (0.155, 0.07), (0.135, 0.24), (0.118, 0.52),
+    (0.138, 0.54), (0.138, 0.59), (0.116, 0.61), (0.112, 0.90),
+    (0.165, 0.98), (0.195, 1.06), (0.195, 1.12), (0.0, 1.12)
+], segs=32)
+_jbox = box(0.12, 0.10, 0.16, at=(0.13, -0.04, 0.42)) | bevel(sharp, 0.007, segs=1)
+_cable = tube([
+    (0.145, -0.04, 0.34), (0.19, -0.04, 0.18), (0.20, -0.04, 0.04)
+], r=0.015, segs=10)
+pedestal = _ped_col | add(_jbox) | add(_cable) | mat("kure_naval_grey", color=naval_grey, metallic=0.60, roughness=0.50)
+
+# Heavy iron compass bowl housing & dimmer knobs
+_bowl = revolve([
+    (0.0, 1.10), (0.195, 1.10), (0.218, 1.14), (0.228, 1.22),
+    (0.205, 1.24), (0.175, 1.24), (0.175, 1.18), (0.0, 1.18)
+], segs=32)
+_knob_l = cyl(0.022, 0.042, segs=14, axis=x, at=(-0.228, 0.0, 1.17))
+_knob_r = cyl(0.022, 0.042, segs=14, axis=x, at=(0.228, 0.0, 1.17))
+compass_bowl = _bowl | add(_knob_l) | add(_knob_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.70, roughness=0.44)
+
+# Prominent naval brass azimuth ring & sighting vanes
+_az_ring = pipe(0.236, 0.176, 0.042, segs=36) | move(0.0, 0.0, 1.255)
+_az_lip = torus(0.206, 0.013, segs=36, rings=10) | move(0.0, 0.0, 1.275)
+# Sighting vane posts on opposite sides (+Y / -Y)
+_vane_front = box(0.024, 0.026, 0.115, at=(0.0, 0.218, 1.32)) | bevel(sharp, 0.004, segs=1)
+_vane_rear = box(0.036, 0.028, 0.125, at=(0.0, -0.218, 1.325)) | bevel(sharp, 0.004, segs=1)
+_vane_prism = box(0.044, 0.040, 0.038, at=(0.0, -0.222, 1.385)) | bevel(sharp, 0.006, segs=1)
+# Raised azimuth index lugs around outer brass rim
+_lugs = [
+    box(0.018, 0.026, 0.018) | rot(0, 0, i * 45) | move(0.236 * cos(i * pi / 4), 0.236 * sin(i * pi / 4), 1.255)
+    for i in range(8)
+]
+brass_ring = _az_ring | add(_az_lip) | add(_vane_front) | add(_vane_rear) | add(_vane_prism) | add(_lugs) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Recessed dark compass card dial with center cap & pointer bar
+_dial = cyl(0.175, 0.022, segs=32, z0=1.182)
+_hub = cyl(0.022, 0.034, segs=16, z0=1.198)
+_needle = box(0.014, 0.25, 0.010, at=(0.0, 0.0, 1.216))
+compass_card = _dial | add(_hub) | add(_needle) | mat("compass_dial", color=dial_col, metallic=0.20, roughness=0.65)
+
+# Protective domed optical glass cover seated cleanly inside brass azimuth ring
+glass_dome = sphere(0.178, segs=32, rings=16) | scale(1.0, 1.0, 0.42) | move(0.0, 0.0, 1.238) | mat("bridge_glass_dark", color=glass_dark, metallic=0.35, roughness=0.05)
+
+assert grounded(base_flange, z=0.0), "azimuth_circle_repeater base must sit on z=0"

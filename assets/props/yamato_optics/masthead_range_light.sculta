@@ -1,0 +1,70 @@
+# White Naval Masthead Steaming / Range Light Drum (~0.70m tall)
+# Grounded at z=0.0, Z-up, +Y forward (lens shines toward +Y)
+
+kure_grey  = (0.27, 0.30, 0.34)
+dark_steel = (0.14, 0.16, 0.19)
+brass_col  = (0.76, 0.58, 0.25)
+lens_color = (1.00, 0.97, 0.90)
+lens_glow  = (1.00, 0.96, 0.82)
+
+# Heavy circular bolted mounting flange & pedestal column (grounded z=0.0)
+_base_disk = cyl(0.215, 0.034, segs=36, z0=0.0) | bevel(top_rim, 0.005, segs=1)
+_base_bolts = [
+    cyl(0.013, 0.018, segs=6, z0=0.030, at=(0.175 * cos(i * pi / 4), 0.175 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_ped_col = revolve([
+    (0.0, 0.028), (0.135, 0.028), (0.120, 0.072), (0.095, 0.125),
+    (0.095, 0.195), (0.122, 0.210), (0.122, 0.236), (0.0, 0.236)
+], segs=28)
+_jbox = box(0.09, 0.078, 0.11, at=(0.0, -0.115, 0.12)) | bevel(sharp, 0.007, segs=1)
+_conduit = tube([
+    (0.0, -0.145, 0.088), (0.0, -0.168, 0.056), (0.0, -0.168, 0.024)
+], r=0.015, segs=10)
+_side_gus_l = box(0.032, 0.12, 0.16) | rot(0, -18, 0) | move(-0.115, 0.0, 0.28)
+_side_gus_r = box(0.032, 0.12, 0.16) | rot(0, 18, 0) | move(0.115, 0.0, 0.28)
+mount_flange = (
+    _base_disk | add(_base_bolts) | add(_ped_col) | add(_jbox)
+    | add(_conduit) | add(_side_gus_l) | add(_side_gus_r)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.52)
+)
+
+# Cylindrical lamp drum with overhanging protective hood & top vent chimney
+_drum_outer = cyl(0.185, 0.28, segs=36, axis=y, at=(0.0, -0.02, 0.42))
+_drum_cut = cyl(0.155, 0.16, segs=36, axis=y, at=(0.0, 0.09, 0.42))
+_drum_body = _drum_outer | cut(_drum_cut)
+_rear_dome = sphere(0.182, segs=28, rings=12) | scale(1.0, 0.36, 1.0) | move(0.0, -0.155, 0.42)
+# Overhanging cylindrical hood visor extending toward +Y
+_hood_ring = pipe(0.194, 0.172, 0.16, segs=36) | rot(90, 0, 0) | move(0.0, 0.18, 0.42)
+_hood_lip = torus(0.184, 0.010, segs=36, rings=8) | rot(90, 0, 0) | move(0.0, 0.258, 0.42)
+# Top ventilation stack with rain dome
+_vent_neck = cyl(0.058, 0.068, segs=20, z0=0.585, at=(0.0, -0.02, 0.0))
+_vent_cap = revolve([
+    (0.0, 0.645), (0.088, 0.645), (0.090, 0.656), (0.068, 0.676),
+    (0.032, 0.690), (0.0, 0.693)
+], segs=24) | move(0.0, -0.02, 0.0)
+hood_drum = (
+    _drum_body | add(_rear_dome) | add(_hood_ring) | add(_hood_lip)
+    | add(_vent_neck) | add(_vent_cap)
+    | mat("range_light_steel", color=dark_steel, metallic=0.68, roughness=0.44)
+)
+
+# Brass front bezel ring, clamp lugs, and horizontal protective guard bars
+_bezel = pipe(0.198, 0.150, 0.044, segs=36) | rot(90, 0, 0) | move(0.0, 0.125, 0.42)
+_clamps = [
+    box(0.024, 0.042, 0.028) | rot(0, -(i * 60), 0) | move(0.194 * cos(i * pi / 3), 0.125, 0.42 + 0.194 * sin(i * pi / 3))
+    for i in range(6)
+]
+_bar_mid = cyl(0.006, 0.305, segs=8, axis=x, at=(0.0, 0.165, 0.42))
+_bar_hi  = cyl(0.006, 0.270, segs=8, axis=x, at=(0.0, 0.165, 0.485))
+_bar_lo  = cyl(0.006, 0.270, segs=8, axis=x, at=(0.0, 0.165, 0.355))
+_drain_cock = cyl(0.012, 0.034, segs=6, z0=0.205, at=(0.0, 0.06, 0.0))
+brass_bezel = (
+    _bezel | add(_clamps) | add(_bar_mid) | add(_bar_hi) | add(_bar_lo) | add(_drain_cock)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+)
+
+# Emissive white Fresnel front lens dome recessed cleanly behind guard bars
+lens_white = sphere(0.152, segs=32, rings=14) | scale(1.0, 0.28, 1.0) | move(0.0, 0.112, 0.42) | mat("range_lens_glow", color=lens_color, metallic=0.10, roughness=0.08, emissive=lens_glow)
+
+assert grounded(mount_flange, z=0.0), "masthead_range_light base must sit on z=0"

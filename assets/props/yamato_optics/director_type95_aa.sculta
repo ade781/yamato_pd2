@@ -1,0 +1,79 @@
+# IJN Type 95 25mm AA Gun Director Pedestal
+# Grounded at z=0.0, +Y forward
+# Animated node: `director_yaw` pivoted at (0.0, 0.0, 1.02)
+
+units("m")
+
+def m_kure(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.78, roughness=0.44)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Compact bolted deck pedestal column (z=0.0 -> 0.98)
+_base_plate = cyl(0.56, 0.08, segs=20, z0=0.0) | bevel(top_rim, 0.015, segs=1)
+_bolts = [
+    cyl(0.024, 0.045, segs=6, z0=0.065, at=(0.48 * cos(i * 0.78539816), 0.48 * sin(i * 0.78539816), 0.0))
+    for i in range(8)
+]
+_ped_cone = cyl(0.30, 0.86, segs=16, z0=0.07) | bevel(top_rim, 0.02, segs=1)
+_gussets = [
+    box(0.055, 0.22, 0.34) | rot(0, 0, i * 60) | move(0.36 * cos((i * 60 + 90) * 0.01745329), 0.36 * sin((i * 60 + 90) * 0.01745329), 0.22)
+    for i in range(6)
+]
+_ped_cap = cyl(0.38, 0.09, segs=18, z0=0.90) | bevel(sharp, 0.015, segs=1)
+pedestal_base = _base_plate | add(_bolts) | add(_ped_cone) | add(_gussets) | add(_ped_cap) | m_armor()
+
+# 2. Azimuth bearing ring
+_slew = cyl(0.34, 0.09, segs=20, z0=0.98) | bevel(sharp, 0.012, segs=1)
+slewing_ring = _slew | m_iron()
+
+# 3. Brass deck azimuth scale
+_ring = torus(0.36, 0.014, segs=20, rings=8) | move(0.0, 0.0, 0.98)
+pedestal_brass = _ring | m_brass()
+
+# 4. SEPARATE ANIMATED NODE `director_yaw` — pivoted at (0.0, 0.0, 1.02)
+# Central yoke & computer drum
+_yoke_base = cyl(0.32, 0.14, segs=16, z0=1.06) | bevel(sharp, 0.015, segs=1)
+_yoke_l = box(0.11, 0.32, 0.56, at=(-0.28, 0.0, 1.44)) | bevel(sharp, 0.02, segs=1)
+_yoke_r = box(0.11, 0.32, 0.56, at=(0.28, 0.0, 1.44)) | bevel(sharp, 0.02, segs=1)
+_drum = box(0.46, 0.42, 0.38, at=(0.0, 0.02, 1.46)) | bevel(sharp, 0.03, segs=1)
+
+# Open armored front gun-shield curving around operator side
+_shield_c = box(0.96, 0.075, 0.88, at=(0.0, 0.44, 1.54)) | bevel(sharp, 0.02, segs=1)
+_shield_l = box(0.075, 0.48, 0.88, at=(-0.44, 0.24, 1.54)) | bevel(sharp, 0.015, segs=1)
+_shield_r = box(0.075, 0.48, 0.88, at=(0.44, 0.24, 1.54)) | bevel(sharp, 0.015, segs=1)
+_shield_brow = box(0.96, 0.16, 0.06, at=(0.0, 0.40, 1.98)) | bevel(sharp, 0.015, segs=1)
+
+# Twin optical director lenses / telescopes projecting through shield (+Y)
+_opt_bar = cyl(0.075, 0.72, segs=14, axis=x, at=(0.0, 0.18, 1.72))
+_opt_l = cyl(0.105, 0.58, segs=16, axis=y, at=(-0.22, 0.34, 1.72)) | bevel(sharp, 0.015, segs=1)
+_opt_r = cyl(0.105, 0.58, segs=16, axis=y, at=(0.22, 0.34, 1.72)) | bevel(sharp, 0.015, segs=1)
+_lens_hood_l = cyl(0.125, 0.14, segs=16, axis=y, at=(-0.22, 0.62, 1.72))
+_lens_hood_r = cyl(0.125, 0.14, segs=16, axis=y, at=(0.22, 0.62, 1.72))
+
+# Twin operator aiming handwheels (left & right side of yoke)
+_hw_shaft_l = cyl(0.022, 0.22, segs=10, axis=x, at=(-0.42, -0.10, 1.40))
+_hw_rim_l = torus(0.14, 0.018, segs=14, rings=8) | rot(0, 90, 0) | move(-0.52, -0.10, 1.40)
+_hw_spoke_l1 = cyl(0.012, 0.28, segs=6, axis=y, at=(-0.52, -0.10, 1.40))
+_hw_spoke_l2 = cyl(0.012, 0.28, segs=6, at=(-0.52, -0.10, 1.26))
+_hw_shaft_r = cyl(0.022, 0.22, segs=10, axis=x, at=(0.42, -0.10, 1.40))
+_hw_rim_r = torus(0.14, 0.018, segs=14, rings=8) | rot(0, 90, 0) | move(0.52, -0.10, 1.40)
+_hw_spoke_r1 = cyl(0.012, 0.28, segs=6, axis=y, at=(0.52, -0.10, 1.40))
+_hw_spoke_r2 = cyl(0.012, 0.28, segs=6, at=(0.52, -0.10, 1.26))
+
+# Operator chest rest bar / rear grab bar
+_rear_bar = tube([(-0.34, -0.16, 1.56), (-0.34, -0.44, 1.56), (0.34, -0.44, 1.56), (0.34, -0.16, 1.56)], r=0.020, segs=8)
+
+director_yaw = (
+    _yoke_base | add(_yoke_l) | add(_yoke_r) | add(_drum)
+    | add(_shield_c) | add(_shield_l) | add(_shield_r) | add(_shield_brow)
+    | add(_opt_bar) | add(_opt_l) | add(_opt_r)
+    | add(_lens_hood_l) | add(_lens_hood_r)
+    | add(_hw_shaft_l) | add(_hw_rim_l) | add(_hw_spoke_l1) | add(_hw_spoke_l2)
+    | add(_hw_shaft_r) | add(_hw_rim_r) | add(_hw_spoke_r1) | add(_hw_spoke_r2)
+    | add(_rear_bar)
+    | m_kure()
+    | pivot((0.0, 0.0, 1.02))
+)
+
+assert grounded(pedestal_base, z=0.0), "Type 95 AA director pedestal must rest at z=0.0"

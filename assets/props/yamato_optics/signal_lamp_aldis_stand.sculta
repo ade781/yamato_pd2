@@ -1,0 +1,100 @@
+# IJN Yamato Bridge Wing Aldis Morse Signal Lamp on Bolted Pedestal (~1.62m tall)
+# Grounded at z=0.0, beam/aperture facing +Y
+# Separate animation node: "drum_yaw" pivoted at trunnion axis (0, 0, 1.42)
+
+kure_gray  = (0.31, 0.34, 0.37)
+armor_gray = (0.23, 0.26, 0.29)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.76, 0.58, 0.25)
+lens_glow  = (1.00, 0.94, 0.78)
+mirror_col = (0.90, 0.91, 0.88)
+
+# Circular bolted bridge-wing deck flange (grounded at z=0.0)
+_base_disk = cyl(0.28, 0.042, segs=32, z0=0.0) | bevel(top_rim, 0.008, segs=2)
+_base_collar = cyl(0.18, 0.055, segs=28, z0=0.038) | bevel(top_rim, 0.008, segs=1)
+_base_bolts = [
+    cyl(0.015, 0.022, segs=6, z0=0.038, at=(0.235 * cos(i * pi / 4), 0.235 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_base_gussets = [
+    box(0.095, 0.022, 0.13) | rot(0, -18, 0) | move(0.145, 0.0, 0.095) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+base_flange = _base_disk | add(_base_collar) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=kure_gray, metallic=0.60, roughness=0.52)
+
+# Tapered pedestal column + power switch box + deck cable conduit
+_ped_col = revolve([
+    (0.0, 0.085), (0.115, 0.085), (0.098, 0.22), (0.072, 0.42),
+    (0.068, 0.74), (0.082, 0.76), (0.082, 0.80), (0.066, 0.82),
+    (0.062, 1.04), (0.095, 1.07), (0.105, 1.12), (0.105, 1.17),
+    (0.0, 1.17)
+], segs=28)
+_jbox = box(0.10, 0.085, 0.15, at=(0.105, -0.02, 0.44)) | bevel(sharp, 0.006, segs=1)
+_cable_loop = tube([
+    (0.105, -0.05, 0.365), (0.13, -0.09, 0.24), (0.145, -0.08, 0.11), (0.16, -0.06, 0.03)
+], r=0.013, segs=10)
+_coil_cord = tube([
+    (0.105, 0.01, 0.515), (0.115, -0.06, 0.78), (0.11, -0.10, 1.08), (0.08, -0.12, 1.24)
+], r=0.009, segs=8)
+pedestal = _ped_col | add(_jbox) | add(_cable_loop) | add(_coil_cord) | mat("armor_belt_grey", color=armor_gray, metallic=0.62, roughness=0.48)
+
+# Azimuth lock collar & U-yoke rising to trunnion axis z=1.42
+_yoke_hub = cyl(0.092, 0.055, segs=24, z0=1.16) | bevel(top_rim, 0.006, segs=1)
+_yoke_bar = box(0.42, 0.072, 0.048, at=(0.0, 0.0, 1.21)) | bevel(sharp, 0.008, segs=1)
+_yoke_arm_l = box(0.042, 0.066, 0.24, at=(-0.195, 0.0, 1.32)) | bevel(sharp, 0.006, segs=1)
+_yoke_arm_r = box(0.042, 0.066, 0.24, at=(0.195, 0.0, 1.32)) | bevel(sharp, 0.006, segs=1)
+_trun_l = cyl(0.038, 0.062, segs=18, axis=x, at=(-0.195, 0.0, 1.42))
+_trun_r = cyl(0.038, 0.062, segs=18, axis=x, at=(0.195, 0.0, 1.42))
+yoke = _yoke_hub | add(_yoke_bar) | add(_yoke_arm_l) | add(_yoke_arm_r) | add(_trun_l) | add(_trun_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.42)
+
+# Brass azimuth scale ring, lock screw, and trunnion clamp knobs
+_az_ring = cyl(0.108, 0.022, segs=28, z0=1.125)
+_az_knob_stem = cyl(0.010, 0.055, segs=10, axis=x, at=(0.12, 0.0, 1.135))
+_az_knob = cyl(0.022, 0.018, segs=14, axis=x, at=(0.15, 0.0, 1.135))
+_trun_knob_l = cyl(0.026, 0.024, segs=14, axis=x, at=(-0.235, 0.0, 1.42))
+_trun_knob_r = cyl(0.026, 0.024, segs=14, axis=x, at=(0.235, 0.0, 1.42))
+pedestal_brass = _az_ring | add(_az_knob_stem) | add(_az_knob) | add(_trun_knob_l) | add(_trun_knob_r) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# --- ANIMATED LAMP HEAD ("drum_yaw" pivoted at (0, 0, 1.42)) ---
+_drum_outer = cyl(0.142, 0.30, segs=32, axis=y, at=(0.0, 0.0, 1.42))
+_drum_cut = cyl(0.122, 0.14, segs=32, axis=y, at=(0.0, 0.12, 1.42))
+_drum_shell = _drum_outer | cut(_drum_cut)
+_rear_dome = sphere(0.140, segs=24, rings=12) | scale(1.0, 0.42, 1.0) | move(0.0, -0.145, 1.42)
+_front_hood = pipe(0.146, 0.130, 0.11, segs=32) | rot(90, 0, 0) | move(0.0, 0.195, 1.42)
+_rear_rib = pipe(0.150, 0.138, 0.032, segs=32) | rot(90, 0, 0) | move(0.0, -0.115, 1.42)
+# Front Morse shutter louvers (partially open angled slats)
+_slat_z = [-0.08, -0.04, 0.0, 0.04, 0.08]
+_slats = [
+    box(2 * sqrt(max(0.01, 0.120 * 0.120 - sz * sz)), 0.024, 0.006) | rot(-20, 0, 0) | move(0.0, 0.152, 1.42 + sz)
+    for sz in _slat_z
+]
+# Side trunnion shafts joining lamp drum to yoke
+_axle_l = cyl(0.022, 0.085, segs=14, axis=x, at=(-0.158, 0.0, 1.42))
+_axle_r = cyl(0.022, 0.085, segs=14, axis=x, at=(0.158, 0.0, 1.42))
+# Rear aiming spade handle & pistol grip (-Y)
+_grip_neck = box(0.036, 0.068, 0.042, at=(0.0, -0.22, 1.42))
+_handle_loop = tube([
+    (0.0, -0.23, 1.45), (0.0, -0.32, 1.45), (0.0, -0.33, 1.35), (0.0, -0.23, 1.32)
+], r=0.012, segs=10)
+_trigger_bar = box(0.010, 0.028, 0.045) | rot(18, 0, 0) | move(0.0, -0.28, 1.385)
+# Top tubular aiming sight
+_sight_post = box(0.022, 0.11, 0.042, at=(0.0, 0.02, 1.575))
+_sight_tube = cyl(0.016, 0.22, segs=16, axis=y, at=(0.0, 0.02, 1.605))
+aldis_housing = _drum_shell | add(_rear_dome) | add(_front_hood) | add(_rear_rib) | add(_slats) | add(_axle_l) | add(_axle_r) | add(_grip_neck) | add(_handle_loop) | add(_trigger_bar) | add(_sight_post) | add(_sight_tube) | mat("armor_belt_grey", color=armor_gray, metallic=0.66, roughness=0.42)
+
+# Emissive optical lens recessed inside front aperture (+Y)
+aldis_lens = cyl(0.120, 0.022, segs=32, axis=y, at=(0.0, 0.102, 1.42)) | mat("searchlight_lens_glow", color=mirror_col, metallic=0.75, roughness=0.08, emissive=lens_glow)
+
+# Brass front bezel ring, hood clamps, rear shutter linkage lever
+_bezel = pipe(0.154, 0.122, 0.036, segs=32) | rot(90, 0, 0) | move(0.0, 0.145, 1.42)
+_clamps = [
+    box(0.022, 0.030, 0.024) | rot(0, -(i * 60), 0) | move(0.150 * cos(i * pi / 3), 0.145, 1.42 + 0.150 * sin(i * pi / 3))
+    for i in range(6)
+]
+_shutter_rod = cyl(0.008, 0.24, segs=10, axis=y, at=(0.152, 0.02, 1.455))
+_shutter_crank = box(0.020, 0.055, 0.016) | rot(-25, 0, 0) | move(0.158, -0.09, 1.465)
+aldis_brass = _bezel | add(_clamps) | add(_shutter_rod) | add(_shutter_crank) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+drum_yaw = group("drum_yaw", ["aldis_housing", "aldis_lens", "aldis_brass"], pivot=(0.0, 0.0, 1.42))
+
+assert grounded(base_flange, z=0.0), "aldis signal lamp base must sit on z=0"

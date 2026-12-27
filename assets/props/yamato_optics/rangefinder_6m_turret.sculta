@@ -1,0 +1,132 @@
+# IJN Yamato 6m Turret-Top Stereoscopic Rangefinder Bar
+# Grounded at z=0.0, forward optics facing +Y
+# Separate animation node: director_yaw (pivot at 0, 0, 0.28)
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.22, 0.25, 0.28)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.76, 0.58, 0.25)
+optic_col  = (0.10, 0.22, 0.34)
+rubber_col = (0.09, 0.09, 0.10)
+
+# Stationary turret-roof armored mounting plinth (grounded at z=0.0)
+_plinth_plate = box(1.70, 0.96, 0.09, at=(0.0, 0.0, 0.045)) | bevel(top_rim, 0.016, segs=2)
+_plinth_drum = cyl(0.58, 0.22, segs=36, z0=0.07) | bevel(top_rim, 0.014, segs=1)
+_plate_bolts = [
+    cyl(0.026, 0.036, segs=6, z0=0.085, at=(bx, by, 0.0))
+    for bx in [-0.76, -0.38, 0.38, 0.76]
+    for by in [-0.40, 0.40]
+]
+_side_gussets = [
+    box(0.28, 0.06, 0.16, at=(gx, gy, 0.15))
+    for gx in [-0.62, 0.62]
+    for gy in [-0.14, 0.14]
+]
+base_plinth = (
+    _plinth_plate | add(_plinth_drum) | add(_plate_bolts) | add(_side_gussets)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.55)
+)
+
+base_brass_collar = (
+    torus(0.59, 0.020, segs=36, rings=10) | move(0.0, 0.0, 0.275)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# --- ROTATING DIRECTOR_YAW ASSEMBLY (pivot at 0, 0, 0.28) ---
+# Turntable deck beam & twin armored mounting saddles
+_turn_disk = cyl(0.54, 0.07, segs=32, z0=0.28)
+_cross_beam = box(2.16, 0.46, 0.14, at=(0.0, 0.0, 0.38)) | bevel(sharp, 0.020, segs=2)
+_saddle_l_base = box(0.30, 0.44, 0.36, at=(-0.86, 0.0, 0.56)) | bevel(sharp, 0.022, segs=2)
+_saddle_r_base = box(0.30, 0.44, 0.36, at=(0.86, 0.0, 0.56)) | bevel(sharp, 0.022, segs=2)
+_saddle_cap_l = cyl(0.205, 0.32, segs=24, axis=x, at=(-0.86, 0.0, 0.74))
+_saddle_cap_r = cyl(0.205, 0.32, segs=24, axis=x, at=(0.86, 0.0, 0.74))
+_saddle_clamp_l = box(0.34, 0.46, 0.07, at=(-0.86, 0.0, 0.74))
+_saddle_clamp_r = box(0.34, 0.46, 0.07, at=(0.86, 0.0, 0.74))
+
+# 6.0m stereoscopic optical bar (x = -3.00 .. +3.00, centered at z=0.74)
+_tube_center = cyl(0.168, 2.30, segs=32, axis=x, at=(0.0, 0.0, 0.74))
+_tube_outer = cyl(0.142, 5.74, segs=32, axis=x, at=(0.0, 0.0, 0.74))
+_center_drum = box(0.68, 0.42, 0.42, at=(0.0, -0.02, 0.75)) | bevel(sharp, 0.032, segs=2)
+_stiff_rings = [
+    cyl(0.180, 0.055, segs=28, axis=x, at=(rx, 0.0, 0.74))
+    for rx in [-2.50, -1.90, -1.35, -0.58, 0.58, 1.35, 1.90, 2.50]
+]
+# Optical prism port housings (outer ends & intermediate stereo ports)
+_prism_l = box(0.34, 0.44, 0.40, at=(-2.86, 0.06, 0.74)) | bevel(sharp, 0.022, segs=2)
+_prism_r = box(0.34, 0.44, 0.40, at=(2.86, 0.06, 0.74)) | bevel(sharp, 0.022, segs=2)
+_mid_port_l = box(0.24, 0.34, 0.32, at=(-1.12, 0.08, 0.74)) | bevel(sharp, 0.016, segs=1)
+_mid_port_r = box(0.24, 0.34, 0.32, at=(1.12, 0.08, 0.74)) | bevel(sharp, 0.016, segs=1)
+_end_cap_l = cyl(0.142, 0.08, segs=24, axis=x, at=(-3.04, 0.0, 0.74)) | bevel(sharp, 0.012, segs=1)
+_end_cap_r = cyl(0.142, 0.08, segs=24, axis=x, at=(3.04, 0.0, 0.74)) | bevel(sharp, 0.012, segs=1)
+# Forward-facing (+Y) hollowed prism lens hoods
+_hood_l = pipe(0.132, 0.106, 0.24, segs=26) | rot(90, 0, 0) | move(-2.86, 0.36, 0.74)
+_hood_r = pipe(0.132, 0.106, 0.24, segs=26) | rot(90, 0, 0) | move(2.86, 0.36, 0.74)
+_mhood_l = pipe(0.098, 0.078, 0.18, segs=22) | rot(90, 0, 0) | move(-1.12, 0.30, 0.74)
+_mhood_r = pipe(0.098, 0.078, 0.18, segs=22) | rot(90, 0, 0) | move(1.12, 0.30, 0.74)
+# Overhead sloped armored sun shields on brackets
+_sun_l = box(2.10, 0.42, 0.030) | rot(8, 0, 0) | move(-1.82, 0.04, 0.99)
+_sun_r = box(2.10, 0.42, 0.030) | rot(8, 0, 0) | move(1.82, 0.04, 0.99)
+_sun_c = box(0.76, 0.46, 0.032, at=(0.0, 0.0, 1.01))
+_sun_legs = [
+    box(0.045, 0.20, 0.14, at=(sx, 0.0, 0.92))
+    for sx in [-2.65, -1.82, -1.00, -0.26, 0.26, 1.00, 1.82, 2.65]
+]
+
+yaw_body = (
+    _turn_disk | add(_cross_beam)
+    | add(_saddle_l_base) | add(_saddle_r_base)
+    | add(_saddle_cap_l) | add(_saddle_cap_r) | add(_saddle_clamp_l) | add(_saddle_clamp_r)
+    | add(_tube_center) | add(_tube_outer) | add(_center_drum) | add(_stiff_rings)
+    | add(_prism_l) | add(_prism_r) | add(_mid_port_l) | add(_mid_port_r)
+    | add(_end_cap_l) | add(_end_cap_r)
+    | add(_hood_l) | add(_hood_r) | add(_mhood_l) | add(_mhood_r)
+    | add(_sun_l) | add(_sun_r) | add(_sun_c) | add(_sun_legs)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.45)
+)
+
+# Rear eyepiece assembly (-Y) & rubber brow pads
+_eye_box = box(0.38, 0.14, 0.15, at=(0.0, -0.26, 0.74)) | bevel(sharp, 0.012, segs=1)
+_eye_l = cyl(0.042, 0.12, segs=18, axis=y, at=(-0.08, -0.36, 0.74))
+_eye_r = cyl(0.042, 0.12, segs=18, axis=y, at=(0.08, -0.36, 0.74))
+_pad_l = torus(0.040, 0.012, segs=18, rings=8) | rot(90, 0, 0) | move(-0.08, -0.42, 0.74)
+_pad_r = torus(0.040, 0.012, segs=18, rings=8) | rot(90, 0, 0) | move(0.08, -0.42, 0.74)
+yaw_eyepiece = (
+    _eye_box | add(_eye_l) | add(_eye_r) | add(_pad_l) | add(_pad_r)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.68, roughness=0.52)
+)
+
+# Brass bezels, elevation drum dial & handwheel
+_bez_l = torus(0.122, 0.016, segs=26, rings=10) | rot(90, 0, 0) | move(-2.86, 0.475, 0.74)
+_bez_r = torus(0.122, 0.016, segs=26, rings=10) | rot(90, 0, 0) | move(2.86, 0.475, 0.74)
+_mbez_l = torus(0.090, 0.013, segs=22, rings=8) | rot(90, 0, 0) | move(-1.12, 0.385, 0.74)
+_mbez_r = torus(0.090, 0.013, segs=22, rings=8) | rot(90, 0, 0) | move(1.12, 0.385, 0.74)
+_dial_cap = cyl(0.075, 0.048, segs=20, z0=1.02, at=(0.0, 0.0, 0.0))
+_wh_rim = torus(0.105, 0.014, segs=20, rings=8) | rot(0, 90, 0) | move(1.10, -0.10, 0.62)
+_wh_hub = cyl(0.025, 0.14, segs=12, axis=x, at=(1.03, -0.10, 0.62))
+_wh_spokes = [
+    cyl(0.009, 0.20, segs=8, axis=z, at=(0.0, 0.0, -0.10)) | rot(i * 60, 0, 0) | move(1.10, -0.10, 0.62)
+    for i in range(3)
+]
+yaw_brass = (
+    _bez_l | add(_bez_r) | add(_mbez_l) | add(_mbez_r) | add(_dial_cap)
+    | add(_wh_rim) | add(_wh_hub) | add(_wh_spokes)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# Optical glass lenses
+_gl_l = cyl(0.105, 0.030, segs=22, axis=y, at=(-2.86, 0.29, 0.74))
+_gl_r = cyl(0.105, 0.030, segs=22, axis=y, at=(2.86, 0.29, 0.74))
+_mgl_l = cyl(0.076, 0.026, segs=20, axis=y, at=(-1.12, 0.25, 0.74))
+_mgl_r = cyl(0.076, 0.026, segs=20, axis=y, at=(1.12, 0.25, 0.74))
+yaw_glass = (
+    _gl_l | add(_gl_r) | add(_mgl_l) | add(_mgl_r)
+    | mat("bridge_glass_dark", color=optic_col, metallic=0.25, roughness=0.06)
+)
+
+director_yaw = group(
+    "director_yaw",
+    ["yaw_body", "yaw_eyepiece", "yaw_brass", "yaw_glass"],
+    pivot=(0.0, 0.0, 0.28)
+)
+
+assert grounded(base_plinth, z=0.0), "rangefinder_6m_turret base must sit on z=0.0"

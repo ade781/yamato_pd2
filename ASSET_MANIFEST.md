@@ -88,3 +88,43 @@
 | Fase 2 | `assets/props/yamato_machinery/fueling_trunk_manifold.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Manifold bahan bakar dek + katup kuningan, grounding `z=0.0` |
 | Fase 2 | `assets/props/yamato_machinery/deck_sounding_cap_row.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Deret 4 tutup sounding tangki kuningan, grounding `z=0.0` |
 | Fase 2 | `assets/props/yamato_machinery/cofferdam_drain_box.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Kotak drainase cofferdam dek berjeruji, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/director_type98_15m.sculta` | `WT=ok NM=0 B=0` | 4 | `director_yaw` | Menara director Type 98 15 m + telinga optik kembar, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/director_type98_10m.sculta` | `WT=ok NM=0 B=0` | 4 | `director_yaw` | Menara director Type 98 10 m sekunder, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/director_type94_ha.sculta` | `WT=ok NM=0 B=0` | 4 | `director_yaw` | Kabin director AA Type 94 HA 4.5 m, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/director_type95_aa.sculta` | `WT=ok NM=0 B=0` | 4 | `director_yaw` | Director AA 25 mm Type 95 kompak, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/director_type91_aux.sculta` | `WT=ok NM=0 B=0` | 4 | `director_yaw` | Kubah director bantu Type 91, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/rangefinder_8m_secondary.sculta` | `WT=ok NM=0 B=0` | 6 | `director_yaw` | Rangefinder lapis baja 8 m baterai sekunder, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/rangefinder_6m_turret.sculta` | `WT=ok NM=0 B=0` | 6 | `director_yaw` | Rangefinder stereoskopik atap turret 6 m, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/rangefinder_4_5m_spotter.sculta` | `WT=ok NM=0 B=0` | 7 | `director_yaw` | Rangefinder pengintai AA 4.5 m terbuka, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/torpedo_director_sight.sculta` | `WT=ok NM=0 B=0` | 6 | `director_yaw` | Pedestal director torpedo + dial kuningan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/target_designator_pedestal.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Kolom target designator anjungan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/binocular_pedestal_12cm.sculta` | `WT=ok NM=0 B=0` | 8 | `yaw_pivot` | Teropong pengintai IJN 12 cm bezel kuningan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/binocular_pedestal_18cm.sculta` | `WT=ok NM=0 B=0` | 10 | `yaw_pivot` | Teropong berat 18 cm + kursi pengintai, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/binocular_pedestal_8cm.sculta` | `WT=ok NM=0 B=0` | 8 | `yaw_pivot` | Teropong jaga dek 8 cm tripod, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/periscope_bridge_hood.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Periskop lapis baja anjungan + hood, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/azimuth_circle_repeater.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Repeater azimuth kompas + kubah kaca, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/pelorus_compass_stand.sculta` | `WT=ok NM=0 B=0` | 7 | `yaw_pivot` | Pedestal kompas pelorus + bola penyeimbang, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/alidade_bearing_sight.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Alidade pembidik bearing dek, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/optical_filter_cabinet.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Kabinet filter optik & lensa anjungan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/spotting_scope_tripod.sculta` | `WT=ok NM=0 B=0` | 7 | `yaw_pivot` | Teleskop spotting kuningan tripod jati, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/sun_screen_bridge_visor.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Visor peneduh silau jendela anjungan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/radar_type21_array.sculta` | `WT=ok NM=0 B=0` | 3 | `radar_dish` | Antena radar laut Type 21 kisi baja 6×3 dipole, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/radar_type13_dipole.sculta` | `WT=ok NM=0 B=0` | 3 | `radar_dish` | Tiang radar udara Type 13 4-tingkat dipole, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/radar_type22_horn_pair.sculta` | `WT=ok NM=0 B=0` | 3 | `radar_dish` | Radar permukaan Type 22 tanduk kerucut ganda, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/radar_type22_mod4.sculta` | `WT=ok NM=0 B=0` | 3 | `radar_dish` | Radar Type 22 Mod 4 tanduk besar berflange, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/rdf_loop_antenna_ring.sculta` | `WT=ok NM=0 B=0` | 2 | `radar_dish` | Antena RDF cincin silang kuningan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/vhf_whip_mast_array.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Array 3 tiang antena whip VHF + insulator keramik, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/comms_yardarm_spreader.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Spreader truss yardarm komunikasi + puli halyard, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/radio_insulator_bank.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rak 6 insulator porselen tegangan tinggi + bus bar, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/signal_halyard_pulley_box.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Kotak winch & puli halyard sinyal dek, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/antenna_trunk_junction.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Kotak junction kabel koaksial antena lapis baja, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/signal_lamp_aldis_stand.sculta` | `WT=ok NM=0 B=0` | 7 | `drum_yaw` | Lampu sinyal Morse Aldis pedestal anjungan, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/signal_flag_locker_port.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Loker bendera sinyal kiri 4×3 slot jati, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/signal_flag_locker_stbd.sculta` | `WT=ok NM=0 B=0` | 9 | *(statis)* | Loker bendera sinyal kanan 3×4 + kanvas gulung, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/searchlight_110cm_tower.sculta` | `WT=ok NM=0 B=0` | 6 | `drum_yaw` | Lampu sorot 110 cm menara kisi baja 3-bay, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/searchlight_150cm_hooded.sculta` | `WT=ok NM=0 B=0` | 7 | `drum_yaw` | Lampu sorot berat Yamato 150 cm ber-hood, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/blinker_lamp_masthead.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Lampu kedip Morse puncak tiang sangkar kawat, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/nav_light_port_box.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Lampu navigasi kiri merah Fresnel, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/nav_light_stbd_box.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Lampu navigasi kanan hijau Fresnel, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/masthead_range_light.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Lampu putih steaming puncak tiang ber-visor, grounding `z=0.0` |
+| Fase 3 | `assets/props/yamato_optics/steam_whistle_horn_twin.sculta` | `WT=ok NM=0 B=0` | 3 | `valve_lever` | Peluit uap kuningan kembar + tuas katup, grounding `z=0.0` |

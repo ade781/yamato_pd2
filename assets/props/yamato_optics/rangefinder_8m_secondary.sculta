@@ -1,0 +1,149 @@
+# IJN Yamato 8m Secondary Battery Armored Coincidence Rangefinder Turret
+# Grounded at z=0.0, forward optics facing +Y
+# Separate animation node: director_yaw (pivot at 0, 0, 0.54)
+
+kure_grey  = (0.28, 0.32, 0.35)
+armor_grey = (0.22, 0.25, 0.28)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.76, 0.58, 0.25)
+optic_col  = (0.10, 0.22, 0.34)
+rubber_col = (0.09, 0.09, 0.10)
+
+# Stationary bolted deck base & armored barbette skirt (grounded at z=0.0)
+_base_flange = cyl(0.98, 0.09, segs=40, z0=0.0) | bevel(top_rim, 0.014, segs=2)
+_base_step = cyl(0.84, 0.08, segs=36, z0=0.07) | bevel(top_rim, 0.012, segs=2)
+_barbette = revolve([
+    (0.0, 0.13), (0.78, 0.13), (0.74, 0.36), (0.71, 0.48),
+    (0.75, 0.50), (0.75, 0.55), (0.0, 0.55)
+], segs=36)
+_bolts = [
+    cyl(0.032, 0.042, segs=6, z0=0.075, at=(0.90 * cos(i * pi / 8), 0.90 * sin(i * pi / 8), 0.0))
+    for i in range(16)
+]
+_gussets = [
+    box(0.22, 0.048, 0.26, at=(0.76, 0.0, 0.21)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_hatch = box(0.32, 0.07, 0.26, at=(0.0, -0.74, 0.31)) | bevel(sharp, 0.010, segs=1)
+_hatch_h1 = cyl(0.016, 0.06, segs=10, z0=0.22, at=(-0.16, -0.77, 0.0))
+_hatch_h2 = cyl(0.016, 0.06, segs=10, z0=0.33, at=(-0.16, -0.77, 0.0))
+base_assembly = (
+    _base_flange | add(_base_step) | add(_barbette) | add(_bolts)
+    | add(_gussets) | add(_hatch) | add(_hatch_h1) | add(_hatch_h2)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.56)
+)
+
+base_brass_ring = (
+    torus(0.755, 0.024, segs=36, rings=10) | move(0.0, 0.0, 0.525)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# --- ROTATING DIRECTOR_YAW ASSEMBLY (pivot at 0, 0, 0.54) ---
+# Armored cupola turret housing
+_turret_ring = cyl(0.74, 0.09, segs=36, z0=0.54)
+_cupola_core = box(1.36, 1.06, 0.74, at=(0.0, -0.02, 0.94)) | bevel(sharp, 0.065, segs=2)
+_front_glacis = box(1.24, 0.42, 0.52) | rot(-22, 0, 0) | move(0.0, 0.46, 0.88)
+_roof_cap = box(1.18, 0.92, 0.14, at=(0.0, -0.04, 1.33)) | bevel(top_rim, 0.045, segs=2)
+_roof_hatch = cyl(0.24, 0.06, segs=20, z0=1.38, at=(-0.22, -0.14, 0.0)) | bevel(top_rim, 0.012, segs=1)
+_side_cheek_l = box(0.22, 0.76, 0.58, at=(-0.74, 0.0, 0.98)) | bevel(sharp, 0.030, segs=2)
+_side_cheek_r = box(0.22, 0.76, 0.58, at=(0.74, 0.0, 0.98)) | bevel(sharp, 0.030, segs=2)
+_collar_boot_l = cyl(0.24, 0.24, segs=24, axis=x, at=(-0.88, 0.05, 1.04))
+_collar_boot_r = cyl(0.24, 0.24, segs=24, axis=x, at=(0.88, 0.05, 1.04))
+_visor_hood = box(0.76, 0.18, 0.11, at=(0.0, 0.56, 1.18)) | bevel(sharp, 0.012, segs=1)
+_slot_frame = box(0.68, 0.08, 0.10, at=(0.0, 0.57, 1.11))
+
+# 8.0m coincidence optical bar (x = -4.00 .. +4.00, centered at z=1.04, y=0.05)
+_bar_main = cyl(0.165, 7.60, segs=32, axis=x, at=(0.0, 0.05, 1.04))
+_bar_taper_l = cyl(0.195, 2.20, segs=32, axis=x, at=(-1.60, 0.05, 1.04))
+_bar_taper_r = cyl(0.195, 2.20, segs=32, axis=x, at=(1.60, 0.05, 1.04))
+_bar_rings = [
+    cyl(0.212, 0.065, segs=28, axis=x, at=(rx, 0.05, 1.04))
+    for rx in [-3.40, -2.70, -1.90, -1.15, 1.15, 1.90, 2.70, 3.40]
+]
+# End prism armored boxes & bolted end caps
+_end_box_l = box(0.42, 0.48, 0.46, at=(-3.80, 0.09, 1.04)) | bevel(sharp, 0.025, segs=2)
+_end_box_r = box(0.42, 0.48, 0.46, at=(3.80, 0.09, 1.04)) | bevel(sharp, 0.025, segs=2)
+_end_cap_l = cyl(0.165, 0.08, segs=24, axis=x, at=(-4.03, 0.05, 1.04)) | bevel(sharp, 0.014, segs=1)
+_end_cap_r = cyl(0.165, 0.08, segs=24, axis=x, at=(4.03, 0.05, 1.04)) | bevel(sharp, 0.014, segs=1)
+_cap_bolts_l = [
+    cyl(0.016, 0.04, segs=6, axis=x, at=(-4.07, 0.05 + 0.12 * cos(i * pi / 3), 1.04 + 0.12 * sin(i * pi / 3)))
+    for i in range(6)
+]
+_cap_bolts_r = [
+    cyl(0.016, 0.04, segs=6, axis=x, at=(4.07, 0.05 + 0.12 * cos(i * pi / 3), 1.04 + 0.12 * sin(i * pi / 3)))
+    for i in range(6)
+]
+# Forward-facing (+Y) hollow twin lens hoods
+_hood_l = pipe(0.155, 0.126, 0.28, segs=28) | rot(90, 0, 0) | move(-3.80, 0.43, 1.04)
+_hood_r = pipe(0.155, 0.126, 0.28, segs=28) | rot(90, 0, 0) | move(3.80, 0.43, 1.04)
+# Sun shield strips atop optical bar
+_sun_l = box(2.55, 0.34, 0.028, at=(-2.35, 0.05, 1.29))
+_sun_r = box(2.55, 0.34, 0.028, at=(2.35, 0.05, 1.29))
+_sun_br_l = [box(0.05, 0.24, 0.11, at=(bx, 0.05, 1.23)) for bx in [-3.40, -2.35, -1.30]]
+_sun_br_r = [box(0.05, 0.24, 0.11, at=(bx, 0.05, 1.23)) for bx in [1.30, 2.35, 3.40]]
+# Top trainer collimator sight tube
+_sight_post = box(0.09, 0.18, 0.14, at=(0.30, 0.08, 1.44))
+_sight_tube = cyl(0.045, 0.56, segs=18, axis=y, at=(0.30, 0.16, 1.53))
+
+yaw_housing = (
+    _turret_ring | add(_cupola_core) | add(_front_glacis) | add(_roof_cap) | add(_roof_hatch)
+    | add(_side_cheek_l) | add(_side_cheek_r) | add(_collar_boot_l) | add(_collar_boot_r)
+    | add(_visor_hood) | add(_slot_frame)
+    | add(_bar_main) | add(_bar_taper_l) | add(_bar_taper_r) | add(_bar_rings)
+    | add(_end_box_l) | add(_end_box_r) | add(_end_cap_l) | add(_end_cap_r)
+    | add(_cap_bolts_l) | add(_cap_bolts_r)
+    | add(_hood_l) | add(_hood_r)
+    | add(_sun_l) | add(_sun_r) | add(_sun_br_l) | add(_sun_br_r)
+    | add(_sight_post) | add(_sight_tube)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.46)
+)
+
+# Dark steel grab rails & rear operator eyepiece shroud
+_grab_l = tube([(-0.62, -0.56, 0.85), (-0.62, -0.64, 0.85), (-0.62, -0.64, 1.20), (-0.62, -0.56, 1.20)], r=0.018, segs=8)
+_grab_r = tube([(0.62, -0.56, 0.85), (0.62, -0.64, 0.85), (0.62, -0.64, 1.20), (0.62, -0.56, 1.20)], r=0.018, segs=8)
+_rear_box = box(0.46, 0.16, 0.18, at=(0.0, -0.58, 1.00)) | bevel(sharp, 0.014, segs=1)
+_eye_l = cyl(0.048, 0.14, segs=18, axis=y, at=(-0.09, -0.70, 1.00))
+_eye_r = cyl(0.048, 0.14, segs=18, axis=y, at=(0.09, -0.70, 1.00))
+_brow_l = torus(0.045, 0.014, segs=18, rings=8) | rot(90, 0, 0) | move(-0.09, -0.77, 1.00)
+_brow_r = torus(0.045, 0.014, segs=18, rings=8) | rot(90, 0, 0) | move(0.09, -0.77, 1.00)
+yaw_iron = (
+    _grab_l | add(_grab_r) | add(_rear_box) | add(_eye_l) | add(_eye_r)
+    | add(_brow_l) | add(_brow_r)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.48)
+)
+
+# Brass lens bezels, end collar rings, and rear elevation wheel
+_bezel_l = torus(0.145, 0.020, segs=28, rings=10) | rot(90, 0, 0) | move(-3.80, 0.565, 1.04)
+_bezel_r = torus(0.145, 0.020, segs=28, rings=10) | rot(90, 0, 0) | move(3.80, 0.565, 1.04)
+_end_ring_l = cyl(0.178, 0.036, segs=24, axis=x, at=(-3.99, 0.05, 1.04))
+_end_ring_r = cyl(0.178, 0.036, segs=24, axis=x, at=(3.99, 0.05, 1.04))
+_wheel_rim = torus(0.13, 0.016, segs=22, rings=8) | rot(90, 0, 0) | move(0.38, -0.62, 0.94)
+_wheel_hub = cyl(0.032, 0.12, segs=14, axis=y, at=(0.38, -0.56, 0.94))
+_wheel_spokes = [
+    cyl(0.011, 0.25, segs=8, axis=z, at=(0.0, 0.0, -0.125)) | rot(0, i * 60, 0) | move(0.38, -0.62, 0.94)
+    for i in range(3)
+]
+_sight_ring = torus(0.048, 0.008, segs=18, rings=8) | rot(90, 0, 0) | move(0.30, 0.44, 1.53)
+yaw_brass = (
+    _bezel_l | add(_bezel_r) | add(_end_ring_l) | add(_end_ring_r)
+    | add(_wheel_rim) | add(_wheel_hub) | add(_wheel_spokes) | add(_sight_ring)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# Dark optical glass lenses
+_lens_l = cyl(0.125, 0.035, segs=24, axis=y, at=(-3.80, 0.35, 1.04))
+_lens_r = cyl(0.125, 0.035, segs=24, axis=y, at=(3.80, 0.35, 1.04))
+_slot_glass = box(0.60, 0.04, 0.07, at=(0.0, 0.59, 1.11))
+_sight_glass = cyl(0.036, 0.025, segs=16, axis=y, at=(0.30, 0.43, 1.53))
+yaw_glass = (
+    _lens_l | add(_lens_r) | add(_slot_glass) | add(_sight_glass)
+    | mat("bridge_glass_dark", color=optic_col, metallic=0.25, roughness=0.06)
+)
+
+director_yaw = group(
+    "director_yaw",
+    ["yaw_housing", "yaw_iron", "yaw_brass", "yaw_glass"],
+    pivot=(0.0, 0.0, 0.54)
+)
+
+assert grounded(base_assembly, z=0.0), "rangefinder_8m_secondary base must sit on z=0.0"

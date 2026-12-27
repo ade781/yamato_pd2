@@ -1,0 +1,108 @@
+# IJN Yamato Heavy 150cm Hooded Searchlight on Armored Pedestal (~2.78m tall)
+# Grounded at z=0.0, shining toward +Y
+# Separate animation node: "drum_yaw" pivoted at trunnion axis (0, 0, 1.82)
+
+kure_gray  = (0.31, 0.34, 0.37)
+armor_gray = (0.22, 0.25, 0.28)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.76, 0.58, 0.25)
+lens_glow  = (1.00, 0.96, 0.84)
+mirror_col = (0.88, 0.90, 0.92)
+
+# Heavy armored circular bolted deck base (grounded at z=0.0)
+_base_disk = cyl(0.70, 0.095, segs=40, z0=0.0) | bevel(top_rim, 0.016, segs=2)
+_base_collar = cyl(0.52, 0.105, segs=36, z0=0.085) | bevel(top_rim, 0.014, segs=1)
+_base_bolts = [
+    cyl(0.025, 0.036, segs=6, z0=0.088, at=(0.625 * cos(i * pi / 8), 0.625 * sin(i * pi / 8), 0.0))
+    for i in range(16)
+]
+_base_gussets = [
+    box(0.22, 0.044, 0.28) | rot(0, -16, 0) | move(0.39, 0.0, 0.20) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_collar) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.52)
+
+# Armored pedestal column + access hatch + azimuth gear drum + junction box
+_ped_col = revolve([
+    (0.0, 0.15), (0.36, 0.15), (0.33, 0.36), (0.29, 0.62),
+    (0.33, 0.66), (0.33, 0.74), (0.29, 0.78), (0.285, 0.98),
+    (0.39, 1.03), (0.42, 1.11), (0.42, 1.19), (0.0, 1.19)
+], segs=36)
+_hatch = box(0.22, 0.055, 0.32, at=(0.0, -0.29, 0.50)) | bevel(sharp, 0.008, segs=1)
+_hatch_hinges = [
+    cyl(0.016, 0.06, segs=10, z0=0.39, at=(-0.115, -0.318, 0.0)),
+    cyl(0.016, 0.06, segs=10, z0=0.55, at=(-0.115, -0.318, 0.0)),
+]
+_jbox = box(0.20, 0.16, 0.28, at=(0.30, -0.10, 0.52)) | bevel(sharp, 0.010, segs=1)
+_cable_loop = tube([
+    (0.30, -0.16, 0.38), (0.35, -0.23, 0.23), (0.40, -0.21, 0.08)
+], r=0.025, segs=10)
+pedestal = _ped_col | add(_hatch) | add(_hatch_hinges) | add(_jbox) | add(_cable_loop) | mat("armor_belt_grey", color=armor_gray, metallic=0.66, roughness=0.48)
+
+# Massive reinforced U-yoke sweeping from z=1.16 up to trunnion axis z=1.82 (span +-0.91m)
+_yoke_hub = cyl(0.36, 0.12, segs=32, z0=1.16) | bevel(top_rim, 0.014, segs=1)
+_yoke_bar = box(1.94, 0.24, 0.125, at=(0.0, 0.0, 1.24)) | bevel(sharp, 0.018, segs=2)
+_yoke_up_l = box(0.145, 0.22, 0.62, at=(-0.905, 0.0, 1.56)) | bevel(sharp, 0.014, segs=1)
+_yoke_up_r = box(0.145, 0.22, 0.62, at=(0.905, 0.0, 1.56)) | bevel(sharp, 0.014, segs=1)
+_yoke_gus_l = box(0.32, 0.18, 0.125) | rot(0, -36, 0) | move(-0.76, 0.0, 1.33)
+_yoke_gus_r = box(0.32, 0.18, 0.125) | rot(0, 36, 0) | move(0.76, 0.0, 1.33)
+_trun_l = cyl(0.125, 0.21, segs=22, axis=x, at=(-0.905, 0.0, 1.82))
+_trun_r = cyl(0.125, 0.21, segs=22, axis=x, at=(0.905, 0.0, 1.82))
+_trun_cap_l = cyl(0.080, 0.06, segs=18, axis=x, at=(-1.015, 0.0, 1.82))
+_trun_cap_r = cyl(0.080, 0.06, segs=18, axis=x, at=(1.015, 0.0, 1.82))
+yoke = _yoke_hub | add(_yoke_bar) | add(_yoke_up_l) | add(_yoke_up_r) | add(_yoke_gus_l) | add(_yoke_gus_r) | add(_trun_l) | add(_trun_r) | add(_trun_cap_l) | add(_trun_cap_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.44)
+
+# Brass azimuth degree ring on pedestal top
+_az_ring = cyl(0.425, 0.036, segs=36, z0=1.13)
+pedestal_brass = _az_ring | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# --- ANIMATED 150cm HEAVY HOODED DRUM ("drum_yaw" pivoted at (0, 0, 1.82)) ---
+_barrel = cyl(0.79, 1.06, segs=40, axis=y, at=(0.0, 0.0, 1.82))
+_front_cut = cyl(0.725, 0.36, segs=40, axis=y, at=(0.0, 0.44, 1.82))
+_barrel_shell = _barrel | cut(_front_cut)
+_rear_dome = sphere(0.78, segs=32, rings=16) | scale(1.0, 0.34, 1.0) | move(0.0, -0.51, 1.82)
+_bezel_rear = pipe(0.822, 0.768, 0.11, segs=40) | rot(90, 0, 0) | move(0.0, -0.45, 1.82)
+# 12 axial cooling fins around heavy barrel
+_fins = [
+    box(0.095, 0.78, 0.034) | rot(0, -(i * 30), 0) | move(0.812 * cos(i * pi / 6), -0.02, 1.82 + 0.812 * sin(i * pi / 6))
+    for i in range(12)
+]
+# Extended armored storm hood (+Y out to y=+1.16)
+_storm_hood = pipe(0.792, 0.748, 0.62, segs=40) | rot(90, 0, 0) | move(0.0, 0.83, 1.82)
+_hood_lip = torus(0.778, 0.028, segs=40, rings=12) | rot(90, 0, 0) | move(0.0, 1.135, 1.82)
+_hood_band = pipe(0.808, 0.784, 0.055, segs=40) | rot(90, 0, 0) | move(0.0, 0.78, 1.82)
+# Dense mechanical shutter louver slats inside front aperture (+Y)
+_slat_z = [-0.54, -0.405, -0.27, -0.135, 0.0, 0.135, 0.27, 0.405, 0.54]
+_slats = [
+    box(2 * sqrt(max(0.06, 0.720 * 0.720 - sz * sz)), 0.072, 0.015) | rot(-20, 0, 0) | move(0.0, 0.58, 1.82 + sz)
+    for sz in _slat_z
+]
+# Side trunnion shafts joining drum to yoke bearings
+_axle_l = cyl(0.075, 0.24, segs=18, axis=x, at=(-0.815, 0.0, 1.82))
+_axle_r = cyl(0.075, 0.24, segs=18, axis=x, at=(0.815, 0.0, 1.82))
+# Rear twin aiming handles (-Y)
+_handle_l = tube([(-0.32, -0.66, 1.64), (-0.38, -0.86, 1.64), (-0.38, -0.86, 1.82), (-0.32, -0.66, 1.82)], r=0.022, segs=10)
+_handle_r = tube([(0.32, -0.66, 1.64), (0.38, -0.86, 1.64), (0.38, -0.86, 1.82), (0.32, -0.66, 1.82)], r=0.022, segs=10)
+# Top optical sighting scope & rain shield
+_scope_foot = box(0.065, 0.26, 0.11, at=(0.0, -0.02, 2.64))
+_scope_tube = cyl(0.040, 0.44, segs=16, axis=y, at=(0.0, -0.02, 2.72))
+drum_housing = _barrel_shell | add(_rear_dome) | add(_bezel_rear) | add(_fins) | add(_storm_hood) | add(_hood_lip) | add(_hood_band) | add(_slats) | add(_axle_l) | add(_axle_r) | add(_handle_l) | add(_handle_r) | add(_scope_foot) | add(_scope_tube) | mat("kure_naval_grey", color=kure_gray, metallic=0.68, roughness=0.44)
+
+# Emissive heavy parabolic optical glass lens recessed behind louvers
+drum_lens = cyl(0.715, 0.055, segs=40, axis=y, at=(0.0, 0.405, 1.82)) | mat("searchlight_lens_glow", color=mirror_col, metallic=0.80, roughness=0.08, emissive=lens_glow)
+
+# Brass front bezel, 12 clamps, shutter linkage lever, focus wheel, elevation wheel
+_bezel_front = pipe(0.832, 0.728, 0.115, segs=40) | rot(90, 0, 0) | move(0.0, 0.51, 1.82)
+_clamps = [
+    box(0.056, 0.095, 0.062) | rot(0, -(i * 30), 0) | move(0.822 * cos(i * pi / 6), 0.50, 1.82 + 0.822 * sin(i * pi / 6))
+    for i in range(12)
+]
+_shutter_lever = box(0.032, 0.20, 0.034) | rot(-22, 0, 0) | move(0.855, 0.34, 1.76)
+_focus_wheel = torus(0.115, 0.018, segs=22, rings=8) | rot(90, 0, 0) | move(0.0, -0.78, 1.68)
+_focus_stem = cyl(0.022, 0.13, segs=12, axis=y, at=(0.0, -0.72, 1.68))
+_el_wheel = torus(0.145, 0.018, segs=24, rings=8) | rot(0, 90, 0) | move(1.065, 0.0, 1.82)
+drum_brass = _bezel_front | add(_clamps) | add(_shutter_lever) | add(_focus_wheel) | add(_focus_stem) | add(_el_wheel) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+drum_yaw = group("drum_yaw", ["drum_housing", "drum_lens", "drum_brass"], pivot=(0.0, 0.0, 1.82))
+
+assert grounded(base_flange, z=0.0), "150cm hooded searchlight base must sit on z=0"

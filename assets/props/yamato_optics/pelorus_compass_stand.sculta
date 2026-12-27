@@ -1,0 +1,81 @@
+# IJN Yamato Bridge Pelorus Compass Stand (~1.38m tall)
+# Grounded at z=0.0, +Y forward (lubber line / bow)
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+cream_col = (0.86, 0.83, 0.74)
+red_col   = (0.64, 0.16, 0.14)
+
+# Bolted circular deck flange base (grounded at z=0.0)
+_base_disk = cyl(0.32, 0.055, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=2)
+_base_step = cyl(0.24, 0.045, segs=32, z0=0.048) | bevel(top_rim, 0.008, segs=2)
+_base_bolts = [
+    cyl(0.018, 0.026, segs=6, z0=0.048, at=(0.28 * cos(i * pi / 4), 0.28 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_base_gussets = [
+    box(0.11, 0.024, 0.14, at=(0.185, 0.0, 0.11)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+pedestal_base = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.54)
+
+# Turned binnacle pedestal column with mid collar and bowl cradle
+_col_profile = revolve([
+    (0.0, 0.08), (0.19, 0.08), (0.175, 0.22), (0.145, 0.36),
+    (0.140, 0.62), (0.168, 0.64), (0.168, 0.70), (0.140, 0.72),
+    (0.155, 0.90), (0.215, 0.98), (0.240, 1.05), (0.240, 1.12),
+    (0.0, 1.12)
+], segs=32)
+_access_door = box(0.13, 0.036, 0.20, at=(0.0, -0.145, 0.48)) | bevel(sharp, 0.005, segs=1)
+_sphere_bar = cyl(0.024, 0.76, segs=16, axis=x, at=(0.0, 0.0, 0.98))
+_arm_l = box(0.06, 0.055, 0.11, at=(-0.36, 0.0, 1.02)) | bevel(sharp, 0.006, segs=1)
+_arm_r = box(0.06, 0.055, 0.11, at=(0.36, 0.0, 1.02)) | bevel(sharp, 0.006, segs=1)
+pedestal_column = _col_profile | add(_access_door) | add(_sphere_bar) | add(_arm_l) | add(_arm_r) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.52)
+
+# Twin Kelvin magnetic corrector spheres on side arms
+_sph_l = sphere(0.095, segs=24, rings=16, at=(-0.36, 0.0, 1.12))
+_sph_r = sphere(0.095, segs=24, rings=16, at=(0.36, 0.0, 1.12))
+_cap_l = cyl(0.028, 0.032, segs=14, z0=1.02, at=(-0.36, 0.0, 0.0))
+_cap_r = cyl(0.028, 0.032, segs=14, z0=1.02, at=(0.36, 0.0, 0.0))
+corrector_spheres = _sph_l | add(_sph_r) | add(_cap_l) | add(_cap_r) | mat("corrector_iron", color=dark_iron, metallic=0.72, roughness=0.42)
+
+# Brass gimbal bowl, outer bezel ring, trunnion pins, and degree collar
+_bowl_outer = cyl(0.225, 0.11, segs=32, z0=1.09) | bevel(top_rim, 0.008, segs=2)
+_bowl_inner_cut = cyl(0.188, 0.06, segs=32, z0=1.155)
+_bowl = _bowl_outer | cut(_bowl_inner_cut)
+_gimbal_ring = torus(0.242, 0.015, segs=32, rings=10) | move(0.0, 0.0, 1.165)
+_trun_l = cyl(0.016, 0.055, segs=12, axis=x, at=(-0.235, 0.0, 1.165))
+_trun_r = cyl(0.016, 0.055, segs=12, axis=x, at=(0.235, 0.0, 1.165))
+_collar_top = cyl(0.248, 0.022, segs=32, z0=1.095)
+_lubber_pin = box(0.016, 0.030, 0.032, at=(0.0, 0.195, 1.19))
+_door_frame = box(0.15, 0.018, 0.22, at=(0.0, -0.158, 0.48))
+brass_gimbal_bowl = _bowl | add(_gimbal_ring) | add(_trun_l) | add(_trun_r) | add(_collar_top) | add(_lubber_pin) | add(_door_frame) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Cream compass dial card inside bowl with dark center pivot & north pointer
+_dial_card = cyl(0.186, 0.016, segs=32, z0=1.148)
+compass_dial = _dial_card | mat("compass_cream", color=cream_col, metallic=0.05, roughness=0.58)
+
+_north_arrow = box(0.022, 0.14, 0.010, at=(0.0, 0.07, 1.168))
+_south_arrow = box(0.014, 0.10, 0.008, at=(0.0, -0.05, 1.168))
+_pivot_cap = cyl(0.020, 0.018, segs=14, z0=1.160)
+compass_needle = _north_arrow | add(_south_arrow) | mat("needle_red", color=red_col, metallic=0.18, roughness=0.45)
+
+# Separate animation node: rotating pelorus sight ring & twin sight vanes (yaw_pivot)
+_sight_ring = torus(0.214, 0.014, segs=32, rings=10) | move(0.0, 0.0, 1.208)
+_ring_lug_f = box(0.056, 0.044, 0.032, at=(0.0, 0.214, 1.216)) | bevel(sharp, 0.004, segs=1)
+_ring_lug_b = box(0.056, 0.044, 0.032, at=(0.0, -0.214, 1.216)) | bevel(sharp, 0.004, segs=1)
+# Front (+Y) tall open wire sight vane frame
+_fv_l = box(0.012, 0.014, 0.175, at=(-0.022, 0.214, 1.310))
+_fv_r = box(0.012, 0.014, 0.175, at=(0.022, 0.214, 1.310))
+_fv_top = box(0.056, 0.016, 0.016, at=(0.0, 0.214, 1.392))
+_fv_wire = cyl(0.003, 0.165, segs=8, z0=1.228, at=(0.0, 0.214, 0.0))
+# Rear (-Y) peep sight vane with prism reading hood
+_rv_post = box(0.048, 0.018, 0.155, at=(0.0, -0.214, 1.298)) | bevel(sharp, 0.003, segs=1)
+_rv_hood = box(0.054, 0.052, 0.046, at=(0.0, -0.200, 1.362)) | bevel(sharp, 0.005, segs=1)
+# Cross bridge knobs on sides
+_knob_l = cyl(0.018, 0.040, segs=12, axis=x, at=(-0.228, 0.0, 1.208))
+_knob_r = cyl(0.018, 0.040, segs=12, axis=x, at=(0.228, 0.0, 1.208))
+yaw_pivot = _sight_ring | add(_ring_lug_f) | add(_ring_lug_b) | add(_fv_l) | add(_fv_r) | add(_fv_top) | add(_fv_wire) | add(_rv_post) | add(_rv_hood) | add(_knob_l) | add(_knob_r) | add(_pivot_cap) | mat("naval_brass_sight", color=brass_col, metallic=0.90, roughness=0.22)
+
+assert grounded(pedestal_base, z=0.0), "pelorus_compass_stand must sit on z=0"

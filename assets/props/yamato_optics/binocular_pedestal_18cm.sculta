@@ -1,0 +1,125 @@
+# IJN Heavy 18cm Lookout Binocular on Armored Drum Pedestal with Seat Bracket
+# Grounded at z=0.0, forward/objective lenses toward +Y, operator eyepieces & seat toward -Y
+# Rotating optical mount grouped as "yaw_pivot" with pivot=(0.0, 0.0, 1.12)
+
+naval_grey  = (0.28, 0.32, 0.35)
+armor_grey  = (0.20, 0.23, 0.26)
+dark_iron   = (0.14, 0.16, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+glass_dark  = (0.09, 0.18, 0.28)
+canvas_col  = (0.22, 0.20, 0.17)
+rubber_col  = (0.08, 0.08, 0.09)
+
+# --- STATIC ARMORED DRUM PEDESTAL (grounded at z=0.0) ---
+_base_disk = cyl(0.45, 0.065, segs=36, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_base_step = cyl(0.35, 0.065, segs=32, z0=0.055) | bevel(top_rim, 0.010, segs=1)
+_base_bolts = [
+    cyl(0.020, 0.026, segs=6, z0=0.058, at=(0.40 * cos(i * pi / 6), 0.40 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+_base_gussets = [
+    box(0.13, 0.030, 0.18) | rot(0, 0, i * 45) | move(0.27 * cos(i * pi / 4), 0.27 * sin(i * pi / 4), 0.13)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=naval_grey, metallic=0.58, roughness=0.54)
+
+# Heavy armored drum column with inspection hatch & gearbox boss
+_drum_body = revolve([
+    (0.0, 0.08), (0.30, 0.08), (0.28, 0.26), (0.265, 0.56),
+    (0.288, 0.59), (0.288, 0.65), (0.262, 0.68), (0.258, 0.94),
+    (0.295, 0.99), (0.312, 1.05), (0.312, 1.12), (0.0, 1.12)
+], segs=32)
+_hatch = box(0.20, 0.042, 0.30, at=(0.0, 0.262, 0.46)) | bevel(sharp, 0.008, segs=1)
+_gear_box = box(0.15, 0.16, 0.18, at=(0.25, -0.05, 0.80)) | bevel(sharp, 0.008, segs=1)
+_ped_bolts = [
+    cyl(0.013, 0.020, segs=6, z0=1.04, at=(0.280 * cos(i * pi / 6), 0.280 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+pedestal_drum = _drum_body | add(_hatch) | add(_gear_box) | add(_ped_bolts) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.50)
+
+# Cantilevered steel observer seat bracket on operator side (-Y)
+_seat_arm = box(0.085, 0.42, 0.065, at=(0.0, -0.43, 0.58)) | bevel(sharp, 0.008, segs=1)
+_seat_brace = box(0.068, 0.36, 0.052) | rot(-38, 0, 0) | move(0.0, -0.37, 0.46)
+_seat_post = cyl(0.046, 0.14, segs=16, z0=0.58, at=(0.0, -0.58, 0.0))
+_seat_pan = cyl(0.165, 0.032, segs=24, z0=0.70, at=(0.0, -0.58, 0.0)) | bevel(top_rim, 0.008, segs=1)
+seat_bracket = _seat_arm | add(_seat_brace) | add(_seat_post) | add(_seat_pan) | mat("forged_anchor_iron", color=dark_iron, metallic=0.68, roughness=0.48)
+
+# Observer padded seat cushion
+seat_cushion = cyl(0.155, 0.045, segs=24, z0=0.73, at=(0.0, -0.58, 0.0)) | bevel(top_rim, 0.014, segs=2) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+
+# Brass azimuth ring & pedestal handwheel
+_az_ring = cyl(0.320, 0.028, segs=36, z0=1.07)
+_hw_shaft = cyl(0.016, 0.085, segs=12, axis=x, at=(0.34, -0.05, 0.80))
+_hw_rim = torus(0.095, 0.013, segs=22, rings=10) | rot(0, 90, 0) | move(0.382, -0.05, 0.80)
+_hw_spokes = [
+    cyl(0.009, 0.175, segs=8, axis=z) | rot(i * 60, 0, 0) | move(0.382, -0.05, 0.80)
+    for i in range(3)
+]
+pedestal_brass = _az_ring | add(_hw_shaft) | add(_hw_rim) | add(_hw_spokes) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# --- ROTATING HEAD (yaw_pivot at (0, 0, 1.12)) ---
+_yoke_hub = cyl(0.245, 0.090, segs=32, z0=1.115) | bevel(top_rim, 0.010, segs=1)
+_yoke_cross = box(0.56, 0.19, 0.085, at=(0.0, 0.0, 1.20)) | bevel(sharp, 0.012, segs=2)
+_yoke_arm_l = box(0.075, 0.16, 0.28, at=(-0.255, 0.0, 1.34)) | bevel(sharp, 0.010, segs=1)
+_yoke_arm_r = box(0.075, 0.16, 0.28, at=(0.255, 0.0, 1.34)) | bevel(sharp, 0.010, segs=1)
+_trun_l = cyl(0.064, 0.095, segs=20, axis=x, at=(-0.26, 0.0, 1.45))
+_trun_r = cyl(0.064, 0.095, segs=20, axis=x, at=(0.26, 0.0, 1.45))
+_cweight = cyl(0.068, 0.30, segs=20, axis=x, at=(0.0, -0.14, 1.29))
+_hdl_l_arm = box(0.030, 0.26, 0.032) | rot(-18, 0, 0) | move(-0.265, -0.15, 1.34)
+_hdl_r_arm = box(0.030, 0.26, 0.032) | rot(-18, 0, 0) | move(0.265, -0.15, 1.34)
+_hdl_l_grip = cyl(0.020, 0.12, segs=12, axis=z) | rot(16, 0, 0) | move(-0.265, -0.275, 1.305)
+_hdl_r_grip = cyl(0.020, 0.12, segs=12, axis=z) | rot(16, 0, 0) | move(0.265, -0.275, 1.305)
+head_yoke = _yoke_hub | add(_yoke_cross) | add(_yoke_arm_l) | add(_yoke_arm_r) | add(_trun_l) | add(_trun_r) | add(_cweight) | add(_hdl_l_arm) | add(_hdl_r_arm) | add(_hdl_l_grip) | add(_hdl_r_grip) | mat("forged_anchor_iron", color=dark_iron, metallic=0.70, roughness=0.44)
+
+# Heavy twin 18cm optical barrels (+Y long sunshades, -Y eyepieces)
+_bar_l = cyl(0.112, 0.56, segs=28, axis=y, at=(-0.168, 0.16, 1.46))
+_bar_r = cyl(0.112, 0.56, segs=28, axis=y, at=(0.168, 0.16, 1.46))
+_band_l1 = cyl(0.124, 0.042, segs=28, axis=y, at=(-0.168, 0.02, 1.46))
+_band_r1 = cyl(0.124, 0.042, segs=28, axis=y, at=(0.168, 0.02, 1.46))
+_band_l2 = cyl(0.124, 0.042, segs=28, axis=y, at=(-0.168, 0.30, 1.46))
+_band_r2 = cyl(0.124, 0.042, segs=28, axis=y, at=(0.168, 0.30, 1.46))
+# Long hollowed anti-glare sunshades (+Y)
+_hood_l = pipe(0.118, 0.098, 0.22, segs=28) | rot(90, 0, 0) | move(-0.168, 0.54, 1.46)
+_hood_r = pipe(0.118, 0.098, 0.22, segs=28) | rot(90, 0, 0) | move(0.168, 0.54, 1.46)
+# Massive armored prism housing
+_bridge = box(0.41, 0.28, 0.23, at=(0.0, -0.09, 1.46)) | bevel(sharp, 0.018, segs=2)
+_prism_l = box(0.18, 0.23, 0.21, at=(-0.168, -0.14, 1.46)) | bevel(sharp, 0.014, segs=1)
+_prism_r = box(0.18, 0.23, 0.21, at=(0.168, -0.14, 1.46)) | bevel(sharp, 0.014, segs=1)
+# Twin eyepiece tubes extending rearward (-Y)
+_eye_l = cyl(0.036, 0.14, segs=18, axis=y, at=(-0.062, -0.28, 1.465))
+_eye_r = cyl(0.036, 0.14, segs=18, axis=y, at=(0.062, -0.28, 1.465))
+# Top collimating finder scope
+_scope_foot = box(0.052, 0.20, 0.078, at=(0.0, 0.02, 1.595))
+_scope_tube = cyl(0.026, 0.34, segs=16, axis=y, at=(0.0, 0.04, 1.645))
+# Brow guard bracket
+_brow_stem = box(0.055, 0.09, 0.09, at=(0.0, -0.22, 1.585)) | bevel(sharp, 0.006, segs=1)
+
+bino_body = _bar_l | add(_bar_r) | add(_band_l1) | add(_band_r1) | add(_band_l2) | add(_band_r2) | add(_hood_l) | add(_hood_r) | add(_bridge) | add(_prism_l) | add(_prism_r) | add(_eye_l) | add(_eye_r) | add(_scope_foot) | add(_scope_tube) | add(_brow_stem) | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.44)
+
+# Brass objective bezels, focus drum, eyepiece rings
+_bezel_l = pipe(0.126, 0.098, 0.034, segs=28) | rot(90, 0, 0) | move(-0.168, 0.44, 1.46)
+_bezel_r = pipe(0.126, 0.098, 0.034, segs=28) | rot(90, 0, 0) | move(0.168, 0.44, 1.46)
+_eye_ring_l = cyl(0.040, 0.024, segs=18, axis=y, at=(-0.062, -0.338, 1.465))
+_eye_ring_r = cyl(0.040, 0.024, segs=18, axis=y, at=(0.062, -0.338, 1.465))
+_el_knob = cyl(0.036, 0.050, segs=18, axis=x, at=(0.308, 0.0, 1.45))
+_focus_dial = cyl(0.032, 0.042, segs=18, axis=z, at=(0.14, -0.10, 1.585))
+bino_brass = _bezel_l | add(_bezel_r) | add(_eye_ring_l) | add(_eye_ring_r) | add(_el_knob) | add(_focus_dial) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Optical lenses (large 18cm objective disks + eyepieces)
+_obj_l = cyl(0.098, 0.024, segs=26, axis=y, at=(-0.168, 0.46, 1.46))
+_obj_r = cyl(0.098, 0.024, segs=26, axis=y, at=(0.168, 0.46, 1.46))
+_elens_l = cyl(0.027, 0.018, segs=16, axis=y, at=(-0.062, -0.348, 1.465))
+_elens_r = cyl(0.027, 0.018, segs=16, axis=y, at=(0.062, -0.348, 1.465))
+bino_glass = _obj_l | add(_obj_r) | add(_elens_l) | add(_elens_r) | mat("bridge_glass_dark", color=glass_dark, metallic=0.35, roughness=0.06)
+
+# Rubber brow pad, eyecups & grip sleeves
+_pad_l = torus(0.034, 0.013, segs=18, rings=8) | rot(90, 0, 0) | move(-0.062, -0.355, 1.465)
+_pad_r = torus(0.034, 0.013, segs=18, rings=8) | rot(90, 0, 0) | move(0.062, -0.355, 1.465)
+_brow_pad = box(0.20, 0.038, 0.044, at=(0.0, -0.275, 1.595)) | bevel(sharp, 0.012, segs=2)
+_grip_l = cyl(0.024, 0.098, segs=12, axis=z) | rot(16, 0, 0) | move(-0.265, -0.275, 1.305)
+_grip_r = cyl(0.024, 0.098, segs=12, axis=z) | rot(16, 0, 0) | move(0.265, -0.275, 1.305)
+bino_rubber = _pad_l | add(_pad_r) | add(_brow_pad) | add(_grip_l) | add(_grip_r) | mat("rubber_grip", color=rubber_col, metallic=0.0, roughness=0.84)
+
+yaw_pivot = group("yaw_pivot", ["head_yoke", "bino_body", "bino_brass", "bino_glass", "bino_rubber"], pivot=(0.0, 0.0, 1.12))
+
+assert grounded(base_flange, z=0.0), "binocular_pedestal_18cm base must sit on z=0"

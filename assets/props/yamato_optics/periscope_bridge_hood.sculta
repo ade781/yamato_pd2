@@ -1,0 +1,80 @@
+# Armored Bridge Periscope Hood & Tubular Trunk with Bolted Base Flange
+# Grounded at z=0.0, forward lens visor toward +Y
+# Rotating armored hood grouped as "yaw_pivot" with pivot=(0.0, 0.0, 1.48)
+
+naval_grey  = (0.28, 0.32, 0.35)
+armor_grey  = (0.20, 0.23, 0.26)
+dark_iron   = (0.14, 0.16, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+glass_dark  = (0.07, 0.15, 0.24)
+
+# --- STATIC ARMORED TRUNK & BOLTED BASE (grounded at z=0.0) ---
+_base_disk = cyl(0.30, 0.055, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=2)
+_base_step = cyl(0.22, 0.055, segs=28, z0=0.045) | bevel(top_rim, 0.009, segs=1)
+_base_bolts = [
+    cyl(0.016, 0.022, segs=6, z0=0.048, at=(0.262 * cos(i * pi / 5), 0.262 * sin(i * pi / 5), 0.0))
+    for i in range(10)
+]
+_base_gussets = [
+    box(0.095, 0.024, 0.16) | rot(0, 0, i * 60) | move(0.165 * cos(i * pi / 3), 0.165 * sin(i * pi / 3), 0.115)
+    for i in range(6)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=naval_grey, metallic=0.60, roughness=0.52)
+
+# Armored tubular trunk with reinforcing bands & side conduit
+_trunk = revolve([
+    (0.0, 0.07), (0.148, 0.07), (0.145, 0.48),
+    (0.172, 0.50), (0.172, 0.55), (0.142, 0.57),
+    (0.142, 0.96), (0.172, 0.98), (0.172, 1.03),
+    (0.142, 1.05), (0.142, 1.38), (0.185, 1.42),
+    (0.195, 1.48), (0.0, 1.48)
+], segs=32)
+_conduit = tube([(0.155, -0.05, 0.06), (0.155, -0.05, 1.35)], r=0.016, segs=10)
+_conduit_clips = [
+    box(0.048, 0.048, 0.028, at=(0.148, -0.05, zc))
+    for zc in [0.35, 0.78, 1.22]
+]
+trunk_column = _trunk | add(_conduit) | add(_conduit_clips) | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.48)
+
+# Brass azimuth collar & drain plug
+_az_ring = cyl(0.204, 0.026, segs=32, z0=1.435)
+_drain_plug = cyl(0.014, 0.026, segs=8, axis=x, at=(0.158, 0.0, 0.22))
+trunk_brass = _az_ring | add(_drain_plug) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# --- ROTATING ARMORED PERISCOPE HOOD (yaw_pivot at (0, 0, 1.48)) ---
+_hood_collar = cyl(0.192, 0.065, segs=32, z0=1.475) | bevel(top_rim, 0.008, segs=1)
+_hood_shell = box(0.28, 0.34, 0.34, at=(0.0, -0.01, 1.69)) | bevel(sharp, 0.032, segs=2)
+_hood_back = cyl(0.142, 0.32, segs=28, z0=1.525, at=(0.0, -0.10, 0.0)) | bevel(top_rim, 0.026, segs=2)
+_hood_cap = box(0.24, 0.30, 0.045, at=(0.0, -0.01, 1.86)) | bevel(top_rim, 0.014, segs=2)
+# Projecting forward armored lens visor (+Y) with hollowed optical slot
+_visor_outer = box(0.24, 0.14, 0.18, at=(0.0, 0.185, 1.70)) | bevel(sharp, 0.014, segs=1)
+_visor_cut = box(0.17, 0.12, 0.105, at=(0.0, 0.225, 1.70))
+_visor_hood = _visor_outer | cut(_visor_cut)
+# Top lifting eye lug
+_lift_lug = box(0.032, 0.085, 0.055, at=(0.0, -0.04, 1.895)) | bevel(top_rim, 0.012, segs=1)
+# Twin rotating training bars on left/right sides (wider collar clearance)
+_bar_l = tube([(-0.145, -0.02, 1.58), (-0.235, -0.02, 1.58), (-0.235, -0.02, 1.43)], r=0.016, segs=10)
+_bar_r = tube([(0.145, -0.02, 1.58), (0.235, -0.02, 1.58), (0.235, -0.02, 1.43)], r=0.016, segs=10)
+# Projecting protective rain/glare brow lip over visor
+_brow_lip = box(0.255, 0.065, 0.022, at=(0.0, 0.242, 1.79)) | bevel(sharp, 0.006, segs=1)
+# Collar bolts
+_hood_bolts = [
+    cyl(0.010, 0.016, segs=6, z0=1.535, at=(0.172 * cos(i * pi / 6), 0.172 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+hood_body = _hood_collar | add(_hood_shell) | add(_hood_back) | add(_hood_cap) | add(_visor_hood) | add(_brow_lip) | add(_lift_lug) | add(_bar_l) | add(_bar_r) | add(_hood_bolts) | mat("kure_naval_grey", color=naval_grey, metallic=0.64, roughness=0.46)
+
+# Brass visor bezel frame & top weather plug
+_frame_top = box(0.186, 0.026, 0.018, at=(0.0, 0.182, 1.758))
+_frame_bot = box(0.186, 0.026, 0.018, at=(0.0, 0.182, 1.642))
+_frame_l = box(0.018, 0.026, 0.132, at=(-0.088, 0.182, 1.70))
+_frame_r = box(0.018, 0.026, 0.132, at=(0.088, 0.182, 1.70))
+_top_plug = cyl(0.026, 0.020, segs=16, z0=1.875, at=(0.0, 0.06, 0.0))
+hood_brass = _frame_top | add(_frame_bot) | add(_frame_l) | add(_frame_r) | add(_top_plug) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Recessed dark optical lens pane inside visor
+hood_glass = box(0.165, 0.032, 0.102, at=(0.0, 0.175, 1.70)) | mat("bridge_glass_dark", color=glass_dark, metallic=0.38, roughness=0.05)
+
+yaw_pivot = group("yaw_pivot", ["hood_body", "hood_brass", "hood_glass"], pivot=(0.0, 0.0, 1.48))
+
+assert grounded(base_flange, z=0.0), "periscope_bridge_hood base must sit on z=0"

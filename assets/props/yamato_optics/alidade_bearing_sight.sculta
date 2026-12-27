@@ -1,0 +1,73 @@
+# IJN Yamato Deck-Mounted Optical Alidade Bearing Sight (~1.16m tall)
+# Grounded at z=0.0, +Y forward
+
+kure_gray = (0.28, 0.32, 0.35)
+dark_iron = (0.14, 0.16, 0.19)
+brass_col = (0.76, 0.58, 0.25)
+optic_col = (0.16, 0.40, 0.60)
+cream_col = (0.85, 0.82, 0.72)
+
+# Low bolted flanged deck base (grounded at z=0.0)
+_base_plate = cyl(0.28, 0.050, segs=28, z0=0.0) | bevel(top_rim, 0.009, segs=2)
+_base_collar = cyl(0.20, 0.042, segs=28, z0=0.044) | bevel(top_rim, 0.007, segs=2)
+_bolts = [
+    cyl(0.017, 0.024, segs=6, z0=0.044, at=(0.24 * cos(i * pi / 3), 0.24 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_gussets = [
+    box(0.10, 0.026, 0.13, at=(0.165, 0.0, 0.105)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+base_flange = _base_plate | add(_base_collar) | add(_bolts) | add(_gussets) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.54)
+
+# Low flanged pedestal column & top mounting table
+_ped = revolve([
+    (0.0, 0.075), (0.155, 0.075), (0.138, 0.24), (0.125, 0.52),
+    (0.145, 0.54), (0.145, 0.585), (0.125, 0.605),
+    (0.135, 0.78), (0.205, 0.85), (0.230, 0.895), (0.230, 0.930),
+    (0.0, 0.930)
+], segs=28)
+_jbox = box(0.11, 0.09, 0.13, at=(0.14, 0.0, 0.44)) | bevel(sharp, 0.006, segs=1)
+_jbox_cap = cyl(0.020, 0.04, segs=12, z0=0.33, at=(0.14, 0.0, 0.0))
+pedestal_column = _ped | add(_jbox) | add(_jbox_cap) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.52)
+
+# Brass azimuth degree ring mounted squarely on column table
+_deg_outer = cyl(0.248, 0.040, segs=36, z0=0.922) | bevel(top_rim, 0.006, segs=2)
+_deg_lip = cyl(0.215, 0.018, segs=36, z0=0.955)
+_vernier = box(0.064, 0.048, 0.036, at=(0.0, 0.248, 0.946)) | bevel(sharp, 0.004, segs=1)
+_knobs = [
+    cyl(0.016, 0.042, segs=12, axis=x, at=(sx * 0.256, 0.0, 0.942))
+    for sx in [-1, 1]
+]
+degree_ring = _deg_outer | add(_deg_lip) | add(_vernier) | add(_knobs) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Inner graduated scale plate
+_scale_face = cyl(0.196, 0.014, segs=32, z0=0.962)
+scale_plate = _scale_face | mat("scale_cream", color=cream_col, metallic=0.08, roughness=0.55)
+
+# Separate animation node: rotating alidade bearing bar & hinged sight vanes (yaw_pivot)
+_bar = box(0.068, 0.490, 0.024, at=(0.0, 0.0, 0.986)) | bevel(sharp, 0.004, segs=1)
+_center_hub = cyl(0.048, 0.046, segs=20, z0=0.970) | bevel(top_rim, 0.005, segs=1)
+_clamp_screw = cyl(0.014, 0.034, segs=12, z0=1.012, at=(0.0, 0.0, 0.0))
+# Forward (+Y) hinged sight vane frame
+_f_hinge = cyl(0.016, 0.068, segs=12, axis=x, at=(0.0, 0.220, 1.002))
+_f_l = box(0.012, 0.016, 0.165, at=(-0.024, 0.220, 1.088))
+_f_r = box(0.012, 0.016, 0.165, at=(0.024, 0.220, 1.088))
+_f_top = box(0.060, 0.018, 0.016, at=(0.0, 0.220, 1.168))
+_f_wire = cyl(0.003, 0.155, segs=8, z0=1.010, at=(0.0, 0.220, 0.0))
+# Rear (-Y) hinged peep sight vane with prism box
+_r_hinge = cyl(0.016, 0.068, segs=12, axis=x, at=(0.0, -0.220, 1.002))
+_r_blade = box(0.048, 0.018, 0.145, at=(0.0, -0.220, 1.078)) | bevel(sharp, 0.003, segs=1)
+_r_prism = box(0.056, 0.048, 0.042, at=(0.0, -0.206, 1.142)) | bevel(sharp, 0.004, segs=1)
+# Small optical sighting tube perched alongside center hub
+_tube_post = box(0.024, 0.040, 0.056, at=(0.044, 0.0, 1.016))
+_scope_tube = cyl(0.020, 0.195, segs=16, axis=y, at=(0.044, 0.015, 1.052))
+_scope_hood = cyl(0.024, 0.036, segs=16, axis=y, at=(0.044, 0.118, 1.052))
+_optic_lens = cyl(0.018, 0.012, segs=14, axis=y, at=(0.044, 0.132, 1.052))
+_level_vial = cyl(0.011, 0.085, segs=12, axis=x, at=(0.0, 0.105, 1.008))
+
+_yaw_metal = _bar | add(_center_hub) | add(_clamp_screw) | add(_f_hinge) | add(_f_l) | add(_f_r) | add(_f_top) | add(_f_wire) | add(_r_hinge) | add(_r_blade) | add(_r_prism) | add(_tube_post) | add(_scope_tube) | add(_scope_hood) | add(_level_vial)
+yaw_pivot = _yaw_metal | mat("alidade_steel", color=dark_iron, metallic=0.74, roughness=0.38)
+sight_lens = _optic_lens | mat("optic_glass", color=optic_col, metallic=0.25, roughness=0.06)
+
+assert grounded(base_flange, z=0.0), "alidade_bearing_sight must sit on z=0"

@@ -1,0 +1,93 @@
+# IJN Type 94 High-Angle AA Director Cab (4.5m Stereoscopic Rangefinder)
+# Grounded at z=0.0, +Y forward
+# Animated node: `director_yaw` pivoted at (0.0, 0.0, 1.55)
+
+units("m")
+
+def m_kure(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.78, roughness=0.44)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Bolted cylindrical pedestal base (z=0.0 -> 1.48)
+_flange = cyl(1.22, 0.14, segs=24, z0=0.0) | bevel(top_rim, 0.025, segs=1)
+_bolts = [
+    cyl(0.036, 0.07, segs=6, z0=0.12, at=(1.08 * cos(i * 0.52359878), 1.08 * sin(i * 0.52359878), 0.0))
+    for i in range(12)
+]
+_drum = cyl(0.96, 1.32, segs=20, z0=0.12) | bevel(top_rim, 0.03, segs=1)
+_gussets = [
+    box(0.10, 0.28, 0.65) | rot(0, 0, i * 45) | move(1.00 * cos((i * 45 + 90) * 0.01745329), 1.00 * sin((i * 45 + 90) * 0.01745329), 0.44)
+    for i in range(8)
+]
+_ped_access = box(0.46, 0.10, 0.68, at=(0.0, -0.96, 0.68)) | bevel(sharp, 0.015, segs=1)
+pedestal_base = _flange | add(_bolts) | add(_drum) | add(_gussets) | add(_ped_access) | m_armor()
+
+# 2. Azimuth slewing ring & training teeth collar (z=1.42 -> 1.62)
+_slew_low = cyl(1.06, 0.11, segs=24, z0=1.42) | bevel(sharp, 0.02, segs=1)
+_slew_top = cyl(0.98, 0.10, segs=24, z0=1.52) | bevel(sharp, 0.02, segs=1)
+slewing_ring = _slew_low | add(_slew_top) | m_iron()
+
+# 3. Brass azimuth dial ring
+_dial = torus(1.02, 0.022, segs=24, rings=8) | move(0.0, 0.0, 1.50)
+pedestal_brass = _dial | m_brass()
+
+# 4. SEPARATE ANIMATED NODE `director_yaw` — pivoted at (0.0, 0.0, 1.55)
+# Characteristic sloped boxy Type 94 HA armored cab
+_cab_floor = cyl(1.02, 0.14, segs=20, z0=1.60) | bevel(sharp, 0.02, segs=1)
+_cab_body = box(2.15, 2.02, 1.44, at=(0.0, -0.04, 2.42)) | bevel(sharp, 0.10, segs=1)
+_cab_front = box(1.72, 0.56, 1.24, at=(0.0, 0.98, 2.36)) | bevel(sharp, 0.08, segs=1)
+_cab_roof = box(2.08, 1.92, 0.16, at=(0.0, -0.04, 3.18)) | bevel(top_rim, 0.05, segs=1)
+_roof_hatches = [
+    cyl(0.28, 0.12, segs=12, z0=3.24, at=(sx * 0.52, -0.22, 0.0)) | bevel(top_rim, 0.02, segs=1)
+    for sx in [-1, 1]
+]
+
+# Twin 4.5m rangefinder ears (total span X: -2.25 to +2.25)
+_rf_tube = cyl(0.24, 4.52, segs=18, axis=x, at=(0.0, 0.24, 2.84)) | bevel(sharp, 0.02, segs=1)
+_rf_collars = [
+    cyl(0.28, 0.12, segs=18, axis=x, at=(sx * rx, 0.24, 2.84))
+    for sx in [-1, 1] for rx in [1.15, 1.85, 2.18]
+]
+_rf_end_l = box(0.42, 0.54, 0.56, at=(-2.12, 0.28, 2.84)) | bevel(sharp, 0.04, segs=1)
+_rf_end_r = box(0.42, 0.54, 0.56, at=(2.12, 0.28, 2.84)) | bevel(sharp, 0.04, segs=1)
+# Objective rain hoods facing +Y
+_hoods = [
+    box(0.36, 0.34, 0.07, at=(sx * 2.12, 0.64, 3.04)) | bevel(sharp, 0.015, segs=1)
+    for sx in [-1, 1]
+]
+_hood_sl = [
+    box(0.06, 0.30, 0.42, at=(sx * 2.27, 0.60, 2.84)) for sx in [-1, 1]
+]
+_hood_sr = [
+    box(0.06, 0.30, 0.42, at=(sx * 1.97, 0.60, 2.84)) for sx in [-1, 1]
+]
+# High-angle open sighting hoods on forward roof corners
+_ha_hoods = [
+    box(0.42, 0.44, 0.32, at=(sx * 0.56, 0.90, 3.22)) | bevel(sharp, 0.03, segs=1)
+    for sx in [-1, 1]
+]
+_ha_visors = [
+    box(0.36, 0.24, 0.06, at=(sx * 0.56, 1.16, 3.36)) for sx in [-1, 1]
+]
+# Twin forward spotting telescopes
+_scopes = [
+    cyl(0.075, 0.52, segs=12, axis=y, at=(sx * 0.56, 1.18, 2.58))
+    for sx in [-1, 1]
+]
+# Side grab bars & rear access step rail
+_grab_l = tube([(-1.08, -0.55, 2.28), (-1.20, -0.55, 2.28), (-1.20, -0.10, 2.28), (-1.08, -0.10, 2.28)], r=0.020, segs=8)
+_grab_r = tube([(1.08, -0.55, 2.28), (1.20, -0.55, 2.28), (1.20, -0.10, 2.28), (1.08, -0.10, 2.28)], r=0.020, segs=8)
+_rear_rail = tube([(-0.82, -1.04, 3.22), (-0.82, -1.04, 3.66), (0.82, -1.04, 3.66), (0.82, -1.04, 3.22)], r=0.020, segs=8)
+
+director_yaw = (
+    _cab_floor | add(_cab_body) | add(_cab_front) | add(_cab_roof) | add(_roof_hatches)
+    | add(_rf_tube) | add(_rf_collars) | add(_rf_end_l) | add(_rf_end_r)
+    | add(_hoods) | add(_hood_sl) | add(_hood_sr)
+    | add(_ha_hoods) | add(_ha_visors) | add(_scopes)
+    | add(_grab_l) | add(_grab_r) | add(_rear_rail)
+    | m_kure()
+    | pivot((0.0, 0.0, 1.55))
+)
+
+assert grounded(pedestal_base, z=0.0), "Type 94 HA director pedestal must rest at z=0.0"

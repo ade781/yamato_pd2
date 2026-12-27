@@ -1,0 +1,104 @@
+# IJN Yamato Port-Side Signal Flag Locker (~1.36m W x 0.56m D x 1.38m H)
+# Wooden/steel 4x3 pigeonhole cabinet with sloped cover, brass ID bars, rolled colored flags
+# Grounded at z=0.0, open pigeonholes facing +Y
+
+kure_gray   = (0.31, 0.34, 0.37)
+teak_wood   = (0.42, 0.31, 0.20)
+dark_iron   = (0.15, 0.17, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+flag_red    = (0.72, 0.18, 0.16)
+flag_blue   = (0.16, 0.30, 0.58)
+flag_yellow = (0.86, 0.72, 0.22)
+flag_white  = (0.86, 0.85, 0.80)
+
+# Raised steel deck skids & bolted corner foot tabs (grounded at z=0.0)
+_skid_l = box(0.11, 0.52, 0.075, at=(-0.58, 0.0, 0.0375)) | bevel(sharp, 0.006, segs=1)
+_skid_r = box(0.11, 0.52, 0.075, at=(0.58, 0.0, 0.0375)) | bevel(sharp, 0.006, segs=1)
+_skid_m = box(0.09, 0.48, 0.075, at=(0.0, 0.0, 0.0375))
+_bolt_pts = [(-0.62, -0.22), (-0.62, 0.22), (0.62, -0.22), (0.62, 0.22)]
+_foot_tabs = [box(0.07, 0.08, 0.020, at=(px, py, 0.010)) for (px, py) in _bolt_pts]
+_foot_bolts = [cyl(0.014, 0.022, segs=6, z0=0.014, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+base_skids = _skid_l | add(_skid_r) | add(_skid_m) | add(_foot_tabs) | add(_foot_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.50)
+
+# Outer steel cabinet shell (sloped rain roof higher at rear -Y, sloping forward toward +Y)
+_bot_plate = box(1.36, 0.54, 0.042, at=(0.0, 0.0, 0.096))
+_back_wall = box(1.36, 0.040, 1.24, at=(0.0, -0.25, 0.72))
+_side_l = extrude2d([
+    (0.075, -0.27), (1.32, -0.27), (1.16, 0.27), (0.075, 0.27)
+], -0.022, 0.022) | rot(0, -90, 0) | move(-0.658, 0.0, 0.0)
+_side_r = extrude2d([
+    (0.075, -0.27), (1.32, -0.27), (1.16, 0.27), (0.075, 0.27)
+], -0.022, 0.022) | rot(0, -90, 0) | move(0.658, 0.0, 0.0)
+# Overhanging sloped steel cover lid
+_lid = extrude2d([
+    (1.305, -0.305), (1.355, -0.305), (1.195, 0.305), (1.145, 0.305)
+], -0.705, 0.705) | rot(0, -90, 0)
+# Vertical stiffening ribs on back (-Y) and sides
+_back_ribs = [box(0.036, 0.028, 1.18, at=(rx, -0.278, 0.70)) for rx in [-0.44, 0.0, 0.44]]
+_side_ribs = [
+    box(0.026, 0.036, 1.06, at=(-0.688, ry, 0.64)) for ry in [-0.10, 0.10]
+] + [
+    box(0.026, 0.036, 1.06, at=(0.688, ry, 0.64)) for ry in [-0.10, 0.10]
+]
+# Lower kickboard lip on front (+Y)
+_toe_rail = box(1.34, 0.032, 0.075, at=(0.0, 0.256, 0.145))
+locker_steel = _bot_plate | add(_back_wall) | add(_side_l) | add(_side_r) | add(_lid) | add(_back_ribs) | add(_side_ribs) | add(_toe_rail) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.52)
+
+# Teak wood pigeonhole interior grid (4 columns x 3 rows)
+_shelves_z = [0.46, 0.80]
+_shelves = [box(1.275, 0.49, 0.026, at=(0.0, 0.015, sz)) for sz in _shelves_z]
+_inner_floor = box(1.275, 0.49, 0.024, at=(0.0, 0.015, 0.130))
+_div_x = [-0.318, 0.0, 0.318]
+_dividers = [box(0.026, 0.48, 1.02, at=(dx, 0.012, 0.64)) for dx in _div_x]
+# Inner teak side cheek liners
+_cheek_l = box(0.020, 0.48, 1.02, at=(-0.626, 0.012, 0.64))
+_cheek_r = box(0.020, 0.48, 1.02, at=(0.626, 0.012, 0.64))
+pigeonhole_wood = add(_shelves) | add(_inner_floor) | add(_dividers) | add(_cheek_l) | add(_cheek_r) | mat("teak_deck_wood", color=teak_wood, metallic=0.05, roughness=0.72)
+
+# Brass ID label bars across each shelf edge + side grab handles + lid hinges
+_id_bars = [
+    box(0.21, 0.014, 0.024, at=(cx, 0.264, sz))
+    for cx in [-0.475, -0.159, 0.159, 0.475]
+    for sz in [0.145, 0.46, 0.80]
+]
+_handle_l = tube([(-0.68, -0.12, 0.72), (-0.74, -0.12, 0.72), (-0.74, 0.12, 0.72), (-0.68, 0.12, 0.72)], r=0.012, segs=10)
+_handle_r = tube([(0.68, -0.12, 0.72), (0.74, -0.12, 0.72), (0.74, 0.12, 0.72), (0.68, 0.12, 0.72)], r=0.012, segs=10)
+_lid_hinges = [cyl(0.014, 0.08, segs=10, axis=x, at=(hx, -0.275, 1.325)) for hx in [-0.48, 0.0, 0.48]]
+brass_hardware = add(_id_bars) | add(_handle_l) | add(_handle_r) | add(_lid_hinges) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Rolled colored signal flags inside the 4x3 cubbies (grouped by color)
+_col_x = [-0.475, -0.159, 0.159, 0.475]
+_row_z = [0.220, 0.552, 0.892]
+
+_rolls_red = [
+    cyl(0.068, 0.48, segs=18, axis=y, at=(_col_x[0], 0.08, _row_z[0])),
+    cyl(0.062, 0.46, segs=18, axis=y, at=(_col_x[2], 0.07, _row_z[1])),
+    cyl(0.064, 0.49, segs=18, axis=y, at=(_col_x[3], 0.09, _row_z[2])),
+    cyl(0.058, 0.44, segs=18, axis=y, at=(_col_x[1] - 0.05, 0.06, _row_z[0] + 0.01)),
+]
+flags_red = add(_rolls_red) | mat("signal_flag_red", color=flag_red, metallic=0.0, roughness=0.88)
+
+_rolls_blue = [
+    cyl(0.066, 0.49, segs=18, axis=y, at=(_col_x[1] + 0.04, 0.08, _row_z[0])),
+    cyl(0.065, 0.47, segs=18, axis=y, at=(_col_x[0], 0.07, _row_z[1])),
+    cyl(0.064, 0.48, segs=18, axis=y, at=(_col_x[2], 0.08, _row_z[2])),
+    cyl(0.056, 0.45, segs=18, axis=y, at=(_col_x[3], 0.06, _row_z[0] + 0.005)),
+]
+flags_blue = add(_rolls_blue) | mat("signal_flag_blue", color=flag_blue, metallic=0.0, roughness=0.88)
+
+_rolls_yellow = [
+    cyl(0.062, 0.48, segs=18, axis=y, at=(_col_x[2], 0.08, _row_z[0])),
+    cyl(0.066, 0.46, segs=18, axis=y, at=(_col_x[3], 0.07, _row_z[1])),
+    cyl(0.060, 0.49, segs=18, axis=y, at=(_col_x[0], 0.09, _row_z[2])),
+]
+flags_yellow = add(_rolls_yellow) | mat("signal_flag_yellow", color=flag_yellow, metallic=0.0, roughness=0.86)
+
+_rolls_white = [
+    cyl(0.064, 0.47, segs=18, axis=y, at=(_col_x[1], 0.08, _row_z[1])),
+    cyl(0.066, 0.49, segs=18, axis=y, at=(_col_x[1], 0.08, _row_z[2])),
+    cyl(0.054, 0.44, segs=18, axis=y, at=(_col_x[0] + 0.04, 0.05, _row_z[0] + 0.09)),
+    cyl(0.052, 0.43, segs=18, axis=y, at=(_col_x[2] - 0.04, 0.05, _row_z[1] + 0.09)),
+]
+flags_white = add(_rolls_white) | mat("signal_flag_white", color=flag_white, metallic=0.0, roughness=0.88)
+
+assert grounded(base_skids, z=0.0), "port signal flag locker must sit on z=0"

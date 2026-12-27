@@ -1,0 +1,119 @@
+# IJN Yamato 110cm Naval Searchlight on Tall Braced Steel Lattice Stand (~3.18m tall)
+# Grounded at z=0.0, shining toward +Y
+# Separate animation node: "drum_yaw" pivoted at trunnion axis (0, 0, 2.45)
+
+kure_gray  = (0.31, 0.34, 0.37)
+armor_gray = (0.23, 0.26, 0.29)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.76, 0.58, 0.25)
+lens_glow  = (1.00, 0.96, 0.84)
+mirror_col = (0.88, 0.90, 0.92)
+
+# Bolted square corner base footplates (grounded at z=0.0)
+_corners = [(-0.56, -0.56), (0.56, -0.56), (0.56, 0.56), (-0.56, 0.56)]
+_foot_plates = [box(0.24, 0.24, 0.045, at=(px, py, 0.0225)) | bevel(top_rim, 0.006, segs=1) for (px, py) in _corners]
+_foot_bolts = [
+    cyl(0.016, 0.024, segs=6, z0=0.040, at=(px + ox, py + oy, 0.0))
+    for (px, py) in _corners
+    for (ox, oy) in [(-0.08, -0.08), (0.08, -0.08), (0.08, 0.08), (-0.08, 0.08)]
+]
+# Ground perimeter tie beams
+_base_sills = [
+    tube([(-0.56, -0.56, 0.045), (0.56, -0.56, 0.045)], r=0.028, segs=8),
+    tube([(0.56, -0.56, 0.045), (0.56, 0.56, 0.045)], r=0.028, segs=8),
+    tube([(0.56, 0.56, 0.045), (-0.56, 0.56, 0.045)], r=0.028, segs=8),
+    tube([(-0.56, 0.56, 0.045), (-0.56, -0.56, 0.045)], r=0.028, segs=8),
+]
+base_frame = add(_foot_plates) | add(_foot_bolts) | add(_base_sills) | mat("kure_naval_grey", color=kure_gray, metallic=0.62, roughness=0.52)
+
+# Tall braced steel lattice tower tapering from +-0.56 (z=0.04) to +-0.30 (z=1.78)
+def leg_pt(sx, sy, z) = (sx * (0.56 - 0.26 * (z - 0.04) / 1.74), sy * (0.56 - 0.26 * (z - 0.04) / 1.74), z)
+
+_legs = [
+    tube([leg_pt(sx, sy, 0.04), leg_pt(sx, sy, 1.78)], r=0.036, segs=10)
+    for (sx, sy) in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+]
+_h_struts = [
+    tube([leg_pt(sx0, sy0, tz), leg_pt(sx1, sy1, tz)], r=0.022, segs=8)
+    for tz in [0.62, 1.20, 1.76]
+    for (sx0, sy0, sx1, sy1) in [(-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)]
+]
+# X-diagonal bracing across all 3 vertical bays on all 4 faces
+_x_braces = [
+    tube([leg_pt(sx0, sy0, z0), leg_pt(sx1, sy1, z1)], r=0.015, segs=8)
+    for (z0, z1) in [(0.06, 0.62), (0.62, 1.20), (1.20, 1.76)]
+    for (sx0, sy0, sx1, sy1) in [
+        (-1, -1, 1, -1), (1, -1, -1, -1),
+        (1, -1, 1, 1), (1, 1, 1, -1),
+        (1, 1, -1, 1), (-1, 1, 1, 1),
+        (-1, 1, -1, -1), (-1, -1, -1, 1),
+    ]
+]
+# Top mounting platform deck & azimuth base collar
+_top_plate = cyl(0.44, 0.060, segs=28, z0=1.76) | bevel(top_rim, 0.010, segs=1)
+_top_collar = cyl(0.29, 0.075, segs=28, z0=1.81) | bevel(top_rim, 0.010, segs=1)
+_jbox = box(0.14, 0.12, 0.20, at=(0.39, -0.18, 0.86)) | bevel(sharp, 0.008, segs=1)
+_conduit = tube([(0.39, -0.18, 0.06), (0.39, -0.18, 0.86), (0.28, -0.14, 1.78)], r=0.018, segs=8)
+lattice_tower = add(_legs) | add(_h_struts) | add(_x_braces) | add(_top_plate) | add(_top_collar) | add(_jbox) | add(_conduit) | mat("armor_belt_grey", color=armor_gray, metallic=0.66, roughness=0.48)
+
+# Heavy U-yoke sweeping from z=1.88 up to trunnion axis z=2.45 (span +-0.65m)
+_yoke_hub = cyl(0.24, 0.095, segs=28, z0=1.88) | bevel(top_rim, 0.010, segs=1)
+_yoke_bar = box(1.38, 0.18, 0.095, at=(0.0, 0.0, 1.95)) | bevel(sharp, 0.014, segs=2)
+_yoke_up_l = box(0.105, 0.16, 0.52, at=(-0.645, 0.0, 2.22)) | bevel(sharp, 0.010, segs=1)
+_yoke_up_r = box(0.105, 0.16, 0.52, at=(0.645, 0.0, 2.22)) | bevel(sharp, 0.010, segs=1)
+_yoke_gus_l = box(0.24, 0.13, 0.095) | rot(0, -35, 0) | move(-0.54, 0.0, 2.02)
+_yoke_gus_r = box(0.24, 0.13, 0.095) | rot(0, 35, 0) | move(0.54, 0.0, 2.02)
+_trun_l = cyl(0.090, 0.15, segs=20, axis=x, at=(-0.645, 0.0, 2.45))
+_trun_r = cyl(0.090, 0.15, segs=20, axis=x, at=(0.645, 0.0, 2.45))
+_trun_cap_l = cyl(0.058, 0.045, segs=16, axis=x, at=(-0.725, 0.0, 2.45))
+_trun_cap_r = cyl(0.058, 0.045, segs=16, axis=x, at=(0.725, 0.0, 2.45))
+yoke = _yoke_hub | add(_yoke_bar) | add(_yoke_up_l) | add(_yoke_up_r) | add(_yoke_gus_l) | add(_yoke_gus_r) | add(_trun_l) | add(_trun_r) | add(_trun_cap_l) | add(_trun_cap_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.44)
+
+# --- ANIMATED SEARCHLIGHT DRUM ("drum_yaw" pivoted at (0, 0, 2.45)) ---
+_barrel = cyl(0.56, 0.78, segs=36, axis=y, at=(0.0, 0.0, 2.45))
+_front_cut = cyl(0.505, 0.28, segs=36, axis=y, at=(0.0, 0.32, 2.45))
+_barrel_shell = _barrel | cut(_front_cut)
+_rear_dome = sphere(0.55, segs=28, rings=14) | scale(1.0, 0.34, 1.0) | move(0.0, -0.37, 2.45)
+_bezel_rear = pipe(0.585, 0.542, 0.080, segs=36) | rot(90, 0, 0) | move(0.0, -0.33, 2.45)
+# Axial cooling fins around barrel
+_fins = [
+    box(0.068, 0.58, 0.026) | rot(0, -(i * 36), 0) | move(0.575 * cos(i * 2 * pi / 10), -0.02, 2.45 + 0.575 * sin(i * 2 * pi / 10))
+    for i in range(10)
+]
+# Flared front anti-glare visor (+Y)
+_visor = pipe(0.558, 0.528, 0.32, segs=36) | rot(90, 0, 0) | move(0.0, 0.55, 2.45)
+_visor_lip = torus(0.550, 0.022, segs=36, rings=10) | rot(90, 0, 0) | move(0.0, 0.705, 2.45)
+# Shutter louver slats angled open
+_slat_z = [-0.34, -0.22, -0.11, 0.0, 0.11, 0.22, 0.34]
+_slats = [
+    box(2 * sqrt(max(0.04, 0.505 * 0.505 - sz * sz)), 0.052, 0.012) | rot(-18, 0, 0) | move(0.0, 0.41, 2.45 + sz)
+    for sz in _slat_z
+]
+_axle_l = cyl(0.054, 0.18, segs=16, axis=x, at=(-0.58, 0.0, 2.45))
+_axle_r = cyl(0.054, 0.18, segs=16, axis=x, at=(0.58, 0.0, 2.45))
+# Rear twin spade aiming handles (-Y)
+_handle_l = tube([(-0.23, -0.49, 2.31), (-0.27, -0.64, 2.31), (-0.27, -0.64, 2.45), (-0.23, -0.49, 2.45)], r=0.018, segs=10)
+_handle_r = tube([(0.23, -0.49, 2.31), (0.27, -0.64, 2.31), (0.27, -0.64, 2.45), (0.23, -0.49, 2.45)], r=0.018, segs=10)
+# Top collimating sighting scope
+_scope_foot = box(0.048, 0.20, 0.085, at=(0.0, -0.02, 3.04))
+_scope_tube = cyl(0.030, 0.32, segs=16, axis=y, at=(0.0, -0.02, 3.11))
+drum_housing = _barrel_shell | add(_rear_dome) | add(_bezel_rear) | add(_fins) | add(_visor) | add(_visor_lip) | add(_slats) | add(_axle_l) | add(_axle_r) | add(_handle_l) | add(_handle_r) | add(_scope_foot) | add(_scope_tube) | mat("kure_naval_grey", color=kure_gray, metallic=0.68, roughness=0.44)
+
+# Emissive optical lens disk recessed behind louvers (+Y)
+drum_lens = cyl(0.498, 0.040, segs=36, axis=y, at=(0.0, 0.285, 2.45)) | mat("searchlight_lens_glow", color=mirror_col, metallic=0.80, roughness=0.08, emissive=lens_glow)
+
+# Brass front bezel, clamps, shutter lever, rear focus wheel, elevation wheel
+_bezel_front = pipe(0.588, 0.506, 0.088, segs=36) | rot(90, 0, 0) | move(0.0, 0.37, 2.45)
+_clamps = [
+    box(0.044, 0.072, 0.048) | rot(0, -(i * 45), 0) | move(0.580 * cos(i * pi / 4), 0.36, 2.45 + 0.580 * sin(i * pi / 4))
+    for i in range(8)
+]
+_shutter_lever = box(0.024, 0.15, 0.026) | rot(-24, 0, 0) | move(0.608, 0.24, 2.41)
+_focus_wheel = torus(0.082, 0.014, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, -0.57, 2.35)
+_focus_stem = cyl(0.017, 0.095, segs=12, axis=y, at=(0.0, -0.525, 2.35))
+_el_wheel = torus(0.105, 0.015, segs=22, rings=8) | rot(0, 90, 0) | move(0.765, 0.0, 2.45)
+drum_brass = _bezel_front | add(_clamps) | add(_shutter_lever) | add(_focus_wheel) | add(_focus_stem) | add(_el_wheel) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+drum_yaw = group("drum_yaw", ["drum_housing", "drum_lens", "drum_brass"], pivot=(0.0, 0.0, 2.45))
+
+assert grounded(base_frame, z=0.0), "110cm tower searchlight base must sit on z=0"

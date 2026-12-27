@@ -1,0 +1,120 @@
+# IJN Type 21 Mattress Radar Array (Mark 2 Model 1 / Go-Go)
+# Open steel lattice array (~3.2m wide x ~1.8m tall) on bolted pedestal, total height ~3.7m
+# Separate rotating node `radar_dish` pivoted at (0.0, 0.0, 0.96)
+# Grounded at z=0.0, +Y forward (dipole front face)
+
+units("m")
+
+def m_kure(g) = g | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.58, roughness=0.54)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.66, roughness=0.48)
+def m_steel(g) = g | mat("forecastle_steel", color=(0.35, 0.38, 0.41), metallic=0.72, roughness=0.44)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.26), metallic=0.88, roughness=0.28)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.75, roughness=0.46)
+
+# 1. Bolted pedestal base (grounded at z=0.0 -> z=0.96)
+_base_plate = cyl(0.58, 0.08, segs=24, z0=0.0) | bevel(top_rim, 0.015, segs=1)
+_base_step = cyl(0.42, 0.07, segs=24, z0=0.07) | bevel(top_rim, 0.012, segs=1)
+_base_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.065, at=(0.50 * cos(i * pi / 4), 0.50 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.18, 0.036, 0.28, at=(0.32, 0.0, 0.20)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_ped_col = revolve([
+    (0.0, 0.12), (0.30, 0.12), (0.28, 0.32), (0.24, 0.58),
+    (0.24, 0.78), (0.31, 0.82), (0.33, 0.89), (0.33, 0.96),
+    (0.0, 0.96)
+], segs=28)
+_hatch = box(0.20, 0.05, 0.30, at=(0.0, -0.25, 0.44)) | bevel(sharp, 0.008, segs=1)
+_jbox = box(0.18, 0.14, 0.22, at=(0.28, -0.05, 0.54)) | bevel(sharp, 0.008, segs=1)
+_conduit = cyl(0.028, 0.62, segs=10, z0=0.10, at=(0.27, -0.14, 0.0))
+pedestal = (
+    _base_plate | add(_base_step) | add(_base_bolts) | add(_gussets)
+    | add(_ped_col) | add(_hatch) | add(_jbox) | add(_conduit)
+    | m_kure()
+)
+
+_az_collar = cyl(0.32, 0.035, segs=28, z0=0.90)
+_wheel_shaft = cyl(0.018, 0.11, segs=10, axis=x, at=(0.36, -0.05, 0.68))
+_wheel_rim = torus(0.11, 0.014, segs=22, rings=10) | rot(0, 90, 0) | move(0.415, -0.05, 0.68)
+_wheel_spokes = [
+    cyl(0.010, 0.21, segs=8, axis=z, at=(0.0, 0.0, -0.105)) | rot(i * 60, 0, 0) | move(0.415, -0.05, 0.68)
+    for i in range(3)
+]
+pedestal_brass = _az_collar | add(_wheel_shaft) | add(_wheel_rim) | add(_wheel_spokes) | m_brass()
+
+# 2. SEPARATE ROTATING NODE `radar_dish` (pivoted at (0.0, 0.0, 0.96))
+# Central swivel hub, vertical mast spine, and rear transceiver box
+_hub = cyl(0.28, 0.16, segs=24, z0=0.96) | bevel(top_rim, 0.018, segs=1)
+_mast = cyl(0.13, 2.02, segs=18, z0=1.10) | bevel(top_rim, 0.015, segs=1)
+_tx_box = box(0.76, 0.44, 0.56, at=(0.0, -0.26, 2.15)) | bevel(sharp, 0.025, segs=1)
+_yoke_cross = box(1.10, 0.18, 0.14, at=(0.0, 0.06, 1.38)) | bevel(sharp, 0.015, segs=1)
+
+# Open steel mattress lattice frame (X: -1.60..1.60, Z: 1.32..3.12) at Y=0.22
+_frame_z = [1.32, 2.22, 3.12]
+_frame_x = [-1.60, -0.96, -0.32, 0.32, 0.96, 1.60]
+_h_bars = [
+    tube([(-1.60, 0.22, fz), (1.60, 0.22, fz)], r=0.036, segs=10)
+    for fz in _frame_z
+]
+_v_bars = [
+    tube([(fx, 0.22, 1.32), (fx, 0.22, 3.12)], r=0.032, segs=10)
+    for fx in _frame_x
+]
+# Back truss plane at Y=-0.10 tied to main frame for open box-lattice depth
+_back_h = [
+    tube([(-1.10, -0.10, fz), (1.10, -0.10, fz)], r=0.026, segs=8)
+    for fz in [1.32, 3.12]
+]
+_back_v = [
+    tube([(fx, -0.10, 1.32), (fx, -0.10, 3.12)], r=0.024, segs=8)
+    for fx in [-1.10, -0.32, 0.32, 1.10]
+]
+_depth_ties = [
+    tube([(fx, -0.10, fz), (fx, 0.22, fz)], r=0.022, segs=8)
+    for fx in [-1.10, -0.32, 0.32, 1.10] for fz in [1.32, 3.12]
+]
+# Diagonal A-frame struts back to central mast/tx box
+_diag_struts = [
+    tube([(0.0, -0.18, 2.15), (sx * 1.56, 0.22, sz)], r=0.028, segs=8)
+    for sx in [-1, 1] for sz in [1.32, 3.12]
+]
+_mast_braces = [
+    tube([(0.0, 0.0, 1.18), (sx * 0.96, 0.22, 1.32)], r=0.028, segs=8)
+    for sx in [-1, 1]
+]
+
+# 6x3 dipole grid facing +Y (standoffs from Y=0.22 to Y=0.52, dipole bars along X)
+_dip_x = [-1.42, -0.85, -0.28, 0.28, 0.85, 1.42]
+_dip_z = [1.56, 2.22, 2.88]
+_standoffs = [
+    tube([(dx, 0.22, dz), (dx, 0.52, dz)], r=0.014, segs=8)
+    for dx in _dip_x for dz in _dip_z
+]
+_dip_elements = [
+    tube([(dx - 0.20, 0.52, dz), (dx + 0.20, 0.52, dz)], r=0.016, segs=8)
+    for dx in _dip_x for dz in _dip_z
+]
+_dip_caps = [
+    sphere(0.026, segs=10, rings=6) | move(dx + s * 0.20, 0.52, dz)
+    for dx in _dip_x for dz in _dip_z for s in [-1, 1]
+]
+_feed_bus = [
+    tube([(dx, 0.38, 1.56), (dx, 0.38, 2.88)], r=0.012, segs=8)
+    for dx in _dip_x
+]
+_finial = cyl(0.020, 0.62, segs=10, z0=3.08, at=(0.0, 0.0, 0.0))
+
+radar_dish = (
+    _hub | add(_mast) | add(_tx_box) | add(_yoke_cross)
+    | add(_h_bars) | add(_v_bars) | add(_back_h) | add(_back_v)
+    | add(_depth_ties) | add(_diag_struts) | add(_mast_braces)
+    | add(_standoffs) | add(_dip_elements) | add(_dip_caps) | add(_feed_bus)
+    | add(_finial)
+    | m_steel()
+    | pivot((0.0, 0.0, 0.96))
+)
+
+assert grounded(pedestal, z=0.0), "Type 21 radar pedestal must rest at z=0.0"

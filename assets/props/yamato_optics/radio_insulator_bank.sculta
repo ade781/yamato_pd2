@@ -1,0 +1,89 @@
+# ==============================================================================
+# IJN Yamato Radio Insulator Bank (radio_insulator_bank)
+# Deck-mounted steel rack holding 6 ribbed porcelain/ceramic high-voltage radio
+# feedthrough insulators & copper bus bar | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.41), metallic=0.45, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.29), metallic=0.72, roughness=0.46)
+def m_ceram(g)  = g | mat("ceramic_glaze",      color=(0.88, 0.86, 0.80), metallic=0.04, roughness=0.20)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.30)
+def m_copper(g) = g | mat("copper_bus",         color=(0.78, 0.42, 0.24), metallic=0.90, roughness=0.28)
+
+# 1. Deck-mounted steel A-frame rack & mounting tray (grounded z=0.0)
+_foot_l = box(0.28, 0.84, 0.06, at=(-1.12, 0.0, 0.03)) | bevel(sharp, 0.008, segs=1)
+_foot_r = box(0.28, 0.84, 0.06, at=( 1.12, 0.0, 0.03)) | bevel(sharp, 0.008, segs=1)
+_foot_c = box(0.24, 0.84, 0.06, at=( 0.00, 0.0, 0.03)) | bevel(sharp, 0.008, segs=1)
+_bolts = [
+    cyl(0.022, 0.036, segs=6, z0=0.055, at=(fx, fy, 0.0))
+    for fx in [-1.12, 0.0, 1.12] for fy in [-0.34, 0.34]
+]
+# Vertical steel channel legs
+_legs = [
+    box(0.09, 0.09, 0.78, at=(lx, ly, 0.44))
+    for lx in [-1.12, 0.0, 1.12] for ly in [-0.26, 0.26]
+]
+# Diagonal side bracing struts
+_braces = [
+    tube([(lx, -0.26, 0.14), (lx, 0.26, 0.76)], r=0.022, segs=8)
+    for lx in [-1.12, 0.0, 1.12]
+]
+# Lower cross tie bar
+_tie_bar = box(2.36, 0.08, 0.06, at=(0.0, -0.26, 0.26))
+# Upper steel insulator mounting tray
+_tray = box(2.58, 0.68, 0.08, at=(0.0, 0.0, 0.85)) | bevel(sharp, 0.012, segs=1)
+_tray_lip_f = box(2.58, 0.05, 0.14, at=(0.0, 0.32, 0.88))
+_tray_lip_b = box(2.58, 0.05, 0.14, at=(0.0, -0.32, 0.88))
+steel_rack = (
+    _foot_l | add(_foot_r) | add(_foot_c) | add(_bolts) | add(_legs)
+    | add(_braces) | add(_tie_bar) | add(_tray) | add(_tray_lip_f) | add(_tray_lip_b)
+    | m_steel()
+)
+
+# 2. Six ribbed porcelain/ceramic high-voltage feedthrough insulators
+_ins_xs = [-1.00, -0.60, -0.20, 0.20, 0.60, 1.00]
+_ceram_parts = [
+    cyl(0.082, 0.08, segs=16, z0=0.92, at=(ix, 0.0, 0.0))
+    | add(cyl(0.058, 0.44, segs=16, z0=0.98, at=(ix, 0.0, 0.0)))
+    | add([torus(0.095, 0.020, segs=18, rings=8) | move(ix, 0.0, rz) for rz in [1.04, 1.125, 1.21, 1.295, 1.38]])
+    | add(cyl(0.072, 0.05, segs=16, z0=1.41, at=(ix, 0.0, 0.0)))
+    | add(cyl(0.068, 0.14, segs=14, z0=0.68, at=(ix, 0.0, 0.0)))
+    | add(torus(0.080, 0.014, segs=14, rings=8) | move(ix, 0.0, 0.74))
+    for ix in _ins_xs
+]
+_brass_parts = [
+    cyl(0.115, 0.045, segs=16, z0=0.88, at=(ix, 0.0, 0.0))
+    | add(cyl(0.056, 0.055, segs=14, z0=1.45, at=(ix, 0.0, 0.0)))
+    | add(cyl(0.022, 0.14, segs=12, z0=1.50, at=(ix, 0.0, 0.0)))
+    | add(cyl(0.036, 0.026, segs=6, z0=1.56, at=(ix, 0.0, 0.0)))
+    | add(cyl(0.022, 0.08, segs=10, z0=0.61, at=(ix, 0.0, 0.0)))
+    for ix in _ins_xs
+]
+
+ceramic_insulators = add(_ceram_parts) | m_ceram()
+brass_terminals = add(_brass_parts) | m_brass()
+
+# 3. Raised heavy copper bus bar, clamp blocks & end feed strap
+_bus_main = box(2.26, 0.045, 0.075, at=(0.0, 0.0, 1.595)) | bevel(sharp, 0.005, segs=1)
+_bus_clamps = [
+    box(0.075, 0.085, 0.095, at=(ix, 0.0, 1.595))
+    for ix in _ins_xs
+]
+_feed_strap = tube([
+    (1.12, 0.0, 1.595),
+    (1.24, 0.0, 1.52),
+    (1.28, 0.0, 0.90),
+    (1.28, 0.0, 0.22),
+    (1.16, 0.0, 0.22),
+], r=0.022, segs=10)
+_ground_lug = box(0.10, 0.10, 0.08, at=(1.16, 0.0, 0.22)) | add(box(0.08, 0.54, 0.05, at=(1.12, 0.0, 0.22)))
+copper_bus_bar = _bus_main | add(_bus_clamps) | add(_feed_strap) | add(_ground_lug) | m_copper()
+
+# 4. Protective rear splash guard plate
+_guard = box(2.44, 0.04, 0.34, at=(0.0, -0.34, 0.66)) | bevel(sharp, 0.008, segs=1) | m_grey()
+splash_guard = _guard
+
+assert grounded(steel_rack, z=0.0), "radio_insulator_bank steel_rack must rest at z=0.0"

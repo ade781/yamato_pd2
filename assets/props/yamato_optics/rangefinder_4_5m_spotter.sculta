@@ -1,0 +1,134 @@
+# IJN Yamato 4.5m Open Tripod/Pedestal AA Spotter Rangefinder
+# Grounded at z=0.0, forward optics facing +Y
+# Separate animation node: director_yaw (pivot at 0, 0, 1.22)
+
+kure_grey  = (0.28, 0.32, 0.35)
+dark_iron  = (0.14, 0.16, 0.18)
+brass_col  = (0.76, 0.58, 0.25)
+optic_col  = (0.10, 0.22, 0.34)
+rubber_col = (0.09, 0.09, 0.10)
+
+# Stationary heavy tripod + central anchor pedestal (grounded at z=0.0)
+_center_pad = cyl(0.22, 0.06, segs=24, z0=0.0) | bevel(top_rim, 0.010, segs=1)
+_center_col = cyl(0.115, 1.16, segs=24, z0=0.04)
+_mid_collar = cyl(0.155, 0.08, segs=24, z0=0.42)
+_top_hub = cyl(0.215, 0.16, segs=28, z0=1.06) | bevel(top_rim, 0.012, segs=1)
+
+# 3 splayed tripod legs at 0, 120, 240 deg with bolted footpads on z=0.0 & cross braces
+_ang = [0, 120, 240]
+_foot_pads = [
+    cyl(0.115, 0.048, segs=20, z0=0.0, at=(0.68 * cos(a * pi / 180), 0.68 * sin(a * pi / 180), 0.0))
+    for a in _ang
+]
+_legs = [
+    tube([
+        (0.68 * cos(a * pi / 180), 0.68 * sin(a * pi / 180), 0.03),
+        (0.42 * cos(a * pi / 180), 0.42 * sin(a * pi / 180), 0.56),
+        (0.16 * cos(a * pi / 180), 0.16 * sin(a * pi / 180), 1.11)
+    ], r=0.046, segs=14)
+    for a in _ang
+]
+_braces = [
+    tube([
+        (0.46 * cos(a * pi / 180), 0.46 * sin(a * pi / 180), 0.46),
+        (0.12 * cos(a * pi / 180), 0.12 * sin(a * pi / 180), 0.46)
+    ], r=0.026, segs=10)
+    for a in _ang
+]
+tripod_base = (
+    _center_pad | add(_center_col) | add(_mid_collar) | add(_top_hub)
+    | add(_foot_pads) | add(_legs) | add(_braces)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+)
+
+base_brass_ring = (
+    torus(0.22, 0.018, segs=28, rings=8) | move(0.0, 0.0, 1.20)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# --- ROTATING DIRECTOR_YAW ASSEMBLY (pivot at 0, 0, 1.22) ---
+# Open U-shaped yoke fork & trunnion bearings
+_yoke_hub = cyl(0.19, 0.08, segs=26, z0=1.22)
+_yoke_bar = box(0.92, 0.17, 0.08, at=(0.0, 0.0, 1.29)) | bevel(sharp, 0.012, segs=2)
+_yoke_l = box(0.085, 0.15, 0.40, at=(-0.43, 0.0, 1.49)) | bevel(sharp, 0.010, segs=1)
+_yoke_r = box(0.085, 0.15, 0.40, at=(0.43, 0.0, 1.49)) | bevel(sharp, 0.010, segs=1)
+_trun_l = cyl(0.075, 0.14, segs=20, axis=x, at=(-0.43, 0.0, 1.66))
+_trun_r = cyl(0.075, 0.14, segs=20, axis=x, at=(0.43, 0.0, 1.66))
+yaw_yoke = (
+    _yoke_hub | add(_yoke_bar) | add(_yoke_l) | add(_yoke_r)
+    | add(_trun_l) | add(_trun_r)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.70, roughness=0.46)
+)
+
+# 4.5m open AA spotter rangefinder optical bar (x = -2.25 .. +2.25, z=1.66)
+_main_tube = cyl(0.105, 4.32, segs=28, axis=x, at=(0.0, 0.0, 1.66))
+_center_box = box(0.52, 0.28, 0.28, at=(0.0, -0.01, 1.66)) | bevel(sharp, 0.018, segs=2)
+_rings = [
+    cyl(0.122, 0.044, segs=24, axis=x, at=(rx, 0.0, 1.66))
+    for rx in [-1.85, -1.25, -0.72, 0.72, 1.25, 1.85]
+]
+_prism_l = box(0.24, 0.30, 0.28, at=(-2.13, 0.04, 1.66)) | bevel(sharp, 0.016, segs=2)
+_prism_r = box(0.24, 0.30, 0.28, at=(2.13, 0.04, 1.66)) | bevel(sharp, 0.016, segs=2)
+_hood_l = pipe(0.102, 0.080, 0.18, segs=24) | rot(90, 0, 0) | move(-2.13, 0.26, 1.66)
+_hood_r = pipe(0.102, 0.080, 0.18, segs=24) | rot(90, 0, 0) | move(2.13, 0.26, 1.66)
+# Top AA open finder scope
+_scope_foot = box(0.06, 0.16, 0.11, at=(0.18, 0.0, 1.82))
+_scope_tube = cyl(0.032, 0.42, segs=16, axis=y, at=(0.18, 0.04, 1.89))
+# Rear eyepieces (-Y)
+_eye_bar = box(0.28, 0.10, 0.10, at=(0.0, -0.17, 1.66)) | bevel(sharp, 0.008, segs=1)
+_eye_l = cyl(0.036, 0.11, segs=16, axis=y, at=(-0.06, -0.25, 1.66))
+_eye_r = cyl(0.036, 0.11, segs=16, axis=y, at=(0.06, -0.25, 1.66))
+yaw_tube = (
+    _main_tube | add(_center_box) | add(_rings)
+    | add(_prism_l) | add(_prism_r) | add(_hood_l) | add(_hood_r)
+    | add(_scope_foot) | add(_scope_tube)
+    | add(_eye_bar) | add(_eye_l) | add(_eye_r)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.44)
+)
+
+# Brass bezels, AA ring sight, side hand crank & elevation handwheel
+_bez_l = torus(0.094, 0.015, segs=24, rings=8) | rot(90, 0, 0) | move(-2.13, 0.345, 1.66)
+_bez_r = torus(0.094, 0.015, segs=24, rings=8) | rot(90, 0, 0) | move(2.13, 0.345, 1.66)
+_ring_sight = torus(0.055, 0.007, segs=20, rings=8) | rot(90, 0, 0) | move(0.18, 0.25, 1.89)
+# Hand crank on right yoke arm
+_crank_shaft = cyl(0.020, 0.10, segs=12, axis=x, at=(0.51, -0.02, 1.50))
+_crank_arm = box(0.022, 0.038, 0.16, at=(0.56, -0.02, 1.43))
+_crank_knob = cyl(0.016, 0.085, segs=12, axis=x, at=(0.605, -0.02, 1.37))
+# Left elevation handwheel
+_wh_rim = torus(0.11, 0.014, segs=22, rings=8) | rot(0, 90, 0) | move(-0.54, 0.0, 1.54)
+_wh_hub = cyl(0.024, 0.10, segs=12, axis=x, at=(-0.49, 0.0, 1.54))
+_wh_spokes = [
+    cyl(0.009, 0.21, segs=8, axis=z, at=(0.0, 0.0, -0.105)) | rot(i * 60, 0, 0) | move(-0.54, 0.0, 1.54)
+    for i in range(3)
+]
+yaw_brass = (
+    _bez_l | add(_bez_r) | add(_ring_sight)
+    | add(_crank_shaft) | add(_crank_arm) | add(_crank_knob)
+    | add(_wh_rim) | add(_wh_hub) | add(_wh_spokes)
+    | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+)
+
+# Optical glass lenses & rubber brow pads
+_lens_l = cyl(0.079, 0.025, segs=22, axis=y, at=(-2.13, 0.21, 1.66))
+_lens_r = cyl(0.079, 0.025, segs=22, axis=y, at=(2.13, 0.21, 1.66))
+_eye_lens_l = cyl(0.026, 0.018, segs=14, axis=y, at=(-0.06, -0.31, 1.66))
+_eye_lens_r = cyl(0.026, 0.018, segs=14, axis=y, at=(0.06, -0.31, 1.66))
+yaw_glass = (
+    _lens_l | add(_lens_r) | add(_eye_lens_l) | add(_eye_lens_r)
+    | mat("bridge_glass_dark", color=optic_col, metallic=0.25, roughness=0.06)
+)
+
+_pad_l = torus(0.032, 0.010, segs=16, rings=8) | rot(90, 0, 0) | move(-0.06, -0.31, 1.66)
+_pad_r = torus(0.032, 0.010, segs=16, rings=8) | rot(90, 0, 0) | move(0.06, -0.31, 1.66)
+yaw_pads = (
+    _pad_l | add(_pad_r)
+    | mat("bakelite_rubber", color=rubber_col, metallic=0.0, roughness=0.82)
+)
+
+director_yaw = group(
+    "director_yaw",
+    ["yaw_yoke", "yaw_tube", "yaw_brass", "yaw_glass", "yaw_pads"],
+    pivot=(0.0, 0.0, 1.22)
+)
+
+assert grounded(tripod_base, z=0.0), "rangefinder_4_5m_spotter base must sit on z=0.0"

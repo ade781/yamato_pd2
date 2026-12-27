@@ -1,0 +1,77 @@
+# ==============================================================================
+# IJN Yamato Antenna Trunk Junction (antenna_trunk_junction)
+# Weatherproof armored steel coaxial antenna feed trunk box with bolted
+# inspection lid, twin ceramic bushings & conduit pipes | Z-up, +Y forward, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.41), metallic=0.45, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.29), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.52)
+def m_ceram(g)  = g | mat("ceramic_glaze",      color=(0.88, 0.86, 0.80), metallic=0.04, roughness=0.20)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.24), metallic=0.88, roughness=0.30)
+
+# 1. Heavy armored deck plinth & weatherproof coaxial trunk body (grounded z=0.0)
+_base_plate = box(1.38, 0.92, 0.08, at=(0.0, 0.0, 0.04)) | bevel(sharp, 0.012, segs=1)
+_base_bolts = [
+    cyl(0.024, 0.04, segs=6, z0=0.07, at=(bx, by, 0.0))
+    for bx in [-0.60, -0.20, 0.20, 0.60] for by in [-0.38, 0.38]
+]
+_gussets = [
+    box(0.04, 0.16, 0.22) | rot(sy * 20, 0, 0) | move(gx, sy * 0.34, 0.17)
+    for gx in [-0.42, 0.42] for sy in [-1, 1]
+]
+_body = box(1.12, 0.64, 0.92, at=(0.0, -0.02, 0.54)) | bevel(sharp, 0.018, segs=1)
+_top_cap = box(1.18, 0.70, 0.09, at=(0.0, -0.02, 1.04)) | bevel(sharp, 0.014, segs=1)
+_side_ribs = [
+    box(0.05, 0.62, 0.84, at=(sx * 0.57, -0.02, 0.54))
+    for sx in [-1, 1]
+]
+trunk_body = _base_plate | add(_base_bolts) | add(_gussets) | add(_body) | add(_top_cap) | add(_side_ribs) | m_grey()
+
+# 2. Separate bolted weatherproof inspection lid (hatch_lid node)
+_lid_plate = box(0.88, 0.06, 0.66, at=(0.0, 0.32, 0.54)) | bevel(sharp, 0.012, segs=1)
+_lid_gasket = box(0.92, 0.03, 0.70, at=(0.0, 0.295, 0.54))
+_lid_bolts = [
+    cyl(0.016, 0.032, segs=6) | rot(90, 0, 0) | move(bx, 0.36, bz)
+    for bx in [-0.38, -0.12, 0.12, 0.38] for bz in [0.27, 0.81]
+]
+_hinge_l = cyl(0.024, 0.10, segs=10, z0=0.36, at=(-0.44, 0.33, 0.0))
+_hinge_r = cyl(0.024, 0.10, segs=10, z0=0.62, at=(-0.44, 0.33, 0.0))
+_handle = tube([(0.28, 0.35, 0.48), (0.28, 0.42, 0.48), (0.28, 0.42, 0.60), (0.28, 0.35, 0.60)], r=0.016, segs=10)
+hatch_lid = _lid_plate | add(_lid_gasket) | add(_lid_bolts) | add(_hinge_l) | add(_hinge_r) | add(_handle) | m_steel()
+
+# 3. Twin ribbed ceramic coaxial feedthrough bushings atop trunk box
+_bush_xs = [-0.30, 0.30]
+_ceram_parts = [
+    cyl(0.088, 0.08, segs=16, z0=1.18, at=(bx, -0.02, 0.0))
+    | add(cyl(0.062, 0.46, segs=16, z0=1.24, at=(bx, -0.02, 0.0)))
+    | add([torus(0.098, 0.020, segs=18, rings=8) | move(bx, -0.02, rz) for rz in [1.29, 1.38, 1.47, 1.56, 1.65]])
+    | add(cyl(0.075, 0.05, segs=16, z0=1.68, at=(bx, -0.02, 0.0)))
+    for bx in _bush_xs
+]
+_brass_parts = [
+    cyl(0.145, 0.07, segs=18, z0=1.08, at=(bx, -0.02, 0.0))
+    | add(cyl(0.115, 0.05, segs=6, z0=1.14, at=(bx, -0.02, 0.0)))
+    | add(cyl(0.064, 0.06, segs=14, z0=1.72, at=(bx, -0.02, 0.0)))
+    | add(cyl(0.024, 0.14, segs=12, z0=1.78, at=(bx, -0.02, 0.0)))
+    | add(sphere(0.032, segs=12, rings=8) | move(bx, -0.02, 1.92))
+    for bx in _bush_xs
+]
+
+ceramic_bushings = add(_ceram_parts) | m_ceram()
+brass_fittings = add(_brass_parts) | m_brass()
+
+# 4. Twin armored steel conduit pipes & union collars curving down to deck base
+_pipe_l = tube([(-0.56, -0.02, 0.68), (-0.78, -0.02, 0.66), (-0.82, -0.02, 0.50), (-0.82, -0.02, 0.0)], r=0.048, segs=14)
+_pipe_r = tube([( 0.56, -0.02, 0.68), ( 0.78, -0.02, 0.66), ( 0.82, -0.02, 0.50), ( 0.82, -0.02, 0.0)], r=0.048, segs=14)
+_flange_l = cyl(0.095, 0.055, segs=14, z0=0.0, at=(-0.82, -0.02, 0.0))
+_flange_r = cyl(0.095, 0.055, segs=14, z0=0.0, at=( 0.82, -0.02, 0.0))
+_collar_l = cyl(0.068, 0.08, segs=14, z0=0.34, at=(-0.82, -0.02, 0.0))
+_collar_r = cyl(0.068, 0.08, segs=14, z0=0.34, at=( 0.82, -0.02, 0.0))
+conduit_pipes = _pipe_l | add(_pipe_r) | add(_flange_l) | add(_flange_r) | add(_collar_l) | add(_collar_r) | m_iron()
+
+assert grounded(trunk_body, z=0.0), "antenna_trunk_junction trunk_body must rest at z=0.0"
+assert grounded(conduit_pipes, z=0.0), "antenna_trunk_junction conduit_pipes must rest at z=0.0"

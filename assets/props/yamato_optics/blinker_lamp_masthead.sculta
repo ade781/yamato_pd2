@@ -1,0 +1,66 @@
+# Omnidirectional Naval Masthead Morse Blinker Lamp (~0.64m tall)
+# Grounded at z=0.0, Z-up, +Y forward
+
+kure_grey  = (0.27, 0.30, 0.34)
+dark_steel = (0.14, 0.16, 0.19)
+brass_col  = (0.76, 0.58, 0.25)
+lens_color = (1.00, 0.92, 0.68)
+lens_glow  = (1.00, 0.88, 0.52)
+
+# Heavy bolted circular conduit plinth grounded at z=0.0
+_flange = cyl(0.185, 0.032, segs=32, z0=0.0) | bevel(top_rim, 0.005, segs=1)
+_flange_bolts = [
+    cyl(0.013, 0.018, segs=6, z0=0.028, at=(0.148 * cos(i * pi / 3), 0.148 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_plinth_col = revolve([
+    (0.0, 0.025), (0.125, 0.025), (0.118, 0.065), (0.096, 0.110),
+    (0.096, 0.165), (0.112, 0.175), (0.112, 0.195), (0.0, 0.195)
+], segs=28)
+_jbox = box(0.075, 0.068, 0.095, at=(0.0, -0.105, 0.115)) | bevel(sharp, 0.006, segs=1)
+_conduit = tube([
+    (0.0, -0.125, 0.085), (0.0, -0.148, 0.055), (0.0, -0.148, 0.022)
+], r=0.014, segs=10)
+conduit_plinth = _flange | add(_flange_bolts) | add(_plinth_col) | add(_jbox) | add(_conduit) | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.52)
+
+# Stepped naval brass socket housing and retaining collar
+_brass_socket = revolve([
+    (0.0, 0.190), (0.118, 0.190), (0.122, 0.215), (0.108, 0.228),
+    (0.114, 0.242), (0.114, 0.278), (0.126, 0.286), (0.126, 0.304), (0.0, 0.304)
+], segs=32)
+_brass_gland = cyl(0.018, 0.024, segs=6, z0=0.075, at=(0.0, -0.132, 0.0))
+_brass_lugs = [
+    box(0.022, 0.026, 0.028) | rot(0, 0, i * 90) | move(0.120 * cos(i * pi / 2), 0.120 * sin(i * pi / 2), 0.258)
+    for i in range(4)
+]
+brass_base = _brass_socket | add(_brass_gland) | add(_brass_lugs) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Omnidirectional ribbed Fresnel glass lens (revolved profile)
+fresnel_lens = revolve([
+    (0.0, 0.298), (0.088, 0.298), (0.095, 0.312), (0.088, 0.326),
+    (0.097, 0.344), (0.089, 0.362), (0.100, 0.382), (0.089, 0.402),
+    (0.097, 0.420), (0.088, 0.436), (0.094, 0.452), (0.084, 0.468),
+    (0.068, 0.484), (0.038, 0.494), (0.0, 0.496)
+], segs=32) | mat("blinker_fresnel_glow", color=lens_color, metallic=0.10, roughness=0.12, emissive=lens_glow)
+
+# Protective brass wire cage (8 vertical guard bars + 2 horizontal rings)
+_cage_bars = [
+    cyl(0.007, 0.215, segs=8, z0=0.292, at=(0.118 * cos(i * pi / 4), 0.118 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_cage_ring_lo = torus(0.118, 0.008, segs=32, rings=8) | move(0.0, 0.0, 0.360)
+_cage_ring_hi = torus(0.118, 0.008, segs=32, rings=8) | move(0.0, 0.0, 0.438)
+_cage_collar = pipe(0.126, 0.096, 0.024, segs=32) | move(0.0, 0.0, 0.498)
+wire_cage = add(_cage_bars) | add(_cage_ring_lo) | add(_cage_ring_hi) | add(_cage_collar) | mat("blinker_cage_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# Domed naval grey weather cap with vent collar & top lifting eye
+_cap_dome = revolve([
+    (0.0, 0.492), (0.132, 0.492), (0.138, 0.506), (0.124, 0.526),
+    (0.102, 0.550), (0.070, 0.570), (0.044, 0.578), (0.044, 0.594),
+    (0.058, 0.598), (0.058, 0.608), (0.032, 0.616), (0.0, 0.618)
+], segs=32)
+_eye_stem = cyl(0.011, 0.026, segs=12, z0=0.610)
+_eye_ring = torus(0.020, 0.006, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 0.0, 0.642)
+dome_cap = _cap_dome | add(_eye_stem) | add(_eye_ring) | mat("blinker_cap_steel", color=dark_steel, metallic=0.68, roughness=0.46)
+
+assert grounded(conduit_plinth, z=0.0), "blinker_lamp_masthead base must sit on z=0"

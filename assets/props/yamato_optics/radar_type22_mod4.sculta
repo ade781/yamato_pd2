@@ -1,0 +1,77 @@
+# IJN Type 22 Mod 4 Upgraded Twin-Horn Radar
+# Enlarged flanged aperture conical horns on armored pedestal base with heavy waveguide feeds
+# Separate rotating node `radar_dish` pivoted at (0.0, 0.0, 1.52)
+# Grounded at z=0.0, +Y forward (aperture direction)
+
+units("m")
+
+def m_kure(g) = g | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.58, roughness=0.54)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.68, roughness=0.46)
+def m_steel(g) = g | mat("forecastle_steel", color=(0.35, 0.38, 0.41), metallic=0.72, roughness=0.42)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.26), metallic=0.88, roughness=0.28)
+
+# 1. Heavy armored pedestal base (z=0.0 -> 1.52)
+_flange = cyl(0.58, 0.09, segs=28, z0=0.0) | bevel(top_rim, 0.016, segs=1)
+_skirt = revolve([
+    (0.0, 0.08), (0.48, 0.08), (0.44, 0.28), (0.32, 0.52),
+    (0.28, 1.18), (0.36, 1.30), (0.39, 1.40), (0.39, 1.52),
+    (0.0, 1.52)
+], segs=28)
+_bolts = [
+    cyl(0.026, 0.040, segs=6, z0=0.075, at=(0.51 * cos(i * pi / 5), 0.51 * sin(i * pi / 5), 0.0))
+    for i in range(10)
+]
+_ribs = [
+    box(0.22, 0.042, 0.46, at=(0.33, 0.0, 0.34)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_hatch = box(0.22, 0.055, 0.36, at=(0.0, -0.30, 0.80)) | bevel(sharp, 0.010, segs=1)
+_jbox = box(0.20, 0.16, 0.28, at=(0.31, -0.02, 0.96)) | bevel(sharp, 0.010, segs=1)
+_conduit_l = cyl(0.030, 0.95, segs=10, z0=0.14, at=(-0.29, -0.10, 0.0))
+_conduit_r = cyl(0.030, 0.95, segs=10, z0=0.14, at=(0.29, -0.10, 0.0))
+armored_pedestal = (
+    _flange | add(_skirt) | add(_bolts) | add(_ribs)
+    | add(_hatch) | add(_jbox) | add(_conduit_l) | add(_conduit_r)
+    | m_armor()
+)
+
+az_collar = cyl(0.382, 0.040, segs=32, z0=1.44) | m_brass()
+
+# 2. SEPARATE ROTATING NODE `radar_dish` (enlarged flanged twin horns) pivoted at (0.0, 0.0, 1.52)
+_slew_hub = cyl(0.32, 0.18, segs=28, z0=1.52) | bevel(top_rim, 0.018, segs=1)
+_yoke_base = box(1.36, 0.26, 0.16, at=(0.0, -0.04, 1.72)) | bevel(sharp, 0.018, segs=1)
+_yoke_arms = [
+    box(0.16, 0.22, 0.42, at=(sx * 0.56, -0.04, 1.94)) | bevel(sharp, 0.014, segs=1)
+    for sx in [-1, 1]
+]
+# Rear armored oscillator/transceiver box with vertical cooling fins
+_osc_box = box(0.64, 0.44, 0.46, at=(0.0, -0.28, 2.08)) | bevel(sharp, 0.022, segs=1)
+_fins = [
+    box(0.028, 0.46, 0.36, at=(-0.22 + i * 0.088, -0.31, 2.08))
+    for i in range(6)
+]
+_drip_hood = box(0.72, 0.52, 0.06, at=(0.0, -0.28, 2.34)) | bevel(top_rim, 0.012, segs=1)
+
+# Enlarged flanged aperture conical horns facing +Y at x = ±0.56, z = 2.08
+def m4_cone(cx) = revolve([(0.0, 0.0), (0.115, 0.0), (0.125, 0.16), (0.335, 0.72), (0.385, 0.72), (0.385, 0.79), (0.320, 0.79), (0.305, 0.72), (0.090, 0.16), (0.0, 0.16)], segs=32) | rot(-90, 0, 0) | move(cx, -0.08, 2.08)
+def m4_bolts(cx) = [cyl(0.016, 0.028, segs=6, axis=y, at=(cx + 0.355 * cos(i * pi / 4), 0.72, 2.08 + 0.355 * sin(i * pi / 4))) for i in range(8)]
+def m4_collar(cx) = cyl(0.15, 0.075, segs=24, axis=y, at=(cx, 0.04, 2.08))
+def m4_wg(cx) = tube([(cx * 0.42, -0.40, 2.08), (cx * 0.85, -0.46, 2.08), (cx, -0.34, 2.08), (cx, -0.04, 2.08)], r=0.056, segs=16)
+def m4_wg_flange(cx) = cyl(0.082, 0.036, segs=16, axis=y, at=(cx, -0.18, 2.08))
+def make_mod4_horn(cx) = m4_cone(cx) | add(m4_bolts(cx)) | add(m4_collar(cx)) | add(m4_wg(cx)) | add(m4_wg_flange(cx))
+
+_horn_l = make_mod4_horn(-0.56)
+_horn_r = make_mod4_horn(0.56)
+_cross_bar = tube([(-0.56, 0.24, 2.08), (0.56, 0.24, 2.08)], r=0.032, segs=10)
+_lift_post = cyl(0.022, 0.30, segs=10, z0=2.36, at=(0.0, -0.28, 0.0))
+
+radar_dish = (
+    _slew_hub | add(_yoke_base) | add(_yoke_arms)
+    | add(_osc_box) | add(_fins) | add(_drip_hood)
+    | add(_horn_l) | add(_horn_r)
+    | add(_cross_bar) | add(_lift_post)
+    | m_steel()
+    | pivot((0.0, 0.0, 1.52))
+)
+
+assert grounded(armored_pedestal, z=0.0), "Type 22 Mod 4 pedestal must rest at z=0.0"

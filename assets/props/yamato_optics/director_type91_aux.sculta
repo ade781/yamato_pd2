@@ -1,0 +1,73 @@
+# IJN Type 91 Auxiliary Fire-Control Director Dome
+# Grounded at z=0.0, +Y forward
+# Animated node: `director_yaw` pivoted at (0.0, 0.0, 1.20)
+
+units("m")
+
+def m_kure(g) = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.78, roughness=0.44)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Armored barbette drum base (z=0.0 -> 1.15)
+_flange = cyl(1.12, 0.14, segs=24, z0=0.0) | bevel(top_rim, 0.025, segs=1)
+_bolts = [
+    cyl(0.032, 0.065, segs=6, z0=0.12, at=(0.98 * cos(i * 0.52359878), 0.98 * sin(i * 0.52359878), 0.0))
+    for i in range(12)
+]
+_drum = cyl(0.90, 1.00, segs=22, z0=0.12) | bevel(top_rim, 0.03, segs=1)
+_ribs = [
+    box(0.09, 0.14, 0.88) | rot(0, 0, i * 60) | move(0.92 * cos((i * 60 + 90) * 0.01745329), 0.92 * sin((i * 60 + 90) * 0.01745329), 0.58)
+    for i in range(6)
+]
+_access = box(0.44, 0.10, 0.62, at=(0.0, -0.90, 0.54)) | bevel(sharp, 0.015, segs=1)
+pedestal_base = _flange | add(_bolts) | add(_drum) | add(_ribs) | add(_access) | m_armor()
+
+# 2. Azimuth slewing collar
+_slew = cyl(0.96, 0.12, segs=24, z0=1.12) | bevel(sharp, 0.02, segs=1)
+slewing_ring = _slew | m_iron()
+
+# 3. Brass azimuth index ring
+_idx = torus(0.98, 0.018, segs=24, rings=8) | move(0.0, 0.0, 1.18)
+pedestal_brass = _idx | m_brass()
+
+# 4. SEPARATE ANIMATED NODE `director_yaw` — pivoted at (0.0, 0.0, 1.20)
+# Low armored dome cupola with beveled skirt
+_dome_skirt = cyl(0.94, 0.28, segs=24, z0=1.24) | bevel(top_rim, 0.02, segs=1)
+_dome_mid = cyl(0.88, 0.50, segs=24, z0=1.46) | bevel(top_rim, 0.03, segs=1)
+_dome_cap = sphere(0.84, segs=24, rings=12) | scale(1.0, 1.0, 0.50) | move(0.0, 0.0, 1.92)
+# Armored top access hatch with hinges
+_hatch_ring = cyl(0.34, 0.10, segs=16, z0=2.30, at=(0.0, -0.24, 0.0)) | bevel(top_rim, 0.02, segs=1)
+_hatch_lid = cyl(0.29, 0.06, segs=16, z0=2.38, at=(0.0, -0.24, 0.0)) | bevel(top_rim, 0.02, segs=1)
+_hatch_hinge = box(0.18, 0.08, 0.08, at=(0.0, -0.54, 2.38))
+
+# Twin forward-facing (+Y) armored sight hoods
+_hood_l = box(0.34, 0.42, 0.28, at=(-0.36, 0.86, 1.78)) | bevel(sharp, 0.03, segs=1)
+_hood_r = box(0.34, 0.42, 0.28, at=(0.36, 0.86, 1.78)) | bevel(sharp, 0.03, segs=1)
+_visor_l = box(0.30, 0.22, 0.06, at=(-0.36, 1.08, 1.90))
+_visor_r = box(0.30, 0.22, 0.06, at=(0.36, 1.08, 1.90))
+_brow_bar = box(1.06, 0.18, 0.08, at=(0.0, 0.88, 1.98)) | bevel(sharp, 0.02, segs=1)
+
+# Stub auxiliary rangefinder ears
+_ear_bar = cyl(0.17, 2.52, segs=16, axis=x, at=(0.0, 0.10, 1.76)) | bevel(sharp, 0.02, segs=1)
+_ear_l = box(0.30, 0.36, 0.38, at=(-1.24, 0.14, 1.76)) | bevel(sharp, 0.03, segs=1)
+_ear_r = box(0.30, 0.36, 0.38, at=(1.24, 0.14, 1.76)) | bevel(sharp, 0.03, segs=1)
+
+# Top spotting periscope & dome grab rails
+_peri_stalk = cyl(0.065, 0.48, segs=12, z0=2.30, at=(0.0, 0.28, 0.0))
+_peri_head = box(0.18, 0.24, 0.18, at=(0.0, 0.34, 2.80)) | bevel(sharp, 0.02, segs=1)
+_grab_l = tube([(-0.88, -0.35, 1.62), (-0.98, -0.35, 1.62), (-0.98, 0.15, 1.62), (-0.88, 0.15, 1.62)], r=0.018, segs=8)
+_grab_r = tube([(0.88, -0.35, 1.62), (0.98, -0.35, 1.62), (0.98, 0.15, 1.62), (0.88, 0.15, 1.62)], r=0.018, segs=8)
+
+director_yaw = (
+    _dome_skirt | add(_dome_mid) | add(_dome_cap)
+    | add(_hatch_ring) | add(_hatch_lid) | add(_hatch_hinge)
+    | add(_hood_l) | add(_hood_r) | add(_visor_l) | add(_visor_r) | add(_brow_bar)
+    | add(_ear_bar) | add(_ear_l) | add(_ear_r)
+    | add(_peri_stalk) | add(_peri_head)
+    | add(_grab_l) | add(_grab_r)
+    | m_kure()
+    | pivot((0.0, 0.0, 1.20))
+)
+
+assert grounded(pedestal_base, z=0.0), "Type 91 auxiliary director pedestal must rest at z=0.0"

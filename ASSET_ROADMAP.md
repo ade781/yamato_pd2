@@ -44,7 +44,7 @@
 ---
 
 ## Fase 3 — Yamato Fire Control, Optics, Radar & Comms *(40 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/yamato_optics/`
 - **Node Animasi Wajib:** `director_yaw`, `radar_dish`, `yaw_pivot`, `gun_pitch`, `door_hinge`, `drum_yaw`.
 - **Aset (8 grup × 5):**
@@ -191,4 +191,5 @@
 | `2026-12-26T19:48Z` | Fase 1 | `4/4 OK` | 4 aset `yamato_boats/` (`WT=ok NM=0 B=0`, 2-pass visual review) via `sculta-3d 0.5.1` | `169b259` |
 | `2026-12-26T19:55Z` | Upgrade 10× | `14×40 queued` | Ekspansi roadmap ke 10× Factory (8 subagent × 5 aset = 40/fase, `--size 512`, `ASSET_MANIFEST.md`, mulai `06:10 WIB`) | `9ce4ecc` |
 | `2026-12-26T23:25Z` | Fase 1B | `40/40 OK` | 40 aset `yamato_boats_ext/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `806ece7` |
-| `2026-12-27T00:22Z` | Fase 2 | `40/40 OK` | 40 aset `yamato_machinery/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-02` |
+| `2026-12-27T00:22Z` | Fase 2 | `40/40 OK` | 40 aset `yamato_machinery/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `71ad091` |
+| `2026-12-27T01:22Z` | Fase 3 | `40/40 OK` | 40 aset `yamato_optics/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-03` |

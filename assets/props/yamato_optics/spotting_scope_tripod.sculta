@@ -1,0 +1,82 @@
+# IJN Yamato Naval Spotting Scope on Spread Wooden Tripod (~1.42m tall)
+# Grounded at z=0.0, telescope pointing +Y
+
+teak_wood = (0.46, 0.31, 0.18)
+brass_col = (0.76, 0.58, 0.25)
+dark_iron = (0.14, 0.16, 0.19)
+optic_col = (0.16, 0.40, 0.60)
+rubber_col = (0.09, 0.09, 0.10)
+
+# 3 spread tripod legs using twin wooden spars converging from ground radius 0.46m to crown radius 0.085m at z=1.06
+_angles = [90, 210, 330]
+_leg_spars_l = [
+    tube([
+        (0.46 * cos(a * pi / 180) - 0.018 * sin(a * pi / 180), 0.46 * sin(a * pi / 180) + 0.018 * cos(a * pi / 180), 0.028),
+        (0.085 * cos(a * pi / 180) - 0.028 * sin(a * pi / 180), 0.085 * sin(a * pi / 180) + 0.028 * cos(a * pi / 180), 1.06)
+    ], r=0.017, segs=10)
+    for a in _angles
+]
+_leg_spars_r = [
+    tube([
+        (0.46 * cos(a * pi / 180) + 0.018 * sin(a * pi / 180), 0.46 * sin(a * pi / 180) - 0.018 * cos(a * pi / 180), 0.028),
+        (0.085 * cos(a * pi / 180) + 0.028 * sin(a * pi / 180), 0.085 * sin(a * pi / 180) - 0.028 * cos(a * pi / 180), 1.06)
+    ], r=0.017, segs=10)
+    for a in _angles
+]
+tripod_legs = _leg_spars_l[0] | add(_leg_spars_l[1:]) | add(_leg_spars_r) | mat("teak_deck_wood", color=teak_wood, metallic=0.0, roughness=0.66)
+
+# 3 iron deck shoes / rubber feet grounded squarely at z=0.0
+_foot_pads = [
+    cyl(0.044, 0.026, segs=16, z0=0.0, at=(0.46 * cos(a * pi / 180), 0.46 * sin(a * pi / 180), 0.0)) | bevel(top_rim, 0.005, segs=1)
+    for a in _angles
+]
+_foot_ferrules = [
+    cyl(0.032, 0.056, segs=12, z0=0.022, at=(0.46 * cos(a * pi / 180), 0.46 * sin(a * pi / 180), 0.0))
+    for a in _angles
+]
+tripod_feet = _foot_pads[0] | add(_foot_pads[1:]) | add(_foot_ferrules) | mat("dark_iron_feet", color=dark_iron, metallic=0.72, roughness=0.48)
+
+# Central triangular brass spreader brace at z=0.48
+_brace_hub = cyl(0.048, 0.038, segs=18, z0=0.46) | bevel(top_rim, 0.005, segs=1)
+_brace_arms = [
+    tube([(0.0, 0.0, 0.479), (0.295 * cos(a * pi / 180), 0.295 * sin(a * pi / 180), 0.479)], r=0.012, segs=10)
+    for a in _angles
+]
+_brace_clamps = [
+    cyl(0.026, 0.044, segs=12, z0=0.457, at=(0.295 * cos(a * pi / 180), 0.295 * sin(a * pi / 180), 0.0))
+    for a in _angles
+]
+tripod_brace = _brace_hub | add(_brace_arms) | add(_brace_clamps) | mat("naval_brass_brace", color=brass_col, metallic=0.86, roughness=0.30)
+
+# Cast brass tripod crown head, leveling hub, and U-yoke cradle
+_crown = cyl(0.112, 0.068, segs=24, z0=1.045) | bevel(top_rim, 0.008, segs=2)
+_shaft = cyl(0.048, 0.088, segs=20, z0=1.105)
+_yoke_base = box(0.155, 0.072, 0.034, at=(0.0, 0.0, 1.188)) | bevel(sharp, 0.005, segs=1)
+_arm_l = box(0.028, 0.062, 0.140, at=(-0.068, 0.0, 1.258)) | bevel(sharp, 0.004, segs=1)
+_arm_r = box(0.028, 0.062, 0.140, at=(0.068, 0.0, 1.258)) | bevel(sharp, 0.004, segs=1)
+_trun_l = cyl(0.020, 0.056, segs=12, axis=x, at=(-0.072, 0.0, 1.305))
+_trun_r = cyl(0.020, 0.056, segs=12, axis=x, at=(0.072, 0.0, 1.305))
+tripod_head = _crown | add(_shaft) | add(_yoke_base) | add(_arm_l) | add(_arm_r) | add(_trun_l) | add(_trun_r) | mat("naval_brass_head", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Separate animation node: angled naval brass spotting scope tube (yaw_pivot)
+# Built along +Y at origin, tilted up 12 deg around X, then moved to cradle pivot (0,0,1.305)
+_scope_body = cyl(0.046, 0.56, segs=24, axis=y, at=(0.0, 0.06, 0.0))
+_scope_collar1 = cyl(0.054, 0.042, segs=24, axis=y, at=(0.0, 0.0, 0.0))
+_scope_collar2 = cyl(0.053, 0.030, segs=24, axis=y, at=(0.0, 0.30, 0.0))
+_obj_hood = cyl(0.060, 0.115, segs=24, axis=y, at=(0.0, 0.385, 0.0))
+_obj_cut = cyl(0.050, 0.070, segs=20, axis=y, at=(0.0, 0.415, 0.0))
+_hood_hollow = _obj_hood | cut(_obj_cut)
+_draw_tube = cyl(0.030, 0.22, segs=20, axis=y, at=(0.0, -0.26, 0.0))
+_focus_knob = cyl(0.022, 0.048, segs=12, axis=x, at=(0.052, -0.14, 0.0))
+_finder_mnt = box(0.020, 0.034, 0.044, at=(0.0, 0.08, 0.056))
+_finder_tube = cyl(0.015, 0.24, segs=14, axis=y, at=(0.0, 0.08, 0.084))
+yaw_pivot = (_scope_body | add(_scope_collar1) | add(_scope_collar2) | add(_hood_hollow) | add(_draw_tube) | add(_focus_knob) | add(_finder_mnt) | add(_finder_tube)) | rot(12, 0, 0) | move(0.0, 0.0, 1.305) | mat("naval_brass_scope", color=brass_col, metallic=0.90, roughness=0.22)
+
+# Optic lens and rubber eyepiece cup following exact scope transform
+_obj_lens = cyl(0.050, 0.018, segs=20, axis=y, at=(0.0, 0.382, 0.0)) | rot(12, 0, 0) | move(0.0, 0.0, 1.305)
+scope_lens = _obj_lens | mat("optic_glass", color=optic_col, metallic=0.25, roughness=0.06)
+
+_eye_pad = torus(0.028, 0.010, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, -0.37, 0.0) | rot(12, 0, 0) | move(0.0, 0.0, 1.305)
+eyepiece_cup = _eye_pad | mat("bakelite_rubber", color=rubber_col, metallic=0.0, roughness=0.82)
+
+assert grounded(tripod_feet, z=0.0), "spotting_scope_tripod must sit on z=0"

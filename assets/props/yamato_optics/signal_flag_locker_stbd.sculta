@@ -1,0 +1,116 @@
+# IJN Yamato Starboard-Side Signal Flag Locker (~1.24m W x 0.54m D x 1.46m H)
+# 3x4 cubby grid with hinged/rolled canvas weather flap, brass tie hooks, rolled flags
+# Grounded at z=0.0, open cubbies facing +Y
+
+kure_gray   = (0.31, 0.34, 0.37)
+teak_wood   = (0.42, 0.31, 0.20)
+canvas_col  = (0.64, 0.60, 0.48)
+dark_iron   = (0.15, 0.17, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+flag_red    = (0.72, 0.18, 0.16)
+flag_blue   = (0.16, 0.30, 0.58)
+flag_yellow = (0.86, 0.72, 0.22)
+flag_white  = (0.86, 0.85, 0.80)
+
+# Deck plinth skids & bolted tie-down tabs (grounded at z=0.0)
+_skid_l = box(0.11, 0.50, 0.080, at=(-0.52, 0.0, 0.040)) | bevel(sharp, 0.006, segs=1)
+_skid_r = box(0.11, 0.50, 0.080, at=(0.52, 0.0, 0.040)) | bevel(sharp, 0.006, segs=1)
+_cross_bar = box(0.96, 0.10, 0.055, at=(0.0, 0.0, 0.042))
+_bolt_pts = [(-0.56, -0.21), (-0.56, 0.21), (0.56, -0.21), (0.56, 0.21)]
+_tabs = [box(0.07, 0.075, 0.020, at=(px, py, 0.010)) for (px, py) in _bolt_pts]
+_bolts = [cyl(0.014, 0.022, segs=6, z0=0.014, at=(px, py, 0.0)) for (px, py) in _bolt_pts]
+base_skids = _skid_l | add(_skid_r) | add(_cross_bar) | add(_tabs) | add(_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.50)
+
+# Steel outer cabinet frame with sloped rain-shedding roof
+_bot_plate = box(1.24, 0.52, 0.040, at=(0.0, 0.0, 0.100))
+_back_wall = box(1.24, 0.038, 1.32, at=(0.0, -0.24, 0.76))
+_side_l = extrude2d([
+    (0.080, -0.26), (1.41, -0.26), (1.26, 0.26), (0.080, 0.26)
+], -0.022, 0.022) | rot(0, -90, 0) | move(-0.598, 0.0, 0.0)
+_side_r = extrude2d([
+    (0.080, -0.26), (1.41, -0.26), (1.26, 0.26), (0.080, 0.26)
+], -0.022, 0.022) | rot(0, -90, 0) | move(0.598, 0.0, 0.0)
+_lid = extrude2d([
+    (1.395, -0.295), (1.445, -0.295), (1.295, 0.295), (1.245, 0.295)
+], -0.645, 0.645) | rot(0, -90, 0)
+_back_ribs = [box(0.034, 0.026, 1.26, at=(rx, -0.266, 0.74)) for rx in [-0.36, 0.0, 0.36]]
+_toe_rail = box(1.22, 0.030, 0.072, at=(0.0, 0.245, 0.145))
+locker_steel = _bot_plate | add(_back_wall) | add(_side_l) | add(_side_r) | add(_lid) | add(_back_ribs) | add(_toe_rail) | mat("kure_naval_grey", color=kure_gray, metallic=0.58, roughness=0.52)
+
+# Teak wood interior 3x4 cubby grid (3 columns x 4 rows)
+_shelves_z = [0.405, 0.690, 0.975]
+_shelves = [box(1.155, 0.47, 0.024, at=(0.0, 0.015, sz)) for sz in _shelves_z]
+_inner_floor = box(1.155, 0.47, 0.022, at=(0.0, 0.015, 0.130))
+_div_x = [-0.192, 0.192]
+_dividers = [box(0.024, 0.46, 1.13, at=(dx, 0.012, 0.695)) for dx in _div_x]
+_cheek_l = box(0.020, 0.46, 1.13, at=(-0.566, 0.012, 0.695))
+_cheek_r = box(0.020, 0.46, 1.13, at=(0.566, 0.012, 0.695))
+pigeonhole_wood = add(_shelves) | add(_inner_floor) | add(_dividers) | add(_cheek_l) | add(_cheek_r) | mat("teak_deck_wood", color=teak_wood, metallic=0.05, roughness=0.72)
+
+# Rolled-up hinged canvas weather flap mounted across upper front brow (+Y)
+_flap_roll = cyl(0.056, 1.24, segs=24, axis=x, at=(0.0, 0.305, 1.245))
+_flap_drape = box(1.22, 0.018, 0.10, at=(0.0, 0.278, 1.21))
+_strap_l = box(0.032, 0.024, 0.16, at=(-0.46, 0.342, 1.245))
+_strap_r = box(0.032, 0.024, 0.16, at=(0.46, 0.342, 1.245))
+_strap_m = box(0.032, 0.024, 0.16, at=(0.0, 0.342, 1.245))
+# Partial side weather curtains tucked along top corners
+_curtain_l = box(0.055, 0.022, 0.46, at=(-0.59, 0.275, 0.96))
+_curtain_r = box(0.055, 0.022, 0.46, at=(0.59, 0.275, 0.96))
+canvas_flap = _flap_roll | add(_flap_drape) | add(_strap_l) | add(_strap_r) | add(_strap_m) | add(_curtain_l) | add(_curtain_r) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.90)
+
+# Brass tie hooks on sides, front cleat rail, ID bars, and hinge rod
+_hinge_rod = cyl(0.014, 1.30, segs=12, axis=x, at=(0.0, 0.285, 1.28))
+_id_bars = [
+    box(0.24, 0.012, 0.020, at=(cx, 0.252, sz))
+    for cx in [-0.382, 0.0, 0.382]
+    for sz in [0.145, 0.405, 0.690, 0.975]
+]
+# Brass tie-down J-hooks along both sides and lower front brow
+_side_hooks_l = [
+    tube([(-0.62, 0.08, hz), (-0.665, 0.08, hz), (-0.665, 0.08, hz + 0.045)], r=0.008, segs=8)
+    for hz in [0.34, 0.68, 1.02]
+]
+_side_hooks_r = [
+    tube([(0.62, 0.08, hz), (0.665, 0.08, hz), (0.665, 0.08, hz + 0.045)], r=0.008, segs=8)
+    for hz in [0.34, 0.68, 1.02]
+]
+_front_hooks = [
+    tube([(hx, 0.258, 0.145), (hx, 0.295, 0.145), (hx, 0.295, 0.180)], r=0.008, segs=8)
+    for hx in [-0.46, 0.0, 0.46]
+]
+_buckles = [box(0.040, 0.016, 0.028, at=(bx, 0.354, 1.21)) for bx in [-0.46, 0.0, 0.46]]
+brass_hardware = _hinge_rod | add(_id_bars) | add(_side_hooks_l) | add(_side_hooks_r) | add(_front_hooks) | add(_buckles) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Rolled colored signal flags inside the 3x4 cubby grid
+_col_x = [-0.382, 0.0, 0.382]
+_row_z = [0.215, 0.488, 0.774, 1.058]
+
+_rolls_red = [
+    cyl(0.060, 0.46, segs=18, axis=y, at=(_col_x[0], 0.08, _row_z[1])),
+    cyl(0.062, 0.48, segs=18, axis=y, at=(_col_x[2], 0.07, _row_z[0])),
+    cyl(0.058, 0.45, segs=18, axis=y, at=(_col_x[1], 0.08, _row_z[3])),
+]
+flags_red = add(_rolls_red) | mat("signal_flag_red", color=flag_red, metallic=0.0, roughness=0.88)
+
+_rolls_blue = [
+    cyl(0.062, 0.47, segs=18, axis=y, at=(_col_x[0], 0.07, _row_z[0])),
+    cyl(0.058, 0.46, segs=18, axis=y, at=(_col_x[1], 0.08, _row_z[2])),
+    cyl(0.060, 0.48, segs=18, axis=y, at=(_col_x[2], 0.07, _row_z[3])),
+]
+flags_blue = add(_rolls_blue) | mat("signal_flag_blue", color=flag_blue, metallic=0.0, roughness=0.88)
+
+_rolls_yellow = [
+    cyl(0.060, 0.47, segs=18, axis=y, at=(_col_x[1], 0.08, _row_z[0])),
+    cyl(0.062, 0.46, segs=18, axis=y, at=(_col_x[2], 0.08, _row_z[1])),
+    cyl(0.058, 0.47, segs=18, axis=y, at=(_col_x[0], 0.07, _row_z[3])),
+]
+flags_yellow = add(_rolls_yellow) | mat("signal_flag_yellow", color=flag_yellow, metallic=0.0, roughness=0.86)
+
+_rolls_white = [
+    cyl(0.058, 0.46, segs=18, axis=y, at=(_col_x[1], 0.07, _row_z[1])),
+    cyl(0.060, 0.47, segs=18, axis=y, at=(_col_x[0], 0.08, _row_z[2])),
+    cyl(0.062, 0.48, segs=18, axis=y, at=(_col_x[2], 0.07, _row_z[2])),
+]
+flags_white = add(_rolls_white) | mat("signal_flag_white", color=flag_white, metallic=0.0, roughness=0.88)
+
+assert grounded(base_skids, z=0.0), "starboard signal flag locker must sit on z=0"
