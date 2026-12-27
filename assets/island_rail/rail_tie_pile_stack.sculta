@@ -1,0 +1,86 @@
+# ==============================================================================
+# Neatly Stacked Timber Railway Sleepers (rail_tie_pile_stack)
+# ~2.7m wide x 2.3m deep x 0.98m tall | Z-up, +Y front, grounded z=0.0
+# Alternating crib-stacked creosote/oak sleepers with anti-split iron end bands,
+# vertical retainer stakes, and 2 loose spare sleepers alongside.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood_a(g) = g | mat("teak_deck_wood",     color=(0.36, 0.25, 0.16), metallic=0.04, roughness=0.86)
+def m_wood_b(g) = g | mat("wood_timber",        color=(0.24, 0.17, 0.11), metallic=0.04, roughness=0.90)
+def m_wood_c(g) = g | mat("teak_deck_wood",     color=(0.42, 0.30, 0.19), metallic=0.04, roughness=0.82)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.22, 0.24, 0.26), metallic=0.80, roughness=0.44)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.42, 0.20, 0.15), metallic=0.42, roughness=0.68)
+
+# 1. Layer 0: Base dunnage sleepers along Y (grounded z=0.0)
+_base_dunnage = [
+    box(0.22, 2.02, 0.14, at=(-0.78 + i * 0.78, 0.0, 0.07)) | bevel("all", 0.015, segs=1) | m_wood_b()
+    for i in range(3)
+]
+
+# Layer 1: 6 sleepers along X
+_l1 = [
+    box(2.04, 0.22, 0.14, at=(0.01 * (i % 2), -0.82 + i * 0.33, 0.21)) | bevel("all", 0.014, segs=1) | m_wood_a()
+    for i in range(6)
+]
+# Layer 2: 6 sleepers along Y
+_l2 = [
+    box(0.22, 2.04, 0.14, at=(-0.82 + i * 0.33, -0.01 * (i % 2), 0.35)) | bevel("all", 0.014, segs=1) | m_wood_b()
+    for i in range(6)
+]
+# Layer 3: 6 sleepers along X
+_l3 = [
+    box(2.04, 0.22, 0.14, at=(-0.015 * ((i + 1) % 2), -0.82 + i * 0.33, 0.49)) | bevel("all", 0.014, segs=1) | m_wood_c()
+    for i in range(6)
+]
+# Layer 4: 6 sleepers along Y
+_l4 = [
+    box(0.22, 2.04, 0.14, at=(-0.82 + i * 0.33, 0.015 * (i % 2), 0.63)) | bevel("all", 0.014, segs=1) | m_wood_a()
+    for i in range(6)
+]
+# Layer 5: 5 top sleepers along X (slightly inset for authentic yard stack silhouette)
+_l5 = [
+    box(2.02, 0.22, 0.14, at=(0.01, -0.66 + i * 0.33, 0.77)) | bevel("all", 0.014, segs=1) | m_wood_b()
+    for i in range(5)
+]
+
+# Loose spare sleepers stacked beside the main pile (+X side)
+_spare_1 = box(0.22, 2.00, 0.14) | rot(0, 0, 4) | move(1.24, -0.04, 0.07) | bevel("all", 0.014, segs=1) | m_wood_c()
+_spare_2 = box(0.22, 2.00, 0.14) | rot(0, 0, -2) | move(1.26, 0.03, 0.21) | bevel("all", 0.014, segs=1) | m_wood_a()
+
+sleeper_stack = (
+    add(_base_dunnage)
+    | add(_l1) | add(_l2) | add(_l3) | add(_l4) | add(_l5)
+    | add(_spare_1) | add(_spare_2)
+    | align_z0()
+)
+
+# 2. Anti-split iron end-bands & steel tie-down straps + corner stakes
+_stakes = [
+    cyl(0.038, 0.96, segs=8, at=(sx * 1.07, sy * 0.72, 0.48)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_stake_caps = [
+    cyl(0.052, 0.03, segs=8, at=(sx * 1.07, sy * 0.72, 0.96)) | m_rust()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Steel banding straps wrapping top/sides
+_end_bands_x = [
+    box(0.018, 0.23, 0.11, at=(sx * 1.022, -0.82 + i * 0.33, 0.49)) | m_rust()
+    for sx in [-1, 1] for i in range(6)
+]
+_end_bands_x_top = [
+    box(0.018, 0.23, 0.11, at=(sx * 1.012, -0.66 + i * 0.33, 0.77)) | m_iron()
+    for sx in [-1, 1] for i in range(5)
+]
+_end_bands_y = [
+    box(0.23, 0.018, 0.11, at=(-0.82 + i * 0.33, sy * 1.022, 0.35)) | m_iron()
+    for sy in [-1, 1] for i in range(6)
+]
+
+stack_hardware = (
+    add(_stakes) | add(_stake_caps)
+    | add(_end_bands_x) | add(_end_bands_x_top) | add(_end_bands_y)
+)

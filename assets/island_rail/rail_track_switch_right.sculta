@@ -1,0 +1,128 @@
+# ==============================================================================
+# Right-Hand Railway Turnout Switch (rail_track_switch_right)
+# ~3.6m wide x 6.4m long x 1.25m tall | Z-up, +Y forward, grounded z=0.0
+# Straight track (1.08m gauge) + diverging right track, frog, guard rails,
+# switch stand & rotating throw/target assembly (yaw_pivot).
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ballast(g) = g | mat("concrete_grey",      color=(0.46, 0.44, 0.40), metallic=0.02, roughness=0.96)
+def m_wood(g)    = g | mat("teak_deck_wood",     color=(0.30, 0.21, 0.14), metallic=0.04, roughness=0.88)
+def m_wood_dk(g) = g | mat("wood_timber",        color=(0.21, 0.15, 0.10), metallic=0.04, roughness=0.90)
+def m_rail(g)    = g | mat("forged_anchor_iron", color=(0.28, 0.29, 0.31), metallic=0.84, roughness=0.34)
+def m_web(g)     = g | mat("hull_oxide_red",     color=(0.38, 0.19, 0.15), metallic=0.45, roughness=0.70)
+def m_iron(g)    = g | mat("kure_naval_grey",    color=(0.22, 0.25, 0.28), metallic=0.78, roughness=0.42)
+def m_red(g)     = g | mat("hull_oxide_red",     color=(0.68, 0.16, 0.14), metallic=0.18, roughness=0.52)
+def m_gold(g)    = g | mat("imperial_gold",      color=(0.86, 0.64, 0.16), metallic=0.16, roughness=0.50)
+
+# 1. Low compacted gravel ballast bed + switch sleepers (grounded z=0.0)
+_bal_main = box(2.55, 6.40, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.03, segs=1) | m_ballast()
+_bal_div = box(2.25, 3.90, 0.078) | rot(0, 0, -24) | move(0.92, 1.35, 0.039) | bevel("all", 0.03, segs=1) | m_ballast()
+
+# Short straight sleepers at rear (-Y)
+_sl_rear = [
+    box(2.04, 0.22, 0.14, at=(0.0, -2.85 + i * 0.52, 0.11)) | bevel("all", 0.015, segs=1) | m_wood()
+    for i in range(3)
+]
+# Headblock extended sleepers for switch stand (+X)
+_sl_head = [
+    box(3.10, 0.24, 0.14, at=(0.53, -1.25 + i * 0.52, 0.11)) | bevel("all", 0.015, segs=1) | m_wood_dk()
+    for i in range(2)
+]
+# Long turnout crossing sleepers
+_sl_mid = [
+    box(2.40 + i * 0.24, 0.22, 0.14, at=(0.20 + i * 0.12, -0.20 + i * 0.52, 0.11)) | bevel("all", 0.015, segs=1) | m_wood()
+    for i in range(4)
+]
+# Separate front sleepers (straight)
+_sl_front_s = [
+    box(2.02, 0.22, 0.14, at=(0.0, 1.92 + i * 0.52, 0.11)) | bevel("all", 0.015, segs=1) | m_wood()
+    for i in range(3)
+]
+# Separate front sleepers (diverging right)
+_sl_front_d = [
+    box(1.90, 0.22, 0.14) | rot(0, 0, -24) | move(1.22 + i * 0.22, 1.88 + i * 0.48, 0.11) | bevel("all", 0.015, segs=1) | m_wood_dk()
+    for i in range(3)
+]
+
+track_bed = (
+    _bal_main | add(_bal_div)
+    | add(_sl_rear) | add(_sl_head) | add(_sl_mid)
+    | add(_sl_front_s) | add(_sl_front_d)
+    | align_z0()
+)
+
+# 2. Straight through rails (x = -0.54, +0.54, y = -3.20..+3.20)
+_st_feet = [box(0.14, 6.40, 0.025, at=(sx * 0.54, 0.0, 0.192)) | m_iron() for sx in [-1, 1]]
+_st_webs = [box(0.036, 6.40, 0.085, at=(sx * 0.54, 0.0, 0.245)) | m_web() for sx in [-1, 1]]
+_st_heads = [box(0.075, 6.40, 0.042, at=(sx * 0.54, 0.0, 0.305)) | bevel("all", 0.006, segs=1) | m_rail() for sx in [-1, 1]]
+
+# Diverging right track (smooth segmented curve + tangent exit at ~24 deg right)
+# Outer left diverging rail segments
+_dl_segs = [
+    (0.0,   -1.20, -4.0,  0.66),
+    (0.05,  -0.56, -8.5,  0.68),
+    (0.15,   0.08, -13.5, 0.68),
+    (0.30,   0.72, -18.5, 0.68),
+    (0.50,   1.34, -22.5, 0.70),
+    (0.75,   1.96, -24.0, 0.70),
+    (1.03,   2.59, -24.0, 0.70),
+    (1.27,   3.08, -24.0, 0.52),
+]
+_div_l_f = [box(0.13, ln, 0.025) | rot(0, 0, ang) | move(cx - 0.54, cy, 0.192) | m_iron() for (cx, cy, ang, ln) in _dl_segs]
+_div_l_w = [box(0.034, ln, 0.085) | rot(0, 0, ang) | move(cx - 0.54, cy, 0.245) | m_web() for (cx, cy, ang, ln) in _dl_segs]
+_div_l_h = [box(0.072, ln, 0.042) | rot(0, 0, ang) | move(cx - 0.54, cy, 0.305) | bevel("all", 0.006, segs=1) | m_rail() for (cx, cy, ang, ln) in _dl_segs]
+
+# Inner right diverging rail segments
+_div_r_f = [box(0.13, ln, 0.025) | rot(0, 0, ang) | move(cx + 0.54, cy, 0.192) | m_iron() for (cx, cy, ang, ln) in _dl_segs]
+_div_r_w = [box(0.034, ln, 0.085) | rot(0, 0, ang) | move(cx + 0.54, cy, 0.245) | m_web() for (cx, cy, ang, ln) in _dl_segs]
+_div_r_h = [box(0.072, ln, 0.042) | rot(0, 0, ang) | move(cx + 0.54, cy, 0.305) | bevel("all", 0.006, segs=1) | m_rail() for (cx, cy, ang, ln) in _dl_segs]
+
+# Tie plates along straight track
+_plates = [
+    box(0.22, 0.16, 0.018, at=(sx * 0.54, -2.85 + i * 0.52, 0.186)) | m_iron()
+    for sx in [-1, 1] for i in range(12)
+]
+
+# Frog casting plate & guard rails at crossing point
+_frog_plate = box(0.32, 0.88, 0.026, at=(0.54, 1.38, 0.192)) | bevel("all", 0.005, segs=1) | m_iron()
+_guard_l = box(0.055, 1.55, 0.095, at=(-0.43, 1.38, 0.25)) | bevel("all", 0.006, segs=1) | m_rail()
+_guard_r = box(0.055, 1.30, 0.095) | rot(0, 0, -24) | move(1.06, 1.48, 0.25) | bevel("all", 0.006, segs=1) | m_rail()
+# Throw rod linking switch points to switch stand
+_throw_rod = box(1.98, 0.055, 0.04, at=(0.68, -1.00, 0.21)) | m_iron()
+_rod_collar = box(0.14, 0.12, 0.07, at=(0.54, -1.00, 0.22)) | m_web()
+
+rails_and_frog = (
+    add(_st_feet) | add(_st_webs) | add(_st_heads)
+    | add(_div_l_f) | add(_div_l_w) | add(_div_l_h)
+    | add(_div_r_f) | add(_div_r_w) | add(_div_r_h)
+    | add(_plates)
+    | add(_frog_plate) | add(_guard_l) | add(_guard_r)
+    | add(_throw_rod) | add(_rod_collar)
+)
+
+# 3. Switch stand base (mounted on extended headblock sleepers at x=1.68, y=-1.00)
+_st_base = box(0.46, 0.72, 0.08, at=(1.68, -1.00, 0.22)) | bevel("all", 0.012, segs=1) | m_iron()
+_st_box = box(0.28, 0.32, 0.26, at=(1.68, -1.00, 0.38)) | bevel("all", 0.015, segs=1) | m_iron()
+_st_bolts = [
+    cyl(0.024, 0.04, segs=6, at=(1.68 + bx * 0.17, -1.00 + by * 0.28, 0.27)) | m_web()
+    for bx in [-1, 1] for by in [-1, 1]
+]
+switch_stand_base = _st_base | add(_st_box) | add(_st_bolts)
+
+# 4. Animated rotating switch target mast + weighted throw lever (yaw_pivot)
+_mast = cyl(0.032, 0.86, segs=12, at=(0.0, 0.0, 0.43)) | m_iron()
+_vane_r = box(0.36, 0.032, 0.22, at=(0.0, 0.0, 0.76)) | bevel("all", 0.008, segs=1) | m_red()
+_vane_g = box(0.032, 0.34, 0.22, at=(0.0, 0.0, 0.76)) | bevel("all", 0.008, segs=1) | m_gold()
+_cap = cyl(0.048, 0.05, segs=12, at=(0.0, 0.0, 0.89)) | m_gold()
+_lever_arm = box(0.045, 0.52, 0.04, at=(0.0, -0.26, 0.10)) | rot(-18, 0, 0) | m_iron()
+_lever_wt = cyl(0.095, 0.09, segs=14) | rot(0, 90, 0) | move(0.0, -0.50, 0.20) | m_red()
+_lever_grip = cyl(0.024, 0.16, segs=10) | rot(90, 0, 0) | move(0.0, -0.60, 0.24) | m_gold()
+
+yaw_pivot = (
+    _mast | add(_vane_r) | add(_vane_g) | add(_cap)
+    | add(_lever_arm) | add(_lever_wt) | add(_lever_grip)
+    | move(1.68, -1.00, 0.48)
+)

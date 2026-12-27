@@ -1,0 +1,119 @@
+# ==============================================================================
+# Curved Railway Track Module 15 deg (rail_track_curve_15deg)
+# Radius 20.0m | Arc length 5.24m | Cape gauge 1.067m | Z-up, +Y entry, z=0.0
+# Curves gently LEFT (-X) across 15 degrees with ballast, 9 sleepers & steel rails
+# Animated node: none (static modular track)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ballast(g) = g | mat("ballast_gravel",    color=(0.40, 0.38, 0.35), metallic=0.02, roughness=0.96)
+def m_gravel2(g) = g | mat("ballast_dark",      color=(0.31, 0.29, 0.27), metallic=0.02, roughness=0.98)
+def m_wood(g)    = g | mat("wood_timber",       color=(0.30, 0.21, 0.14), metallic=0.03, roughness=0.88)
+def m_wood_dk(g) = g | mat("wood_creosote",     color=(0.22, 0.15, 0.10), metallic=0.04, roughness=0.90)
+def m_iron(g)    = g | mat("forged_anchor_iron",color=(0.22, 0.19, 0.17), metallic=0.68, roughness=0.58)
+def m_rail(g)    = g | mat("kure_naval_grey",   color=(0.42, 0.43, 0.45), metallic=0.82, roughness=0.34)
+def m_rust(g)    = g | mat("hull_oxide_red",    color=(0.36, 0.20, 0.15), metallic=0.52, roughness=0.68)
+
+# Arc centered around y=0: angle a spans -7.5 deg to +7.5 deg, center of curvature at (-20.0, 0.0)
+R = 20.0
+# Helper expression for curve coordinates at angle deg:
+#   x = R * (cos(deg) - 1)   (0 at mid, slightly negative at ends)
+#   y = R * sin(deg)
+# Shift slightly in X so mid sits at x=0, curve bends smoothly left (+X inner at center, -X at +Y end)
+# Actually let entry (deg=0) be at y=-2.6, arcing left (positive CCW rotation around Z):
+#   deg in [0..15]: x = R*(cos(deg)-1), y = R*sin(deg)
+# Let's center by subtracting mid_x, mid_y so quad preview is well-framed.
+_angles_b = [i * 1.25 for i in range(12)]  # 12 segments over 15 deg
+
+_mx = R * (cos(7.5) - 1.0)
+_my = R * sin(7.5)
+
+# 1. Segmented ballast bed (overlapping slightly along arc so no seams)
+_b_base_list = [
+    box(2.80, 0.52, 0.08) | bevel("all", 0.025, segs=1) | rot(0, 0, a + 0.625)
+    | move(R * (cos(a + 0.625) - 1.0) - _mx, R * sin(a + 0.625) - _my, 0.04) | m_gravel2()
+    for a in _angles_b
+]
+_b_mid_list = [
+    box(2.48, 0.52, 0.08) | bevel("all", 0.025, segs=1) | rot(0, 0, a + 0.625)
+    | move(R * (cos(a + 0.625) - 1.0) - _mx, R * sin(a + 0.625) - _my, 0.10) | m_ballast()
+    for a in _angles_b
+]
+_b_top_list = [
+    box(2.14, 0.52, 0.07) | bevel("all", 0.020, segs=1) | rot(0, 0, a + 0.625)
+    | move(R * (cos(a + 0.625) - 1.0) - _mx, R * sin(a + 0.625) - _my, 0.145) | m_ballast()
+    for a in _angles_b
+]
+ballast = _b_base_list[0] | add(_b_base_list[1:]) | add(_b_mid_list) | add(_b_top_list) | align_z0(0.0)
+
+# 2. 9 radial timber sleepers across 15 deg
+_sl_angles = [0.75 + i * 1.6875 for i in range(9)]
+_sl_a = [
+    box(1.88, 0.21, 0.12) | bevel("all", 0.014, segs=1) | rot(0, 0, a)
+    | move(R * (cos(a) - 1.0) - _mx, R * sin(a) - _my, 0.20) | m_wood()
+    for a in _sl_angles[::2]
+]
+_sl_b = [
+    box(1.88, 0.21, 0.12) | bevel("all", 0.014, segs=1) | rot(0, 0, a)
+    | move(R * (cos(a) - 1.0) - _mx, R * sin(a) - _my, 0.20) | m_wood_dk()
+    for a in _sl_angles[1::2]
+]
+sleepers = _sl_a[0] | add(_sl_a[1:]) | add(_sl_b)
+
+# 3. Tie plates & spikes on inner (R-0.5335) and outer (R+0.5335) radii
+_plates = [
+    box(0.22, 0.24, 0.025) | bevel("all", 0.005, segs=1) | rot(0, 0, a)
+    | move((R + sr * 0.5335) * cos(a) - R - _mx, (R + sr * 0.5335) * sin(a) - _my, 0.27) | m_iron()
+    for a in _sl_angles
+    for sr in [-1, 1]
+]
+_spikes = [
+    box(0.032, 0.032, 0.030) | rot(0, 0, a)
+    | move((R + sr * 0.5335 + ox * 0.082) * cos(a) - R - _mx,
+           (R + sr * 0.5335 + ox * 0.082) * sin(a) - _my, 0.292) | m_rust()
+    for a in _sl_angles
+    for sr in [-1, 1]
+    for ox in [-1, 1]
+]
+fasteners = _plates[0] | add(_plates[1:]) | add(_spikes)
+
+# 4. Curved inner & outer steel rails (12 overlapping segments each, rail top z=0.44m)
+_r_foot_in = [
+    box(0.125, 0.48, 0.032) | rot(0, 0, a + 0.625)
+    | move((R - 0.5335) * cos(a + 0.625) - R - _mx, (R - 0.5335) * sin(a + 0.625) - _my, 0.296) | m_rust()
+    for a in _angles_b
+]
+_r_web_in = [
+    box(0.038, 0.48, 0.082) | rot(0, 0, a + 0.625)
+    | move((R - 0.5335) * cos(a + 0.625) - R - _mx, (R - 0.5335) * sin(a + 0.625) - _my, 0.352) | m_rust()
+    for a in _angles_b
+]
+_r_head_in = [
+    box(0.074, 0.48, 0.050) | bevel("all", 0.008, segs=1) | rot(0, 0, a + 0.625)
+    | move((R - 0.5335) * cos(a + 0.625) - R - _mx, (R - 0.5335) * sin(a + 0.625) - _my, 0.415) | m_rail()
+    for a in _angles_b
+]
+_r_foot_out = [
+    box(0.125, 0.52, 0.032) | rot(0, 0, a + 0.625)
+    | move((R + 0.5335) * cos(a + 0.625) - R - _mx, (R + 0.5335) * sin(a + 0.625) - _my, 0.296) | m_rust()
+    for a in _angles_b
+]
+_r_web_out = [
+    box(0.038, 0.52, 0.082) | rot(0, 0, a + 0.625)
+    | move((R + 0.5335) * cos(a + 0.625) - R - _mx, (R + 0.5335) * sin(a + 0.625) - _my, 0.352) | m_rust()
+    for a in _angles_b
+]
+_r_head_out = [
+    box(0.074, 0.52, 0.050) | bevel("all", 0.008, segs=1) | rot(0, 0, a + 0.625)
+    | move((R + 0.5335) * cos(a + 0.625) - R - _mx, (R + 0.5335) * sin(a + 0.625) - _my, 0.415) | m_rail()
+    for a in _angles_b
+]
+
+rails = (
+    _r_foot_in[0] | add(_r_foot_in[1:]) | add(_r_web_in) | add(_r_head_in)
+    | add(_r_foot_out) | add(_r_web_out) | add(_r_head_out)
+)
+
+assert grounded(ballast, z=0.0), "rail_track_curve_15deg ballast must rest at z=0.0"

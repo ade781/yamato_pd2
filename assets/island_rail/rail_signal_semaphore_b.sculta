@@ -1,0 +1,160 @@
+# ==============================================================================
+# Double-Arm Railway Semaphore Signal with Twin Lamps (rail_signal_semaphore_b)
+# ~1.1m base x 6.05m tall | Z-up, +Y front, grounded z=0.0
+# Anim nodes: boom_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.82, roughness=0.42)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.90, roughness=0.28)
+def m_red(g)    = g | mat("signal_red",         color=(0.78, 0.14, 0.12), metallic=0.14, roughness=0.46)
+def m_yellow(g) = g | mat("signal_yellow",      color=(0.92, 0.72, 0.12), metallic=0.12, roughness=0.46)
+def m_white(g)  = g | mat("signal_white",       color=(0.90, 0.90, 0.88), metallic=0.06, roughness=0.44)
+def m_green(g)  = g | mat("signal_green_lens",  color=(0.12, 0.72, 0.28), metallic=0.05, roughness=0.12, emissive=(0.12, 0.78, 0.28))
+def m_rlens(g)  = g | mat("signal_red_lens",    color=(0.92, 0.16, 0.12), metallic=0.05, roughness=0.12, emissive=(0.95, 0.16, 0.10))
+def m_amber(g)  = g | mat("signal_amber_lens",  color=(0.99, 0.76, 0.18), metallic=0.05, roughness=0.12, emissive=(0.99, 0.72, 0.16))
+
+# 1. Heavy stepped concrete footing & bolted base plate (grounded z=0.0)
+_foot_low = box(1.06, 1.06, 0.24, at=(0.0, 0.0, 0.12)) | bevel("all", 0.03, segs=1) | m_conc()
+_foot_top = box(0.76, 0.76, 0.14, at=(0.0, 0.0, 0.31)) | bevel("all", 0.025, segs=1) | m_conc()
+_base_plt = box(0.56, 0.56, 0.055, at=(0.0, 0.0, 0.405)) | bevel("all", 0.014, segs=1) | m_iron()
+_bolts = [
+    cyl(0.024, 0.065, segs=6, z0=0.41, at=(sx * 0.21, sy * 0.21, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_gussets = [
+    box(0.045, 0.16, 0.28, at=(0.0, sy * 0.155, 0.55)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sy in [-1, 1]
+] + [
+    box(0.16, 0.045, 0.28, at=(sx * 0.155, 0.0, 0.55)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+base_foundation = _foot_low | add(_foot_top) | add(_base_plt) | add(_bolts) | add(_gussets) | align_z0(0.0)
+
+# 2. Taller tapered mast, collars, relay cabinet, ladder, service platform & finial
+_pole_low = cone(0.13, 0.10, 2.65, segs=16, z0=0.42) | m_steel()
+_pole_up  = cone(0.098, 0.068, 2.55, segs=16, z0=3.02) | m_steel()
+_collars  = [
+    torus(0.126 - k * 0.010, 0.017, segs=16, rings=8) | move(0.0, 0.0, 1.05 + k * 1.12) | m_iron()
+    for k in range(5)
+]
+_top_cap  = cyl(0.090, 0.11, segs=16, z0=5.55) | m_iron()
+_finial_b = cone(0.078, 0.018, 0.28, segs=14, z0=5.66) | m_iron()
+_finial_s = sphere(0.048, segs=12, rings=10) | move(0.0, 0.0, 5.97) | m_brass()
+
+# Relay control box near base + armored conduit
+_jbox     = box(0.32, 0.22, 0.44, at=(0.0, 0.20, 1.38)) | bevel("all", 0.016, segs=1) | m_iron()
+_jlatch   = box(0.035, 0.03, 0.10, at=(0.11, 0.32, 1.38)) | m_brass()
+_conduit  = tube([(0.0, 0.16, 1.60), (0.0, 0.12, 3.85), (0.0, 0.10, 5.05)], r=0.02, segs=8) | m_iron()
+
+# Full-height maintenance ladder on -Y side
+_lad_rails = [
+    cyl(0.019, 4.95, segs=8, z0=0.44, at=(sx * 0.20, -0.25, 0.0)) | m_iron()
+    for sx in [-1, 1]
+]
+_lad_rungs = [
+    cyl(0.013, 0.42, segs=8, z0=-0.21) | rot(0, 90, 0) | move(0.0, -0.25, 0.68 + i * 0.32) | m_iron()
+    for i in range(15)
+]
+_lad_ties = [
+    box(0.032, 0.18, 0.032, at=(sx * 0.18, -0.15, 0.90 + k * 1.15)) | m_iron()
+    for sx in [-1, 1] for k in range(4)
+]
+
+# Small service walkway platform behind lower arm
+_plat_dk  = box(0.76, 0.44, 0.04, at=(0.0, -0.34, 3.56)) | bevel("all", 0.008, segs=1) | m_iron()
+_plat_r1  = box(0.76, 0.03, 0.03, at=(0.0, -0.54, 4.18)) | m_iron()
+_plat_p   = [
+    cyl(0.016, 0.64, segs=8, z0=3.56, at=(sx * 0.36, -0.54, 0.0)) | m_iron()
+    for sx in [-1, 1]
+]
+
+signal_mast = (
+    _pole_low | add(_pole_up) | add(_collars)
+    | add(_top_cap) | add(_finial_b) | add(_finial_s)
+    | add(_jbox) | add(_jlatch) | add(_conduit)
+    | add(_lad_rails) | add(_lad_rungs) | add(_lad_ties)
+    | add(_plat_dk) | add(_plat_r1) | add(_plat_p)
+)
+
+# 3. Twin signal lantern housings (upper & lower) facing +Y
+def _lamp_unit(z_pos, lens_mat) = (
+    box(0.20, 0.22, 0.06, at=(-0.18, 0.02, z_pos - 0.18)) | bevel("all", 0.008, segs=1) | m_iron()
+    | add(box(0.22, 0.22, 0.30, at=(-0.21, 0.06, z_pos)) | bevel("all", 0.016, segs=1) | m_iron())
+    | add(cone(0.13, 0.05, 0.14, segs=12, z0=z_pos + 0.15, at=(-0.21, 0.06, 0.0)) | m_iron())
+    | add(cyl(0.065, 0.04, segs=12, z0=z_pos + 0.28, at=(-0.21, 0.06, 0.0)) | m_brass())
+    | add(torus(0.082, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.21, 0.175, z_pos) | m_brass())
+    | add(cyl(0.072, 0.03, segs=16, z0=-0.015) | rot(90, 0, 0) | move(-0.21, 0.17, z_pos) | lens_mat)
+    | add(box(0.20, 0.14, 0.025, at=(-0.21, 0.22, z_pos + 0.10)) | bevel("all", 0.006, segs=1) | m_iron())
+)
+
+lamp_unit = (
+    _lamp_unit(5.04, cyl(0.001, 0.001) | m_rlens())  # dummy replaced below
+)
+# Build clean twin lamp units without dummy
+_ul_brk = box(0.20, 0.22, 0.06, at=(-0.18, 0.02, 4.86)) | bevel("all", 0.008, segs=1) | m_iron()
+_ul_box = box(0.22, 0.22, 0.30, at=(-0.21, 0.06, 5.04)) | bevel("all", 0.016, segs=1) | m_iron()
+_ul_top = cone(0.13, 0.05, 0.14, segs=12, z0=5.19, at=(-0.21, 0.06, 0.0)) | m_iron()
+_ul_cap = cyl(0.065, 0.04, segs=12, z0=5.32, at=(-0.21, 0.06, 0.0)) | m_brass()
+_ul_bez = torus(0.082, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.21, 0.175, 5.04) | m_brass()
+_ul_gls = cyl(0.072, 0.03, segs=16, z0=-0.015) | rot(90, 0, 0) | move(-0.21, 0.17, 5.04) | m_rlens()
+_ul_vis = box(0.20, 0.14, 0.025, at=(-0.21, 0.22, 5.14)) | bevel("all", 0.006, segs=1) | m_iron()
+
+_ll_brk = box(0.20, 0.22, 0.06, at=(-0.18, 0.02, 3.80)) | bevel("all", 0.008, segs=1) | m_iron()
+_ll_box = box(0.22, 0.22, 0.30, at=(-0.21, 0.06, 3.98)) | bevel("all", 0.016, segs=1) | m_iron()
+_ll_top = cone(0.13, 0.05, 0.14, segs=12, z0=4.13, at=(-0.21, 0.06, 0.0)) | m_iron()
+_ll_cap = cyl(0.065, 0.04, segs=12, z0=4.26, at=(-0.21, 0.06, 0.0)) | m_brass()
+_ll_bez = torus(0.082, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.21, 0.175, 3.98) | m_brass()
+_ll_gls = cyl(0.072, 0.03, segs=16, z0=-0.015) | rot(90, 0, 0) | move(-0.21, 0.17, 3.98) | m_amber()
+_ll_vis = box(0.20, 0.14, 0.025, at=(-0.21, 0.22, 4.08)) | bevel("all", 0.006, segs=1) | m_iron()
+
+lamp_unit = (
+    _ul_brk | add(_ul_box) | add(_ul_top) | add(_ul_cap) | add(_ul_bez) | add(_ul_gls) | add(_ul_vis)
+    | add(_ll_brk) | add(_ll_box) | add(_ll_top) | add(_ll_cap) | add(_ll_bez) | add(_ll_gls) | add(_ll_vis)
+)
+
+# 4. Double semaphore arm assembly (animated node: boom_pivot)
+# Upper main red arm (home signal)
+_u_col  = cyl(0.105, 0.22, segs=14, z0=4.95) | m_iron()
+_u_axl  = cyl(0.038, 0.34, segs=12, z0=-0.12) | rot(90, 0, 0) | move(0.0, 0.08, 5.06) | m_brass()
+_u_b1   = box(0.82, 0.038, 0.26, at=(0.52, 0.15, 5.06)) | bevel("all", 0.008, segs=1) | m_red()
+_u_w    = box(0.20, 0.044, 0.26, at=(1.03, 0.15, 5.06)) | bevel("all", 0.006, segs=1) | m_white()
+_u_b2   = box(0.28, 0.038, 0.26, at=(1.27, 0.15, 5.06)) | bevel("all", 0.008, segs=1) | m_red()
+_u_rib  = box(1.26, 0.056, 0.036, at=(0.76, 0.145, 5.06)) | bevel("all", 0.006, segs=1) | m_iron()
+_u_spec = box(0.42, 0.036, 0.38, at=(-0.18, 0.15, 5.03)) | bevel("all", 0.014, segs=1) | m_iron()
+_u_rbez = torus(0.086, 0.015, segs=16, rings=8) | rot(90, 0, 0) | move(-0.21, 0.172, 5.10) | m_brass()
+_u_rgls = cyl(0.076, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(-0.21, 0.168, 5.10) | m_rlens()
+_u_gbez = torus(0.080, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.27, 0.172, 4.92) | m_brass()
+_u_ggls = cyl(0.070, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(-0.27, 0.168, 4.92) | m_green()
+_u_cw   = cyl(0.095, 0.07, segs=14, z0=-0.035) | rot(90, 0, 0) | move(-0.40, 0.12, 5.06) | m_iron()
+
+# Lower distant yellow caution arm
+_l_col  = cyl(0.11, 0.22, segs=14, z0=3.89) | m_iron()
+_l_axl  = cyl(0.038, 0.34, segs=12, z0=-0.12) | rot(90, 0, 0) | move(0.0, 0.08, 4.00) | m_brass()
+_l_b1   = box(0.74, 0.038, 0.25, at=(0.48, 0.15, 4.00)) | bevel("all", 0.008, segs=1) | m_yellow()
+_l_blk  = box(0.18, 0.044, 0.25, at=(0.94, 0.15, 4.00)) | bevel("all", 0.006, segs=1) | m_iron()
+_l_b2   = box(0.24, 0.038, 0.25, at=(1.15, 0.15, 4.00)) | bevel("all", 0.008, segs=1) | m_yellow()
+_l_rib  = box(1.16, 0.056, 0.036, at=(0.69, 0.145, 4.00)) | bevel("all", 0.006, segs=1) | m_iron()
+_l_spec = box(0.42, 0.036, 0.38, at=(-0.18, 0.15, 3.97)) | bevel("all", 0.014, segs=1) | m_iron()
+_l_abez = torus(0.086, 0.015, segs=16, rings=8) | rot(90, 0, 0) | move(-0.21, 0.172, 4.04) | m_brass()
+_l_agls = cyl(0.076, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(-0.21, 0.168, 4.04) | m_amber()
+_l_gbez = torus(0.080, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.27, 0.172, 3.86) | m_brass()
+_l_ggls = cyl(0.070, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(-0.27, 0.168, 3.86) | m_green()
+_l_cw   = cyl(0.092, 0.07, segs=14, z0=-0.035) | rot(90, 0, 0) | move(-0.40, 0.12, 4.00) | m_iron()
+
+# Vertical linking pushrod connecting upper and lower counterweight cranks
+_link_rod = cyl(0.014, 1.08, segs=8, z0=3.99, at=(-0.38, 0.12, 0.0)) | m_steel()
+
+boom_pivot = (
+    _u_col | add(_u_axl) | add(_u_b1) | add(_u_w) | add(_u_b2) | add(_u_rib)
+    | add(_u_spec) | add(_u_rbez) | add(_u_rgls) | add(_u_gbez) | add(_u_ggls) | add(_u_cw)
+    | add(_l_col) | add(_l_axl) | add(_l_b1) | add(_l_blk) | add(_l_b2) | add(_l_rib)
+    | add(_l_spec) | add(_l_abez) | add(_l_agls) | add(_l_gbez) | add(_l_ggls) | add(_l_cw)
+    | add(_link_rod)
+)
+
+assert grounded(base_foundation, z=0.0), "rail_signal_semaphore_b base_foundation must rest at z=0.0"

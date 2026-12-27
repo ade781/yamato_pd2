@@ -1,0 +1,135 @@
+# Narrow-Gauge Diesel Yard Switcher Locomotive
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+grey_col    = (0.31, 0.34, 0.36)
+steel_col   = (0.16, 0.17, 0.19)
+dark_col    = (0.11, 0.12, 0.13)
+red_col     = (0.58, 0.14, 0.12)
+brass_col   = (0.76, 0.60, 0.24)
+gold_col    = (0.85, 0.70, 0.20)
+glass_col   = (0.10, 0.16, 0.20)
+light_col   = (0.94, 0.90, 0.74)
+
+# Wheel geometry (narrow gauge, bottom of flange at z=0.0)
+_wr = 0.34
+_ww = 0.12
+_wx = 0.44
+_wyf = 1.12
+_wyr = -1.12
+
+def make_rail_wheel(cx, cy, side_dir):
+    _flange = cyl(_wr, 0.032, segs=28, axis=x, at=(-side_dir * (_ww * 0.5 - 0.016), 0, 0))
+    _tread = cyl(_wr - 0.03, _ww, segs=28, axis=x)
+    _hub = cyl(0.11, _ww + 0.05, segs=16, axis=x)
+    _rim = cyl(_wr - 0.075, _ww + 0.016, segs=24, axis=x)
+    return _flange | add(_tread) | add(_hub) | add(_rim) | move(cx, cy, _wr)
+
+wheel_fl = make_rail_wheel(-_wx, _wyf, -1) | mat("forged_anchor_iron", color=steel_col, metallic=0.68, roughness=0.42)
+wheel_fr = make_rail_wheel( _wx, _wyf,  1) | mat("forged_anchor_iron", color=steel_col, metallic=0.68, roughness=0.42)
+wheel_rl = make_rail_wheel(-_wx, _wyr, -1) | mat("forged_anchor_iron", color=steel_col, metallic=0.68, roughness=0.42)
+wheel_rr = make_rail_wheel( _wx, _wyr,  1) | mat("forged_anchor_iron", color=steel_col, metallic=0.68, roughness=0.42)
+
+# Heavy steel underframe & running gear
+_frame_deck = box(1.86, 5.10, 0.14, at=(0, 0, 0.80)) | bevel("all", 0.02, segs=1)
+_sill_l = box(0.12, 4.96, 0.24, at=(-0.74, 0, 0.64))
+_sill_r = box(0.12, 4.96, 0.24, at=( 0.74, 0, 0.64))
+_axle_f = cyl(0.055, 1.06, segs=14, axis=x, at=(0, _wyf, _wr))
+_axle_r = cyl(0.055, 1.06, segs=14, axis=x, at=(0, _wyr, _wr))
+_abox_fl = box(0.20, 0.26, 0.28, at=(-0.70, _wyf, _wr + 0.08))
+_abox_fr = box(0.20, 0.26, 0.28, at=( 0.70, _wyf, _wr + 0.08))
+_abox_rl = box(0.20, 0.26, 0.28, at=(-0.70, _wyr, _wr + 0.08))
+_abox_rr = box(0.20, 0.26, 0.28, at=( 0.70, _wyr, _wr + 0.08))
+_spring_fl = box(0.10, 0.56, 0.08, at=(-0.72, _wyf, _wr + 0.24))
+_spring_fr = box(0.10, 0.56, 0.08, at=( 0.72, _wyf, _wr + 0.24))
+_spring_rl = box(0.10, 0.56, 0.08, at=(-0.72, _wyr, _wr + 0.24))
+_spring_rr = box(0.10, 0.56, 0.08, at=( 0.72, _wyr, _wr + 0.24))
+_fuel_tank = box(1.16, 1.24, 0.36, at=(0, 0.0, 0.48)) | bevel("all", 0.04, segs=1)
+_coup_f = box(0.22, 0.28, 0.18, at=(0, 2.74, 0.62)) | add(cyl(0.09, 0.22, segs=12, axis=y, at=(0, 2.62, 0.62)))
+_coup_r = box(0.22, 0.28, 0.18, at=(0, -2.74, 0.62)) | add(cyl(0.09, 0.22, segs=12, axis=y, at=(0, -2.62, 0.62)))
+_step_fl = box(0.26, 0.20, 0.05, at=(-0.82, 2.42, 0.44)) | add(box(0.04, 0.04, 0.34, at=(-0.92, 2.42, 0.61)))
+_step_fr = box(0.26, 0.20, 0.05, at=( 0.82, 2.42, 0.44)) | add(box(0.04, 0.04, 0.34, at=( 0.92, 2.42, 0.61)))
+_step_rl = box(0.26, 0.20, 0.05, at=(-0.82, -2.42, 0.44)) | add(box(0.04, 0.04, 0.34, at=(-0.92, -2.42, 0.61)))
+_step_rr = box(0.26, 0.20, 0.05, at=( 0.82, -2.42, 0.44)) | add(box(0.04, 0.04, 0.34, at=( 0.92, -2.42, 0.61)))
+_side_step_l = box(0.18, 0.86, 0.05, at=(-0.94, -1.26, 0.48))
+_side_step_r = box(0.18, 0.86, 0.05, at=( 0.94, -1.26, 0.48))
+chassis = (
+    _frame_deck | add(_sill_l) | add(_sill_r) | add(_axle_f) | add(_axle_r)
+    | add(_abox_fl) | add(_abox_fr) | add(_abox_rl) | add(_abox_rr)
+    | add(_spring_fl) | add(_spring_fr) | add(_spring_rl) | add(_spring_rr)
+    | add(_fuel_tank) | add(_coup_f) | add(_coup_r)
+    | add(_step_fl) | add(_step_fr) | add(_step_rl) | add(_step_rr)
+    | add(_side_step_l) | add(_side_step_r)
+    | mat("forged_anchor_iron", color=steel_col, metallic=0.58, roughness=0.50)
+)
+
+# Red buffer beams with gold hazard stripes
+_buf_f = box(1.88, 0.16, 0.40, at=(0, 2.54, 0.64)) | bevel("all", 0.02, segs=1)
+_buf_r = box(1.88, 0.16, 0.40, at=(0, -2.54, 0.64)) | bevel("all", 0.02, segs=1)
+buffer_beams = _buf_f | add(_buf_r) | mat("hull_oxide_red", color=red_col, metallic=0.18, roughness=0.54)
+
+_st_fl = box(0.46, 0.03, 0.08, at=(-0.62, 2.63, 0.64))
+_st_fr = box(0.46, 0.03, 0.08, at=( 0.62, 2.63, 0.64))
+_st_rl = box(0.46, 0.03, 0.08, at=(-0.62, -2.63, 0.64))
+_st_rr = box(0.46, 0.03, 0.08, at=( 0.62, -2.63, 0.64))
+hazard_stripes = _st_fl | add(_st_fr) | add(_st_rl) | add(_st_rr) | mat("imperial_gold", color=gold_col, metallic=0.22, roughness=0.45)
+
+# Engine hood (+Y) & rear cab (-Y)
+_hood = box(1.16, 2.72, 1.18, at=(0, 0.90, 1.46)) | bevel("all", 0.06, segs=2)
+_hood_cap = box(1.06, 2.62, 0.10, at=(0, 0.90, 2.08)) | bevel("all", 0.04, segs=2)
+_cab = box(1.78, 1.72, 1.72, at=(0, -1.28, 1.72)) | bevel("all", 0.04, segs=1)
+_cab_roof = box(1.94, 1.98, 0.12, at=(0, -1.28, 2.62)) | bevel("all", 0.05, segs=2)
+_roof_vent = box(0.56, 0.56, 0.10, at=(0, -1.28, 2.72)) | bevel("all", 0.02, segs=1)
+_hl_box_f = cyl(0.11, 0.16, segs=16, axis=y, at=(0, 2.28, 1.78))
+_hl_box_r = cyl(0.10, 0.14, segs=16, axis=y, at=(0, -2.18, 2.28))
+body = (
+    _hood | add(_hood_cap) | add(_cab) | add(_cab_roof) | add(_roof_vent)
+    | add(_hl_box_f) | add(_hl_box_r)
+    | mat("kure_naval_grey", color=grey_col, metallic=0.35, roughness=0.52)
+)
+
+# Dark radiator grille, side engine louvers, exhaust stacks & handrails
+_grille_bg = box(0.82, 0.05, 0.78, at=(0, 2.27, 1.40))
+_grille_bars = [box(0.035, 0.04, 0.72, at=(-0.32 + i * 0.08, 2.295, 1.40)) for i in range(9)]
+_louv_l = [box(0.04, 0.34, 0.62, at=(-0.59, 0.20 + i * 0.52, 1.46)) for i in range(3)]
+_louv_r = [box(0.04, 0.34, 0.62, at=( 0.59, 0.20 + i * 0.52, 1.46)) for i in range(3)]
+_ex_l = cyl(0.055, 0.42, segs=14, at=(-0.22, 1.72, 2.30)) | add(cyl(0.075, 0.05, segs=14, at=(-0.22, 1.72, 2.51)))
+_ex_r = cyl(0.055, 0.42, segs=14, at=( 0.22, 1.72, 2.30)) | add(cyl(0.075, 0.05, segs=14, at=( 0.22, 1.72, 2.51)))
+_hr_posts_l = [cyl(0.022, 0.72, segs=8, at=(-0.86, 2.38 - i * 0.90, 1.22)) for i in range(4)]
+_hr_posts_r = [cyl(0.022, 0.72, segs=8, at=( 0.86, 2.38 - i * 0.90, 1.22)) for i in range(4)]
+_hr_bar_l = cyl(0.022, 2.74, segs=8, axis=y, at=(-0.86, 1.03, 1.56))
+_hr_bar_r = cyl(0.022, 2.74, segs=8, axis=y, at=( 0.86, 1.03, 1.56))
+_hr_front_l = cyl(0.022, 0.52, segs=8, axis=x, at=(-0.60, 2.38, 1.56))
+_hr_front_r = cyl(0.022, 0.52, segs=8, axis=x, at=( 0.60, 2.38, 1.56))
+dark_details = (
+    _grille_bg | add(_grille_bars) | add(_louv_l) | add(_louv_r)
+    | add(_ex_l) | add(_ex_r) | add(_hr_posts_l) | add(_hr_posts_r)
+    | add(_hr_bar_l) | add(_hr_bar_r) | add(_hr_front_l) | add(_hr_front_r)
+    | mat("boot_topping_dark", color=dark_col, metallic=0.55, roughness=0.48)
+)
+
+# Cab windows (front, rear, sides)
+_wf_l = box(0.46, 0.05, 0.52, at=(-0.48, -0.41, 2.18))
+_wf_r = box(0.46, 0.05, 0.52, at=( 0.48, -0.41, 2.18))
+_wr_l = box(0.46, 0.05, 0.52, at=(-0.48, -2.15, 2.18))
+_wr_r = box(0.46, 0.05, 0.52, at=( 0.48, -2.15, 2.18))
+_ws_l1 = box(0.05, 0.52, 0.52, at=(-0.90, -0.92, 2.18))
+_ws_l2 = box(0.05, 0.52, 0.52, at=(-0.90, -1.64, 2.18))
+_ws_r1 = box(0.05, 0.52, 0.52, at=( 0.90, -0.92, 2.18))
+_ws_r2 = box(0.05, 0.52, 0.52, at=( 0.90, -1.64, 2.18))
+cab_glass = (
+    _wf_l | add(_wf_r) | add(_wr_l) | add(_wr_r)
+    | add(_ws_l1) | add(_ws_l2) | add(_ws_r1) | add(_ws_r2)
+    | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+)
+
+# Brass horn & bell on roof + trim rings
+_horn = cone(0.065, 0.025, 0.28, segs=14, axis=y, at=(0.34, -0.62, 2.74))
+_bell = cone(0.085, 0.045, 0.14, segs=16, at=(-0.34, -0.62, 2.75))
+_hl_rim_f = cyl(0.115, 0.03, segs=16, axis=y, at=(0, 2.35, 1.78))
+_hl_rim_r = cyl(0.105, 0.03, segs=16, axis=y, at=(0, -2.24, 2.28))
+brass_trim = _horn | add(_bell) | add(_hl_rim_f) | add(_hl_rim_r) | mat("naval_brass", color=brass_col, metallic=0.82, roughness=0.28)
+
+_hl_lens_f = cyl(0.09, 0.025, segs=16, axis=y, at=(0, 2.37, 1.78))
+_hl_lens_r = cyl(0.08, 0.025, segs=16, axis=y, at=(0, -2.26, 2.28))
+headlights = _hl_lens_f | add(_hl_lens_r) | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.12)

@@ -1,0 +1,141 @@
+# ==============================================================================
+# Narrow-Gauge Steel Ballast Hopper Car (rail_hopper_gravel_car)
+# ~4.52m L (incl. buffers) x 1.66m W x ~1.88m H | Z-up, +Y forward, z=0.0
+# Separate animated parts:
+#   - `wheel_fl` pivoted at (-0.42,  1.26, 0.24)
+#   - `wheel_fr` pivoted at ( 0.42,  1.26, 0.24)
+#   - `wheel_rl` pivoted at (-0.42, -1.26, 0.24)
+#   - `wheel_rr` pivoted at ( 0.42, -1.26, 0.24)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.21, 0.22, 0.24), metallic=0.80, roughness=0.42)
+def m_body(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.32, 0.33), metallic=0.42, roughness=0.62)
+def m_rust(g)   = g | mat("rail_oxide",         color=(0.34, 0.21, 0.15), metallic=0.55, roughness=0.66)
+def m_dark(g)   = g | mat("chassis_dark",       color=(0.14, 0.15, 0.16), metallic=0.72, roughness=0.50)
+def m_gravel(g) = g | mat("concrete_grey",      color=(0.48, 0.46, 0.42), metallic=0.02, roughness=0.95)
+def m_stone(g)  = g | mat("ballast_dark_stone", color=(0.34, 0.33, 0.31), metallic=0.02, roughness=0.96)
+
+# 1. Four flanged narrow-gauge rail wheels (flange bottom grounded at z=0.0)
+def _rail_wheel(sx, wy) = (
+    cyl(0.21, 0.11, segs=22, axis=x, at=(sx * 0.42, wy, 0.24)) | m_steel()
+    | add(cyl(0.24, 0.032, segs=24, axis=x, at=(sx * 0.365, wy, 0.24)) | m_steel())
+    | add(cyl(0.085, 0.15, segs=12, axis=x, at=(sx * 0.42, wy, 0.24)) | m_dark())
+    | pivot((sx * 0.42, wy, 0.24))
+)
+wheel_fl = _rail_wheel(-1,  1.26)
+wheel_fr = _rail_wheel( 1,  1.26)
+wheel_rl = _rail_wheel(-1, -1.26)
+wheel_rr = _rail_wheel( 1, -1.26)
+
+# 2. Steel underframe chassis, axles, end sill walkways & brake gear
+_axles = [cyl(0.055, 1.12, segs=12, axis=x, at=(0.0, y, 0.24)) for y in [-1.26, 1.26]]
+_journals = [
+    box(0.16, 0.24, 0.26, at=(sx * 0.56, y, 0.34)) | bevel("all", 0.015, segs=1)
+    for sx in [-1, 1] for y in [-1.26, 1.26]
+]
+_springs = [box(0.10, 0.56, 0.09, at=(sx * 0.56, y, 0.48)) for sx in [-1, 1] for y in [-1.26, 1.26]]
+_cross = [box(1.42, 0.10, 0.16, at=(0.0, y, 0.58)) for y in [-1.84, -1.26, 1.26, 1.84]]
+_end_steps = [
+    box(1.52, 0.28, 0.06, at=(0.0, sy * 1.84, 0.69))
+    for sy in [-1, 1]
+]
+chassis = (
+    box(0.12, 3.84, 0.18, at=(-0.56, 0.0, 0.58)) | m_dark()
+    | add(box(0.12, 3.84, 0.18, at=(0.56, 0.0, 0.58)) | m_dark())
+    | add(_axles | m_dark())
+    | add(_journals | m_dark())
+    | add(_springs | m_rust())
+    | add(_cross | m_dark())
+    | add(_end_steps | m_steel())
+    | add(box(0.06, 3.92, 0.14, at=(-0.76, 0.0, 0.64)) | m_steel())
+    | add(box(0.06, 3.92, 0.14, at=( 0.76, 0.0, 0.64)) | m_steel())
+    | add(box(1.56, 0.08, 0.16, at=(0.0,  1.96, 0.64)) | m_steel())
+    | add(box(1.56, 0.08, 0.16, at=(0.0, -1.96, 0.64)) | m_steel())
+)
+
+# 3. Sloped steel hopper body, lower discharge chutes & exterior stiffener ribs
+# Upper vertical hopper bin (y in [-1.52, 1.52], z in [1.02, 1.68])
+_bin_walls = (
+    box(0.09, 3.04, 0.68, at=(-0.73, 0.0, 1.36)) | bevel("all", 0.01, segs=1)
+    | add(box(0.09, 3.04, 0.68, at=( 0.73, 0.0, 1.36)) | bevel("all", 0.01, segs=1))
+    | add(box(1.55, 0.09, 0.68, at=(0.0,  1.48, 1.36)) | bevel("all", 0.01, segs=1))
+    | add(box(1.55, 0.09, 0.68, at=(0.0, -1.48, 1.36)) | bevel("all", 0.01, segs=1))
+    | m_body()
+)
+# Top flanged steel lip rim
+_top_rim = (
+    box(0.14, 3.16, 0.07, at=(-0.75, 0.0, 1.72))
+    | add(box(0.14, 3.16, 0.07, at=( 0.75, 0.0, 1.72)))
+    | add(box(1.64, 0.14, 0.07, at=(0.0,  1.52, 1.72)))
+    | add(box(1.64, 0.14, 0.07, at=(0.0, -1.52, 1.72)))
+    | m_dark()
+)
+# Sloped end hopper plates angling inward toward bottom chutes
+_end_slope_f = box(1.48, 0.09, 0.88) | rot(-36, 0, 0) | move(0.0,  1.12, 0.86) | m_body()
+_end_slope_b = box(1.48, 0.09, 0.88) | rot( 36, 0, 0) | move(0.0, -1.12, 0.86) | m_body()
+# Sloped lower side hopper funnel walls & twin central discharge chutes
+_side_funnel_l = box(0.09, 2.24, 0.62) | rot(0, -34, 0) | move(-0.56, 0.0, 0.86) | m_body()
+_side_funnel_r = box(0.09, 2.24, 0.62) | rot(0,  34, 0) | move( 0.56, 0.0, 0.86) | m_body()
+# Solid inner core block closing lower hopper funnel bed cleanly
+_hopper_floor = box(1.36, 2.52, 0.44, at=(0.0, 0.0, 1.18)) | m_body()
+# Twin bottom discharge chute gates underneath between axles
+_chute_f = box(0.76, 0.68, 0.36, at=(0.0,  0.42, 0.52)) | bevel("all", 0.015, segs=1) | m_rust()
+_chute_b = box(0.76, 0.68, 0.36, at=(0.0, -0.42, 0.52)) | bevel("all", 0.015, segs=1) | m_rust()
+_gate_levers = [
+    box(0.04, 0.06, 0.42) | rot(0, 18, 0) | move(0.68, y, 0.68)
+    for y in [-0.42, 0.42]
+]
+# Exterior vertical stiffener ribs
+_ribs = [
+    box(0.055, 0.075, 0.68, at=(sx * 0.79, y, 1.36))
+    for sx in [-1, 1] for y in [-1.20, -0.60, 0.0, 0.60, 1.20]
+]
+# Vertical hand-brake column & wheel on front veranda
+_brake_col = cyl(0.025, 0.92, segs=10, z0=0.69, at=(0.56, 1.82, 0.0)) | m_dark()
+_brake_wheel = torus(0.16, 0.020, segs=16, rings=8) | move(0.56, 1.82, 1.63) | m_rust()
+# Corner vertical grab irons
+_grabs = [
+    cyl(0.018, 0.76, segs=8, z0=0.72, at=(sx * 0.72, sy * 1.72, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+hopper_body = (
+    _bin_walls | add(_top_rim)
+    | add(_end_slope_f) | add(_end_slope_b)
+    | add(_side_funnel_l) | add(_side_funnel_r)
+    | add(_hopper_floor)
+    | add(_chute_f) | add(_chute_b)
+    | add(_gate_levers | m_dark())
+    | add(_ribs | m_rust())
+    | add(_brake_col) | add(_brake_wheel)
+    | add(_grabs | m_dark())
+)
+
+# 4. Heaped gravel ballast load inside hopper bin
+_heap_base = box(1.36, 2.86, 0.28, at=(0.0, 0.0, 1.54)) | bevel("all", 0.08, segs=1) | m_gravel()
+_heap_mid  = box(1.06, 2.28, 0.24, at=(0.0, 0.0, 1.68)) | bevel("all", 0.10, segs=1) | m_gravel()
+_heap_top  = box(0.68, 1.56, 0.20, at=(0.0, 0.06, 1.79)) | bevel("all", 0.09, segs=1) | m_gravel()
+_boulders = [
+    sphere(0.18, segs=10, rings=7) | scale(1.2, 1.0, 0.65) | move(-0.32,  0.88, 1.71) | m_stone(),
+    sphere(0.16, segs=10, rings=7) | scale(1.1, 1.3, 0.62) | move( 0.28,  0.64, 1.73) | m_stone(),
+    sphere(0.19, segs=10, rings=7) | scale(1.3, 0.9, 0.60) | move( 0.06, -0.34, 1.82) | m_stone(),
+    sphere(0.17, segs=10, rings=7) | scale(1.0, 1.2, 0.62) | move(-0.26, -0.78, 1.70) | m_stone(),
+    sphere(0.15, segs=10, rings=7) | scale(1.2, 1.0, 0.68) | move( 0.34, -0.96, 1.69) | m_stone(),
+]
+gravel_load = _heap_base | add(_heap_mid) | add(_heap_top) | add(_boulders)
+
+# 5. Front & rear central buffer couplings (+Y and -Y)
+def _buffer(sy) = (
+    box(0.18, 0.24, 0.14, at=(0.0, sy * 2.08, 0.58))
+    | add(cyl(0.16, 0.055, segs=18, axis=y, at=(0.0, sy * 2.21, 0.58)))
+    | add(torus(0.065, 0.018, segs=14, rings=8) | move(0.0, sy * 2.26, 0.46))
+    | m_dark()
+)
+buffers = _buffer(1) | add(_buffer(-1))
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must rest at z=0.0"

@@ -1,0 +1,93 @@
+# Narrow-Gauge Open Coal Gondola Wagon (Loaded with Coal)
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+wood_col    = (0.36, 0.26, 0.18)
+iron_col    = (0.16, 0.17, 0.19)
+coal_col    = (0.07, 0.07, 0.08)
+coal_hi     = (0.12, 0.12, 0.14)
+
+_wr = 0.30
+_ww = 0.12
+_wx = 0.44
+_wyf = 1.58
+_wyr = -1.58
+
+def make_gondola_wheel(cx, cy, side_dir):
+    _flange = cyl(_wr, 0.030, segs=26, axis=x, at=(-side_dir * (_ww * 0.5 - 0.015), 0, 0))
+    _tread = cyl(_wr - 0.028, _ww, segs=26, axis=x)
+    _hub = cyl(0.09, _ww + 0.045, segs=14, axis=x)
+    return _flange | add(_tread) | add(_hub) | move(cx, cy, _wr)
+
+wheel_fl = make_gondola_wheel(-_wx, _wyf, -1) | mat("forged_anchor_iron", color=iron_col, metallic=0.68, roughness=0.44)
+wheel_fr = make_gondola_wheel( _wx, _wyf,  1) | mat("forged_anchor_iron", color=iron_col, metallic=0.68, roughness=0.44)
+wheel_rl = make_gondola_wheel(-_wx, _wyr, -1) | mat("forged_anchor_iron", color=iron_col, metallic=0.68, roughness=0.44)
+wheel_rr = make_gondola_wheel( _wx, _wyr,  1) | mat("forged_anchor_iron", color=iron_col, metallic=0.68, roughness=0.44)
+
+# Heavy steel underframe, side stanchions, rim lip & couplers
+_deck = box(1.94, 5.24, 0.14, at=(0, 0, 0.72)) | bevel("all", 0.015, segs=1)
+_sill_l = box(0.12, 5.10, 0.22, at=(-0.74, 0, 0.58))
+_sill_r = box(0.12, 5.10, 0.22, at=( 0.74, 0, 0.58))
+_buf_f = box(1.88, 0.16, 0.30, at=(0, 2.66, 0.62)) | bevel("all", 0.02, segs=1)
+_buf_r = box(1.88, 0.16, 0.30, at=(0, -2.66, 0.62)) | bevel("all", 0.02, segs=1)
+_coup_f = box(0.22, 0.28, 0.16, at=(0, 2.86, 0.60))
+_coup_r = box(0.22, 0.28, 0.16, at=(0, -2.86, 0.60))
+_axle_f = cyl(0.052, 1.04, segs=12, axis=x, at=(0, _wyf, _wr))
+_axle_r = cyl(0.052, 1.04, segs=12, axis=x, at=(0, _wyr, _wr))
+_ab_fl = box(0.18, 0.22, 0.24, at=(-0.68, _wyf, _wr + 0.06))
+_ab_fr = box(0.18, 0.22, 0.24, at=( 0.68, _wyf, _wr + 0.06))
+_ab_rl = box(0.18, 0.22, 0.24, at=(-0.68, _wyr, _wr + 0.06))
+_ab_rr = box(0.18, 0.22, 0.24, at=( 0.68, _wyr, _wr + 0.06))
+
+_rib_ys = [-2.42, -1.62, -0.82, 0.0, 0.82, 1.62, 2.42]
+_ribs_l = [box(0.08, 0.09, 0.96, at=(-0.97, ry, 1.24)) for ry in _rib_ys]
+_ribs_r = [box(0.08, 0.09, 0.96, at=( 0.97, ry, 1.24)) for ry in _rib_ys]
+_end_ribs_f = [box(0.09, 0.08, 0.96, at=(rx,  2.55, 1.24)) for rx in [-0.88, -0.32, 0.32, 0.88]]
+_end_ribs_r = [box(0.09, 0.08, 0.96, at=(rx, -2.55, 1.24)) for rx in [-0.88, -0.32, 0.32, 0.88]]
+_rim_l = box(0.11, 5.14, 0.07, at=(-0.94, 0, 1.72))
+_rim_r = box(0.11, 5.14, 0.07, at=( 0.94, 0, 1.72))
+_rim_f = box(1.98, 0.11, 0.07, at=(0,  2.52, 1.72))
+_rim_r_end = box(1.98, 0.11, 0.07, at=(0, -2.52, 1.72))
+underframe = (
+    _deck | add(_sill_l) | add(_sill_r) | add(_buf_f) | add(_buf_r)
+    | add(_coup_f) | add(_coup_r) | add(_axle_f) | add(_axle_r)
+    | add(_ab_fl) | add(_ab_fr) | add(_ab_rl) | add(_ab_rr)
+    | add(_ribs_l) | add(_ribs_r) | add(_end_ribs_f) | add(_end_ribs_r)
+    | add(_rim_l) | add(_rim_r) | add(_rim_f) | add(_rim_r_end)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.58, roughness=0.52)
+)
+
+# Open-top wooden gondola walls
+_wall_l = box(0.10, 5.04, 0.92, at=(-0.91, 0, 1.23))
+_wall_r = box(0.10, 5.04, 0.92, at=( 0.91, 0, 1.23))
+_wall_f = box(1.88, 0.10, 0.92, at=(0,  2.47, 1.23))
+_wall_b = box(1.88, 0.10, 0.92, at=(0, -2.47, 1.23))
+_floor = box(1.80, 4.92, 0.08, at=(0, 0, 0.80))
+gondola_walls = (
+    _wall_l | add(_wall_r) | add(_wall_f) | add(_wall_b) | add(_floor)
+    | mat("wood_timber", color=wood_col, metallic=0.05, roughness=0.80)
+)
+
+# Heaped anthracite coal mound (base bed + irregular peaks + coarse lumps)
+_c_bed = box(1.74, 4.82, 0.72, at=(0, 0, 1.18)) | bevel("all", 0.14, segs=1)
+_m1 = sphere(0.76, segs=14, rings=8) | scale(1.06, 1.68, 0.56) | move(0.0,  0.96, 1.56)
+_m2 = sphere(0.78, segs=14, rings=8) | scale(1.06, 1.64, 0.62) | move(0.0, -0.78, 1.58)
+_m3 = sphere(0.66, segs=12, rings=8) | scale(1.12, 1.22, 0.52) | move(0.14, 0.08, 1.66)
+_lumps = [
+    sphere(0.24, segs=8, rings=6) | scale(1.2, 0.9, 0.7) | move(-0.32,  1.62, 1.72),
+    sphere(0.20, segs=8, rings=6) | scale(0.9, 1.3, 0.8) | move( 0.28,  1.24, 1.82),
+    sphere(0.25, segs=8, rings=6) | scale(1.1, 1.0, 0.7) | move(-0.22,  0.34, 1.88),
+    sphere(0.22, segs=8, rings=6) | scale(1.3, 0.8, 0.7) | move( 0.34, -0.38, 1.86),
+    sphere(0.26, segs=8, rings=6) | scale(1.0, 1.2, 0.7) | move(-0.18, -1.28, 1.84),
+    sphere(0.21, segs=8, rings=6) | scale(1.1, 0.9, 0.8) | move( 0.26, -1.78, 1.72),
+]
+coal_load = _c_bed | add(_m1) | add(_m2) | add(_m3) | add(_lumps) | mat("coal_black", color=coal_col, metallic=0.10, roughness=0.88)
+
+_coal_chunks = [
+    box(0.22, 0.20, 0.16, at=(-0.46,  0.88, 1.76)) | rot(z, 25),
+    box(0.20, 0.24, 0.14, at=( 0.42,  0.42, 1.78)) | rot(x, 18),
+    box(0.24, 0.18, 0.16, at=( 0.04, -0.18, 1.94)) | rot(y, 22),
+    box(0.20, 0.20, 0.14, at=(-0.40, -0.82, 1.80)) | rot(z, 38),
+    box(0.18, 0.22, 0.15, at=( 0.36, -1.16, 1.78)) | rot(x, -20),
+]
+coal_facets = _coal_chunks[0] | add(_coal_chunks[1:]) | mat("anthracite_sheen", color=coal_hi, metallic=0.22, roughness=0.62)

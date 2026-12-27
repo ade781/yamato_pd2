@@ -1,0 +1,98 @@
+# ==============================================================================
+# Station Coal Bunker Bin (rail_coal_bunker_bin)
+# ~2.8m (X) x 1.85m (Y) x 1.50m (Z) | Z-up, +Y front shovel gate, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.50), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",        color=(0.40, 0.31, 0.21), metallic=0.04, roughness=0.86)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.28, 0.21, 0.14), metallic=0.04, roughness=0.82)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.80, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.85, roughness=0.45)
+def m_coal(g)   = g | mat("coal_anthracite",    color=(0.08, 0.08, 0.09), metallic=0.18, roughness=0.68)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.44, 0.19, 0.14), metallic=0.22, roughness=0.72)
+
+# 1. Grounded concrete sill sleepers (z=0.0)
+_sills = (
+    box(2.74, 0.26, 0.14, at=(0.0, -0.66, 0.07)) | bevel("all", 0.015, segs=1) | m_conc()
+    | add(box(2.74, 0.26, 0.14, at=(0.0,  0.00, 0.07)) | bevel("all", 0.015, segs=1) | m_conc())
+    | add(box(2.74, 0.26, 0.14, at=(0.0,  0.66, 0.07)) | bevel("all", 0.015, segs=1) | m_conc())
+    # Heavy timber deck floor resting on sills
+    | add(box(2.60, 1.56, 0.10, at=(0.0, 0.0, 0.19)) | bevel("all", 0.01, segs=1) | m_teak())
+)
+
+# 2. Plank walls (back taller, sloped sides, low front shovel lip)
+_back_wall = (
+    box(2.58, 0.10, 1.12, at=(0.0, -0.73, 0.79)) | bevel("all", 0.01, segs=1) | m_timber()
+    | add([
+        box(2.62, 0.03, 0.02, at=(0.0, -0.79, z)) | m_teak()
+        for z in [0.40, 0.62, 0.84, 1.06]
+    ])
+)
+
+_side_poly = [(-0.78, 0.23), (0.78, 0.23), (0.78, 0.66), (-0.78, 1.35)]
+_side_l = extrude2d(_side_poly, -0.05, 0.05) | rot(90, 0, 90) | move(-1.26, 0.0, 0.0) | m_timber()
+_side_r = extrude2d(_side_poly, -0.05, 0.05) | rot(90, 0, 90) | move( 1.26, 0.0, 0.0) | m_timber()
+
+# Front lower wall with central shovel cutout opening and removable baffle planks
+_front_l = box(0.76, 0.10, 0.44, at=(-0.91, 0.73, 0.45)) | bevel("all", 0.01, segs=1) | m_timber()
+_front_r = box(0.76, 0.10, 0.44, at=( 0.91, 0.73, 0.45)) | bevel("all", 0.01, segs=1) | m_timber()
+_front_baffle = box(1.06, 0.07, 0.22, at=(0.0, 0.73, 0.34)) | bevel("all", 0.008, segs=1) | m_teak()
+# Front steel chute apron lip projecting toward +Y
+_chute_lip = (
+    box(1.16, 0.24, 0.04, at=(0.0, 0.84, 0.21)) | bevel("all", 0.008, segs=1) | m_steel()
+    | add(box(0.04, 0.24, 0.16, at=(-0.56, 0.84, 0.28)) | m_iron())
+    | add(box(0.04, 0.24, 0.16, at=( 0.56, 0.84, 0.28)) | m_iron())
+)
+
+_walls = _back_wall | add(_side_l) | add(_side_r) | add(_front_l) | add(_front_r) | add(_front_baffle) | add(_chute_lip)
+
+# 3. Steel stanchions, corner angle irons & tie straps
+_stanchions = (
+    box(0.10, 0.10, 1.24, at=(-1.29, -0.76, 0.80)) | bevel("all", 0.01, segs=1) | m_steel()
+    | add(box(0.10, 0.10, 1.24, at=( 1.29, -0.76, 0.80)) | bevel("all", 0.01, segs=1) | m_steel())
+    | add(box(0.10, 0.10, 0.56, at=(-1.29,  0.76, 0.46)) | bevel("all", 0.01, segs=1) | m_steel())
+    | add(box(0.10, 0.10, 0.56, at=( 1.29,  0.76, 0.46)) | bevel("all", 0.01, segs=1) | m_steel())
+    # Rear center stiffeners
+    | add(box(0.09, 0.08, 1.18, at=(-0.48, -0.80, 0.78)) | m_iron())
+    | add(box(0.09, 0.08, 1.18, at=( 0.48, -0.80, 0.78)) | m_iron())
+    # Front baffle guide channels
+    | add(box(0.07, 0.14, 0.52, at=(-0.54, 0.73, 0.46)) | m_iron())
+    | add(box(0.07, 0.14, 0.52, at=( 0.54, 0.73, 0.46)) | m_iron())
+    # Horizontal steel girth straps across back and sides
+    | add(box(2.70, 0.04, 0.07, at=(0.0, -0.80, 0.48)) | m_rust())
+    | add(box(2.70, 0.04, 0.07, at=(0.0, -0.80, 1.08)) | m_rust())
+    | add(box(0.04, 1.62, 0.07, at=(-1.32, 0.0, 0.48)) | m_rust())
+    | add(box(0.04, 1.62, 0.07, at=( 1.32, 0.0, 0.48)) | m_rust())
+    # Top sloped rim cap strips on sides
+    | add(box(0.14, 1.74, 0.05) | rot(-24, 0, 0) | move(-1.26, 0.0, 1.02) | m_iron())
+    | add(box(0.14, 1.74, 0.05) | rot(-24, 0, 0) | move( 1.26, 0.0, 1.02) | m_iron())
+    | add(box(2.68, 0.14, 0.05, at=(0.0, -0.73, 1.37)) | m_iron())
+)
+
+# 4. Heaped anthracite coal mound + chunky surface lumps
+_coal_mound = (
+    box(2.40, 1.36, 0.40, at=(0.0, -0.02, 0.43)) | bevel("all", 0.06, segs=1) | m_coal()
+    | add(box(2.16, 1.04, 0.36, at=(0.0, -0.18, 0.72)) | bevel("all", 0.08, segs=1) | m_coal())
+    | add(box(1.76, 0.74, 0.28, at=(0.0, -0.30, 0.96)) | bevel("all", 0.07, segs=1) | m_coal())
+    | add([
+        box(0.28 + (i % 3) * 0.08, 0.26 + (i % 2) * 0.08, 0.18 + (i % 3) * 0.05)
+        | rot((i * 23) % 40 - 20, (i * 17) % 35 - 17, (i * 41) % 90)
+        | move(-0.92 + (i % 6) * 0.37, -0.46 + ((i // 6) % 3) * 0.32, 0.96 - ((i // 6) % 3) * 0.18)
+        | bevel("all", 0.03, segs=1) | m_coal()
+        for i in range(18)
+    ])
+)
+
+# 5. Iron coal shovel propped against right side wall
+_shovel = (
+    box(0.28, 0.025, 0.32) | rot(-14, 0, 0) | move(1.42, 0.34, 0.18) | bevel("all", 0.008, segs=1) | m_steel()
+    | add(cyl(0.022, 1.05, segs=8, z0=0.0) | rot(-14, 0, 0) | move(1.42, 0.30, 0.32) | m_timber())
+    | add(torus(0.055, 0.015, segs=10, rings=6) | rot(0, 90, 0) | move(1.42, 0.03, 1.38) | m_iron())
+)
+
+coal_bunker_bin = _sills | add(_walls) | add(_stanchions) | add(_coal_mound) | add(_shovel) | align_z0()
+
+assert grounded(coal_bunker_bin, z=0.0), "rail_coal_bunker_bin must rest at z=0.0"

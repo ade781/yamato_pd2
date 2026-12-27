@@ -1,0 +1,63 @@
+# ==============================================================================
+# Rail Milepost Concrete (rail_milepost_concrete)
+# Precast concrete railway kilometer marker post on a stepped plinth with
+# beveled rectangular shaft, pyramidal cap, painted weather base band, and
+# double-sided recessed enamel distance plaques with raised relief numerals.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.58, 0.57, 0.54), metallic=0.02, roughness=0.90)
+def m_conc_d(g) = g | mat("concrete_dark",      color=(0.44, 0.43, 0.41), metallic=0.02, roughness=0.94)
+def m_band(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.15, 0.16), metallic=0.08, roughness=0.68)
+def m_white(g)  = g | mat("enamel_white",       color=(0.90, 0.89, 0.85), metallic=0.05, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.78, roughness=0.48)
+
+# 1. Stepped concrete footing plinth grounded at z=0.0
+_foot  = box(0.56, 0.46, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.025, segs=1) | m_conc_d()
+_step  = box(0.40, 0.32, 0.12, at=(0.0, 0.0, 0.20)) | bevel("all", 0.02, segs=1) | m_conc()
+base_plinth = _foot | add(_step) | align_z0()
+
+# 2. Chamfered concrete pillar shaft + painted base band + pyramidal cap
+_lower = box(0.28, 0.20, 0.30, at=(0.0, 0.0, 0.41)) | bevel("all", 0.018, segs=1) | m_band()
+_mid   = box(0.28, 0.20, 0.86, at=(0.0, 0.0, 0.99)) | bevel("all", 0.018, segs=1) | m_conc()
+_neck  = box(0.31, 0.23, 0.05, at=(0.0, 0.0, 1.43)) | bevel("all", 0.010, segs=1) | m_conc_d()
+_cap   = cone(0.19, 0.16, segs=4, z0=1.45) | rot(0, 0, 45) | scale(1.0, 0.74, 1.0) | move(0.0, 0.0, 0.0) | m_conc()
+# Adjust cap height precisely using a clean tapered box
+_cap_top = box(0.22, 0.16, 0.07, at=(0.0, 0.0, 1.485)) | bevel("all", 0.028, segs=1) | m_conc()
+_cap_fin = box(0.14, 0.10, 0.04, at=(0.0, 0.0, 1.53)) | bevel("all", 0.016, segs=1) | m_band()
+
+post_shaft = _lower | add(_mid) | add(_neck) | add(_cap_top) | add(_cap_fin)
+
+# 3. Double-sided painted white enamel plaques (+Y and -Y) with dark borders
+def _plaque(sy) = (
+    box(0.22, 0.024, 0.62, at=(0.0, sy * 0.102, 1.04)) | bevel("all", 0.006, segs=1) | m_white()
+    | add(box(0.235, 0.016, 0.032, at=(0.0, sy * 0.106, 1.34)) | m_band())
+    | add(box(0.235, 0.016, 0.032, at=(0.0, sy * 0.106, 0.74)) | m_band())
+    # Relief "KM" horizontal separator bar
+    | add(box(0.15, 0.018, 0.022, at=(0.0, sy * 0.114, 0.90)) | m_band())
+    # Stylized crisp "1 2" raised numeral relief blocks
+    | add(box(0.032, 0.018, 0.22, at=(-0.055, sy * 0.114, 1.12)) | m_band())
+    | add(box(0.050, 0.018, 0.028, at=(-0.055, sy * 0.114, 1.02)) | m_band())
+    | add(box(0.072, 0.018, 0.028, at=(0.036, sy * 0.114, 1.215)) | m_band())
+    | add(box(0.028, 0.018, 0.10, at=(0.058, sy * 0.114, 1.165)) | m_band())
+    | add(box(0.072, 0.018, 0.028, at=(0.036, sy * 0.114, 1.115)) | m_band())
+    | add(box(0.028, 0.018, 0.10, at=(0.014, sy * 0.114, 1.065)) | m_band())
+    | add(box(0.072, 0.018, 0.028, at=(0.036, sy * 0.114, 1.02)) | m_band())
+    # Bottom small fractional bars ("0")
+    | add(box(0.068, 0.018, 0.022, at=(0.0, sy * 0.114, 0.84)) | m_band())
+    | add(box(0.068, 0.018, 0.022, at=(0.0, sy * 0.114, 0.785)) | m_band())
+    | add(box(0.022, 0.018, 0.075, at=(-0.023, sy * 0.114, 0.812)) | m_band())
+    | add(box(0.022, 0.018, 0.075, at=(0.023, sy * 0.114, 0.812)) | m_band())
+)
+kilometer_markings = _plaque(1) | add(_plaque(-1))
+
+# 4. Side iron inspection tag & mounting bolts
+_tag = box(0.018, 0.08, 0.12, at=(0.145, 0.0, 0.68)) | bevel("all", 0.004, segs=1) | m_iron()
+_bolt_t = cyl(0.010, 0.022, segs=6, z0=0.0) | rot(0, 90, 0) | move(0.142, 0.0, 0.72) | m_iron()
+_bolt_b = cyl(0.010, 0.022, segs=6, z0=0.0) | rot(0, 90, 0) | move(0.142, 0.0, 0.64) | m_iron()
+side_detail = _tag | add(_bolt_t) | add(_bolt_b)
+
+assert grounded(base_plinth, z=0.0), "Concrete milepost plinth must rest at z=0.0"

@@ -1,0 +1,96 @@
+# ==============================================================================
+# Rail Crossing Planks 6m (rail_crossing_planks_6m)
+# Modular 6.0 m narrow-gauge (1067 mm) timber road-rail crossing deck module.
+# Track runs along +Y; steel rails with inner guard rails sit on 9 creosote
+# sleepers with heavy bolted crossing planks and beveled outer approach ramps.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.30, 0.21, 0.14), metallic=0.02, roughness=0.90)
+def m_plank(g)  = g | mat("teak_deck_wood",     color=(0.44, 0.31, 0.20), metallic=0.02, roughness=0.84)
+def m_plank2(g) = g | mat("timber_weathered",   color=(0.37, 0.26, 0.17), metallic=0.02, roughness=0.88)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.46)
+def m_rail(g)   = g | mat("rail_steel_top",     color=(0.46, 0.48, 0.50), metallic=0.88, roughness=0.28)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+
+# 1. Nine creosote railway sleepers grounded at z=0.0 (6.0 m span along Y)
+_ties = [
+    box(2.72, 0.22, 0.14, at=(0.0, -2.64 + i * 0.66, 0.07)) | bevel("all", 0.015, segs=1) | m_timber()
+    for i in range(9)
+]
+ties_bed = _ties[0]
+for _i in range(1, 9):
+    ties_bed = ties_bed | add(_ties[_i])
+ties_bed = ties_bed | align_z0()
+
+# 2. Twin narrow-gauge steel running rails (x = ±0.535 m) + inner guard rails
+def _rail_assembly(sx) = (
+    box(0.11, 6.00, 0.022, at=(sx * 0.535, 0.0, 0.151)) | m_iron()
+    | add(box(0.028, 6.00, 0.088, at=(sx * 0.535, 0.0, 0.206)) | m_iron())
+    | add(box(0.062, 6.00, 0.036, at=(sx * 0.535, 0.0, 0.268)) | bevel("all", 0.006, segs=1) | m_rail())
+    | add(box(0.080, 5.60, 0.018, at=(sx * 0.415, 0.0, 0.149)) | m_iron())
+    | add(box(0.024, 5.60, 0.072, at=(sx * 0.415, 0.0, 0.194)) | m_iron())
+    | add(box(0.048, 5.60, 0.028, at=(sx * 0.415, 0.0, 0.244)) | bevel("all", 0.005, segs=1) | m_rail())
+)
+_tie_plates = [
+    box(0.18, 0.24, 0.016, at=(sx * 0.535, -2.64 + i * 0.66, 0.148)) | m_iron()
+    for sx in [-1, 1] for i in range(9)
+]
+steel_rails = _rail_assembly(-1) | add(_rail_assembly(1))
+for _tp in _tie_plates:
+    steel_rails = steel_rails | add(_tp)
+
+# 3. Heavy bolted timber crossing planks (3 center planks + 2 outer planks per side)
+_c_l = box(0.22, 5.96, 0.14, at=(-0.245, 0.0, 0.21)) | bevel("all", 0.012, segs=1) | m_plank2()
+_c_m = box(0.23, 5.96, 0.14, at=(0.0,    0.0, 0.21)) | bevel("all", 0.012, segs=1) | m_plank()
+_c_r = box(0.22, 5.96, 0.14, at=(0.245,  0.0, 0.21)) | bevel("all", 0.012, segs=1) | m_plank2()
+
+_o_l1 = box(0.25, 5.96, 0.14, at=(-0.745, 0.0, 0.21)) | bevel("all", 0.012, segs=1) | m_plank()
+_o_l2 = box(0.25, 5.96, 0.14, at=(-1.025, 0.0, 0.20)) | bevel("all", 0.014, segs=1) | m_plank2()
+_o_r1 = box(0.25, 5.96, 0.14, at=(0.745,  0.0, 0.21)) | bevel("all", 0.012, segs=1) | m_plank()
+_o_r2 = box(0.25, 5.96, 0.14, at=(1.025,  0.0, 0.20)) | bevel("all", 0.014, segs=1) | m_plank2()
+
+_bolts = [
+    cyl(0.016, 0.022, segs=6, z0=0.272, at=(bx, -2.64 + i * 0.66, 0.0)) | m_iron()
+    for bx in [-1.02, -0.74, -0.24, 0.0, 0.24, 0.74, 1.02]
+    for i in [0, 2, 4, 6, 8]
+]
+
+crossing_planks = (
+    _c_l | add(_c_m) | add(_c_r)
+    | add(_o_l1) | add(_o_l2) | add(_o_r1) | add(_o_r2)
+)
+for _b in _bolts:
+    crossing_planks = crossing_planks | add(_b)
+
+# 4. Outer concrete road-edge ramps & steel end-stop angle bars
+_ramp_l = extrude(
+    [(0.0, 0.0), (0.34, 0.0), (0.34, 0.23), (0.0, 0.06)],
+    height=6.00
+) | rot(90, 0, 0) | move(-1.50, 3.00, 0.0) | m_conc()
+
+_ramp_r = extrude(
+    [(0.0, 0.0), (0.34, 0.0), (0.34, 0.06), (0.0, 0.23)],
+    height=6.00
+) | rot(90, 0, 0) | move(1.16, 3.00, 0.0) | m_conc()
+
+_end_bars = [
+    box(0.72, 0.045, 0.06, at=(0.0, sy * 2.98, 0.255)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sy in [-1, 1]
+]
+_side_bars = [
+    box(0.52, 0.045, 0.06, at=(sx * 0.88, sy * 2.98, 0.255)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+edge_curbs = _ramp_l | add(_ramp_r) | align_z0()
+for _eb in _end_bars:
+    edge_curbs = edge_curbs | add(_eb)
+for _sb in _side_bars:
+    edge_curbs = edge_curbs | add(_sb)
+
+assert grounded(ties_bed, z=0.0), "Crossing sleepers must rest at z=0.0"
+assert grounded(edge_curbs, z=0.0), "Crossing concrete ramps must rest at z=0.0"

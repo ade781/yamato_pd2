@@ -1,0 +1,101 @@
+# ==============================================================================
+# Rotating Locomotive Water Column Crane (water_column_loco_fill)
+# ~1.6m (X) x 3.5m (Y) x 5.05m (Z) | Z-up, +Y spout reach, grounded z=0.0
+# Animated node: yaw_pivot (upper rotating goose-neck spout & counterweight)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.54, 0.51), metallic=0.00, roughness=0.90)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.45)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.36, 0.38), metallic=0.72, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.80, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.86, roughness=0.28)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.58, 0.54, 0.45), metallic=0.00, roughness=0.92)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.12), metallic=0.26, roughness=0.60)
+
+# 1. Grounded concrete foundation plinth & recessed sump drain curb (z=0.0)
+_plinth = box(1.50, 1.50, 0.26, at=(0.0, 0.0, 0.13)) | bevel("all", 0.03, segs=1) | m_conc()
+_sump_rim = box(0.96, 0.96, 0.06, at=(0.0, 0.0, 0.27)) | m_iron()
+_grate_bars = [
+    box(0.84, 0.04, 0.03, at=(0.0, -0.30 + i * 0.12, 0.305)) | m_steel()
+    for i in range(6)
+]
+
+# 2. Fixed cast-iron standpipe column, flanges & lower gate-valve manifold
+_base_flange = cyl(0.46, 0.14, segs=16, z0=0.26, at=(0.0, 0.0, 0.0)) | m_iron()
+_base_pedestal = cone(0.38, 0.24, 0.68, segs=16, z0=0.38, at=(0.0, 0.0, 0.0)) | m_grey()
+_lower_collar = cyl(0.30, 0.10, segs=16, z0=1.04, at=(0.0, 0.0, 0.0)) | m_iron()
+_main_pipe = cyl(0.20, 2.74, segs=16, z0=1.12, at=(0.0, 0.0, 0.0)) | m_grey()
+_mid_flange = cyl(0.29, 0.09, segs=16, z0=2.36, at=(0.0, 0.0, 0.0)) | m_iron()
+_swivel_collar = cyl(0.32, 0.22, segs=16, z0=3.74, at=(0.0, 0.0, 0.0)) | m_brass()
+
+# Valve handwheel & actuator on -X side of column
+_valve_body = box(0.26, 0.28, 0.26, at=(-0.28, 0.0, 1.38)) | bevel("all", 0.015, segs=1) | m_iron()
+_valve_stem = cyl(0.035, 0.42, segs=10, z0=0.0) | rot(0, -90, 0) | move(-0.34, 0.0, 1.38) | m_brass()
+_valve_wheel = torus(0.16, 0.024, segs=16, rings=8) | rot(0, 90, 0) | move(-0.76, 0.0, 1.38) | m_red()
+_valve_spokes = (
+    box(0.028, 0.30, 0.028, at=(-0.76, 0.0, 1.38)) | m_red()
+    | add(box(0.028, 0.028, 0.30, at=(-0.76, 0.0, 1.38)) | m_red())
+)
+
+# Side drain cock & brass pressure gauge stub
+_drain_pipe = tube([(0.18, 0.0, 0.92), (0.38, 0.0, 0.92), (0.38, 0.0, 0.72)], r=0.032, segs=8) | m_brass()
+_gauge_dial = cyl(0.075, 0.06, segs=12, z0=-0.03) | rot(90, 0, 0) | move(0.26, 0.14, 1.56) | m_brass()
+
+# Service access ladder clamped to -Y rear face
+_lad_l = cyl(0.018, 3.60, segs=8, z0=0.28, at=(-0.18, -0.34, 0.0)) | m_steel()
+_lad_r = cyl(0.018, 3.60, segs=8, z0=0.28, at=( 0.18, -0.34, 0.0)) | m_steel()
+_lad_rungs = [
+    cyl(0.014, 0.36, segs=6, z0=-0.18) | rot(0, 90, 0) | move(0.0, -0.34, z) | m_steel()
+    for z in [0.60, 1.00, 1.40, 1.80, 2.20, 2.60, 3.00, 3.40]
+]
+_lad_stays = [
+    box(0.06, 0.18, 0.05, at=(sx * 0.18, -0.25, z)) | m_iron()
+    for sx in [-1, 1] for z in [1.10, 2.40, 3.65]
+]
+
+water_column_base = (
+    _plinth | add(_sump_rim) | add(_grate_bars)
+    | add(_base_flange) | add(_base_pedestal) | add(_lower_collar)
+    | add(_main_pipe) | add(_mid_flange) | add(_swivel_collar)
+    | add(_valve_body) | add(_valve_stem) | add(_valve_wheel) | add(_valve_spokes)
+    | add(_drain_pipe) | add(_gauge_dial)
+    | add(_lad_l) | add(_lad_r) | add(_lad_rungs) | add(_lad_stays)
+    | align_z0()
+)
+
+# 3. Animated rotating node: yaw_pivot (upper goose-neck jib spout + counterweight)
+_head_drum = cyl(0.28, 0.62, segs=16, z0=3.94, at=(0.0, 0.0, 0.0)) | m_grey()
+_top_cap = cone(0.32, 0.10, 0.24, segs=16, z0=4.54, at=(0.0, 0.0, 0.0)) | m_iron()
+_finial = sph(0.09, segs=12, at=(0.0, 0.0, 4.86)) | m_red()
+_finial_stem = cyl(0.032, 0.16, segs=8, z0=4.70, at=(0.0, 0.0, 0.0)) | m_brass()
+
+# Forward (+Y) horizontal water delivery arm & curved elbow
+_spout_elbow = tube([(0.0, 0.0, 4.24), (0.0, 0.36, 4.30), (0.0, 2.28, 4.30), (0.0, 2.52, 4.10)], r=0.14, segs=14) | m_grey()
+_spout_flange = cyl(0.21, 0.08, segs=14, z0=-0.04) | rot(90, 0, 0) | move(0.0, 0.48, 4.30) | m_iron()
+_spout_tip_collar = cyl(0.18, 0.12, segs=14, z0=3.94, at=(0.0, 2.52, 0.0)) | m_brass()
+# Canvas drop fill bag hanging at spout tip
+_canvas_bag = cone(0.16, 0.13, 0.72, segs=14, z0=3.26, at=(0.0, 2.52, 0.0)) | m_canvas()
+_bag_band = cyl(0.145, 0.06, segs=14, z0=3.26, at=(0.0, 2.52, 0.0)) | m_iron()
+
+# Diagonal tension tie-rod from mast cap down to spout tip
+_tie_rod = tube([(0.0, 0.0, 4.62), (0.0, 2.22, 4.42)], r=0.024, segs=8) | m_iron()
+
+# Rear (-Y) counterweight arm & cast-iron bob
+_cw_arm = box(0.09, 0.96, 0.10, at=(0.0, -0.58, 4.28)) | m_steel()
+_cw_bob = cyl(0.18, 0.24, segs=12, z0=4.14, at=(0.0, -0.96, 0.0)) | m_iron()
+
+# Pull-chain ring handle hanging near spout collar
+_pull_chain = cyl(0.015, 0.98, segs=6, z0=3.16, at=(0.18, 1.98, 0.0)) | m_steel()
+_pull_ring = torus(0.06, 0.016, segs=12, rings=6) | rot(90, 0, 0) | move(0.18, 1.98, 3.10) | m_red()
+
+yaw_pivot = (
+    _head_drum | add(_top_cap) | add(_finial) | add(_finial_stem)
+    | add(_spout_elbow) | add(_spout_flange) | add(_spout_tip_collar)
+    | add(_canvas_bag) | add(_bag_band) | add(_tie_rod)
+    | add(_cw_arm) | add(_cw_bob) | add(_pull_chain) | add(_pull_ring)
+)
+
+assert grounded(water_column_base, z=0.0), "water_column_base must rest at z=0.0"

@@ -1,0 +1,117 @@
+# ==============================================================================
+# Wooden Rail Yard Switchman / Signal Booth (rail_yard_booth_wood)
+# ~2.45m (X) x 2.45m (Y) x 3.05m (Z) | Z-up, +Y front door, grounded z=0.0
+# Animated node: door_hinge (hinged timber front door)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.50), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber",        color=(0.44, 0.34, 0.23), metallic=0.04, roughness=0.85)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.28, 0.21, 0.14), metallic=0.04, roughness=0.82)
+def m_roof(g)   = g | mat("hut_tin_roof",       color=(0.31, 0.33, 0.32), metallic=0.55, roughness=0.58)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.12, 0.17, 0.21), metallic=0.20, roughness=0.14)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.28)
+def m_lamp(g)   = g | mat("lantern_glass",      color=(0.94, 0.84, 0.56), metallic=0.05, roughness=0.18)
+
+# 1. Grounded concrete perimeter foundation & front entry step (z=0.0)
+_foundation = (
+    box(2.24, 2.24, 0.18, at=(0.0, 0.0, 0.09)) | bevel("all", 0.02, segs=1) | m_conc()
+    | add(box(0.98, 0.44, 0.10, at=(-0.44, 1.32, 0.05)) | bevel("all", 0.015, segs=1) | m_conc())
+    # Interior wood floor slab
+    | add(box(2.08, 2.08, 0.06, at=(0.0, 0.0, 0.21)) | m_teak())
+)
+
+# 2. Corner posts & framed wooden plank walls with window/door openings
+_corners = [
+    box(0.14, 0.14, 2.18, at=(sx * 1.02, sy * 1.02, 1.27)) | m_teak()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Back wall (-Y): solid plank wall with horizontal trim rails
+_back = (
+    box(2.04, 0.12, 2.12, at=(0.0, -1.02, 1.28)) | m_timber()
+    | add(box(2.14, 0.05, 0.10, at=(0.0, -1.08, 0.28)) | m_teak())
+    | add(box(2.14, 0.05, 0.10, at=(0.0, -1.08, 2.28)) | m_teak())
+)
+
+# Left (-X) & Right (+X) walls: waist-height wainscot + side windows + header
+_side_walls = [
+    # Lower wall
+    box(0.12, 2.04, 0.90, at=(sx * 1.02, 0.0, 0.67)) | m_timber()
+    # Upper header
+    | add(box(0.12, 2.04, 0.42, at=(sx * 1.02, 0.0, 2.13)) | m_timber())
+    # Left/right mullions around window bay
+    | add(box(0.12, 0.42, 0.80, at=(sx * 1.02, -0.81, 1.52)) | m_timber())
+    | add(box(0.12, 0.42, 0.80, at=(sx * 1.02,  0.81, 1.52)) | m_timber())
+    # Dark glass pane + wooden cross bars + projecting sill
+    | add(box(0.04, 1.20, 0.80, at=(sx * 1.01, 0.0, 1.52)) | m_glass())
+    | add(box(0.09, 1.22, 0.05, at=(sx * 1.04, 0.0, 1.52)) | m_teak())
+    | add(box(0.09, 0.05, 0.82, at=(sx * 1.04, 0.0, 1.52)) | m_teak())
+    | add(box(0.20, 1.32, 0.06, at=(sx * 1.06, 0.0, 1.11)) | m_teak())
+    | add(box(0.18, 1.30, 0.06, at=(sx * 1.05, 0.0, 1.93)) | m_teak())
+    for sx in [-1, 1]
+]
+
+# Front wall (+Y): doorway on -X side (center x=-0.44, width 0.84), lookout window on +X side
+_front_wall = (
+    # Far-left jamb strip
+    box(0.22, 0.12, 2.12, at=(-0.97, 1.02, 1.28)) | m_timber()
+    # Center pier between door and window
+    | add(box(0.24, 0.12, 2.12, at=( 0.08, 1.02, 1.28)) | m_timber())
+    # Far-right jamb strip
+    | add(box(0.22, 0.12, 2.12, at=( 0.97, 1.02, 1.28)) | m_timber())
+    # Doorway header above door opening (x=-0.86..-0.02, z=2.04..2.34)
+    | add(box(0.86, 0.12, 0.30, at=(-0.44, 1.02, 2.19)) | m_timber())
+    # Front window bay (x=0.20..0.86)
+    | add(box(0.70, 0.12, 0.90, at=(0.53, 1.02, 0.67)) | m_timber())
+    | add(box(0.70, 0.12, 0.42, at=(0.53, 1.02, 2.13)) | m_timber())
+    | add(box(0.68, 0.04, 0.80, at=(0.53, 1.01, 1.52)) | m_glass())
+    | add(box(0.70, 0.09, 0.05, at=(0.53, 1.04, 1.52)) | m_teak())
+    | add(box(0.05, 0.09, 0.82, at=(0.53, 1.04, 1.52)) | m_teak())
+    | add(box(0.78, 0.20, 0.06, at=(0.53, 1.06, 1.11)) | m_teak())
+    | add(box(0.76, 0.18, 0.06, at=(0.53, 1.05, 1.93)) | m_teak())
+    # Interior signal desk silhouette visible through windows
+    | add(box(1.50, 0.44, 0.06, at=(0.0, 0.62, 0.88)) | m_teak())
+)
+
+# 3. Overhanging gable tin roof, ridge cap, barge boards & side stovepipe flue
+_roof_poly = [(-1.32, 2.26), (0.0, 2.94), (1.32, 2.26), (1.32, 2.36), (0.0, 3.04), (-1.32, 2.36)]
+_roof = (
+    extrude2d(_roof_poly, -1.30, 1.30) | rot(90, 0, 90) | m_roof()
+    | add(box(2.68, 0.16, 0.08, at=(0.0, 0.0, 3.04)) | m_iron())
+    | add(extrude2d(_roof_poly, -0.05, 0.05) | rot(90, 0, 90) | move(-1.28, 0.0, 0.0) | m_teak())
+    | add(extrude2d(_roof_poly, -0.05, 0.05) | rot(90, 0, 90) | move( 1.28, 0.0, 0.0) | m_teak())
+    # Stovepipe chimney flue rising through rear-left roof slope
+    | add(cyl(0.085, 0.72, segs=10, z0=2.48, at=(-0.62, -0.62, 0.0)) | m_iron())
+    | add(cone(0.16, 0.025, 0.10, segs=10, z0=3.20, at=(-0.62, -0.62, 0.0)) | m_iron())
+    # Front lantern next to door
+    | add(tube([(0.08, 1.08, 1.88), (0.08, 1.28, 1.88), (0.08, 1.28, 1.76)], r=0.018, segs=8) | m_iron())
+    | add(cone(0.09, 0.02, 0.07, segs=10, z0=1.70, at=(0.08, 1.28, 0.0)) | m_brass())
+    | add(cyl(0.065, 0.14, segs=10, z0=1.56, at=(0.08, 1.28, 0.0)) | m_lamp())
+    | add(cyl(0.08, 0.04, segs=10, z0=1.52, at=(0.08, 1.28, 0.0)) | m_brass())
+)
+
+yard_booth_body = _foundation | add(_corners) | add(_back) | add(_side_walls) | add(_front_wall) | add(_roof) | align_z0()
+
+# 4. Animated front timber door (in doorway x=-0.86..-0.02, z=0.24..2.04)
+door_hinge = (
+    box(0.80, 0.06, 1.78, at=(-0.44, 1.02, 1.13)) | bevel("all", 0.008, segs=1) | m_teak()
+    # Upper glazed door window inset
+    | add(box(0.46, 0.08, 0.44, at=(-0.44, 1.02, 1.56)) | m_glass())
+    | add(box(0.52, 0.09, 0.04, at=(-0.44, 1.02, 1.56)) | m_timber())
+    | add(box(0.04, 0.09, 0.48, at=(-0.44, 1.02, 1.56)) | m_timber())
+    # Horizontal & diagonal plank battens
+    | add(box(0.74, 0.03, 0.09, at=(-0.44, 1.06, 0.42)) | m_timber())
+    | add(box(0.74, 0.03, 0.09, at=(-0.44, 1.06, 1.14)) | m_timber())
+    | add(box(0.84, 0.03, 0.08) | rot(0, 44, 0) | move(-0.44, 1.06, 0.78) | m_timber())
+    # Iron strap hinges on left jamb (x=-0.84)
+    | add(box(0.28, 0.025, 0.05, at=(-0.72, 1.065, 0.42)) | m_iron())
+    | add(box(0.28, 0.025, 0.05, at=(-0.72, 1.065, 1.78)) | m_iron())
+    # Brass doorknob on right edge
+    | add(cyl(0.032, 0.07, segs=10, z0=0.0) | rot(90, 0, 0) | move(-0.14, 1.10, 1.02) | m_brass())
+)
+
+assert grounded(yard_booth_body, z=0.0), "rail_yard_booth_wood body must rest at z=0.0"

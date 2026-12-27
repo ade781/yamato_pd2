@@ -1,0 +1,62 @@
+# ==============================================================================
+# Railway Rerailer Frog Pair (rail_rerailer_frog_pair)
+# ~1.90m (X) x 1.24m (Y) x 0.34m (Z) | Z-up, +Y forward, grounded z=0.0
+# Left-hand & right-hand forged rerailing wedge frogs on timber storage skids
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g) = g | mat("wood_timber",        color=(0.40, 0.30, 0.20), metallic=0.04, roughness=0.86)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.85, roughness=0.42)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.32, 0.34, 0.36), metallic=0.82, roughness=0.34)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.52, 0.20, 0.13), metallic=0.30, roughness=0.62)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.66, 0.15), metallic=0.18, roughness=0.48)
+
+def make_frog(cx, side_sign):
+    # Broad ground-resting flanged baseplate (bottom at z=0.10 on timber skids)
+    _base = (
+        box(0.54, 1.12, 0.045, at=(cx, 0.0, 0.1225)) | bevel("all", 0.008, segs=1) | m_rust()
+        # Spike / tie-down lug tabs along outside edge
+        | add(box(0.10, 0.16, 0.04, at=(cx + side_sign * 0.30, -0.34, 0.12)) | m_iron())
+        | add(box(0.10, 0.16, 0.04, at=(cx + side_sign * 0.30,  0.34, 0.12)) | m_iron())
+    )
+    # Double-ended sloped ramp body (triangular saddle profile extruded across X)
+    _ramp_poly = [(-0.54, 0.14), (-0.18, 0.29), (0.18, 0.29), (0.54, 0.14)]
+    _ramp = extrude2d(_ramp_poly, -0.22, 0.22) | rot(90, 0, 90) | move(cx, 0.0, 0.0) | m_rust()
+    # Raised polished steel guide flange rib curving inward toward rail head
+    _guide = (
+        box(0.08, 0.72, 0.09, at=(cx - side_sign * 0.06, 0.0, 0.285)) | bevel("all", 0.01, segs=1) | m_steel()
+        | add(box(0.07, 0.30, 0.07) | rot(18, 0, side_sign * 20) | move(cx - side_sign * 0.11,  0.36, 0.22) | m_steel())
+        | add(box(0.07, 0.30, 0.07) | rot(-18, 0, -side_sign * 20) | move(cx - side_sign * 0.11, -0.36, 0.22) | m_steel())
+    )
+    # Secondary outer wheel-tread wear bar
+    _outer_rib = (
+        box(0.07, 0.62, 0.05, at=(cx + side_sign * 0.12, 0.0, 0.27)) | bevel("all", 0.008, segs=1) | m_iron()
+    )
+    # Safety yellow nose warning stripes on both ramp approaches
+    _stripes = (
+        box(0.42, 0.08, 0.025) | rot(22, 0, 0) | move(cx,  0.43, 0.195) | m_yellow()
+        | add(box(0.42, 0.08, 0.025) | rot(-22, 0, 0) | move(cx, -0.43, 0.195) | m_yellow())
+    )
+    # Forged carrying handle loop on outer flank
+    _handle = (
+        box(0.05, 0.26, 0.03, at=(cx + side_sign * 0.28, 0.0, 0.21)) | m_iron()
+        | add(box(0.08, 0.04, 0.03, at=(cx + side_sign * 0.24, -0.11, 0.21)) | m_iron())
+        | add(box(0.08, 0.04, 0.03, at=(cx + side_sign * 0.24,  0.11, 0.21)) | m_iron())
+    )
+    return _base | add(_ramp) | add(_guide) | add(_outer_rib) | add(_stripes) | add(_handle)
+
+# 1. Grounded timber dunnage skids holding the frog pair (z=0.0)
+_skids = (
+    box(1.86, 0.18, 0.10, at=(0.0, -0.34, 0.05)) | bevel("all", 0.01, segs=1) | m_timber()
+    | add(box(1.86, 0.18, 0.10, at=(0.0,  0.34, 0.05)) | bevel("all", 0.01, segs=1) | m_timber())
+)
+
+# 2. Left & right mirrored rerailer frogs seated cleanly on the timber skids
+_frog_l = make_frog(-0.48, -1)
+_frog_r = make_frog( 0.48,  1)
+
+rerailer_frog_pair = _skids | add(_frog_l) | add(_frog_r) | align_z0()
+
+assert grounded(rerailer_frog_pair, z=0.0), "rail_rerailer_frog_pair must rest at z=0.0"

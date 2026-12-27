@@ -1,0 +1,85 @@
+# ==============================================================================
+# Rail Bolt & Dog Spike Crate Pallet (rail_bolt_crate_pallet)
+# ~1.40m wide (X) x 1.25m deep (Y) x 0.86m tall (Z) | Z-up, +Y forward, z=0.0
+# Static railway logistics prop (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)   = g | mat("wood_timber",        color=(0.39, 0.28, 0.16), metallic=0.00, roughness=0.88)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.48, 0.36, 0.22), metallic=0.00, roughness=0.84)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.42)
+def m_steel(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.29), metallic=0.82, roughness=0.38)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.16, 0.12), metallic=0.20, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+
+# 1. Heavy timber pallet base (z=0.0)
+_skids = [
+    box(0.14, 1.22, 0.12, at=(x, 0.0, 0.06)) | m_wood()
+    for x in [-0.58, 0.0, 0.58]
+]
+_deck_boards = [
+    box(1.36, 0.18, 0.04, at=(0.0, y, 0.14)) | bevel("all", 0.006, segs=1) | m_teak()
+    for y in [-0.50, -0.25, 0.0, 0.25, 0.50]
+]
+
+# 2. Left open crate filled with rail bolts & dog spikes
+_open_base = box(0.68, 0.78, 0.38, at=(-0.28, -0.08, 0.35)) | bevel("all", 0.01, segs=1) | m_wood()
+_open_rim = [
+    box(0.72, 0.07, 0.14, at=(-0.28, ry, 0.56)) | m_teak()
+    for ry in [-0.45, 0.29]
+] + [
+    box(0.07, 0.80, 0.14, at=(rx, -0.08, 0.56)) | m_teak()
+    for rx in [-0.61, 0.05]
+] + [
+    # Steel corner bands on open crate
+    box(0.74, 0.04, 0.05, at=(-0.28, ry, 0.56)) | m_iron()
+    for ry in [-0.47, 0.31]
+]
+
+# Mound of dark forged dog spikes & hex bolts inside the open crate
+_spikes = [
+    cyl(0.022, 0.16, segs=8) | rot(rx, ry, rz) | move(-0.28 + dx, -0.08 + dy, 0.56 + dz) | m_iron()
+    for (dx, dy, dz, rx, ry, rz) in [
+        (-0.18, -0.18, 0.02, 72, 15, 20),
+        (-0.04, -0.22, 0.03, 80, -10, 55),
+        ( 0.12, -0.16, 0.02, 68, 25, 110),
+        (-0.16,  0.02, 0.04, 78, -22, 145),
+        ( 0.00,  0.00, 0.05, 84, 12, 35),
+        ( 0.14,  0.04, 0.03, 74, -18, 75),
+        (-0.10,  0.16, 0.03, 70, 20, 160),
+        ( 0.08,  0.15, 0.02, 76, -15, 15),
+    ]
+] + [
+    # Flat hex bolt heads scattered on top
+    cyl(0.034, 0.028, segs=6) | move(-0.28 + dx, -0.08 + dy, 0.59) | m_steel()
+    for (dx, dy) in [(-0.20, -0.08), (-0.06, -0.12), (0.06, -0.04), (0.16, -0.10), (-0.12, 0.10), (0.02, 0.12)]
+]
+
+# 3. Right sealed smaller bolt crate stacked neatly with red stencil & iron straps
+_closed_box = box(0.46, 0.62, 0.56, at=(0.38, -0.12, 0.44)) | bevel("all", 0.012, segs=1) | m_wood()
+_closed_lid = box(0.49, 0.65, 0.06, at=(0.38, -0.12, 0.74)) | bevel("all", 0.008, segs=1) | m_teak()
+_closed_straps = [
+    box(0.50, 0.05, 0.62, at=(0.38, sy, 0.46)) | m_iron()
+    for sy in [-0.30, 0.06]
+]
+_closed_mark = box(0.28, 0.03, 0.12, at=(0.38, 0.20, 0.52)) | m_red()
+_closed_plate = box(0.22, 0.03, 0.09, at=(0.38, 0.20, 0.34)) | m_brass()
+
+# 4. Steel rail fishplates (joint bars) stacked flat in front (+Y) on the pallet
+_fishplates = [
+    box(0.56, 0.10, 0.035, at=(-0.10 + dx, 0.44, 0.178 + i * 0.038)) | bevel("all", 0.004, segs=1) | m_steel()
+    for (i, dx) in [(0, 0.0), (1, 0.03), (2, -0.02), (3, 0.01)]
+]
+
+# Red manifest tag on front (+Y) of open crate
+_tag = box(0.24, 0.03, 0.10, at=(-0.28, 0.33, 0.38)) | m_brass()
+
+rail_bolt_crate_pallet = (
+    _skids | add(_deck_boards)
+    | add(_open_base) | add(_open_rim) | add(_spikes)
+    | add(_closed_box) | add(_closed_lid) | add(_closed_straps) | add(_closed_mark) | add(_closed_plate)
+    | add(_fishplates) | add(_tag)
+    | align_z0()
+)

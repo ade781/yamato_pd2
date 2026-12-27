@@ -1,0 +1,120 @@
+# ==============================================================================
+# Single-Arm Railway Semaphore Signal (rail_signal_semaphore_a)
+# ~1.0m base x 5.25m tall | Z-up, +Y front, grounded z=0.0
+# Anim nodes: boom_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.82, roughness=0.42)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.68, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.90, roughness=0.28)
+def m_red(g)    = g | mat("signal_red",         color=(0.78, 0.14, 0.12), metallic=0.14, roughness=0.46)
+def m_white(g)  = g | mat("signal_white",       color=(0.90, 0.90, 0.88), metallic=0.06, roughness=0.44)
+def m_green(g)  = g | mat("signal_green_lens",  color=(0.12, 0.72, 0.28), metallic=0.05, roughness=0.12, emissive=(0.12, 0.78, 0.28))
+def m_rlens(g)  = g | mat("signal_red_lens",    color=(0.92, 0.16, 0.12), metallic=0.05, roughness=0.12, emissive=(0.95, 0.16, 0.10))
+def m_lamp(g)   = g | mat("lantern_amber",      color=(0.99, 0.84, 0.46), metallic=0.05, roughness=0.12, emissive=(0.99, 0.76, 0.32))
+
+# 1. Stepped octagonal concrete footing & bolted iron base plate (grounded z=0.0)
+_foot_low = cyl(0.48, 0.24, segs=8, z0=0.0) | m_conc()
+_foot_top = cyl(0.36, 0.12, segs=8, z0=0.24) | m_conc()
+_base_plt = box(0.46, 0.46, 0.05, at=(0.0, 0.0, 0.385)) | bevel("all", 0.012, segs=1) | m_iron()
+_bolts = [
+    cyl(0.022, 0.06, segs=6, z0=0.40, at=(sx * 0.165, sy * 0.165, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_gussets = [
+    box(0.04, 0.13, 0.24, at=(0.0, sy * 0.135, 0.51)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sy in [-1, 1]
+] + [
+    box(0.13, 0.04, 0.24, at=(sx * 0.135, 0.0, 0.51)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+base_foundation = _foot_low | add(_foot_top) | add(_base_plt) | add(_bolts) | add(_gussets) | align_z0(0.0)
+
+# 2. Tapered steel mast, collars, conduit box, rear maintenance ladder & finial
+_pole_low = cone(0.115, 0.088, 2.15, segs=16, z0=0.40) | m_steel()
+_pole_up  = cone(0.086, 0.064, 2.25, segs=16, z0=2.50) | m_steel()
+_collars  = [
+    torus(0.112 - k * 0.009, 0.016, segs=16, rings=8) | move(0.0, 0.0, 0.90 + k * 1.15) | m_iron()
+    for k in range(4)
+]
+_top_cap  = cyl(0.085, 0.10, segs=16, z0=4.74) | m_iron()
+_finial_b = cone(0.072, 0.018, 0.26, segs=14, z0=4.84) | m_iron()
+_finial_s = sphere(0.045, segs=12, rings=10) | move(0.0, 0.0, 5.13) | m_brass()
+
+_jbox     = box(0.24, 0.16, 0.34, at=(0.0, 0.15, 1.32)) | bevel("all", 0.014, segs=1) | m_iron()
+_jlatch   = box(0.03, 0.03, 0.09, at=(0.08, 0.24, 1.32)) | m_brass()
+_conduit  = tube([(0.0, 0.12, 1.49), (0.0, 0.10, 3.20), (0.0, 0.09, 4.18)], r=0.018, segs=8) | m_iron()
+
+# Maintenance ladder on -Y face
+_lad_rails = [
+    cyl(0.018, 4.05, segs=8, z0=0.42, at=(sx * 0.18, -0.22, 0.0)) | m_iron()
+    for sx in [-1, 1]
+]
+_lad_rungs = [
+    cyl(0.012, 0.38, segs=8, z0=-0.19) | rot(0, 90, 0) | move(0.0, -0.22, 0.62 + i * 0.32) | m_iron()
+    for i in range(12)
+]
+_lad_ties = [
+    box(0.03, 0.16, 0.03, at=(sx * 0.16, -0.14, 0.85 + k * 1.10)) | m_iron()
+    for sx in [-1, 1] for k in range(4)
+]
+
+# Pull rod & guide rings along -X side of mast
+_pull_rod = cyl(0.012, 3.30, segs=8, z0=0.88, at=(-0.13, -0.02, 0.0)) | m_steel()
+_lever_crank = box(0.24, 0.05, 0.07, at=(-0.12, -0.02, 0.86)) | bevel("all", 0.008, segs=1) | m_iron()
+
+signal_mast = (
+    _pole_low | add(_pole_up) | add(_collars)
+    | add(_top_cap) | add(_finial_b) | add(_finial_s)
+    | add(_jbox) | add(_jlatch) | add(_conduit)
+    | add(_lad_rails) | add(_lad_rungs) | add(_lad_ties)
+    | add(_pull_rod) | add(_lever_crank)
+)
+
+# 3. Fixed signal lantern housing mounted beside pivot facing +Y
+_lamp_brk = box(0.18, 0.22, 0.06, at=(-0.18, 0.02, 4.02)) | bevel("all", 0.008, segs=1) | m_iron()
+_lamp_box = box(0.22, 0.22, 0.30, at=(-0.20, 0.06, 4.20)) | bevel("all", 0.016, segs=1) | m_iron()
+_lamp_top = cone(0.13, 0.05, 0.14, segs=12, z0=4.35, at=(-0.20, 0.06, 0.0)) | m_iron()
+_lamp_cap = cyl(0.065, 0.04, segs=12, z0=4.48, at=(-0.20, 0.06, 0.0)) | m_brass()
+_lamp_bez = torus(0.082, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.20, 0.175, 4.20) | m_brass()
+_lamp_gls = cyl(0.072, 0.03, segs=16, z0=-0.015) | rot(90, 0, 0) | move(-0.20, 0.17, 4.20) | m_lamp()
+_lamp_vis = box(0.20, 0.14, 0.025, at=(-0.20, 0.22, 4.30)) | bevel("all", 0.006, segs=1) | m_iron()
+
+lamp_housing = (
+    _lamp_brk | add(_lamp_box) | add(_lamp_top) | add(_lamp_cap)
+    | add(_lamp_bez) | add(_lamp_gls) | add(_lamp_vis)
+)
+
+# 4. Single red semaphore arm + spectacle lenses + counterweight (animated node: boom_pivot)
+_piv_collar = cyl(0.105, 0.22, segs=14, z0=4.14) | m_iron()
+_piv_axle   = cyl(0.038, 0.34, segs=12, z0=-0.12) | rot(90, 0, 0) | move(0.0, 0.08, 4.25) | m_brass()
+
+# Main red blade extending +X with crisp white warning stripe
+_blade_a = box(0.78, 0.038, 0.26, at=(0.50, 0.15, 4.25)) | bevel("all", 0.008, segs=1) | m_red()
+_blade_w = box(0.20, 0.044, 0.26, at=(0.99, 0.15, 4.25)) | bevel("all", 0.006, segs=1) | m_white()
+_blade_t = box(0.28, 0.038, 0.26, at=(1.23, 0.15, 4.25)) | bevel("all", 0.008, segs=1) | m_red()
+_rib     = box(1.22, 0.056, 0.036, at=(0.74, 0.145, 4.25)) | bevel("all", 0.006, segs=1) | m_iron()
+
+# Spectacle lens frame on -X side of pivot
+_spec_arm = box(0.42, 0.036, 0.38, at=(-0.18, 0.15, 4.22)) | bevel("all", 0.014, segs=1) | m_iron()
+_red_bez  = torus(0.088, 0.015, segs=16, rings=8) | rot(90, 0, 0) | move(-0.20, 0.172, 4.29) | m_brass()
+_red_lens = cyl(0.078, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(-0.20, 0.168, 4.29) | m_rlens()
+_grn_bez  = torus(0.082, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(-0.26, 0.172, 4.11) | m_brass()
+_grn_lens = cyl(0.072, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(-0.26, 0.168, 4.11) | m_green()
+
+# Rear counterweight cast-iron block
+_cw_arm   = box(0.36, 0.04, 0.07, at=(-0.22, 0.12, 4.25)) | m_iron()
+_cw_blk   = cyl(0.095, 0.07, segs=14, z0=-0.035) | rot(90, 0, 0) | move(-0.40, 0.12, 4.25) | m_iron()
+
+boom_pivot = (
+    _piv_collar | add(_piv_axle)
+    | add(_blade_a) | add(_blade_w) | add(_blade_t) | add(_rib)
+    | add(_spec_arm) | add(_red_bez) | add(_red_lens) | add(_grn_bez) | add(_grn_lens)
+    | add(_cw_arm) | add(_cw_blk)
+)
+
+assert grounded(base_foundation, z=0.0), "rail_signal_semaphore_a base_foundation must rest at z=0.0"

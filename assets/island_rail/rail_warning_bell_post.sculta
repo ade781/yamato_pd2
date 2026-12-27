@@ -1,0 +1,92 @@
+# ==============================================================================
+# Rail Warning Bell Post (rail_warning_bell_post)
+# Railway level-crossing warning mast with cast-iron relay pedestal, black/white
+# striped steel column, X crossbuck signboards facing +Y, twin hooded flashing
+# red warning lamps, and a top domed warning bell with separate animated striker
+# node (bob_pivot).
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.80, roughness=0.45)
+def m_white(g)  = g | mat("enamel_white",       color=(0.91, 0.90, 0.86), metallic=0.06, roughness=0.40)
+def m_black(g)  = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.12, roughness=0.58)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_red(g)    = g | mat("signal_red_glow",    color=(0.96, 0.16, 0.12), metallic=0.04, roughness=0.12, emissive=(0.96, 0.14, 0.10))
+
+# 1. Concrete footing pad & cast-iron relay pedestal base (grounded at z=0.0)
+_pad   = box(1.04, 1.04, 0.22, at=(0.0, 0.0, 0.11)) | bevel("all", 0.03, segs=1) | m_conc()
+_flng  = box(0.56, 0.56, 0.05, at=(0.0, 0.0, 0.245)) | bevel("all", 0.012, segs=1) | m_iron()
+_pbox  = box(0.42, 0.42, 0.66, at=(0.0, 0.0, 0.60)) | bevel("all", 0.022, segs=1) | m_iron()
+_door  = box(0.32, 0.028, 0.50, at=(0.0, -0.215, 0.60)) | bevel("all", 0.008, segs=1) | m_black()
+_hdl   = box(0.03, 0.04, 0.09, at=(0.11, -0.24, 0.60)) | m_brass()
+_pcap  = box(0.48, 0.48, 0.07, at=(0.0, 0.0, 0.96)) | bevel("all", 0.018, segs=1) | m_iron()
+_bolts = [
+    cyl(0.020, 0.06, segs=6, z0=0.25, at=(sx * 0.22, sy * 0.22, 0.0)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_pedestal = (
+    _pad | add(_flng) | add(_pbox) | add(_door) | add(_hdl) | add(_pcap)
+    | add(_bolts[0]) | add(_bolts[1]) | add(_bolts[2]) | add(_bolts[3])
+    | align_z0()
+)
+
+# 2. Alternating black-and-white striped tubular steel mast (z=0.99 -> 3.45)
+_m0 = cyl(0.082, 0.42, segs=18, z0=0.99) | m_black()
+_m1 = cyl(0.078, 0.42, segs=18, z0=1.41) | m_white()
+_m2 = cyl(0.074, 0.42, segs=18, z0=1.83) | m_black()
+_m3 = cyl(0.070, 0.42, segs=18, z0=2.25) | m_white()
+_m4 = cyl(0.066, 0.42, segs=18, z0=2.67) | m_black()
+_m5 = cyl(0.062, 0.36, segs=18, z0=3.09) | m_white()
+_mrings = [
+    torus(0.084 - k * 0.004, 0.012, segs=18, rings=8) | move(0.0, 0.0, 1.41 + k * 0.42) | m_iron()
+    for k in range(5)
+]
+_conduit = cyl(0.020, 2.02, segs=8, z0=0.96, at=(0.0, -0.095, 0.0)) | m_iron()
+
+signal_mast = _m0 | add(_m1) | add(_m2) | add(_m3) | add(_m4) | add(_m5) | add(_conduit)
+for _r in _mrings:
+    signal_mast = signal_mast | add(_r)
+
+# 3. Classic X-shaped crossbuck warning sign facing +Y
+_cb_clamp = box(0.20, 0.16, 0.22, at=(0.0, 0.0, 2.98)) | bevel("all", 0.012, segs=1) | m_iron()
+_cb_a = box(1.18, 0.030, 0.18, at=(0.0, 0.0, 0.0)) | bevel("all", 0.006, segs=1) | rot(0, 45, 0) | move(0.0, 0.105, 2.98) | m_white()
+_cb_b = box(1.18, 0.030, 0.18, at=(0.0, 0.0, 0.0)) | bevel("all", 0.006, segs=1) | rot(0, -45, 0) | move(0.0, 0.125, 2.98) | m_white()
+_cb_ba = box(1.16, 0.014, 0.04, at=(0.0, 0.0, 0.0)) | rot(0, 45, 0) | move(0.0, 0.120, 2.98) | m_black()
+_cb_bb = box(1.16, 0.014, 0.04, at=(0.0, 0.0, 0.0)) | rot(0, -45, 0) | move(0.0, 0.140, 2.98) | m_black()
+
+crossbuck_sign = _cb_clamp | add(_cb_a) | add(_cb_b) | add(_cb_ba) | add(_cb_bb)
+
+# 4. Horizontal T-crossarm with twin hooded red flashing warning lamps facing +Y
+_t_hub  = cyl(0.095, 0.18, segs=16, z0=2.30) | m_iron()
+_t_bar  = cyl(0.042, 1.12, segs=14, z0=-0.56) | rot(0, 90, 0) | move(0.0, 0.0, 2.39) | m_iron()
+def _red_lamp(px) = (
+    cyl(0.24, 0.04, segs=22, z0=-0.02) | rot(90, 0, 0) | move(px, 0.14, 2.39) | m_black()
+    | add(cyl(0.145, 0.22, segs=20, z0=-0.11) | rot(90, 0, 0) | move(px, 0.10, 2.39) | m_iron())
+    | add(torus(0.145, 0.020, segs=20, rings=8) | rot(90, 0, 0) | move(px, 0.21, 2.39) | m_brass())
+    | add(cyl(0.12, 0.04, segs=20, z0=-0.02) | rot(90, 0, 0) | move(px, 0.19, 2.39) | m_red())
+    | add(box(0.32, 0.20, 0.032, at=(px, 0.24, 2.555)) | bevel("all", 0.008, segs=1) | m_iron())
+)
+warning_lamps = _t_hub | add(_t_bar) | add(_red_lamp(-0.54)) | add(_red_lamp(0.54))
+
+# 5. Top domed railway warning bell (revolve profile) + mounting collar
+_bell_base = cyl(0.09, 0.14, segs=16, z0=3.42) | m_iron()
+_bell_dome = revolve(
+    [(0.01, 0.26), (0.09, 0.25), (0.16, 0.20), (0.20, 0.11), (0.22, 0.01), (0.20, 0.0), (0.17, 0.09), (0.12, 0.17), (0.01, 0.21)],
+    segs=24
+) | move(0.0, 0.0, 3.55) | m_brass()
+_bell_finial = cyl(0.035, 0.09, segs=12, z0=3.80) | m_iron()
+_bell_cap = sphere(0.042, segs=12, rings=8) | move(0.0, 0.0, 3.90) | m_brass()
+_bell_brkt = box(0.08, 0.26, 0.12, at=(0.0, -0.10, 3.56)) | bevel("all", 0.010, segs=1) | m_iron()
+
+bell_assembly = _bell_base | add(_bell_dome) | add(_bell_finial) | add(_bell_cap) | add(_bell_brkt)
+
+# 6. Animated striker hammer arm (node: bob_pivot)
+_striker_arm  = box(0.028, 0.028, 0.20, at=(0.0, -0.23, 3.60)) | m_iron()
+_striker_head = sphere(0.042, segs=12, rings=8) | move(0.0, -0.23, 3.70) | m_iron()
+bob_pivot = _striker_arm | add(_striker_head)
+
+assert grounded(base_pedestal, z=0.0), "Warning bell pedestal must rest at z=0.0"

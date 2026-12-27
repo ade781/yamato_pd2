@@ -1,0 +1,95 @@
+# ==============================================================================
+# Manual Weighted Railway Switch Lever Stand (rail_switch_lever_stand)
+# ~1.05m x 1.15m x 1.38m tall | Z-up, +Y front, grounded z=0.0
+# Anim nodes: boom_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)  = g | mat("teak_deck_wood",     color=(0.30, 0.21, 0.13), metallic=0.02, roughness=0.88)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.82, roughness=0.42)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.38, 0.41, 0.44), metallic=0.72, roughness=0.44)
+def m_brass(g) = g | mat("naval_brass",        color=(0.80, 0.62, 0.25), metallic=0.90, roughness=0.26)
+def m_red(g)   = g | mat("signal_red",         color=(0.78, 0.15, 0.12), metallic=0.14, roughness=0.44)
+def m_white(g) = g | mat("signal_white",       color=(0.91, 0.90, 0.87), metallic=0.06, roughness=0.42)
+
+# 1. Twin creosote timber sleeper base & bolted cast-iron bed frame (grounded z=0.0)
+_tie_l = box(0.24, 1.08, 0.14, at=(-0.24, 0.0, 0.07)) | bevel("all", 0.014, segs=1) | m_wood()
+_tie_r = box(0.24, 1.08, 0.14, at=(0.24, 0.0, 0.07)) | bevel("all", 0.014, segs=1) | m_wood()
+_bed_p = box(0.76, 0.56, 0.05, at=(0.0, 0.0, 0.165)) | bevel("all", 0.012, segs=1) | m_iron()
+_bolts = [
+    cyl(0.020, 0.05, segs=6, z0=0.18, at=(sx * 0.28, sy * 0.19, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Horizontal switch throw rod extending +Y with clevis yoke
+_rod   = cyl(0.026, 0.68, segs=10, z0=0.0) | rot(-90, 0, 0) | move(0.0, 0.0, 0.24) | m_steel()
+_clev  = box(0.11, 0.12, 0.08, at=(0.0, 0.68, 0.24)) | bevel("all", 0.008, segs=1) | m_iron()
+_cpin  = cyl(0.016, 0.12, segs=8, z0=0.18, at=(0.0, 0.70, 0.0)) | m_brass()
+
+stand_base = _tie_l | add(_tie_r) | add(_bed_p) | add(_bolts) | add(_rod) | add(_clev) | add(_cpin) | align_z0(0.0)
+
+# 2. A-frame cast-iron pivot housing & notched locking quadrant arc
+_cheek_l = box(0.06, 0.34, 0.32, at=(-0.11, 0.0, 0.34)) | bevel("all", 0.012, segs=1) | m_iron()
+_cheek_r = box(0.06, 0.34, 0.32, at=(0.11, 0.0, 0.34)) | bevel("all", 0.012, segs=1) | m_iron()
+_arch_l  = cyl(0.09, 0.07, segs=14, z0=-0.035) | rot(0, 90, 0) | move(-0.11, 0.0, 0.48) | m_iron()
+_arch_r  = cyl(0.09, 0.07, segs=14, z0=-0.035) | rot(0, 90, 0) | move(0.11, 0.0, 0.48) | m_iron()
+_axle    = cyl(0.038, 0.38, segs=12, z0=-0.19) | rot(0, 90, 0) | move(0.0, 0.0, 0.48) | m_brass()
+
+# Locking quadrant rail + side latch stops
+_quad_b  = box(0.66, 0.05, 0.06, at=(0.0, -0.14, 0.22)) | bevel("all", 0.008, segs=1) | m_iron()
+_quad_s  = [
+    box(0.05, 0.08, 0.12, at=(sx * 0.30, -0.14, 0.28)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+_plate   = box(0.18, 0.02, 0.10, at=(0.0, 0.18, 0.32)) | bevel("all", 0.004, segs=1) | m_brass()
+
+stand_housing = (
+    _cheek_l | add(_cheek_r) | add(_arch_l) | add(_arch_r) | add(_axle)
+    | add(_quad_b) | add(_quad_s) | add(_plate)
+)
+
+# 3. Throw lever arm with red-and-white counterweight ball & handle (animated node: boom_pivot)
+_hub     = cyl(0.068, 0.14, segs=14, z0=-0.07) | rot(0, 90, 0) | move(0.0, 0.0, 0.48) | m_iron()
+_lever   = cyl(0.026, 0.88, segs=10, z0=0.0) | rot(0, 34, 0) | move(0.0, 0.0, 0.48) | m_steel()
+_cw_arm  = box(0.42, 0.055, 0.06, at=(0.20, 0.0, 0.48)) | bevel("all", 0.008, segs=1) | m_iron()
+
+# Heavy two-tone red-and-white cast-iron counterweight ball
+_cw_prof_bot = [
+    (0.005, -0.155),
+    (0.075, -0.138),
+    (0.125, -0.095),
+    (0.152, -0.040),
+    (0.156,  0.000),
+    (0.005,  0.000),
+]
+_cw_prof_top = [
+    (0.005,  0.000),
+    (0.156,  0.000),
+    (0.152,  0.040),
+    (0.125,  0.095),
+    (0.075,  0.138),
+    (0.005,  0.155),
+]
+_cw_bot  = revolve(_cw_prof_bot, segs=20) | move(0.42, 0.0, 0.48) | m_white()
+_cw_top  = revolve(_cw_prof_top, segs=20) | move(0.42, 0.0, 0.48) | m_red()
+_cw_band = torus(0.158, 0.015, segs=20, rings=8) | move(0.42, 0.0, 0.48) | m_iron()
+
+# Forged grip handle & knob at top of lever
+_grip    = cyl(0.032, 0.16, segs=10, z0=0.0) | rot(0, 34, 0) | move(0.47, 0.0, 1.18) | m_red()
+_knob    = sphere(0.042, segs=12, rings=10) | move(0.56, 0.0, 1.31) | m_brass()
+
+# Small directional target vane mounted on vertical shaft above hub
+_t_stem  = cyl(0.016, 0.62, segs=8, z0=0.52, at=(0.0, 0.0, 0.0)) | m_iron()
+_t_red   = box(0.28, 0.025, 0.18, at=(0.0, 0.0, 1.18)) | bevel("all", 0.006, segs=1) | m_red()
+_t_wht   = box(0.10, 0.030, 0.18, at=(0.0, 0.0, 1.18)) | bevel("all", 0.004, segs=1) | m_white()
+_t_cap   = sphere(0.032, segs=10, rings=8) | move(0.0, 0.0, 1.30) | m_brass()
+
+boom_pivot = (
+    _hub | add(_lever) | add(_cw_arm)
+    | add(_cw_bot) | add(_cw_top) | add(_cw_band)
+    | add(_grip) | add(_knob)
+    | add(_t_stem) | add(_t_red) | add(_t_wht) | add(_t_cap)
+)
+
+assert grounded(stand_base, z=0.0), "rail_switch_lever_stand stand_base must rest at z=0.0"

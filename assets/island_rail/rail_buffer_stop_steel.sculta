@@ -1,0 +1,100 @@
+# ==============================================================================
+# Steel Frame Railway Buffer Stop w/ Red Bumper (rail_buffer_stop_steel)
+# ~2.24m wide x 3.8m long x 1.72m tall | Z-up, +Y impact buffer face, grounded z=0.0
+# Short stub track (1.08m gauge), bolted steel A-frame, bright red impact beam,
+# twin hydraulic spring buffers & top warning sign board.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ballast(g) = g | mat("concrete_grey",      color=(0.46, 0.44, 0.40), metallic=0.02, roughness=0.96)
+def m_wood(g)    = g | mat("wood_timber",        color=(0.24, 0.17, 0.11), metallic=0.04, roughness=0.88)
+def m_rail(g)    = g | mat("forged_anchor_iron", color=(0.28, 0.29, 0.31), metallic=0.84, roughness=0.34)
+def m_steel(g)   = g | mat("kure_naval_grey",    color=(0.24, 0.28, 0.31), metallic=0.76, roughness=0.44)
+def m_iron(g)    = g | mat("armor_belt_grey",    color=(0.16, 0.18, 0.20), metallic=0.82, roughness=0.38)
+def m_red(g)     = g | mat("hull_oxide_red",     color=(0.74, 0.14, 0.12), metallic=0.20, roughness=0.48)
+def m_gold(g)    = g | mat("imperial_gold",      color=(0.88, 0.66, 0.16), metallic=0.18, roughness=0.48)
+
+# 1. Grounded stub track bed & sleepers (z=0.0)
+_ballast = box(2.28, 3.80, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.03, segs=1) | m_ballast()
+_sleepers = [
+    box(2.04, 0.22, 0.14, at=(0.0, -1.50 + i * 0.50, 0.11)) | bevel("all", 0.015, segs=1) | m_wood()
+    for i in range(7)
+]
+_r_feet = [box(0.14, 3.68, 0.025, at=(sx * 0.54, 0.0, 0.192)) | m_iron() for sx in [-1, 1]]
+_r_webs = [box(0.036, 3.68, 0.085, at=(sx * 0.54, 0.0, 0.245)) | m_red() for sx in [-1, 1]]
+_r_heads = [box(0.075, 3.68, 0.042, at=(sx * 0.54, 0.0, 0.305)) | bevel("all", 0.006, segs=1) | m_rail() for sx in [-1, 1]]
+_plates = [
+    box(0.22, 0.16, 0.018, at=(sx * 0.54, -1.50 + i * 0.50, 0.186)) | m_iron()
+    for sx in [-1, 1] for i in range(7)
+]
+
+stub_track = (
+    _ballast | add(_sleepers)
+    | add(_r_feet) | add(_r_webs) | add(_r_heads)
+    | add(_plates)
+    | align_z0()
+)
+
+# 2. Heavy steel A-frame clamping onto rails
+_shoes_f = [box(0.26, 0.44, 0.16, at=(sx * 0.54, 0.32, 0.34)) | bevel("all", 0.012, segs=1) | m_iron() for sx in [-1, 1]]
+_shoes_r = [box(0.26, 0.48, 0.16, at=(sx * 0.54, -1.24, 0.34)) | bevel("all", 0.012, segs=1) | m_iron() for sx in [-1, 1]]
+
+# Front angled I-beam legs
+_legs_f = [
+    box(0.16, 0.18, 0.96) | rot(10, 0, 0) | move(sx * 0.54, 0.24, 0.78) | bevel("all", 0.01, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+# Rear diagonal compression struts
+_struts_r = [
+    box(0.14, 0.16, 1.68) | rot(-55, 0, 0) | move(sx * 0.54, -0.52, 0.78) | bevel("all", 0.01, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+# Gusset plates at top knee & rear shoe
+_gus_top = [box(0.04, 0.34, 0.32, at=(sx * 0.54, 0.10, 1.06)) | m_iron() for sx in [-1, 1]]
+_gus_bot = [box(0.04, 0.38, 0.24, at=(sx * 0.54, -1.10, 0.44)) | m_iron() for sx in [-1, 1]]
+# Lower transverse steel beam + X bracing
+_cross_lo = box(1.24, 0.14, 0.14, at=(0.0, 0.18, 0.62)) | bevel("all", 0.01, segs=1) | m_steel()
+_brace_a = box(0.07, 0.07, 1.18) | rot(0, 42, 0) | move(0.0, -0.44, 0.74) | m_iron()
+_brace_b = box(0.07, 0.07, 1.18) | rot(0, -42, 0) | move(0.0, -0.44, 0.74) | m_iron()
+
+# Bolt heads along shoes & gussets
+_bolts = [
+    cyl(0.022, 0.045, segs=6, at=(sx * 0.54 + bx * 0.09, oy, 0.44)) | m_iron()
+    for sx in [-1, 1] for bx in [-1, 1] for oy in [-1.36, -1.12, 0.20, 0.44]
+]
+
+steel_frame = (
+    add(_shoes_f) | add(_shoes_r) | add(_legs_f) | add(_struts_r)
+    | add(_gus_top) | add(_gus_bot) | add(_cross_lo)
+    | add(_brace_a) | add(_brace_b) | add(_bolts)
+)
+
+# 3. Bright red impact bumper beam, twin hydraulic spring buffers & top target sign
+_bumper_beam = box(2.22, 0.22, 0.34, at=(0.0, 0.34, 1.16)) | bevel("all", 0.02, segs=1) | m_red()
+_bumper_trim_t = box(2.24, 0.24, 0.04, at=(0.0, 0.34, 1.33)) | m_iron()
+_bumper_trim_b = box(2.24, 0.24, 0.04, at=(0.0, 0.34, 0.99)) | m_iron()
+_hazard_stripes = [
+    box(0.22, 0.03, 0.26, at=(-0.82 + i * 0.82, 0.46, 1.16)) | m_gold()
+    for i in range(3)
+]
+
+# Twin cylindrical hydraulic buffers protruding toward +Y
+_buf_flange = [cyl(0.16, 0.06, segs=16) | rot(90, 0, 0) | move(sx * 0.56, 0.48, 1.16) | m_iron() for sx in [-1, 1]]
+_buf_cyl = [cyl(0.115, 0.30, segs=16) | rot(90, 0, 0) | move(sx * 0.56, 0.64, 1.16) | m_red() for sx in [-1, 1]]
+_buf_rod = [cyl(0.068, 0.22, segs=14) | rot(90, 0, 0) | move(sx * 0.56, 0.86, 1.16) | m_rail() for sx in [-1, 1]]
+_buf_head = [cyl(0.185, 0.065, segs=16) | rot(90, 0, 0) | move(sx * 0.56, 0.98, 1.16) | m_red() for sx in [-1, 1]]
+_buf_pad = [cyl(0.165, 0.025, segs=16) | rot(90, 0, 0) | move(sx * 0.56, 1.02, 1.16) | m_iron() for sx in [-1, 1]]
+
+# Top end-of-track warning sign board
+_sign_post = box(0.065, 0.065, 0.30, at=(0.0, 0.34, 1.48)) | m_iron()
+_sign_board = box(0.68, 0.045, 0.28, at=(0.0, 0.34, 1.58)) | bevel("all", 0.01, segs=1) | m_red()
+_sign_stripe = box(0.56, 0.055, 0.09, at=(0.0, 0.34, 1.58)) | m_gold()
+
+red_bumper = (
+    _bumper_beam | add(_bumper_trim_t) | add(_bumper_trim_b)
+    | add(_hazard_stripes)
+    | add(_buf_flange) | add(_buf_cyl) | add(_buf_rod) | add(_buf_head) | add(_buf_pad)
+    | add(_sign_post) | add(_sign_board) | add(_sign_stripe)
+)

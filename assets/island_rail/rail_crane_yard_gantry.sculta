@@ -1,0 +1,163 @@
+# ==============================================================================
+# Rail Yard Steel Gantry Crane (rail_crane_yard_gantry)
+# ~6.4m wide (X) x 4.6m long (Y) x 6.4m tall (Z) | Z-up, +Y forward, z=0.0
+# Animated nodes: crane_boom
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_steel(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.29), metallic=0.80, roughness=0.38)
+def m_dark(g)   = g | mat("forecastle_steel",   color=(0.18, 0.20, 0.22), metallic=0.82, roughness=0.40)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.15), metallic=0.86, roughness=0.42)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.16, 0.12), metallic=0.18, roughness=0.68)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.82, 0.66, 0.22), metallic=0.45, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.12, 0.15), metallic=0.30, roughness=0.14)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.27, 0.15), metallic=0.00, roughness=0.86)
+
+# 1. Lower sill beams & flanged rail wheel bogies (z=0.0 bottom of wheels)
+_wheel_locs = [(-2.90, -1.85), (-2.90, 1.85), (2.90, -1.85), (2.90, 1.85)]
+_wheels = [
+    cyl(0.28, 0.14, segs=18) | rot(0, 90, 0) | move(wx, wy, 0.28) | m_iron()
+    for (wx, wy) in _wheel_locs
+] + [
+    cyl(0.32, 0.04, segs=18) | rot(0, 90, 0) | move(wx + (0.08 if wx < 0 else -0.08), wy, 0.28) | m_dark()
+    for (wx, wy) in _wheel_locs
+] + [
+    cyl(0.10, 0.30, segs=12) | rot(0, 90, 0) | move(wx, wy, 0.28) | m_steel()
+    for (wx, wy) in _wheel_locs
+]
+
+_bogie_frames = [
+    box(0.46, 0.88, 0.32, at=(wx, wy, 0.44)) | bevel("all", 0.02, segs=1) | m_dark()
+    for (wx, wy) in _wheel_locs
+]
+
+_sills = [
+    box(0.42, 4.50, 0.46, at=(sx, 0.0, 0.72)) | bevel("all", 0.025, segs=1) | m_grey()
+    for sx in [-2.90, 2.90]
+] + [
+    box(0.46, 0.26, 0.50, at=(sx, ey, 0.72)) | m_red()
+    for sx in [-2.90, 2.90] for ey in [-2.22, 2.22]
+] + [
+    box(0.48, 0.12, 0.18, at=(sx, ey, 0.72)) | m_gold()
+    for sx in [-2.90, 2.90] for ey in [-2.34, 2.34]
+]
+
+# 2. Four inclined A-frame gantry legs (left/right sides at x=±2.90 tapering inward to ±2.35 at top)
+_legs = [
+    box(0.28, 0.30, 5.25) | rot(rx, ry, 0) | move(lx, ly, 3.25) | m_grey()
+    for (lx, ly, rx, ry) in [
+        (-2.66, -1.06, -17.0,  5.6),
+        (-2.66,  1.06,  17.0,  5.6),
+        ( 2.66, -1.06, -17.0, -5.6),
+        ( 2.66,  1.06,  17.0, -5.6),
+    ]
+]
+
+# Horizontal tie beams & diagonal X-bracing between A-frame legs
+_side_ties = [
+    box(0.18, 2.86, 0.20, at=(x, 0.0, z)) | m_steel()
+    for (x, z) in [(-2.72, 2.20), (-2.55, 4.00), (2.72, 2.20), (2.55, 4.00)]
+] + [
+    box(0.12, 2.65, 0.12) | rot(38.0, 0, 0) | move(x, 0.0, 3.10) | m_dark()
+    for x in [-2.63, 2.63]
+] + [
+    box(0.12, 2.65, 0.12) | rot(-38.0, 0, 0) | move(x, 0.0, 3.10) | m_dark()
+    for x in [-2.63, 2.63]
+]
+
+# Corner gusset plates at leg tops
+_gussets = [
+    box(0.56, 1.35, 0.56, at=(x, 0.0, 5.45)) | bevel("all", 0.02, segs=1) | m_steel()
+    for x in [-2.42, 2.42]
+]
+
+# 3. Main overhead double box-girder bridge beam + warning stripe
+_girders = [
+    box(5.90, 0.36, 0.68, at=(0.0, gy, 5.82)) | bevel("all", 0.025, segs=1) | m_grey()
+    for gy in [-0.52, 0.52]
+] + [
+    box(0.16, 1.40, 0.72, at=(ex, 0.0, 5.82)) | m_dark()
+    for ex in [-2.94, 2.94]
+] + [
+    box(5.20, 0.06, 0.16, at=(0.0, gy, 5.62)) | m_gold()
+    for gy in [-0.72, 0.72]
+] + [
+    # Cross stiffener ribs along girder span
+    box(0.10, 1.24, 0.56, at=(rx, 0.0, 5.82)) | m_steel()
+    for rx in [-1.80, -0.90, 0.0, 0.90, 1.80]
+]
+
+# Top service walkway deck & handrail
+_walkway = [
+    box(5.60, 0.52, 0.08, at=(0.0, -0.92, 6.18)) | m_wood(),
+    box(5.60, 0.06, 0.06, at=(0.0, -1.16, 7.02)) | m_steel(),
+    box(5.60, 0.04, 0.04, at=(0.0, -1.16, 6.60)) | m_steel(),
+] + [
+    box(0.05, 0.05, 0.88, at=(px, -1.16, 6.60)) | m_steel()
+    for px in [-2.65, -1.32, 0.0, 1.32, 2.65]
+]
+
+# Access ladder on -X side (x = -2.92)
+_ladder_rails = [
+    box(0.05, 0.05, 5.35, at=(-2.95, ly, 3.42)) | m_dark()
+    for ly in [-0.22, 0.22]
+]
+_ladder_rungs = [
+    box(0.04, 0.44, 0.04, at=(-2.95, 0.0, 0.95 + i * 0.36)) | m_iron()
+    for i in range(14)
+]
+
+# 4. Small operator cab on +X side beneath girder
+_cab = [
+    box(1.15, 1.15, 1.38, at=(1.88, -0.05, 4.78)) | bevel("all", 0.03, segs=1) | m_grey(),
+    box(1.22, 1.22, 0.12, at=(1.88, -0.05, 5.50)) | m_dark(),
+    box(0.86, 0.08, 0.62, at=(1.88, 0.54, 4.95)) | m_glass(),
+    box(0.08, 0.82, 0.62, at=(1.28, -0.05, 4.95)) | m_glass(),
+    box(0.08, 0.82, 0.62, at=(2.48, -0.05, 4.95)) | m_glass(),
+    box(0.32, 0.05, 0.14, at=(1.88, 0.55, 4.42)) | m_brass(),
+]
+
+# 5. Overhead hoist trolley & winch drum seated on girders
+_trolley = [
+    box(1.25, 1.38, 0.22, at=(-0.20, 0.0, 6.27)) | bevel("all", 0.02, segs=1) | m_dark(),
+    cyl(0.28, 0.72, segs=16) | rot(0, 90, 0) | move(-0.20, 0.0, 6.56) | m_iron(),
+    cyl(0.36, 0.06, segs=16) | rot(0, 90, 0) | move(-0.56, 0.0, 6.56) | m_red(),
+    cyl(0.36, 0.06, segs=16) | rot(0, 90, 0) | move( 0.16, 0.0, 6.56) | m_red(),
+    box(0.46, 0.42, 0.42, at=(-0.55, -0.35, 6.56)) | bevel("all", 0.02, segs=1) | m_steel(),
+]
+
+# 6. Animated node: crane_boom (cantilever jib boom extending +Y with sheave, cables & hook)
+crane_boom = (
+    box(0.48, 3.10, 0.34, at=(-0.20, 2.10, 5.96)) | bevel("all", 0.02, segs=1) | m_grey()
+    # Rear pivot bracket connecting boom cleanly into the girder face
+    | add(box(0.62, 0.24, 0.54, at=(-0.20, 0.68, 6.00)) | bevel("all", 0.015, segs=1) | m_dark())
+    # Vertical stub mast above pivot bracket to anchor tension tie rods
+    | add(box(0.12, 0.14, 0.92, at=(-0.40, 0.70, 6.54)) | m_dark())
+    | add(box(0.12, 0.14, 0.92, at=( 0.00, 0.70, 6.54)) | m_dark())
+    | add(box(0.56, 0.18, 0.14, at=(-0.20, 0.70, 6.96)) | m_steel())
+    # Hazard plate at boom tip
+    | add(box(0.52, 0.45, 0.12, at=(-0.20, 3.50, 5.96)) | m_gold())
+    # Diagonal tension tie rods anchored from stub mast (0.70, 6.96) to boom tip (3.45, 6.10)
+    | add(box(0.08, 2.88, 0.09) | rot(17.4, 0, 0) | move(-0.40, 2.08, 6.53) | m_dark())
+    | add(box(0.08, 2.88, 0.09) | rot(17.4, 0, 0) | move( 0.00, 2.08, 6.53) | m_dark())
+    # Sheave pulley, hoist cables, hook block & hook
+    | add(cyl(0.24, 0.12, segs=16) | rot(0, 90, 0) | move(-0.20, 3.55, 5.96) | m_red())
+    | add(cyl(0.032, 2.35, segs=8) | move(-0.28, 3.55, 4.78) | m_iron())
+    | add(cyl(0.032, 2.35, segs=8) | move(-0.12, 3.55, 4.78) | m_iron())
+    | add(box(0.32, 0.24, 0.38, at=(-0.20, 3.55, 3.52)) | bevel("all", 0.02, segs=1) | m_gold())
+    | add(cyl(0.11, 0.28, segs=12) | rot(0, 90, 0) | move(-0.20, 3.55, 3.52) | m_iron())
+    | add(torus(0.14, 0.042, segs=14, rings=8) | rot(0, 90, 0) | move(-0.20, 3.55, 3.16) | m_iron())
+)
+
+gantry_frame = (
+    _wheels | add(_bogie_frames) | add(_sills)
+    | add(_legs) | add(_side_ties) | add(_gussets)
+    | add(_girders) | add(_walkway)
+    | add(_ladder_rails) | add(_ladder_rungs)
+    | add(_cab) | add(_trolley)
+    | align_z0()
+)

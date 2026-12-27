@@ -1,0 +1,96 @@
+# ==============================================================================
+# Spare Steel Rail Track Pile on Timber Sleepers (rail_spare_track_pile)
+# ~1.75m wide (X) x 5.20m long (Y) x 0.62m tall (Z) | Z-up, +Y forward, z=0.0
+# Static railway logistics prop (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.85, roughness=0.44)
+def m_steel(g)  = g | mat("armor_belt_grey",    color=(0.25, 0.27, 0.29), metallic=0.82, roughness=0.38)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.44, 0.18, 0.13), metallic=0.22, roughness=0.72)
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.82, 0.66, 0.22), metallic=0.45, roughness=0.48)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.39, 0.28, 0.16), metallic=0.00, roughness=0.88)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.47, 0.35, 0.21), metallic=0.00, roughness=0.84)
+
+# 1. Heavy timber sleeper dunnage base (z=0.0)
+_sleepers = [
+    box(1.66, 0.22, 0.14, at=(0.0, y, 0.07)) | bevel("all", 0.012, segs=1) | m_wood()
+    for y in [-2.00, -0.68, 0.68, 2.00]
+]
+
+# 2. Bottom tier: 6 full-length spare steel rail bars (x, y_off, is_rust)
+_bot_cfg = [
+    (-0.625,  0.04, 1),
+    (-0.375, -0.05, 0),
+    (-0.125,  0.04, 0),
+    ( 0.125, -0.05, 1),
+    ( 0.375,  0.04, 0),
+    ( 0.625, -0.05, 0),
+]
+_bot_rails = [
+    box(0.14, 5.10, 0.028, at=(x, yo, 0.154)) | m_iron()
+    for (x, yo, _) in _bot_cfg
+] + [
+    box(0.036, 5.10, 0.095, at=(x, yo, 0.215)) | m_rust()
+    for (x, yo, r) in _bot_cfg if r == 1
+] + [
+    box(0.036, 5.10, 0.095, at=(x, yo, 0.215)) | m_steel()
+    for (x, yo, r) in _bot_cfg if r == 0
+] + [
+    box(0.082, 5.10, 0.044, at=(x, yo, 0.282)) | bevel("all", 0.006, segs=1) | m_steel()
+    for (x, yo, _) in _bot_cfg
+]
+
+# 3. Thin timber spacer battens between tiers
+_spacers = [
+    box(1.52, 0.12, 0.07, at=(0.0, y, 0.339)) | m_teak()
+    for y in [-1.65, 0.0, 1.65]
+]
+
+# 4. Top tier: 4 slightly shorter staggered steel rail bars (x, y_off, is_rust)
+_top_cfg = [
+    (-0.42, -0.08, 0),
+    (-0.14,  0.06, 1),
+    ( 0.14, -0.08, 0),
+    ( 0.42,  0.06, 0),
+]
+_top_rails = [
+    box(0.14, 4.72, 0.028, at=(x, yo, 0.388)) | m_iron()
+    for (x, yo, _) in _top_cfg
+] + [
+    box(0.036, 4.72, 0.095, at=(x, yo, 0.449)) | m_rust()
+    for (x, yo, r) in _top_cfg if r == 1
+] + [
+    box(0.036, 4.72, 0.095, at=(x, yo, 0.449)) | m_steel()
+    for (x, yo, r) in _top_cfg if r == 0
+] + [
+    box(0.082, 4.72, 0.044, at=(x, yo, 0.516)) | bevel("all", 0.006, segs=1) | m_steel()
+    for (x, yo, _) in _top_cfg
+]
+
+# Painted yellow inventory ends on +Y rail heads
+_end_marks = [
+    box(0.086, 0.04, 0.048, at=(x, yo + 2.55, 0.282)) | m_gold()
+    for (x, yo, _) in _bot_cfg
+]
+
+# 5. Side wooden retaining stakes & steel tie-down bands
+_stakes = [
+    box(0.08, 0.08, 0.56, at=(sx, sy, 0.28)) | m_wood()
+    for sx in [-0.79, 0.79] for sy in [-1.45, 1.45]
+]
+_bands = [
+    box(1.54, 0.06, 0.025, at=(0.0, by, 0.552)) | m_iron()
+    for by in [-1.15, 1.15]
+] + [
+    box(0.025, 0.06, 0.43, at=(sx, by, 0.35)) | m_iron()
+    for sx in [-0.76, 0.76] for by in [-1.15, 1.15]
+]
+
+rail_spare_track_pile = (
+    _sleepers | add(_bot_rails) | add(_spacers) | add(_top_rails)
+    | add(_end_marks) | add(_stakes) | add(_bands)
+    | align_z0()
+)

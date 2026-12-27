@@ -1,0 +1,153 @@
+# ==============================================================================
+# Left-Hand Railway Track Switch / Turnout (rail_track_switch_left)
+# ~4.8m x 10.0m x 1.38m | Cape gauge 1.067m | Z-up, +Y forward, z=0.0 grounded
+# Straight main line + left-diverging branch, guard rails, frog, switch stand lever
+# Animated node: yaw_pivot (switch stand lever & red/white target vane)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ballast(g) = g | mat("ballast_gravel",    color=(0.40, 0.38, 0.35), metallic=0.02, roughness=0.96)
+def m_gravel2(g) = g | mat("ballast_dark",      color=(0.31, 0.29, 0.27), metallic=0.02, roughness=0.98)
+def m_wood(g)    = g | mat("wood_timber",       color=(0.30, 0.21, 0.14), metallic=0.03, roughness=0.88)
+def m_wood_dk(g) = g | mat("wood_creosote",     color=(0.22, 0.15, 0.10), metallic=0.04, roughness=0.90)
+def m_iron(g)    = g | mat("forged_anchor_iron",color=(0.18, 0.18, 0.20), metallic=0.68, roughness=0.52)
+def m_rail(g)    = g | mat("kure_naval_grey",   color=(0.42, 0.43, 0.45), metallic=0.82, roughness=0.34)
+def m_rust(g)    = g | mat("hull_oxide_red",    color=(0.36, 0.20, 0.15), metallic=0.52, roughness=0.68)
+def m_red(g)     = g | mat("ijn_stripe_red",    color=(0.76, 0.14, 0.11), metallic=0.08, roughness=0.45)
+def m_white(g)   = g | mat("ijn_stripe_white",  color=(0.90, 0.89, 0.86), metallic=0.06, roughness=0.48)
+def m_brass(g)   = g | mat("naval_brass",       color=(0.76, 0.60, 0.24), metallic=0.86, roughness=0.28)
+
+# 1. Wide flared ballast bed covering straight track, left turnout, and lever stand pad
+_b_main_base = box(2.80, 10.0, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.035, segs=1) | m_gravel2()
+_b_main_mid  = box(2.48, 10.0, 0.08, at=(0.0, 0.0, 0.10)) | bevel("all", 0.035, segs=1) | m_ballast()
+_b_main_top  = box(2.14, 10.0, 0.07, at=(0.0, 0.0, 0.145)) | bevel("all", 0.025, segs=1) | m_ballast()
+
+# Diverging branch ballast (R=20.0m starting at y=-4.0, curving left ~26.5 deg to y=+5.0)
+R = 20.0
+_br_angles = [i * 2.2 for i in range(12)]
+_b_br_base = [
+    box(2.75, 0.88, 0.08) | bevel("all", 0.03, segs=1) | rot(0, 0, a + 1.1)
+    | move(R * (cos(a + 1.1) - 1.0), -4.0 + R * sin(a + 1.1), 0.04) | m_gravel2()
+    for a in _br_angles
+]
+_b_br_mid = [
+    box(2.44, 0.88, 0.08) | bevel("all", 0.03, segs=1) | rot(0, 0, a + 1.1)
+    | move(R * (cos(a + 1.1) - 1.0), -4.0 + R * sin(a + 1.1), 0.10) | m_ballast()
+    for a in _br_angles
+]
+_b_br_top = [
+    box(2.10, 0.88, 0.07) | bevel("all", 0.02, segs=1) | rot(0, 0, a + 1.1)
+    | move(R * (cos(a + 1.1) - 1.0), -4.0 + R * sin(a + 1.1), 0.145) | m_ballast()
+    for a in _br_angles
+]
+
+# Extended ballast pad on left for the switch stand lever at (-1.85, -3.2)
+_b_stand = box(1.30, 1.50, 0.18, at=(-1.65, -3.20, 0.09)) | bevel("all", 0.04, segs=1) | m_gravel2()
+
+ballast = (
+    _b_main_base | add(_b_main_mid) | add(_b_main_top)
+    | add(_b_br_base) | add(_b_br_mid) | add(_b_br_top)
+    | add(_b_stand) | align_z0(0.0)
+)
+
+# 2. Long wooden turnout bearers (sleepers widening toward +Y)
+_sl_ys = [-4.6875 + i * 0.625 for i in range(16)]
+_sleepers = [
+    box(1.90 + (0.0 if y < -3.0 else (y + 3.0) * 0.30),
+        0.21, 0.12,
+        at=(0.0 if y < -3.0 else -(y + 3.0) * 0.15, y, 0.20))
+    | bevel("all", 0.014, segs=1)
+    | (m_wood() if (i % 2 == 0) else m_wood_dk())
+    for i, y in enumerate(_sl_ys)
+]
+# Extra long bearer timbers supporting switch stand at y = -3.44 and -2.81
+_stand_timbers = [
+    box(1.50, 0.22, 0.12, at=(-1.55, -3.44, 0.20)) | bevel("all", 0.014, segs=1) | m_wood_dk(),
+    box(1.50, 0.22, 0.12, at=(-1.55, -2.81, 0.20)) | bevel("all", 0.014, segs=1) | m_wood()
+]
+sleepers = _sleepers[0] | add(_sleepers[1:]) | add(_stand_timbers)
+
+# 3. Straight main line rails (x = +/- 0.5335, y = -5..+5, top z=0.44)
+_m_rail_l = (
+    box(0.125, 10.0, 0.032, at=(-0.5335, 0.0, 0.296)) | m_rust()
+    | add(box(0.038, 10.0, 0.082, at=(-0.5335, 0.0, 0.352)) | m_rust())
+    | add(box(0.074, 10.0, 0.050, at=(-0.5335, 0.0, 0.415)) | bevel("all", 0.008, segs=1) | m_rail())
+)
+_m_rail_r = (
+    box(0.125, 10.0, 0.032, at=(0.5335, 0.0, 0.296)) | m_rust()
+    | add(box(0.038, 10.0, 0.082, at=(0.5335, 0.0, 0.352)) | m_rust())
+    | add(box(0.074, 10.0, 0.050, at=(0.5335, 0.0, 0.415)) | bevel("all", 0.008, segs=1) | m_rail())
+)
+
+# 4. Left-diverging branch rails (R=20.0m, 12 overlapping segments)
+_br_in_f = [
+    box(0.125, 0.84, 0.032) | rot(0, 0, a + 1.1)
+    | move((R - 0.5335) * cos(a + 1.1) - R, -4.0 + (R - 0.5335) * sin(a + 1.1), 0.296) | m_rust()
+    for a in _br_angles
+]
+_br_in_w = [
+    box(0.038, 0.84, 0.082) | rot(0, 0, a + 1.1)
+    | move((R - 0.5335) * cos(a + 1.1) - R, -4.0 + (R - 0.5335) * sin(a + 1.1), 0.352) | m_rust()
+    for a in _br_angles
+]
+_br_in_h = [
+    box(0.074, 0.84, 0.050) | bevel("all", 0.008, segs=1) | rot(0, 0, a + 1.1)
+    | move((R - 0.5335) * cos(a + 1.1) - R, -4.0 + (R - 0.5335) * sin(a + 1.1), 0.415) | m_rail()
+    for a in _br_angles
+]
+_br_out_f = [
+    box(0.125, 0.88, 0.032) | rot(0, 0, a + 1.1)
+    | move((R + 0.5335) * cos(a + 1.1) - R, -4.0 + (R + 0.5335) * sin(a + 1.1), 0.296) | m_rust()
+    for a in _br_angles
+]
+_br_out_w = [
+    box(0.038, 0.88, 0.082) | rot(0, 0, a + 1.1)
+    | move((R + 0.5335) * cos(a + 1.1) - R, -4.0 + (R + 0.5335) * sin(a + 1.1), 0.352) | m_rust()
+    for a in _br_angles
+]
+_br_out_h = [
+    box(0.074, 0.88, 0.050) | bevel("all", 0.008, segs=1) | rot(0, 0, a + 1.1)
+    | move((R + 0.5335) * cos(a + 1.1) - R, -4.0 + (R + 0.5335) * sin(a + 1.1), 0.415) | m_rail()
+    for a in _br_angles
+]
+
+# 5. Guard rails (check rails), frog plate, tie bar & push rod
+_frog_plate = box(0.42, 0.85, 0.035, at=(-0.5335, 2.35, 0.285)) | bevel("all", 0.006, segs=1) | m_iron()
+_guard_r = box(0.055, 1.85, 0.095, at=(0.40, 2.35, 0.365)) | bevel("all", 0.006, segs=1) | m_iron()
+_guard_l = box(0.055, 1.85, 0.095) | rot(0, 0, 18.0) | move(-1.32, 2.15, 0.365) | m_iron()
+_tie_bar = box(1.22, 0.065, 0.045, at=(0.0, -3.12, 0.305)) | m_iron()
+_push_rod = box(1.30, 0.050, 0.040, at=(-1.20, -3.12, 0.305)) | m_iron()
+
+rails = (
+    _m_rail_l | add(_m_rail_r)
+    | add(_br_in_f) | add(_br_in_w) | add(_br_in_h)
+    | add(_br_out_f) | add(_br_out_w) | add(_br_out_h)
+    | add(_frog_plate) | add(_guard_r) | add(_guard_l)
+    | add(_tie_bar) | add(_push_rod)
+)
+
+# 6. Switch stand cast-iron pedestal (grounded on timber pad at x=-1.85, y=-3.12)
+_stand_base = box(0.46, 0.72, 0.08, at=(-1.85, -3.12, 0.30)) | bevel("all", 0.014, segs=1) | m_iron()
+_stand_body = cyl(0.16, 0.28, segs=12, z0=0.33, at=(-1.85, -3.12, 0.0)) | m_iron()
+_stand_collar = cyl(0.09, 0.14, segs=12, z0=0.60, at=(-1.85, -3.12, 0.0)) | m_brass()
+stand_pedestal = _stand_base | add(_stand_body) | add(_stand_collar)
+
+# 7. SEPARATE ANIMATED NODE: `yaw_pivot` (rotating switch stand shaft, lever & target vane)
+_mast = cyl(0.028, 0.68, segs=10, z0=0.62, at=(-1.85, -3.12, 0.0)) | m_iron()
+# Red/white railway target vanes at z=1.18m
+_vane_r = box(0.32, 0.024, 0.22, at=(-1.85, -3.12, 1.18)) | bevel("all", 0.006, segs=1) | m_red()
+_vane_w = box(0.024, 0.32, 0.22, at=(-1.85, -3.12, 1.18)) | bevel("all", 0.006, segs=1) | m_white()
+_finial = cyl(0.048, 0.09, segs=10, z0=1.29, at=(-1.85, -3.12, 0.0)) | m_brass()
+# Weighted throw lever arm protruding -X
+_lever_arm = box(0.036, 0.042, 0.56) | rot(0, -35, 0) | move(-2.06, -3.12, 0.62) | m_iron()
+_lever_ball = sphere(0.085, segs=12, at=(-2.24, -3.12, 0.85)) | m_red()
+
+yaw_pivot = (
+    _mast | add(_vane_r) | add(_vane_w) | add(_finial)
+    | add(_lever_arm) | add(_lever_ball)
+    | pivot((-1.85, -3.12, 0.60))
+)
+
+assert grounded(ballast, z=0.0), "rail_track_switch_left ballast must rest at z=0.0"

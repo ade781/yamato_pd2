@@ -1,0 +1,108 @@
+# ==============================================================================
+# Timber Beam Railway Buffer Stop (rail_buffer_stop_timber)
+# ~2.2m wide x 3.6m long x 1.38m tall | Z-up, +Y impact buffer face, grounded z=0.0
+# Short stub track (1.08m gauge) + heavy bolted oak timber A-frame & crossbeam.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ballast(g) = g | mat("concrete_grey",      color=(0.46, 0.44, 0.40), metallic=0.02, roughness=0.96)
+def m_wood(g)    = g | mat("teak_deck_wood",     color=(0.35, 0.24, 0.15), metallic=0.04, roughness=0.84)
+def m_wood_dk(g) = g | mat("wood_timber",        color=(0.24, 0.17, 0.11), metallic=0.04, roughness=0.88)
+def m_rail(g)    = g | mat("forged_anchor_iron", color=(0.27, 0.28, 0.30), metallic=0.84, roughness=0.36)
+def m_web(g)     = g | mat("hull_oxide_red",     color=(0.40, 0.20, 0.15), metallic=0.45, roughness=0.68)
+def m_iron(g)    = g | mat("kure_naval_grey",    color=(0.20, 0.23, 0.26), metallic=0.80, roughness=0.42)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.66, 0.54, 0.28), metallic=0.72, roughness=0.38)
+
+# 1. Grounded stub track bed & sleepers (z=0.0)
+_ballast = box(2.26, 3.60, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.03, segs=1) | m_ballast()
+_sleepers = [
+    box(2.02, 0.24, 0.14, at=(0.0, -1.40 + i * 0.56, 0.11)) | bevel("all", 0.015, segs=1) | m_wood_dk()
+    for i in range(6)
+]
+_r_feet = [box(0.14, 3.45, 0.025, at=(sx * 0.54, 0.0, 0.192)) | m_iron() for sx in [-1, 1]]
+_r_webs = [box(0.036, 3.45, 0.085, at=(sx * 0.54, 0.0, 0.245)) | m_web() for sx in [-1, 1]]
+_r_heads = [box(0.075, 3.45, 0.042, at=(sx * 0.54, 0.0, 0.305)) | bevel("all", 0.006, segs=1) | m_rail() for sx in [-1, 1]]
+_plates = [
+    box(0.22, 0.18, 0.018, at=(sx * 0.54, -1.40 + i * 0.56, 0.186)) | m_iron()
+    for sx in [-1, 1] for i in range(6)
+]
+
+stub_track = (
+    _ballast | add(_sleepers)
+    | add(_r_feet) | add(_r_webs) | add(_r_heads)
+    | add(_plates)
+    | align_z0()
+)
+
+# 2. Heavy timber A-frame structure bolted directly onto rails
+_sills = [
+    box(0.26, 2.25, 0.22, at=(sx * 0.54, -0.30, 0.42)) | bevel("all", 0.02, segs=1) | m_wood_dk()
+    for sx in [-1, 1]
+]
+# Front heavy upright posts (slightly raked forward)
+_posts = [
+    box(0.26, 0.26, 1.06) | rot(8, 0, 0) | move(sx * 0.54, 0.54, 0.84) | bevel("all", 0.02, segs=1) | m_wood()
+    for sx in [-1, 1]
+]
+# Angled rear compression struts
+_struts = [
+    box(0.24, 0.24, 1.62) | rot(-52, 0, 0) | move(sx * 0.54, -0.42, 0.82) | bevel("all", 0.02, segs=1) | m_wood()
+    for sx in [-1, 1]
+]
+# Stacked heavy horizontal impact buffer beams facing +Y
+_beam_lo = box(2.14, 0.26, 0.24, at=(0.0, 0.68, 0.96)) | bevel("all", 0.022, segs=1) | m_wood()
+_beam_hi = box(2.14, 0.26, 0.24, at=(0.0, 0.72, 1.23)) | bevel("all", 0.022, segs=1) | m_wood()
+# Rear transverse stiffening timber beam
+_tie_beam = box(1.52, 0.20, 0.20, at=(0.0, -0.30, 0.70)) | bevel("all", 0.015, segs=1) | m_wood_dk()
+
+timber_frame = (
+    add(_sills) | add(_posts) | add(_struts)
+    | add(_beam_lo) | add(_beam_hi) | add(_tie_beam)
+)
+
+# 3. Heavy bolted iron straps, corner brackets, end caps & hex bolts
+_rail_clamps = [
+    box(0.32, 0.34, 0.16, at=(sx * 0.54, oy, 0.36)) | bevel("all", 0.01, segs=1) | m_iron()
+    for sx in [-1, 1] for oy in [-1.15, 0.54]
+]
+_straps_front = [
+    box(0.29, 0.04, 0.62, at=(sx * 0.54, 0.84, 1.10)) | m_iron()
+    for sx in [-1, 1]
+]
+_straps_rear = [
+    box(0.29, 0.04, 0.62, at=(sx * 0.54, 0.41, 1.10)) | m_iron()
+    for sx in [-1, 1]
+]
+_end_caps = [
+    box(0.035, 0.29, 0.56, at=(sx * 1.07, 0.70, 1.10)) | m_iron()
+    for sx in [-1, 1]
+]
+_gussets = [
+    box(0.05, 0.42, 0.34, at=(sx * 0.68, 0.26, 0.62)) | m_web()
+    for sx in [-1, 1]
+]
+# Protruding hex bolt heads along front impact straps & beam ends
+_bolts_f = [
+    cyl(0.030, 0.055, segs=6) | rot(90, 0, 0) | move(sx * 0.54, 0.87, bz) | m_iron()
+    for sx in [-1, 1] for bz in [0.90, 1.02, 1.17, 1.29]
+]
+_washers_f = [
+    cyl(0.048, 0.022, segs=12) | rot(90, 0, 0) | move(sx * 0.54, 0.858, bz) | m_web()
+    for sx in [-1, 1] for bz in [0.90, 1.02, 1.17, 1.29]
+]
+_bolts_side = [
+    cyl(0.026, 0.05, segs=6) | rot(0, 90, 0) | move(sx * 1.10, 0.70, bz) | m_brass()
+    for sx in [-1, 1] for bz in [0.96, 1.23]
+]
+_bolts_sill = [
+    cyl(0.028, 0.06, segs=6, at=(sx * 0.54, oy, 0.55)) | m_iron()
+    for sx in [-1, 1] for oy in [-1.10, -0.50, 0.10, 0.54]
+]
+
+iron_hardware = (
+    add(_rail_clamps) | add(_straps_front) | add(_straps_rear)
+    | add(_end_caps) | add(_gussets)
+    | add(_bolts_f) | add(_washers_f) | add(_bolts_side) | add(_bolts_sill)
+)

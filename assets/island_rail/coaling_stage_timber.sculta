@@ -1,0 +1,135 @@
+# ==============================================================================
+# Timber Locomotive Coaling Stage (coaling_stage_timber)
+# ~6.8m (X) x 4.4m (Y) x 6.55m (Z) | Z-up, +Y track-side chute, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.00, roughness=0.84)
+def m_deck(g)   = g | mat("teak_deck_wood",     color=(0.48, 0.35, 0.21), metallic=0.00, roughness=0.78)
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.54, 0.51), metallic=0.00, roughness=0.90)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.80, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.46)
+def m_coal(g)   = g | mat("boot_topping_dark",  color=(0.10, 0.10, 0.11), metallic=0.05, roughness=0.94)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.44, 0.18, 0.13), metallic=0.22, roughness=0.72)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.65, 0.15), metallic=0.14, roughness=0.50)
+
+# 1. Grounded concrete pier footing pads (z=0.0) under 3x2 main timber trestle bents
+_pads = [
+    box(0.62, 0.62, 0.22, at=(x, y, 0.11)) | bevel("all", 0.02, segs=1) | m_conc()
+    for x in [-1.95, 0.0, 1.95] for y in [-1.35, 1.35]
+]
+
+# 2. Heavy timber trestle posts, cap beams, stringers & X-bracing
+_posts = [
+    box(0.28, 0.28, 3.05, at=(x, y, 1.72)) | bevel("all", 0.015, segs=1) | m_wood()
+    for x in [-1.95, 0.0, 1.95] for y in [-1.35, 1.35]
+]
+_caps = [
+    box(4.50, 0.28, 0.22, at=(0.0, y, 3.16)) | m_wood()
+    for y in [-1.35, 1.35]
+]
+_stringers = [
+    box(0.22, 3.30, 0.20, at=(x, 0.0, 3.20)) | m_wood()
+    for x in [-1.95, -0.98, 0.0, 0.98, 1.95]
+]
+# Diagonal timber sway braces
+_braces = [
+    box(2.70, 0.10, 0.12) | rot(0, 48, 0) | move(x, sy * 1.38, 1.65) | m_wood()
+    for x in [-0.98, 0.98] for sy in [-1, 1]
+] + [
+    box(2.70, 0.10, 0.12) | rot(0, -48, 0) | move(x, sy * 1.38, 1.65) | m_wood()
+    for x in [-0.98, 0.98] for sy in [-1, 1]
+]
+# Iron bolt gusset collars on outer posts
+_gussets = [
+    box(0.34, 0.34, 0.12, at=(x, y, 3.06)) | m_iron()
+    for x in [-1.95, 1.95] for y in [-1.35, 1.35]
+]
+
+# 3. Elevated working stage deck (z=3.32) with perimeter safety handrails
+_deck = box(4.64, 3.44, 0.12, at=(0.0, 0.0, 3.34)) | bevel("all", 0.015, segs=1) | m_deck()
+_rail_posts = [
+    box(0.10, 0.10, 0.94, at=(x, y, 3.85)) | m_wood()
+    for x in [-2.18, 0.0, 2.18] for y in [-1.60, 1.60]
+]
+_rail_back = (
+    box(4.48, 0.10, 0.08, at=(0.0, -1.60, 4.28)) | m_wood()
+    | add(box(4.48, 0.08, 0.07, at=(0.0, -1.60, 3.86)) | m_wood())
+)
+_rail_front = (
+    box(4.48, 0.10, 0.08, at=(0.0, 1.60, 4.28)) | m_yellow()
+)
+_rail_left = (
+    box(0.10, 3.30, 0.08, at=(-2.18, 0.0, 4.28)) | m_wood()
+    | add(box(0.08, 3.30, 0.07, at=(-2.18, 0.0, 3.86)) | m_wood())
+)
+
+# 4. Upper elevated timber-and-steel coal bunker bin & dark coal mound
+_bin_body = box(3.30, 2.25, 2.05, at=(0.0, -0.10, 4.44)) | bevel("all", 0.02, segs=1) | m_wood()
+_bin_ribs_x = [
+    box(0.12, 2.38, 2.10, at=(x, -0.10, 4.44)) | m_steel()
+    for x in [-1.52, -0.52, 0.52, 1.52]
+]
+_bin_bands_z = [
+    box(3.44, 2.40, 0.10, at=(0.0, -0.10, z)) | m_iron()
+    for z in [3.62, 4.44, 5.28]
+]
+# Heaped dark coal pile visible inside top of bunker
+_coal_heap = (
+    cone(1.38, 0.42, 0.62, segs=8, z0=5.34, at=(0.0, -0.10, 0.0)) | m_coal()
+    | add(box(2.96, 1.92, 0.24, at=(0.0, -0.10, 5.38)) | m_coal())
+)
+# Pitched open shelter canopy roof over coal bin
+_roof_posts = [
+    box(0.14, 0.14, 1.00, at=(sx * 1.56, sy * 1.02 - 0.10, 5.88)) | m_wood()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_roof_f = box(3.90, 1.65, 0.10) | rot(18, 0, 0) | move(0.0, 0.62, 6.24) | bevel("all", 0.012, segs=1) | m_rust()
+_roof_b = box(3.90, 1.65, 0.10) | rot(-18, 0, 0) | move(0.0, -0.82, 6.24) | bevel("all", 0.012, segs=1) | m_rust()
+
+# 5. Track-side (+Y) steel coal discharge chute & lever rigging
+_chute_throat = box(1.16, 0.56, 0.92, at=(0.0, 1.18, 4.02)) | bevel("all", 0.015, segs=1) | m_steel()
+_chute_trough = box(1.04, 1.56, 0.18) | rot(26, 0, 0) | move(0.0, 1.88, 3.60) | bevel("all", 0.012, segs=1) | m_steel()
+_chute_walls = [
+    box(0.08, 1.56, 0.44) | rot(26, 0, 0) | move(sx * 0.50, 1.88, 3.82) | m_iron()
+    for sx in [-1, 1]
+]
+_chute_lip = box(1.12, 0.22, 0.12, at=(0.0, 2.52, 3.24)) | m_yellow()
+_chain_l = tube([(-0.50, 1.12, 4.98), (-0.50, 2.38, 3.50)], r=0.022, segs=8) | m_iron()
+_chain_r = tube([( 0.50, 1.12, 4.98), ( 0.50, 2.38, 3.50)], r=0.022, segs=8) | m_iron()
+
+# 6. Timber staircase on +X side descending from stage deck (z=3.34) to z=0.0
+_stair_stringers = [
+    box(4.65, 0.10, 0.20) | rot(0, 46, 0) | move(3.84, sy * 0.52, 1.66) | m_wood()
+    for sy in [-1, 1]
+]
+_stair_treads = [
+    box(0.32, 0.98, 0.07, at=(2.32 + i * 0.29, 0.0, 3.12 - i * 0.28)) | bevel("all", 0.008, segs=1) | m_deck()
+    for i in range(11)
+]
+_stair_foot_pad = box(0.70, 1.30, 0.12, at=(5.40, 0.0, 0.06)) | m_conc()
+_stair_rail_l = tube([(2.22, -0.52, 4.24), (5.42, -0.52, 0.94)], r=0.028, segs=8) | m_yellow()
+_stair_rail_r = tube([(2.22,  0.52, 4.24), (5.42,  0.52, 0.94)], r=0.028, segs=8) | m_yellow()
+_stair_posts = [
+    box(0.08, 0.08, 0.92, at=(5.40, sy * 0.52, 0.54)) | m_wood()
+    for sy in [-1, 1]
+] + [
+    box(0.08, 0.08, 0.92, at=(3.82, sy * 0.52, 2.16)) | m_wood()
+    for sy in [-1, 1]
+]
+
+coaling_stage_timber = (
+    _pads | add(_posts) | add(_caps) | add(_stringers) | add(_braces) | add(_gussets)
+    | add(_deck) | add(_rail_posts) | add(_rail_back) | add(_rail_front) | add(_rail_left)
+    | add(_bin_body) | add(_bin_ribs_x) | add(_bin_bands_z) | add(_coal_heap)
+    | add(_roof_posts) | add(_roof_f) | add(_roof_b)
+    | add(_chute_throat) | add(_chute_trough) | add(_chute_walls) | add(_chute_lip)
+    | add(_chain_l) | add(_chain_r)
+    | add(_stair_stringers) | add(_stair_treads) | add(_stair_foot_pad)
+    | add(_stair_rail_l) | add(_stair_rail_r) | add(_stair_posts)
+    | align_z0()
+)
+
+assert grounded(coaling_stage_timber, z=0.0), "coaling_stage_timber must rest at z=0.0"

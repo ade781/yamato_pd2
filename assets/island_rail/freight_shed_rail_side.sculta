@@ -1,0 +1,144 @@
+# ==============================================================================
+# Rail-Side Freight Shed with Canopy & Sliding Door (freight_shed_rail_side)
+# ~10.2m (X) x 6.8m (Y) x 5.75m (Z) | Z-up, +Y track side, grounded z=0.0
+# Animated node: door_hinge (sliding cargo door on +Y facade)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.54, 0.51), metallic=0.00, roughness=0.90)
+def m_conc_d(g) = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.38), metallic=0.04, roughness=0.92)
+def m_wall(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.38, 0.40), metallic=0.62, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.80, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.46)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.00, roughness=0.82)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.44, 0.18, 0.13), metallic=0.22, roughness=0.70)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.12, 0.16), metallic=0.12, roughness=0.16)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.65, 0.15), metallic=0.14, roughness=0.50)
+
+# 1. Raised concrete loading plinth & front track-side dock (z=0.0 to 0.90)
+_plinth = box(9.40, 5.80, 0.90, at=(0.0, 0.0, 0.45)) | bevel("all", 0.025, segs=1) | m_conc_d()
+_dock_edge = box(9.36, 0.16, 0.06, at=(0.0, 2.82, 0.91)) | m_yellow()
+_rub_rail = box(9.20, 0.14, 0.18, at=(0.0, 2.94, 0.72)) | m_wood()
+# Side access concrete steps on +X and -X ends
+_steps = [
+    box(0.88 - i * 0.22, 1.50, 0.22, at=(sx * (4.70 + (0.88 - i * 0.22) * 0.5), 2.00, 0.11 + i * 0.22))
+    | bevel("all", 0.01, segs=1) | m_conc()
+    for sx in [-1, 1] for i in range(4)
+]
+
+# 2. Main shed walls with concrete lower wainscot and vertical pilasters
+_wainscot = box(8.80, 4.30, 0.85, at=(0.0, -0.55, 1.32)) | bevel("all", 0.02, segs=1) | m_conc()
+_walls = box(8.72, 4.22, 2.65, at=(0.0, -0.55, 3.04)) | bevel("all", 0.02, segs=1) | m_wall()
+_pilasters = [
+    box(0.22, 4.36, 3.45, at=(x, -0.55, 2.62)) | m_steel()
+    for x in [-4.32, -2.16, 2.16, 4.32]
+]
+# Timber belt molding band at mid height
+_belt = box(8.88, 4.38, 0.12, at=(0.0, -0.55, 2.65)) | m_wood()
+# Recessed dark doorway backing frame on +Y face (for sliding door_hinge)
+_door_frame = box(2.56, 0.18, 2.68, at=(0.0, 1.56, 2.24)) | m_iron()
+_door_recess = box(2.24, 0.14, 2.48, at=(0.0, 1.54, 2.14)) | m_iron()
+
+# 3. Overhead sliding door steel rail track & bumper stops
+_track_beam = box(5.20, 0.14, 0.12, at=(1.05, 1.68, 3.68)) | m_steel()
+_track_brackets = [
+    box(0.10, 0.22, 0.16, at=(x, 1.62, 3.68)) | m_iron()
+    for x in [-1.35, -0.15, 1.05, 2.25, 3.45]
+]
+
+# 4. Industrial steel-framed clerestory windows on sides and front flanking door
+_front_wins = [
+    (
+        box(1.30, 0.14, 0.92, at=(sx * 3.18, 1.58, 2.96)) | m_steel()
+        | add(box(1.12, 0.16, 0.74, at=(sx * 3.18, 1.58, 2.96)) | m_glass())
+        | add(box(0.05, 0.18, 0.76, at=(sx * 3.18, 1.58, 2.96)) | m_steel())
+        | add(box(1.14, 0.18, 0.05, at=(sx * 3.18, 1.58, 2.96)) | m_steel())
+    )
+    for sx in [-1, 1]
+]
+_side_wins = [
+    (
+        box(0.14, 1.24, 0.88, at=(sx * 4.38, -0.55, 2.96)) | m_steel()
+        | add(box(0.16, 1.06, 0.70, at=(sx * 4.38, -0.55, 2.96)) | m_glass())
+        | add(box(0.18, 0.05, 0.72, at=(sx * 4.38, -0.55, 2.96)) | m_steel())
+    )
+    for sx in [-1, 1]
+]
+
+# 5. Pitched gable roof with standing seam ribs & louvered ridge vent monitor
+_roof_front = box(9.50, 2.86, 0.16) | rot(18, 0, 0) | move(0.0, 0.78, 4.74) | bevel("all", 0.015, segs=1) | m_rust()
+_roof_back = box(9.50, 2.86, 0.16) | rot(-18, 0, 0) | move(0.0, -1.88, 4.74) | bevel("all", 0.015, segs=1) | m_rust()
+_gable_fill = box(8.72, 2.40, 0.76, at=(0.0, -0.55, 4.52)) | m_wall()
+_ridge_cap = box(9.62, 0.34, 0.14, at=(0.0, -0.55, 5.20)) | m_steel()
+_ribs_f = [
+    box(0.08, 2.88, 0.06) | rot(18, 0, 0) | move(x, 0.78, 4.82) | m_iron()
+    for x in [-4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2]
+]
+_ribs_b = [
+    box(0.08, 2.88, 0.06) | rot(-18, 0, 0) | move(x, -1.88, 4.82) | m_iron()
+    for x in [-4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2]
+]
+# Roof ridge vent monitor
+_vent_base = box(3.20, 0.90, 0.42, at=(0.0, -0.55, 5.34)) | m_steel()
+_vent_cap = box(3.48, 1.18, 0.10, at=(0.0, -0.55, 5.60)) | bevel("all", 0.012, segs=1) | m_rust()
+
+# 6. Cantilevered track-side loading canopy (+Y) with angled steel knee braces
+_canopy = box(9.50, 2.05, 0.12) | rot(12, 0, 0) | move(0.0, 2.66, 3.84) | bevel("all", 0.012, segs=1) | m_rust()
+_canopy_fascia = box(9.56, 0.10, 0.18, at=(0.0, 3.64, 3.64)) | m_steel()
+_knee_braces = [
+    (
+        box(0.10, 1.48, 0.12) | rot(38, 0, 0) | move(x, 2.26, 3.28) | m_steel()
+        | add(box(0.12, 0.14, 0.72, at=(x, 1.62, 3.12)) | m_iron())
+    )
+    for x in [-4.15, -2.16, 2.16, 4.15]
+]
+
+# 7. Gooseneck lamp above doorway & platform safety bollards
+_lamp_arm = tube([(0.0, 1.62, 3.82), (0.0, 2.04, 3.92), (0.0, 2.12, 3.74)], r=0.025, segs=8) | m_iron()
+_lamp_shade = cone(0.18, 0.06, 0.14, segs=12, z0=3.60, at=(0.0, 2.12, 0.0)) | m_steel()
+_bollards = [
+    cyl(0.07, 0.56, segs=10, z0=0.90, at=(sx * 4.25, 2.58, 0.0)) | m_yellow()
+    for sx in [-1, 1]
+]
+
+freight_shed_body = (
+    _plinth | add(_dock_edge) | add(_rub_rail) | add(_steps)
+    | add(_wainscot) | add(_walls) | add(_pilasters) | add(_belt)
+    | add(_door_frame) | add(_door_recess) | add(_track_beam) | add(_track_brackets)
+    | add(_front_wins) | add(_side_wins)
+    | add(_roof_front) | add(_roof_back) | add(_gable_fill) | add(_ridge_cap)
+    | add(_ribs_f) | add(_ribs_b) | add(_vent_base) | add(_vent_cap)
+    | add(_canopy) | add(_canopy_fascia) | add(_knee_braces)
+    | add(_lamp_arm) | add(_lamp_shade) | add(_bollards)
+    | align_z0()
+)
+
+# 8. Separate animated node: door_hinge (sliding freight bay door)
+_door_panel = box(2.38, 0.12, 2.54, at=(0.0, 1.68, 2.18)) | bevel("all", 0.015, segs=1) | m_wood()
+_door_trim_h = [
+    box(2.38, 0.16, 0.14, at=(0.0, 1.68, z)) | m_steel()
+    for z in [1.02, 2.18, 3.36]
+]
+_door_trim_v = [
+    box(0.14, 0.16, 2.54, at=(sx * 1.12, 1.68, 2.18)) | m_steel()
+    for sx in [-1, 1]
+]
+_door_brace = box(2.90, 0.15, 0.12) | rot(0, 44, 0) | move(0.0, 1.69, 2.18) | m_wood()
+# Roller hangers linking door top to track beam
+_hangers = [
+    (
+        box(0.12, 0.08, 0.34, at=(sx * 0.84, 1.74, 3.56)) | m_iron()
+        | add(cyl(0.08, 0.06, segs=12, z0=-0.03) | rot(90, 0, 0) | move(sx * 0.84, 1.70, 3.70) | m_steel())
+    )
+    for sx in [-1, 1]
+]
+_handle = box(0.08, 0.10, 0.42, at=(-0.92, 1.78, 1.98)) | m_yellow()
+
+door_hinge = (
+    _door_panel | add(_door_trim_h) | add(_door_trim_v)
+    | add(_door_brace) | add(_hangers) | add(_handle)
+)
+
+assert grounded(freight_shed_body, z=0.0), "freight_shed_body must rest at z=0.0"

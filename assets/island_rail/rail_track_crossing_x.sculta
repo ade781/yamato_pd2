@@ -1,0 +1,93 @@
+# ==============================================================================
+# Diamond X Railway Crossing (rail_track_crossing_x)
+# ~4.6m wide x 5.2m long x 0.34m tall | Z-up, +Y forward, grounded z=0.0
+# Two straight tracks (1.08m gauge) crossing at +-32 deg with central diamond
+# frog plate, check/guard rails, and interlocking sleepers.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_ballast(g) = g | mat("concrete_grey",      color=(0.46, 0.44, 0.40), metallic=0.02, roughness=0.96)
+def m_wood(g)    = g | mat("teak_deck_wood",     color=(0.30, 0.21, 0.14), metallic=0.04, roughness=0.88)
+def m_wood_dk(g) = g | mat("wood_timber",        color=(0.22, 0.16, 0.11), metallic=0.04, roughness=0.90)
+def m_rail(g)    = g | mat("forged_anchor_iron", color=(0.28, 0.29, 0.31), metallic=0.84, roughness=0.34)
+def m_web(g)     = g | mat("hull_oxide_red",     color=(0.38, 0.19, 0.15), metallic=0.45, roughness=0.70)
+def m_iron(g)    = g | mat("kure_naval_grey",    color=(0.21, 0.24, 0.27), metallic=0.78, roughness=0.42)
+
+# 1. Intersecting low gravel ballast pads + timber sleepers (grounded z=0.0)
+_bal_a = box(2.35, 5.20, 0.08) | rot(0, 0, 32) | move(0.0, 0.0, 0.04) | bevel("all", 0.03, segs=1) | m_ballast()
+_bal_b = box(2.35, 5.20, 0.08) | rot(0, 0, -32) | move(0.0, 0.0, 0.04) | bevel("all", 0.03, segs=1) | m_ballast()
+
+# Central diamond sleeper foundation (wide horizontal timber beams)
+_sl_ctr = [
+    box(2.85, 0.24, 0.14, at=(0.0, -0.84 + i * 0.56, 0.11)) | bevel("all", 0.015, segs=1) | m_wood_dk()
+    for i in range(4)
+]
+
+# Outer sleepers along Track A (+32 deg)
+_sl_a1 = [
+    box(1.96, 0.22, 0.14) | rot(0, 0, 32) | move(d * (-0.53), d * 0.848, 0.11) | bevel("all", 0.015, segs=1) | m_wood()
+    for d in [-2.25, -1.72, 1.72, 2.25]
+]
+# Outer sleepers along Track B (-32 deg)
+_sl_b1 = [
+    box(1.96, 0.22, 0.14) | rot(0, 0, -32) | move(d * 0.53, d * 0.848, 0.11) | bevel("all", 0.015, segs=1) | m_wood()
+    for d in [-2.25, -1.72, 1.72, 2.25]
+]
+
+crossing_bed = (
+    _bal_a | add(_bal_b)
+    | add(_sl_ctr) | add(_sl_a1) | add(_sl_b1)
+    | align_z0()
+)
+
+# 2. Track A rails (+32 deg, 5.2m long, gauge 1.08m)
+_ra_f = [box(0.14, 5.20, 0.025) | move(sx * 0.54, 0.0, 0.192) | rot(0, 0, 32) | m_iron() for sx in [-1, 1]]
+_ra_w = [box(0.036, 5.20, 0.085) | move(sx * 0.54, 0.0, 0.245) | rot(0, 0, 32) | m_web() for sx in [-1, 1]]
+_ra_h = [box(0.075, 5.20, 0.042) | move(sx * 0.54, 0.0, 0.305) | bevel("all", 0.006, segs=1) | rot(0, 0, 32) | m_rail() for sx in [-1, 1]]
+
+# Track B rails (-32 deg, 5.2m long, gauge 1.08m)
+_rb_f = [box(0.14, 5.20, 0.025) | move(sx * 0.54, 0.0, 0.192) | rot(0, 0, -32) | m_iron() for sx in [-1, 1]]
+_rb_w = [box(0.036, 5.20, 0.085) | move(sx * 0.54, 0.0, 0.245) | rot(0, 0, -32) | m_web() for sx in [-1, 1]]
+_rb_h = [box(0.075, 5.20, 0.042) | move(sx * 0.54, 0.0, 0.305) | bevel("all", 0.006, segs=1) | rot(0, 0, -32) | m_rail() for sx in [-1, 1]]
+
+# Tie plates on outer sleepers
+_pl_a = [
+    box(0.22, 0.16, 0.018) | move(sx * 0.54, d, 0.186) | rot(0, 0, 32) | m_iron()
+    for sx in [-1, 1] for d in [-2.25, -1.72, 1.72, 2.25]
+]
+_pl_b = [
+    box(0.22, 0.16, 0.018) | move(sx * 0.54, d, 0.186) | rot(0, 0, -32) | m_iron()
+    for sx in [-1, 1] for d in [-2.25, -1.72, 1.72, 2.25]
+]
+
+# 3. Four heavy steel corner frog castings + inner check/guard rails
+_frog_ns = [
+    box(0.30, 0.38, 0.032, at=(0.0, sy * 1.02, 0.196)) | bevel("all", 0.006, segs=1) | m_iron()
+    for sy in [-1, 1]
+]
+_frog_ew = [
+    box(0.38, 0.30, 0.032, at=(sx * 0.64, 0.0, 0.196)) | bevel("all", 0.006, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+_bolts_ns = [
+    cyl(0.02, 0.035, segs=6, at=(bx * 0.10, sy * 1.02 + by * 0.12, 0.22)) | m_web()
+    for sy in [-1, 1] for bx in [-1, 1] for by in [-1, 1]
+]
+_guard_a = [
+    box(0.048, 2.35, 0.095) | move(sx * 0.43, 0.0, 0.25) | bevel("all", 0.005, segs=1) | rot(0, 0, 32) | m_rail()
+    for sx in [-1, 1]
+]
+_guard_b = [
+    box(0.048, 2.35, 0.095) | move(sx * 0.43, 0.0, 0.25) | bevel("all", 0.005, segs=1) | rot(0, 0, -32) | m_rail()
+    for sx in [-1, 1]
+]
+
+crossing_rails = (
+    add(_ra_f) | add(_ra_w) | add(_ra_h)
+    | add(_rb_f) | add(_rb_w) | add(_rb_h)
+    | add(_pl_a) | add(_pl_b)
+    | add(_frog_ns) | add(_frog_ew) | add(_bolts_ns)
+    | add(_guard_a) | add(_guard_b)
+)

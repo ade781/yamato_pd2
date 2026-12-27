@@ -281,7 +281,7 @@
 ---
 
 ## Fase 22 — Railway, Narrow-Gauge & Logistics Yard *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `IN_PROGRESS (2026-12-27T17:22Z)`
 - **Folder:** `assets/island_rail/`
 - **Node Animasi Wajib:** `wheel_fl/fr/rl/rr`, `gate_hinge`, `door_hinge`, `boom_pivot`, `crane_boom`, `yaw_pivot`.
 - **Aset (10 grup × 5):**
@@ -347,4 +347,4 @@
 | `2026-12-27T16:21Z` | Fase 18 | `50/50 OK` | 50 aset pangkalan kapal selam & peperangan bawah laut `assets/props/sub_base/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `3159b4a` |
 | `2026-12-27T16:37Z` | Fase 19 | `50/50 OK` | 50 aset arsitektur pangkalan AL Jepang & kompleks komando `assets/island_architecture/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `2e3c914` |
 | `2026-12-27T16:57Z` | Fase 20 | `50/50 OK` | 50 aset komunikasi, stasiun radar, mercusuar & cuaca `assets/island_comms/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `1dc0fc9` |
-| `2026-12-27T17:19Z` | Fase 21 | `50/50 OK` | 50 aset depot bahan bakar, pipa & kilang industri `assets/island_fuel/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-21` |
+| `2026-12-27T17:19Z` | Fase 21 | `50/50 OK` | 50 aset depot bahan bakar, pipa & kilang industri `assets/island_fuel/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `7fc4571` |

@@ -1,0 +1,103 @@
+# ==============================================================================
+# Concrete Rail-Side Loading Platform (loading_platform_concrete)
+# ~9.6m (X) x 3.6m (Y) x 1.55m (Z) | Z-up, +Y track side, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.54, 0.51), metallic=0.00, roughness=0.90)
+def m_conc_d(g) = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.38), metallic=0.04, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.80, roughness=0.40)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.46)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.36, 0.25, 0.16), metallic=0.00, roughness=0.82)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.65, 0.15), metallic=0.14, roughness=0.50)
+
+# 1. Foundation footing slab & main poured concrete platform body (deck z=1.02)
+_footing = box(9.60, 3.40, 0.18, at=(0.0, 0.0, 0.09)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_core = box(7.40, 3.10, 0.84, at=(0.0, -0.05, 0.54)) | bevel("all", 0.02, segs=1) | m_conc()
+_deck_top = box(7.60, 3.30, 0.14, at=(0.0, 0.0, 0.99)) | bevel("all", 0.02, segs=1) | m_conc_d()
+
+# 2. Recessed wall buttresses on track (+Y) and yard (-Y) faces
+_buttresses = [
+    box(0.28, 3.24, 0.78, at=(x, -0.04, 0.54)) | m_conc_d()
+    for x in [-3.10, -1.55, 0.0, 1.55, 3.10]
+]
+
+# 3. Track-side coping edge: hazard yellow stripe & heavy timber rub rail
+_yellow_edge = box(7.56, 0.16, 0.05, at=(0.0, 1.56, 1.055)) | m_yellow()
+_rub_rail = box(7.40, 0.14, 0.18, at=(0.0, 1.58, 0.82)) | bevel("all", 0.015, segs=1) | m_wood()
+_rub_brackets = [
+    box(0.10, 0.18, 0.22, at=(x, 1.56, 0.82)) | m_iron()
+    for x in [-3.10, -1.55, 0.0, 1.55, 3.10]
+]
+
+# 4. Rear (-Y) loading curb & drain scuppers
+_rear_curb = box(7.56, 0.18, 0.14, at=(0.0, -1.56, 1.13)) | bevel("all", 0.015, segs=1) | m_conc()
+_wheel_stops = [
+    box(0.95, 0.22, 0.16, at=(x, -1.28, 1.14)) | bevel("all", 0.015, segs=1) | m_yellow()
+    for x in [-1.95, 1.95]
+]
+
+# 5. End concrete staircases (-X and +X) descending cleanly from z=1.02 to z=0.0
+_steps = [
+    box(1.10 - i * 0.22, 1.80, 0.20, at=(sx * (3.70 + (1.10 - i * 0.22) * 0.5), 0.10, 0.10 + i * 0.20))
+    | bevel("all", 0.012, segs=1) | m_conc()
+    for sx in [-1, 1] for i in range(5)
+]
+# Cheek walls flanking stairs
+_cheeks = [
+    box(1.18, 0.16, 0.52, at=(sx * 4.24, sy * 0.94 + 0.10, 0.26)) | m_conc_d()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# 6. Iron handrails along stair edges and rear platform corners
+_rails_posts = [
+    cyl(0.028, 0.88, segs=8, z0=1.04, at=(sx * 3.68, -0.78, 0.0)) | m_steel()
+    for sx in [-1, 1]
+] + [
+    cyl(0.028, 0.88, segs=8, z0=0.46, at=(sx * 4.72, -0.78, 0.0)) | m_steel()
+    for sx in [-1, 1]
+] + [
+    cyl(0.028, 0.88, segs=8, z0=1.04, at=(sx * 3.68, 0.98, 0.0)) | m_steel()
+    for sx in [-1, 1]
+] + [
+    cyl(0.028, 0.88, segs=8, z0=0.46, at=(sx * 4.72, 0.98, 0.0)) | m_steel()
+    for sx in [-1, 1]
+]
+_rails_bars = [
+    tube([(sx * 3.68, y, 1.88), (sx * 4.72, y, 1.30)], r=0.026, segs=8) | m_yellow()
+    for sx in [-1, 1] for y in [-0.78, 0.98]
+] + [
+    tube([(sx * 3.68, y, 1.50), (sx * 4.72, y, 0.92)], r=0.020, segs=8) | m_steel()
+    for sx in [-1, 1] for y in [-0.78, 0.98]
+]
+
+# 7. Cast-iron mooring/cargo bollards & safety bumper posts on deck
+_bollards = [
+    (
+        box(0.32, 0.32, 0.06, at=(x, 1.28, 1.09)) | m_iron()
+        | add(cyl(0.085, 0.34, segs=12, z0=1.12, at=(x, 1.28, 0.0)) | m_iron())
+        | add(cyl(0.115, 0.07, segs=12, z0=1.42, at=(x, 1.28, 0.0)) | m_iron())
+        | add(cyl(0.028, 0.28, segs=8, z0=-0.14) | rot(0, 90, 0) | move(x, 1.28, 1.32) | m_steel())
+    )
+    for x in [-2.85, 0.0, 2.85]
+]
+_bumper_posts = [
+    (
+        cyl(0.065, 0.62, segs=10, z0=1.06, at=(sx * 3.45, -1.32, 0.0)) | m_yellow()
+        | add(cyl(0.075, 0.06, segs=10, z0=1.66, at=(sx * 3.45, -1.32, 0.0)) | m_iron())
+    )
+    for sx in [-1, 1]
+]
+
+loading_platform_concrete = (
+    _footing | add(_core) | add(_deck_top) | add(_buttresses)
+    | add(_yellow_edge) | add(_rub_rail) | add(_rub_brackets)
+    | add(_rear_curb) | add(_wheel_stops)
+    | add(_steps) | add(_cheeks) | add(_rails_posts) | add(_rails_bars)
+    | add(_bollards) | add(_bumper_posts)
+    | align_z0()
+)
+
+assert grounded(loading_platform_concrete, z=0.0), "loading_platform_concrete must rest at z=0.0"

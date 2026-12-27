@@ -1,0 +1,109 @@
+# ==============================================================================
+# Narrow-Gauge Manual Pump-Lever Handcar Trolley (rail_handcar_pump_trolley)
+# ~2.22m L x 1.38m W x ~1.62m H | Z-up, +Y forward, z=0.0
+# Separate animated parts:
+#   - `wheel_fl` pivoted at (-0.42,  0.66, 0.20)
+#   - `wheel_fr` pivoted at ( 0.42,  0.66, 0.20)
+#   - `wheel_rl` pivoted at (-0.42, -0.66, 0.20)
+#   - `wheel_rr` pivoted at ( 0.42, -0.66, 0.20)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g) = g | mat("forged_anchor_iron", color=(0.21, 0.22, 0.24), metallic=0.80, roughness=0.40)
+def m_rust(g)  = g | mat("rail_oxide",         color=(0.35, 0.21, 0.14), metallic=0.58, roughness=0.62)
+def m_dark(g)  = g | mat("chassis_dark",       color=(0.14, 0.15, 0.16), metallic=0.72, roughness=0.48)
+def m_wood(g)  = g | mat("wood_timber",        color=(0.50, 0.37, 0.22), metallic=0.02, roughness=0.84)
+def m_grip(g)  = g | mat("teak_deck_wood",     color=(0.60, 0.43, 0.24), metallic=0.02, roughness=0.78)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.57, 0.22), metallic=0.85, roughness=0.30)
+
+# 1. Four compact narrow-gauge handcar wheels (flange bottom grounded at z=0.0)
+def _rail_wheel(sx, wy) = (
+    cyl(0.175, 0.09, segs=22, axis=x, at=(sx * 0.42, wy, 0.20)) | m_steel()
+    | add(cyl(0.20, 0.028, segs=24, axis=x, at=(sx * 0.375, wy, 0.20)) | m_steel())
+    | add(cyl(0.072, 0.12, segs=12, axis=x, at=(sx * 0.42, wy, 0.20)) | m_dark())
+    | pivot((sx * 0.42, wy, 0.20))
+)
+wheel_fl = _rail_wheel(-1,  0.66)
+wheel_fr = _rail_wheel( 1,  0.66)
+wheel_rl = _rail_wheel(-1, -0.66)
+wheel_rr = _rail_wheel( 1, -0.66)
+
+# 2. Steel underframe, axles, bearing blocks & central drive gear
+_axles = [cyl(0.042, 1.06, segs=12, axis=x, at=(0.0, y, 0.20)) for y in [-0.66, 0.66]]
+_bearings = [
+    box(0.12, 0.16, 0.18, at=(sx * 0.52, y, 0.27)) | bevel("all", 0.012, segs=1)
+    for sx in [-1, 1] for y in [-0.66, 0.66]
+]
+_drive_gear = cyl(0.16, 0.06, segs=16, axis=x, at=(0.0, -0.18, 0.30)) | m_rust()
+_pinion = cyl(0.09, 0.07, segs=12, axis=x, at=(0.0, -0.36, 0.22)) | m_brass()
+_frame = (
+    box(0.08, 2.04, 0.11, at=(-0.56, 0.0, 0.39))
+    | add(box(0.08, 2.04, 0.11, at=( 0.56, 0.0, 0.39)))
+    | add(box(1.24, 0.09, 0.12, at=(0.0,  1.02, 0.39)))
+    | add(box(1.24, 0.09, 0.12, at=(0.0, -1.02, 0.39)))
+    | add(box(1.12, 0.08, 0.10, at=(0.0,  0.0,  0.39)))
+    | m_dark()
+)
+chassis = _frame | add(_axles | m_dark()) | add(_bearings | m_dark()) | add(_drive_gear) | add(_pinion)
+
+# 3. Timber plank deck & end bumper grab handles
+_planks = [
+    box(0.125, 1.98, 0.06, at=(-0.51 + k * 0.136, 0.0, 0.47)) | bevel("all", 0.008, segs=1)
+    for k in range(8)
+]
+_end_bumpers = [
+    cyl(0.025, 0.62, segs=10, axis=x, at=(0.0, sy * 1.10, 0.40))
+    for sy in [-1, 1]
+]
+_bumper_brackets = [
+    box(0.04, 0.10, 0.05, at=(sx * 0.26, sy * 1.06, 0.40))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Small side toolbox resting on deck
+_toolbox = box(0.28, 0.54, 0.20, at=(0.42, 0.42, 0.60)) | bevel("all", 0.012, segs=1) | m_rust()
+_tool_lid = box(0.30, 0.56, 0.04, at=(0.42, 0.42, 0.71)) | bevel("all", 0.008, segs=1) | m_dark()
+deck = (_planks | m_wood()) | add(_end_bumpers | m_steel()) | add(_bumper_brackets | m_dark()) | add(_toolbox) | add(_tool_lid)
+
+# 4. Central cast-iron A-frame pedestal tower
+def _aframe_leg(sx, sy) = (
+    box(0.065, 0.065, 0.74) | rot(sy * 20, 0, 0) | move(sx * 0.14, -sy * 0.13, 0.84)
+)
+_tower_base = (
+    box(0.46, 0.56, 0.07, at=(0.0, 0.0, 0.53)) | bevel("all", 0.01, segs=1)
+    | add(box(0.07, 0.44, 0.07, at=(-0.14, 0.0, 0.76)))
+    | add(box(0.07, 0.44, 0.07, at=( 0.14, 0.0, 0.76)))
+    | add(_aframe_leg(-1,  1)) | add(_aframe_leg(-1, -1))
+    | add(_aframe_leg( 1,  1)) | add(_aframe_leg( 1, -1))
+    | add(box(0.40, 0.14, 0.12, at=(0.0, 0.0, 1.18)) | bevel("all", 0.012, segs=1))
+    | m_dark()
+)
+_pivot_pin = cyl(0.036, 0.46, segs=12, axis=x, at=(0.0, 0.0, 1.18)) | m_brass()
+tower = _tower_base | add(_pivot_pin)
+
+# 5. Seesaw walking-beam pump lever with wooden T-grip handles & crank push-rod
+_beam = (
+    box(0.07, 1.56, 0.09, at=(0.0, 0.0, 0.0)) | bevel("all", 0.01, segs=1) | m_rust()
+    # Cross handle stems at front and rear ends
+    | add(box(0.76, 0.055, 0.055, at=(0.0,  0.76, 0.0)) | m_steel())
+    | add(box(0.76, 0.055, 0.055, at=(0.0, -0.76, 0.0)) | m_steel())
+    # Turned wooden hand-grip sleeves
+    | add(cyl(0.038, 0.30, segs=12, axis=x, at=(-0.28,  0.76, 0.0)) | m_grip())
+    | add(cyl(0.038, 0.30, segs=12, axis=x, at=( 0.28,  0.76, 0.0)) | m_grip())
+    | add(cyl(0.038, 0.30, segs=12, axis=x, at=(-0.28, -0.76, 0.0)) | m_grip())
+    | add(cyl(0.038, 0.30, segs=12, axis=x, at=( 0.28, -0.76, 0.0)) | m_grip())
+    # Center boss collar
+    | add(cyl(0.068, 0.14, segs=14, axis=x, at=(0.0, 0.0, 0.0)) | m_dark())
+    | rot(11, 0, 0)
+    | move(0.0, 0.0, 1.24)
+)
+# Vertical push-rod linking walking beam to under-deck crank gear
+_push_rod = cyl(0.022, 0.86, segs=10, z0=0.34, at=(0.0, -0.22, 0.0)) | m_steel()
+_rod_collar = cyl(0.042, 0.06, segs=10, axis=x, at=(0.0, -0.22, 1.18)) | m_brass()
+pump_mech = _beam | add(_push_rod) | add(_rod_collar)
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must rest at z=0.0"

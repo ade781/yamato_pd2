@@ -1,0 +1,134 @@
+# Small Dockyard Narrow-Gauge Steam Switcher & Tender (0-4-0)
+# Grounded at z=0.0, +Y forward
+# Animation nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+iron_col    = (0.14, 0.15, 0.16)
+boiler_col  = (0.20, 0.22, 0.24)
+red_col     = (0.56, 0.13, 0.11)
+brass_col   = (0.78, 0.62, 0.24)
+coal_col    = (0.07, 0.07, 0.08)
+glass_col   = (0.10, 0.16, 0.20)
+light_col   = (0.94, 0.90, 0.72)
+
+# Driving wheels (animated)
+_wr = 0.40
+_ww = 0.12
+_wx = 0.45
+_wyf = 1.65
+_wyr = 0.35
+
+def make_driver_wheel(cx, cy, side_dir):
+    _flange = cyl(_wr, 0.032, segs=28, axis=x, at=(-side_dir * (_ww * 0.5 - 0.016), 0, 0))
+    _tread = cyl(_wr - 0.03, _ww, segs=28, axis=x)
+    _hub = cyl(0.11, _ww + 0.05, segs=16, axis=x)
+    _cw = box(0.08, 0.32, 0.22, at=(side_dir * 0.02, 0, -0.14))
+    return _flange | add(_tread) | add(_hub) | add(_cw) | move(cx, cy, _wr)
+
+wheel_fl = make_driver_wheel(-_wx, _wyf, -1) | mat("forged_anchor_iron", color=red_col, metallic=0.35, roughness=0.48)
+wheel_fr = make_driver_wheel( _wx, _wyf,  1) | mat("forged_anchor_iron", color=red_col, metallic=0.35, roughness=0.48)
+wheel_rl = make_driver_wheel(-_wx, _wyr, -1) | mat("forged_anchor_iron", color=red_col, metallic=0.35, roughness=0.48)
+wheel_rr = make_driver_wheel( _wx, _wyr,  1) | mat("forged_anchor_iron", color=red_col, metallic=0.35, roughness=0.48)
+
+# Fixed smaller wheels for compact tender
+_twr = 0.28
+def make_tender_wheel(cx, cy, side_dir):
+    _flange = cyl(_twr, 0.028, segs=24, axis=x, at=(-side_dir * 0.046, 0, 0))
+    _tread = cyl(_twr - 0.025, 0.11, segs=24, axis=x)
+    _hub = cyl(0.08, 0.14, segs=14, axis=x)
+    return _flange | add(_tread) | add(_hub) | move(cx, cy, _twr)
+
+_tw_all = (
+    make_tender_wheel(-0.44, -1.62, -1)
+    | add(make_tender_wheel(0.44, -1.62, 1))
+    | add(make_tender_wheel(-0.44, -2.56, -1))
+    | add(make_tender_wheel(0.44, -2.56, 1))
+)
+
+# Coupling rods, steam cylinders, locomotive & tender frames
+_rod_l = box(0.045, 1.46, 0.09, at=(-0.56, 1.00, 0.34))
+_rod_r = box(0.045, 1.46, 0.09, at=( 0.56, 1.00, 0.34))
+_pist_l = cyl(0.04, 0.85, segs=12, axis=y, at=(-0.58, 1.85, 0.44))
+_pist_r = cyl(0.04, 0.85, segs=12, axis=y, at=( 0.58, 1.85, 0.44))
+_cyl_l = cyl(0.20, 0.56, segs=18, axis=y, at=(-0.64, 2.38, 0.48))
+_cyl_r = cyl(0.20, 0.56, segs=18, axis=y, at=( 0.64, 2.38, 0.48))
+
+_loco_frame = box(1.26, 3.88, 0.24, at=(0, 0.92, 0.82))
+_run_l = box(0.32, 3.12, 0.06, at=(-0.72, 1.24, 0.96))
+_run_r = box(0.32, 3.12, 0.06, at=( 0.72, 1.24, 0.96))
+_axle_f = cyl(0.06, 1.06, segs=12, axis=x, at=(0, _wyf, _wr))
+_axle_r = cyl(0.06, 1.06, segs=12, axis=x, at=(0, _wyr, _wr))
+_taxle_1 = cyl(0.05, 1.04, segs=12, axis=x, at=(0, -1.62, _twr))
+_taxle_2 = cyl(0.05, 1.04, segs=12, axis=x, at=(0, -2.56, _twr))
+_tend_frame = box(1.48, 2.04, 0.20, at=(0, -2.10, 0.74))
+_drawbar = box(0.22, 0.56, 0.10, at=(0, -1.04, 0.68))
+_coup_f = box(0.22, 0.26, 0.16, at=(0, 3.06, 0.64))
+_coup_r = box(0.22, 0.26, 0.16, at=(0, -3.26, 0.64))
+_cow_l = box(0.08, 0.40, 0.34, at=(-0.56, 2.94, 0.34)) | rot(x, -18)
+_cow_r = box(0.08, 0.40, 0.34, at=( 0.56, 2.94, 0.34)) | rot(x, -18)
+_cow_bar = box(1.44, 0.08, 0.10, at=(0, 3.02, 0.22))
+chassis = (
+    _tw_all | add(_rod_l) | add(_rod_r) | add(_pist_l) | add(_pist_r)
+    | add(_cyl_l) | add(_cyl_r) | add(_loco_frame) | add(_run_l) | add(_run_r)
+    | add(_axle_f) | add(_axle_r) | add(_taxle_1) | add(_taxle_2)
+    | add(_tend_frame) | add(_drawbar) | add(_coup_f) | add(_coup_r)
+    | add(_cow_l) | add(_cow_r) | add(_cow_bar)
+    | mat("forged_anchor_iron", color=iron_col, metallic=0.64, roughness=0.46)
+)
+
+# Red buffer beams
+_buf_f = box(1.76, 0.16, 0.36, at=(0, 2.88, 0.68)) | bevel("all", 0.02, segs=1)
+_buf_r = box(1.76, 0.16, 0.36, at=(0, -3.12, 0.68)) | bevel("all", 0.02, segs=1)
+buffer_beams = _buf_f | add(_buf_r) | mat("hull_oxide_red", color=red_col, metallic=0.20, roughness=0.52)
+
+# Boiler, smokebox, flared tall smokestack, domes, cab & tender body
+_boiler = cyl(0.56, 2.74, segs=28, axis=y, at=(0, 1.32, 1.54))
+_smokebox = cyl(0.60, 0.72, segs=28, axis=y, at=(0, 2.40, 1.54))
+_sb_door = sphere(0.52, segs=22, rings=12) | scale(1.0, 0.24, 1.0) | move(0, 2.76, 1.54)
+_stack_base = cyl(0.20, 0.22, segs=20, at=(0, 2.38, 2.16))
+_stack_pipe = cone(0.14, 0.19, 0.76, segs=20, at=(0, 2.38, 2.62))
+_stack_flare = cone(0.19, 0.27, 0.18, segs=20, at=(0, 2.38, 3.06))
+_sand_dome = cyl(0.22, 0.38, segs=20, at=(0, 1.66, 2.18)) | add(sphere(0.22, segs=18, rings=10) | scale(1, 1, 0.55) | move(0, 1.66, 2.36))
+_steam_dome = cyl(0.24, 0.44, segs=20, at=(0, 0.88, 2.20)) | add(sphere(0.24, segs=18, rings=10) | scale(1, 1, 0.65) | move(0, 0.88, 2.42))
+_cab = box(1.66, 1.24, 1.72, at=(0, -0.32, 1.78)) | bevel("all", 0.03, segs=1)
+_cab_roof = cyl(0.96, 1.48, segs=24, axis=y) | scale(1.02, 1.0, 0.30) | move(0, -0.32, 2.58)
+_tend_body = box(1.56, 1.94, 0.96, at=(0, -2.10, 1.32)) | bevel("all", 0.03, segs=1)
+_tend_lip = box(1.66, 2.04, 0.08, at=(0, -2.10, 1.82))
+_hl_body = cyl(0.13, 0.22, segs=16, axis=y, at=(0, 2.66, 2.24))
+boiler_and_body = (
+    _boiler | add(_smokebox) | add(_sb_door)
+    | add(_stack_base) | add(_stack_pipe) | add(_stack_flare)
+    | add(_sand_dome) | add(_steam_dome) | add(_cab) | add(_cab_roof)
+    | add(_tend_body) | add(_tend_lip) | add(_hl_body)
+    | mat("armor_belt_grey", color=boiler_col, metallic=0.52, roughness=0.44)
+)
+
+# Brass boiler bands, stack crown ring, whistle & headlamp bezel
+_b1 = cyl(0.575, 0.055, segs=28, axis=y, at=(0, 1.92, 1.54))
+_b2 = cyl(0.575, 0.055, segs=28, axis=y, at=(0, 1.28, 1.54))
+_b3 = cyl(0.575, 0.055, segs=28, axis=y, at=(0, 0.62, 1.54))
+_crown = cyl(0.28, 0.06, segs=20, at=(0, 2.38, 3.16))
+_whistle = cyl(0.035, 0.26, segs=12, at=(0.18, 0.56, 2.22))
+_hl_rim = cyl(0.14, 0.035, segs=16, axis=y, at=(0, 2.78, 2.24))
+_spec_l = torus(0.18, 0.025, segs=18, rings=10) | rot(x, 90) | move(-0.44, 0.31, 2.18)
+_spec_r = torus(0.18, 0.025, segs=18, rings=10) | rot(x, 90) | move( 0.44, 0.31, 2.18)
+brass_fittings = (
+    _b1 | add(_b2) | add(_b3) | add(_crown) | add(_whistle) | add(_hl_rim)
+    | add(_spec_l) | add(_spec_r)
+    | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.26)
+)
+
+# Cab glass windows
+_cw_f_l = cyl(0.16, 0.05, segs=18, axis=y, at=(-0.44, 0.30, 2.18))
+_cw_f_r = cyl(0.16, 0.05, segs=18, axis=y, at=( 0.44, 0.30, 2.18))
+_cw_s_l = box(0.05, 0.66, 0.56, at=(-0.84, -0.32, 2.18))
+_cw_s_r = box(0.05, 0.66, 0.56, at=( 0.84, -0.32, 2.18))
+cab_glass = _cw_f_l | add(_cw_f_r) | add(_cw_s_l) | add(_cw_s_r) | mat("bridge_glass_dark", color=glass_col, metallic=0.25, roughness=0.08)
+
+_hl_lens = cyl(0.11, 0.025, segs=16, axis=y, at=(0, 2.80, 2.24))
+headlight = _hl_lens | mat("headlight_lens", color=light_col, metallic=0.10, roughness=0.12)
+
+# Coal mound inside tender
+_c1 = sphere(0.56, segs=14, rings=8) | scale(1.18, 1.38, 0.52) | move(0, -2.08, 1.82)
+_c2 = sphere(0.38, segs=12, rings=8) | scale(1.10, 1.0, 0.58) | move(-0.24, -1.78, 1.88)
+_c3 = sphere(0.34, segs=12, rings=8) | scale(1.0, 1.2, 0.54) | move(0.28, -2.32, 1.86)
+coal_pile = _c1 | add(_c2) | add(_c3) | mat("coal_black", color=coal_col, metallic=0.10, roughness=0.88)

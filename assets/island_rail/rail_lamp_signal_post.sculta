@@ -1,0 +1,74 @@
+# ==============================================================================
+# Rail Lamp Signal Post (rail_lamp_signal_post)
+# Industrial rail yard lamp post with concrete footing, bolted cast-iron
+# base pedestal, stepped tubular steel mast, yard marker lantern box, curved
+# bracket arm with brace strut, and flanged enamel dome reflector shade
+# built with revolve() housing a warm glowing bulb globe.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.80, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.52, roughness=0.52)
+def m_enamel(g) = g | mat("enamel_green_dark",  color=(0.12, 0.28, 0.20), metallic=0.18, roughness=0.28)
+def m_white(g)  = g | mat("enamel_white",       color=(0.92, 0.91, 0.87), metallic=0.08, roughness=0.26)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.24)
+def m_glow(g)   = g | mat("yard_lamp_glow",     color=(0.99, 0.92, 0.70), metallic=0.04, roughness=0.10, emissive=(0.99, 0.86, 0.48))
+def m_sig(g)    = g | mat("signal_green_glow",  color=(0.24, 0.90, 0.42), metallic=0.04, roughness=0.14, emissive=(0.20, 0.84, 0.36))
+
+# 1. Concrete pad & cast-iron pedestal flange (grounded at z=0.0)
+_pad   = box(0.92, 0.92, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.028, segs=1) | m_conc()
+_flng  = cyl(0.24, 0.06, segs=16, z0=0.20) | m_iron()
+_sock  = cyl(0.15, 0.72, segs=16, z0=0.26) | m_iron()
+_s_cap = torus(0.16, 0.024, segs=16, rings=8) | move(0.0, 0.0, 0.98) | m_iron()
+_bolts = [
+    cyl(0.018, 0.055, segs=6, z0=0.22, at=(sx * 0.15, sy * 0.15, 0.0)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_pedestal = _pad | add(_flng) | add(_sock) | add(_s_cap) | add(_bolts[0]) | add(_bolts[1]) | add(_bolts[2]) | add(_bolts[3]) | align_z0()
+
+# 2. Stepped tubular steel mast with switch box & decorative collars
+_p1 = cyl(0.095, 1.45, segs=18, z0=0.98) | m_grey()
+_c1 = torus(0.102, 0.016, segs=18, rings=8) | move(0.0, 0.0, 2.43) | m_iron()
+_p2 = cyl(0.072, 1.65, segs=18, z0=2.43) | m_grey()
+_c2 = torus(0.080, 0.015, segs=18, rings=8) | move(0.0, 0.0, 4.08) | m_iron()
+_p3 = cyl(0.056, 0.56, segs=16, z0=4.08) | m_grey()
+_finial = sphere(0.068, segs=14, rings=10) | move(0.0, 0.0, 4.66) | m_brass()
+_sbox = box(0.22, 0.15, 0.30, at=(0.0, -0.14, 1.48)) | bevel("all", 0.015, segs=1) | m_iron()
+_rest = cyl(0.018, 0.64, segs=8, z0=-0.32) | rot(0, 90, 0) | move(0.0, 0.0, 3.88) | m_iron()
+
+lamp_pole = _p1 | add(_c1) | add(_p2) | add(_c2) | add(_p3) | add(_finial) | add(_sbox) | add(_rest)
+
+# 3. Cantilevered bracket arm reaching +Y with diagonal strut brace
+_arm_h = cyl(0.036, 1.18, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.0, 0.0, 4.46) | m_iron()
+_elbow = sphere(0.044, segs=12, rings=8) | move(0.0, 1.18, 4.46) | m_iron()
+_drop  = cyl(0.030, 0.22, segs=12, z0=4.26, at=(0.0, 1.18, 0.0)) | m_iron()
+_brace = cyl(0.022, 1.12, segs=10, z0=-0.56) | rot(-48, 0, 0) | move(0.0, 0.44, 4.10) | m_iron()
+_b_col = cyl(0.088, 0.12, segs=16, z0=3.70) | m_iron()
+
+bracket_arm = _arm_h | add(_elbow) | add(_drop) | add(_brace) | add(_b_col)
+
+# 4. Flanged industrial enamel shade (revolve) + brass neck + glowing bulb
+_neck  = cyl(0.068, 0.12, segs=16, z0=4.16, at=(0.0, 1.18, 0.0)) | m_brass()
+_shade_outer = revolve(
+    [(0.055, 0.20), (0.11, 0.18), (0.20, 0.12), (0.31, 0.04), (0.35, 0.005), (0.31, 0.0), (0.28, 0.02), (0.18, 0.09), (0.09, 0.15), (0.055, 0.16)],
+    segs=28
+) | move(0.0, 1.18, 3.98) | m_enamel()
+_shade_rim = torus(0.335, 0.014, segs=28, rings=8) | move(0.0, 1.18, 3.985) | m_white()
+_bulb_base = cyl(0.052, 0.06, segs=14, z0=4.05, at=(0.0, 1.18, 0.0)) | m_brass()
+_bulb      = sphere(0.088, segs=16, rings=12) | move(0.0, 1.18, 3.99) | m_glow()
+
+enamel_shade = _neck | add(_shade_outer) | add(_shade_rim) | add(_bulb_base) | add(_bulb)
+
+# 5. Yard marker lantern box mounted mid-mast facing +Y
+_sig_box  = box(0.24, 0.18, 0.28, at=(0.0, 0.15, 2.95)) | bevel("all", 0.014, segs=1) | m_iron()
+_sig_ring = torus(0.085, 0.015, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 0.24, 2.95) | m_brass()
+_sig_lens = cyl(0.072, 0.032, segs=16, z0=-0.016) | rot(90, 0, 0) | move(0.0, 0.23, 2.95) | m_sig()
+_sig_hood = box(0.20, 0.14, 0.026, at=(0.0, 0.28, 3.06)) | bevel("all", 0.006, segs=1) | m_iron()
+
+signal_marker = _sig_box | add(_sig_ring) | add(_sig_lens) | add(_sig_hood)
+
+assert grounded(base_pedestal, z=0.0), "Lamp post concrete pad must rest at z=0.0"

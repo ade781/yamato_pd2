@@ -1,0 +1,100 @@
+# ==============================================================================
+# Heavy Railway Screw Jack Pair (rail_jack_screw_pair)
+# ~1.65m wide (X) x 0.90m deep (Y) x 1.02m tall (Z) | Z-up, +Y forward, z=0.0
+# Static rail yard maintenance prop (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_steel(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.29), metallic=0.82, roughness=0.36)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.42)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.16, 0.12), metallic=0.20, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.39, 0.28, 0.16), metallic=0.00, roughness=0.88)
+
+_body_profile = [
+    (0.00, 0.05),
+    (0.22, 0.05),
+    (0.18, 0.14),
+    (0.14, 0.50),
+    (0.16, 0.56),
+    (0.11, 0.58),
+    (0.00, 0.58),
+]
+
+# Pair config: (px, py, ext_h, n_rings, handle_deg)
+_jacks_cfg = [(-0.48, 0.04, 0.19, 5, 155), (0.48, -0.04, 0.30, 8, 22)]
+
+_bases = [
+    cyl(0.26, 0.055, segs=16) | move(px, py, 0.0275) | m_iron()
+    for (px, py, _, _, _) in _jacks_cfg
+] + [
+    cyl(0.028, 0.04, segs=8) | move(px + 0.20 * cos(a), py + 0.20 * sin(a), 0.068) | m_steel()
+    for (px, py, _, _, _) in _jacks_cfg for a in [0, 90, 180, 270]
+]
+
+_bodies = [
+    revolve(_body_profile, segs=20) | move(px, py, 0.0) | m_grey()
+    for (px, py, _, _, _) in _jacks_cfg
+]
+
+_ribs = [
+    box(0.036, 0.14, 0.42) | rot(0, 0, a) | move(px + 0.14 * cos(a + 90), py + 0.14 * sin(a + 90), 0.28) | m_grey()
+    for (px, py, _, _, _) in _jacks_cfg for a in [0, 90, 180, 270]
+]
+
+_plates = [
+    box(0.14, 0.03, 0.08, at=(px, py + 0.155, 0.34)) | m_brass()
+    for (px, py, _, _, _) in _jacks_cfg
+]
+
+_collars = [
+    cyl(0.145, 0.09, segs=16) | move(px, py, 0.625) | m_red()
+    for (px, py, _, _, _) in _jacks_cfg
+] + [
+    cyl(0.12, 0.04, segs=16) | move(px, py, 0.68) | m_brass()
+    for (px, py, _, _, _) in _jacks_cfg
+]
+
+_levers = [
+    cyl(0.022, 0.54, segs=10) | rot(0, 90, 0) | rot(0, 0, hd)
+    | move(px + 0.26 * cos(hd), py + 0.26 * sin(hd), 0.625) | m_steel()
+    for (px, py, _, _, hd) in _jacks_cfg
+] + [
+    cyl(0.030, 0.14, segs=10) | rot(0, 90, 0) | rot(0, 0, hd)
+    | move(px + 0.48 * cos(hd), py + 0.48 * sin(hd), 0.625) | m_iron()
+    for (px, py, _, _, hd) in _jacks_cfg
+]
+
+_screws = [
+    cyl(0.056, ext_h + 0.06, segs=14) | move(px, py, 0.68 + ext_h * 0.5) | m_steel()
+    for (px, py, ext_h, _, _) in _jacks_cfg
+] + [
+    torus(0.058, 0.012, segs=14, rings=6) | move(px, py, 0.70 + i * 0.038) | m_iron()
+    for (px, py, _, n_r, _) in _jacks_cfg for i in range(n_r)
+]
+
+_saddles = [
+    box(0.22, 0.18, 0.05, at=(px, py, 0.725 + ext_h)) | bevel("all", 0.008, segs=1) | m_iron()
+    for (px, py, ext_h, _, _) in _jacks_cfg
+] + [
+    box(0.04, 0.18, 0.07, at=(px + sx, py, 0.77 + ext_h)) | m_iron()
+    for (px, py, ext_h, _, _) in _jacks_cfg for sx in [-0.09, 0.09]
+] + [
+    box(0.13, 0.16, 0.045, at=(px, py, 0.765 + ext_h)) | m_wood()
+    for (px, py, ext_h, _, _) in _jacks_cfg
+]
+
+# Heavy timber cribbing blocks beside the pair
+_crib_block = [
+    box(0.56, 0.22, 0.12, at=(0.0, -0.44, 0.06)) | bevel("all", 0.01, segs=1) | m_wood(),
+    box(0.52, 0.20, 0.12) | rot(0, 0, 8) | move(0.04, -0.42, 0.18) | bevel("all", 0.01, segs=1) | m_wood(),
+]
+
+rail_jack_screw_pair = (
+    _bases | add(_bodies) | add(_ribs) | add(_plates)
+    | add(_collars) | add(_levers) | add(_screws) | add(_saddles)
+    | add(_crib_block) | align_z0()
+)

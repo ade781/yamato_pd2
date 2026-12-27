@@ -1,0 +1,143 @@
+# ==============================================================================
+# Narrow-Gauge Timber-Loaded Rail Flatcar (rail_flatcar_timber_load)
+# ~4.52m L (incl. buffers) x 1.66m W x ~1.62m H | Z-up, +Y forward, z=0.0
+# Separate animated parts:
+#   - `wheel_fl` pivoted at (-0.42,  1.26, 0.24)
+#   - `wheel_fr` pivoted at ( 0.42,  1.26, 0.24)
+#   - `wheel_rl` pivoted at (-0.42, -1.26, 0.24)
+#   - `wheel_rr` pivoted at ( 0.42, -1.26, 0.24)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.21, 0.23), metallic=0.80, roughness=0.40)
+def m_rust(g)   = g | mat("rail_oxide",         color=(0.31, 0.20, 0.15), metallic=0.60, roughness=0.62)
+def m_dark(g)   = g | mat("chassis_dark",       color=(0.14, 0.15, 0.16), metallic=0.72, roughness=0.50)
+def m_deck(g)   = g | mat("wood_timber",        color=(0.45, 0.34, 0.21), metallic=0.02, roughness=0.86)
+def m_bark(g)   = g | mat("log_bark_brown",     color=(0.29, 0.21, 0.14), metallic=0.01, roughness=0.92)
+def m_cut(g)    = g | mat("teak_deck_wood",     color=(0.62, 0.48, 0.30), metallic=0.01, roughness=0.84)
+def m_chain(g)  = g | mat("chain_iron",         color=(0.28, 0.29, 0.31), metallic=0.82, roughness=0.38)
+
+# 1. Four flanged narrow-gauge rail wheels (flange bottom grounded at z=0.0)
+def _rail_wheel(sx, wy) = (
+    cyl(0.21, 0.11, segs=22, axis=x, at=(sx * 0.42, wy, 0.24)) | m_steel()
+    | add(cyl(0.24, 0.032, segs=24, axis=x, at=(sx * 0.365, wy, 0.24)) | m_steel())
+    | add(cyl(0.085, 0.15, segs=12, axis=x, at=(sx * 0.42, wy, 0.24)) | m_dark())
+    | pivot((sx * 0.42, wy, 0.24))
+)
+wheel_fl = _rail_wheel(-1,  1.26)
+wheel_fr = _rail_wheel( 1,  1.26)
+wheel_rl = _rail_wheel(-1, -1.26)
+wheel_rr = _rail_wheel( 1, -1.26)
+
+# 2. Steel underframe chassis, axles, journal boxes, leaf springs & brake gear
+_axles = [cyl(0.055, 1.12, segs=12, axis=x, at=(0.0, y, 0.24)) for y in [-1.26, 1.26]]
+_journals = [
+    box(0.16, 0.24, 0.26, at=(sx * 0.56, y, 0.34)) | bevel("all", 0.015, segs=1)
+    for sx in [-1, 1] for y in [-1.26, 1.26]
+]
+_springs = [box(0.10, 0.56, 0.09, at=(sx * 0.56, y, 0.48)) for sx in [-1, 1] for y in [-1.26, 1.26]]
+_cross = [box(1.38, 0.10, 0.16, at=(0.0, y, 0.58)) for y in [-1.84, -1.26, -0.42, 0.42, 1.26, 1.84]]
+chassis = (
+    box(0.12, 3.84, 0.18, at=(-0.56, 0.0, 0.58)) | m_dark()
+    | add(box(0.12, 3.84, 0.18, at=(0.56, 0.0, 0.58)) | m_dark())
+    | add(_axles | m_dark())
+    | add(_journals | m_dark())
+    | add(_springs | m_rust())
+    | add(_cross | m_dark())
+    | add(box(0.06, 3.92, 0.14, at=(-0.76, 0.0, 0.64)) | m_steel())
+    | add(box(0.06, 3.92, 0.14, at=( 0.76, 0.0, 0.64)) | m_steel())
+    | add(box(1.56, 0.08, 0.16, at=(0.0,  1.96, 0.64)) | m_steel())
+    | add(box(1.56, 0.08, 0.16, at=(0.0, -1.96, 0.64)) | m_steel())
+    | add(cyl(0.10, 0.52, segs=12, axis=y, at=(0.0, 0.0, 0.44)) | m_rust())
+)
+
+# 3. Planked timber deck, corner brackets, stake pockets & vertical stakes
+_planks = [
+    box(0.142, 3.86, 0.085, at=(-0.675 + k * 0.15, 0.0, 0.715)) | bevel("all", 0.008, segs=1)
+    for k in range(10)
+]
+_corner_plates = [
+    box(0.14, 0.14, 0.15, at=(sx * 0.74, sy * 1.94, 0.68))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_pockets = [
+    box(0.09, 0.12, 0.16, at=(sx * 0.81, y, 0.68)) | bevel("all", 0.01, segs=1)
+    for sx in [-1, 1] for y in [-1.42, -0.48, 0.48, 1.42]
+]
+_stakes = [
+    box(0.065, 0.075, 0.92, at=(sx * 0.79, y, 1.16)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1] for y in [-1.42, -0.48, 0.48, 1.42]
+]
+_stake_caps = [
+    box(0.078, 0.088, 0.04, at=(sx * 0.79, y, 1.62))
+    for sx in [-1, 1] for y in [-1.42, -0.48, 0.48, 1.42]
+]
+_brake_shaft = cyl(0.022, 0.42, segs=8, axis=x, at=(0.82, 1.68, 0.52)) | m_dark()
+_brake_wheel = torus(0.15, 0.020, segs=16, rings=8) | rot(0, 90, 0) | move(0.92, 1.68, 0.52) | m_rust()
+deck_and_stakes = (
+    (_planks | m_deck())
+    | add(_corner_plates | m_steel())
+    | add(_pockets | m_steel())
+    | add(_stakes | m_deck())
+    | add(_stake_caps | m_rust())
+    | add(_brake_shaft)
+    | add(_brake_wheel)
+)
+
+# 4. Cross-bolsters & stacked timber log load (3 bottom + 2 mid + 1 top)
+_bolsters = [
+    box(1.48, 0.14, 0.12, at=(0.0, y, 0.81)) | bevel("all", 0.01, segs=1)
+    for y in [-1.18, 0.0, 1.18]
+]
+def _log(lx, lz, lr, llen) = (
+    cyl(lr, llen, segs=16, axis=y, at=(lx, 0.0, lz)) | m_bark()
+    | add(cyl(lr * 0.90, 0.03, segs=14, axis=y, at=(lx,  llen * 0.5, lz)) | m_cut())
+    | add(cyl(lr * 0.90, 0.03, segs=14, axis=y, at=(lx, -llen * 0.5, lz)) | m_cut())
+)
+_log_load = (
+    _log(-0.46, 1.07, 0.21, 3.68)
+    | add(_log( 0.00, 1.07, 0.22, 3.74))
+    | add(_log( 0.46, 1.07, 0.20, 3.62))
+    | add(_log(-0.24, 1.38, 0.20, 3.56))
+    | add(_log( 0.24, 1.38, 0.19, 3.66))
+    | add(_log( 0.00, 1.66, 0.18, 3.50))
+)
+# Squared side sleeper timbers filling lower corners
+_sleepers = [
+    box(0.20, 3.48, 0.14, at=(sx * 0.62, 0.0, 0.94)) | bevel("all", 0.01, segs=1)
+    for sx in [-1, 1]
+]
+timber_load = (_bolsters | m_dark()) | add(_log_load) | add(_sleepers | m_cut())
+
+# 5. Two taut chain/strap tie-downs binding logs to stake pockets + turnbuckles
+def _chain_tie(cy) = (
+    # Vertical side chains
+    box(0.03, 0.04, 0.62, at=(-0.74, cy, 1.08))
+    | add(box(0.03, 0.04, 0.62, at=( 0.74, cy, 1.08)))
+    # Sloped upper chains hugging pyramid contour
+    | add(box(0.03, 0.04, 0.72) | rot(0,  46, 0) | move(-0.48, cy, 1.56))
+    | add(box(0.03, 0.04, 0.72) | rot(0, -46, 0) | move( 0.48, cy, 1.56))
+    # Top crown link across apex log
+    | add(box(0.46, 0.04, 0.03, at=(0.0, cy, 1.845)))
+    # Side turnbuckle tensioners
+    | add(cyl(0.035, 0.18, segs=10, axis=z, at=(-0.74, cy, 0.96)))
+    | add(cyl(0.035, 0.18, segs=10, axis=z, at=( 0.74, cy, 0.96)))
+    | m_chain()
+)
+chains = _chain_tie(-0.92) | add(_chain_tie(0.92))
+
+# 6. Front & rear central buffer couplings (+Y and -Y)
+def _buffer(sy) = (
+    box(0.18, 0.24, 0.14, at=(0.0, sy * 2.08, 0.58))
+    | add(cyl(0.16, 0.055, segs=18, axis=y, at=(0.0, sy * 2.21, 0.58)))
+    | add(torus(0.065, 0.018, segs=14, rings=8) | move(0.0, sy * 2.26, 0.46))
+    | m_dark()
+)
+buffers = _buffer(1) | add(_buffer(-1))
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must rest at z=0.0"
