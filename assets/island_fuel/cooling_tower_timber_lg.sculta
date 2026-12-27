@@ -1,0 +1,139 @@
+# ==============================================================================
+# Large Timber Lattice Cooling Tower (cooling_tower_timber_lg)
+# ~7.2m x 7.2m x 7.5m | Z-up, +Y forward, grounded z=0.0
+# Anim nodes: propeller
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_water(g)  = g | mat("sump_water_dark",    color=(0.10, 0.22, 0.26), metallic=0.15, roughness=0.14)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.24, 0.14), metallic=0.02, roughness=0.88)
+def m_darkwd(g) = g | mat("creosote_timber",    color=(0.23, 0.16, 0.10), metallic=0.02, roughness=0.90)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.36, 0.39, 0.42), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.40)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.48, 0.20, 0.14), metallic=0.35, roughness=0.68)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.60, 0.14), metallic=0.12, roughness=0.55)
+
+# 1. Grounded concrete catch basin & sump water interior
+_floor = box(7.00, 7.00, 0.34, at=(0.0, 0.0, 0.17)) | m_conc()
+_curb_n = box(7.00, 0.38, 0.78, at=(0.0,  3.31, 0.39)) | bevel("all", 0.03, segs=1) | m_conc()
+_curb_s = box(7.00, 0.38, 0.78, at=(0.0, -3.31, 0.39)) | bevel("all", 0.03, segs=1) | m_conc()
+_curb_e = box(0.38, 6.24, 0.78, at=( 3.31, 0.0, 0.39)) | bevel("all", 0.03, segs=1) | m_conc()
+_curb_w = box(0.38, 6.24, 0.78, at=(-3.31, 0.0, 0.39)) | bevel("all", 0.03, segs=1) | m_conc()
+_water = box(6.24, 6.24, 0.12, at=(0.0, 0.0, 0.40)) | m_water()
+_outlet = cyl(0.22, 0.56, segs=14, z0=0.0) | rot(90, 0, 0) | move(0.0, 3.92, 0.42) | m_iron()
+_outlet_fl = cyl(0.29, 0.06, segs=14, z0=0.0) | rot(90, 0, 0) | move(0.0, 3.96, 0.42) | m_steel()
+concrete_basin = (
+    _floor | add(_curb_n) | add(_curb_s) | add(_curb_e) | add(_curb_w)
+    | add(_water) | add(_outlet) | add(_outlet_fl) | align_z0(0.0)
+)
+
+# 2. Inner dark wood fill core so slats have real depth and shadow
+_core = box(4.90, 4.90, 5.00, at=(0.0, 0.0, 3.25)) | m_darkwd()
+
+# 3. Structural timber posts, corner columns & horizontal girts
+_posts = [
+    box(0.28, 0.28, 5.20, at=(x, y, 3.34)) | m_darkwd()
+    for x in [-2.85, -1.42, 0.0, 1.42, 2.85]
+    for y in [-2.85, 2.85]
+] | add([
+    box(0.28, 0.28, 5.20, at=(x, y, 3.34)) | m_darkwd()
+    for x in [-2.85, 2.85]
+    for y in [-1.42, 0.0, 1.42]
+])
+_girts = [
+    box(6.02, 0.22, 0.20, at=(0.0, y, z)) | m_darkwd()
+    for y in [-2.86, 2.86]
+    for z in [1.45, 2.85, 4.25, 5.65]
+] | add([
+    box(0.22, 6.02, 0.20, at=(x, 0.0, z)) | m_darkwd()
+    for x in [-2.86, 2.86]
+    for z in [1.45, 2.85, 4.25, 5.65]
+])
+# Diagonal X-brace beams on all 4 facades
+_xbraces = [
+    tube([(-2.85, 2.94, 0.90), (2.85, 2.94, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([( 2.85, 2.94, 0.90), (-2.85, 2.94, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([(-2.85, -2.94, 0.90), (2.85, -2.94, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([( 2.85, -2.94, 0.90), (-2.85, -2.94, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([(2.94, -2.85, 0.90), (2.94, 2.85, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([(2.94,  2.85, 0.90), (2.94, -2.85, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([(-2.94, -2.85, 0.90), (-2.94, 2.85, 5.60)], r=0.07, segs=6) | m_darkwd(),
+    tube([(-2.94,  2.85, 0.90), (-2.94, -2.85, 5.60)], r=0.07, segs=6) | m_darkwd(),
+]
+timber_frame = _core | add(_posts) | add(_girts) | add(_xbraces)
+
+# 4. Horizontal angled timber louver slats on all 4 sides
+_slat_zs = [1.05, 1.40, 1.75, 2.10, 2.45, 2.80, 3.15, 3.50, 3.85, 4.20, 4.55, 4.90, 5.25]
+_louvers_n = [box(5.68, 0.24, 0.08) | rot(26, 0, 0) | move(0.0,  2.76, z) | m_timber() for z in _slat_zs]
+_louvers_s = [box(5.68, 0.24, 0.08) | rot(-26, 0, 0) | move(0.0, -2.76, z) | m_timber() for z in _slat_zs]
+_louvers_e = [box(0.24, 5.68, 0.08) | rot(0, -26, 0) | move( 2.76, 0.0, z) | m_timber() for z in _slat_zs]
+_louvers_w = [box(0.24, 5.68, 0.08) | rot(0,  26, 0) | move(-2.76, 0.0, z) | m_timber() for z in _slat_zs]
+louver_walls = _louvers_n[0] | add(_louvers_n[1:]) | add(_louvers_s) | add(_louvers_e) | add(_louvers_w)
+
+# 5. Upper fan deck roof, safety railings & flared exhaust shroud stack
+_deck = box(6.16, 6.16, 0.26, at=(0.0, 0.0, 5.88)) | bevel("all", 0.04, segs=1) | m_darkwd()
+_shroud_prof = [
+    (1.66, 5.96),
+    (2.14, 5.96),
+    (2.04, 6.26),
+    (1.78, 6.96),
+    (1.92, 7.36),
+    (1.80, 7.42),
+    (1.64, 6.96),
+    (1.66, 5.96),
+]
+_shroud = revolve(_shroud_prof, segs=32) | m_steel()
+_shroud_band = torus(1.82, 0.055, segs=32, rings=6) | move(0.0, 0.0, 6.92) | m_iron()
+_r_pts = [
+    (-2.98, 2.98), (0.0, 2.98), (2.98, 2.98),
+    (2.98, 0.0), (2.98, -2.98), (0.0, -2.98),
+    (-2.98, -2.98), (-2.98, 0.0)
+]
+_rail_posts = [cyl(0.032, 0.96, segs=8, z0=6.00, at=(p[0], p[1], 0.0)) | m_iron() for p in _r_pts]
+_rail_bars = [
+    tube([(_r_pts[i][0], _r_pts[i][1], 6.92), (_r_pts[(i + 1) % 8][0], _r_pts[(i + 1) % 8][1], 6.92)], r=0.028, segs=8) | m_yellow()
+    for i in range(8)
+] | add([
+    tube([(_r_pts[i][0], _r_pts[i][1], 6.46), (_r_pts[(i + 1) % 8][0], _r_pts[(i + 1) % 8][1], 6.46)], r=0.022, segs=8) | m_iron()
+    for i in range(8)
+])
+fan_deck_shroud = _deck | add(_shroud) | add(_shroud_band) | add(_rail_posts) | add(_rail_bars)
+
+# 6. Side access ladder (+X) and hot-water riser pipe (-X)
+_lad_a = cyl(0.028, 6.60, segs=8, z0=0.0, at=(3.28, -0.26, 0.0)) | m_iron()
+_lad_b = cyl(0.028, 6.60, segs=8, z0=0.0, at=(3.28,  0.26, 0.0)) | m_iron()
+_rungs = [
+    cyl(0.016, 0.52, segs=8, z0=-0.26) | rot(90, 0, 0) | move(3.28, 0.0, z) | m_steel()
+    for z in [0.45, 0.80, 1.15, 1.50, 1.85, 2.20, 2.55, 2.90, 3.25, 3.60, 3.95, 4.30, 4.65, 5.00, 5.35, 5.70, 6.05]
+]
+_riser = tube([
+    (-3.75, -0.80, 0.55),
+    (-3.36, -0.80, 0.55),
+    (-3.36, -0.80, 5.25),
+    (-2.65, -0.80, 5.25)
+], r=0.18, segs=14) | m_rust()
+_riser_fl = [
+    cyl(0.26, 0.07, segs=14, z0=z, at=(-3.36, -0.80, 0.0)) | m_iron()
+    for z in [1.80, 3.60]
+]
+_lad_stays = [
+    box(0.46, 0.06, 0.06, at=(3.06, y, z)) | m_iron()
+    for y in [-0.26, 0.26]
+    for z in [1.45, 2.85, 4.25, 5.65]
+]
+ladder_and_pipe = _lad_a | add(_lad_b) | add(_rungs) | add(_lad_stays) | add(_riser) | add(_riser_fl)
+
+# 7. Separate animation node: 6-blade industrial exhaust fan inside shroud
+_hub = cyl(0.32, 0.34, segs=16, z0=6.42, at=(0.0, 0.0, 0.0)) | m_iron()
+_hub_cone = cone(0.30, 0.08, 0.22, segs=16, z0=6.74, at=(0.0, 0.0, 0.0)) | m_yellow()
+_blades = [
+    box(1.36, 0.28, 0.045) | rot(18, 0, 0) | rot(0, 0, a)
+    | move(0.92 * cos(rad(a)), 0.92 * sin(rad(a)), 6.62) | m_steel()
+    for a in [0, 60, 120, 180, 240, 300]
+]
+propeller = _hub | add(_hub_cone) | add(_blades)
+
+assert grounded(concrete_basin, z=0.0), "cooling_tower_timber_lg must rest at z=0.0"

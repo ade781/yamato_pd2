@@ -1,0 +1,100 @@
+# ==============================================================================
+# Fuel Tank Fire-Fighting Foam Riser Standpipe (fuel_tank_foam_riser)
+# ~1.20m x 1.85m x 6.45m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: valve_wheel
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_red(g)      = g | mat("fire_safety_red",    color=(0.74, 0.14, 0.12), metallic=0.28, roughness=0.40)
+def m_red_dark(g) = g | mat("hull_oxide_red",     color=(0.48, 0.12, 0.11), metallic=0.35, roughness=0.48)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.34)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.35, roughness=0.18)
+
+# 1. Grounded concrete anchor plinth + steel base flange + anchor bolts
+_plinth = box(1.18, 1.38, 0.28, at=(0.0, -0.14, 0.14)) | bevel("all", 0.03, segs=1) | m_concrete()
+_base_plate = cyl(0.28, 0.05, segs=16, z0=0.28, at=(0.0, 0.0, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.024, 0.06, segs=6, z0=0.32, at=(cos(rad(a)) * 0.22, sin(rad(a)) * 0.22, 0.0)) | m_brass()
+    for a in [0, 60, 120, 180, 240, 300]
+]
+riser_base_plinth = _plinth | add(_base_plate) | add(_bolts) | align_z0()
+
+# 2. Main vertical fire-red foam riser pipe + flanged couplings + fire-main inlet tee
+_pipe_main = cyl(0.105, 5.72, segs=20, z0=0.32, at=(0.0, 0.0, 0.0)) | m_red()
+_flanges = [
+    cyl(0.175, 0.055, segs=18, z0=z, at=(0.0, 0.0, 0.0)) | m_red_dark()
+    for z in [0.95, 1.75, 3.00, 4.40, 5.80]
+]
+# Lower horizontal fire-main inlet branch entering from -Y
+_inlet_pipe = cyl(0.095, 0.68, segs=18, z0=-0.34) | rot(90, 0, 0) | move(0.0, -0.34, 1.35) | m_red()
+_inlet_flange = cyl(0.165, 0.05, segs=18, z0=-0.025) | rot(90, 0, 0) | move(0.0, -0.68, 1.35) | m_iron()
+_inlet_cap = cyl(0.125, 0.09, segs=12, z0=-0.045) | rot(90, 0, 0) | move(0.0, -0.74, 1.35) | m_brass()
+_inlet_support = cyl(0.045, 1.04, segs=12, z0=0.28, at=(0.0, -0.58, 0.0)) | m_steel()
+# Small side drain/test cock
+_drain_stub = cyl(0.032, 0.22, segs=12, z0=0.0) | rot(0, 90, 0) | move(0.08, 0.0, 0.72) | m_brass()
+_drain_cap = cyl(0.044, 0.05, segs=6, z0=0.0) | rot(0, 90, 0) | move(0.28, 0.0, 0.72) | m_brass()
+riser_pipe_assembly = (
+    _pipe_main | add(_flanges) | add(_inlet_pipe) | add(_inlet_flange)
+    | add(_inlet_cap) | add(_inlet_support) | add(_drain_stub) | add(_drain_cap)
+)
+
+# 3. Top gooseneck elbow, expansion foam chamber drum & deflector nozzle aimed at +Y
+_elbow_ball = sphere(0.135, segs=16, rings=10) | move(0.0, 0.0, 6.04) | m_red_dark()
+_top_horiz = cyl(0.105, 0.42, segs=18, z0=-0.42) | rot(90, 0, 0) | move(0.0, 0.0, 6.04) | m_red()
+_chamber = cyl(0.24, 0.52, segs=20, z0=-0.26) | rot(90, 0, 0) | move(0.0, 0.62, 6.04) | m_red()
+_ch_flange_b = cyl(0.29, 0.05, segs=20, z0=-0.025) | rot(90, 0, 0) | move(0.0, 0.36, 6.04) | m_iron()
+_ch_flange_f = cyl(0.29, 0.05, segs=20, z0=-0.025) | rot(90, 0, 0) | move(0.0, 0.88, 6.04) | m_iron()
+_ch_cap = cyl(0.16, 0.14, segs=16, z0=6.24, at=(0.0, 0.62, 0.0)) | m_brass()
+_nozzle = box(0.32, 0.28, 0.24, at=(0.0, 1.02, 6.04)) | bevel("all", 0.02, segs=1) | m_red_dark()
+_deflector = box(0.36, 0.06, 0.30) | rot(18, 0, 0) | move(0.0, 1.18, 6.04) | m_steel()
+riser_foam_chamber = (
+    _elbow_ball | add(_top_horiz) | add(_chamber)
+    | add(_ch_flange_b) | add(_ch_flange_f) | add(_ch_cap)
+    | add(_nozzle) | add(_deflector)
+)
+
+# 4. Flanged gate valve body, bonnet & pressure gauge above valve
+_vb_main = cyl(0.14, 0.34, segs=16, z0=-0.17) | rot(90, 0, 0) | move(0.0, -0.34, 1.35) | m_red_dark()
+_vb_fl_f = cyl(0.18, 0.05, segs=16, z0=-0.025) | rot(90, 0, 0) | move(0.0, -0.18, 1.35) | m_iron()
+_vb_fl_b = cyl(0.18, 0.05, segs=16, z0=-0.025) | rot(90, 0, 0) | move(0.0, -0.50, 1.35) | m_iron()
+_vb_bonnet = cyl(0.095, 0.24, segs=14, z0=0.0) | rot(0, 90, 0) | move(0.08, -0.34, 1.35) | m_red()
+_vb_gland = cyl(0.055, 0.14, segs=12, z0=0.0) | rot(0, 90, 0) | move(0.28, -0.34, 1.35) | m_brass()
+# Pressure gauge on vertical riser at z=2.05
+_g_stem = cyl(0.018, 0.16, segs=10, z0=0.0) | rot(90, 0, 0) | move(0.0, -0.12, 2.05) | m_brass()
+_g_case = cyl(0.085, 0.045, segs=16, z0=-0.0225) | rot(90, 0, 0) | move(0.0, -0.22, 2.05) | m_brass()
+_g_face = cyl(0.070, 0.020, segs=16, z0=-0.010) | rot(90, 0, 0) | move(0.0, -0.24, 2.05) | m_glass()
+riser_valve_body = (
+    _vb_main | add(_vb_fl_f) | add(_vb_fl_b) | add(_vb_bonnet) | add(_vb_gland)
+    | add(_g_stem) | add(_g_case) | add(_g_face)
+)
+
+# 5. Structural stand-off tank wall clamp brackets along riser
+_clamp_rings = [
+    cyl(0.135, 0.09, segs=16, z0=z, at=(0.0, 0.0, 0.0)) | m_steel()
+    for z in [2.35, 3.85, 5.20]
+]
+_clamp_arms = [
+    box(0.08, 0.42, 0.08, at=(0.0, 0.24, z + 0.045)) | m_steel()
+    for z in [2.35, 3.85, 5.20]
+]
+_clamp_plates = [
+    box(0.28, 0.04, 0.24, at=(0.0, 0.46, z + 0.045)) | m_iron()
+    for z in [2.35, 3.85, 5.20]
+]
+riser_clamps = _clamp_rings | add(_clamp_arms) | add(_clamp_plates)
+
+# 6. Separate animated gate valve handwheel (valve_wheel) rotating around X
+_wh_hub = cyl(0.048, 0.07, segs=12, z0=-0.035) | rot(0, 90, 0) | move(0.42, -0.34, 1.35) | m_brass()
+_wh_rim = torus(0.22, 0.024, segs=20, rings=10) | rot(0, 90, 0) | move(0.42, -0.34, 1.35) | m_red()
+_wh_spokes = [
+    cyl(0.016, 0.42, segs=8, z0=-0.21) | rot(a, 0, 0) | move(0.42, -0.34, 1.35) | m_red()
+    for a in [0, 60, 120]
+]
+valve_wheel = _wh_hub | add(_wh_rim) | add(_wh_spokes)
+
+assert grounded(riser_base_plinth, z=0.0), "fuel_tank_foam_riser must rest at z=0.0"

@@ -1,0 +1,100 @@
+# ==============================================================================
+# Fuel Warning Board Red (fuel_warning_board_red)
+# Twin-post red industrial "No Smoking / Flammable Fuel" warning board on a
+# bolted concrete foundation with raised 3D graphic emblems on both faces
+# (+Y forward and -Y rear) and top amber hazard beacon.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_red(g)    = g | mat("warning_red",        color=(0.78, 0.14, 0.12), metallic=0.14, roughness=0.46)
+def m_white(g)  = g | mat("stencil_white",      color=(0.92, 0.91, 0.87), metallic=0.04, roughness=0.60)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.92, 0.74, 0.14), metallic=0.10, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.78, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.42), metallic=0.22, roughness=0.60)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_amber(g)  = g | mat("hazard_amber_glow",  color=(0.98, 0.66, 0.14), metallic=0.04, roughness=0.12, emissive=(0.98, 0.58, 0.10))
+
+# 1. Twin-foot concrete foundation pad with bolted steel baseplates (grounded z=0.0)
+_pad = box(1.86, 0.62, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.025, segs=1) | m_conc()
+_plates = [
+    box(0.32, 0.32, 0.036, at=(sx * 0.66, 0.0, 0.218)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+_bolts = [
+    cyl(0.015, 0.042, segs=6, z0=0.22, at=(sx * 0.66 + bx * 0.11, by * 0.11, 0.0)) | m_brass()
+    for sx in [-1, 1] for bx in [-1, 1] for by in [-1, 1]
+]
+_gussets = [
+    box(0.03, 0.22, 0.16, at=(sx * 0.66 + gx * 0.075, 0.0, 0.30)) | m_iron()
+    for sx in [-1, 1] for gx in [-1, 1]
+]
+base_pad = _pad | add(_plates) | add(_bolts) | add(_gussets) | align_z0()
+
+# 2. Steel twin-post H-frame with crossbars and mounting clamps
+_posts = [
+    cyl(0.048, 2.18, segs=16, z0=0.236, at=(sx * 0.66, 0.0, 0.0)) | m_grey()
+    for sx in [-1, 1]
+]
+_caps = [
+    sphere(0.052, segs=14, rings=8) | move(sx * 0.66, 0.0, 2.416) | m_iron()
+    for sx in [-1, 1]
+]
+_collars = [
+    torus(0.054, 0.012, segs=16, rings=8) | move(sx * 0.66, 0.0, cz) | m_iron()
+    for sx in [-1, 1] for cz in [1.14, 1.66, 2.14]
+]
+_cross_low  = cyl(0.032, 1.32, segs=12, z0=-0.66) | rot(0, 90, 0) | move(0.0, 0.0, 1.14) | m_iron()
+_cross_high = cyl(0.032, 1.32, segs=12, z0=-0.66) | rot(0, 90, 0) | move(0.0, 0.0, 2.14) | m_iron()
+_braces = [
+    box(0.06, 0.14, 0.08, at=(sx * 0.66, 0.0, cz)) | m_iron()
+    for sx in [-1, 1] for cz in [1.18, 2.08]
+]
+frame_posts = (
+    _posts | add(_caps) | add(_collars)
+    | add(_cross_low) | add(_cross_high) | add(_braces)
+)
+
+# 3. Double-sided red warning board centered between posts (y = -0.05..+0.05)
+_core = box(1.56, 0.065, 1.06, at=(0.0, 0.0, 1.64)) | bevel("all", 0.012, segs=1) | m_iron()
+
+def _make_face(sy) = (
+    box(1.48, 0.022, 0.98, at=(0.0, sy * 0.038, 1.64)) | bevel("all", 0.008, segs=1) | m_red()
+    # White perimeter trim
+    | add(box(1.40, 0.014, 0.042, at=(0.0, sy * 0.050, 2.08)) | m_white())
+    | add(box(1.40, 0.014, 0.042, at=(0.0, sy * 0.050, 1.20)) | m_white())
+    | add(box(0.042, 0.014, 0.92, at=(-0.68, sy * 0.050, 1.64)) | m_white())
+    | add(box(0.042, 0.014, 0.92, at=( 0.68, sy * 0.050, 1.64)) | m_white())
+    # Bottom hazard yellow bar with dark diagonal stripes (rot before move!)
+    | add(box(1.30, 0.012, 0.14, at=(0.0, sy * 0.050, 1.32)) | m_yellow())
+    | add([
+        box(0.075, 0.016, 0.125) | rot(0, 25, 0) | move(-0.48 + k * 0.24, sy * 0.054, 1.32) | m_iron()
+        for k in range(5)
+    ])
+    # Left/right emblems mirrored cleanly by sy
+    | add(torus(0.21, 0.026, segs=24, rings=8) | rot(90, 0, 0) | move(sy * -0.30, sy * 0.056, 1.73) | m_white())
+    | add(cyl(0.19, 0.012, segs=24, z0=-0.006) | rot(90, 0, 0) | move(sy * -0.30, sy * 0.050, 1.73) | m_red())
+    | add(box(0.20, 0.018, 0.040, at=(sy * -0.30, sy * 0.058, 1.71)) | m_white())
+    | add(box(0.052, 0.020, 0.040, at=(sy * -0.20, sy * 0.060, 1.71)) | m_yellow())
+    | add(box(0.40, 0.022, 0.046) | rot(0, sy * 45, 0) | move(sy * -0.30, sy * 0.066, 1.73) | m_white())
+    # Flame hazard diamond emblem
+    | add(box(0.31, 0.012, 0.31) | rot(0, 45, 0) | move(sy * 0.33, sy * 0.052, 1.73) | m_white())
+    | add(cyl(0.086, 0.020, segs=16, z0=-0.010) | rot(90, 0, 0) | move(sy * 0.33, sy * 0.060, 1.67) | m_red())
+    | add(cone(0.086, 0.012, 0.21, segs=16, z0=0.0) | move(sy * 0.33, sy * 0.060, 1.67) | m_red())
+    | add(cone(0.046, 0.010, 0.125, segs=12, z0=0.0) | move(sy * 0.33, sy * 0.070, 1.66) | m_yellow())
+)
+
+warning_board = _core | add(_make_face(1.0)) | add(_make_face(-1.0))
+
+# 4. Top center amber hazard beacon lamp
+_b_stem  = cyl(0.026, 0.18, segs=12, z0=2.14, at=(0.0, 0.0, 0.0)) | m_iron()
+_b_base  = cyl(0.066, 0.055, segs=16, z0=2.30, at=(0.0, 0.0, 0.0)) | m_brass()
+_b_dome  = sphere(0.064, segs=16, rings=10) | move(0.0, 0.0, 2.39) | m_amber()
+_b_guard = torus(0.072, 0.012, segs=16, rings=8) | move(0.0, 0.0, 2.34) | m_iron()
+
+beacon_lamp = _b_stem | add(_b_base) | add(_b_dome) | add(_b_guard)
+
+assert grounded(base_pad, z=0.0), "Fuel warning board pad must rest cleanly at z=0.0"

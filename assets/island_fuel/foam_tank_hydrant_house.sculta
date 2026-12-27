@@ -1,0 +1,115 @@
+# ==============================================================================
+# Foam Tank & Fire Hydrant House (foam_tank_hydrant_house)
+# Red fire-protection cabinet house, vertical foam tank, hydrant & hinged door
+# ~3.60m W x 2.40m D x 2.86m H | Z-up, +Y forward, z=0.0
+# Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_red(g)      = g | mat("fire_red",           color=(0.74, 0.12, 0.10), metallic=0.22, roughness=0.40)
+def m_red_dark(g) = g | mat("hull_oxide_red",     color=(0.48, 0.11, 0.09), metallic=0.28, roughness=0.46)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.44)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.38)
+def m_white(g)    = g | mat("trim_offwhite",      color=(0.82, 0.80, 0.75), metallic=0.08, roughness=0.58)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.55)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.60, 0.28), metallic=0.85, roughness=0.30)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.35, roughness=0.18)
+
+# 1. Concrete foundation plinth grounded at z=0.0
+_plinth = box(3.60, 2.40, 0.18, at=(0.0, 0.0, 0.09)) | bevel(top_rim, 0.025, segs=1) | m_concrete()
+_bumper_fl = cyl(0.065, 0.62, segs=12, z0=0.18, at=(-1.58, 1.02, 0.0)) | m_hazard()
+_bumper_fr = cyl(0.065, 0.62, segs=12, z0=0.18, at=( 1.58, 1.02, 0.0)) | m_hazard()
+_bumper_cap_l = sphere(0.065, segs=12, rings=8) | move(-1.58, 1.02, 0.80) | m_iron()
+_bumper_cap_r = sphere(0.065, segs=12, rings=8) | move( 1.58, 1.02, 0.80) | m_iron()
+base_foundation = _plinth | add(_bumper_fl) | add(_bumper_fr) | add(_bumper_cap_l) | add(_bumper_cap_r)
+
+# 2. Main red hydrant house shell (left side, x center = -0.58, 2.04m W x 1.72m D)
+_body_back = box(2.04, 0.16, 2.26, at=(-0.58, -0.78, 1.31)) | m_red()
+_body_l    = box(0.16, 1.56, 2.26, at=(-1.52,  0.0,  1.31)) | m_red()
+_body_r    = box(0.16, 1.56, 2.26, at=( 0.36,  0.0,  1.31)) | m_red()
+_body_top  = box(2.04, 1.72, 0.14, at=(-0.58,  0.0,  2.37)) | m_red()
+_body_floor = box(1.76, 1.48, 0.06, at=(-0.58, 0.0,  0.21)) | m_steel()
+# Front wall frame pillars around door opening (x from -1.16 to 0.00, z from 0.24 to 2.08)
+_front_l   = box(0.44, 0.16, 2.26, at=(-1.38,  0.78, 1.31)) | m_red()
+_front_r   = box(0.44, 0.16, 2.26, at=( 0.22,  0.78, 1.31)) | m_red()
+_front_hdr = box(1.16, 0.16, 0.34, at=(-0.58,  0.78, 2.27)) | m_red()
+# White safety stripe wrapping sides & back
+_stripe_b = box(2.07, 0.04, 0.14, at=(-0.58, -0.87, 1.18)) | m_white()
+_stripe_l = box(0.04, 1.75, 0.14, at=(-1.61,  0.0,  1.18)) | m_white()
+_stripe_r = box(0.04, 1.75, 0.14, at=( 0.45,  0.0,  1.18)) | m_white()
+# Corner angle iron trim
+_corners = [
+    box(0.09, 0.09, 2.28, at=(cx, cy, 1.32)) | m_iron()
+    for cx in [-1.58, 0.42] for cy in [-0.84, 0.84]
+]
+# Side vent louvers on left wall
+_vents = [
+    box(0.06, 0.62, 0.055) | rot(0, -18, 0) | move(-1.61, 0.0, z) | m_iron()
+    for z in [1.74, 1.85, 1.96, 2.07]
+]
+# Sloped overhanging roof with white fascia (high in front +Y, low in back -Y, seated flush)
+_roof = box(2.42, 2.16, 0.12) | rot(-5, 0, 0) | move(-0.58, 0.04, 2.49) | m_red_dark()
+_fascia = box(2.46, 0.07, 0.14, at=(-0.58, 1.12, 2.41)) | m_white()
+# Overhead warning beacon lamp above door
+_beacon_base = cyl(0.08, 0.06, segs=12, z0=2.34, at=(-0.58, 0.90, 0.0)) | m_iron()
+_beacon_lens = cyl(0.06, 0.11, segs=12, z0=2.40, at=(-0.58, 0.90, 0.0)) | m_hazard()
+# Interior hose reel glimpsed behind door window
+_int_reel = cyl(0.32, 0.18, segs=16, z0=-0.09) | rot(0, 90, 0) | move(-0.58, -0.10, 1.26) | m_brass()
+_int_pipe = cyl(0.045, 1.08, segs=10, z0=0.24, at=(-0.58, -0.45, 0.0)) | m_red_dark()
+
+hydrant_house = (
+    _body_back | add(_body_l) | add(_body_r) | add(_body_top) | add(_body_floor)
+    | add(_front_l) | add(_front_r) | add(_front_hdr)
+    | add(_stripe_b) | add(_stripe_l) | add(_stripe_r) | add(_corners)
+    | add(_vents) | add(_roof) | add(_fascia)
+    | add(_beacon_base) | add(_beacon_lens) | add(_int_reel) | add(_int_pipe)
+)
+
+# 3. Separate hinged front door (door_hinge)
+_door_panel = box(1.12, 0.08, 1.82, at=(-0.58, 0.80, 1.16)) | bevel("all", 0.01, segs=1) | m_red()
+_door_trim  = box(1.16, 0.05, 0.10, at=(-0.58, 0.84, 1.18)) | m_white()
+_door_glass = box(0.56, 0.095, 0.44, at=(-0.58, 0.80, 1.62)) | m_glass()
+_door_frame_g = box(0.64, 0.10, 0.06, at=(-0.58, 0.81, 1.85)) | m_iron()
+_door_handle = box(0.045, 0.08, 0.22, at=(-0.16, 0.87, 1.14)) | m_brass()
+_hinges = [
+    cyl(0.025, 0.14, segs=10, z0=z, at=(-1.14, 0.84, 0.0)) | m_iron()
+    for z in [0.46, 1.10, 1.74]
+]
+door_hinge = _door_panel | add(_door_trim) | add(_door_glass) | add(_door_frame_g) | add(_door_handle) | add(_hinges)
+
+# 4. Vertical foam concentrate tank (right side, x = 1.06, y = -0.18)
+_tk_legs = [
+    box(0.08, 0.08, 0.44, at=(1.06 + dx, -0.18 + dy, 0.40)) | m_iron()
+    for dx in [-0.34, 0.34] for dy in [-0.34, 0.34]
+]
+_tk_profile = [
+    (0.00, 0.56),
+    (0.42, 0.56),
+    (0.50, 0.66),
+    (0.50, 1.98),
+    (0.44, 2.12),
+    (0.28, 2.22),
+    (0.00, 2.26),
+]
+_tk_body = revolve(_tk_profile, segs=24) | move(1.06, -0.18, 0.0) | m_red()
+_tk_band_1 = torus(0.506, 0.016, segs=24, rings=8) | move(1.06, -0.18, 1.02) | m_white()
+_tk_band_2 = torus(0.506, 0.016, segs=24, rings=8) | move(1.06, -0.18, 1.66) | m_white()
+_tk_neck = cyl(0.11, 0.18, segs=12, z0=2.22, at=(1.06, -0.18, 0.0)) | m_steel()
+_tk_gauge = cyl(0.075, 0.04, segs=12, z0=-0.02) | rot(90, 0, 0) | move(1.06, 0.36, 1.54) | m_brass()
+# Pipe connecting foam tank into right wall of hydrant house
+_pipe_h = cyl(0.05, 0.48, segs=12, z0=-0.24) | rot(0, 90, 0) | move(0.62, -0.18, 0.92) | m_steel()
+_valve_wheel = torus(0.11, 0.016, segs=16, rings=8) | rot(90, 0, 0) | move(0.64, -0.02, 0.92) | m_hazard()
+
+foam_tank = _tk_legs | add(_tk_body) | add(_tk_band_1) | add(_tk_band_2) | add(_tk_neck) | add(_tk_gauge) | add(_pipe_h) | add(_valve_wheel)
+
+# 5. Twin-outlet fire hydrant standpipe in front right (x = 1.06, y = 0.72)
+_hy_flange = cyl(0.17, 0.05, segs=14, z0=0.18, at=(1.06, 0.72, 0.0)) | m_iron()
+_hy_stem = cyl(0.105, 0.72, segs=16, z0=0.23, at=(1.06, 0.72, 0.0)) | m_red()
+_hy_bonnet = sphere(0.125, segs=16, rings=10) | move(1.06, 0.72, 0.95) | m_red()
+_hy_nut = cyl(0.036, 0.08, segs=6, z0=1.04, at=(1.06, 0.72, 0.0)) | m_brass()
+_hy_out_l = cyl(0.055, 0.24, segs=12, z0=-0.12) | rot(0, 90, 0) | move(1.06, 0.72, 0.74) | m_brass()
+_hy_out_f = cyl(0.072, 0.16, segs=12, z0=0.0) | rot(-90, 0, 0) | move(1.06, 0.72, 0.74) | m_brass()
+fire_hydrant = _hy_flange | add(_hy_stem) | add(_hy_bonnet) | add(_hy_nut) | add(_hy_out_l) | add(_hy_out_f)

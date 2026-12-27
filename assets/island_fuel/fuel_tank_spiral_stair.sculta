@@ -1,0 +1,96 @@
+# ==============================================================================
+# External Steel Fuel Tank Spiral Staircase (fuel_tank_spiral_stair)
+# ~3.1m dia x 6.95m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: none (static industrial stair tower)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_deck(g)     = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.74, roughness=0.50)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Grounded circular concrete foundation pad
+stair_base_pad = cyl(1.52, 0.24, segs=24, z0=0.0, at=(0.0, 0.0, 0.0)) | m_concrete() | align_z0()
+
+# 2. Central structural steel pipe column, base flange, gussets & anchor bolts
+_col = cyl(0.20, 6.72, segs=20, z0=0.22, at=(0.0, 0.0, 0.0)) | m_steel()
+_flange = cyl(0.46, 0.08, segs=20, z0=0.24, at=(0.0, 0.0, 0.0)) | m_iron()
+_cap = cyl(0.26, 0.08, segs=20, z0=6.92, at=(0.0, 0.0, 0.0)) | m_iron()
+_gussets = [
+    box(0.22, 0.05, 0.30) | rot(0, 0, a) | move(cos(rad(a)) * 0.28, sin(rad(a)) * 0.28, 0.44) | m_steel()
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_bolts = [
+    cyl(0.035, 0.06, segs=6, z0=0.31, at=(cos(rad(a)) * 0.36, sin(rad(a)) * 0.36, 0.0)) | m_iron()
+    for a in [30, 90, 150, 210, 270, 330]
+]
+stair_column = _col | add(_flange) | add(_cap) | add(_gussets) | add(_bolts)
+
+# 3. 24 steel grating spiral treads with nosing bars & inner collar rings
+# Rising 0.23m per step over 360 deg (15 deg/step), landing at z=5.76m
+_steps = [
+    box(1.18, 0.42, 0.055)
+    | rot(0, 0, i * 15)
+    | move(cos(rad(i * 15)) * 0.78, sin(rad(i * 15)) * 0.78, 0.32 + i * 0.23)
+    | m_deck()
+    for i in range(24)
+]
+_nosings = [
+    box(1.18, 0.05, 0.075)
+    | rot(0, 0, i * 15)
+    | move(cos(rad(i * 15)) * 0.78 - sin(rad(i * 15)) * 0.19, sin(rad(i * 15)) * 0.78 + cos(rad(i * 15)) * 0.19, 0.32 + i * 0.23)
+    | m_hazard()
+    for i in range(24)
+]
+_collars = [
+    cyl(0.24, 0.12, segs=16, z0=0.26 + i * 0.23, at=(0.0, 0.0, 0.0)) | m_iron()
+    for i in range(24)
+]
+stair_treads = _steps | add(_nosings) | add(_collars)
+
+# 4. Outer vertical handrail stanchions & helical top/mid rail segments
+_posts = [
+    cyl(0.028, 1.08, segs=10, z0=0.32 + i * 0.23, at=(cos(rad(i * 15)) * 1.34, sin(rad(i * 15)) * 1.34, 0.0)) | m_hazard()
+    for i in [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+]
+# Top rail chords connecting consecutive stanchions (30 deg = 0.70m chord, 0.46m rise -> pitch ~33 deg)
+_top_rails = [
+    box(0.048, 0.86, 0.048)
+    | rot(33, 0, i * 15 + 15)
+    | move(cos(rad(i * 15 + 15)) * 1.32, sin(rad(i * 15 + 15)) * 1.32, 1.40 + (i + 1) * 0.23)
+    | m_hazard()
+    for i in [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+]
+_mid_rails = [
+    box(0.036, 0.86, 0.036)
+    | rot(33, 0, i * 15 + 15)
+    | move(cos(rad(i * 15 + 15)) * 1.32, sin(rad(i * 15 + 15)) * 1.32, 0.92 + (i + 1) * 0.23)
+    | m_steel()
+    for i in [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+]
+stair_railings = _posts | add(_top_rails) | add(_mid_rails)
+
+# 5. Top exit landing platform connecting outward toward tank (+Y)
+_land_deck = box(1.48, 1.32, 0.08, at=(0.56, 0.88, 5.84)) | m_deck()
+_land_toe_f = box(1.48, 0.05, 0.14, at=(0.56, 1.52, 5.95)) | m_hazard()
+_land_toe_l = box(0.05, 1.32, 0.14, at=(-0.16, 0.88, 5.95)) | m_hazard()
+_land_post_1 = cyl(0.03, 1.08, segs=10, z0=5.84, at=(-0.16, 1.52, 0.0)) | m_hazard()
+_land_post_2 = cyl(0.03, 1.08, segs=10, z0=5.84, at=( 1.28, 1.52, 0.0)) | m_hazard()
+_land_post_3 = cyl(0.03, 1.08, segs=10, z0=5.84, at=( 1.28, 0.26, 0.0)) | m_hazard()
+_land_rail_l = box(0.05, 1.32, 0.05, at=(-0.16, 0.88, 6.90)) | m_hazard()
+_land_rail_r = box(0.05, 1.32, 0.05, at=( 1.28, 0.88, 6.90)) | m_hazard()
+_land_mid_l  = box(0.04, 1.32, 0.04, at=(-0.16, 0.88, 6.40)) | m_steel()
+_land_mid_r  = box(0.04, 1.32, 0.04, at=( 1.28, 0.88, 6.40)) | m_steel()
+_land_brace  = box(0.08, 1.05, 0.08) | rot(38, 0, 0) | move(0.56, 0.44, 5.42) | m_steel()
+stair_top_landing = (
+    _land_deck | add(_land_toe_f) | add(_land_toe_l)
+    | add(_land_post_1) | add(_land_post_2) | add(_land_post_3)
+    | add(_land_rail_l) | add(_land_rail_r) | add(_land_mid_l) | add(_land_mid_r)
+    | add(_land_brace)
+)
+
+assert grounded(stair_base_pad, z=0.0), "fuel_tank_spiral_stair must rest at z=0.0"

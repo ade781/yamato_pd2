@@ -947,3 +947,53 @@
 | Fase 20 | `assets/island_comms/grounding_rod_pit_box.sculta` | `WT=ok NM=0 B=0` | 3 | `hatch_lid` | Kotak bak beton pentanahan (earthing pit), grounding `z=0.0` |
 | Fase 20 | `assets/island_comms/generator_exhaust_stack.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Cerobong knalpot baja tinggi berperedam genset, grounding `z=0.0` |
 | Fase 20 | `assets/island_comms/antenna_winch_crank_post.sculta` | `WT=ok NM=0 B=0` | 3 | `drum_yaw` | Tiang winch engkol manual penarik kawat antena, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_vertical_lg.sculta` | `WT=ok NM=0 B=0` | 7 | `hatch_lid` | Tangki bahan bakar silinder vertikal besar & tangga spiral, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_vertical_med.sculta` | `WT=ok NM=0 B=0` | 8 | `hatch_lid` | Tangki bahan bakar silinder vertikal sedang & pipa vent, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_spherical_gas.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Tangki bola penyimpanan gas Horton sphere 8 kaki, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_horizontal_pair.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Sepasang tangki solar horizontal di saddle beton, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_underground_cap.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Kubah tutup beton & palka baja tangki bawah tanah, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_bund_wall_straight.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul tanggul penahan tumpahan minyak beton 6m, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_bund_wall_corner.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul sudut 90° tanggul beton penahan tumpahan, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_spiral_stair.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tangga melingkar baja eksternal tangki 7m, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_catwalk_ring.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Catwalk melingkar atas tangki Ø9.7m berpagar, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_tank_foam_riser.sculta` | `WT=ok NM=0 B=0` | 6 | `valve_wheel` | Pipa tegak pemadam busa tangki berkatup merah, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_rack_bridge_8m.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Jembatan rak pipa industri baja 8m isi 4 pipa, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_rack_support_bent.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Rangka kolom H-frame penyangga jalur pipa, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_straight_bundle_6m.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Bundel 3 pipa bahan bakar lurus 6m berflange, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_elbow_90_bundle.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Modul siku pipa 90° ganda berflange & penyangga, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_tee_junction_heavy.sculta` | `WT=ok NM=0 B=0` | 2 | `valve_wheel` | Sambungan T pipa berat berflange & katup roda, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_expansion_loop.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Lengkungan ekspansi pipa U-loop di atas trestle, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_valve_pit_concrete.sculta` | `WT=ok NM=0 B=0` | 4 | `valve_wheel` | Bak pit beton katup pipa bawah tanah, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_meter_skid_unit.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Skid baja pengukur aliran bahan bakar berdial, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_bollard_guard_pair.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Sepasang bollard baja kuning-hitam pelindung pipa, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pipe_insulation_section.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul pipa uap berbalut isolasi aluminium, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pump_house_fuel_steel.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Rumah pompa bahan bakar baja bergelombang, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_manifold_6_valve.sculta` | `WT=ok NM=0 B=0` | 5 | `valve_wheel` | Manifold pipa 6 katup roda warna-warni di skid, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_loading_arm_gantry.sculta` | `WT=ok NM=0 B=0` | 4 | `crane_boom` | Gantry lengan pengisi bahan bakar kapal/tangki, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_loading_rack_truck.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Kanopi rak pengisi truk tangki bahan bakar, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_drum_filling_shed.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Bangsal pengisian drum minyak terbuka & 8 drum, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_filter_separator.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Tabung filter pemisah air-bahan bakar horizontal, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_pressure_vessel_h.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Bejana tekan horizontal besar di saddle beton, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/oil_heater_exchanger.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Penukar panas shell-and-tube di rangka baja, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/steam_trap_station.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Stasiun perangkap uap & katup pintas, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/pump_motor_skid_heavy.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Mesin pompa sentrifugal & motor listrik berat, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/distillation_column_sm.sculta` | `WT=ok NM=0 B=0` | 7 | `hatch_lid` | Menara kolom distilasi kilang kecil berplatform, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/cooling_tower_timber_lg.sculta` | `WT=ok NM=0 B=0` | 6 | `propeller` | Menara pendingin industri kayu kisi besar, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/boiler_stack_guyed_tall.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Cerobong asap boiler baja tinggi ber-guy wire, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/flue_duct_elbow_steel.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Saluran gas buang baja bersegi siku 90°, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/condenser_tank_elevated.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Tangki kondensor baja di atas menara 4 kaki, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/chemical_storage_tanks.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Sepasang tangki bahan kimia putih-kuning di bund, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/flare_stack_tall_steel.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Menara pembakar gas suar kisi baja ~14.4m, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/ash_hopper_steel_bin.sculta` | `WT=ok NM=0 B=0` | 2 | `hatch_lid` | Corong bak baja penampung abu ketel, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/water_softener_tank.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Tangki pelunak air industri silinder biru-abu, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/oil_skimmer_basin.sculta` | `WT=ok NM=0 B=0` | 2 | `drum_yaw` | Kolam bak pemisah minyak beton & roda skimmer, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/drum_storage_rack_12.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Rak baja 2 tingkat isi 12 drum bahan bakar, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/drum_storage_rack_24.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rak baja besar 3 tingkat isi 24 drum minyak, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/drum_hazard_shelter.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Bangsal pelindung 8 drum bahan kimia berbahaya, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/foam_tank_hydrant_house.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Rumah hidran & tangki busa pemadam merah, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_spill_berm_curb.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Modul tanggul tumpahan bahan bakar kuning-hitam, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_warning_board_red.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Papan peringatan mudah terbakar merah dua sisi, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/safety_shower_station.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Stasiun pancuran darurat & cuci mata industri, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/grounding_clamp_post.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tiang klem kabel pentanahan anti-statis, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/hose_bridge_ramp_pair.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Sepasang jembatan tanjakan pelindung selang, grounding `z=0.0` |
+| Fase 21 | `assets/island_fuel/fuel_sampling_cabinet.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Lemari baja uji sampel bahan bakar berbotol, grounding `z=0.0` |

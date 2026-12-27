@@ -1,0 +1,108 @@
+# ==============================================================================
+# Safety Shower Station (safety_shower_station)
+# Industrial yellow-and-green emergency drench shower and eyewash station on a
+# concrete pad with overhead bell deluge head, triangular pull rod, twin-nozzle
+# eyewash bowl, push valve paddle, and double-sided safety sign.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.02, roughness=0.92)
+def m_green(g)  = g | mat("safety_green",       color=(0.12, 0.52, 0.24), metallic=0.22, roughness=0.44)
+def m_yellow(g) = g | mat("safety_yellow",      color=(0.92, 0.74, 0.12), metallic=0.16, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_white(g)  = g | mat("stencil_white",      color=(0.92, 0.92, 0.88), metallic=0.04, roughness=0.60)
+def m_steel(g)  = g | mat("galvanized_steel",   color=(0.58, 0.60, 0.62), metallic=0.65, roughness=0.38)
+
+# 1. Concrete drain pad with flanged baseplate and anchor bolts (grounded z=0.0)
+_pad = box(0.96, 1.08, 0.12, at=(0.0, 0.16, 0.06)) | bevel("all", 0.02, segs=1) | m_conc()
+_grate = box(0.56, 0.52, 0.028, at=(0.0, 0.36, 0.125)) | bevel("all", 0.006, segs=1) | m_iron()
+_grate_bars = [
+    box(0.52, 0.022, 0.032, at=(0.0, 0.16 + k * 0.08, 0.128)) | m_steel()
+    for k in range(6)
+]
+_flange = cyl(0.14, 0.04, segs=16, z0=0.12, at=(0.0, -0.18, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.014, 0.048, segs=6, z0=0.13, at=(sx * 0.095, -0.18 + sy * 0.095, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_pad = _pad | add(_grate) | add(_grate_bars) | add(_flange) | add(_bolts) | align_z0()
+
+# 2. Vertical green safety standpipe with yellow hazard bands, top elbow & sign
+_pipe_low  = cyl(0.042, 0.60, segs=16, z0=0.16, at=(0.0, -0.18, 0.0)) | m_green()
+_band1     = cyl(0.045, 0.16, segs=16, z0=0.76, at=(0.0, -0.18, 0.0)) | m_yellow()
+_pipe_mid  = cyl(0.042, 0.66, segs=16, z0=0.92, at=(0.0, -0.18, 0.0)) | m_green()
+_band2     = cyl(0.045, 0.16, segs=16, z0=1.58, at=(0.0, -0.18, 0.0)) | m_yellow()
+_pipe_top  = cyl(0.042, 0.56, segs=16, z0=1.74, at=(0.0, -0.18, 0.0)) | m_green()
+_unions = [
+    torus(0.052, 0.013, segs=16, rings=8) | move(0.0, -0.18, uz) | m_brass()
+    for uz in [0.58, 1.06, 1.98]
+]
+# Top forward supply arm (+Y)
+_elbow = sphere(0.052, segs=14, rings=10) | move(0.0, -0.18, 2.30) | m_green()
+_arm = cyl(0.036, 0.58, segs=14, z0=0.0) | rot(-90, 0, 0) | move(0.0, -0.18, 2.30) | m_green()
+_arm_cap = sphere(0.042, segs=12, rings=8) | move(0.0, 0.40, 2.30) | m_green()
+
+# Overhead green safety sign with white cross on both sides (+Y and -Y)
+_sign_stem = cyl(0.018, 0.24, segs=10, z0=2.30, at=(0.0, -0.18, 0.0)) | m_iron()
+_sign_plate = box(0.38, 0.024, 0.34, at=(0.0, -0.18, 2.66)) | bevel("all", 0.008, segs=1) | m_green()
+_cross_h = box(0.20, 0.040, 0.062, at=(0.0, -0.18, 2.66)) | m_white()
+_cross_v = box(0.062, 0.040, 0.20, at=(0.0, -0.18, 2.66)) | m_white()
+
+standpipe_frame = (
+    _pipe_low | add(_band1) | add(_pipe_mid) | add(_band2) | add(_pipe_top)
+    | add(_unions) | add(_elbow) | add(_arm) | add(_arm_cap)
+    | add(_sign_stem) | add(_sign_plate) | add(_cross_h) | add(_cross_v)
+)
+
+# 3. Overhead yellow deluge bell shower head (revolved profile)
+_drop = cyl(0.030, 0.14, segs=14, z0=2.14, at=(0.0, 0.34, 0.0)) | m_brass()
+_bell_prof = [
+    (0.0, 0.0), (0.14, 0.0), (0.135, 0.035),
+    (0.088, 0.105), (0.046, 0.155), (0.036, 0.185), (0.0, 0.185)
+]
+_bell = revolve(_bell_prof, segs=24) | move(0.0, 0.34, 1.98) | m_yellow()
+_spray_ring = torus(0.132, 0.012, segs=24, rings=8) | move(0.0, 0.34, 1.985) | m_green()
+shower_head = _drop | add(_bell) | add(_spray_ring)
+
+# 4. Emergency upright triangular pull handle & valve lever on side
+_valve_body = box(0.095, 0.095, 0.095, at=(0.0, 0.04, 2.30)) | bevel("all", 0.01, segs=1) | m_brass()
+_valve_arm = cyl(0.014, 0.24, segs=10, z0=0.0) | rot(0, 90, 0) | move(0.03, 0.04, 2.30) | m_steel()
+_pull_rod = cyl(0.010, 0.72, segs=10, z0=1.58, at=(0.24, 0.04, 0.0)) | m_steel()
+# Proper upright triangle pointing to rod end at (0.24, 0.04, 1.58)
+_tri_bot = cyl(0.012, 0.18, segs=10, z0=-0.09) | rot(0, 90, 0) | move(0.24, 0.04, 1.44) | m_yellow()
+_tri_l = cyl(0.012, 0.165, segs=10, z0=0.0) | rot(0, 32, 0) | move(0.155, 0.04, 1.44) | m_yellow()
+_tri_r = cyl(0.012, 0.165, segs=10, z0=0.0) | rot(0, -32, 0) | move(0.325, 0.04, 1.44) | m_yellow()
+_tri_cap = sphere(0.020, segs=10, rings=8) | move(0.24, 0.04, 1.58) | m_yellow()
+pull_handle = (
+    _valve_body | add(_valve_arm) | add(_pull_rod)
+    | add(_tri_bot) | add(_tri_l) | add(_tri_r) | add(_tri_cap)
+)
+
+# 5. Waist-height eyewash bowl, twin brass nozzles, and push paddle
+_ew_arm = cyl(0.028, 0.38, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.0, -0.18, 1.02) | m_green()
+_ew_tee = sphere(0.044, segs=12, rings=8) | move(0.0, -0.18, 1.02) | m_green()
+_bowl_prof = [
+    (0.0, 0.0), (0.09, 0.0), (0.16, 0.03),
+    (0.20, 0.09), (0.21, 0.135), (0.185, 0.135),
+    (0.17, 0.085), (0.11, 0.04), (0.0, 0.03)
+]
+_bowl = revolve(_bowl_prof, segs=24) | move(0.0, 0.22, 0.94) | m_yellow()
+_bowl_rim = torus(0.198, 0.014, segs=24, rings=8) | move(0.0, 0.22, 1.075) | m_green()
+_nozzles = [
+    cyl(0.018, 0.075, segs=10, z0=0.99, at=(sx * 0.085, 0.22, 0.0)) | m_brass()
+    | add(cyl(0.025, 0.022, segs=12, z0=1.06, at=(sx * 0.085, 0.22, 0.0)) | m_green())
+    for sx in [-1, 1]
+]
+_drain_stub = cyl(0.026, 0.28, segs=12, z0=0.68, at=(0.0, 0.22, 0.0)) | m_steel()
+_push_arm = cyl(0.012, 0.16, segs=10, z0=0.0) | rot(0, 90, 0) | move(0.18, 0.14, 1.08) | m_steel()
+_push_paddle = box(0.024, 0.12, 0.16, at=(0.34, 0.14, 1.12)) | bevel("all", 0.006, segs=1) | m_green()
+eyewash_bowl = (
+    _ew_arm | add(_ew_tee) | add(_bowl) | add(_bowl_rim)
+    | add(_nozzles) | add(_drain_stub) | add(_push_arm) | add(_push_paddle)
+)
+
+assert grounded(base_pad, z=0.0), "Safety shower station pad must rest cleanly at z=0.0"

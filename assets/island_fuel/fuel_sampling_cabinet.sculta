@@ -1,0 +1,124 @@
+# ==============================================================================
+# Fuel Sampling Cabinet (fuel_sampling_cabinet)
+# Industrial steel fuel-testing & sampling cabinet on a bolted concrete plinth
+# with open interior housing amber sample bottles, three brass sampling taps,
+# drip tray, side supply pipes, and outward-opening hinged door (`door_hinge`).
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.51, 0.50, 0.47), metallic=0.02, roughness=0.92)
+def m_hull(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.28, roughness=0.54)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.17, 0.19, 0.21), metallic=0.55, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.17, 0.19), metallic=0.80, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_amber(g)  = g | mat("sample_glass_amber", color=(0.68, 0.36, 0.08), metallic=0.08, roughness=0.14)
+def m_red(g)    = g | mat("valve_red",          color=(0.76, 0.16, 0.12), metallic=0.20, roughness=0.44)
+def m_yellow(g) = g | mat("safety_yellow",      color=(0.90, 0.72, 0.14), metallic=0.14, roughness=0.48)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.18, 0.26, 0.30), metallic=0.12, roughness=0.12)
+
+# 1. Bolted concrete plinth and sturdy steel legs (grounded z=0.0)
+_pad = box(1.28, 0.80, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.02, segs=1) | m_conc()
+_legs = [
+    box(0.075, 0.075, 0.34, at=(sx * 0.43, sy * 0.22, 0.31)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_feet = [
+    box(0.13, 0.13, 0.028, at=(sx * 0.43, sy * 0.22, 0.154)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cross_l = box(0.045, 0.46, 0.045, at=(-0.43, 0.0, 0.28)) | m_iron()
+_cross_r = box(0.045, 0.46, 0.045, at=( 0.43, 0.0, 0.28)) | m_iron()
+_cross_b = box(0.86, 0.045, 0.045, at=(0.0, -0.22, 0.28)) | m_iron()
+
+base_plinth = _pad | add(_legs) | add(_feet) | add(_cross_l) | add(_cross_r) | add(_cross_b) | align_z0()
+
+# 2. Hollow steel cabinet shell open to +Y (back, sides, top, bottom, shelf, side pipes)
+_bot   = box(0.96, 0.56, 0.042, at=(0.0, 0.0, 0.48)) | bevel("all", 0.008, segs=1) | m_hull()
+_top   = box(1.00, 0.60, 0.046, at=(0.0, 0.0, 1.56)) | bevel("all", 0.010, segs=1) | m_hull()
+_back  = box(0.96, 0.040, 1.08, at=(0.0, -0.26, 1.02)) | m_hull()
+_side_l = box(0.042, 0.56, 1.08, at=(-0.459, 0.0, 1.02)) | m_hull()
+_side_r = box(0.042, 0.56, 1.08, at=( 0.459, 0.0, 1.02)) | m_hull()
+_shelf = box(0.88, 0.46, 0.030, at=(0.0, -0.02, 1.04)) | m_dark()
+
+# Interior stainless-steel drip tray beneath the sampling taps
+_drip_base = box(0.84, 0.42, 0.024, at=(0.0, -0.01, 0.515)) | m_dark()
+_drip_lip  = box(0.84, 0.028, 0.068, at=(0.0, 0.19, 0.54)) | m_iron()
+
+# Louvered side vents (right flank) — rot() before move()!
+_louvers = [
+    box(0.018, 0.24, 0.024) | rot(0, -18, 0) | move(0.486, 0.0, 1.24 + k * 0.055) | m_iron()
+    for k in range(4)
+]
+
+# Top header warning placard
+_header = box(0.68, 0.026, 0.13, at=(0.0, 0.265, 1.645)) | bevel("all", 0.006, segs=1) | m_yellow()
+_h_trim = box(0.62, 0.014, 0.022, at=(0.0, 0.278, 1.685)) | m_iron()
+
+# Side fuel sample inlet pipe manifold entering left wall (-X), anchored into concrete plinth
+_pipe_in = cyl(0.024, 0.14, segs=12, z0=0.0) | rot(0, 90, 0) | move(-0.60, -0.04, 0.90) | m_iron()
+_pipe_v  = cyl(0.024, 0.78, segs=12, z0=0.14, at=(-0.58, -0.04, 0.0)) | m_iron()
+_p_base  = cyl(0.050, 0.028, segs=12, z0=0.135, at=(-0.58, -0.04, 0.0)) | m_brass()
+_flange  = cyl(0.048, 0.026, segs=12, z0=0.0) | rot(0, 90, 0) | move(-0.505, -0.04, 0.90) | m_brass()
+
+# Hinge knuckles on front-left edge (x = -0.45, y = 0.275)
+_hinges = [
+    cyl(0.018, 0.088, segs=10, z0=hz, at=(-0.45, 0.275, 0.0)) | m_brass()
+    for hz in [0.64, 1.02, 1.38]
+]
+
+cabinet_body = (
+    _bot | add(_top) | add(_back) | add(_side_l) | add(_side_r) | add(_shelf)
+    | add(_drip_base) | add(_drip_lip) | add(_louvers)
+    | add(_header) | add(_h_trim) | add(_pipe_in) | add(_pipe_v) | add(_p_base) | add(_flange)
+    | add(_hinges)
+)
+
+# 3. Sample amber glass bottles on upper shelf & three brass sampling taps below
+_bottle_prof = [
+    (0.0, 0.0), (0.056, 0.0), (0.056, 0.16),
+    (0.046, 0.21), (0.024, 0.25), (0.024, 0.30), (0.0, 0.30)
+]
+_bottles = [
+    revolve(_bottle_prof, segs=16) | move(-0.27 + k * 0.18, 0.02, 1.055) | m_amber()
+    | add(cyl(0.028, 0.036, segs=12, z0=1.35, at=(-0.27 + k * 0.18, 0.02, 0.0)) | m_brass())
+    for k in range(4)
+]
+
+# Brass horizontal manifold & 3 downward sampling taps with red T-handles
+_manifold = cyl(0.022, 0.68, segs=12, z0=-0.34) | rot(0, 90, 0) | move(0.0, -0.06, 0.90) | m_brass()
+_taps = [
+    cyl(0.016, 0.14, segs=10, z0=0.0) | rot(-90, 0, 0) | move(-0.22 + k * 0.22, -0.06, 0.90) | m_brass()
+    | add(cyl(0.014, 0.095, segs=10, z0=0.805, at=(-0.22 + k * 0.22, 0.075, 0.0)) | m_brass())
+    | add(cyl(0.010, 0.052, segs=8, z0=0.90, at=(-0.22 + k * 0.22, 0.05, 0.0)) | m_iron())
+    | add(box(0.088, 0.022, 0.018, at=(-0.22 + k * 0.22, 0.05, 0.952)) | m_red())
+    for k in range(3)
+]
+
+# Small sample beaker sitting on drip tray under middle tap
+_beaker = cyl(0.044, 0.13, segs=14, z0=0.528, at=(0.0, 0.08, 0.0)) | m_amber()
+
+sample_bottles_and_taps = _bottles | add(_manifold) | add(_taps) | add(_beaker)
+
+# 4. Outward-opening hinged steel front door (`door_hinge`), pivoted at left hinge
+# +52 deg rotates the +X door panel outward into +Y so the interior is visible!
+_door_panel = box(0.86, 0.032, 0.99, at=(0.43, 0.0, 1.02)) | bevel("all", 0.008, segs=1) | m_hull()
+_win_frame  = box(0.46, 0.042, 0.34, at=(0.43, 0.0, 1.24)) | bevel("all", 0.006, segs=1) | m_iron()
+_win_glass  = box(0.38, 0.046, 0.26, at=(0.43, 0.0, 1.24)) | m_glass()
+_handle     = box(0.032, 0.048, 0.16, at=(0.76, 0.038, 0.98)) | m_brass()
+_lock_cyl   = cyl(0.022, 0.036, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.76, 0.012, 1.12) | m_brass()
+_d_vent     = [
+    box(0.42, 0.042, 0.022, at=(0.43, 0.0, 0.66 + k * 0.05)) | m_iron()
+    for k in range(3)
+]
+
+door_hinge = (
+    _door_panel | add(_win_frame) | add(_win_glass)
+    | add(_handle) | add(_lock_cyl) | add(_d_vent)
+    | rot(0, 0, 52)
+    | move(-0.45, 0.275, 0.0)
+)
+
+assert grounded(base_plinth, z=0.0), "Fuel sampling cabinet plinth must rest cleanly at z=0.0"

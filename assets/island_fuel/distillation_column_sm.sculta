@@ -1,0 +1,149 @@
+# ==============================================================================
+# Small Refinery Distillation Column (distillation_column_sm)
+# ~3.6m x 3.6m x 9.6m | Z-up, +Y forward, grounded z=0.0
+# Anim nodes: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.36, 0.39, 0.42), metallic=0.72, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.44, 0.46, 0.48), metallic=0.68, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.40)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.48, 0.20, 0.14), metallic=0.35, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.30)
+def m_red(g)    = g | mat("marker_red",         color=(0.74, 0.16, 0.12), metallic=0.18, roughness=0.48)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.60, 0.14), metallic=0.12, roughness=0.55)
+
+# 1. Grounded octagonal concrete foundation pad with bolted base ring
+_pad = cyl(1.62, 0.34, segs=8, z0=0.0, at=(0.0, 0.0, 0.0)) | m_conc()
+_pad_step = cyl(1.26, 0.12, segs=8, z0=0.32, at=(0.0, 0.0, 0.0)) | m_conc()
+_base_ring = cyl(1.06, 0.07, segs=24, z0=0.44, at=(0.0, 0.0, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.032, 0.07, segs=6, z0=0.50, at=(0.98 * cos(rad(a)), 0.98 * sin(rad(a)), 0.0)) | m_brass()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+concrete_pad = _pad | add(_pad_step) | add(_base_ring) | add(_bolts) | align_z0(0.0)
+
+# 2. Steel support skirt with gusset ribs & inspection manway collar
+_skirt = cyl(0.90, 1.48, segs=24, z0=0.48, at=(0.0, 0.0, 0.0)) | m_steel()
+_gussets = [
+    box(0.06, 0.22, 0.42) | rot(0, 0, a) | move(0.95 * sin(rad(a)), 0.95 * cos(rad(a)), 0.70) | m_iron()
+    for a in [45, 135, 225, 315]
+]
+_manway_neck = cyl(0.26, 0.28, segs=16, z0=0.0) | rot(90, 0, 0) | move(0.0, -0.82, 1.18) | m_iron()
+_manway_flange = cyl(0.32, 0.05, segs=16, z0=0.0) | rot(90, 0, 0) | move(0.0, -1.08, 1.18) | m_steel()
+_manway_bolts = [
+    cyl(0.018, 0.04, segs=6, z0=0.0) | rot(90, 0, 0)
+    | move(0.28 * cos(rad(a)), -1.11, 1.18 + 0.28 * sin(rad(a))) | m_brass()
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+column_skirt = _skirt | add(_gussets) | add(_manway_neck) | add(_manway_flange) | add(_manway_bolts)
+
+# Separate animation node: hinged manway inspection cover on -Y skirt face
+_lid_disc = cyl(0.29, 0.04, segs=16, z0=0.0) | rot(90, 0, 0) | move(0.0, -1.13, 1.18) | m_rust()
+_lid_boss = cyl(0.06, 0.05, segs=10, z0=0.0) | rot(90, 0, 0) | move(0.0, -1.16, 1.18) | m_brass()
+_lid_handle = box(0.24, 0.06, 0.03, at=(0.0, -1.19, 1.18)) | m_iron()
+hatch_lid = _lid_disc | add(_lid_boss) | add(_lid_handle)
+
+# 3. Main distillation column pressure vessel (revolved with dished top dome)
+_col_prof = [
+    (0.00, 1.88),
+    (0.84, 1.88),
+    (0.88, 2.02),
+    (0.86, 2.20),
+    (0.86, 8.10),
+    (0.82, 8.38),
+    (0.68, 8.64),
+    (0.46, 8.80),
+    (0.22, 8.88),
+    (0.00, 8.90),
+]
+_shell = revolve(_col_prof, segs=28) | m_grey()
+# Bolted flanged seam rings along column height
+_flanges = [
+    cyl(0.95, 0.11, segs=28, z0=z, at=(0.0, 0.0, 0.0)) | m_steel()
+    for z in [1.94, 3.30, 4.75, 6.20, 7.65]
+]
+# Red hazard identification band near upper dome
+_band = cyl(0.875, 0.30, segs=28, z0=7.80, at=(0.0, 0.0, 0.0)) | m_red()
+# Pressure relief valve & top vent stack
+_vent_base = cyl(0.14, 0.36, segs=12, z0=8.86, at=(0.0, 0.0, 0.0)) | m_iron()
+_vent_flange = cyl(0.20, 0.05, segs=12, z0=9.20, at=(0.0, 0.0, 0.0)) | m_steel()
+_relief = cyl(0.055, 0.32, segs=10, z0=8.68, at=(0.46, 0.0, 0.0)) | m_brass()
+_relief_cap = cyl(0.09, 0.06, segs=10, z0=8.98, at=(0.46, 0.0, 0.0)) | m_red()
+column_shell = (
+    _shell | add(_flanges) | add(_band)
+    | add(_vent_base) | add(_vent_flange) | add(_relief) | add(_relief_cap)
+)
+
+# 4. Two circular steel catwalk platforms with gussets & safety handrails
+_plat_angles = [30, 70, 110, 150, 180, 210, 250, 290, 330]
+def _plat_deck(zp) = revolve([(0.85, zp), (1.58, zp), (1.58, zp + 0.09), (0.85, zp + 0.09), (0.85, zp)], segs=24) | m_steel()
+def _plat_toe(zp) = revolve([(1.52, zp + 0.09), (1.58, zp + 0.09), (1.58, zp + 0.21), (1.52, zp + 0.21), (1.52, zp + 0.09)], segs=24) | m_yellow()
+def _plat_br(zp) = [box(0.06, 0.62, 0.34) | rot(0, 0, a) | move(1.16 * sin(rad(a)), 1.16 * cos(rad(a)), zp - 0.16) | m_iron() for a in [0, 60, 120, 180, 240, 300]]
+def _plat_posts(zp) = [cyl(0.025, 1.02, segs=8, z0=zp + 0.09, at=(1.54 * sin(rad(a)), 1.54 * cos(rad(a)), 0.0)) | m_iron() for a in _plat_angles]
+def _plat_rt(zp) = [tube([(1.54 * sin(rad(_plat_angles[i])), 1.54 * cos(rad(_plat_angles[i])), zp + 1.08), (1.54 * sin(rad(_plat_angles[i + 1])), 1.54 * cos(rad(_plat_angles[i + 1])), zp + 1.08)], r=0.024, segs=8) | m_yellow() for i in range(8)]
+def _plat_rm(zp) = [tube([(1.54 * sin(rad(_plat_angles[i])), 1.54 * cos(rad(_plat_angles[i])), zp + 0.62), (1.54 * sin(rad(_plat_angles[i + 1])), 1.54 * cos(rad(_plat_angles[i + 1])), zp + 0.62)], r=0.020, segs=8) | m_iron() for i in range(8)]
+def _make_platform(zp) = _plat_deck(zp) | add(_plat_toe(zp)) | add(_plat_br(zp)) | add(_plat_posts(zp)) | add(_plat_rt(zp)) | add(_plat_rm(zp))
+
+platforms = _make_platform(3.45) | add(_make_platform(6.35))
+
+# 5. Caged vertical steel access ladder along +Y face
+_lad_l = cyl(0.026, 7.60, segs=8, z0=0.0, at=(-0.22, 1.62, 0.0)) | m_iron()
+_lad_r = cyl(0.026, 7.60, segs=8, z0=0.0, at=( 0.22, 1.62, 0.0)) | m_iron()
+_rungs = [
+    cyl(0.016, 0.44, segs=8, z0=-0.22) | rot(0, 90, 0) | move(0.0, 1.62, z) | m_steel()
+    for z in [0.45, 0.78, 1.11, 1.44, 1.77, 2.10, 2.43, 2.76, 3.09, 3.42, 3.75, 4.08, 4.41, 4.74, 5.07, 5.40, 5.73, 6.06, 6.39, 6.72, 7.05, 7.38]
+]
+_lad_stays = [
+    box(0.06, 0.74, 0.06, at=(-0.22, 1.24, z)) | m_iron()
+    for z in [1.45, 3.45, 5.20, 6.35]
+] | add([
+    box(0.06, 0.74, 0.06, at=( 0.22, 1.24, z)) | m_iron()
+    for z in [1.45, 3.45, 5.20, 6.35]
+])
+# Safety hoop cage rings (shifted outward from ladder rails)
+_hoops = [
+    torus(0.36, 0.018, segs=18, rings=6) | move(0.0, 1.88, z) | m_yellow()
+    for z in [2.60, 3.60, 4.60, 5.60, 6.60]
+]
+_cage_bars = [
+    cyl(0.015, 4.20, segs=8, z0=2.55, at=(0.35 * sin(rad(a)), 1.88 + 0.35 * cos(rad(a)), 0.0)) | m_iron()
+    for a in [-50, 0, 50]
+]
+ladder_cage = _lad_l | add(_lad_r) | add(_rungs) | add(_lad_stays) | add(_hoops) | add(_cage_bars)
+
+# 6. Overhead vapor pipe, feed lines, bolted flanges & brass pressure gauge
+_overhead = tube([
+    (0.0, 0.0, 9.20),
+    (0.0, 0.0, 9.52),
+    (-1.26, 0.0, 9.52),
+    (-1.26, 0.0, 0.75),
+    (-1.72, 0.0, 0.75)
+], r=0.11, segs=12) | m_rust()
+_ov_flanges = [
+    cyl(0.17, 0.06, segs=12, z0=z, at=(-1.26, 0.0, 0.0)) | m_iron()
+    for z in [2.2, 4.8, 7.6]
+]
+_ov_end = cyl(0.17, 0.06, segs=12, z0=-0.03) | rot(0, 90, 0) | move(-1.72, 0.0, 0.75) | m_iron()
+_ov_clamp = box(0.40, 0.14, 0.08, at=(-1.06, 0.0, 4.80)) | m_iron()
+_ov_clamp2 = box(0.40, 0.14, 0.08, at=(-1.06, 0.0, 7.60)) | m_iron()
+_feed_pipe = tube([
+    (1.48, -0.35, 0.65),
+    (1.08, -0.35, 0.65),
+    (1.08, -0.35, 2.55),
+    (0.84, -0.35, 2.55)
+], r=0.08, segs=10) | m_steel()
+_valve_wheel = torus(0.16, 0.022, segs=14, rings=6) | rot(90, 0, 0) | move(1.08, -0.50, 1.45) | m_red()
+_valve_stem = cyl(0.022, 0.16, segs=8, z0=0.0) | rot(90, 0, 0) | move(1.08, -0.36, 1.45) | m_brass()
+_gauge = cyl(0.10, 0.06, segs=12, z0=0.0) | rot(90, 0, 0) | move(0.62, -0.96, 2.35) | m_brass()
+_gauge_stem = cyl(0.02, 0.16, segs=8, z0=0.0) | rot(90, 0, 0) | move(0.62, -0.82, 2.35) | m_iron()
+
+piping_and_valves = (
+    _overhead | add(_ov_flanges) | add(_ov_end) | add(_ov_clamp) | add(_ov_clamp2)
+    | add(_feed_pipe) | add(_valve_wheel) | add(_valve_stem) | add(_gauge) | add(_gauge_stem)
+)
+
+assert grounded(concrete_pad, z=0.0), "distillation_column_sm must rest at z=0.0"

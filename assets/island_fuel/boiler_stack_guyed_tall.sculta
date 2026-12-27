@@ -1,0 +1,111 @@
+# ==============================================================================
+# Tall Guyed Steel Boiler Smokestack (boiler_stack_guyed_tall)
+# ~6.8m x 6.8m (incl. anchors) x 13.8m | Z-up, +Y forward, grounded z=0.0
+# Anim nodes: (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.34, 0.37, 0.40), metallic=0.74, roughness=0.48)
+def m_soot(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.14, 0.15), metallic=0.50, roughness=0.72)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.28)
+def m_red(g)    = g | mat("marker_red",         color=(0.76, 0.18, 0.14), metallic=0.16, roughness=0.48)
+def m_white(g)  = g | mat("marking_white",      color=(0.86, 0.85, 0.82), metallic=0.08, roughness=0.62)
+
+# 1. Central octagonal concrete pedestal + 3 radial guy-wire deadman anchor blocks
+_ped_1 = cyl(1.64, 0.55, segs=8, z0=0.0, at=(0.0, 0.0, 0.0)) | m_conc()
+_ped_2 = cyl(1.28, 0.58, segs=8, z0=0.52, at=(0.0, 0.0, 0.0)) | m_conc()
+_base_plate = cyl(1.06, 0.09, segs=24, z0=1.08, at=(0.0, 0.0, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.036, 0.08, segs=6, z0=1.16, at=(0.96 * cos(rad(a)), 0.96 * sin(rad(a)), 0.0)) | m_brass()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+def _anchor_block(ang) = (
+    (box(0.86, 0.72, 0.54) | bevel("all", 0.04, segs=1) | rot(0, 0, ang)
+        | move(3.40 * sin(rad(ang)), 3.40 * cos(rad(ang)), 0.27) | m_conc())
+    | add(cyl(0.08, 0.22, segs=10, z0=0.50, at=(3.28 * sin(rad(ang)), 3.28 * cos(rad(ang)), 0.0)) | m_iron())
+)
+concrete_base = (
+    _ped_1 | add(_ped_2) | add(_base_plate) | add(_bolts)
+    | add(_anchor_block(30)) | add(_anchor_block(150)) | add(_anchor_block(270))
+    | align_z0(0.0)
+)
+
+# 2. Lower breech flue entry duct stub (-Y) & cleanout door
+_breech = box(1.18, 1.48, 1.24, at=(0.0, -0.96, 2.02)) | bevel("all", 0.05, segs=1) | m_steel()
+_breech_fl = box(1.36, 0.10, 1.42, at=(0.0, -1.72, 2.02)) | m_iron()
+_cleanout = box(0.62, 0.12, 0.72, at=(0.74, 0.0, 1.88)) | bevel("all", 0.02, segs=1) | m_iron()
+_cleanout_latch = box(0.08, 0.10, 0.24, at=(0.82, 0.14, 1.88)) | m_brass()
+stack_flue_entry = _breech | add(_breech_fl) | add(_cleanout) | add(_cleanout_latch)
+
+# 3. Tall tapered riveted steel smokestack shaft with aviation stripes & soot crown
+_shaft_prof = [
+    (0.00, 1.12),
+    (0.92, 1.12),
+    (0.86, 2.60),
+    (0.76, 6.20),
+    (0.66, 9.80),
+    (0.58, 12.90),
+    (0.64, 13.15),
+    (0.62, 13.38),
+    (0.52, 13.38),
+    (0.48, 13.10),
+    (0.00, 13.06),
+]
+_shaft = revolve(_shaft_prof, segs=24) | m_steel()
+# Bolted horizontal seam flange rings
+_seams = [
+    cyl(r, 0.10, segs=24, z0=z, at=(0.0, 0.0, 0.0)) | m_iron()
+    for (r, z) in [(0.91, 2.55), (0.86, 4.45), (0.81, 6.35), (0.76, 8.25), (0.71, 10.15), (0.66, 12.05)]
+]
+# Red & white aviation warning bands near top
+_stripe_w1 = cone(0.665, 0.642, 0.85, segs=24, z0=10.30, at=(0.0, 0.0, 0.0)) | m_white()
+_stripe_r1 = cone(0.642, 0.620, 0.85, segs=24, z0=11.15, at=(0.0, 0.0, 0.0)) | m_red()
+_stripe_w2 = cone(0.620, 0.600, 0.75, segs=24, z0=12.00, at=(0.0, 0.0, 0.0)) | m_white()
+# Dark soot-stained crown collar + lightning rod spire
+_crown = cyl(0.67, 0.62, segs=24, z0=12.76, at=(0.0, 0.0, 0.0)) | m_soot()
+_rod = cyl(0.022, 0.92, segs=8, z0=13.05, at=(0.56, 0.0, 0.0)) | m_brass()
+_rod_tip = sphere(0.045, segs=8, rings=6) | move(0.56, 0.0, 13.98) | m_brass()
+stack_shaft = (
+    _shaft | add(_seams) | add(_stripe_w1) | add(_stripe_r1) | add(_stripe_w2)
+    | add(_crown) | add(_rod) | add(_rod_tip)
+)
+
+# 4. Guy-wire tension collars, steel cables & turnbuckles to 3 deadman blocks
+_collar_low = cyl(0.79, 0.18, segs=24, z0=8.68, at=(0.0, 0.0, 0.0)) | m_iron()
+_collar_hi  = cyl(0.70, 0.18, segs=24, z0=11.45, at=(0.0, 0.0, 0.0)) | m_iron()
+def _guy_pair(ang) = (
+    tube([
+        (0.78 * sin(rad(ang)), 0.78 * cos(rad(ang)), 8.76),
+        (3.26 * sin(rad(ang)), 3.26 * cos(rad(ang)), 0.58)
+    ], r=0.024, segs=8) | m_iron()
+    | add(tube([
+        (0.68 * sin(rad(ang)), 0.68 * cos(rad(ang)), 11.54),
+        (3.28 * sin(rad(ang)), 3.28 * cos(rad(ang)), 0.58)
+    ], r=0.020, segs=8) | m_iron())
+    | add(tube([
+        (2.85 * sin(rad(ang)), 2.85 * cos(rad(ang)), 1.92),
+        (3.15 * sin(rad(ang)), 3.15 * cos(rad(ang)), 0.94)
+    ], r=0.052, segs=8) | m_brass())
+)
+guy_wires = _collar_low | add(_collar_hi) | add(_guy_pair(30)) | add(_guy_pair(150)) | add(_guy_pair(270))
+
+# 5. Narrow steel maintenance ladder along +Y face
+_lad_l = tube([(-0.18, 1.06, 1.12), (-0.18, 0.78, 12.60)], r=0.022, segs=8) | m_iron()
+_lad_r = tube([( 0.18, 1.06, 1.12), ( 0.18, 0.78, 12.60)], r=0.022, segs=8) | m_iron()
+_rungs = [
+    cyl(0.015, 0.36, segs=8, z0=-0.18) | rot(0, 90, 0)
+    | move(0.0, 1.06 - 0.0244 * (z - 1.12), z) | m_steel()
+    for z in [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 12.0, 12.5]
+]
+_lad_stays = [
+    box(0.05, 0.26, 0.05, at=(x, 1.06 - 0.0244 * (z - 1.12) - 0.13, z)) | m_iron()
+    for x in [-0.18, 0.18]
+    for z in [2.6, 4.5, 6.4, 8.3, 10.2, 12.1]
+]
+stack_ladder = _lad_l | add(_lad_r) | add(_rungs) | add(_lad_stays)
+
+assert grounded(concrete_base, z=0.0), "boiler_stack_guyed_tall must rest at z=0.0"

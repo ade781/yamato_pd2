@@ -1,0 +1,83 @@
+# ==============================================================================
+# Circular Fuel Tank Top Catwalk Ring Module (fuel_tank_catwalk_ring)
+# 9.76m outer dia x 1.54m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: none (static modular ring)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_deck(g)   = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.74, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Grounded radial steel gusseted support brackets (rest at z=0.0)
+_br_feet = [
+    box(0.18, 0.72, 0.06) | rot(0, 0, a) | move(sin(rad(a)) * 4.38, cos(rad(a)) * 4.38, 0.03) | m_iron()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+_br_webs = [
+    box(0.08, 0.84, 0.34) | rot(0, 0, a) | move(sin(rad(a)) * 4.40, cos(rad(a)) * 4.40, 0.21) | m_steel()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+_br_angles = [
+    box(0.10, 0.74, 0.08) | rot(26, 0, a) | move(sin(rad(a)) * 4.42, cos(rad(a)) * 4.42, 0.20) | m_iron()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+catwalk_brackets = _br_feet | add(_br_webs) | add(_br_angles) | align_z0()
+
+# 2. Revolved 360-deg grating deck ring with inner & outer fascia lips
+_deck_prof = [
+    (3.98, 0.34),
+    (4.86, 0.34),
+    (4.86, 0.44),
+    (4.80, 0.44),
+    (4.80, 0.42),
+    (4.04, 0.42),
+    (4.04, 0.44),
+    (3.98, 0.44),
+    (3.98, 0.34),
+]
+catwalk_deck_ring = revolve(_deck_prof, segs=48) | m_deck()
+
+# 3. Revolved outer toe-board (kick plate) in safety hazard yellow
+_toe_prof = [
+    (4.80, 0.44),
+    (4.86, 0.44),
+    (4.86, 0.60),
+    (4.80, 0.60),
+    (4.80, 0.44),
+]
+catwalk_toe_board = revolve(_toe_prof, segs=48) | m_hazard()
+
+# 4. Outer & inner tubular handrails + vertical stanchions
+_top_rail_out = torus(4.83, 0.032, segs=48, rings=10) | move(0.0, 0.0, 1.50) | m_hazard()
+_mid_rail_out = torus(4.83, 0.024, segs=48, rings=10) | move(0.0, 0.0, 1.00) | m_steel()
+_top_rail_in  = torus(4.01, 0.028, segs=48, rings=10) | move(0.0, 0.0, 1.48) | m_steel()
+_mid_rail_in  = torus(4.01, 0.022, segs=48, rings=10) | move(0.0, 0.0, 0.98) | m_steel()
+_posts_out = [
+    cyl(0.030, 1.08, segs=10, z0=0.42, at=(cos(rad(a)) * 4.83, sin(rad(a)) * 4.83, 0.0)) | m_hazard()
+    for a in [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345]
+]
+_posts_in = [
+    cyl(0.026, 1.06, segs=10, z0=0.42, at=(cos(rad(a)) * 4.01, sin(rad(a)) * 4.01, 0.0)) | m_steel()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+catwalk_railings = (
+    _top_rail_out | add(_mid_rail_out) | add(_top_rail_in) | add(_mid_rail_in)
+    | add(_posts_out) | add(_posts_in)
+)
+
+# 5. Bolted quadrant splice plates & radial grating divider bars
+_splices = [
+    box(0.14, 0.88, 0.04) | rot(0, 0, a) | move(sin(rad(a)) * 4.42, cos(rad(a)) * 4.42, 0.44) | m_iron()
+    for a in [0, 90, 180, 270]
+]
+_crossbars = [
+    box(0.06, 0.80, 0.03) | rot(0, 0, a) | move(sin(rad(a)) * 4.42, cos(rad(a)) * 4.42, 0.43) | m_steel()
+    for a in [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345]
+]
+catwalk_hardware = _splices | add(_crossbars)
+
+assert grounded(catwalk_brackets, z=0.0), "fuel_tank_catwalk_ring must rest at z=0.0"

@@ -1,0 +1,104 @@
+# ==============================================================================
+# Concrete Pipe Valve Pit with Partial Cover & Handwheel (pipe_valve_pit_concrete)
+# ~2.6m W x 2.4m D x 1.32m H | Z-up, +Y front, grounded z=0.0
+# Anim nodes: valve_wheel
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_cdark(g)  = g | mat("concrete_interior",  color=(0.38, 0.37, 0.35), metallic=0.02, roughness=0.94)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.36, 0.39, 0.42), metallic=0.74, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.30)
+def m_red(g)    = g | mat("oxide_valve_red",    color=(0.72, 0.16, 0.13), metallic=0.38, roughness=0.40)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.64, 0.14), metallic=0.20, roughness=0.48)
+
+# 1. Hollow concrete chamber pit grounded at z=0.0
+_slab = box(2.56, 2.36, 0.16, at=(0.0, 0.0, 0.08)) | bevel("all", 0.02, segs=1) | m_cdark()
+# 4 perimeter concrete walls (opening inside: 1.96m x 1.76m)
+_wall_f = box(2.44, 0.24, 0.72, at=(0.0,  1.00, 0.50)) | bevel("all", 0.015, segs=1) | m_conc()
+_wall_b = box(2.44, 0.24, 0.72, at=(0.0, -1.00, 0.50)) | bevel("all", 0.015, segs=1) | m_conc()
+_wall_l = box(0.24, 1.76, 0.72, at=(-1.10, 0.0, 0.50)) | bevel("all", 0.015, segs=1) | m_conc()
+_wall_r = box(0.24, 1.76, 0.72, at=( 1.10, 0.0, 0.50)) | bevel("all", 0.015, segs=1) | m_conc()
+# Chamfered coping curb around top rim (z=0.84..0.94)
+_rim_f = box(2.56, 0.30, 0.10, at=(0.0,  1.02, 0.89)) | bevel("all", 0.015, segs=1) | m_conc()
+_rim_b = box(2.56, 0.30, 0.10, at=(0.0, -1.02, 0.89)) | bevel("all", 0.015, segs=1) | m_conc()
+_rim_l = box(0.30, 1.74, 0.10, at=(-1.13, 0.0, 0.89)) | bevel("all", 0.015, segs=1) | m_conc()
+_rim_r = box(0.30, 1.74, 0.10, at=( 1.13, 0.0, 0.89)) | bevel("all", 0.015, segs=1) | m_conc()
+# Interior concrete pipe cradle blocks
+_cradle_l = box(0.26, 0.54, 0.24, at=(-0.68, 0.0, 0.26)) | m_cdark()
+_cradle_r = box(0.26, 0.54, 0.24, at=( 0.68, 0.0, 0.26)) | m_cdark()
+# Hazard stripe curb plaque on front face
+_stripe_f = box(1.80, 0.03, 0.12, at=(0.0, 1.13, 0.72)) | m_yellow()
+
+pit_concrete = (
+    _slab | add(_wall_f) | add(_wall_b) | add(_wall_l) | add(_wall_r)
+    | add(_rim_f) | add(_rim_b) | add(_rim_l) | add(_rim_r)
+    | add(_cradle_l) | add(_cradle_r) | add(_stripe_f)
+    | align_z0(0.0)
+)
+
+# 2. Partial hinged steel cover plate over rear half of pit
+_cover_plate = box(2.08, 0.96, 0.055, at=(0.0, -0.48, 0.945)) | bevel("all", 0.008, segs=1) | m_steel()
+_cover_ribs = [
+    box(1.98, 0.06, 0.03, at=(0.0, -0.82 + i * 0.22, 0.985)) | m_iron()
+    for i in range(4)
+]
+_cover_handle = tube([(-0.18, -0.06, 0.975), (-0.18, -0.06, 1.045), (0.18, -0.06, 1.045), (0.18, -0.06, 0.975)], r=0.016, segs=8) | m_brass()
+_cover_hinges = [
+    cyl(0.038, 0.18, segs=10) | rot(0, 90, 0) | move(hx, -0.96, 0.955) | m_iron()
+    for hx in [-0.66, 0.66]
+]
+# Steel rim seating lip on exposed front half
+_lip_f = box(2.02, 0.06, 0.035, at=(0.0, 0.88, 0.915)) | m_iron()
+
+pit_cover = (
+    _cover_plate | add(_cover_ribs) | add(_cover_handle)
+    | add(_cover_hinges) | add(_lip_f)
+)
+
+# 3. Underground fuel pipe & cast-iron gate valve body inside the pit
+_pipe_in = cyl(0.17, 2.74, segs=20) | rot(0, 90, 0) | move(0.0, 0.0, 0.48) | m_steel()
+_flange_l = cyl(0.26, 0.055, segs=16) | rot(0, 90, 0) | move(-0.34, 0.0, 0.48) | m_iron()
+_flange_r = cyl(0.26, 0.055, segs=16) | rot(0, 90, 0) | move( 0.34, 0.0, 0.48) | m_iron()
+_flange_bolts = [
+    cyl(0.018, 0.09, segs=6) | rot(0, 90, 0)
+    | move(fx, 0.215 * cos(i * 0.78539816), 0.48 + 0.215 * sin(i * 0.78539816)) | m_brass()
+    for fx in [-0.34, 0.34]
+    for i in range(8)
+]
+# Gate valve central housing & bolted bonnet
+_valve_body = box(0.46, 0.40, 0.44, at=(0.0, 0.0, 0.56)) | bevel("all", 0.05, segs=1) | m_iron()
+_bonnet_flange = cyl(0.22, 0.055, segs=14, z0=0.76, at=(0.0, 0.0, 0.0)) | m_iron()
+_bonnet_bolts = [
+    cyl(0.016, 0.06, segs=6, z0=0.81, at=(0.175 * cos(i * 1.04719755), 0.175 * sin(i * 1.04719755), 0.0)) | m_brass()
+    for i in range(6)
+]
+_stem_guide = cone(0.11, 0.065, 0.26, segs=14, z0=0.81, at=(0.0, 0.0, 0.0)) | m_iron()
+_stem_shaft = cyl(0.028, 0.22, segs=12, z0=1.02, at=(0.0, 0.0, 0.0)) | m_brass()
+_side_plug = cyl(0.045, 0.10, segs=8) | rot(90, 0, 0) | move(0.0, 0.24, 0.52) | m_brass()
+# Exterior pipe wall collar flanges
+_wall_collar_l = cyl(0.25, 0.06, segs=16) | rot(0, 90, 0) | move(-1.24, 0.0, 0.48) | m_iron()
+_wall_collar_r = cyl(0.25, 0.06, segs=16) | rot(0, 90, 0) | move( 1.24, 0.0, 0.48) | m_iron()
+
+pit_valve_body = (
+    _pipe_in | add(_flange_l) | add(_flange_r) | add(_flange_bolts)
+    | add(_valve_body) | add(_bonnet_flange) | add(_bonnet_bolts)
+    | add(_stem_guide) | add(_stem_shaft) | add(_side_plug)
+    | add(_wall_collar_l) | add(_wall_collar_r)
+)
+
+# 4. Animated valve handwheel (rotates around Z above stem at z=1.24)
+_wheel_rim = torus(0.28, 0.026, segs=22, rings=10) | move(0.0, 0.0, 1.24) | m_red()
+_wheel_hub = cyl(0.062, 0.075, segs=12, z0=1.202, at=(0.0, 0.0, 0.0)) | m_iron()
+_wheel_nut = cyl(0.036, 0.045, segs=6, z0=1.275, at=(0.0, 0.0, 0.0)) | m_brass()
+_wheel_spokes = [
+    cyl(0.016, 0.26, segs=8) | rot(0, 90, 0) | move(0.14, 0.0, 1.24) | rot(0, 0, i * 72) | m_red()
+    for i in range(5)
+]
+
+valve_wheel = _wheel_rim | add(_wheel_hub) | add(_wheel_nut) | add(_wheel_spokes)
+
+assert grounded(pit_concrete, z=0.0), "pipe_valve_pit_concrete pit_concrete must rest at z=0.0"

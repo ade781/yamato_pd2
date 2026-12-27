@@ -1,0 +1,110 @@
+# ==============================================================================
+# Large Vertical Fuel Storage Tank (fuel_tank_vertical_lg)
+# ~11.8m x 12.2m x 9.6m tall | Z-up, +Y front, grounded z=0.0
+# Animation nodes: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_tank(g)   = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.68, roughness=0.44)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.78, roughness=0.45)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.24, 0.19), metallic=0.35, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Circular reinforced concrete plinth + curb ring grounded at z=0.0
+_plinth = cyl(5.65, 0.48, segs=32, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.06, segs=1)
+_apron = box(2.60, 1.80, 0.28, at=(0.0, 5.20, 0.14)) | bevel(top_rim, 0.04, segs=1)
+foundation = _plinth | add(_apron) | m_conc()
+
+# 2. Main riveted cylindrical tank shell, wind girders, & conical roof
+_shell = cyl(5.10, 7.20, segs=36, z0=0.42, at=(0.0, 0.0, 0.0))
+_base_ring = torus(5.14, 0.09, segs=36, rings=8) | move(0.0, 0.0, 0.56)
+_bands = [
+    torus(5.14, 0.065, segs=36, rings=8) | move(0.0, 0.0, 1.85 + i * 1.40)
+    for i in range(4)
+]
+_wind_girder = cyl(5.32, 0.14, segs=36, z0=7.46, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.02, segs=1)
+_roof = cone(5.26, 0.35, 1.15, segs=36, z0=7.58, at=(0.0, 0.0, 0.0))
+_roof_cap = cyl(0.55, 0.24, segs=18, z0=8.65, at=(0.0, 0.0, 0.0)) | m_dark()
+_vent_pipe = cyl(0.18, 0.65, segs=14, z0=8.85, at=(0.0, 0.0, 0.0)) | m_dark()
+_vent_hat = cone(0.34, 0.06, 0.22, segs=14, z0=9.42, at=(0.0, 0.0, 0.0)) | m_rust()
+
+tank_body = (
+    _shell | add(_base_ring) | add(_bands) | add(_wind_girder) | m_tank()
+    | add(_roof | m_steel())
+    | add(_roof_cap) | add(_vent_pipe) | add(_vent_hat)
+)
+
+# 3. Roof perimeter guardrail & hazard stripe band
+_rail_posts = [
+    cyl(0.036, 1.05, segs=8, z0=7.58, at=(5.02 * cos(i * 2 * pi / 18), 5.02 * sin(i * 2 * pi / 18), 0.0))
+    for i in range(18)
+]
+_rail_top = torus(5.02, 0.036, segs=36, rings=8) | move(0.0, 0.0, 8.60)
+_rail_mid = torus(5.02, 0.028, segs=36, rings=8) | move(0.0, 0.0, 8.08)
+_warn_band = cyl(5.13, 0.34, segs=36, z0=6.92, at=(0.0, 0.0, 0.0)) | m_hazard()
+roof_railing = add(_rail_posts) | add(_rail_top) | add(_rail_mid) | m_dark() | add(_warn_band)
+
+# 4. Exterior spiral stairway wrapping smoothly up the +Y / +X flank to roof landing
+def _sa(i) = (80.0 - i * 4.2) * pi / 180.0
+_stair_steps = [
+    box(0.92, 0.36, 0.06, at=(0.0, 0.0, 0.0))
+    | rot(0, 0, 80.0 - i * 4.2)
+    | move(5.52 * cos(_sa(i)), 5.52 * sin(_sa(i)), 0.56 + i * 0.25)
+    for i in range(29)
+]
+_stair_posts = [
+    cyl(0.032, 1.05, segs=8, z0=0.56 + i * 0.25,
+        at=(5.92 * cos(_sa(i)), 5.92 * sin(_sa(i)), 0.0))
+    for i in range(0, 29, 4)
+]
+_stair_stringer = tube([
+    (5.90 * cos(_sa(i)), 5.90 * sin(_sa(i)), 0.56 + i * 0.25)
+    for i in range(0, 29, 2)
+], r=0.052, segs=8)
+_stair_handrail = tube([
+    (5.92 * cos(_sa(i)), 5.92 * sin(_sa(i)), 1.56 + i * 0.25)
+    for i in range(0, 29, 2)
+], r=0.034, segs=8)
+_stair_landing = box(1.25, 1.15, 0.10, at=(0.0, 0.0, 0.0)) | rot(0, 0, -42.0) | move(5.48 * cos(-42.0 * pi / 180.0), 5.48 * sin(-42.0 * pi / 180.0), 7.55)
+_stair_support = cyl(0.09, 0.60, segs=10, z0=0.0, at=(5.52 * cos(_sa(0)), 5.52 * sin(_sa(0)), 0.0))
+exterior_stair = (
+    add(_stair_steps) | add(_stair_posts) | add(_stair_stringer)
+    | add(_stair_handrail) | add(_stair_landing) | add(_stair_support)
+    | m_dark()
+)
+
+# 5. Front inlet/outlet pipe manifold, manway, & brass handwheel valves (+Y side)
+_manway_neck = cyl(0.56, 0.34, segs=18, z0=-0.17, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(-1.05, 5.12, 1.25)
+_manway_lid = cyl(0.62, 0.10, segs=18, z0=-0.05, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(-1.05, 5.30, 1.25)
+_pipe_a = cyl(0.20, 1.25, segs=14, z0=-0.625, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(0.65, 5.32, 0.96)
+_pipe_b = cyl(0.16, 1.25, segs=14, z0=-0.625, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(1.30, 5.32, 0.86)
+_flange_a = cyl(0.29, 0.08, segs=14, z0=-0.04, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(0.65, 5.90, 0.96)
+_flange_b = cyl(0.24, 0.08, segs=14, z0=-0.04, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(1.30, 5.90, 0.86)
+_valve_wheel_a = torus(0.16, 0.025, segs=14, rings=8) | move(0.65, 5.56, 1.38) | m_brass()
+_valve_stem_a = cyl(0.032, 0.42, segs=8, z0=0.96, at=(0.65, 5.56, 0.0)) | m_dark()
+_valve_wheel_b = torus(0.14, 0.024, segs=14, rings=8) | move(1.30, 5.56, 1.26) | m_brass()
+_valve_stem_b = cyl(0.028, 0.40, segs=8, z0=0.86, at=(1.30, 5.56, 0.0)) | m_dark()
+
+manifold = (
+    _manway_neck | add(_manway_lid) | add(_pipe_a) | add(_pipe_b)
+    | add(_flange_a) | add(_flange_b) | add(_valve_stem_a) | add(_valve_stem_b)
+    | m_rust()
+    | add(_valve_wheel_a) | add(_valve_wheel_b)
+)
+
+# 6. Roof gauge hatch collar + separate animated hatch_lid node
+_hatch_collar = cyl(0.42, 0.28, segs=18, z0=8.00, at=(0.0, 2.35, 0.0)) | m_dark()
+_hatch_flange = cyl(0.48, 0.06, segs=18, z0=8.24, at=(0.0, 2.35, 0.0)) | m_dark()
+hatch_collar = _hatch_collar | add(_hatch_flange)
+
+_lid_plate = cyl(0.46, 0.08, segs=18, z0=8.30, at=(0.0, 2.35, 0.0)) | bevel(top_rim, 0.02, segs=1) | m_rust()
+_lid_hinge = box(0.18, 0.14, 0.10, at=(0.0, 1.90, 8.30)) | m_dark()
+_lid_handle = tube([(-0.14, 2.66, 8.38), (-0.14, 2.66, 8.50), (0.14, 2.66, 8.50), (0.14, 2.66, 8.38)], r=0.024, segs=8) | m_brass()
+hatch_lid = _lid_plate | add(_lid_hinge) | add(_lid_handle)
+
+assert grounded(foundation, z=0.0), "fuel_tank_vertical_lg foundation must rest at z=0.0"

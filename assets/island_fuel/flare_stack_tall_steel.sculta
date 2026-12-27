@@ -1,0 +1,151 @@
+# ==============================================================================
+# Tall Steel Lattice Flare Stack Tower (flare_stack_tall_steel)
+# ~3.2m x 3.2m base, ~14.4m tall (Z) | Z-up, +Y forward, z=0.0
+# Static refinery gas flare tower (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)    = g | mat("concrete_grey",      color=(0.54, 0.54, 0.51), metallic=0.00, roughness=0.90)
+def m_steel(g)   = g | mat("forecastle_steel",   color=(0.24, 0.26, 0.28), metallic=0.80, roughness=0.38)
+def m_grey(g)    = g | mat("kure_naval_grey",    color=(0.35, 0.37, 0.39), metallic=0.72, roughness=0.45)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.44)
+def m_red(g)     = g | mat("hull_oxide_red",     color=(0.62, 0.16, 0.12), metallic=0.22, roughness=0.56)
+def m_white(g)   = g | mat("aviation_white",     color=(0.82, 0.82, 0.80), metallic=0.18, roughness=0.48)
+def m_yellow(g)  = g | mat("hazard_yellow",      color=(0.84, 0.66, 0.14), metallic=0.18, roughness=0.48)
+def m_flame(g)   = g | mat("flare_flame_orange", color=(0.98, 0.44, 0.08), metallic=0.00, roughness=0.35)
+def m_ember(g)   = g | mat("flare_core_yellow",  color=(1.00, 0.84, 0.28), metallic=0.00, roughness=0.28)
+
+# 1. Concrete foundation pad & 4 anchor pedestals (z=0.0)
+_base_pad = box(3.20, 3.20, 0.34, at=(0.0, 0.0, 0.17)) | bevel("all", 0.03, segs=1) | m_conc()
+_pedestals = [
+    box(0.58, 0.58, 0.38, at=(sx * 1.15, sy * 1.15, 0.53)) | bevel("all", 0.02, segs=1) | m_conc()
+    | add(box(0.42, 0.42, 0.08, at=(sx * 1.15, sy * 1.15, 0.76)) | m_iron())
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Helper for tapered corner leg half-span at height z (from z=0.76 to z=12.0)
+# Base half-span 1.15m, top half-span 0.52m
+def _hs(z) = 1.15 - (1.15 - 0.52) * (z - 0.76) / (12.0 - 0.76)
+
+# 2. Four tapered steel corner legs
+# Tilt angle atan((1.15 - 0.52) / 11.24) = 3.21 deg
+_legs = [
+    cyl(0.085, 11.30, segs=10, z0=-5.65)
+    | rot(sy * 3.21, -sx * 3.21, 0)
+    | move(sx * 0.835, sy * 0.835, 6.38)
+    | m_grey()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# 3. Horizontal lattice bay rings (6 tiers) + aviation red/white upper legs accents
+def _ring_mat(g, z) = g | m_red() if (z > 8.0 and z < 11.0) else g | m_steel()
+
+_tier_zs = [0.85, 2.70, 4.55, 6.40, 8.25, 10.10, 11.95]
+_rings = [
+    (
+        _ring_mat(box(_hs(z) * 2.0, 0.09, 0.09, at=(0.0,  _hs(z), z)), z)
+        | add(_ring_mat(box(_hs(z) * 2.0, 0.09, 0.09, at=(0.0, -_hs(z), z)), z))
+        | add(_ring_mat(box(0.09, _hs(z) * 2.0, 0.09, at=( _hs(z), 0.0, z)), z))
+        | add(_ring_mat(box(0.09, _hs(z) * 2.0, 0.09, at=(-_hs(z), 0.0, z)), z))
+    )
+    for z in _tier_zs
+]
+
+# X-bracing diagonals in each bay on all 4 faces (offset slightly to avoid coplanar NMV)
+def _bay_braces(z1, z2) = (
+    [
+        # Front & back faces (Y = +-hs)
+        cyl(0.030, 2.40, segs=8, z0=-1.20) | rot(0,  42, 0) | move(0.0, sy * ((_hs(z1) + _hs(z2)) * 0.5) + sy * 0.015, (z1 + z2) * 0.5) | m_steel()
+        for sy in [-1, 1]
+    ] + [
+        cyl(0.030, 2.40, segs=8, z0=-1.20) | rot(0, -42, 0) | move(0.0, sy * ((_hs(z1) + _hs(z2)) * 0.5) - sy * 0.015, (z1 + z2) * 0.5) | m_steel()
+        for sy in [-1, 1]
+    ] + [
+        # Left & right faces (X = +-hs)
+        cyl(0.030, 2.40, segs=8, z0=-1.20) | rot( 42, 0, 0) | move(sx * ((_hs(z1) + _hs(z2)) * 0.5) + sx * 0.015, 0.0, (z1 + z2) * 0.5) | m_steel()
+        for sx in [-1, 1]
+    ] + [
+        cyl(0.030, 2.40, segs=8, z0=-1.20) | rot(-42, 0, 0) | move(sx * ((_hs(z1) + _hs(z2)) * 0.5) - sx * 0.015, 0.0, (z1 + z2) * 0.5) | m_steel()
+        for sx in [-1, 1]
+    ]
+)
+
+_braces = (
+    _bay_braces(_tier_zs[0], _tier_zs[1])
+    | add(_bay_braces(_tier_zs[1], _tier_zs[2]))
+    | add(_bay_braces(_tier_zs[2], _tier_zs[3]))
+    | add(_bay_braces(_tier_zs[3], _tier_zs[4]))
+    | add(_bay_braces(_tier_zs[4], _tier_zs[5]))
+    | add(_bay_braces(_tier_zs[5], _tier_zs[6]))
+)
+
+# 4. Central vertical flare riser pipe + inlet elbow + flange collars
+_riser = (
+    cyl(0.24, 12.60, segs=20, z0=0.60, at=(0.0, 0.0, 0.0)) | m_grey()
+    # Ground base elbow & inlet feed pipe going toward -Y
+    | add(cyl(0.24, 1.55, segs=18, z0=0.0) | rot(90, 0, 0) | move(0.0, -0.05, 0.88) | m_grey())
+    | add(cyl(0.32, 0.08, segs=18, z0=0.0) | rot(90, 0, 0) | move(0.0, -1.56, 0.88) | m_iron())
+    | add(cyl(0.28, 0.34, segs=18, z0=0.34, at=(0.0, 0.0, 0.0)) | m_iron())
+    # Flanged pipe joints & tie-in spider arms at each tier
+    | add([
+        cyl(0.31, 0.08, segs=18, z0=z - 0.04, at=(0.0, 0.0, 0.0)) | m_iron()
+        | add(box(_hs(z) * 2.0, 0.06, 0.06, at=(0.0, 0.0, z)) | m_steel())
+        | add(box(0.06, _hs(z) * 2.0, 0.06, at=(0.0, 0.0, z)) | m_steel())
+        for z in [2.70, 4.55, 6.40, 8.25, 10.10, 11.95]
+    ])
+    # Red & white aviation warning bands on upper riser
+    | add(cyl(0.252, 0.72, segs=20, z0=9.40, at=(0.0, 0.0, 0.0)) | m_white())
+    | add(cyl(0.252, 0.72, segs=20, z0=10.12, at=(0.0, 0.0, 0.0)) | m_red())
+    | add(cyl(0.252, 0.72, segs=20, z0=10.84, at=(0.0, 0.0, 0.0)) | m_white())
+)
+
+# 5. Upper service catwalk platform & handrail (z=11.95)
+_platform = (
+    box(1.76, 1.76, 0.09, at=(0.0, 0.0, 11.96)) | m_steel()
+    | add([
+        cyl(0.025, 0.92, segs=8, z0=12.0, at=(sx * 0.84, sy * 0.84, 0.0)) | m_yellow()
+        for sx in [-1, 1] for sy in [-1, 1]
+    ])
+    | add(box(1.72, 0.04, 0.04, at=(0.0,  0.84, 12.90)) | m_yellow())
+    | add(box(1.72, 0.04, 0.04, at=(0.0, -0.84, 12.90)) | m_yellow())
+    | add(box(0.04, 1.72, 0.04, at=( 0.84, 0.0, 12.90)) | m_yellow())
+    | add(box(0.04, 1.72, 0.04, at=(-0.84, 0.0, 12.90)) | m_yellow())
+    # Aviation red corner beacons
+    | add([
+        sphere(0.08, segs=10, rings=8) | move(sx * 0.84, sy * 0.84, 12.98) | m_red()
+        for sx in [-1, 1] for sy in [-1, 1]
+    ])
+)
+
+# 6. Flare burner tip shroud, pilot igniter lines, and active flame plume
+_burner_tip = (
+    cyl(0.32, 0.56, segs=20, z0=13.05, at=(0.0, 0.0, 0.0)) | m_iron()
+    | add(torus(0.35, 0.04, segs=20, rings=8) | move(0.0, 0.0, 13.52) | m_steel())
+    | add(torus(0.35, 0.04, segs=20, rings=8) | move(0.0, 0.0, 13.22) | m_steel())
+    # Pilot igniter pipes rising beside burner tip
+    | add([
+        cyl(0.032, 1.70, segs=8, z0=11.95, at=(0.36 * cos(a * pi / 180), 0.36 * sin(a * pi / 180), 0.0)) | m_steel()
+        for a in [0, 120, 240]
+    ])
+    # Stylized bright orange/yellow flare flame plume
+    | add(cone(0.28, 0.06, 0.92, segs=16, z0=13.52, at=(0.0, 0.0, 0.0)) | m_flame())
+    | add(cone(0.18, 0.04, 0.56, segs=14, z0=13.56, at=(0.0, 0.0, 0.0)) | m_ember())
+)
+
+# 7. Exterior vertical access ladder along +Y face
+_ladder = (
+    cyl(0.022, 11.40, segs=8, z0=0.60, at=(-0.20, 0.96, 0.0)) | m_yellow()
+    | add(cyl(0.022, 11.40, segs=8, z0=0.60, at=( 0.20, 0.96, 0.0)) | m_yellow())
+    | add([
+        cyl(0.014, 0.40, segs=6, z0=-0.20) | rot(0, 90, 0) | move(0.0, 0.96, z) | m_yellow()
+        for z in [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5]
+    ])
+)
+
+flare_stack_tall_steel = (
+    _base_pad | add(_pedestals) | add(_legs) | add(_rings) | add(_braces)
+    | add(_riser) | add(_platform) | add(_burner_tip) | add(_ladder)
+    | align_z0()
+)

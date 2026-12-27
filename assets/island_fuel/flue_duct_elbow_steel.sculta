@@ -1,0 +1,93 @@
+# ==============================================================================
+# Heavy Rectangular Steel Flue Duct 90-Degree Elbow (flue_duct_elbow_steel)
+# ~3.6m x 4.6m x 4.8m | Z-up, +Y forward, grounded z=0.0
+# Anim nodes: (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.35, 0.38, 0.41), metallic=0.72, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.44, 0.46, 0.48), metallic=0.68, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.40)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.48, 0.20, 0.14), metallic=0.35, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.28)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.60, 0.14), metallic=0.12, roughness=0.55)
+
+# 1. Grounded concrete footing pads & structural steel cradle support frame
+_foot_s = box(2.40, 0.68, 0.32, at=(0.0, -1.65, 0.16)) | bevel("all", 0.03, segs=1) | m_conc()
+_foot_n = box(2.40, 0.68, 0.32, at=(0.0,  0.65, 0.16)) | bevel("all", 0.03, segs=1) | m_conc()
+_legs = [
+    box(0.16, 0.16, 1.18, at=(x, -1.65, 0.88)) | m_iron()
+    for x in [-0.94, 0.94]
+] | add([
+    box(0.16, 0.16, 1.88, at=(x, 0.65, 1.24)) | m_iron()
+    for x in [-0.94, 0.94]
+])
+_cross_beams = [
+    box(2.12, 0.18, 0.18, at=(0.0, -1.65, 1.44)) | m_iron(),
+    box(2.12, 0.18, 0.18, at=(0.0,  0.65, 1.44)) | m_iron(),
+    box(1.96, 0.22, 0.24, at=(0.0,  0.65, 2.12)) | m_iron(),
+    box(0.18, 2.48, 0.16, at=(-0.94, -0.50, 0.82)) | m_iron(),
+    box(0.18, 2.48, 0.16, at=( 0.94, -0.50, 0.82)) | m_iron(),
+]
+_saddle_blocks = [
+    box(0.24, 0.56, 0.42, at=(x, 0.42, 2.12)) | bevel("all", 0.02, segs=1) | m_steel()
+    for x in [-0.66, 0.66]
+]
+_braces = [
+    tube([(-0.94, -1.65, 0.34), (0.94, -1.65, 1.38)], r=0.042, segs=6) | m_iron(),
+    tube([( 0.94, -1.65, 0.34), (-0.94, -1.65, 1.38)], r=0.042, segs=6) | m_iron(),
+    tube([(-0.94,  0.65, 0.34), (0.94,  0.65, 1.38)], r=0.042, segs=6) | m_iron(),
+    tube([( 0.94,  0.65, 0.34), (-0.94,  0.65, 1.38)], r=0.042, segs=6) | m_iron(),
+]
+support_frame = _foot_s | add(_foot_n) | add(_legs) | add(_cross_beams) | add(_saddle_blocks) | add(_braces) | align_z0(0.0)
+
+# 2. Mitered 90-degree rectangular steel flue duct (horizontal -Y -> vertical +Z)
+_seg_h = box(1.66, 2.25, 1.44, at=(0.0, -1.25, 2.24)) | bevel("all", 0.03, segs=1) | m_grey()
+_seg_m1 = box(1.66, 1.05, 1.44) | rot(30, 0, 0) | move(0.0, 0.05, 2.40) | m_steel()
+_seg_m2 = box(1.66, 1.05, 1.44) | rot(60, 0, 0) | move(0.0, 0.42, 2.86) | m_steel()
+_seg_v = box(1.66, 1.44, 1.85, at=(0.0, 0.65, 3.76)) | bevel("all", 0.03, segs=1) | m_grey()
+duct_body = _seg_h | add(_seg_m1) | add(_seg_m2) | add(_seg_v)
+
+# 3. External angle-iron stiffening ribs & bolted end flanges
+_ribs_h = [
+    box(1.86, 0.10, 1.64, at=(0.0, y, 2.24)) | m_iron()
+    for y in [-1.85, -1.20, -0.55]
+]
+_ribs_v = [
+    box(1.86, 1.64, 0.10, at=(0.0, 0.65, z)) | m_iron()
+    for z in [3.25, 3.90]
+]
+# Bolted flange at horizontal inlet (-Y)
+_fl_in = box(1.98, 0.12, 1.76, at=(0.0, -2.38, 2.24)) | bevel("all", 0.02, segs=1) | m_iron()
+_fl_in_dark = box(1.38, 0.06, 1.16, at=(0.0, -2.44, 2.24)) | m_rust()
+_bolts_in = [
+    cyl(0.032, 0.08, segs=6, z0=0.0) | rot(90, 0, 0) | move(x, -2.44, z) | m_brass()
+    for x in [-0.88, -0.44, 0.0, 0.44, 0.88]
+    for z in [1.46, 3.02]
+]
+# Bolted flange at vertical outlet (+Z)
+_fl_out = box(1.98, 1.76, 0.12, at=(0.0, 0.65, 4.70)) | bevel("all", 0.02, segs=1) | m_iron()
+_fl_out_dark = box(1.38, 1.16, 0.06, at=(0.0, 0.65, 4.76)) | m_rust()
+_bolts_out = [
+    cyl(0.032, 0.08, segs=6, z0=4.74, at=(x, y, 0.0)) | m_brass()
+    for x in [-0.88, -0.44, 0.0, 0.44, 0.88]
+    for y in [-0.14, 1.44]
+]
+flanges_and_ribs = (
+    _ribs_h[0] | add(_ribs_h[1:]) | add(_ribs_v)
+    | add(_fl_in) | add(_fl_in_dark) | add(_bolts_in)
+    | add(_fl_out) | add(_fl_out_dark) | add(_bolts_out)
+)
+
+# 4. Side inspection cleanout door & damper quadrant lever
+_hatch = box(0.10, 0.64, 0.68, at=(0.86, -1.20, 2.24)) | bevel("all", 0.02, segs=1) | m_rust()
+_hatch_latch = box(0.08, 0.10, 0.22, at=(0.93, -0.98, 2.24)) | m_brass()
+_damper_shaft = cyl(0.045, 0.26, segs=10, z0=0.0) | rot(0, 90, 0) | move(0.84, 0.65, 3.56) | m_iron()
+_damper_quad = cyl(0.20, 0.05, segs=14, z0=0.0) | rot(0, 90, 0) | move(0.98, 0.65, 3.56) | m_yellow()
+_damper_arm = box(0.05, 0.36, 0.06) | rot(28, 0, 0) | move(1.06, 0.78, 3.64) | m_brass()
+damper_and_hatch = _hatch | add(_hatch_latch) | add(_damper_shaft) | add(_damper_quad) | add(_damper_arm)
+
+assert grounded(support_frame, z=0.0), "flue_duct_elbow_steel must rest at z=0.0"

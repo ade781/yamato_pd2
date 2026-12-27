@@ -1,0 +1,68 @@
+# ==============================================================================
+# Hose Bridge Ramp Pair (hose_bridge_ramp_pair)
+# Pair of heavy-duty industrial rubber & steel vehicle hose-bridge ramps placed
+# side-by-side along X for vehicles driving along +Y, protecting twin fuel hoses
+# routed transversely through twin lower channels.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rubber(g) = g | mat("heavy_rubber_black", color=(0.13, 0.13, 0.14), metallic=0.04, roughness=0.84)
+def m_yellow(g) = g | mat("safety_yellow",      color=(0.91, 0.72, 0.12), metallic=0.14, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.76, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.28)
+def m_hose(g)   = g | mat("fuel_hose_olive",    color=(0.22, 0.25, 0.20), metallic=0.08, roughness=0.72)
+
+# Helper to build one single flat-bottomed stepped-wedge hose bridge ramp at X = cx
+# Leaves two clear lower channels along X centered at y = -0.145 and y = +0.145 (z=0.0..0.115)
+def _build_ramp(cx) = (
+    # Center pier between the two hose tunnels (z=0.0..0.115)
+    box(0.84, 0.16, 0.115, at=(cx, 0.0, 0.0575)) | bevel("all", 0.008, segs=1) | m_rubber()
+    # Outer piers flanking the two hose tunnels (y = +/-0.30, z=0.0..0.115)
+    | add(box(0.84, 0.18, 0.115, at=(cx,  0.30, 0.0575)) | bevel("all", 0.008, segs=1) | m_rubber())
+    | add(box(0.84, 0.18, 0.115, at=(cx, -0.30, 0.0575)) | bevel("all", 0.008, segs=1) | m_rubber())
+    # Flat top bridge deck spanning cleanly over both hose channels (z=0.115..0.165)
+    | add(box(0.84, 0.78, 0.050, at=(cx, 0.0, 0.140)) | bevel("all", 0.008, segs=1) | m_rubber())
+    # Front (+Y) and rear (-Y) stepped ramp aprons grounded flat at z=0.0
+    | add(box(0.84, 0.15, 0.118, at=(cx,  0.46, 0.059)) | bevel("all", 0.008, segs=1) | m_rubber())
+    | add(box(0.84, 0.15, 0.118, at=(cx, -0.46, 0.059)) | bevel("all", 0.008, segs=1) | m_rubber())
+    | add(box(0.84, 0.15, 0.078, at=(cx,  0.60, 0.039)) | bevel("all", 0.007, segs=1) | m_rubber())
+    | add(box(0.84, 0.15, 0.078, at=(cx, -0.60, 0.039)) | bevel("all", 0.007, segs=1) | m_rubber())
+    | add(box(0.84, 0.14, 0.038, at=(cx,  0.73, 0.019)) | bevel("all", 0.006, segs=1) | m_rubber())
+    | add(box(0.84, 0.14, 0.038, at=(cx, -0.73, 0.019)) | bevel("all", 0.006, segs=1) | m_rubber())
+    # Yellow safety warning deck plate & side anti-slip traction strips (flush on steps)
+    | add(box(0.76, 0.22, 0.014, at=(cx,  0.0, 0.168)) | m_yellow())
+    | add(box(0.76, 0.075, 0.014, at=(cx,  0.22, 0.168)) | m_yellow())
+    | add(box(0.76, 0.075, 0.014, at=(cx, -0.22, 0.168)) | m_yellow())
+    | add(box(0.76, 0.048, 0.012, at=(cx,  0.46, 0.121)) | m_yellow())
+    | add(box(0.76, 0.048, 0.012, at=(cx, -0.46, 0.121)) | m_yellow())
+    | add(box(0.76, 0.048, 0.012, at=(cx,  0.60, 0.081)) | m_yellow())
+    | add(box(0.76, 0.048, 0.012, at=(cx, -0.60, 0.081)) | m_yellow())
+    # Steel carry handles flush on outer flanks
+    | add([
+        box(0.038, 0.22, 0.036, at=(cx + sx * 0.435, 0.0, 0.125)) | bevel("all", 0.006, segs=1) | m_iron()
+        for sx in [-1, 1]
+    ])
+    # Interlocking steel corner tabs grounded near z=0.0
+    | add([
+        box(0.08, 0.065, 0.022, at=(cx + sx * 0.44, sy * 0.48, 0.014)) | m_iron()
+        for sx in [-1, 1] for sy in [-1, 1]
+    ])
+)
+
+ramp_left  = _build_ramp(-0.66) | align_z0()
+ramp_right = _build_ramp( 0.66) | align_z0()
+
+# 3. Twin industrial fuel hoses resting on z=0.0 threaded through the lower channels
+_hose_1 = cyl(0.042, 2.76, segs=16, z0=-1.38) | rot(0, 90, 0) | move(0.0,  0.145, 0.052) | m_hose()
+_hose_2 = cyl(0.042, 2.76, segs=16, z0=-1.38) | rot(0, 90, 0) | move(0.0, -0.145, 0.052) | m_hose()
+_couplings = [
+    cyl(0.050, 0.075, segs=14, z0=-0.037) | rot(0, 90, 0) | move(cx, hy, 0.052) | m_brass()
+    for cx in [-1.32, 0.0, 1.32] for hy in [0.145, -0.145]
+]
+hose_segments = _hose_1 | add(_hose_2) | add(_couplings)
+
+assert grounded(ramp_left, z=0.0), "Left hose bridge ramp must rest cleanly at z=0.0"
+assert grounded(ramp_right, z=0.0), "Right hose bridge ramp must rest cleanly at z=0.0"

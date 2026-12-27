@@ -1,0 +1,103 @@
+# ==============================================================================
+# Horton Sphere Pressurized Gas Storage Tank (fuel_tank_spherical_gas)
+# ~8.4m x 8.4m x 10.6m tall | Z-up, +Y front, grounded z=0.0
+# Static industrial pressure vessel on 8 braced steel legs
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_sphere(g) = g | mat("forecastle_steel",   color=(0.64, 0.67, 0.69), metallic=0.62, roughness=0.38)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.78, roughness=0.45)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.24, 0.19), metallic=0.35, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+def _ca(i) = i * 2 * pi / 8
+
+# 1. Eight concrete pier footings + central manifold pad grounded at z=0.0
+_piers = [
+    cyl(0.46, 0.52, segs=12, z0=0.0, at=(3.72 * cos(_ca(i)), 3.72 * sin(_ca(i)), 0.0))
+    | bevel(top_rim, 0.05, segs=1)
+    for i in range(8)
+]
+_center_pad = cyl(1.25, 0.30, segs=20, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.04, segs=1)
+foundation = add(_piers) | add(_center_pad) | m_conc()
+
+# 2. Eight tubular steel support columns + baseplates + diagonal cross bracing
+_plates = [
+    box(0.62, 0.62, 0.08, at=(3.72 * cos(_ca(i)), 3.72 * sin(_ca(i)), 0.54))
+    for i in range(8)
+]
+_cols = [
+    cyl(0.18, 5.25, segs=12, z0=0.52, at=(3.72 * cos(_ca(i)), 3.72 * sin(_ca(i)), 0.0))
+    for i in range(8)
+]
+_brace_a = [
+    tube([
+        (3.72 * cos(_ca(i)), 3.72 * sin(_ca(i)), 1.05),
+        (3.72 * cos(_ca(i + 1)), 3.72 * sin(_ca(i + 1)), 4.10)
+    ], r=0.045, segs=8)
+    for i in range(8)
+]
+_brace_b = [
+    tube([
+        (3.72 * cos(_ca(i + 1)), 3.72 * sin(_ca(i + 1)), 1.05),
+        (3.72 * cos(_ca(i)), 3.72 * sin(_ca(i)), 4.10)
+    ], r=0.045, segs=8)
+    for i in range(8)
+]
+_ring_girt = torus(3.72, 0.075, segs=32, rings=8) | move(0.0, 0.0, 2.55)
+support_frame = (
+    add(_plates) | add(_cols) | add(_brace_a) | add(_brace_b) | add(_ring_girt) | m_steel()
+)
+
+# 3. Main pressurized Horton sphere (radius 3.75m centered at z=5.55m)
+_ball = sphere(3.75, segs=32, rings=24) | move(0.0, 0.0, 5.55)
+_eq_band = torus(3.77, 0.065, segs=36, rings=8) | move(0.0, 0.0, 5.55)
+_hz_band = torus(3.78, 0.050, segs=36, rings=8) | move(0.0, 0.0, 5.80) | m_hazard()
+_top_collar = cyl(0.95, 0.24, segs=20, z0=9.12, at=(0.0, 0.0, 0.0)) | m_dark()
+_relief_a = cyl(0.11, 0.85, segs=12, z0=9.30, at=(0.35, 0.0, 0.0)) | m_rust()
+_relief_b = cyl(0.11, 0.85, segs=12, z0=9.30, at=(-0.35, 0.0, 0.0)) | m_rust()
+_relief_cap_a = cone(0.20, 0.04, 0.16, segs=12, z0=10.12, at=(0.35, 0.0, 0.0)) | m_dark()
+_relief_cap_b = cone(0.20, 0.04, 0.16, segs=12, z0=10.12, at=(-0.35, 0.0, 0.0)) | m_dark()
+_top_hatch = cyl(0.38, 0.18, segs=16, z0=9.28, at=(0.0, 0.48, 0.0)) | m_dark()
+pressure_sphere = (
+    _ball | add(_eq_band) | m_sphere()
+    | add(_hz_band) | add(_top_collar) | add(_relief_a) | add(_relief_b)
+    | add(_relief_cap_a) | add(_relief_cap_b) | add(_top_hatch)
+)
+
+# 4. Top circular inspection platform + handrail
+_plat = torus(1.22, 0.08, segs=24, rings=8) | move(0.0, 0.0, 9.20)
+_plat_posts = [
+    cyl(0.028, 0.92, segs=8, z0=9.20, at=(1.22 * cos(_ca(i)), 1.22 * sin(_ca(i)), 0.0))
+    for i in range(8)
+]
+_plat_rail = torus(1.22, 0.028, segs=24, rings=8) | move(0.0, 0.0, 10.10)
+top_platform = _plat | add(_plat_posts) | add(_plat_rail) | m_dark()
+
+# 5. Bottom vertical discharge pipe & valve manifold under sphere
+_riser = cyl(0.22, 1.95, segs=16, z0=0.28, at=(0.0, 0.0, 0.0))
+_flange_lo = cyl(0.32, 0.09, segs=16, z0=0.95, at=(0.0, 0.0, 0.0))
+_flange_hi = cyl(0.32, 0.09, segs=16, z0=1.75, at=(0.0, 0.0, 0.0))
+_out_pipe = cyl(0.18, 2.85, segs=14, z0=-1.425, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(0.0, 1.42, 0.72)
+_v_stem = cyl(0.030, 0.42, segs=8, z0=0.72, at=(0.0, 1.65, 0.0)) | m_dark()
+_v_wheel = torus(0.15, 0.025, segs=14, rings=8) | move(0.0, 1.65, 1.14) | m_brass()
+manifold = (
+    _riser | add(_flange_lo) | add(_flange_hi) | add(_out_pipe) | m_rust()
+    | add(_v_stem) | add(_v_wheel)
+)
+
+# 6. Access ladder climbing up +Y column
+_lad_l = cyl(0.028, 5.45, segs=8, z0=0.0, at=(-0.22, 4.02, 0.0))
+_lad_r = cyl(0.028, 5.45, segs=8, z0=0.0, at=( 0.22, 4.02, 0.0))
+_rungs = [
+    tube([(-0.22, 4.02, 0.35 + i * 0.35), (0.22, 4.02, 0.35 + i * 0.35)], r=0.018, segs=6)
+    for i in range(15)
+]
+ladder = _lad_l | add(_lad_r) | add(_rungs) | m_dark()
+
+assert grounded(foundation, z=0.0), "fuel_tank_spherical_gas foundation must rest at z=0.0"

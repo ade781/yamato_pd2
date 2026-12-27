@@ -1,0 +1,71 @@
+# ==============================================================================
+# Pair of Yellow-Black Pipe Protection Bollards (pipe_bollard_guard_pair)
+# ~2.1m W x 0.72m D x 1.18m H | Z-up, +Y front, grounded z=0.0
+# Anim nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.82, roughness=0.40)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.68, 0.12), metallic=0.22, roughness=0.40)
+def m_black(g)  = g | mat("hazard_black",       color=(0.10, 0.11, 0.12), metallic=0.35, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.30)
+def m_amber(g)  = g | mat("reflector_amber",    color=(0.94, 0.52, 0.08), metallic=0.18, roughness=0.20)
+
+# 1. Beveled concrete protection curb pad grounded at z=0.0
+_pad = box(2.12, 0.74, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.03, segs=1) | m_conc()
+_pad_rim = box(2.00, 0.62, 0.03, at=(0.0, 0.0, 0.145)) | bevel("all", 0.01, segs=1) | m_conc()
+
+concrete_curb = _pad | add(_pad_rim) | align_z0(0.0)
+
+# Helper: single striped steel bollard with bolted baseplate, gussets & domed cap
+def _bollard(bx) = (
+    # Square bolted steel baseplate
+    (box(0.36, 0.36, 0.035, at=(bx, 0.0, 0.17)) | bevel("all", 0.008, segs=1) | m_iron())
+    # 4 corner anchor bolts
+    | add([
+        cyl(0.02, 0.045, segs=6, z0=0.185, at=(bx + dx, dy, 0.0)) | m_brass()
+        for dx in [-0.13, 0.13]
+        for dy in [-0.13, 0.13]
+    ])
+    # 4 gusset fins at base (rot before move to bollard center)
+    | add([
+        box(0.08, 0.022, 0.13, at=(0.12, 0.0, 0.245))
+        | rot(0, 0, i * 90) | move(bx, 0.0, 0.0) | m_iron()
+        for i in range(4)
+    ])
+    # Main cylindrical steel post with alternating yellow/black hazard bands
+    | add(cyl(0.11, 0.22, segs=20, z0=0.18, at=(bx, 0.0, 0.0)) | m_yellow())
+    | add(cyl(0.114, 0.16, segs=20, z0=0.40, at=(bx, 0.0, 0.0)) | m_black())
+    | add(cyl(0.11, 0.16, segs=20, z0=0.56, at=(bx, 0.0, 0.0)) | m_yellow())
+    | add(cyl(0.114, 0.16, segs=20, z0=0.72, at=(bx, 0.0, 0.0)) | m_black())
+    | add(cyl(0.11, 0.18, segs=20, z0=0.88, at=(bx, 0.0, 0.0)) | m_yellow())
+    # Top collar ring & domed steel cap
+    | add(torus(0.114, 0.016, segs=20, rings=8) | move(bx, 0.0, 1.06) | m_black())
+    | add(sphere(0.112, segs=18, rings=10) | scale(1.0, 1.0, 0.65) | move(bx, 0.0, 1.06) | m_yellow())
+)
+
+bollard_left = _bollard(-0.68)
+bollard_right = _bollard(0.68)
+
+# 2. Horizontal steel guard rails with clamped collars & amber reflectors facing +Y
+_rail_mid = cyl(0.042, 1.36, segs=14) | rot(0, 90, 0) | move(0.0, 0.14, 0.62) | m_black()
+_rail_top = cyl(0.042, 1.36, segs=14) | rot(0, 90, 0) | move(0.0, 0.14, 0.94) | m_yellow()
+_clamps = [
+    (
+        (torus(0.122, 0.022, segs=18, rings=8) | move(bx, 0.0, hz) | m_iron())
+        | add(box(0.07, 0.10, 0.07, at=(bx, 0.12, hz)) | m_iron())
+    )
+    for bx in [-0.68, 0.68]
+    for hz in [0.62, 0.94]
+]
+_reflectors = [
+    box(0.14, 0.025, 0.065, at=(rx, 0.182, 0.94)) | bevel("all", 0.008, segs=1) | m_amber()
+    for rx in [-0.34, 0.34]
+]
+
+guard_rail_bar = _rail_mid | add(_rail_top) | add(_clamps) | add(_reflectors)
+
+assert grounded(concrete_curb, z=0.0), "pipe_bollard_guard_pair concrete_curb must rest at z=0.0"

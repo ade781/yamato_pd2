@@ -1,0 +1,147 @@
+# ==============================================================================
+# Corrugated Steel Fuel Pump House (pump_house_fuel_steel)
+# ~6.8m x 4.6m x 3.9m tall | Z-up, +Y front door, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.03, roughness=0.94)
+def m_conc_d(g) = g | mat("armor_belt_grey",    color=(0.37, 0.38, 0.36), metallic=0.05, roughness=0.92)
+def m_wall(g)   = g | mat("kure_naval_grey",    color=(0.43, 0.46, 0.48), metallic=0.55, roughness=0.52)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.80, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.85, roughness=0.48)
+def m_roof(g)   = g | mat("boot_topping_dark",  color=(0.20, 0.22, 0.25), metallic=0.68, roughness=0.56)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.62, 0.17, 0.12), metallic=0.35, roughness=0.58)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.22), metallic=0.20, roughness=0.14)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.64, 0.12), metallic=0.18, roughness=0.48)
+
+# 1. Concrete foundation slab, entrance step & side pipe plinth
+_slab = box(6.80, 4.60, 0.30, at=(0.0, 0.0, 0.15)) | bevel("all", 0.03, segs=1) | m_conc_d()
+_step = box(1.80, 0.62, 0.15, at=(0.0, 2.55, 0.075)) | bevel("all", 0.02, segs=1) | m_conc()
+_pipe_pad = box(1.10, 2.60, 0.22, at=(3.88, -0.20, 0.11)) | bevel("all", 0.02, segs=1) | m_conc()
+foundation = _slab | add(_step) | add(_pipe_pad) | align_z0(0.0)
+
+# 2. Corrugated steel walls, corner columns & louver vents
+_core = box(6.30, 4.10, 2.86, at=(0.0, 0.0, 1.73)) | m_wall()
+_corr_fb = [
+    box(0.08, 0.06, 2.74, at=(x, sy * 2.08, 1.73)) | m_wall()
+    for sy in [-1, 1] for x in [-2.85, -2.55, -2.25, -1.95, -1.65, -1.35, 1.35, 1.65, 1.95, 2.25, 2.55, 2.85]
+]
+_corr_back_mid = [
+    box(0.08, 0.06, 2.74, at=(x, -2.08, 1.73)) | m_wall()
+    for x in [-1.05, -0.75, -0.45, -0.15, 0.15, 0.45, 0.75, 1.05]
+]
+_corr_lr = [
+    box(0.06, 0.08, 2.74, at=(sx * 3.18, y, 1.73)) | m_wall()
+    for sx in [-1, 1] for y in [-1.80, -1.50, -1.20, -0.90, -0.60, -0.30, 0.0, 0.30, 0.60, 0.90, 1.20, 1.50, 1.80]
+]
+_cols = [
+    box(0.20, 0.20, 2.92, at=(sx * 3.16, sy * 2.06, 1.76)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_girt_bot = box(6.48, 4.28, 0.12, at=(0.0, 0.0, 0.36)) | m_steel()
+_girt_top = box(6.48, 4.28, 0.14, at=(0.0, 0.0, 3.14)) | m_steel()
+# Side louver vent banks (left & right walls)
+_louver_frame_l = box(0.14, 1.66, 0.88, at=(-3.22, 0.0, 2.20)) | m_steel()
+_louver_frame_r = box(0.14, 1.66, 0.88, at=( 3.22, 0.0, 2.20)) | m_steel()
+_louver_slats_clean = [
+    box(0.16, 1.54, 0.06) | rot(0, sx * 25, 0) | move(sx * 3.26, 0.0, 1.88 + i * 0.13) | m_iron()
+    for sx in [-1, 1] for i in range(6)
+]
+# Front louver vents flanking the door
+_flouver_frames = [
+    box(1.12, 0.14, 0.66, at=(sx * 2.05, 2.12, 2.28)) | m_steel()
+    for sx in [-1, 1]
+]
+_flouver_slats = [
+    box(0.98, 0.16, 0.05) | rot(-25, 0, 0) | move(sx * 2.05, 2.15, 2.04 + i * 0.12) | m_iron()
+    for sx in [-1, 1] for i in range(5)
+]
+walls = (
+    _core | add(_corr_fb) | add(_corr_back_mid) | add(_corr_lr)
+    | add(_cols) | add(_girt_bot) | add(_girt_top)
+    | add(_louver_frame_l) | add(_louver_frame_r) | add(_louver_slats_clean)
+    | add(_flouver_frames) | add(_flouver_slats)
+)
+
+# 3. Gable corrugated steel roof, ridge cap, gutters & mushroom vents
+_roof_l = box(7.24, 2.72, 0.14) | rot(16, 0, 0) | move(0.0, -1.24, 3.52) | m_roof()
+_roof_r = box(7.24, 2.72, 0.14) | rot(-16, 0, 0) | move(0.0,  1.24, 3.52) | m_roof()
+# Sealed stepped gable infill under pitched roof
+_gable_fill_1 = box(6.30, 3.90, 0.24, at=(0.0, 0.0, 3.24)) | m_wall()
+_gable_fill_2 = box(6.30, 2.60, 0.26, at=(0.0, 0.0, 3.46)) | m_wall()
+_gable_fill_3 = box(6.30, 1.30, 0.24, at=(0.0, 0.0, 3.68)) | m_wall()
+_ridge_cap = box(7.32, 0.34, 0.16, at=(0.0, 0.0, 3.92)) | bevel("all", 0.03, segs=1) | m_steel()
+_rib_l = [
+    box(0.07, 2.74, 0.08) | rot(16, 0, 0) | move(-3.20 + i * 0.64, -1.24, 3.59) | m_steel()
+    for i in range(11)
+]
+_rib_r = [
+    box(0.07, 2.74, 0.08) | rot(-16, 0, 0) | move(-3.20 + i * 0.64,  1.24, 3.59) | m_steel()
+    for i in range(11)
+]
+_gutter_f = box(7.28, 0.16, 0.14, at=(0.0,  2.54, 3.12)) | m_iron()
+_gutter_b = box(7.28, 0.16, 0.14, at=(0.0, -2.54, 3.12)) | m_iron()
+_down_fl = cyl(0.045, 2.86, segs=10, z0=0.30, at=(-3.20,  2.18, 0.0)) | m_iron()
+_down_fr = cyl(0.045, 2.86, segs=10, z0=0.30, at=( 3.20,  2.18, 0.0)) | m_iron()
+_elbow_fl = tube([(-3.20, 2.52, 3.12), (-3.20, 2.18, 3.00)], r=0.045, segs=8) | m_iron()
+_elbow_fr = tube([( 3.20, 2.52, 3.12), ( 3.20, 2.18, 3.00)], r=0.045, segs=8) | m_iron()
+# Twin roof exhaust mushroom vents
+_vent1_stem = cyl(0.18, 0.42, segs=14, z0=3.74, at=(-1.70, 0.0, 0.0)) | m_steel()
+_vent1_cap = cone(0.34, 0.12, 0.18, segs=14, z0=4.14, at=(-1.70, 0.0, 0.0)) | m_iron()
+_vent2_stem = cyl(0.18, 0.42, segs=14, z0=3.74, at=( 1.70, 0.0, 0.0)) | m_steel()
+_vent2_cap = cone(0.34, 0.12, 0.18, segs=14, z0=4.14, at=( 1.70, 0.0, 0.0)) | m_iron()
+# Front door awning canopy
+_awning = box(1.86, 0.72, 0.08) | rot(-14, 0, 0) | move(0.0, 2.48, 2.74) | m_steel()
+_warn_lamp = cyl(0.08, 0.16, segs=12, z0=2.84, at=(0.0, 2.18, 0.0)) | m_red()
+roof = (
+    _roof_l | add(_roof_r) | add(_gable_fill_1) | add(_gable_fill_2) | add(_gable_fill_3) | add(_ridge_cap)
+    | add(_rib_l) | add(_rib_r) | add(_gutter_f) | add(_gutter_b)
+    | add(_down_fl) | add(_down_fr) | add(_elbow_fl) | add(_elbow_fr)
+    | add(_vent1_stem) | add(_vent1_cap) | add(_vent2_stem) | add(_vent2_cap)
+    | add(_awning) | add(_warn_lamp)
+)
+
+# 4. Exterior fuel intake/discharge stub pipes, flanges & junction box
+_p_in1 = cyl(0.11, 1.05, segs=14) | rot(0, 90, 0) | move(3.58, -0.80, 0.90) | m_red()
+_p_in2 = cyl(0.11, 1.05, segs=14) | rot(0, 90, 0) | move(3.58,  0.40, 0.90) | m_yellow()
+_p_dn1 = cyl(0.11, 0.72, segs=14, z0=0.22, at=(4.10, -0.80, 0.0)) | m_red()
+_p_dn2 = cyl(0.11, 0.72, segs=14, z0=0.22, at=(4.10,  0.40, 0.0)) | m_yellow()
+_fl1 = cyl(0.17, 0.06, segs=14) | rot(0, 90, 0) | move(3.65, -0.80, 0.90) | m_iron()
+_fl2 = cyl(0.17, 0.06, segs=14) | rot(0, 90, 0) | move(3.65,  0.40, 0.90) | m_iron()
+_gauge1 = cyl(0.08, 0.05, segs=12) | rot(90, 0, 0) | move(3.86, -0.80, 1.12) | m_brass()
+_gauge2 = cyl(0.08, 0.05, segs=12) | rot(90, 0, 0) | move(3.86,  0.40, 1.12) | m_brass()
+_gstem1 = cyl(0.02, 0.16, segs=8, z0=0.98, at=(3.86, -0.80, 0.0)) | m_iron()
+_gstem2 = cyl(0.02, 0.16, segs=8, z0=0.98, at=(3.86,  0.40, 0.0)) | m_iron()
+_jbox = box(0.36, 0.16, 0.44, at=(-1.18, 2.12, 1.54)) | m_steel()
+_cond = tube([(-1.18, 2.12, 1.76), (-1.18, 2.12, 2.75), (-0.70, 2.12, 2.75)], r=0.026, segs=8) | m_iron()
+_frame_l = box(0.12, 0.14, 2.26, at=(-0.64, 2.10, 1.43)) | m_iron()
+_frame_r = box(0.12, 0.14, 2.26, at=( 0.64, 2.10, 1.43)) | m_iron()
+_frame_t = box(1.40, 0.14, 0.12, at=(0.0, 2.10, 2.52)) | m_iron()
+pipes = (
+    _p_in1 | add(_p_in2) | add(_p_dn1) | add(_p_dn2)
+    | add(_fl1) | add(_fl2) | add(_gauge1) | add(_gauge2)
+    | add(_gstem1) | add(_gstem2) | add(_jbox) | add(_cond)
+    | add(_frame_l) | add(_frame_r) | add(_frame_t)
+)
+
+# 5. Steel service door (+Y front, separate node: door_hinge)
+_door_panel = box(1.16, 0.09, 2.16, at=(0.0, 2.12, 1.40)) | bevel("all", 0.015, segs=1) | m_steel()
+_door_rib_t = box(0.98, 0.11, 0.08, at=(0.0, 2.14, 2.20)) | m_iron()
+_door_rib_b = box(0.98, 0.11, 0.08, at=(0.0, 2.14, 0.58)) | m_iron()
+_door_win = box(0.54, 0.11, 0.44, at=(0.0, 2.14, 1.82)) | m_glass()
+_door_win_f = box(0.62, 0.12, 0.06, at=(0.0, 2.15, 2.04)) | m_iron()
+_door_win_s = box(0.62, 0.12, 0.06, at=(0.0, 2.15, 1.60)) | m_iron()
+_handle = box(0.05, 0.12, 0.22, at=(0.42, 2.21, 1.24)) | m_brass()
+_hinge_t = cyl(0.04, 0.22, segs=10, z0=1.88, at=(-0.58, 2.17, 0.0)) | m_brass()
+_hinge_b = cyl(0.04, 0.22, segs=10, z0=0.68, at=(-0.58, 2.17, 0.0)) | m_brass()
+door_hinge = (
+    _door_panel | add(_door_rib_t) | add(_door_rib_b)
+    | add(_door_win) | add(_door_win_f) | add(_door_win_s)
+    | add(_handle) | add(_hinge_t) | add(_hinge_b)
+)
+
+assert grounded(foundation, z=0.0), "pump_house_fuel_steel foundation must rest at z=0.0"

@@ -1,0 +1,114 @@
+# ==============================================================================
+# Shell-and-Tube Oil Heater / Heat Exchanger (oil_heater_exchanger)
+# ~4.6m L x 1.5m W x 2.0m H | Z-up, +Y forward, z=0.0
+# Animation nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.44)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.38, 0.40, 0.42), metallic=0.65, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.30)
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.48, 0.16, 0.12), metallic=0.28, roughness=0.58)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.58)
+
+# 1. Structural steel frame & saddle skid grounded at z=0.0
+_skid_rails = [
+    box(0.16, 4.10, 0.16, at=(sx, 0.0, 0.08)) | bevel("all", 0.015, segs=1) | m_iron()
+    for sx in [-0.56, 0.56]
+]
+_cross_beams = [
+    box(1.12, 0.16, 0.14, at=(0.0, y, 0.07)) | m_iron()
+    for y in [-1.85, -0.95, 0.0, 0.95, 1.85]
+]
+_legs = [
+    box(0.14, 0.16, 0.72, at=(sx, y, 0.50)) | bevel("all", 0.015, segs=1) | m_iron()
+    for sx in [-0.46, 0.46]
+    for y in [-1.18, 1.18]
+]
+_cradles = [
+    box(1.08, 0.22, 0.26, at=(0.0, y, 0.74)) | bevel("all", 0.02, segs=1) | m_iron()
+    for y in [-1.18, 1.18]
+]
+_braces = [
+    box(0.08, 0.08, 0.62, at=(sx, y, 0.42)) | rot(0, sx * 38, 0) | m_iron()
+    for sx in [-0.34, 0.34]
+    for y in [-1.18, 1.18]
+]
+steel_frame = (
+    _skid_rails[0] | add(_skid_rails[1]) | add(_cross_beams)
+    | add(_legs) | add(_cradles) | add(_braces)
+)
+
+# 2. Horizontal main shell drum, bolted girth flanges, channel head & floating bonnet
+_shell_main = cyl(0.46, 2.86, segs=28, z0=-1.43) | rot(90, 0, 0) | move(0.0, 0.0, 1.18) | m_steel()
+_front_channel = cyl(0.49, 0.56, segs=28, z0=-0.28) | rot(90, 0, 0) | move(0.0, 1.72, 1.18) | m_armor()
+_front_plate = cyl(0.58, 0.10, segs=28, z0=-0.05) | rot(90, 0, 0) | move(0.0, 2.02, 1.18) | m_iron()
+_rear_prof = [
+    (0.00, -0.42),
+    (0.24, -0.40),
+    (0.40, -0.30),
+    (0.47, -0.14),
+    (0.47,  0.00),
+    (0.00,  0.00),
+]
+_rear_bonnet = revolve(_rear_prof, segs=28) | rot(90, 0, 0) | move(0.0, -1.52, 1.18) | m_armor()
+_girth_flanges = [
+    cyl(0.58, 0.10, segs=28, z0=-0.05) | rot(90, 0, 0) | move(0.0, y, 1.18) | m_iron()
+    for y in [-1.45, 1.45]
+]
+_girth_bolts = [
+    cyl(0.02, 0.16, segs=6, z0=-0.08)
+    | rot(90, 0, 0)
+    | move(cos(rad(a)) * 0.535, y, 1.18 + sin(rad(a)) * 0.535)
+    | m_brass()
+    for y in [-1.45, 1.45, 2.02]
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+# Heat expansion bellows rings on mid shell
+_bellows = [
+    cyl(0.505, 0.05, segs=28, z0=-0.025) | rot(90, 0, 0) | move(0.0, y, 1.18) | m_brass()
+    for y in [-0.20, -0.06, 0.08, 0.22]
+]
+_hazard_stripe = cyl(0.47, 0.12, segs=28, z0=-0.06) | rot(90, 0, 0) | move(0.0, 0.88, 1.18) | m_hazard()
+shell_drum = (
+    _shell_main | add(_front_channel) | add(_front_plate) | add(_rear_bonnet)
+    | add(_girth_flanges) | add(_girth_bolts) | add(_bellows) | add(_hazard_stripe)
+)
+
+# 3. Shell-side and tube-side flanged nozzles
+_top_noz_a = cyl(0.11, 0.34, segs=16, z0=1.58, at=(0.0, 0.92, 0.0)) | m_steel()
+_top_flg_a = cyl(0.18, 0.05, segs=16, z0=1.88, at=(0.0, 0.92, 0.0)) | m_iron()
+_top_noz_b = cyl(0.11, 0.34, segs=16, z0=1.58, at=(0.0, -0.92, 0.0)) | m_steel()
+_top_flg_b = cyl(0.18, 0.05, segs=16, z0=1.88, at=(0.0, -0.92, 0.0)) | m_iron()
+_bot_noz = cyl(0.10, 0.32, segs=16, z0=0.46, at=(0.0, -0.45, 0.0)) | m_oxide()
+_bot_flg = cyl(0.16, 0.045, segs=16, z0=0.44, at=(0.0, -0.45, 0.0)) | m_iron()
+# Front channel side tube-side entry/exit nozzles
+_tube_in = cyl(0.095, 0.32, segs=16, z0=0.38) | rot(0, 90, 0) | move(0.0, 1.72, 1.38) | m_oxide()
+_tube_in_f = cyl(0.155, 0.045, segs=16, z0=-0.0225) | rot(0, 90, 0) | move(0.70, 1.72, 1.38) | m_iron()
+_tube_out = cyl(0.095, 0.32, segs=16, z0=0.38) | rot(0, 90, 0) | move(0.0, 1.72, 0.98) | m_steel()
+_tube_out_f = cyl(0.155, 0.045, segs=16, z0=-0.0225) | rot(0, 90, 0) | move(0.70, 1.72, 0.98) | m_iron()
+tube_nozzles = (
+    _top_noz_a | add(_top_flg_a) | add(_top_noz_b) | add(_top_flg_b)
+    | add(_bot_noz) | add(_bot_flg) | add(_tube_in) | add(_tube_in_f) | add(_tube_out) | add(_tube_out_f)
+)
+
+# 4. Side brass steam bypass pipe & thermometer well
+_byp_run = cyl(0.042, 2.50, segs=12, z0=-1.25) | rot(90, 0, 0) | move(-0.62, 0.0, 1.32) | m_brass()
+_byp_arm_f = cyl(0.042, 0.28, segs=12, z0=0.0) | rot(0, 90, 0) | move(-0.62, 1.22, 1.32) | m_brass()
+_byp_arm_r = cyl(0.042, 0.28, segs=12, z0=0.0) | rot(0, 90, 0) | move(-0.62, -1.22, 1.32) | m_brass()
+_byp_valve = box(0.14, 0.20, 0.16, at=(-0.62, 0.0, 1.32)) | bevel("all", 0.02, segs=1) | m_oxide()
+_therm_well = cyl(0.032, 0.18, segs=12, z0=1.54, at=(0.24, 0.56, 0.0)) | m_brass()
+bypass_piping = _byp_run | add(_byp_arm_f) | add(_byp_arm_r) | add(_byp_valve) | add(_therm_well)
+
+# 5. Rotatable bypass valve handwheel (yaw_pivot)
+_v_stem = cyl(0.022, 0.18, segs=12, z0=1.40, at=(-0.62, 0.0, 0.0)) | m_brass()
+_v_rim = torus(0.14, 0.02, segs=20, rings=10) | move(-0.62, 0.0, 1.58) | m_oxide()
+_v_hub = cyl(0.034, 0.045, segs=12, z0=1.555, at=(-0.62, 0.0, 0.0)) | m_brass()
+_v_spokes = [
+    box(0.26, 0.02, 0.02) | rot(0, 0, a) | move(-0.62, 0.0, 1.58) | m_oxide()
+    for a in [0, 60, 120]
+]
+yaw_pivot = _v_stem | add(_v_rim) | add(_v_hub) | add(_v_spokes)

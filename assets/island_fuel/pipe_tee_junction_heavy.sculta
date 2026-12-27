@@ -1,0 +1,96 @@
+# ==============================================================================
+# Heavy Flanged Pipe Tee Junction with Gate Valve (pipe_tee_junction_heavy)
+# ~2.5m x 4.4m x 2.1m | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: valve_wheel
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.72, roughness=0.44)
+def m_steel_p(g)  = g | mat("forecastle_steel",   color=(0.36, 0.38, 0.40), metallic=0.78, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.42)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.46, 0.18, 0.14), metallic=0.25, roughness=0.74)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.84, roughness=0.32)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.10, 0.15, 0.18), metallic=0.40, roughness=0.14)
+
+# 1. Concrete sleeper supports & steel cradle pads (grounded at z=0.0)
+def _sleeper_y(y_pos) = (
+    box(1.18, 0.54, 0.38, at=(0.0, y_pos, 0.19)) | bevel("all", 0.03, segs=1) | m_concrete()
+    | add(box(0.92, 0.34, 0.18, at=(0.0, y_pos, 0.44)) | bevel("all", 0.02, segs=1) | m_concrete())
+    | add(box(0.84, 0.28, 0.06, at=(0.0, y_pos, 0.54)) | m_iron())
+)
+
+_sleeper_x = (
+    box(0.54, 1.06, 0.38, at=(1.02, 0.0, 0.19)) | bevel("all", 0.03, segs=1) | m_concrete()
+    | add(box(0.36, 0.84, 0.18, at=(1.02, 0.0, 0.44)) | bevel("all", 0.02, segs=1) | m_concrete())
+    | add(box(0.28, 0.76, 0.06, at=(1.02, 0.0, 0.54)) | m_iron())
+)
+
+# 2. Heavy main header pipe (Y axis) & perpendicular branch (+X)
+_main_pipe = cyl(0.28, 4.30, segs=22, z0=-2.15) | rot(90, 0, 0) | move(0.0, 0.0, 0.84) | m_steel_p()
+_branch    = cyl(0.22, 1.88, segs=20, z0=0.0)   | rot(0, 90, 0) | move(0.0, 0.0, 0.84) | m_steel_p()
+_tee_hub   = (
+    cyl(0.34, 0.92, segs=22, z0=-0.46) | rot(90, 0, 0) | move(0.0, 0.0, 0.84) | m_steel()
+    | add(cyl(0.28, 0.58, segs=20, z0=0.0) | rot(0, 90, 0) | move(0.0, 0.0, 0.84) | m_steel())
+)
+
+# 3. Heavy bolted end flanges (8 bolts each)
+def _flange_y(y_pos, r_pipe) = (
+    cyl(r_pipe + 0.10, 0.11, segs=20, z0=-0.055) | rot(90, 0, 0) | move(0.0, y_pos, 0.84) | m_iron()
+    | add([cyl(0.022, 0.16, segs=8, z0=-0.08) | rot(90, 0, 0)
+           | move((r_pipe + 0.062) * cos(a * pi / 180.0), y_pos, 0.84 + (r_pipe + 0.062) * sin(a * pi / 180.0))
+           | m_brass()
+           for a in [0, 45, 90, 135, 180, 225, 270, 315]])
+)
+
+def _flange_x(x_pos, r_pipe) = (
+    cyl(r_pipe + 0.095, 0.11, segs=20, z0=-0.055) | rot(0, 90, 0) | move(x_pos, 0.0, 0.84) | m_iron()
+    | add([cyl(0.020, 0.16, segs=8, z0=-0.08) | rot(0, 90, 0)
+           | move(x_pos, (r_pipe + 0.058) * cos(a * pi / 180.0), 0.84 + (r_pipe + 0.058) * sin(a * pi / 180.0))
+           | m_brass()
+           for a in [0, 45, 90, 135, 180, 225, 270, 315]])
+)
+
+# 4. Heavy inline gate valve housing on +X branch (x = 1.02)
+_valve_body = (
+    box(0.42, 0.54, 0.52, at=(1.02, 0.0, 0.90)) | bevel("all", 0.04, segs=1) | m_oxide()
+    | add(cyl(0.28, 0.44, segs=18, z0=-0.22) | rot(0, 90, 0) | move(1.02, 0.0, 0.84) | m_oxide())
+    | add(box(0.46, 0.58, 0.09, at=(1.02, 0.0, 1.18)) | bevel("all", 0.015, segs=1) | m_iron())
+    | add(cyl(0.18, 0.36, segs=16, z0=1.21, at=(1.02, 0.0, 0.0)) | m_steel())
+    | add(cyl(0.13, 0.12, segs=14, z0=1.55, at=(1.02, 0.0, 0.0)) | m_brass())
+    | add(cyl(0.045, 0.34, segs=12, z0=1.65, at=(1.02, 0.0, 0.0)) | m_brass())
+    | add(box(0.06, 0.06, 0.34, at=(1.02, -0.14, 1.44)) | m_iron())
+    | add(box(0.06, 0.06, 0.34, at=(1.02,  0.14, 1.44)) | m_iron())
+)
+
+# 5. Pressure gauge tap mounted on main header
+_gauge = (
+    cyl(0.04, 0.24, segs=10, z0=1.08, at=(0.0, -0.96, 0.0)) | m_brass()
+    | add(cyl(0.12, 0.08, segs=18, z0=-0.04) | rot(90, 0, 0) | move(0.0, -0.96, 1.38) | m_brass())
+    | add(cyl(0.095, 0.02, segs=16, z0=-0.01) | rot(90, 0, 0) | move(0.0, -1.00, 1.38) | m_glass())
+)
+
+# 6. Saddle clamp straps
+_clamps = (
+    (torus(0.30, 0.032, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, -1.42, 0.84) | m_iron())
+    | add(torus(0.30, 0.032, segs=16, rings=8) | rot(90, 0, 0) | move(0.0,  1.42, 0.84) | m_iron())
+)
+
+tee_junction_body = (
+    _sleeper_y(-1.42) | add(_sleeper_y(1.42)) | add(_sleeper_x)
+    | add(_main_pipe) | add(_branch) | add(_tee_hub)
+    | add(_flange_y(-2.10, 0.28)) | add(_flange_y(2.10, 0.28)) | add(_flange_x(1.84, 0.22))
+    | add(_valve_body) | add(_gauge) | add(_clamps)
+    | align_z0()
+)
+
+# 7. Animated node: valve_wheel (cast-iron handwheel centered at (1.02, 0.0, 1.98))
+valve_wheel = (
+    (torus(0.34, 0.038, segs=20, rings=10) | move(1.02, 0.0, 1.98) | m_oxide())
+    | add(box(0.66, 0.055, 0.045, at=(1.02, 0.0, 1.98)) | m_oxide())
+    | add(box(0.055, 0.66, 0.045, at=(1.02, 0.0, 1.98)) | m_oxide())
+    | add(cyl(0.085, 0.08, segs=14, z0=1.94, at=(1.02, 0.0, 0.0)) | m_brass())
+    | add(cyl(0.042, 0.14, segs=10, z0=1.99, at=(1.02, 0.0, 0.0)) | m_iron())
+)

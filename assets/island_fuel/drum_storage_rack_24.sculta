@@ -1,0 +1,149 @@
+# ==============================================================================
+# Drum Storage Rack 24 (drum_storage_rack_24)
+# Heavy industrial 3-tier steel rack holding 24 horizontal 200L fuel drums (8x3)
+# ~5.66m W x 1.28m D x 2.94m H | Z-up, +Y forward, z=0.0
+# Animation nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.40)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.58)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.68)
+def m_red(g)      = g | mat("hull_oxide_red",     color=(0.56, 0.17, 0.13), metallic=0.18, roughness=0.55)
+def m_olive(g)    = g | mat("olive_drab",         color=(0.31, 0.35, 0.22), metallic=0.14, roughness=0.62)
+def m_drum_g(g)   = g | mat("armor_belt_grey",    color=(0.36, 0.40, 0.44), metallic=0.42, roughness=0.48)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.32)
+
+# Helper: single horizontal 200L fuel drum aligned along Y axis
+def fuel_drum_h(cx, cy, cz, mn, col) = (cyl(0.285, 0.88, segs=18, z0=-0.44) | rot(90, 0, 0) | move(cx, cy, cz) | mat(mn, color=col, metallic=0.22, roughness=0.52)) | add(torus(0.293, 0.013, segs=18, rings=8) | rot(90, 0, 0) | move(cx, cy + 0.425, cz) | m_iron()) | add(torus(0.293, 0.013, segs=18, rings=8) | rot(90, 0, 0) | move(cx, cy - 0.425, cz) | m_iron()) | add(torus(0.291, 0.012, segs=18, rings=8) | rot(90, 0, 0) | move(cx, cy + 0.16, cz) | m_iron()) | add(torus(0.291, 0.012, segs=18, rings=8) | rot(90, 0, 0) | move(cx, cy - 0.16, cz) | m_iron()) | add(cyl(0.036, 0.03, segs=10, z0=0.0) | rot(-90, 0, 0) | move(cx + 0.10, cy + 0.435, cz + 0.12) | m_brass()) | add(cyl(0.020, 0.028, segs=8, z0=0.0) | rot(-90, 0, 0) | move(cx - 0.11, cy + 0.435, cz + 0.13) | m_brass()) | add(cyl(0.288, 0.11, segs=18, z0=-0.055) | rot(90, 0, 0) | move(cx, cy, cz) | m_hazard())
+
+# 1. Heavy 3-tier steel rack frame (5 column pairs along X)
+_col_xs = [-2.74, -1.37, 0.0, 1.37, 2.74]
+_col_ys = [-0.54, 0.54]
+_tier_zs = [0.22, 1.08, 1.94]
+
+_footplates = [
+    box(0.24, 0.24, 0.035, at=(x, y, 0.0175)) | m_iron()
+    for x in _col_xs for y in _col_ys
+]
+_anchors = [
+    cyl(0.018, 0.045, segs=6, z0=0.03, at=(x + sx, y + sy, 0.0)) | m_brass()
+    for x in _col_xs for y in _col_ys for sx in [-0.08, 0.08] for sy in [-0.08, 0.08]
+]
+_columns = [
+    box(0.10, 0.10, 2.86, at=(x, y, 1.43)) | bevel("all", 0.009, segs=1) | m_steel()
+    for x in _col_xs for y in _col_ys
+]
+_side_bars = [
+    box(0.065, 1.10, 0.075, at=(x, 0.0, z)) | m_steel()
+    for x in _col_xs for z in [0.22, 1.08, 1.94, 2.80]
+]
+_side_diag = [
+    box(0.04, 1.28, 0.04) | rot(36, 0, 0) | move(x, 0.0, 0.64) | m_iron()
+    for x in [-2.74, 2.74]
+] + [
+    box(0.04, 1.28, 0.04) | rot(-36, 0, 0) | move(x, 0.0, 1.50) | m_iron()
+    for x in [-2.74, 2.74]
+] + [
+    box(0.04, 1.28, 0.04) | rot(36, 0, 0) | move(x, 0.0, 2.36) | m_iron()
+    for x in [-2.74, 2.74]
+]
+# Main horizontal load beams
+_beams = [
+    box(5.60, 0.09, 0.12, at=(0.0, y, z)) | bevel("all", 0.008, segs=1) | m_steel()
+    for y in [-0.47, 0.47] for z in _tier_zs
+]
+# Top frame rails + protective side guard bars
+_top_rails = [
+    box(5.60, 0.06, 0.07, at=(0.0, y, 2.82)) | m_steel()
+    for y in [-0.54, 0.54]
+]
+# Rear ties & X-bracing across all 4 bays
+_back_ties = [
+    box(5.58, 0.05, 0.07, at=(0.0, -0.54, z)) | m_iron()
+    for z in [0.60, 1.46, 2.32]
+]
+_rear_braces = [
+    box(1.56, 0.035, 0.04) | rot(0, a, 0) | move(cx, -0.54, cz) | m_iron()
+    for cx in [-2.055, -0.685, 0.685, 2.055] for cz in [0.65, 1.51, 2.37] for a in [28, -28]
+]
+# Chocks / saddles for 8 drum columns x 3 tiers
+_drum_xs = [-2.38, -1.70, -1.02, -0.34, 0.34, 1.02, 1.70, 2.38]
+_chocks = [
+    box(0.08, 0.94, 0.09, at=(x + dx, 0.0, bz + 0.075)) | m_dark()
+    for x in _drum_xs for bz in _tier_zs for dx in [-0.21, 0.21]
+]
+# Hazard striping along front corner beams
+_hazard_bands = [
+    box(0.52, 0.022, 0.12, at=(x, 0.52, z)) | m_hazard()
+    for x in [-2.40, 2.40] for z in _tier_zs
+] + [
+    box(0.18, 0.025, 0.12, at=(x, 0.522, z)) | m_dark()
+    for x in [-2.52, -2.28, 2.28, 2.52] for z in _tier_zs
+]
+
+# Right-side access ladder up to tier 3
+_lad_rails = [
+    box(0.04, 0.04, 2.92, at=(2.90, y, 1.46)) | m_hazard()
+    for y in [-0.22, 0.22]
+]
+_lad_rungs = [
+    box(0.035, 0.44, 0.035, at=(2.90, 0.0, z)) | m_iron()
+    for z in [0.34, 0.66, 0.98, 1.30, 1.62, 1.94, 2.26, 2.58]
+]
+_lad_stays = [
+    box(0.18, 0.04, 0.04, at=(2.82, y, z)) | m_iron()
+    for y in [-0.22, 0.22] for z in [1.08, 1.94, 2.80]
+]
+
+rack_frame = (
+    _footplates | add(_anchors) | add(_columns) | add(_side_bars)
+    | add(_side_diag) | add(_beams) | add(_top_rails) | add(_back_ties)
+    | add(_rear_braces) | add(_chocks) | add(_hazard_bands)
+    | add(_lad_rails) | add(_lad_rungs) | add(_lad_stays)
+)
+
+# 2. Tier 1 (8 drums, z=0.55)
+drums_tier1 = (
+    fuel_drum_h(-2.38, 0.0, 0.55, "hull_oxide_red", (0.56, 0.17, 0.13))
+    | add(fuel_drum_h(-1.70, 0.0, 0.55, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h(-1.02, 0.0, 0.55, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h(-0.34, 0.0, 0.55, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h( 0.34, 0.0, 0.55, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h( 1.02, 0.0, 0.55, "armor_belt_grey", (0.36, 0.40, 0.44)))
+    | add(fuel_drum_h( 1.70, 0.0, 0.55, "armor_belt_grey", (0.36, 0.40, 0.44)))
+    | add(fuel_drum_h( 2.38, 0.0, 0.55, "armor_belt_grey", (0.36, 0.40, 0.44)))
+)
+
+# 3. Tier 2 (8 drums, z=1.41)
+drums_tier2 = (
+    fuel_drum_h(-2.38, 0.0, 1.41, "olive_drab", (0.31, 0.35, 0.22))
+    | add(fuel_drum_h(-1.70, 0.0, 1.41, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h(-1.02, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h(-0.34, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 0.34, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 1.02, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 1.70, 0.0, 1.41, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h( 2.38, 0.0, 1.41, "olive_drab", (0.31, 0.35, 0.22)))
+)
+
+# 4. Tier 3 (8 drums, z=2.27)
+drums_tier3 = (
+    fuel_drum_h(-2.38, 0.0, 2.27, "armor_belt_grey", (0.36, 0.40, 0.44))
+    | add(fuel_drum_h(-1.70, 0.0, 2.27, "armor_belt_grey", (0.36, 0.40, 0.44)))
+    | add(fuel_drum_h(-1.02, 0.0, 2.27, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h(-0.34, 0.0, 2.27, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 0.34, 0.0, 2.27, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 1.02, 0.0, 2.27, "armor_belt_grey", (0.36, 0.40, 0.44)))
+    | add(fuel_drum_h( 1.70, 0.0, 2.27, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 2.38, 0.0, 2.27, "hull_oxide_red", (0.56, 0.17, 0.13)))
+)
+
+# 5. Overhead placard banner
+_sign_plate = box(0.96, 0.04, 0.28, at=(0.0, 0.57, 2.86)) | m_hazard()
+_sign_border = box(0.86, 0.048, 0.20, at=(0.0, 0.57, 2.86)) | m_dark()
+_sign_core = box(0.76, 0.054, 0.13, at=(0.0, 0.57, 2.86)) | m_red()
+rack_signage = _sign_plate | add(_sign_border) | add(_sign_core)

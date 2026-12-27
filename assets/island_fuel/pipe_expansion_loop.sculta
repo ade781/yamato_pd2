@@ -1,0 +1,163 @@
+# ==============================================================================
+# Pipe Expansion U-Loop on Steel Trestles (pipe_expansion_loop)
+# ~6.4m W x 1.2m D x 3.8m H | Z-up, +Y front, grounded z=0.0
+# Anim nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.36, 0.39, 0.42), metallic=0.74, roughness=0.45)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.46, 0.48, 0.50), metallic=0.68, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.30)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.64, 0.14), metallic=0.20, roughness=0.48)
+def m_red(g)    = g | mat("oxide_valve_red",    color=(0.68, 0.18, 0.14), metallic=0.35, roughness=0.42)
+
+# Helper: steel H-frame support trestle at given X position
+def _trestle(tx) = (
+    # Concrete footing pad grounded at z=0.0
+    (box(0.62, 1.18, 0.22, at=(tx, 0.0, 0.11)) | bevel("all", 0.02, segs=1) | m_conc())
+    # Bolted steel baseplates
+    | add(box(0.28, 0.28, 0.03, at=(tx, -0.38, 0.235)) | m_iron())
+    | add(box(0.28, 0.28, 0.03, at=(tx,  0.38, 0.235)) | m_iron())
+    | add([
+        cyl(0.018, 0.04, segs=6, z0=0.25, at=(tx + dx, sy + dy, 0.0)) | m_brass()
+        for dx in [-0.09, 0.09]
+        for sy in [-0.38, 0.38]
+        for dy in [-0.09, 0.09]
+    ])
+    # Two vertical steel columns
+    | add(box(0.14, 0.14, 0.98, at=(tx, -0.38, 0.74)) | bevel("all", 0.01, segs=1) | m_steel())
+    | add(box(0.14, 0.14, 0.98, at=(tx,  0.38, 0.74)) | bevel("all", 0.01, segs=1) | m_steel())
+    # Crossbeam & lower tie brace
+    | add(box(0.18, 0.96, 0.12, at=(tx, 0.0, 1.18)) | bevel("all", 0.01, segs=1) | m_steel())
+    | add(box(0.09, 0.72, 0.07, at=(tx, 0.0, 0.56)) | m_steel())
+    # Diagonal knee braces
+    | add(tube([(tx, -0.38, 0.78), (tx, -0.14, 1.16)], r=0.032, segs=8) | m_iron())
+    | add(tube([(tx,  0.38, 0.78), (tx,  0.14, 1.16)], r=0.032, segs=8) | m_iron())
+    # Sliding pipe saddle & U-bolt clamp cradling pipe at z=1.46
+    | add(box(0.28, 0.30, 0.10, at=(tx, 0.0, 1.27)) | m_yellow())
+    | add(box(0.22, 0.05, 0.14, at=(tx, -0.17, 1.38)) | m_iron())
+    | add(box(0.22, 0.05, 0.14, at=(tx,  0.17, 1.38)) | m_iron())
+    | add(torus(0.21, 0.022, segs=16, rings=8) | rot(0, 90, 0) | move(tx, 0.0, 1.46) | m_iron())
+)
+
+# 1. Outer support trestles (grounded z=0.0)
+support_trestles = (
+    _trestle(-2.25)
+    | add(_trestle(2.25))
+    | align_z0(0.0)
+)
+
+# 2. Central twin anchor plinths & upper cross-guide brace for the vertical U-loop
+_mid_pad = box(2.86, 0.92, 0.24, at=(0.0, 0.0, 0.12)) | bevel("all", 0.025, segs=1) | m_conc()
+_mid_posts = [
+    box(0.16, 0.16, 1.04, at=(px, sy, 0.76)) | bevel("all", 0.01, segs=1) | m_steel()
+    for px in [-1.12, 1.12]
+    for sy in [-0.30, 0.30]
+]
+_mid_beams = [
+    box(0.24, 0.78, 0.12, at=(px, 0.0, 1.20)) | m_steel()
+    for px in [-1.12, 1.12]
+]
+_mid_brace = [
+    box(2.12, 0.10, 0.10, at=(0.0, -0.30, 0.88)) | m_iron(),
+    box(2.12, 0.10, 0.10, at=(0.0,  0.30, 0.88)) | m_iron(),
+    tube([(-1.06, -0.30, 0.32), (1.06, -0.30, 0.86)], r=0.026, segs=8) | m_iron(),
+    tube([(-1.06,  0.30, 0.32), (1.06,  0.30, 0.86)], r=0.026, segs=8) | m_iron(),
+]
+# Upper tie strut holding both vertical legs steady
+_upper_tie = (
+    box(2.28, 0.12, 0.09, at=(0.0, 0.23, 2.55)) | m_steel()
+    | add(box(2.28, 0.12, 0.09, at=(0.0, -0.23, 2.55)) | m_steel())
+    | add(box(0.12, 0.56, 0.10, at=(-1.12, 0.0, 2.55)) | m_iron())
+    | add(box(0.12, 0.56, 0.10, at=( 1.12, 0.0, 2.55)) | m_iron())
+)
+
+guide_frame = (
+    _mid_pad | add(_mid_posts) | add(_mid_beams)
+    | add(_mid_brace) | add(_upper_tie)
+    | align_z0(0.0)
+)
+
+# 3. Helper: bolted pipe flange along X or Z
+def _flange_x(fx, fz) = (
+    cyl(0.28, 0.06, segs=18) | rot(0, 90, 0) | move(fx, 0.0, fz) | m_iron()
+    | add([
+        cyl(0.019, 0.095, segs=6) | rot(0, 90, 0)
+        | move(fx, 0.23 * cos(i * 0.78539816), fz + 0.23 * sin(i * 0.78539816)) | m_brass()
+        for i in range(8)
+    ])
+)
+
+def _flange_z(fx, fz) = (
+    cyl(0.28, 0.06, segs=18, z0=fz - 0.03, at=(fx, 0.0, 0.0)) | m_iron()
+    | add([
+        cyl(0.019, 0.095, segs=6, z0=fz - 0.048, at=(fx + 0.23 * cos(i * 0.78539816), 0.23 * sin(i * 0.78539816), 0.0)) | m_brass()
+        for i in range(8)
+    ])
+)
+
+# 4. Main horizontal approach/exit fuel pipes (z=1.46)
+_pipe_left = cyl(0.19, 1.82, segs=20) | rot(0, 90, 0) | move(-2.30, 0.0, 1.46) | m_grey()
+_pipe_right = cyl(0.19, 1.82, segs=20) | rot(0, 90, 0) | move(2.30, 0.0, 1.46) | m_grey()
+_pipe_main_bands = [
+    cyl(0.202, 0.09, segs=20) | rot(0, 90, 0) | move(bx, 0.0, 1.46) | m_yellow()
+    for bx in [-2.85, 2.85]
+]
+
+pipe_main = (
+    _pipe_left | add(_pipe_right)
+    | add(_flange_x(-3.20, 1.46))
+    | add(_flange_x(3.20, 1.46))
+    | add(_flange_x(-1.42, 1.46))
+    | add(_flange_x(1.42, 1.46))
+    | add(_pipe_main_bands)
+)
+
+# 5. Sweeping vertical U-loop expansion arch (r=0.19m)
+_loop_pts = [
+    (-1.42, 0.0, 1.46),
+    (-1.26, 0.0, 1.49),
+    (-1.16, 0.0, 1.59),
+    (-1.12, 0.0, 1.78),
+    (-1.12, 0.0, 3.16),
+    (-1.08, 0.0, 3.35),
+    (-0.96, 0.0, 3.47),
+    (-0.78, 0.0, 3.52),
+    ( 0.78, 0.0, 3.52),
+    ( 0.96, 0.0, 3.47),
+    ( 1.08, 0.0, 3.35),
+    ( 1.12, 0.0, 3.16),
+    ( 1.12, 0.0, 1.78),
+    ( 1.16, 0.0, 1.59),
+    ( 1.26, 0.0, 1.49),
+    ( 1.42, 0.0, 1.46),
+]
+_loop_tube = tube(_loop_pts, r=0.19, segs=20) | m_grey()
+_loop_flanges = (
+    _flange_z(-1.12, 2.02)
+    | add(_flange_z(1.12, 2.02))
+    | add(_flange_x(0.0, 3.52))
+)
+_loop_markers = [
+    cyl(0.205, 0.12, segs=20, z0=2.84, at=(-1.12, 0.0, 0.0)) | m_yellow(),
+    cyl(0.205, 0.12, segs=20, z0=2.84, at=( 1.12, 0.0, 0.0)) | m_yellow(),
+    cyl(0.205, 0.10, segs=20) | rot(0, 90, 0) | move(-0.48, 0.0, 3.52) | m_red(),
+    cyl(0.205, 0.10, segs=20) | rot(0, 90, 0) | move( 0.48, 0.0, 3.52) | m_red(),
+]
+
+pipe_u_loop = _loop_tube | add(_loop_flanges) | add(_loop_markers)
+
+# 6. Condensate drain & air vent stubs
+_drain_stub = cyl(0.045, 0.22, segs=12, z0=1.18, at=(-2.55, 0.0, 0.0)) | m_iron()
+_drain_plug = cyl(0.056, 0.05, segs=6, z0=1.14, at=(-2.55, 0.0, 0.0)) | m_brass()
+_vent_stub = cyl(0.042, 0.20, segs=12, z0=3.68, at=(0.30, 0.0, 0.0)) | m_iron()
+_vent_cap = cyl(0.058, 0.05, segs=6, z0=3.86, at=(0.30, 0.0, 0.0)) | m_red()
+
+pipe_drain_vent = _drain_stub | add(_drain_plug) | add(_vent_stub) | add(_vent_cap)
+
+assert grounded(support_trestles, z=0.0), "pipe_expansion_loop support_trestles must rest at z=0.0"
+assert grounded(guide_frame, z=0.0), "pipe_expansion_loop guide_frame must rest at z=0.0"

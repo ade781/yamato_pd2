@@ -1,0 +1,135 @@
+# ==============================================================================
+# 6-Valve Fuel Pipe Manifold on Skid (fuel_manifold_6_valve)
+# ~5.0m x 2.2m x 1.7m tall | Z-up, +Y valve operator side, grounded z=0.0
+# Animation node: valve_wheel
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.82, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.86, roughness=0.48)
+def m_pipe(g)   = g | mat("kure_naval_grey",    color=(0.45, 0.48, 0.50), metallic=0.72, roughness=0.44)
+def m_deck(g)   = g | mat("armor_belt_grey",    color=(0.35, 0.36, 0.35), metallic=0.62, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.62, 0.28), metallic=0.88, roughness=0.28)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.72, 0.15, 0.12), metallic=0.35, roughness=0.42)
+def m_yellow(g) = g | mat("valve_yellow",       color=(0.86, 0.68, 0.12), metallic=0.30, roughness=0.42)
+def m_blue(g)   = g | mat("valve_blue",         color=(0.14, 0.38, 0.72), metallic=0.35, roughness=0.42)
+def m_green(g)  = g | mat("valve_green",        color=(0.16, 0.56, 0.28), metallic=0.35, roughness=0.42)
+def m_orange(g) = g | mat("valve_orange",       color=(0.84, 0.38, 0.10), metallic=0.35, roughness=0.42)
+def m_white(g)  = g | mat("dial_white",         color=(0.86, 0.86, 0.82), metallic=0.05, roughness=0.55)
+
+# 1. Steel containment skid frame with grated deck & corner lifting lugs (z=0.0)
+_skid_f = box(5.00, 0.18, 0.22, at=(0.0,  0.96, 0.11)) | m_steel()
+_skid_b = box(5.00, 0.18, 0.22, at=(0.0, -0.96, 0.11)) | m_steel()
+_skid_l = box(0.18, 2.10, 0.22, at=(-2.41, 0.0, 0.11)) | m_steel()
+_skid_r = box(0.18, 2.10, 0.22, at=( 2.41, 0.0, 0.11)) | m_steel()
+_cross = [
+    box(0.12, 1.80, 0.16, at=(-1.50 + i * 0.75, 0.0, 0.10)) | m_iron()
+    for i in range(5)
+]
+_deck_plate = box(4.64, 1.76, 0.06, at=(0.0, 0.0, 0.19)) | m_deck()
+_lugs = [
+    box(0.16, 0.10, 0.20, at=(sx * 2.44, sy * 1.06, 0.18)) | m_yellow()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Drip containment lip around top of deck
+_lip_f = box(4.80, 0.06, 0.10, at=(0.0,  0.88, 0.26)) | m_yellow()
+_lip_b = box(4.80, 0.06, 0.10, at=(0.0, -0.88, 0.26)) | m_yellow()
+skid_base = (
+    _skid_f | add(_skid_b) | add(_skid_l) | add(_skid_r)
+    | add(_cross) | add(_deck_plate) | add(_lugs) | add(_lip_f) | add(_lip_b)
+    | align_z0(0.0)
+)
+
+# 2. Horizontal header pipes, saddles, 6 branch pipes & flanged ends
+_hdr_main = cyl(0.16, 4.40, segs=18) | rot(0, 90, 0) | move(0.0, -0.35, 0.62) | m_pipe()
+_hdr_ret  = cyl(0.12, 4.40, segs=16) | rot(0, 90, 0) | move(0.0,  0.38, 0.56) | m_pipe()
+_hdr_cap_l = cyl(0.22, 0.08, segs=18) | rot(0, 90, 0) | move(-2.22, -0.35, 0.62) | m_iron()
+_hdr_cap_r = cyl(0.22, 0.08, segs=18) | rot(0, 90, 0) | move( 2.22, -0.35, 0.62) | m_iron()
+_rcap_l = cyl(0.18, 0.07, segs=16) | rot(0, 90, 0) | move(-2.22,  0.38, 0.56) | m_iron()
+_rcap_r = cyl(0.18, 0.07, segs=16) | rot(0, 90, 0) | move( 2.22,  0.38, 0.56) | m_iron()
+_saddles = [
+    box(0.16, 0.38, 0.42, at=(-1.80 + i * 0.90, -0.35, 0.40)) | m_steel()
+    for i in range(5)
+]
+_rsaddles = [
+    box(0.14, 0.30, 0.34, at=(-1.80 + i * 0.90, 0.38, 0.38)) | m_steel()
+    for i in range(5)
+]
+# 6 branch positions along X
+xs = [-1.75, -1.05, -0.35, 0.35, 1.05, 1.75]
+_risers = [
+    cyl(0.085, 0.62, segs=14, z0=0.56, at=(x, 0.0, 0.0)) | m_pipe()
+    for x in xs
+]
+_cross_br = [
+    cyl(0.085, 0.80, segs=14) | rot(90, 0, 0) | move(x, 0.02, 0.62) | m_pipe()
+    for x in xs
+]
+_flanges_top = [
+    cyl(0.135, 0.05, segs=14, z0=0.80, at=(x, 0.0, 0.0)) | m_iron()
+    for x in xs
+]
+_outlet_stubs = [
+    cyl(0.08, 0.46, segs=12) | rot(90, 0, 0) | move(x, 0.62, 0.56) | m_pipe()
+    for x in xs
+]
+_outlet_fl = [
+    cyl(0.125, 0.045, segs=12) | rot(90, 0, 0) | move(x, 0.84, 0.56) | m_iron()
+    for x in xs
+]
+manifold_pipes = (
+    _hdr_main | add(_hdr_ret) | add(_hdr_cap_l) | add(_hdr_cap_r)
+    | add(_rcap_l) | add(_rcap_r) | add(_saddles) | add(_rsaddles)
+    | add(_risers) | add(_cross_br) | add(_flanges_top)
+    | add(_outlet_stubs) | add(_outlet_fl)
+)
+
+# 3. 6 Gate valve bodies, bonnets, stems & pressure gauges
+_bodies = [
+    box(0.24, 0.24, 0.28, at=(x, 0.0, 0.96)) | bevel("all", 0.02, segs=1) | m_iron()
+    for x in xs
+]
+_bonnets = [
+    cyl(0.075, 0.30, segs=12, z0=1.08, at=(x, 0.0, 0.0)) | m_steel()
+    for x in xs
+]
+_stems = [
+    cyl(0.028, 0.26, segs=10, z0=1.34, at=(x, 0.0, 0.0)) | m_brass()
+    for x in xs
+]
+# Pressure gauges on alternating branches
+_g_stems = [
+    cyl(0.018, 0.22, segs=8, z0=0.72, at=(x, -0.35, 0.0)) | m_brass()
+    for x in [-1.75, -0.35, 1.05]
+]
+_g_cases = [
+    cyl(0.085, 0.045, segs=14) | rot(90, 0, 0) | move(x, -0.35, 0.98) | m_brass()
+    for x in [-1.75, -0.35, 1.05]
+]
+_g_dials = [
+    cyl(0.068, 0.052, segs=14) | rot(90, 0, 0) | move(x, -0.35, 0.98) | m_white()
+    for x in [-1.75, -0.35, 1.05]
+]
+valve_bodies = (
+    _bodies | add(_bonnets) | add(_stems)
+    | add(_g_stems) | add(_g_cases) | add(_g_dials)
+)
+
+# 4. Five color-coded branch valve handwheels
+def wheel_ring(cx, cz, r) = (torus(r, 0.026, segs=18, rings=8) | move(cx, 0.0, cz)) | add(box(r * 1.92, 0.028, 0.028, at=(cx, 0.0, cz))) | add(box(0.028, r * 1.92, 0.028, at=(cx, 0.0, cz)))
+def wheel_hub(cx, cz) = cyl(0.045, 0.06, segs=12, z0=cz - 0.03, at=(cx, 0.0, 0.0)) | m_iron()
+
+valves_bank = (
+    (wheel_ring(-1.75, 1.56, 0.21) | m_red()) | add(wheel_hub(-1.75, 1.56))
+    | add(wheel_ring(-1.05, 1.56, 0.21) | m_yellow()) | add(wheel_hub(-1.05, 1.56))
+    | add(wheel_ring( 0.35, 1.56, 0.21) | m_blue()) | add(wheel_hub(0.35, 1.56))
+    | add(wheel_ring( 1.05, 1.56, 0.21) | m_green()) | add(wheel_hub(1.05, 1.56))
+    | add(wheel_ring( 1.75, 1.56, 0.21) | m_orange()) | add(wheel_hub(1.75, 1.56))
+)
+
+# 5. Hero animated valve handwheel (separate node: valve_wheel)
+valve_wheel = (wheel_ring(-0.35, 1.56, 0.24) | m_red()) | add(wheel_hub(-0.35, 1.56))
+
+assert grounded(skid_base, z=0.0), "fuel_manifold_6_valve skid must rest at z=0.0"

@@ -1,0 +1,64 @@
+# ==============================================================================
+# Underground Fuel Tank Concrete Dome Cap & Steel Hatch (fuel_tank_underground_cap)
+# ~4.8m x 4.8m x 2.6m tall | Z-up, +Y front, grounded z=0.0
+# Animation nodes: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.40, 0.42, 0.41), metallic=0.08, roughness=0.86)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.78, roughness=0.45)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.24, 0.19), metallic=0.35, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Octagonal/circular concrete apron + raised sloped concrete dome cap (z=0.0)
+_base_slab = cyl(2.38, 0.24, segs=16, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.05, segs=1)
+_dome_lower = cone(2.10, 1.52, 0.46, segs=24, z0=0.22, at=(0.0, 0.0, 0.0))
+_dome_top = cyl(1.52, 0.16, segs=24, z0=0.64, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.04, segs=1)
+_collar_rim = cyl(0.96, 0.26, segs=24, z0=0.76, at=(0.0, 0.0, 0.0)) | m_curb()
+foundation = _base_slab | add(_dome_lower) | add(_dome_top) | m_conc() | add(_collar_rim)
+
+# 2. Steel mounting flange ring with perimeter bolts around hatch opening
+_flange = cyl(0.84, 0.10, segs=24, z0=1.00, at=(0.0, 0.0, 0.0))
+_bolts = [
+    cyl(0.032, 0.06, segs=6, z0=1.08, at=(0.76 * cos(i * 2 * pi / 12), 0.76 * sin(i * 2 * pi / 12), 0.0))
+    for i in range(12)
+]
+_hazard_posts = [
+    cyl(0.075, 0.88, segs=10, z0=0.16, at=(sx * 1.48, sy * 1.48, 0.0)) | m_hazard()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+hardware = _flange | add(_bolts) | m_dark() | add(_hazard_posts)
+
+# 3. Gooseneck vent stack, fill pipe, & valve box on concrete shoulder
+_vent_pipe = cyl(0.11, 1.65, segs=12, z0=0.66, at=(-1.12, -0.58, 0.0))
+_vent_bend = tube([
+    (-1.12, -0.58, 2.26),
+    (-1.12, -0.58, 2.52),
+    (-0.84, -0.58, 2.66),
+    (-0.56, -0.58, 2.52),
+    (-0.56, -0.58, 2.28)
+], r=0.10, segs=12)
+_vent_screen = cone(0.16, 0.07, 0.12, segs=12, z0=2.20, at=(-0.56, -0.58, 0.0)) | m_rust()
+_fill_pipe = cyl(0.14, 0.62, segs=14, z0=0.66, at=(1.08, 0.35, 0.0)) | m_rust()
+_fill_cap = cyl(0.18, 0.09, segs=14, z0=1.24, at=(1.08, 0.35, 0.0)) | m_brass()
+_valve_box = box(0.46, 0.42, 0.48, at=(0.98, -0.68, 0.88)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+utilities = _vent_pipe | add(_vent_bend) | m_dark() | add(_vent_screen) | add(_fill_pipe) | add(_fill_cap) | add(_valve_box)
+
+# 4. Separate animated node: circular bolted steel hatch_lid with locking wheel
+_lid_base = cyl(0.72, 0.12, segs=24, z0=1.10, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_lid_ribs = [
+    box(1.18, 0.08, 0.06, at=(0.0, sy * 0.24, 1.24)) | m_dark()
+    for sy in [-1, 1]
+]
+_hinge_l = box(0.16, 0.18, 0.14, at=(-0.28, -0.74, 1.12)) | m_dark()
+_hinge_r = box(0.16, 0.18, 0.14, at=( 0.28, -0.74, 1.12)) | m_dark()
+_wheel_stem = cyl(0.042, 0.16, segs=10, z0=1.20, at=(0.0, 0.0, 0.0)) | m_dark()
+_lock_wheel = torus(0.20, 0.028, segs=16, rings=8) | move(0.0, 0.0, 1.38) | m_brass()
+hatch_lid = _lid_base | add(_lid_ribs) | add(_hinge_l) | add(_hinge_r) | add(_wheel_stem) | add(_lock_wheel)
+
+assert grounded(foundation, z=0.0), "fuel_tank_underground_cap foundation must rest at z=0.0"

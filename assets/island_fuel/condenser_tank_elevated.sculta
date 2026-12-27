@@ -1,0 +1,148 @@
+# ==============================================================================
+# Elevated Steel Condenser Tank on 4-Leg Tower (condenser_tank_elevated)
+# ~4.8m x 3.4m x 6.9m | Z-up, +Y forward, grounded z=0.0
+# Anim nodes: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.35, 0.38, 0.41), metallic=0.72, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.45, 0.47, 0.49), metallic=0.68, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.84, roughness=0.40)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.48, 0.20, 0.14), metallic=0.35, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.88, roughness=0.28)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.82, 0.60, 0.14), metallic=0.12, roughness=0.55)
+def m_red(g)    = g | mat("marker_red",         color=(0.74, 0.16, 0.12), metallic=0.18, roughness=0.48)
+
+# 1. Four grounded concrete pier footings & braced steel tower legs
+_footings = [
+    box(0.66, 0.66, 0.38, at=(x, y, 0.19)) | bevel("all", 0.03, segs=1) | m_conc()
+    for x in [-1.52, 1.52]
+    for y in [-1.06, 1.06]
+]
+_plates = [
+    box(0.42, 0.42, 0.06, at=(x, y, 0.41)) | m_iron()
+    for x in [-1.52, 1.52]
+    for y in [-1.06, 1.06]
+]
+# Battered steel legs rising from footing corners to upper frame
+_legs = [
+    tube([(-1.52, -1.06, 0.42), (-1.28, -0.86, 3.85)], r=0.10, segs=8) | m_iron(),
+    tube([( 1.52, -1.06, 0.42), ( 1.28, -0.86, 3.85)], r=0.10, segs=8) | m_iron(),
+    tube([(-1.52,  1.06, 0.42), (-1.28,  0.86, 3.85)], r=0.10, segs=8) | m_iron(),
+    tube([( 1.52,  1.06, 0.42), ( 1.28,  0.86, 3.85)], r=0.10, segs=8) | m_iron(),
+]
+# Mid tie beams (z=2.05) & upper deck perimeter beams (z=3.82)
+_ties = [
+    box(2.96, 0.12, 0.14, at=(0.0, -0.96, 2.05)) | m_iron(),
+    box(2.96, 0.12, 0.14, at=(0.0,  0.96, 2.05)) | m_iron(),
+    box(0.12, 2.08, 0.14, at=(-1.40, 0.0, 2.05)) | m_iron(),
+    box(0.12, 2.08, 0.14, at=( 1.40, 0.0, 2.05)) | m_iron(),
+    box(2.86, 0.16, 0.22, at=(0.0, -0.86, 3.82)) | m_steel(),
+    box(2.86, 0.16, 0.22, at=(0.0,  0.86, 3.82)) | m_steel(),
+    box(0.16, 1.98, 0.22, at=(-1.28, 0.0, 3.82)) | m_steel(),
+    box(0.16, 1.98, 0.22, at=( 1.28, 0.0, 3.82)) | m_steel(),
+]
+# Diagonal X-bracing on all 4 sides
+_bracing = [
+    tube([(-1.50,  1.04, 0.50), ( 1.30,  0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([( 1.50,  1.04, 0.50), (-1.30,  0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([(-1.50, -1.04, 0.50), ( 1.30, -0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([( 1.50, -1.04, 0.50), (-1.30, -0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([( 1.50, -1.04, 0.50), ( 1.30,  0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([( 1.50,  1.04, 0.50), ( 1.30, -0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([(-1.50, -1.04, 0.50), (-1.30,  0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+    tube([(-1.50,  1.04, 0.50), (-1.30, -0.88, 3.74)], r=0.036, segs=6) | m_steel(),
+]
+# Two saddle cradles supporting the horizontal cylindrical drum
+_saddles = [
+    box(0.26, 1.56, 0.66, at=(x, 0.0, 4.24)) | bevel("all", 0.03, segs=1) | m_iron()
+    for x in [-1.28, 1.28]
+]
+tower_legs = (
+    _footings[0] | add(_footings[1:]) | add(_plates) | add(_legs)
+    | add(_ties) | add(_bracing) | add(_saddles) | align_z0(0.0)
+)
+
+# 2. Horizontal cylindrical steel condenser vessel (revolved along Z then rotated to X)
+_drum_prof = [
+    (0.00, -2.28),
+    (0.46, -2.24),
+    (0.78, -2.08),
+    (0.94, -1.84),
+    (0.96, -1.72),
+    (0.96,  1.72),
+    (0.94,  1.84),
+    (0.78,  2.08),
+    (0.46,  2.24),
+    (0.00,  2.28),
+]
+_drum = revolve(_drum_prof, segs=28) | rot(0, 90, 0) | move(0.0, 0.0, 5.12) | m_grey()
+_bands = [
+    cyl(1.01, 0.12, segs=28, z0=-0.06) | rot(0, 90, 0) | move(x, 0.0, 5.12) | m_iron()
+    for x in [-1.30, 0.0, 1.30]
+]
+# Manway neck on top center (for animated hatch_lid)
+_mw_neck = cyl(0.32, 0.34, segs=16, z0=5.94, at=(0.0, 0.0, 0.0)) | m_iron()
+_mw_fl = cyl(0.39, 0.06, segs=16, z0=6.26, at=(0.0, 0.0, 0.0)) | m_steel()
+# Side warning band
+_band_r = cyl(0.975, 0.24, segs=28, z0=-0.12) | rot(0, 90, 0) | move(-0.78, 0.0, 5.12) | m_rust()
+condenser_drum = _drum | add(_bands) | add(_mw_neck) | add(_mw_fl) | add(_band_r)
+
+# Separate animation node: hinged top inspection manway cover
+_lid_c = cyl(0.36, 0.05, segs=16, z0=6.32, at=(0.0, 0.0, 0.0)) | m_rust()
+_lid_bar = box(0.44, 0.08, 0.06, at=(0.0, 0.0, 6.38)) | m_iron()
+_lid_knob = cyl(0.05, 0.08, segs=8, z0=6.40, at=(0.0, 0.0, 0.0)) | m_brass()
+hatch_lid = _lid_c | add(_lid_bar) | add(_lid_knob)
+
+# 3. Side service catwalk (+Y) with handrails & steel access ladder
+_walk = box(3.60, 0.72, 0.09, at=(0.0, 1.30, 3.88)) | bevel("all", 0.02, segs=1) | m_steel()
+_walk_toe = box(3.60, 0.06, 0.16, at=(0.0, 1.64, 3.98)) | m_yellow()
+_w_posts = [cyl(0.025, 0.96, segs=8, z0=3.92, at=(x, 1.63, 0.0)) | m_iron() for x in [-1.72, -0.58, 0.58, 1.72]]
+_w_rail_t = tube([(-1.72, 1.63, 4.86), (1.72, 1.63, 4.86)], r=0.024, segs=8) | m_yellow()
+_w_rail_m = tube([(-1.72, 1.63, 4.40), (1.72, 1.63, 4.40)], r=0.018, segs=8) | m_iron()
+_w_end_l = tube([(-1.72, 1.63, 4.86), (-1.72, 0.96, 4.86)], r=0.024, segs=8) | m_yellow()
+_lad_a = cyl(0.024, 4.30, segs=8, z0=0.0, at=(1.12, 1.74, 0.0)) | m_iron()
+_lad_b = cyl(0.024, 4.30, segs=8, z0=0.0, at=(1.56, 1.74, 0.0)) | m_iron()
+_rungs = [
+    cyl(0.015, 0.44, segs=8, z0=-0.22) | rot(0, 90, 0) | move(1.34, 1.74, z) | m_steel()
+    for z in [0.40, 0.76, 1.12, 1.48, 1.84, 2.20, 2.56, 2.92, 3.28, 3.64, 4.00]
+]
+_w_brackets = [
+    tube([(x, 0.92, 3.25), (x, 1.56, 3.86)], r=0.040, segs=6) | m_iron()
+    for x in [-1.28, 1.28]
+]
+_lad_stays = [
+    box(0.05, 0.80, 0.05, at=(x, 1.34, 2.05)) | m_iron()
+    for x in [1.12, 1.56]
+] | add([
+    box(0.05, 0.20, 0.05, at=(x, 1.66, 3.88)) | m_iron()
+    for x in [1.12, 1.56]
+])
+catwalk_and_ladder = (
+    _walk | add(_walk_toe) | add(_w_posts) | add(_w_rail_t) | add(_w_rail_m)
+    | add(_w_end_l) | add(_w_brackets) | add(_lad_a) | add(_lad_b) | add(_rungs) | add(_lad_stays)
+)
+
+# 4. Overhead vapor inlet, bottom condensate drain pipe & brass pressure gauge
+_inlet = tube([
+    (1.05, 0.0, 5.95),
+    (1.05, 0.0, 6.72),
+    (1.92, 0.0, 6.72)
+], r=0.11, segs=12) | m_rust()
+_inlet_fl = cyl(0.18, 0.06, segs=12, z0=-0.03) | rot(0, 90, 0) | move(1.92, 0.0, 6.72) | m_iron()
+_drain = tube([
+    (-0.78, 0.0, 4.22),
+    (-0.78, -0.58, 4.22),
+    (-0.78, -0.58, 0.72),
+    (-0.78, -1.45, 0.72)
+], r=0.095, segs=12) | m_steel()
+_drain_fl = cyl(0.16, 0.06, segs=12, z0=-0.03) | rot(90, 0, 0) | move(-0.78, -1.45, 0.72) | m_iron()
+_valve = torus(0.15, 0.022, segs=14, rings=6) | rot(90, 0, 0) | move(-0.78, -0.74, 1.50) | m_red()
+_gauge = cyl(0.10, 0.06, segs=12, z0=0.0) | rot(90, 0, 0) | move(0.75, 1.06, 5.20) | m_brass()
+_relief = cyl(0.06, 0.42, segs=10, z0=5.96, at=(-1.18, 0.0, 0.0)) | m_brass()
+piping_and_gauge = _inlet | add(_inlet_fl) | add(_drain) | add(_drain_fl) | add(_valve) | add(_gauge) | add(_relief)
+
+assert grounded(tower_legs, z=0.0), "condenser_tank_elevated must rest at z=0.0"

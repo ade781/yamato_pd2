@@ -1,0 +1,70 @@
+# ==============================================================================
+# Fuel Spill Berm Curb Module (fuel_spill_berm_curb)
+# Modular yellow-black containment curb with trapezoidal profile & end joints
+# 4.00m L x 0.56m W x 0.46m H | Z-up, +Y forward, z=0.0
+# Animation nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.86, 0.62, 0.11), metallic=0.08, roughness=0.56)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.14), metallic=0.22, roughness=0.68)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.40)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.32)
+
+# 1. Core concrete base curb with stepped trapezoidal body (4.0m long along X)
+_base_slab = box(4.00, 0.56, 0.10, at=(0.0, 0.0, 0.05)) | bevel(top_rim, 0.015, segs=1) | m_concrete()
+_mid_tier  = box(3.96, 0.42, 0.16, at=(0.0, 0.0, 0.18)) | bevel(top_rim, 0.025, segs=1) | m_concrete()
+_top_cap   = box(3.92, 0.30, 0.12, at=(0.0, 0.0, 0.32)) | bevel(top_rim, 0.030, segs=1) | m_concrete()
+berm_core = _base_slab | add(_mid_tier) | add(_top_cap)
+
+# 2. Alternating yellow-black hazard warning blocks along top & both side slopes
+_stripe_xs_y = [-1.60, -0.80, 0.00, 0.80, 1.60]
+_stripe_xs_k = [-1.20, -0.40, 0.40, 1.20]
+
+_yellow_bands = [
+    box(0.40, 0.32, 0.11, at=(x, 0.0, 0.33)) | bevel(top_rim, 0.018, segs=1) | m_hazard()
+    for x in _stripe_xs_y
+] + [
+    box(0.40, 0.44, 0.10, at=(x, 0.0, 0.19)) | m_hazard()
+    for x in _stripe_xs_y
+]
+_black_bands = [
+    box(0.40, 0.32, 0.11, at=(x, 0.0, 0.33)) | bevel(top_rim, 0.018, segs=1) | m_dark()
+    for x in _stripe_xs_k
+] + [
+    box(0.40, 0.44, 0.10, at=(x, 0.0, 0.19)) | m_dark()
+    for x in _stripe_xs_k
+]
+hazard_stripes = _yellow_bands | add(_black_bands)
+
+# 3. Steel joint plates & anchor bolts at both module ends (for seamless tiling)
+_end_plates = [
+    box(0.04, 0.48, 0.34, at=(sx, 0.0, 0.19)) | bevel("all", 0.006, segs=1) | m_iron()
+    for sx in [-1.98, 1.98]
+]
+_joint_tabs = [
+    box(0.10, 0.12, 0.05, at=(sx, sy, 0.125)) | m_iron()
+    for sx in [-1.90, 1.90] for sy in [-0.22, 0.22]
+]
+_bolts = [
+    cyl(0.020, 0.04, segs=6, z0=0.145, at=(sx, sy, 0.0)) | m_brass()
+    for sx in [-1.90, 1.90] for sy in [-0.22, 0.22]
+]
+# Drainage scupper notch plates along front base
+_scuppers = [
+    box(0.16, 0.04, 0.07, at=(x, 0.28, 0.05)) | m_iron()
+    for x in [-1.0, 1.0]
+]
+# Corner marker reflector posts at ends
+_refl_posts = [
+    cyl(0.032, 0.12, segs=10, z0=0.38, at=(x, 0.0, 0.0)) | m_iron()
+    for x in [-1.84, 1.84]
+]
+_refl_caps = [
+    cyl(0.038, 0.05, segs=10, z0=0.46, at=(x, 0.0, 0.0)) | m_hazard()
+    for x in [-1.84, 1.84]
+]
+end_hardware = _end_plates | add(_joint_tabs) | add(_bolts) | add(_scuppers) | add(_refl_posts) | add(_refl_caps)

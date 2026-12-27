@@ -1,0 +1,117 @@
+# ==============================================================================
+# Horizontal Fuel Filter-Separator (fuel_filter_separator)
+# ~2.8m L x 1.2m W x 1.5m H | Z-up, +Y forward, z=0.0
+# Animation nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.38, 0.40, 0.41), metallic=0.65, roughness=0.48)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.40)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.16, 0.12), metallic=0.25, roughness=0.60)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.32)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.11, 0.14), metallic=0.30, roughness=0.14)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.58)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+
+# 1. Grounded steel skid base & drip tray (z=0.0)
+_skid_l = box(0.14, 2.50, 0.14, at=(-0.44, 0.0, 0.07)) | bevel("all", 0.015, segs=1) | m_iron()
+_skid_r = box(0.14, 2.50, 0.14, at=( 0.44, 0.0, 0.07)) | bevel("all", 0.015, segs=1) | m_iron()
+_skid_cross = [
+    box(0.88, 0.14, 0.12, at=(0.0, y, 0.06)) | m_iron()
+    for y in [-1.12, -0.56, 0.0, 0.56, 1.12]
+]
+_drip_pan = box(0.78, 2.12, 0.04, at=(0.0, 0.0, 0.14)) | m_armor()
+_bolt_pads = [
+    box(0.22, 0.22, 0.03, at=(sx, sy, 0.015)) | m_iron()
+    for sx in [-0.52, 0.52]
+    for sy in [-1.06, 0.0, 1.06]
+]
+_anchor_bolts = [
+    cyl(0.022, 0.055, segs=6, z0=0.02, at=(sx, sy, 0.0)) | m_brass()
+    for sx in [-0.56, 0.56]
+    for sy in [-1.06, 0.0, 1.06]
+]
+skid_base = _skid_l | add(_skid_r) | add(_skid_cross) | add(_drip_pan) | add(_bolt_pads) | add(_anchor_bolts)
+
+# 2. Twin steel cradle saddles supporting horizontal filter drum
+_saddle_list = [
+    box(0.92, 0.18, 0.42, at=(0.0, y, 0.35)) | bevel("all", 0.02, segs=1) | m_iron()
+    for y in [-0.62, 0.62]
+]
+_saddle_ribs = [
+    box(0.10, 0.34, 0.30, at=(sx, y, 0.29)) | m_iron()
+    for sx in [-0.34, 0.34]
+    for y in [-0.62, 0.62]
+]
+saddle_supports = _saddle_list[0] | add(_saddle_list[1]) | add(_saddle_ribs)
+
+# 3. Horizontal revolved filter-separator pressure drum (along Y axis)
+_drum_prof = [
+    (0.00, -1.08),
+    (0.20, -1.07),
+    (0.35, -1.00),
+    (0.41, -0.88),
+    (0.41,  0.88),
+    (0.35,  1.00),
+    (0.20,  1.07),
+    (0.00,  1.08),
+]
+_drum = revolve(_drum_prof, segs=28) | rot(90, 0, 0) | move(0.0, 0.0, 0.86) | m_steel()
+# Bolted girth flanges (front closure, mid seam, rear end)
+_flanges = [
+    cyl(0.485, 0.09, segs=28, z0=-0.045) | rot(90, 0, 0) | move(0.0, y, 0.86) | m_armor()
+    for y in [-0.78, 0.0, 0.78]
+]
+_flange_bolts = [
+    cyl(0.018, 0.14, segs=6, z0=-0.07)
+    | rot(90, 0, 0)
+    | move(cos(rad(a)) * 0.45, y, 0.86 + sin(rad(a)) * 0.45)
+    | m_brass()
+    for y in [-0.78, 0.0, 0.78]
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+# Identification hazard band & hinge lug on front closure
+_band = cyl(0.418, 0.10, segs=28, z0=-0.05) | rot(90, 0, 0) | move(0.0, 0.38, 0.86) | m_hazard()
+_hinge_lug = box(0.14, 0.16, 0.18, at=(0.44, 0.78, 0.86)) | bevel("all", 0.015, segs=1) | m_iron()
+# Bottom water-coalescer sump cylinder
+_sump = cyl(0.18, 0.30, segs=20, z0=0.28, at=(0.0, 0.22, 0.0)) | m_oxide()
+_sump_flange = cyl(0.22, 0.04, segs=20, z0=0.28, at=(0.0, 0.22, 0.0)) | m_iron()
+# Top air eliminator vent dome
+_vent_neck = cyl(0.08, 0.18, segs=16, z0=1.24, at=(0.0, -0.32, 0.0)) | m_armor()
+_vent_cap = cyl(0.12, 0.05, segs=16, z0=1.40, at=(0.0, -0.32, 0.0)) | m_brass()
+vessel_body = (
+    _drum | add(_flanges) | add(_flange_bolts) | add(_band) | add(_hinge_lug)
+    | add(_sump) | add(_sump_flange) | add(_vent_neck) | add(_vent_cap)
+)
+
+# 4. Inlet/outlet flanged nozzles, drain pipe & differential pressure gauge
+_inlet_pipe = cyl(0.09, 0.34, segs=16, z0=-0.17) | rot(90, 0, 0) | move(0.0, -1.16, 0.86) | m_steel()
+_inlet_flange = cyl(0.15, 0.045, segs=16, z0=-0.0225) | rot(90, 0, 0) | move(0.0, -1.32, 0.86) | m_iron()
+_outlet_pipe = cyl(0.09, 0.32, segs=16, z0=0.0) | rot(0, 90, 0) | move(0.32, -0.42, 0.86) | m_steel()
+_outlet_flange = cyl(0.15, 0.045, segs=16, z0=-0.0225) | rot(0, 90, 0) | move(0.64, -0.42, 0.86) | m_iron()
+_drain_pipe = cyl(0.035, 0.36, segs=12, z0=0.0) | rot(0, 90, 0) | move(0.14, 0.22, 0.36) | m_oxide()
+_drain_flange = cyl(0.068, 0.03, segs=12, z0=-0.015) | rot(0, 90, 0) | move(0.50, 0.22, 0.36) | m_brass()
+# Differential pressure gauge on vertical brass standpipe
+_dp_stem = cyl(0.02, 0.24, segs=12, z0=1.24, at=(0.0, 0.28, 0.0)) | m_brass()
+_dp_case = cyl(0.095, 0.06, segs=20, z0=-0.03) | rot(0, 90, 0) | move(0.0, 0.28, 1.50) | m_brass()
+_dp_face = cyl(0.075, 0.02, segs=20, z0=-0.01) | rot(0, 90, 0) | move(0.03, 0.28, 1.50) | m_glass()
+# Front name/warning plate
+_plate = box(0.28, 0.02, 0.14, at=(0.0, 1.09, 0.86)) | m_brass()
+piping_manifold = (
+    _inlet_pipe | add(_inlet_flange) | add(_outlet_pipe) | add(_outlet_flange)
+    | add(_drain_pipe) | add(_drain_flange) | add(_dp_stem) | add(_dp_case) | add(_dp_face) | add(_plate)
+)
+
+# 5. Rotatable isolation valve handwheel (yaw_pivot) on top vent/bypass line
+_val_stem = cyl(0.022, 0.16, segs=12, z0=0.96, at=(0.48, -0.42, 0.0)) | m_brass()
+_val_body = box(0.10, 0.14, 0.12, at=(0.48, -0.42, 0.90)) | bevel("all", 0.015, segs=1) | m_oxide()
+_wheel_rim = torus(0.12, 0.018, segs=20, rings=10) | move(0.48, -0.42, 1.12) | m_oxide()
+_wheel_hub = cyl(0.032, 0.04, segs=12, z0=1.10, at=(0.48, -0.42, 0.0)) | m_brass()
+_spokes = [
+    box(0.22, 0.02, 0.018) | rot(0, 0, a) | move(0.48, -0.42, 1.12) | m_oxide()
+    for a in [0, 60, 120]
+]
+yaw_pivot = _val_stem | add(_val_body) | add(_wheel_rim) | add(_wheel_hub) | add(_spokes)

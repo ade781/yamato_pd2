@@ -1,0 +1,106 @@
+# ==============================================================================
+# Grounding Clamp Post (grounding_clamp_post)
+# Anti-static fuel transfer grounding post with bolted concrete footing, driven
+# copper earthing rod, safety-yellow steel stanchion, side hand-crank cable
+# reel, coiled grounding lead, and red-insulated brass alligator clamp mounted
+# cleanly on the front hook.
+# Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.51, 0.50, 0.47), metallic=0.02, roughness=0.92)
+def m_yellow(g) = g | mat("safety_yellow",      color=(0.91, 0.72, 0.13), metallic=0.16, roughness=0.46)
+def m_red(g)    = g | mat("insulation_red",     color=(0.78, 0.15, 0.12), metallic=0.08, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.18, 0.20), metallic=0.78, roughness=0.46)
+def m_copper(g) = g | mat("ground_copper",      color=(0.80, 0.44, 0.24), metallic=0.88, roughness=0.28)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.65, 0.26), metallic=0.88, roughness=0.26)
+def m_rubber(g) = g | mat("cable_rubber_dark",  color=(0.11, 0.11, 0.12), metallic=0.04, roughness=0.78)
+def m_white(g)  = g | mat("stencil_white",      color=(0.90, 0.90, 0.86), metallic=0.04, roughness=0.60)
+
+# 1. Concrete footing pad, steel baseplate, bolts & copper earthing rod (grounded z=0.0)
+_pad = box(0.68, 0.68, 0.18, at=(0.0, 0.0, 0.09)) | bevel("all", 0.022, segs=1) | m_conc()
+_plate = box(0.34, 0.34, 0.036, at=(0.0, 0.0, 0.198)) | bevel("all", 0.008, segs=1) | m_iron()
+_bolts = [
+    cyl(0.014, 0.042, segs=6, z0=0.20, at=(sx * 0.12, sy * 0.12, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Driven copper grounding rod next to footing with bonding strap touching baseplate
+_earth_rod = cyl(0.018, 0.38, segs=12, z0=0.0, at=(-0.22, -0.10, 0.0)) | m_copper()
+_rod_clamp = box(0.056, 0.056, 0.046, at=(-0.22, -0.10, 0.30)) | m_brass()
+_bond_strap = box(0.20, 0.028, 0.018, at=(-0.12, -0.10, 0.295)) | m_copper()
+_bond_drop = cyl(0.012, 0.09, segs=8, z0=0.21, at=(-0.03, -0.10, 0.0)) | m_copper()
+base_pad = (
+    _pad | add(_plate) | add(_bolts)
+    | add(_earth_rod) | add(_rod_clamp) | add(_bond_strap) | add(_bond_drop) | align_z0()
+)
+
+# 2. Safety-yellow stanchion post with red warning bands, terminal box & placard
+_post_low = cyl(0.062, 0.44, segs=16, z0=0.216) | m_yellow()
+_band_low = cyl(0.065, 0.09, segs=16, z0=0.656) | m_red()
+_post_mid = cyl(0.060, 0.36, segs=16, z0=0.746) | m_yellow()
+_band_hi  = cyl(0.063, 0.09, segs=16, z0=1.106) | m_red()
+_post_top = cyl(0.058, 0.24, segs=16, z0=1.196) | m_yellow()
+_dome_cap = sphere(0.064, segs=16, rings=10) | move(0.0, 0.0, 1.436) | m_iron()
+_neck_ring = torus(0.066, 0.012, segs=16, rings=8) | move(0.0, 0.0, 1.41) | m_brass()
+
+# Earthing terminal junction box on rear (-Y)
+_tbox = box(0.18, 0.12, 0.22, at=(0.0, -0.10, 0.64)) | bevel("all", 0.012, segs=1) | m_iron()
+_tbolt = cyl(0.016, 0.04, segs=8, z0=-0.02) | rot(90, 0, 0) | move(0.0, -0.16, 0.64) | m_copper()
+
+# Grounding symbol placard mounted centered on both +Y and -Y faces
+def _placard(sy) = (
+    box(0.24, 0.020, 0.16, at=(0.0, sy * 0.070, 1.26)) | bevel("all", 0.005, segs=1) | m_white()
+    | add(box(0.21, 0.012, 0.022, at=(0.0, sy * 0.080, 1.318)) | m_yellow())
+    | add(box(0.018, 0.012, 0.046, at=(0.0, sy * 0.080, 1.286)) | m_iron())
+    | add(box(0.12, 0.012, 0.016, at=(0.0, sy * 0.080, 1.258)) | m_iron())
+    | add(box(0.08, 0.012, 0.016, at=(0.0, sy * 0.080, 1.228)) | m_iron())
+    | add(box(0.042, 0.012, 0.016, at=(0.0, sy * 0.080, 1.198)) | m_iron())
+)
+
+post_column = (
+    _post_low | add(_band_low) | add(_post_mid) | add(_band_hi) | add(_post_top)
+    | add(_dome_cap) | add(_neck_ring) | add(_tbox) | add(_tbolt)
+    | add(_placard(1.0)) | add(_placard(-1.0))
+)
+
+# 3. Side hand-crank grounding cable reel mounted on +X side
+_reel_brkt = box(0.16, 0.08, 0.22, at=(0.11, 0.0, 0.96)) | bevel("all", 0.008, segs=1) | m_iron()
+_axle = cyl(0.020, 0.22, segs=12, z0=0.0) | rot(0, 90, 0) | move(0.06, 0.0, 0.96) | m_brass()
+_flange_in  = cyl(0.16, 0.018, segs=22, z0=0.0) | rot(0, 90, 0) | move(0.145, 0.0, 0.96) | m_red()
+_flange_out = cyl(0.16, 0.018, segs=22, z0=0.0) | rot(0, 90, 0) | move(0.245, 0.0, 0.96) | m_red()
+_drum_core  = cyl(0.095, 0.092, segs=20, z0=0.0) | rot(0, 90, 0) | move(0.158, 0.0, 0.96) | m_iron()
+_wound_turns = [
+    torus(0.112, 0.015, segs=20, rings=8) | rot(0, 90, 0) | move(0.175 + k * 0.026, 0.0, 0.96) | m_rubber()
+    for k in range(3)
+]
+_crank_arm = box(0.018, 0.032, 0.11, at=(0.278, 0.0, 1.01)) | m_iron()
+_crank_knob = cyl(0.016, 0.056, segs=10, z0=0.0) | rot(0, 90, 0) | move(0.285, 0.0, 1.055) | m_yellow()
+
+cable_reel = (
+    _reel_brkt | add(_axle) | add(_flange_in) | add(_flange_out)
+    | add(_drum_core) | add(_wound_turns) | add(_crank_arm) | add(_crank_knob)
+)
+
+# 4. Hanging hook & coiled grounding cable loop on +Y front
+_hook_bar = box(0.042, 0.12, 0.034, at=(0.0, 0.10, 0.98)) | m_iron()
+_hook_lip = box(0.042, 0.026, 0.068, at=(0.0, 0.15, 1.005)) | m_iron()
+_loop_1 = torus(0.088, 0.014, segs=18, rings=8) | rot(90, 0, 0) | move(0.075, 0.118, 0.855) | m_rubber()
+_loop_2 = torus(0.076, 0.013, segs=18, rings=8) | rot(78, 12, 0) | move(0.105, 0.098, 0.818) | m_rubber()
+_lead = cyl(0.013, 0.18, segs=10, z0=0.0) | rot(0, 48, 0) | move(0.03, 0.115, 0.91) | m_copper()
+
+ground_cable = _hook_bar | add(_hook_lip) | add(_loop_1) | add(_loop_2) | add(_lead)
+
+# 5. Brass alligator clamp with red insulated handles resting directly on front hook
+# All parts rotated at origin before move()!
+_jaw_u = box(0.042, 0.11, 0.020) | rot(-14, 0, 0) | move(0.0, 0.185, 0.968) | m_brass()
+_jaw_l = box(0.042, 0.11, 0.020) | rot( 14, 0, 0) | move(0.0, 0.185, 0.930) | m_brass()
+_pivot_pin = cyl(0.016, 0.062, segs=10, z0=-0.031) | rot(0, 90, 0) | move(0.0, 0.145, 0.949) | m_iron()
+_grip_u = box(0.036, 0.082, 0.022) | rot( 16, 0, 0) | move(0.0, 0.102, 0.972) | m_red()
+_grip_l = box(0.036, 0.082, 0.022) | rot(-16, 0, 0) | move(0.0, 0.102, 0.926) | m_red()
+_copper_braid = cyl(0.010, 0.075, segs=8, z0=0.0) | rot(90, 0, 0) | move(0.0, 0.14, 0.940) | m_copper()
+
+clamp_assembly = _jaw_u | add(_jaw_l) | add(_pivot_pin) | add(_grip_u) | add(_grip_l) | add(_copper_braid)
+
+assert grounded(base_pad, z=0.0), "Grounding clamp post footing must rest cleanly at z=0.0"

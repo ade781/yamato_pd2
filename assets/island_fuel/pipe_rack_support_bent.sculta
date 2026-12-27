@@ -1,0 +1,75 @@
+# ==============================================================================
+# Pipe Rack H-Frame Support Bent (pipe_rack_support_bent)
+# ~3.5m wide x 0.9m deep x 3.8m tall | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: none (static modular support bent)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.72, roughness=0.44)
+def m_dark(g)     = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.27), metallic=0.68, roughness=0.52)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.84, roughness=0.32)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.46, 0.18, 0.14), metallic=0.25, roughness=0.74)
+
+# 1. Concrete foundation plinths & anchor plates
+def _footing(x_pos) = (
+    box(0.86, 0.88, 0.52, at=(x_pos, 0.0, 0.26)) | bevel("all", 0.04, segs=1) | m_concrete()
+    | add(box(0.62, 0.62, 0.10, at=(x_pos, 0.0, 0.54)) | bevel("all", 0.02, segs=1) | m_concrete())
+    | add(box(0.48, 0.48, 0.06, at=(x_pos, 0.0, 0.61)) | m_iron())
+    | add(cyl(0.028, 0.10, segs=8, z0=0.60, at=(x_pos - 0.18, -0.18, 0.0)) | m_brass())
+    | add(cyl(0.028, 0.10, segs=8, z0=0.60, at=(x_pos + 0.18, -0.18, 0.0)) | m_brass())
+    | add(cyl(0.028, 0.10, segs=8, z0=0.60, at=(x_pos - 0.18,  0.18, 0.0)) | m_brass())
+    | add(cyl(0.028, 0.10, segs=8, z0=0.60, at=(x_pos + 0.18,  0.18, 0.0)) | m_brass())
+)
+
+# 2. Steel H-section columns with stiffener gusset ribs
+def _h_column(x_pos) = (
+    box(0.08, 0.28, 3.12, at=(x_pos, 0.0, 2.18)) | m_steel()
+    | add(box(0.28, 0.07, 3.12, at=(x_pos, -0.14, 2.18)) | m_dark())
+    | add(box(0.28, 0.07, 3.12, at=(x_pos,  0.14, 2.18)) | m_dark())
+    | add(box(0.32, 0.34, 0.08, at=(x_pos,  0.0,  3.72)) | m_iron())
+    | add(box(0.18, 0.06, 0.28, at=(x_pos, -0.16, 0.78)) | m_iron())
+    | add(box(0.18, 0.06, 0.28, at=(x_pos,  0.16, 0.78)) | m_iron())
+)
+
+# 3. Cross beams, gusset brackets & K-bracing diagonals
+_lower_tie = box(2.84, 0.18, 0.20, at=(0.0, 0.0, 1.72)) | bevel("all", 0.015, segs=1) | m_steel()
+_main_deck = box(3.26, 0.28, 0.28, at=(0.0, 0.0, 2.98)) | bevel("all", 0.02, segs=1) | m_dark()
+_deck_top  = box(3.32, 0.34, 0.06, at=(0.0, 0.0, 3.13)) | m_iron()
+_cap_beam  = box(3.16, 0.22, 0.16, at=(0.0, 0.0, 3.68)) | bevel("all", 0.015, segs=1) | m_steel()
+
+_diag_l = box(0.11, 0.11, 1.76) | rot(0,  46, 0) | move(-0.68, 0.0, 2.34) | m_iron()
+_diag_r = box(0.11, 0.11, 1.76) | rot(0, -46, 0) | move( 0.68, 0.0, 2.34) | m_iron()
+
+_gusset_l = box(0.32, 0.12, 0.32) | rot(0, 45, 0) | move(-1.18, 0.0, 2.74) | m_oxide()
+_gusset_r = box(0.32, 0.12, 0.32) | rot(0, 45, 0) | move( 1.18, 0.0, 2.74) | m_oxide()
+
+# 4. Four pipe saddle U-cradles along upper main deck beam
+def _cradle(x_pos, r_pipe) = (
+    box(r_pipe * 2.2, 0.26, 0.14, at=(x_pos, 0.0, 3.21)) | bevel("all", 0.015, segs=1) | m_steel()
+    | add(box(0.06, 0.26, 0.22, at=(x_pos - r_pipe - 0.03, 0.0, 3.31)) | m_iron())
+    | add(box(0.06, 0.26, 0.22, at=(x_pos + r_pipe + 0.03, 0.0, 3.31)) | m_iron())
+    | add(cyl(0.022, 0.12, segs=8, z0=3.36, at=(x_pos - r_pipe - 0.03, 0.0, 0.0)) | m_brass())
+    | add(cyl(0.022, 0.12, segs=8, z0=3.36, at=(x_pos + r_pipe + 0.03, 0.0, 0.0)) | m_brass())
+)
+
+# 5. Side identification warning plate on right column
+_tag_plate = box(0.04, 0.26, 0.38, at=(1.55, 0.0, 1.38)) | m_oxide()
+
+pipe_rack_support_bent = (
+    _footing(-1.38)
+    | add(_footing(1.38))
+    | add(_h_column(-1.38))
+    | add(_h_column( 1.38))
+    | add(_lower_tie) | add(_main_deck) | add(_deck_top) | add(_cap_beam)
+    | add(_diag_l) | add(_diag_r) | add(_gusset_l) | add(_gusset_r)
+    | add(_cradle(-0.94, 0.20))
+    | add(_cradle(-0.32, 0.18))
+    | add(_cradle( 0.30, 0.15))
+    | add(_cradle( 0.90, 0.14))
+    | add(_tag_plate)
+    | align_z0()
+)

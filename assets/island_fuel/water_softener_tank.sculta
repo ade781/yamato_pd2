@@ -1,0 +1,95 @@
+# ==============================================================================
+# Industrial Water Softener Tank Assembly (water_softener_tank)
+# ~3.1m (X) x 2.1m (Y) x 3.8m (Z) | Z-up, +Y forward, z=0.0
+# Static industrial utility assembly (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)    = g | mat("concrete_grey",      color=(0.55, 0.55, 0.52), metallic=0.00, roughness=0.90)
+def m_blue(g)    = g | mat("softener_blue_grey", color=(0.30, 0.44, 0.54), metallic=0.38, roughness=0.42)
+def m_blue_d(g)  = g | mat("softener_blue_dark", color=(0.20, 0.31, 0.39), metallic=0.46, roughness=0.44)
+def m_steel(g)   = g | mat("forecastle_steel",   color=(0.26, 0.28, 0.30), metallic=0.80, roughness=0.38)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.84, roughness=0.42)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+def m_red(g)     = g | mat("hull_oxide_red",     color=(0.60, 0.17, 0.13), metallic=0.22, roughness=0.58)
+def m_glass(g)   = g | mat("bridge_glass_dark",  color=(0.15, 0.28, 0.32), metallic=0.35, roughness=0.18)
+
+# 1. Grounded concrete equipment plinth slab (z=0.0)
+_plinth = box(3.00, 1.98, 0.24, at=(0.0, 0.0, 0.12)) | bevel("all", 0.02, segs=1) | m_conc()
+
+# 2. Main vertical blue-grey pressure vessel tank (X = -0.52)
+_vessel_legs = [
+    box(0.14, 0.14, 0.58) | rot(0, 0, a) | move(-0.52 + 0.58 * cos(a * pi / 180), 0.58 * sin(a * pi / 180), 0.53) | m_steel()
+    | add(box(0.24, 0.24, 0.06, at=(-0.52 + 0.58 * cos(a * pi / 180), 0.58 * sin(a * pi / 180), 0.27)) | m_iron())
+    for a in [45, 135, 225, 315]
+]
+
+_main_tank = (
+    # Lower ellipsoidal domed cap
+    sphere(0.68, segs=28, rings=14) | scale(1.0, 1.0, 0.45) | move(-0.52, 0.0, 0.78) | m_blue()
+    # Cylindrical main body
+    | add(cyl(0.68, 2.15, segs=28, z0=0.78, at=(-0.52, 0.0, 0.0)) | m_blue())
+    # Upper ellipsoidal domed cap
+    | add(sphere(0.68, segs=28, rings=14) | scale(1.0, 1.0, 0.45) | move(-0.52, 0.0, 2.93) | m_blue())
+    # Welded seam girth bands
+    | add([
+        torus(0.686, 0.024, segs=28, rings=8) | move(-0.52, 0.0, z) | m_blue_d()
+        for z in [0.80, 1.86, 2.92]
+    ])
+    # Top inlet riser flange neck
+    | add(cyl(0.16, 0.28, segs=16, z0=3.18, at=(-0.52, 0.0, 0.0)) | m_steel())
+    | add(cyl(0.24, 0.06, segs=16, z0=3.44, at=(-0.52, 0.0, 0.0)) | m_iron())
+    # Front bolted manhole cover (+Y face)
+    | add(cyl(0.24, 0.14, segs=18, z0=0.0) | rot(-90, 0, 0) | move(-0.52, 0.62, 1.32) | m_blue_d())
+    | add(cyl(0.18, 0.08, segs=18, z0=0.0) | rot(-90, 0, 0) | move(-0.52, 0.74, 1.32) | m_steel())
+    # Side sight-glass level tube (+Y offset)
+    | add(cyl(0.036, 1.18, segs=10, z0=1.28, at=(-0.10, 0.62, 0.0)) | m_glass())
+    | add(box(0.10, 0.16, 0.06, at=(-0.10, 0.56, 1.28)) | m_brass())
+    | add(box(0.10, 0.16, 0.06, at=(-0.10, 0.56, 2.46)) | m_brass())
+    # Brass pressure gauge on front shoulder
+    | add(cyl(0.03, 0.18, segs=8, z0=0.0) | rot(-90, 0, 0) | move(-0.52, 0.66, 2.42) | m_brass())
+    | add(cyl(0.10, 0.06, segs=16, z0=0.0) | rot(-90, 0, 0) | move(-0.52, 0.80, 2.42) | m_brass())
+)
+
+# 3. Companion smaller brine / salt regeneration tank (X = +0.88)
+_brine_tank = (
+    cyl(0.46, 1.56, segs=24, z0=0.24, at=(0.88, 0.0, 0.0)) | m_blue_d()
+    | add(cyl(0.48, 0.14, segs=24, z0=0.24, at=(0.88, 0.0, 0.0)) | m_steel())
+    # Accent lighter band & top flanged lid
+    | add(cyl(0.47, 0.34, segs=24, z0=1.08, at=(0.88, 0.0, 0.0)) | m_blue())
+    | add(cyl(0.50, 0.08, segs=24, z0=1.78, at=(0.88, 0.0, 0.0)) | m_steel())
+    # Salt fill hatch cap on lid
+    | add(cyl(0.16, 0.08, segs=14, z0=1.86, at=(0.88, 0.08, 0.0)) | m_iron())
+)
+
+# 4. Multi-port brass/steel valve manifold piping & 3 spoked handwheels
+_manifold = (
+    # Vertical main header pipe between tanks (X = +0.26)
+    cyl(0.055, 2.48, segs=12, z0=0.98, at=(0.26, 0.12, 0.0)) | m_brass()
+    # Horizontal top crossover from main tank neck to header
+    | add(cyl(0.055, 0.78, segs=12, z0=-0.39) | rot(0, 90, 0) | move(-0.13, 0.12, 3.46) | m_brass())
+    # Horizontal mid crossover pipe to brine tank
+    | add(cyl(0.048, 0.62, segs=12, z0=-0.31) | rot(0, 90, 0) | move(0.57, 0.12, 1.56) | m_steel())
+    # Horizontal bottom inlet/outlet pipe stubs to +Y
+    | add(cyl(0.055, 0.72, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.26, 0.12, 1.02) | m_steel())
+    | add(cyl(0.095, 0.05, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.26, 0.80, 1.02) | m_iron())
+    | add(cyl(0.055, 0.68, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.26, 0.12, 2.18) | m_steel())
+    | add(cyl(0.095, 0.05, segs=12, z0=0.0) | rot(-90, 0, 0) | move(0.26, 0.76, 2.18) | m_iron())
+    # Three prominent valve handwheels (red painted)
+    | add(cyl(0.025, 0.22, segs=8, z0=0.0) | rot(-90, 0, 0) | move(0.26, 0.14, 1.56) | m_brass())
+    | add(torus(0.11, 0.022, segs=14, rings=8) | rot(90, 0, 0) | move(0.26, 0.36, 1.56) | m_red())
+    | add(cyl(0.025, 0.22, segs=8, z0=0.0) | rot(-90, 0, 0) | move(0.26, 0.14, 2.74) | m_brass())
+    | add(torus(0.11, 0.022, segs=14, rings=8) | rot(90, 0, 0) | move(0.26, 0.36, 2.74) | m_red())
+    | add(cyl(0.025, 0.20, segs=8, z0=0.0) | rot(-90, 0, 0) | move(0.57, 0.14, 1.56) | m_brass())
+    | add(torus(0.095, 0.02, segs=14, rings=8) | rot(90, 0, 0) | move(0.57, 0.34, 1.56) | m_red())
+    # Pipe clamp collar tying header to main tank
+    | add(box(0.26, 0.08, 0.08, at=(0.12, 0.06, 2.24)) | m_iron())
+    | add(box(0.26, 0.08, 0.08, at=(0.12, 0.06, 1.24)) | m_iron())
+)
+
+water_softener_tank = (
+    _plinth | add(_vessel_legs) | add(_main_tank) | add(_brine_tank) | add(_manifold)
+    | align_z0()
+)

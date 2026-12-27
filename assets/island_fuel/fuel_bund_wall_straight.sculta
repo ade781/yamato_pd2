@@ -1,0 +1,66 @@
+# ==============================================================================
+# Straight Concrete Oil-Spill Containment Bund Wall (fuel_bund_wall_straight)
+# 6.0m wide x 1.80m deep x 1.82m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: none (static modular wall)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Grounded foundation footing slab & beveled kick curbs
+_slab = box(6.00, 1.80, 0.24, at=(0.0, 0.0, 0.12)) | bevel("all", 0.02, segs=1) | m_curb()
+_curb_f = box(6.00, 0.26, 0.12, at=(0.0,  0.77, 0.26)) | m_concrete()
+_curb_b = box(6.00, 0.26, 0.12, at=(0.0, -0.77, 0.26)) | m_concrete()
+bund_footing = _slab | add(_curb_f) | add(_curb_b) | align_z0()
+
+# 2. Main battered reinforced concrete wall body + overhanging coping cap
+_core = box(6.00, 0.48, 1.48, at=(0.0, 0.0, 0.96)) | m_concrete()
+_batter_f = box(6.00, 0.22, 1.38) | rot( 7, 0, 0) | move(0.0,  0.22, 0.88) | m_concrete()
+_batter_b = box(6.00, 0.22, 1.38) | rot(-7, 0, 0) | move(0.0, -0.22, 0.88) | m_concrete()
+_coping = box(6.00, 0.66, 0.14, at=(0.0, 0.0, 1.75)) | bevel("all", 0.025, segs=1) | m_curb()
+_drip_f = box(6.00, 0.06, 0.06, at=(0.0,  0.30, 1.66)) | m_curb()
+_drip_b = box(6.00, 0.06, 0.06, at=(0.0, -0.30, 1.66)) | m_curb()
+bund_wall_body = _core | add(_batter_f) | add(_batter_b) | add(_coping) | add(_drip_f) | add(_drip_b)
+
+# 3. Exterior & interior vertical buttress ribs
+_butt_f = [
+    box(0.32, 0.44, 1.36) | rot(10, 0, 0) | move(x,  0.46, 0.84) | m_curb()
+    for x in [-2.25, -0.75, 0.75, 2.25]
+]
+_butt_b = [
+    box(0.32, 0.44, 1.36) | rot(-10, 0, 0) | move(x, -0.46, 0.84) | m_curb()
+    for x in [-2.25, -0.75, 0.75, 2.25]
+]
+_butt_cap_f = [
+    box(0.36, 0.34, 0.10, at=(x,  0.40, 1.54)) | m_concrete()
+    for x in [-2.25, -0.75, 0.75, 2.25]
+]
+_butt_cap_b = [
+    box(0.36, 0.34, 0.10, at=(x, -0.40, 1.54)) | m_concrete()
+    for x in [-2.25, -0.75, 0.75, 2.25]
+]
+bund_buttresses = _butt_f | add(_butt_b) | add(_butt_cap_f) | add(_butt_cap_b)
+
+# 4. Hazard stripe, expansion joint, end edge-guards & rainwater drain plug
+_stripe_f = box(5.96, 0.04, 0.14, at=(0.0,  0.24, 1.50)) | m_hazard()
+_stripe_b = box(5.96, 0.04, 0.14, at=(0.0, -0.24, 1.50)) | m_hazard()
+_exp_joint_f = box(0.06, 0.06, 1.46, at=(0.0,  0.27, 0.96)) | m_iron()
+_exp_joint_b = box(0.06, 0.06, 1.46, at=(0.0, -0.27, 0.96)) | m_iron()
+_edge_l = box(0.08, 0.56, 1.46, at=(-2.97, 0.0, 0.96)) | m_steel()
+_edge_r = box(0.08, 0.56, 1.46, at=( 2.97, 0.0, 0.96)) | m_steel()
+_drain_sleeve = cyl(0.11, 0.84, segs=16, z0=-0.42) | rot(90, 0, 0) | move(1.50, 0.0, 0.38) | m_iron()
+_drain_flange = cyl(0.16, 0.06, segs=16, z0=-0.03) | rot(90, 0, 0) | move(1.50, 0.40, 0.38) | m_steel()
+_drain_cap    = cyl(0.08, 0.07, segs=6,  z0=-0.035) | rot(90, 0, 0) | move(1.50, 0.44, 0.38) | m_brass()
+bund_trim = (
+    _stripe_f | add(_stripe_b) | add(_exp_joint_f) | add(_exp_joint_b)
+    | add(_edge_l) | add(_edge_r) | add(_drain_sleeve) | add(_drain_flange) | add(_drain_cap)
+)
+
+assert grounded(bund_footing, z=0.0), "fuel_bund_wall_straight must rest at z=0.0"

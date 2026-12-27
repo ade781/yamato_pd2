@@ -1,0 +1,97 @@
+# ==============================================================================
+# Medium Vertical Fuel Storage Tank with Vent Pipe (fuel_tank_vertical_med)
+# ~7.0m x 7.2m x 7.8m tall | Z-up, +Y front, grounded z=0.0
+# Animation nodes: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_tank(g)   = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.68, roughness=0.44)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.78, roughness=0.45)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.24, 0.19), metallic=0.35, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+
+# 1. Circular concrete base pad grounded at z=0.0
+_pad = cyl(3.45, 0.42, segs=28, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.05, segs=1)
+_valve_pad = box(1.80, 1.35, 0.22, at=(0.0, 3.25, 0.11)) | bevel(top_rim, 0.03, segs=1)
+foundation = _pad | add(_valve_pad) | m_conc()
+
+# 2. Cylindrical tank shell, riveted stiffener bands, & low conical roof
+_shell = cyl(3.05, 5.40, segs=32, z0=0.38, at=(0.0, 0.0, 0.0))
+_base_ring = torus(3.08, 0.07, segs=32, rings=8) | move(0.0, 0.0, 0.50)
+_bands = [
+    torus(3.08, 0.052, segs=32, rings=8) | move(0.0, 0.0, 1.65 + i * 1.25)
+    for i in range(3)
+]
+_top_rim = cyl(3.22, 0.12, segs=32, z0=5.68, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.02, segs=1)
+_roof = cone(3.16, 0.22, 0.88, segs=32, z0=5.78, at=(0.0, 0.0, 0.0)) | m_steel()
+
+tank_body = _shell | add(_base_ring) | add(_bands) | add(_top_rim) | m_tank() | add(_roof)
+
+# 3. Roof perimeter handrail
+_posts = [
+    cyl(0.032, 0.98, segs=8, z0=5.78, at=(2.98 * cos(i * 2 * pi / 12), 2.98 * sin(i * 2 * pi / 12), 0.0))
+    for i in range(12)
+]
+_rail_t = torus(2.98, 0.032, segs=28, rings=8) | move(0.0, 0.0, 6.72)
+_rail_m = torus(2.98, 0.026, segs=28, rings=8) | move(0.0, 0.0, 6.26)
+roof_railing = add(_posts) | add(_rail_t) | add(_rail_m) | m_dark()
+
+# 4. Prominent gooseneck vent pipe stack on roof + side riser
+_vent_riser = cyl(0.14, 1.15, segs=14, z0=5.95, at=(-0.95, -0.55, 0.0))
+_vent_flange = cyl(0.22, 0.08, segs=14, z0=6.25, at=(-0.95, -0.55, 0.0))
+_vent_neck = tube([
+    (-0.95, -0.55, 7.05),
+    (-0.95, -0.55, 7.38),
+    (-0.62, -0.55, 7.56),
+    (-0.28, -0.55, 7.38),
+    (-0.28, -0.55, 7.08)
+], r=0.12, segs=12)
+_vent_cone = cone(0.20, 0.09, 0.14, segs=12, z0=6.98, at=(-0.28, -0.55, 0.0)) | m_rust()
+_relief_pipe = cyl(0.10, 0.72, segs=12, z0=6.28, at=(0.0, 0.0, 0.0))
+_relief_cap = cone(0.22, 0.04, 0.16, segs=12, z0=6.96, at=(0.0, 0.0, 0.0)) | m_rust()
+vent_assembly = (
+    _vent_riser | add(_vent_flange) | add(_vent_neck) | add(_relief_pipe) | m_dark()
+    | add(_vent_cone) | add(_relief_cap)
+)
+
+# 5. Caged vertical steel ladder on +X side (grounded to z=0.0)
+_lad_l = cyl(0.030, 6.20, segs=8, z0=0.0, at=(3.28, -0.24, 0.0))
+_lad_r = cyl(0.030, 6.20, segs=8, z0=0.0, at=(3.28,  0.24, 0.0))
+_rungs = [
+    tube([(3.28, -0.24, 0.35 + i * 0.34), (3.28, 0.24, 0.35 + i * 0.34)], r=0.020, segs=6)
+    for i in range(17)
+]
+_cage_hoops = [
+    torus(0.38, 0.022, segs=16, rings=6) | move(3.56, 0.0, z)
+    for z in [2.10, 3.10, 4.10, 5.10]
+]
+_cage_bars = [
+    cyl(0.018, 3.05, segs=6, z0=2.10, at=(3.56 + 0.38 * cos(a * pi / 180.0), 0.38 * sin(a * pi / 180.0), 0.0))
+    for a in [-60, 0, 60]
+]
+ladder = (
+    _lad_l | add(_lad_r) | add(_rungs) | add(_cage_hoops) | add(_cage_bars) | m_dark()
+)
+
+# 6. Front piping & brass valve wheel (+Y side)
+_outlet = cyl(0.16, 1.05, segs=14, z0=-0.525, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(0.35, 3.22, 0.78)
+_flange = cyl(0.24, 0.08, segs=14, z0=-0.04, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(0.35, 3.70, 0.78)
+_manway = cyl(0.42, 0.28, segs=16, z0=-0.14, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(-0.70, 3.08, 1.08)
+_vstem = cyl(0.028, 0.38, segs=8, z0=0.78, at=(0.35, 3.38, 0.0)) | m_dark()
+_vwheel = torus(0.14, 0.024, segs=14, rings=8) | move(0.35, 3.38, 1.16) | m_brass()
+piping = _outlet | add(_flange) | add(_manway) | m_rust() | add(_vstem) | add(_vwheel)
+
+# 7. Roof inspection hatch collar + separate animated hatch_lid node
+_h_collar = cyl(0.36, 0.26, segs=16, z0=6.00, at=(0.0, 1.45, 0.0)) | m_dark()
+hatch_collar = _h_collar
+
+_lid = cyl(0.40, 0.07, segs=16, z0=6.26, at=(0.0, 1.45, 0.0)) | bevel(top_rim, 0.018, segs=1) | m_rust()
+_hinge = box(0.16, 0.12, 0.09, at=(0.0, 1.07, 6.26)) | m_dark()
+_handle = tube([(-0.12, 1.72, 6.33), (-0.12, 1.72, 6.44), (0.12, 1.72, 6.44), (0.12, 1.72, 6.33)], r=0.022, segs=8) | m_brass()
+hatch_lid = _lid | add(_hinge) | add(_handle)
+
+assert grounded(foundation, z=0.0), "fuel_tank_vertical_med foundation must rest at z=0.0"

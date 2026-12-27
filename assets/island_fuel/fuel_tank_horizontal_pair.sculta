@@ -1,0 +1,75 @@
+# ==============================================================================
+# Pair of Horizontal Diesel Storage Tanks on Concrete Saddles
+# ~6.8m x 9.2m x 4.6m tall | Z-up, +Y front, grounded z=0.0
+# Static industrial depot prop with catwalk bridge & access ladder
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_tank(g)   = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.68, roughness=0.44)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.78, roughness=0.45)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.24, 0.19), metallic=0.35, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+
+# 1. Foundation concrete slab & 3 pairs of concrete support saddles (z=0.0)
+_slab = box(6.80, 9.20, 0.24, at=(0.0, 0.0, 0.12)) | bevel(top_rim, 0.04, segs=1)
+_saddles = [
+    box(2.35, 0.56, 1.35, at=(sx * 1.75, sy * 2.55, 0.85)) | bevel(top_rim, 0.05, segs=1)
+    for sx in [-1, 1] for sy in [-1, 0, 1]
+]
+foundation = _slab | add(_saddles) | m_conc()
+
+# 2. Pair of horizontal cylindrical tanks with hemispherical end caps (axis along Y)
+def _make_htank(tx) = (
+    cyl(1.22, 6.40, segs=28, z0=-3.20, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(tx, 0.0, 2.32)
+    | add(sphere(1.22, segs=24, rings=14) | scale(1.0, 0.58, 1.0) | move(tx,  3.20, 2.32))
+    | add(sphere(1.22, segs=24, rings=14) | scale(1.0, 0.58, 1.0) | move(tx, -3.20, 2.32))
+    | add([torus(1.24, 0.045, segs=28, rings=8) | rot(90, 0, 0) | move(tx, y, 2.32) for y in [-2.55, -0.85, 0.85, 2.55]])
+    | m_tank()
+    | add(cyl(0.38, 0.34, segs=16, z0=3.40, at=(tx, 0.0, 0.0)) | m_dark())
+    | add(cyl(0.42, 0.08, segs=16, z0=3.70, at=(tx, 0.0, 0.0)) | m_rust())
+)
+
+tanks = _make_htank(-1.75) | add(_make_htank(1.75))
+
+# 3. Overhead steel catwalk bridge spanning between the two tanks
+_deck = box(4.45, 0.92, 0.08, at=(0.0, 1.25, 3.60)) | m_dark()
+_c_posts = [
+    cyl(0.028, 0.96, segs=8, z0=3.60, at=(px, py, 0.0))
+    for px in [-2.10, -0.70, 0.70, 2.10] for py in [0.85, 1.65]
+]
+_c_rails = [
+    tube([(-2.10, py, z), (2.10, py, z)], r=0.026, segs=8)
+    for py in [0.85, 1.65] for z in [4.08, 4.52]
+]
+_supports = [
+    cyl(0.065, 1.15, segs=8, z0=2.50, at=(sx * 1.75, 1.25, 0.0))
+    for sx in [-1, 1]
+]
+catwalk = _deck | add(_c_posts) | add(_c_rails) | add(_supports) | m_dark()
+
+# 4. Access ladder on +Y front face rising to catwalk
+_lad_l = cyl(0.028, 3.65, segs=8, z0=0.22, at=(-0.22, 4.18, 0.0))
+_lad_r = cyl(0.028, 3.65, segs=8, z0=0.22, at=( 0.22, 4.18, 0.0))
+_rungs = [
+    tube([(-0.22, 4.18, 0.55 + i * 0.34), (0.22, 4.18, 0.55 + i * 0.34)], r=0.018, segs=6)
+    for i in range(10)
+]
+_top_bridge = tube([(-0.22, 4.18, 3.64), (-0.22, 1.65, 3.64)], r=0.028, segs=8)
+_top_bridge_r = tube([(0.22, 4.18, 3.64), (0.22, 1.65, 3.64)], r=0.028, segs=8)
+ladder = _lad_l | add(_lad_r) | add(_rungs) | add(_top_bridge) | add(_top_bridge_r) | m_dark()
+
+# 5. Interconnecting front manifold pipe + brass handwheel valves
+_header = cyl(0.14, 4.20, segs=12, z0=-2.10, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move(0.0, 4.02, 0.92)
+_drop_l = tube([(-1.75, 3.82, 2.02), (-1.75, 4.02, 2.02), (-1.75, 4.02, 0.92)], r=0.12, segs=10)
+_drop_r = tube([( 1.75, 3.82, 2.02), ( 1.75, 4.02, 2.02), ( 1.75, 4.02, 0.92)], r=0.12, segs=10)
+_v_wheel_l = torus(0.13, 0.022, segs=14, rings=8) | move(-1.75, 4.02, 1.38) | m_brass()
+_v_wheel_r = torus(0.13, 0.022, segs=14, rings=8) | move( 1.75, 4.02, 1.38) | m_brass()
+_vent_l = cyl(0.08, 0.85, segs=10, z0=3.48, at=(-1.75, -1.65, 0.0)) | m_dark()
+_vent_r = cyl(0.08, 0.85, segs=10, z0=3.48, at=( 1.75, -1.65, 0.0)) | m_dark()
+piping = _header | add(_drop_l) | add(_drop_r) | m_rust() | add(_v_wheel_l) | add(_v_wheel_r) | add(_vent_l) | add(_vent_r)
+
+assert grounded(foundation, z=0.0), "fuel_tank_horizontal_pair foundation must rest at z=0.0"

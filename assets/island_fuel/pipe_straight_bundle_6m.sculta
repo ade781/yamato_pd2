@@ -1,0 +1,61 @@
+# ==============================================================================
+# Straight 3-Pipe Fuel Bundle 6m (pipe_straight_bundle_6m)
+# ~2.2m wide x 6.0m long x 1.1m tall | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: none (static modular ground pipe bundle)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.72, roughness=0.44)
+def m_steel_p(g)  = g | mat("forecastle_steel",   color=(0.36, 0.38, 0.40), metallic=0.78, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.42)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.46, 0.18, 0.14), metallic=0.25, roughness=0.74)
+def m_olive(g)    = g | mat("olive_drab",         color=(0.28, 0.33, 0.21), metallic=0.28, roughness=0.64)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.84, roughness=0.32)
+
+# 1. Three beveled concrete sleeper blocks grounded at z=0.0
+def _sleeper(y_pos) = (
+    box(2.18, 0.54, 0.34, at=(0.0, y_pos, 0.17)) | bevel("all", 0.03, segs=1) | m_concrete()
+    | add(box(1.94, 0.38, 0.16, at=(0.0, y_pos, 0.40)) | bevel("all", 0.025, segs=1) | m_concrete())
+    | add(box(1.86, 0.30, 0.05, at=(0.0, y_pos, 0.49)) | m_iron())
+)
+
+# 2. Pipe clamp straps & bolted flanges
+def _clamp(x_pos, y_pos, z_center, r_pipe) = (
+    box(r_pipe * 2.35, 0.18, 0.10, at=(x_pos, y_pos, 0.53)) | m_iron()
+    | add(torus(r_pipe + 0.025, 0.028, segs=16, rings=8) | rot(90, 0, 0) | move(x_pos, y_pos, z_center) | m_iron())
+    | add(cyl(0.020, 0.14, segs=8, z0=0.49, at=(x_pos - r_pipe - 0.04, y_pos, 0.0)) | m_brass())
+    | add(cyl(0.020, 0.14, segs=8, z0=0.49, at=(x_pos + r_pipe + 0.04, y_pos, 0.0)) | m_brass())
+)
+
+def _flange_ring(x_pos, y_pos, z_center, r_pipe) = (
+    cyl(r_pipe + 0.085, 0.10, segs=18, z0=-0.05) | rot(90, 0, 0) | move(x_pos, y_pos, z_center) | m_iron()
+    | add([cyl(0.018, 0.15, segs=8, z0=-0.075) | rot(90, 0, 0)
+           | move(x_pos + (r_pipe + 0.052) * cos(a * pi / 180.0), y_pos, z_center + (r_pipe + 0.052) * sin(a * pi / 180.0))
+           | m_brass()
+           for a in [0, 45, 90, 135, 180, 225, 270, 315]])
+)
+
+def _fuel_pipe(x_pos, z_center, r_pipe) = (
+    cyl(r_pipe, 6.00, segs=20, z0=-3.00) | rot(90, 0, 0) | move(x_pos, 0.0, z_center) | m_steel_p()
+    | add([_flange_ring(x_pos, fy, z_center, r_pipe) for fy in [-2.94, -1.08, 1.08, 2.94]])
+    | add([_clamp(x_pos, sy, z_center, r_pipe) for sy in [-2.20, 0.0, 2.20]])
+)
+
+# Color-coded service identification bands
+_bands_l = [cyl(0.202, 0.34, segs=16, z0=-0.17) | rot(90, 0, 0) | move(-0.62, by, 0.722) | m_olive() for by in [-1.65, 1.65]]
+_bands_c = [cyl(0.262, 0.38, segs=18, z0=-0.19) | rot(90, 0, 0) | move( 0.00, by, 0.782) | m_oxide() for by in [-1.65, 1.65]]
+_bands_r = [cyl(0.182, 0.34, segs=16, z0=-0.17) | rot(90, 0, 0) | move( 0.62, by, 0.692) | m_brass() for by in [-1.65, 1.65]]
+
+pipe_straight_bundle_6m = (
+    _sleeper(-2.20)
+    | add(_sleeper(0.0))
+    | add(_sleeper(2.20))
+    | add(_fuel_pipe(-0.62, 0.72, 0.18))
+    | add(_fuel_pipe( 0.00, 0.78, 0.24))
+    | add(_fuel_pipe( 0.62, 0.69, 0.16))
+    | add(_bands_l) | add(_bands_c) | add(_bands_r)
+    | align_z0()
+)

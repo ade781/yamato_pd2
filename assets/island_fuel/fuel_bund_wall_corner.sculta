@@ -1,0 +1,68 @@
+# ==============================================================================
+# 90-Degree Corner Concrete Oil-Spill Containment Bund Wall (fuel_bund_wall_corner)
+# 3.9m x 3.9m L-footprint x 1.88m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: none (static modular wall)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. L-shaped grounded concrete footing slab
+_slab_x = box(3.90, 1.80, 0.24, at=(1.05, 0.0, 0.12)) | bevel("all", 0.02, segs=1) | m_curb()
+_slab_y = box(1.80, 3.90, 0.24, at=(0.0, 1.05, 0.12)) | bevel("all", 0.02, segs=1) | m_curb()
+_slab_corner = box(1.80, 1.80, 0.24, at=(0.0, 0.0, 0.12)) | bevel("all", 0.02, segs=1) | m_curb()
+corner_footing = _slab_x | add(_slab_y) | add(_slab_corner) | align_z0()
+
+# 2. Main L-shaped battered walls + reinforced corner pilaster + coping caps
+_wall_x = box(3.26, 0.48, 1.48, at=(1.37, 0.0, 0.96)) | m_concrete()
+_bat_xo = box(3.26, 0.22, 1.38) | rot(-7, 0, 0) | move(1.37, -0.22, 0.88) | m_concrete()
+_bat_xi = box(3.26, 0.22, 1.38) | rot( 7, 0, 0) | move(1.37,  0.22, 0.88) | m_concrete()
+_cap_x  = box(3.30, 0.66, 0.14, at=(1.35, 0.0, 1.75)) | bevel("all", 0.025, segs=1) | m_curb()
+
+_wall_y = box(0.48, 3.26, 1.48, at=(0.0, 1.37, 0.96)) | m_concrete()
+_bat_yo = box(0.22, 3.26, 1.38) | rot(0,  7, 0) | move(-0.22, 1.37, 0.88) | m_concrete()
+_bat_yi = box(0.22, 3.26, 1.38) | rot(0, -7, 0) | move( 0.22, 1.37, 0.88) | m_concrete()
+_cap_y  = box(0.66, 3.30, 0.14, at=(0.0, 1.35, 1.75)) | bevel("all", 0.025, segs=1) | m_curb()
+
+# Heavy reinforced corner pier + inner chamfer haunch
+_pier = box(0.92, 0.92, 1.56, at=(-0.02, -0.02, 1.00)) | bevel("all", 0.04, segs=1) | m_concrete()
+_pier_cap = box(1.04, 1.04, 0.18, at=(-0.02, -0.02, 1.80)) | bevel("all", 0.03, segs=1) | m_curb()
+_haunch = box(0.74, 0.74, 1.42) | rot(0, 0, 45) | move(0.32, 0.32, 0.92) | m_concrete()
+
+corner_wall_body = (
+    _wall_x | add(_bat_xo) | add(_bat_xi) | add(_cap_x)
+    | add(_wall_y) | add(_bat_yo) | add(_bat_yi) | add(_cap_y)
+    | add(_pier) | add(_pier_cap) | add(_haunch)
+)
+
+# 3. Buttress ribs on both arms
+_butt_xo = box(0.32, 0.44, 1.36) | rot(-10, 0, 0) | move(1.75, -0.46, 0.84) | m_curb()
+_butt_xi = box(0.32, 0.44, 1.36) | rot( 10, 0, 0) | move(1.75,  0.46, 0.84) | m_curb()
+_butt_yo = box(0.44, 0.32, 1.36) | rot(0,  10, 0) | move(-0.46, 1.75, 0.84) | m_curb()
+_butt_yi = box(0.44, 0.32, 1.36) | rot(0, -10, 0) | move( 0.46, 1.75, 0.84) | m_curb()
+_butt_cx = box(0.36, 0.34, 0.10, at=(1.75, -0.40, 1.54)) | m_concrete()
+_butt_cy = box(0.34, 0.36, 0.10, at=(-0.40, 1.75, 1.54)) | m_concrete()
+corner_buttresses = (
+    _butt_xo | add(_butt_xi) | add(_butt_yo) | add(_butt_yi)
+    | add(_butt_cx) | add(_butt_cy)
+)
+
+# 4. Corner hazard stripes, steel bumper plates & end tie-guards
+_stripe_x = box(2.58, 0.04, 0.14, at=(1.68, -0.24, 1.50)) | m_hazard()
+_stripe_y = box(0.04, 2.58, 0.14, at=(-0.24, 1.68, 1.50)) | m_hazard()
+_stripe_pier = box(0.96, 0.96, 0.16, at=(-0.02, -0.02, 1.54)) | m_hazard()
+_bumper = box(0.24, 0.24, 1.38) | rot(0, 0, 45) | move(-0.46, -0.46, 0.92) | m_iron()
+_edge_x = box(0.08, 0.56, 1.46, at=(2.97, 0.0, 0.96)) | m_steel()
+_edge_y = box(0.56, 0.08, 1.46, at=(0.0, 2.97, 0.96)) | m_steel()
+corner_trim = (
+    _stripe_x | add(_stripe_y) | add(_stripe_pier)
+    | add(_bumper) | add(_edge_x) | add(_edge_y)
+)
+
+assert grounded(corner_footing, z=0.0), "fuel_bund_wall_corner must rest at z=0.0"

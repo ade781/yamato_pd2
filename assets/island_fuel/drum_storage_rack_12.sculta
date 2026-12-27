@@ -1,0 +1,119 @@
+# ==============================================================================
+# Drum Storage Rack 12 (drum_storage_rack_12)
+# Heavy steel 2-tier rack holding 12 horizontal 200L fuel drums (6 wide x 2 high)
+# ~4.30m W x 1.24m D x 2.08m H | Z-up, +Y forward, z=0.0
+# Animation nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.40)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.58)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.68)
+def m_red(g)      = g | mat("hull_oxide_red",     color=(0.56, 0.17, 0.13), metallic=0.18, roughness=0.55)
+def m_olive(g)    = g | mat("olive_drab",         color=(0.31, 0.35, 0.22), metallic=0.14, roughness=0.62)
+def m_drum_g(g)   = g | mat("armor_belt_grey",    color=(0.36, 0.40, 0.44), metallic=0.42, roughness=0.48)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.32)
+
+# Helper: single horizontal 200L fuel drum aligned along Y axis, centered at (cx, cy, cz)
+def fuel_drum_h(cx, cy, cz, mn, col) = (cyl(0.285, 0.88, segs=20, z0=-0.44) | rot(90, 0, 0) | move(cx, cy, cz) | mat(mn, color=col, metallic=0.22, roughness=0.52)) | add(torus(0.293, 0.014, segs=20, rings=8) | rot(90, 0, 0) | move(cx, cy + 0.425, cz) | m_iron()) | add(torus(0.293, 0.014, segs=20, rings=8) | rot(90, 0, 0) | move(cx, cy - 0.425, cz) | m_iron()) | add(torus(0.291, 0.013, segs=20, rings=8) | rot(90, 0, 0) | move(cx, cy + 0.16, cz) | m_iron()) | add(torus(0.291, 0.013, segs=20, rings=8) | rot(90, 0, 0) | move(cx, cy - 0.16, cz) | m_iron()) | add(cyl(0.036, 0.03, segs=10, z0=0.0) | rot(-90, 0, 0) | move(cx + 0.10, cy + 0.435, cz + 0.12) | m_brass()) | add(cyl(0.020, 0.028, segs=8, z0=0.0) | rot(-90, 0, 0) | move(cx - 0.11, cy + 0.435, cz + 0.13) | m_brass()) | add(cyl(0.288, 0.12, segs=20, z0=-0.06) | rot(90, 0, 0) | move(cx, cy, cz) | m_hazard())
+
+# 1. Steel rack frame (4 column pairs along X, 2 beam tiers)
+_col_xs = [-2.06, -0.68, 0.68, 2.06]
+_col_ys = [-0.52, 0.52]
+
+_footplates = [
+    box(0.22, 0.22, 0.03, at=(x, y, 0.015)) | m_iron()
+    for x in _col_xs for y in _col_ys
+]
+_anchors = [
+    cyl(0.016, 0.04, segs=6, z0=0.025, at=(x + sx, y + sy, 0.0)) | m_brass()
+    for x in _col_xs for y in _col_ys for sx in [-0.07, 0.07] for sy in [-0.07, 0.07]
+]
+_columns = [
+    box(0.09, 0.09, 1.98, at=(x, y, 0.99)) | bevel("all", 0.008, segs=1) | m_steel()
+    for x in _col_xs for y in _col_ys
+]
+# Side cross-bars & diagonal bracing
+_side_bars = [
+    box(0.06, 1.06, 0.07, at=(x, 0.0, z)) | m_steel()
+    for x in _col_xs for z in [0.22, 0.98, 1.88]
+]
+_side_diag = [
+    box(0.04, 1.24, 0.04) | rot(36, 0, 0) | move(x, 0.0, 0.60) | m_iron()
+    for x in [-2.06, 2.06]
+] + [
+    box(0.04, 1.24, 0.04) | rot(-36, 0, 0) | move(x, 0.0, 1.42) | m_iron()
+    for x in [-2.06, 2.06]
+]
+# Main horizontal stringers (2 tiers: z=0.22 and z=1.08)
+_beams = [
+    box(4.24, 0.08, 0.11, at=(0.0, y, z)) | bevel("all", 0.008, segs=1) | m_steel()
+    for y in [-0.46, 0.46] for z in [0.22, 1.08]
+]
+# Back tie-bars
+_back_ties = [
+    box(4.22, 0.05, 0.07, at=(0.0, -0.52, z)) | m_iron()
+    for z in [0.58, 1.44, 1.90]
+]
+# Rear X-brace across center bays
+_rear_braces = [
+    box(1.52, 0.035, 0.04) | rot(0, a, 0) | move(cx, -0.52, 1.04) | m_iron()
+    for cx in [-1.37, 0.0, 1.37] for a in [28, -28]
+]
+# Hazard bumpers on outer front beam corners & warning plate
+_hazard_bands = [
+    box(0.46, 0.02, 0.11, at=(x, 0.505, z)) | m_hazard()
+    for x in [-1.72, 1.72] for z in [0.22, 1.08]
+] + [
+    box(0.18, 0.022, 0.11, at=(x, 0.507, z)) | m_dark()
+    for x in [-1.84, -1.60, 1.60, 1.84] for z in [0.22, 1.08]
+]
+
+# Top retention rails to keep drums from rolling
+_top_rails = [
+    box(4.24, 0.05, 0.06, at=(0.0, y, 1.92)) | m_steel()
+    for y in [-0.52, 0.52]
+]
+
+# Cradle saddle chocks under each drum position (6 positions x 2 tiers)
+_drum_xs = [-1.70, -1.02, -0.34, 0.34, 1.02, 1.70]
+_chocks = [
+    box(0.08, 0.94, 0.09, at=(x + dx, 0.0, bz + 0.075)) | m_dark()
+    for x in _drum_xs for bz in [0.22, 1.08] for dx in [-0.21, 0.21]
+]
+
+rack_frame = (
+    _footplates | add(_anchors) | add(_columns) | add(_side_bars)
+    | add(_side_diag) | add(_beams) | add(_back_ties) | add(_rear_braces)
+    | add(_hazard_bands) | add(_top_rails) | add(_chocks)
+)
+
+# 2. Tier 1 (lower 6 drums, z center = 0.55)
+drums_lower = (
+    fuel_drum_h(-1.70, 0.0, 0.55, "hull_oxide_red", (0.56, 0.17, 0.13))
+    | add(fuel_drum_h(-1.02, 0.0, 0.55, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h(-0.34, 0.0, 0.55, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h( 0.34, 0.0, 0.55, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h( 1.02, 0.0, 0.55, "armor_belt_grey", (0.36, 0.40, 0.44)))
+    | add(fuel_drum_h( 1.70, 0.0, 0.55, "armor_belt_grey", (0.36, 0.40, 0.44)))
+)
+
+# 3. Tier 2 (upper 6 drums, z center = 1.41)
+drums_upper = (
+    fuel_drum_h(-1.70, 0.0, 1.41, "olive_drab", (0.31, 0.35, 0.22))
+    | add(fuel_drum_h(-1.02, 0.0, 1.41, "olive_drab", (0.31, 0.35, 0.22)))
+    | add(fuel_drum_h(-0.34, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 0.34, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 1.02, 0.0, 1.41, "hull_oxide_red", (0.56, 0.17, 0.13)))
+    | add(fuel_drum_h( 1.70, 0.0, 1.41, "armor_belt_grey", (0.36, 0.40, 0.44)))
+)
+
+# 4. Small front placard sign on right corner
+_sign_post = box(0.03, 0.03, 0.32, at=(2.06, 0.56, 1.72)) | m_iron()
+_sign_plate = box(0.36, 0.025, 0.22, at=(1.88, 0.57, 1.82)) | m_hazard()
+_sign_border = box(0.30, 0.03, 0.16, at=(1.88, 0.57, 1.82)) | m_dark()
+_sign_inner = box(0.26, 0.034, 0.12, at=(1.88, 0.57, 1.82)) | m_red()
+rack_signage = _sign_post | add(_sign_plate) | add(_sign_border) | add(_sign_inner)

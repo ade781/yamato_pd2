@@ -1,0 +1,124 @@
+# ==============================================================================
+# Large Horizontal Fuel Pressure Vessel (fuel_pressure_vessel_h)
+# ~6.2m L x 2.3m W x 3.2m H | Z-up, +Y forward, z=0.0
+# Animation nodes: hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.38), metallic=0.08, roughness=0.86)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.32, 0.35, 0.38), metallic=0.68, roughness=0.44)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.40)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.32)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.50, 0.16, 0.12), metallic=0.22, roughness=0.62)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.11, 0.14), metallic=0.30, roughness=0.14)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.58)
+
+# 1. Twin heavy reinforced concrete saddle piers grounded at z=0.0
+_foot_pads = [
+    box(2.24, 0.88, 0.22, at=(0.0, y, 0.11)) | bevel("all", 0.03, segs=1) | m_curb()
+    for y in [-1.62, 1.62]
+]
+_piers = [
+    box(1.92, 0.56, 0.96, at=(0.0, y, 0.68)) | bevel("all", 0.04, segs=1) | m_concrete()
+    for y in [-1.62, 1.62]
+]
+_saddle_wings = [
+    box(0.42, 0.54, 0.36)
+    | rot(0, sx * -28, 0)
+    | move(sx * 0.72, y, 1.18)
+    | bevel("all", 0.03, segs=1)
+    | m_concrete()
+    for sx in [-1, 1]
+    for y in [-1.62, 1.62]
+]
+_wear_plates = [
+    box(1.76, 0.60, 0.06, at=(0.0, y, 1.06)) | m_iron()
+    for y in [-1.62, 1.62]
+]
+_anchor_studs = [
+    cyl(0.035, 0.10, segs=6, z0=0.20, at=(sx, y + dy, 0.0)) | m_brass()
+    for sx in [-0.98, 0.98]
+    for y in [-1.62, 1.62]
+    for dy in [-0.28, 0.28]
+]
+concrete_saddles = (
+    _foot_pads[0] | add(_foot_pads[1]) | add(_piers) | add(_saddle_wings)
+    | add(_wear_plates) | add(_anchor_studs)
+)
+
+# 2. Large horizontal cylindrical pressure vessel shell with dished ellipsoidal heads
+_vessel_prof = [
+    (0.00, -3.02),
+    (0.38, -2.99),
+    (0.68, -2.88),
+    (0.88, -2.66),
+    (0.96, -2.38),
+    (0.96,  2.38),
+    (0.88,  2.66),
+    (0.68,  2.88),
+    (0.38,  2.99),
+    (0.00,  3.02),
+]
+_shell = revolve(_vessel_prof, segs=32) | rot(90, 0, 0) | move(0.0, 0.0, 1.88) | m_steel()
+_stiff_rings = [
+    cyl(1.01, 0.08, segs=32, z0=-0.04) | rot(90, 0, 0) | move(0.0, y, 1.88) | m_iron()
+    for y in [-1.62, 0.0, 1.62]
+]
+_hazard_band = cyl(0.972, 0.18, segs=32, z0=-0.09) | rot(90, 0, 0) | move(0.0, 1.98, 1.88) | m_hazard()
+_oxide_band = cyl(0.972, 0.10, segs=32, z0=-0.05) | rot(90, 0, 0) | move(0.0, 1.80, 1.88) | m_oxide()
+# Top lifting lugs
+_lugs = [
+    box(0.08, 0.24, 0.22, at=(0.0, y, 2.86)) | bevel("all", 0.02, segs=1) | m_iron()
+    for y in [-1.62, 1.62]
+]
+vessel_shell = _shell | add(_stiff_rings) | add(_hazard_band) | add(_oxide_band) | add(_lugs)
+
+# 3. Top manway neck & hinged/bolted cover (hatch_lid)
+_manway_neck = cyl(0.34, 0.24, segs=24, z0=2.74, at=(0.0, 0.72, 0.0)) | m_steel()
+_manway_flange = cyl(0.42, 0.06, segs=24, z0=2.94, at=(0.0, 0.72, 0.0)) | m_iron()
+_manway_bolts = [
+    cyl(0.02, 0.09, segs=6, z0=2.94, at=(cos(rad(a)) * 0.38, 0.72 + sin(rad(a)) * 0.38, 0.0)) | m_brass()
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+_lid_plate = cyl(0.40, 0.06, segs=24, z0=3.00, at=(0.0, 0.72, 0.0)) | m_iron()
+_lid_handle = box(0.24, 0.04, 0.08, at=(0.0, 0.72, 3.08)) | m_brass()
+pressure_manway_neck = _manway_neck | add(_manway_flange) | add(_manway_bolts)
+hatch_lid = _lid_plate | add(_lid_handle)
+
+# 4. Nozzles, safety relief stack, side sight-glass level gauge & pressure dial
+_relief_neck = cyl(0.11, 0.26, segs=16, z0=2.76, at=(0.0, -0.78, 0.0)) | m_steel()
+_relief_flange = cyl(0.17, 0.05, segs=16, z0=2.98, at=(0.0, -0.78, 0.0)) | m_iron()
+_relief_body = cyl(0.10, 0.22, segs=16, z0=3.03, at=(0.0, -0.78, 0.0)) | m_oxide()
+_relief_cap = cyl(0.06, 0.14, segs=16, z0=3.23, at=(0.0, -0.78, 0.0)) | m_brass()
+# Bottom flanged drain nozzle
+_drain_nozzle = cyl(0.10, 0.36, segs=16, z0=0.66, at=(0.0, -0.18, 0.0)) | m_steel()
+_drain_flange = cyl(0.17, 0.05, segs=16, z0=0.62, at=(0.0, -0.18, 0.0)) | m_iron()
+# Front axial level gauge & dial pressure gauge
+_sight_pipe = cyl(0.032, 0.90, segs=12, z0=1.42, at=(0.0, 3.12, 0.0)) | m_glass()
+_sight_top = cyl(0.045, 0.22, segs=12, z0=-0.11) | rot(90, 0, 0) | move(0.0, 2.98, 2.28) | m_brass()
+_sight_bot = cyl(0.045, 0.22, segs=12, z0=-0.11) | rot(90, 0, 0) | move(0.0, 2.98, 1.46) | m_brass()
+_dial_stem = cyl(0.025, 0.34, segs=12, z0=2.76, at=(0.0, 1.56, 0.0)) | m_brass()
+_dial_case = cyl(0.14, 0.08, segs=20, z0=-0.04) | rot(90, 0, 0) | move(0.0, 1.56, 3.16) | m_brass()
+_dial_face = cyl(0.11, 0.02, segs=20, z0=-0.01) | rot(90, 0, 0) | move(0.0, 1.60, 3.16) | m_glass()
+pressure_nozzles = (
+    _relief_neck | add(_relief_flange) | add(_relief_body) | add(_relief_cap)
+    | add(_drain_nozzle) | add(_drain_flange) | add(_sight_pipe) | add(_sight_top) | add(_sight_bot)
+    | add(_dial_stem) | add(_dial_case) | add(_dial_face)
+)
+
+# 5. Side service ladder grounded at z=0.0
+_rail_l = box(0.045, 0.06, 2.86, at=(1.12, -0.22, 1.43)) | m_iron()
+_rail_r = box(0.045, 0.06, 2.86, at=(1.12,  0.22, 1.43)) | m_iron()
+_rungs = [
+    cyl(0.016, 0.44, segs=8, z0=-0.22) | rot(90, 0, 0) | move(1.12, 0.0, z) | m_iron()
+    for z in [0.32, 0.64, 0.96, 1.28, 1.60, 1.92, 2.24, 2.56]
+]
+_standoffs = [
+    box(0.24, 0.05, 0.06, at=(0.99, sy, z)) | m_iron()
+    for sy in [-0.22, 0.22]
+    for z in [1.42, 2.38]
+]
+access_ladder = _rail_l | add(_rail_r) | add(_rungs) | add(_standoffs)

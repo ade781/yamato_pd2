@@ -1,0 +1,113 @@
+# ==============================================================================
+# Industrial Steam Trap Station & Bypass Manifold (steam_trap_station)
+# ~2.6m L x 1.0m W x 1.7m H | Z-up, +Y forward, z=0.0
+# Animation nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.38, 0.40, 0.42), metallic=0.65, roughness=0.48)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.50, 0.16, 0.12), metallic=0.25, roughness=0.60)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.30)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.11, 0.14), metallic=0.30, roughness=0.14)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.58)
+
+# 1. Grounded concrete plinth pad & steel stanchion posts (z=0.0)
+_pad = box(0.96, 2.48, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.02, segs=1) | m_concrete()
+_post_plates = [
+    box(0.24, 0.24, 0.04, at=(0.0, y, 0.16)) | m_iron()
+    for y in [-0.92, 0.92]
+]
+_posts = [
+    cyl(0.055, 1.38, segs=14, z0=0.16, at=(0.0, y, 0.0)) | m_iron()
+    for y in [-0.92, 0.92]
+]
+_post_caps = [
+    box(0.18, 0.18, 0.06, at=(0.0, y, 1.48)) | m_armor()
+    for y in [-0.92, 0.92]
+]
+_anchor_bolts = [
+    cyl(0.018, 0.05, segs=6, z0=0.16, at=(sx, y + sy, 0.0)) | m_brass()
+    for y in [-0.92, 0.92]
+    for sx in [-0.08, 0.08]
+    for sy in [-0.08, 0.08]
+]
+base_frame = _pad | add(_post_plates) | add(_posts) | add(_post_caps) | add(_anchor_bolts)
+
+# 2. Horizontal main steam header & lower condensate return manifold
+_header_top = cyl(0.075, 2.46, segs=18, z0=-1.23) | rot(90, 0, 0) | move(0.0, 0.0, 1.24) | m_steel()
+_header_bot = cyl(0.062, 2.46, segs=18, z0=-1.23) | rot(90, 0, 0) | move(0.0, 0.0, 0.44) | m_oxide()
+_flanges_top = [
+    cyl(0.13, 0.045, segs=18, z0=-0.0225) | rot(90, 0, 0) | move(0.0, y, 1.24) | m_iron()
+    for y in [-1.21, -0.58, 0.58, 1.21]
+]
+_flanges_bot = [
+    cyl(0.11, 0.04, segs=18, z0=-0.02) | rot(90, 0, 0) | move(0.0, y, 0.44) | m_iron()
+    for y in [-1.21, -0.58, 0.58, 1.21]
+]
+_hazard_tag = cyl(0.082, 0.14, segs=18, z0=-0.07) | rot(90, 0, 0) | move(0.0, 0.0, 1.24) | m_hazard()
+# Y-strainer body on incoming header
+_strainer_arm = cyl(0.06, 0.24, segs=14, z0=0.0) | rot(42, 0, 0) | move(0.0, -0.78, 1.18) | m_armor()
+_strainer_cap = cyl(0.075, 0.04, segs=14, z0=0.22) | rot(42, 0, 0) | move(0.0, -0.78, 1.18) | m_brass()
+steam_header = (
+    _header_top | add(_header_bot) | add(_flanges_top) | add(_flanges_bot)
+    | add(_hazard_tag) | add(_strainer_arm) | add(_strainer_cap)
+)
+
+# 3. Twin cast-iron steam trap pots, drop legs, sight glass & brass drain cocks
+_drop_legs = [
+    cyl(0.038, 0.82, segs=12, z0=0.44, at=(0.0, y, 0.0)) | m_steel()
+    for y in [-0.36, 0.36]
+]
+_trap_pots = [
+    cyl(0.14, 0.30, segs=20, z0=0.66, at=(0.0, y, 0.0)) | m_iron()
+    for y in [-0.36, 0.36]
+]
+_trap_caps = [
+    cyl(0.165, 0.055, segs=20, z0=0.94, at=(0.0, y, 0.0)) | m_armor()
+    for y in [-0.36, 0.36]
+]
+_trap_bolts = [
+    cyl(0.014, 0.07, segs=6, z0=0.94, at=(cos(rad(a)) * 0.142, y + sin(rad(a)) * 0.142, 0.0)) | m_brass()
+    for y in [-0.36, 0.36]
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_drain_cocks = [
+    cyl(0.02, 0.12, segs=10, z0=0.56, at=(0.0, y, 0.0)) | m_brass()
+    for y in [-0.36, 0.36]
+]
+_sight_body = box(0.10, 0.16, 0.12, at=(0.0, 0.0, 0.44)) | bevel("all", 0.015, segs=1) | m_brass()
+_sight_lens = cyl(0.045, 0.13, segs=16, z0=-0.065) | rot(0, 90, 0) | move(0.0, 0.0, 0.44) | m_glass()
+trap_units = (
+    _drop_legs[0] | add(_drop_legs[1]) | add(_trap_pots) | add(_trap_caps)
+    | add(_trap_bolts) | add(_drain_cocks) | add(_sight_body) | add(_sight_lens)
+)
+
+# 4. Overhead bypass loop & flanged gate valve body
+_byp_up_l = cyl(0.036, 0.30, segs=12, z0=1.24, at=(0.0, -0.58, 0.0)) | m_brass()
+_byp_up_r = cyl(0.036, 0.30, segs=12, z0=1.24, at=(0.0,  0.58, 0.0)) | m_brass()
+_byp_top = cyl(0.036, 1.20, segs=12, z0=-0.60) | rot(90, 0, 0) | move(0.0, 0.0, 1.54) | m_brass()
+_byp_valve = box(0.12, 0.18, 0.14, at=(0.0, 0.0, 1.54)) | bevel("all", 0.015, segs=1) | m_oxide()
+# Side pressure gauge on left stanchion with horizontal brass arm
+_pg_stem = cyl(0.02, 0.14, segs=10, z0=1.42, at=(0.0, -0.92, 0.0)) | m_brass()
+_pg_arm = cyl(0.02, 0.15, segs=10, z0=0.0) | rot(0, 90, 0) | move(0.0, -0.92, 1.52) | m_brass()
+_pg_case = cyl(0.09, 0.055, segs=18, z0=-0.0275) | rot(0, 90, 0) | move(0.14, -0.92, 1.52) | m_brass()
+_pg_face = cyl(0.072, 0.02, segs=18, z0=-0.01) | rot(0, 90, 0) | move(0.168, -0.92, 1.52) | m_glass()
+bypass_valves = (
+    _byp_up_l | add(_byp_up_r) | add(_byp_top) | add(_byp_valve)
+    | add(_pg_stem) | add(_pg_arm) | add(_pg_case) | add(_pg_face)
+)
+
+# 5. Rotatable main bypass isolation valve handwheel (yaw_pivot)
+_w_stem = cyl(0.02, 0.14, segs=12, z0=1.60, at=(0.0, 0.0, 0.0)) | m_brass()
+_w_rim = torus(0.11, 0.018, segs=20, rings=10) | move(0.0, 0.0, 1.74) | m_oxide()
+_w_hub = cyl(0.03, 0.04, segs=12, z0=1.72, at=(0.0, 0.0, 0.0)) | m_brass()
+_w_spokes = [
+    box(0.20, 0.018, 0.018) | rot(0, 0, a) | move(0.0, 0.0, 1.74) | m_oxide()
+    for a in [0, 60, 120]
+]
+yaw_pivot = _w_stem | add(_w_rim) | add(_w_hub) | add(_w_spokes)

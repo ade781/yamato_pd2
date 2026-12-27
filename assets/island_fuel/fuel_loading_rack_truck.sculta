@@ -1,0 +1,120 @@
+# ==============================================================================
+# Tanker Truck Fuel Loading Rack Canopy (fuel_loading_rack_truck)
+# ~8.8m x 5.2m x 5.0m tall | Z-up, +Y drive-through front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.50, 0.47), metallic=0.03, roughness=0.94)
+def m_conc_d(g) = g | mat("armor_belt_grey",    color=(0.37, 0.38, 0.36), metallic=0.05, roughness=0.92)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.80, roughness=0.42)
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.45, 0.48, 0.50), metallic=0.66, roughness=0.48)
+def m_roof(g)   = g | mat("boot_topping_dark",  color=(0.20, 0.22, 0.25), metallic=0.65, roughness=0.56)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.85, roughness=0.48)
+def m_yellow(g) = g | mat("hazard_yellow",      color=(0.86, 0.66, 0.12), metallic=0.22, roughness=0.46)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.66, 0.16, 0.12), metallic=0.35, roughness=0.50)
+def m_lamp(g)   = g | mat("lamp_lens",          color=(0.94, 0.90, 0.72), metallic=0.05, roughness=0.20)
+def m_hose(g)   = g | mat("rubber_hose",        color=(0.14, 0.14, 0.15), metallic=0.10, roughness=0.82)
+
+# 1. Concrete drive-through pad, center loading island & safety bollards (z=0.0)
+_pad = box(8.80, 5.20, 0.16, at=(0.0, 0.0, 0.08)) | bevel("all", 0.02, segs=1) | m_conc_d()
+_island = box(6.80, 1.32, 0.24, at=(0.0, 0.0, 0.26)) | bevel("all", 0.04, segs=1) | m_conc()
+_bollards = [
+    cyl(0.09, 0.96, segs=12, z0=0.16, at=(sx * 3.72, sy * 0.62, 0.0)) | m_yellow()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_b_caps = [
+    sphere(0.095, segs=12) | move(sx * 3.72, sy * 0.62, 1.12) | m_yellow()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+pad_and_curbs = _pad | add(_island) | add(_bollards) | add(_b_caps) | align_z0(0.0)
+
+# 2. Structural H-beam steel columns, trusses & fenced perimeter guardrails
+_cols = [
+    box(0.24, 0.24, 4.30, at=(x, sy * 2.15, 2.31)) | m_steel()
+    for x in [-3.40, 0.0, 3.40] for sy in [-1, 1]
+]
+_bplates = [
+    box(0.44, 0.44, 0.08, at=(x, sy * 2.15, 0.20)) | m_iron()
+    for x in [-3.40, 0.0, 3.40] for sy in [-1, 1]
+]
+# Overhead cross beams & longitudinal beams
+_xbeams = [
+    box(0.18, 4.70, 0.24, at=(x, 0.0, 4.44)) | m_steel()
+    for x in [-3.40, 0.0, 3.40]
+]
+_lbeams = [
+    box(7.80, 0.16, 0.22, at=(0.0, sy * 2.15, 4.32)) | m_steel()
+    for sy in [-1, 1]
+]
+# Fenced perimeter safety railings along both outer ends (left/right) and rear
+_fence_posts = [
+    cyl(0.035, 1.15, segs=8, z0=0.16, at=(sx * 4.22, y, 0.0)) | m_yellow()
+    for sx in [-1, 1] for y in [-2.35, -1.30, 1.30, 2.35]
+]
+_fence_rails = [
+    box(0.05, 1.12, 0.05, at=(sx * 4.22, sy * 1.82, z)) | m_yellow()
+    for sx in [-1, 1] for sy in [-1, 1] for z in [0.68, 1.24]
+]
+# Inner center island safety guardrail
+_isl_posts = [
+    cyl(0.032, 1.05, segs=8, z0=0.36, at=(x, sy * 0.56, 0.0)) | m_yellow()
+    for x in [-3.10, -1.55, 0.0, 1.55, 3.10] for sy in [-1, 1]
+]
+_isl_rails = [
+    box(6.24, 0.048, 0.048, at=(0.0, sy * 0.56, z)) | m_yellow()
+    for sy in [-1, 1] for z in [0.88, 1.36]
+]
+structural_frame = (
+    _cols | add(_bplates) | add(_xbeams) | add(_lbeams)
+    | add(_fence_posts) | add(_fence_rails)
+    | add(_isl_posts) | add(_isl_rails)
+)
+
+# 3. Sloped corrugated canopy roof, fascia trim & explosion-proof dome lamps
+_canopy = box(8.60, 5.20, 0.14) | rot(-3, 0, 0) | move(0.0, 0.0, 4.72) | m_roof()
+_fascia_f = box(8.66, 0.12, 0.34, at=(0.0,  2.58, 4.58)) | m_grey()
+_fascia_b = box(8.66, 0.12, 0.34, at=(0.0, -2.58, 4.80)) | m_grey()
+_fascia_l = box(0.12, 5.28, 0.34) | rot(-3, 0, 0) | move(-4.30, 0.0, 4.68) | m_grey()
+_fascia_r = box(0.12, 5.28, 0.34) | rot(-3, 0, 0) | move( 4.30, 0.0, 4.68) | m_grey()
+_roof_ribs = [
+    box(0.08, 5.16, 0.08) | rot(-3, 0, 0) | move(-3.60 + i * 0.90, 0.0, 4.81) | m_steel()
+    for i in range(9)
+]
+_lamps = [
+    cyl(0.20, 0.16, segs=12, z0=4.22, at=(x, sy * 1.15, 0.0)) | m_steel()
+    for x in [-2.0, 2.0] for sy in [-1, 1]
+]
+_lenses = [
+    sphere(0.14, segs=12) | move(x, sy * 1.15, 4.20) | m_lamp()
+    for x in [-2.0, 2.0] for sy in [-1, 1]
+]
+canopy_roof = (
+    _canopy | add(_fascia_f) | add(_fascia_b) | add(_fascia_l) | add(_fascia_r)
+    | add(_roof_ribs) | add(_lamps) | add(_lenses)
+)
+
+# 4. Fuel metering cabinets, overhead supply header, drop hoses & fire extinguisher
+_met1 = box(0.76, 0.62, 1.48, at=(-1.80, 0.0, 1.10)) | bevel("all", 0.02, segs=1) | m_grey()
+_met2 = box(0.76, 0.62, 1.48, at=( 1.80, 0.0, 1.10)) | bevel("all", 0.02, segs=1) | m_grey()
+_met_face1 = box(0.56, 0.66, 0.44, at=(-1.80, 0.0, 1.48)) | m_iron()
+_met_face2 = box(0.56, 0.66, 0.44, at=( 1.80, 0.0, 1.48)) | m_iron()
+_oh_pipe = cyl(0.10, 6.20, segs=14) | rot(0, 90, 0) | move(0.0, 0.0, 3.85) | m_red()
+_riser_l = cyl(0.10, 3.55, segs=14, z0=0.36, at=(-2.95, 0.0, 0.0)) | m_red()
+_riser_r = cyl(0.10, 3.55, segs=14, z0=0.36, at=( 2.95, 0.0, 0.0)) | m_red()
+_drop_l = cyl(0.075, 2.15, segs=12, z0=1.70, at=(-1.80, 0.0, 0.0)) | m_red()
+_drop_r = cyl(0.075, 2.15, segs=12, z0=1.70, at=( 1.80, 0.0, 0.0)) | m_red()
+# Flexible loading hoses drooping toward bays (+Y/-Y)
+_hose1 = tube([(-1.80, 0.30, 1.65), (-1.80, 0.72, 1.32), (-1.80, 0.85, 0.82)], r=0.045, segs=10) | m_hose()
+_hose2 = tube([( 1.80, 0.30, 1.65), ( 1.80, 0.72, 1.32), ( 1.80, 0.85, 0.82)], r=0.045, segs=10) | m_hose()
+# Emergency fire extinguisher on center island
+_ext_body = cyl(0.11, 0.62, segs=12, z0=0.38, at=(0.0, 0.0, 0.0)) | m_red()
+_ext_cap = cyl(0.05, 0.14, segs=10, z0=0.98, at=(0.0, 0.0, 0.0)) | m_iron()
+dispensing_equipment = (
+    _met1 | add(_met2) | add(_met_face1) | add(_met_face2)
+    | add(_oh_pipe) | add(_riser_l) | add(_riser_r) | add(_drop_l) | add(_drop_r)
+    | add(_hose1) | add(_hose2) | add(_ext_body) | add(_ext_cap)
+)
+
+assert grounded(pad_and_curbs, z=0.0), "fuel_loading_rack_truck pad must rest at z=0.0"
