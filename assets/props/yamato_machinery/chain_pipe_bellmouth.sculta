@@ -1,0 +1,64 @@
+# IJN Yamato Cast Steel Deck Chain Pipe Bellmouth (Navel Pipe) (~0.92m dia x 0.84m H)
+# Grounded at z=0.0, separate animated `hatch_lid` node (split cover plate)
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.23, 0.27, 0.30)
+dark_iron   = (0.12, 0.14, 0.16)
+throat_dark = (0.04, 0.05, 0.06)
+brass_col   = (0.76, 0.58, 0.25)
+
+# Heavy bolted circular deck flange (grounded at z=0.0)
+_flange_disk = cyl(0.46, 0.065, segs=36, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_flange_step = cyl(0.35, 0.045, segs=36, z0=0.058) | bevel(top_rim, 0.008, segs=1)
+_gussets = [
+    extrude2d([(0.10, 0.19), (0.10, 0.38), (0.34, 0.22)], -0.024, 0.024) | rot(0, -90, 0) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_flange_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.058, at=(0.405 * cos(i * pi / 6), 0.405 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+base_flange = _flange_disk | add(_flange_step) | add(_gussets) | add(_flange_bolts) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.52)
+
+# Flared cast-steel bellmouth trunk (closed hollow-top revolve)
+_bell_profile = [
+    (0.0, 0.08), (0.26, 0.08), (0.23, 0.22), (0.215, 0.42),
+    (0.225, 0.56), (0.275, 0.68), (0.34, 0.74), (0.35, 0.775),
+    (0.31, 0.785), (0.27, 0.755), (0.20, 0.66), (0.165, 0.50),
+    (0.165, 0.22), (0.0, 0.22)
+]
+_bell_body = revolve(_bell_profile, segs=36)
+_mid_collar = cyl(0.245, 0.048, segs=32, z0=0.39) | bevel(top_rim, 0.008, segs=1)
+_rim_bead = torus(0.33, 0.022, segs=36, rings=10) | move(0.0, 0.0, 0.768)
+bellmouth_pipe = _bell_body | add(_mid_collar) | add(_rim_bead) | mat("kure_naval_grey", color=hull_grey, metallic=0.66, roughness=0.45)
+
+# Dark interior throat liner inside the bellmouth
+_throat = cyl(0.168, 0.28, segs=28, z0=0.21)
+throat_recess = _throat | mat("boot_topping_dark", color=throat_dark, metallic=0.20, roughness=0.90)
+
+# Separate animated node: split hinged cover plate with central chain slot
+_lid_left = cyl(0.315, 0.036, segs=32, z0=0.780) | cut(box(0.80, 0.80, 0.20, at=(0.40, 0.0, 0.79))) | cut(box(0.11, 0.24, 0.12, at=(-0.03, 0.0, 0.79)))
+_lid_right = cyl(0.315, 0.036, segs=32, z0=0.780) | cut(box(0.80, 0.80, 0.20, at=(-0.40, 0.0, 0.79))) | cut(box(0.11, 0.24, 0.12, at=(0.03, 0.0, 0.79)))
+_lid_seam_l = box(0.026, 0.22, 0.052, at=(-0.06, 0.17, 0.808))
+_lid_seam_r = box(0.026, 0.22, 0.052, at=(0.06, 0.17, 0.808))
+_lid_ribs = [
+    box(0.16, 0.028, 0.026, at=(sx * 0.16, sy * 0.10, 0.818))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_lid_hinge_l = cyl(0.022, 0.09, segs=12, axis=x, at=(-0.15, -0.295, 0.794))
+_lid_hinge_r = cyl(0.022, 0.09, segs=12, axis=x, at=(0.15, -0.295, 0.794))
+_lid_latch = box(0.14, 0.048, 0.036, at=(0.0, 0.305, 0.806))
+_lid_pin = cyl(0.018, 0.08, segs=10, axis=x, at=(0.0, 0.33, 0.82))
+hatch_lid = _lid_left | add(_lid_right) | add(_lid_seam_l) | add(_lid_seam_r) | add(_lid_ribs) | add(_lid_hinge_l) | add(_lid_hinge_r) | add(_lid_latch) | add(_lid_pin) | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.46)
+
+# Brass hinge pins, locking dog & maker plaque
+_dog_handle = cyl(0.014, 0.11, segs=10, z0=0.79, at=(0.0, 0.35, 0.0))
+_dog_knob = sphere(0.022, segs=12, rings=8) | move(0.0, 0.35, 0.905)
+_plaque = box(0.18, 0.016, 0.072, at=(0.0, 0.228, 0.415)) | bevel(sharp, 0.003, segs=1)
+_rim_bolts = [
+    cyl(0.012, 0.022, segs=6, z0=0.768, at=(0.28 * cos(i * pi / 4 + pi / 8), 0.28 * sin(i * pi / 4 + pi / 8), 0.0))
+    for i in range(8)
+]
+brass_fittings = _dog_handle | add(_dog_knob) | add(_plaque) | add(_rim_bolts) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(base_flange, z=0.0), "chain pipe bellmouth must sit on z=0"

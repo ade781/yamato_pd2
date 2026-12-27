@@ -1,0 +1,145 @@
+# IJN Yamato Twin-Cylinder Steam Deck Winch
+# Dimensions: ~2.75m wide (X) x ~2.10m long (Y) x ~1.48m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated node: winch_drum (central steel cable drum + wrapped wire rope)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.52)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_cable(g)  = g | mat("steel_wire_rope",    color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+
+# 1. Grounded heavy cast-iron bedplate & mounting flanges (z = 0.0 -> 0.16)
+_bed_plate = box(2.38, 1.96, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.018, segs=1)
+_bed_rim_f = box(2.44, 0.16, 0.12, at=(0.0, 0.94, 0.06)) | bevel(top_rim, 0.012, segs=1)
+_bed_rim_b = box(2.44, 0.16, 0.12, at=(0.0, -0.94, 0.06)) | bevel(top_rim, 0.012, segs=1)
+_anchor_bolts = [
+    cyl(0.032, 0.044, segs=6, z0=0.11, at=(bx, sy * 0.94, 0.0))
+    for bx in [-1.06, -0.53, 0.0, 0.53, 1.06] for sy in [-1, 1]
+]
+# Twin A-frame cheek standards supporting central drum & gear shaft
+_cheeks = [
+    box(0.13, 1.08, 0.62, at=(sx * 0.50, 0.22, 0.45)) | bevel(top_rim, 0.022, segs=1)
+    for sx in [-1, 1]
+]
+_cheek_bearings = [
+    cyl(0.145, 0.15, segs=18, axis=x, at=(sx * 0.50, 0.26, 0.76))
+    for sx in [-1, 1]
+]
+# Twin horizontal steam cylinders (port & starboard, aft side) + bolted mounting saddles
+_steam_cyls = [
+    cyl(0.245, 0.68, segs=22, axis=y, at=(sx * 0.86, -0.44, 0.50))
+    for sx in [-1, 1]
+]
+_cyl_saddles = [
+    box(0.36, 0.48, 0.20, at=(sx * 0.86, -0.44, 0.22)) | bevel(sharp, 0.012, segs=1)
+    for sx in [-1, 1]
+]
+_cyl_heads_rear = [
+    cyl(0.275, 0.065, segs=22, axis=y, at=(sx * 0.86, -0.78, 0.50))
+    for sx in [-1, 1]
+]
+_cyl_heads_fwd = [
+    cyl(0.275, 0.065, segs=22, axis=y, at=(sx * 0.86, -0.10, 0.50))
+    for sx in [-1, 1]
+]
+# Steam chest valve boxes on top of each cylinder
+_valve_chests = [
+    box(0.26, 0.44, 0.22, at=(sx * 0.86, -0.44, 0.82)) | bevel(sharp, 0.015, segs=1)
+    for sx in [-1, 1]
+]
+# Crosshead slide guide housings between cylinders and crank discs
+_slide_guides = [
+    box(0.20, 0.34, 0.16, at=(sx * 0.86, 0.10, 0.50))
+    for sx in [-1, 1]
+]
+# Twin cast crank pedestals
+_crank_peds = [
+    box(0.26, 0.56, 0.36, at=(sx * 0.86, 0.36, 0.30)) | bevel(sharp, 0.016, segs=1)
+    for sx in [-1, 1]
+]
+# Spur bull gear guard cover on right side
+_gear_guard = box(0.14, 0.64, 0.72, at=(0.64, 0.26, 0.58)) | bevel(sharp, 0.02, segs=1)
+
+winch_body = (
+    _bed_plate | add(_bed_rim_f) | add(_bed_rim_b)
+    | add(_cheeks) | add(_cheek_bearings)
+    | add(_steam_cyls) | add(_cyl_saddles) | add(_cyl_heads_rear) | add(_cyl_heads_fwd)
+    | add(_valve_chests) | add(_slide_guides) | add(_crank_peds) | add(_gear_guard)
+    | m_grey()
+)
+
+# 2. Exposed pistons, connecting rods, crank discs, exhaust manifold & warping heads
+_pistons = [
+    cyl(0.042, 0.34, segs=12, axis=y, at=(sx * 0.86, 0.06, 0.50))
+    for sx in [-1, 1]
+]
+_conn_rods = [
+    tube([(sx * 0.86, 0.14, 0.50), (sx * 0.86, 0.38, 0.72)], r=0.030, segs=8)
+    for sx in [-1, 1]
+]
+_crank_discs = [
+    cyl(0.20, 0.075, segs=20, axis=x, at=(sx * 0.86, 0.26, 0.76))
+    for sx in [-1, 1]
+]
+# Main horizontal shaft spanning both gypsy warping heads
+_main_shaft = cyl(0.062, 2.52, segs=16, axis=x, at=(0.0, 0.26, 0.76))
+_gypsy_drums = [
+    cyl(0.165, 0.22, segs=20, axis=x, at=(sx * 1.18, 0.26, 0.76))
+    for sx in [-1, 1]
+]
+_gypsy_flanges = [
+    cyl(0.215, 0.035, segs=20, axis=x, at=(sx * 1.30, 0.26, 0.76))
+    for sx in [-1, 1]
+]
+# Exhaust steam manifold piping & riser connecting twin valve chests
+_exhaust_cross = tube([(-0.86, -0.44, 0.96), (-0.86, -0.44, 1.18), (0.86, -0.44, 1.18), (0.86, -0.44, 0.96)], r=0.052, segs=12)
+_exhaust_riser = cyl(0.064, 0.28, segs=14, z0=1.18, at=(0.0, -0.44, 0.0))
+_exhaust_flange = cyl(0.105, 0.036, segs=14, z0=1.43, at=(0.0, -0.44, 0.0))
+# Manual control reversing lever at center-rear
+_rev_lever = tube([(0.0, -0.22, 0.28), (0.0, -0.62, 0.92), (0.0, -0.68, 1.24)], r=0.022, segs=8)
+
+hardware_iron = (
+    add(_anchor_bolts) | add(_pistons) | add(_conn_rods) | add(_crank_discs)
+    | add(_main_shaft) | add(_gypsy_drums) | add(_gypsy_flanges)
+    | add(_exhaust_cross) | add(_exhaust_riser) | add(_exhaust_flange)
+    | add(_rev_lever)
+    | m_iron()
+)
+
+# 3. Brass exhaust valve handwheels, cylinder oil lubricators & lever grip
+_valve_wheels = [
+    torus(0.095, 0.016, segs=18, rings=8) | move(sx * 0.54, -0.44, 1.29)
+    for sx in [-1, 1]
+]
+_valve_stems = [
+    cyl(0.018, 0.12, segs=10, z0=1.18, at=(sx * 0.54, -0.44, 0.0))
+    for sx in [-1, 1]
+]
+_oil_cups = [
+    cyl(0.032, 0.075, segs=12, z0=0.73, at=(sx * 0.86, -0.66, 0.0))
+    for sx in [-1, 1]
+]
+_rev_grip = cyl(0.032, 0.11, segs=12, axis=y, at=(0.0, -0.68, 1.24))
+brass_trim = (
+    add(_valve_wheels) | add(_valve_stems) | add(_oil_cups) | add(_rev_grip)
+    | m_brass()
+)
+
+# 4. Separate animation node: winch_drum (central flanged drum + coiled steel cable)
+_drum_core = cyl(0.24, 0.72, segs=24, axis=x, at=(0.0, 0.26, 0.76))
+_flange_l = cyl(0.42, 0.048, segs=28, axis=x, at=(-0.38, 0.26, 0.76))
+_flange_r = cyl(0.42, 0.048, segs=28, axis=x, at=(0.38, 0.26, 0.76))
+_cable_coils = [
+    torus(0.264, 0.022, segs=24, rings=10) | rot(0, 90, 0) | move(-0.31 + i * 0.044, 0.26, 0.76)
+    for i in range(15)
+]
+_cable_tail = tube([(0.0, 0.515, 0.76), (0.0, 0.88, 0.48), (0.0, 0.94, 0.14)], r=0.019, segs=8)
+winch_drum = (
+    (_drum_core | add(_flange_l) | add(_flange_r) | m_armor())
+    | add((add(_cable_coils) | add(_cable_tail) | m_cable()))
+)
+
+assert grounded(winch_body, z=0.0), "steam deck winch must sit at z=0.0"

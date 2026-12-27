@@ -1,0 +1,94 @@
+# IJN Yamato Heaving Line Coil Rack (~1.38m x 0.48m x 1.18m)
+# Standing steel deck rack holding 3 neatly coiled manila heaving lines
+# with weighted monkey-fist knots hanging clear of the deck
+# Grounded at z=0.0
+
+kure_grey  = (0.29, 0.33, 0.36)
+dark_iron  = (0.14, 0.15, 0.17)
+manila_col = (0.71, 0.59, 0.37)
+knot_col   = (0.58, 0.46, 0.28)
+brass_col  = (0.74, 0.56, 0.24)
+
+# Bolted deck skid feet (grounded at z=0.0)
+_skid_l = box(0.11, 0.46, 0.036, at=(-0.60, 0.0, 0.018)) | bevel(top_rim, 0.006, segs=1)
+_skid_r = box(0.11, 0.46, 0.036, at=(0.60, 0.0, 0.018)) | bevel(top_rim, 0.006, segs=1)
+_bolt_xy = [
+    (sx * 0.60, sy * 0.175) for sx in [-1, 1] for sy in [-1, 1]
+]
+_bolts = [cyl(0.014, 0.022, segs=6, z0=0.032, at=(bx, by, 0.0)) for (bx, by) in _bolt_xy]
+
+# Standing A-frame tubular steel uprights (wider at base skids, converging into top rail)
+_leg_fl = cyl(0.024, 1.13, segs=16) | rot(-8, 0, 0) | move(-0.60, -0.082, 0.585)
+_leg_al = cyl(0.024, 1.13, segs=16) | rot(8, 0, 0) | move(-0.60, 0.082, 0.585)
+_leg_fr = cyl(0.024, 1.13, segs=16) | rot(-8, 0, 0) | move(0.60, -0.082, 0.585)
+_leg_ar = cyl(0.024, 1.13, segs=16) | rot(8, 0, 0) | move(0.60, 0.082, 0.585)
+
+# Top beam header bar, mid rail, and lower deck stabilizer bar
+_top_rail = box(1.28, 0.075, 0.068, at=(0.0, 0.0, 1.145)) | bevel(sharp, 0.008, segs=1)
+_mid_rail = box(1.22, 0.048, 0.044, at=(0.0, 0.0, 0.945)) | bevel(sharp, 0.006, segs=1)
+_low_bar = cyl(0.020, 1.22, segs=14, axis=x, at=(0.0, 0.0, 0.24))
+_side_tie_l = cyl(0.018, 0.30, segs=12, axis=y, at=(-0.60, 0.0, 0.24))
+_side_tie_r = cyl(0.018, 0.30, segs=12, axis=y, at=(0.60, 0.0, 0.24))
+_gusset_l = box(0.036, 0.11, 0.12, at=(-0.60, 0.0, 1.08))
+_gusset_r = box(0.036, 0.11, 0.12, at=(0.60, 0.0, 1.08))
+
+# End caps on top header
+_cap_l = box(0.035, 0.092, 0.084, at=(-0.65, 0.0, 1.145)) | bevel(sharp, 0.006, segs=1)
+_cap_r = box(0.035, 0.092, 0.084, at=(0.65, 0.0, 1.145)) | bevel(sharp, 0.006, segs=1)
+
+rack_frame = _skid_l | add(_skid_r) | add(_leg_fl) | add(_leg_al) | add(_leg_fr) | add(_leg_ar) | add(_top_rail) | add(_mid_rail) | add(_low_bar) | add(_side_tie_l) | add(_side_tie_r) | add(_gusset_l) | add(_gusset_r) | add(_cap_l) | add(_cap_r) | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.55)
+
+# 3 Forged iron J-hooks mounted on front (+Y) of upper rail
+_hook_xs = [-0.40, 0.0, 0.40]
+_hooks = [
+    tube([
+        (hx, 0.025, 0.96), (hx, 0.135, 0.96), (hx, 0.185, 0.995), (hx, 0.195, 1.045)
+    ], r=0.015, segs=12)
+    for hx in _hook_xs
+]
+_hook_plates = [box(0.072, 0.018, 0.088, at=(hx, 0.032, 0.955)) for hx in _hook_xs]
+hooks_iron = _hooks[0] | add(_hooks[1]) | add(_hooks[2]) | add(_hook_plates) | add(_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.44)
+
+# Brass station label plates above each hook on the top beam
+_labels = [box(0.16, 0.010, 0.036, at=(hx, 0.042, 1.145)) | bevel(sharp, 0.002, segs=1) for hx in _hook_xs]
+labels_brass = _labels[0] | add(_labels[1]) | add(_labels[2]) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+# 3 neatly coiled manila heaving lines hanging vertically from the hooks
+_coil_loops = [
+    tube([
+        (hx + 0.042, 0.082 + layer * 0.026, 0.95),
+        (hx + 0.115, 0.082 + layer * 0.026, 0.80),
+        (hx + 0.120, 0.082 + layer * 0.026, 0.60),
+        (hx + 0.085, 0.082 + layer * 0.026, 0.45),
+        (hx,         0.082 + layer * 0.026, 0.40),
+        (hx - 0.085, 0.082 + layer * 0.026, 0.45),
+        (hx - 0.120, 0.082 + layer * 0.026, 0.60),
+        (hx - 0.115, 0.082 + layer * 0.026, 0.80),
+        (hx - 0.042, 0.082 + layer * 0.026, 0.95),
+        (hx,         0.082 + layer * 0.026, 0.975),
+        (hx + 0.042, 0.082 + layer * 0.026, 0.95)
+    ], r=0.0155, segs=10)
+    for hx in _hook_xs for layer in range(4)
+]
+_coil_bands = [
+    torus(0.056, 0.012, segs=16, rings=8) | move(hx, 0.120, 0.865)
+    for hx in _hook_xs
+]
+_coil_tails = [
+    tube([
+        (hx + 0.025, 0.135, 0.42),
+        (hx + 0.015, 0.145, 0.31),
+        (hx,         0.142, 0.21)
+    ], r=0.013, segs=10)
+    for hx in _hook_xs
+]
+heaving_coils = union(_coil_loops) | add(_coil_bands) | add(_coil_tails) | mat("manila_rope", color=manila_col, metallic=0.0, roughness=0.88)
+
+# 3 weighted monkey-fist knots at the bottom of the dangling tails (well above z=0.0)
+_kcores = [sphere(0.052, segs=18) | move(hx, 0.142, 0.165) for hx in _hook_xs]
+_kw1 = [torus(0.048, 0.014, segs=16, rings=8) | move(hx, 0.142, 0.165) for hx in _hook_xs]
+_kw2 = [torus(0.048, 0.014, segs=16, rings=8) | rot(90, 0, 0) | move(hx, 0.142, 0.165) for hx in _hook_xs]
+_kw3 = [torus(0.048, 0.014, segs=16, rings=8) | rot(0, 90, 0) | move(hx, 0.142, 0.165) for hx in _hook_xs]
+monkey_fists = union(_kcores) | add(_kw1) | add(_kw2) | add(_kw3) | mat("monkey_fist_hemp", color=knot_col, metallic=0.0, roughness=0.92)
+
+assert grounded(rack_frame, z=0.0), "heaving line rack feet must sit cleanly on z=0"

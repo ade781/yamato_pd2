@@ -1,0 +1,86 @@
+# IJN Yamato Large Deck Mushroom Ventilator (~1.12m cap dia x 1.24m tall)
+# Grounded at z=0.0, symmetric vertical trunk with louver collar, domed cap, and closing handwheel
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.64, roughness=0.54)
+def m_armor_grey(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.76, roughness=0.48)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.78, 0.59, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Bolted circular base flange, gusset stiffeners, vertical trunk & domed mushroom cap (z=0.0)
+_base_flange = cyl(0.45, 0.055, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=1)
+_coaming_ring = cyl(0.355, 0.065, segs=32, z0=0.045) | bevel(top_rim, 0.008, segs=1)
+_trunk = revolve([
+    (0.0, 0.05), (0.315, 0.05), (0.315, 0.28),
+    (0.342, 0.295), (0.342, 0.345), (0.305, 0.36),
+    (0.305, 0.56), (0.335, 0.575), (0.335, 0.62),
+    (0.295, 0.63), (0.295, 0.66), (0.0, 0.66)
+], segs=32)
+
+# Gusset plates around base flange
+_gussets = [
+    box(0.13, 0.024, 0.20, at=(0.34, 0.0, 0.145)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+
+# Vertical louver support struts linking trunk lip to underside of mushroom cap
+_struts = [
+    box(0.032, 0.028, 0.24, at=(0.275, 0.0, 0.72)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+
+# Domed overhanging mushroom cap with rolled drip edge
+_cap = revolve([
+    (0.0, 0.76), (0.22, 0.76), (0.45, 0.72), (0.545, 0.675),
+    (0.568, 0.69), (0.572, 0.72), (0.545, 0.785),
+    (0.475, 0.875), (0.375, 0.960), (0.245, 1.022),
+    (0.115, 1.056), (0.0, 1.064)
+], segs=36)
+
+# Cap top stiffening boss collar
+_top_boss = cyl(0.095, 0.055, segs=20, z0=1.035) | bevel(top_rim, 0.010, segs=1)
+
+vent_body = (
+    _base_flange | add(_coaming_ring) | add(_trunk)
+    | add(_gussets) | add(_struts)
+    | add(_cap) | add(_top_boss)
+    | m_kure_grey()
+)
+
+# 2. Concentric angled baffle louver rings inside neck throat
+_louver_rings = [
+    cone(0.325, 0.295, 0.032, segs=32, z0=lz)
+    for lz in [0.64, 0.69, 0.74]
+]
+louver_baffles = add(_louver_rings) | m_armor_grey()
+
+# 3. Dark inner intake screen drum & base flange bolts
+_screen_drum = cyl(0.258, 0.22, segs=28, z0=0.61)
+_flange_bolts = [
+    cyl(0.019, 0.028, segs=6, z0=0.050, at=(0.40 * cos(i * pi / 6), 0.40 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+_mid_bolts = [
+    cyl(0.014, 0.022, segs=6, z0=0.335, at=(0.328 * cos(i * pi / 4), 0.328 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+screen_and_bolts = _screen_drum | add(_flange_bolts) | add(_mid_bolts) | m_iron()
+
+# 4. Central brass closing screw spindle & 4-spoked handwheel at cap apex
+_gland_nut = cyl(0.052, 0.040, segs=6, z0=1.080)
+_spindle = cyl(0.022, 0.145, segs=16, z0=1.095)
+_wheel_rim = torus(0.145, 0.018, segs=28, rings=12) | move(0.0, 0.0, 1.200)
+_wheel_hub = cyl(0.036, 0.038, segs=16, z0=1.182)
+_wheel_spokes = [
+    cyl(0.013, 0.275, segs=10, axis=x, at=(0.0, 0.0, 1.200)) | rot(0, 0, i * 45)
+    for i in range(4)
+]
+_top_acorn = sphere(0.028, segs=16, rings=10) | move(0.0, 0.0, 1.235)
+closing_wheel = (
+    _gland_nut | add(_spindle) | add(_wheel_rim)
+    | add(_wheel_hub) | add(_wheel_spokes) | add(_top_acorn)
+    | m_brass()
+)
+
+assert grounded(vent_body, z=0.0), "mushroom_vent_large must sit on z=0"

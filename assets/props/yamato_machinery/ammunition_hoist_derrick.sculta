@@ -1,0 +1,91 @@
+# Compact Naval Deck Ammunition Hoist Derrick Post
+# Dimensions: ~1.35m base x ~3.55m forward reach x ~4.90m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: crane_boom, crane_hook
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_hook(g)   = g | mat("hook_hazard",        color=(0.68, 0.46, 0.14), metallic=0.45, roughness=0.55)
+
+# 1. Grounded circular deck flange base with 6 gusset ribs & anchor bolts (z = 0.0 -> 0.14)
+_base_plate = cyl(0.66, 0.10, segs=24, z0=0.0) | bevel(top_rim, 0.015, segs=1)
+_base_collar = cyl(0.36, 0.14, segs=20, z0=0.08)
+_base_gussets = [
+    box(0.055, 0.34, 0.68) | move(0.0, 0.34, 0.42) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_anchor_bolts = [
+    cyl(0.028, 0.042, segs=6, z0=0.085) | move(0.0, 0.56, 0.0) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+# Tapered tubular steel kingpost mast
+_mast_lower = cone(0.27, 0.23, 2.25, segs=20, z0=0.14)
+_mast_upper = cone(0.23, 0.165, 2.30, segs=20, z0=2.39)
+_mast_collar_mid = cyl(0.265, 0.16, segs=20, z0=1.22)
+_mast_collar_top = cyl(0.215, 0.18, segs=20, z0=4.54)
+_mast_cap = cone(0.20, 0.06, 0.16, segs=18, z0=4.72)
+# Climbing ladder rungs on aft face (-Y)
+_ladder_rails = [
+    cyl(0.014, 3.60, segs=8, z0=0.45, at=(sx * 0.16, -0.30, 0.0))
+    for sx in [-1, 1]
+]
+_ladder_rungs = [
+    cyl(0.012, 0.32, segs=8, axis=x, at=(0.0, -0.30, 0.65 + i * 0.36))
+    for i in range(10)
+]
+_ladder_ties = [
+    box(0.025, 0.18, 0.03, at=(sx * 0.16, -0.22, tz))
+    for sx in [-1, 1] for tz in [1.35, 2.65, 3.95]
+]
+# Compact side-mounted electric hoist winch box near base
+_hoist_frame = box(0.54, 0.46, 0.42, at=(0.46, -0.10, 0.52)) | bevel(sharp, 0.018, segs=1)
+_hoist_drum = cyl(0.145, 0.32, segs=18, axis=x, at=(0.46, -0.10, 0.80))
+_hoist_bracket = box(0.32, 0.18, 0.16, at=(0.24, -0.10, 0.52))
+
+derrick_post = (
+    _base_plate | add(_base_collar) | add(_base_gussets)
+    | add(_mast_lower) | add(_mast_upper)
+    | add(_mast_collar_mid) | add(_mast_collar_top) | add(_mast_cap)
+    | add(_ladder_rails) | add(_ladder_rungs) | add(_ladder_ties)
+    | add(_hoist_frame) | add(_hoist_bracket)
+    | m_grey()
+)
+
+_iron_bits = add(_anchor_bolts) | add(_hoist_drum) | m_iron()
+_ctrl_box = box(0.18, 0.16, 0.22, at=(-0.34, -0.05, 1.18)) | bevel(sharp, 0.012, segs=1) | m_brass()
+
+# 2. Separate animation node: crane_boom (gooseneck pivot, angled tubular boom, stays & tip sheave)
+_gooseneck = box(0.22, 0.32, 0.24, at=(0.0, 0.26, 1.30)) | bevel(sharp, 0.015, segs=1)
+_boom_tube_l = tube([(-0.08, 0.28, 1.32), (-0.04, 3.05, 4.18)], r=0.068, segs=12)
+_boom_tube_r = tube([(0.08, 0.28, 1.32), (0.04, 3.05, 4.18)], r=0.068, segs=12)
+_boom_brace_a = tube([(-0.065, 1.15, 2.22), (0.065, 1.15, 2.22)], r=0.032, segs=8)
+_boom_brace_b = tube([(-0.055, 2.10, 3.20), (0.055, 2.10, 3.20)], r=0.032, segs=8)
+_boom_head = box(0.32, 0.42, 0.34, at=(0.0, 3.12, 4.22)) | bevel(sharp, 0.02, segs=1)
+_boom_sheave = cyl(0.16, 0.08, segs=18, axis=x, at=(0.0, 3.26, 4.18))
+_stay_l = tube([(-0.14, 0.12, 4.62), (-0.11, 3.06, 4.30)], r=0.018, segs=8)
+_stay_r = tube([(0.14, 0.12, 4.62), (0.11, 3.06, 4.30)], r=0.018, segs=8)
+_mast_head_lug = box(0.34, 0.24, 0.18, at=(0.0, 0.16, 4.62))
+crane_boom = (
+    (_gooseneck | add(_boom_tube_l) | add(_boom_tube_r) | add(_boom_brace_a) | add(_boom_brace_b)
+     | add(_boom_head) | add(_mast_head_lug) | m_armor())
+    | add((_boom_sheave | add(_stay_l) | add(_stay_r) | m_iron()))
+)
+
+# 3. Separate animation node: crane_hook (hoist cable + weighted snatch block + forged hook)
+_hoist_cable = tube([(0.0, 3.28, 4.12), (0.0, 3.28, 1.98)], r=0.016, segs=8)
+_block_body = box(0.26, 0.20, 0.38, at=(0.0, 3.28, 1.84)) | bevel(sharp, 0.025, segs=1)
+_hook_shank = cyl(0.042, 0.24, segs=12, z0=1.44, at=(0.0, 3.28, 0.0))
+_hook_curve = tube([
+    (0.0, 3.28, 1.46), (0.0, 3.28, 1.24), (0.0, 3.44, 1.12),
+    (0.0, 3.58, 1.18), (0.0, 3.60, 1.32), (0.0, 3.52, 1.38)
+], r=0.036, segs=10)
+crane_hook = (
+    (_hoist_cable | m_iron())
+    | add((_block_body | add(_hook_shank) | add(_hook_curve) | m_hook()))
+)
+
+assert grounded(derrick_post, z=0.0), "ammo hoist derrick post must sit at z=0.0"

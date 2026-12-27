@@ -1,0 +1,115 @@
+# IJN Yamato Engine-Room Skylight Hatch (~1.96m x 2.76m x 1.12m tall)
+# Grounded at z=0.0, raised steel coaming, angled dark glass louvers & separate `hatch_lid` hinged panels
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.64, roughness=0.54)
+def m_armor_grey(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_glass(g)       = g | mat("bridge_glass_dark",  color=(0.08, 0.13, 0.17), metallic=0.30, roughness=0.14)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.76, roughness=0.47)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.79, 0.60, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Heavy steel deck coaming box with wide bolted flange & external stiffening ribs (z=0.0)
+_base_flange = box(1.98, 2.78, 0.055, at=(0.0, 0.0, 0.0275)) | bevel(top_rim, 0.010, segs=1)
+_coaming_wall = box(1.80, 2.60, 0.50, at=(0.0, 0.0, 0.295)) | bevel(top_rim, 0.010, segs=1)
+_top_collar = box(1.88, 2.68, 0.048, at=(0.0, 0.0, 0.535)) | bevel(sharp, 0.008, segs=1)
+
+# Vertical external stiffening ribs along long sides (±X) and gable ends (±Y)
+_side_ribs = [
+    box(0.045, 0.048, 0.48, at=(sx * 0.915, ry, 0.29))
+    for sx in [-1, 1] for ry in [-1.05, -0.52, 0.0, 0.52, 1.05]
+]
+_end_ribs = [
+    box(0.048, 0.045, 0.48, at=(rx, sy * 1.315, 0.29))
+    for sy in [-1, 1] for rx in [-0.62, 0.0, 0.62]
+]
+
+# Gable upper triangular end walls supporting the central ridge beam (extruded in X-Z then rotated to Y)
+_gable_wall = extrude2d([
+    (-0.88, 0.54), (0.88, 0.54), (0.88, 0.60), (0.0, 1.04), (-0.88, 0.60)
+], -0.045, 0.045) | rot(90, 0, 0)
+_gable_f = _gable_wall | move(0.0, 1.255, 0.0)
+_gable_b = _gable_wall | move(0.0, -1.255, 0.0)
+
+# Central longitudinal ridge beam spanning between the two gable walls
+_ridge = box(0.11, 2.64, 0.085, at=(0.0, 0.0, 1.02)) | bevel(top_rim, 0.010, segs=1)
+
+# Lower angled side frames under the hinged lids
+_louver_frame_l = box(0.06, 2.46, 0.045, at=(-0.87, 0.0, 0.58))
+_louver_frame_r = box(0.06, 2.46, 0.045, at=(0.87, 0.0, 0.58))
+
+coaming_body = (
+    _base_flange | add(_coaming_wall) | add(_top_collar)
+    | add(_side_ribs) | add(_end_ribs)
+    | add(_gable_f) | add(_gable_b)
+    | add(_ridge) | add(_louver_frame_l) | add(_louver_frame_r)
+    | m_kure_grey()
+)
+
+# 2. Dark steel interior recessed cavity & flange perimeter bolts
+_interior = extrude2d([
+    (-0.82, 0.54), (0.82, 0.54), (0.0, 0.96)
+], -1.21, 1.21) | rot(90, 0, 0)
+_bolts_x = [
+    cyl(0.016, 0.024, segs=6, z0=0.050, at=(bx, sy * 1.345, 0.0))
+    for sy in [-1, 1] for bx in [-0.88, -0.44, 0.0, 0.44, 0.88]
+]
+_bolts_y = [
+    cyl(0.016, 0.024, segs=6, z0=0.050, at=(sx * 0.945, by, 0.0))
+    for sx in [-1, 1] for by in [-1.10, -0.55, 0.0, 0.55, 1.10]
+]
+coaming_iron = _interior | add(_bolts_x) | add(_bolts_y) | m_iron()
+
+# 3. Angled dark glass louver slats inside the skylight openings on both sides
+_glazing_l = box(0.92, 2.40, 0.028, at=(0.0, 0.0, 0.0)) | rot(0, -26.5, 0) | move(-0.46, 0.0, 0.815)
+_glazing_r = box(0.92, 2.40, 0.028, at=(0.0, 0.0, 0.0)) | rot(0,  26.5, 0) | move( 0.46, 0.0, 0.815)
+skylight_glass = _glazing_l | add(_glazing_r) | m_glass()
+
+# 4. Separate hinged skylight lid assembly: `hatch_lid` (pivoted along central ridge 0,0,1.02)
+# Raised frame mullions + side louvers on top of the dark glass so panes read clearly
+def make_lid_mullions(side) = (
+    # Outer frame top & bottom rails along Y
+    [box(0.085, 2.56, 0.068, at=(side * lx, 0.0, 0.0)) | rot(0, side * 26.5, 0) | move(side * 0.465, 0.0, 0.822)
+     for lx in [-0.46, 0.46]]
+    +
+    # Cross ribs along Y forming 4 distinct louver/window bays per side
+    [box(0.98, 0.082, 0.068, at=(0.0, ry, 0.0)) | rot(0, side * 26.5, 0) | move(side * 0.465, 0.0, 0.822)
+     for ry in [-1.24, -0.62, 0.0, 0.62, 1.24]]
+    +
+    # Angled rain-deflector louver slats across each side panel
+    [box(0.062, 2.40, 0.022, at=(side * ox, 0.0, 0.0)) | rot(0, side * 12.0, 0) | move(side * 0.465, 0.0, 0.842)
+     for ox in [-0.28, -0.09, 0.10, 0.29]]
+)
+
+_hinge_barrels = [
+    cyl(0.026, 0.12, segs=12, axis=y, at=(0.0, hy, 1.068))
+    for hy in [-1.02, -0.34, 0.34, 1.02]
+]
+
+hatch_lid = (
+    add(make_lid_mullions(-1))
+    | add(make_lid_mullions(1))
+    | add(_hinge_barrels)
+    | m_armor_grey()
+    | pivot((0.0, 0.0, 1.02))
+)
+
+# 5. Brass protective guard bars & lifting grab handles along skylight sides
+_guard_bars_l = [
+    cyl(0.011, 2.44, segs=8, axis=y, at=(ox, 0.0, 0.0)) | rot(0, -26.5, 0) | move(-0.465, 0.0, 0.868)
+    for ox in [-0.24, 0.0, 0.24]
+]
+_guard_bars_r = [
+    cyl(0.011, 2.44, segs=8, axis=y, at=(ox, 0.0, 0.0)) | rot(0, 26.5, 0) | move(0.465, 0.0, 0.868)
+    for ox in [-0.24, 0.0, 0.24]
+]
+_end_handle_f = tube([(-0.22, 1.30, 0.36), (-0.22, 1.36, 0.36), (0.22, 1.36, 0.36), (0.22, 1.30, 0.36)], r=0.013, segs=8)
+_end_handle_b = tube([(-0.22, -1.30, 0.36), (-0.22, -1.36, 0.36), (0.22, -1.36, 0.36), (0.22, -1.30, 0.36)], r=0.013, segs=8)
+
+brass_guards = (
+    add(_guard_bars_l) | add(_guard_bars_r)
+    | add(_end_handle_f) | add(_end_handle_b)
+    | m_brass()
+)
+
+assert grounded(coaming_body, z=0.0), "engine_skylight_hatch must sit on z=0"

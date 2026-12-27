@@ -1,0 +1,96 @@
+# WWII IJN Paravane Launching Davit Pair
+# Z-up, +Y forward, swivel deck bases grounded at z=0.0
+# Separate animated nodes: crane_boom_l, crane_boom_r, crane_hook_l, crane_hook_r
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.35, 0.39, 0.43), metallic=0.68, roughness=0.52)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.25), metallic=0.82, roughness=0.42)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.90, roughness=0.30)
+
+# Helper: bolted swivel pedestal base
+def make_davit_base(bx) = (
+    # Grounded steel mounting plate (z=0.0..0.10)
+    cyl(0.46, 0.10, segs=24, z0=0.0, at=(bx, 0.0, 0.0)) | bevel(top_rim, 0.018, segs=1)
+    # 8 deck anchor bolts (radians for cos/sin)
+    | add([
+        cyl(0.028, 0.05, segs=6, z0=0.09, at=(bx + cos(i * 0.785398) * 0.36, sin(i * 0.785398) * 0.36, 0.0))
+        for i in range(8)
+    ])
+    # Swivel socket housing barrel
+    | add(cyl(0.28, 0.52, segs=24, z0=0.10, at=(bx, 0.0, 0.0)))
+    # Top thrust collar flange
+    | add(cyl(0.34, 0.10, segs=24, z0=0.56, at=(bx, 0.0, 0.0)) | bevel(top_rim, 0.015, segs=1))
+    # Strengthening vertical gusset fins around socket
+    | add([
+        box(0.06, 0.18, 0.36, at=(0.0, 0.28, 0.28)) | rot(0, 0, i * 90) | move(bx, 0.0, 0.0)
+        for i in range(4)
+    ])
+)
+
+davit_bases = make_davit_base(-1.35) | add(make_davit_base(1.35)) | m_iron()
+
+# Tie beam rail between the two bases on deck for crisp framing (grounded z=0.0..0.10)
+_deck_tie = box(2.70, 0.28, 0.08, at=(0.0, 0.0, 0.04)) | bevel(top_rim, 0.015, segs=1)
+davit_bases = davit_bases | add(_deck_tie) | m_iron()
+
+# Helper: slender arched goose-neck steel davit boom arm
+def make_davit_boom(bx) = (
+    # Vertical lower post rising from socket
+    tube([
+        (bx, 0.0, 0.58),
+        (bx, 0.0, 1.85),
+        (bx, 0.10, 2.55),
+        (bx, 0.42, 3.12),
+        (bx, 0.95, 3.55),
+        (bx, 1.58, 3.74),
+        (bx, 2.08, 3.68),
+    ], r=0.135, segs=16)
+    # Tapered reinforce sleeve at lower elbow
+    | add(cyl(0.185, 0.65, segs=20, z0=0.62, at=(bx, 0.0, 0.0)))
+    # Upper curved stiffener spine rib
+    | add(tube([
+        (bx, 0.0, 1.55),
+        (bx, 0.22, 2.68),
+        (bx, 0.92, 3.62),
+        (bx, 1.88, 3.76),
+    ], r=0.062, segs=10))
+    # Boom head cheek plates & sheave wheel housing
+    | add(box(0.24, 0.42, 0.32, at=(bx, 2.08, 3.60)) | bevel(sharp, 0.02, segs=1))
+    | add(cyl(0.16, 0.09, segs=20, axis=x, at=(bx, 2.12, 3.52)))
+    # Side stay cleat bracket
+    | add(box(0.14, 0.18, 0.18, at=(bx, -0.14, 2.05)))
+)
+
+crane_boom_l = make_davit_boom(-1.35) | smooth(35) | m_grey()
+crane_boom_r = make_davit_boom( 1.35) | smooth(35) | m_grey()
+
+# Helper: hanging wire tackle cable & pulley block + hook
+def make_tackle(bx) = (
+    # Dual vertical fall cables
+    tube([(bx - 0.032, 2.12, 3.50), (bx - 0.028, 2.12, 1.82)], r=0.014, segs=8)
+    | add(tube([(bx + 0.032, 2.12, 3.50), (bx + 0.028, 2.12, 1.82)], r=0.014, segs=8))
+    # Lower pulley block housing
+    | add(box(0.18, 0.22, 0.30, at=(bx, 2.12, 1.72)) | bevel(sharp, 0.025, segs=1))
+    # Hook shank
+    | add(cyl(0.028, 0.16, segs=10, z0=1.44, at=(bx, 2.12, 0.0)))
+    # Curved forged hook
+    | add(tube([
+        (bx, 2.12, 1.46),
+        (bx, 2.12, 1.32),
+        (bx, 2.22, 1.24),
+        (bx, 2.33, 1.29),
+        (bx, 2.34, 1.40),
+        (bx, 2.27, 1.44),
+    ], r=0.024, segs=10))
+)
+
+crane_hook_l = make_tackle(-1.35) | m_iron()
+crane_hook_r = make_tackle( 1.35) | m_iron()
+
+# Brass pivot collars & pulley pin accents
+_brass_l = pipe(0.196, 0.172, 0.08, segs=24) | move(-1.35, 0.0, 0.68) | add(cyl(0.042, 0.29, segs=12, axis=x, at=(-1.35, 2.12, 3.52)))
+_brass_r = pipe(0.196, 0.172, 0.08, segs=24) | move( 1.35, 0.0, 0.68) | add(cyl(0.042, 0.29, segs=12, axis=x, at=( 1.35, 2.12, 3.52)))
+brass_pins = _brass_l | add(_brass_r) | m_brass()
+
+assert grounded(davit_bases, z=0.0), "paravane davit_bases must sit at z=0.0"

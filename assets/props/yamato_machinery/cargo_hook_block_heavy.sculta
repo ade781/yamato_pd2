@@ -1,0 +1,129 @@
+# Heavy Multi-Sheave Forged Steel Cargo Crane Hook Block on Wooden Deck Pad
+# Grounded at z=0.0, +Y forward, pad ~0.92m x 0.68m x 0.095m, overall height ~1.28m
+
+kure_grey   = (0.31, 0.34, 0.37)
+armor_grey  = (0.24, 0.27, 0.30)
+forged_iron = (0.14, 0.16, 0.18)
+naval_brass = (0.76, 0.58, 0.24)
+wood_timber = (0.44, 0.32, 0.20)
+warn_red    = (0.62, 0.16, 0.12)
+
+# Wooden deck pad (3 longitudinal skids z=0..0.060 + 5 transverse planks z=0.060..0.095)
+_skids = [
+    box(0.10, 0.66, 0.060, at=(sx, 0.0, 0.030)) | bevel(sharp, 0.005, segs=1)
+    for sx in [-0.36, 0.0, 0.36]
+]
+_planks = [
+    box(0.92, 0.122, 0.035, at=(0.0, py, 0.0775)) | bevel(sharp, 0.004, segs=1)
+    for py in [-0.264, -0.132, 0.0, 0.132, 0.264]
+]
+# Low timber cradle chocks supporting the lower swivel hook & cheek skirt upright
+_chock_f = box(0.42, 0.075, 0.072, at=(0.0, -0.12, 0.131)) | bevel(sharp, 0.005, segs=1)
+_chock_b = box(0.42, 0.075, 0.072, at=(0.0, 0.12, 0.131)) | bevel(sharp, 0.005, segs=1)
+deck_pad = add(_skids) | add(_planks) | add(_chock_f) | add(_chock_b) | mat("wood_timber", color=wood_timber, metallic=0.04, roughness=0.78)
+
+# Twin heavy tapered steel cheek plates flanking the 3 sheaves (side profile in YZ, extruded along X)
+_cheek_prof = [
+    (-0.18, 0.44), (0.18, 0.44),
+    (0.245, 0.62), (0.245, 0.88),
+    (0.175, 1.08), (-0.175, 1.08),
+    (-0.245, 0.88), (-0.245, 0.62)
+]
+_cheek_l = extrude2d(_cheek_prof, -0.022, 0.022) | rot(90, 0, 0) | rot(0, 0, 90) | move(-0.145, 0.0, 0.0)
+_cheek_r = extrude2d(_cheek_prof, -0.022, 0.022) | rot(90, 0, 0) | rot(0, 0, 90) | move(0.145, 0.0, 0.0)
+
+# Raised rim reinforcement pads around main sheave axle on both cheek outer faces
+_boss_l = cyl(0.095, 0.026, segs=22, axis=x, at=(-0.176, 0.0, 0.76)) | bevel(sharp, 0.006, segs=1)
+_boss_r = cyl(0.095, 0.026, segs=22, axis=x, at=(0.176, 0.0, 0.76)) | bevel(sharp, 0.006, segs=1)
+
+# Internal steel divider plates separating the 3 brass sheaves
+_div_l = box(0.016, 0.34, 0.50, at=(-0.045, 0.0, 0.76)) | bevel(sharp, 0.004, segs=1)
+_div_r = box(0.016, 0.34, 0.50, at=(0.045, 0.0, 0.76)) | bevel(sharp, 0.004, segs=1)
+
+# Heavy bottom trunnion crosshead block bridging the cheeks (z=0.40..0.52)
+_crosshead = box(0.32, 0.28, 0.115, at=(0.0, 0.0, 0.458)) | bevel(sharp, 0.010, segs=1)
+# Top yoke shoulders / bail ears
+_top_yoke_l = box(0.042, 0.14, 0.14, at=(-0.105, 0.0, 1.12)) | bevel(sharp, 0.006, segs=1)
+_top_yoke_r = box(0.042, 0.14, 0.14, at=(0.105, 0.0, 1.12)) | bevel(sharp, 0.006, segs=1)
+# Corner diagonal bracing ribs along cheek edges
+_tie_blocks = [
+    box(0.28, 0.060, 0.055, at=(0.0, sy * 0.195, 0.96))
+    for sy in [-1, 1]
+] + [
+    box(0.28, 0.060, 0.055, at=(0.0, sy * 0.205, 0.56))
+    for sy in [-1, 1]
+]
+
+block_cheek_body = (
+    _cheek_l | add(_cheek_r) | add(_boss_l) | add(_boss_r)
+    | add(_div_l) | add(_div_r) | add(_crosshead)
+    | add(_top_yoke_l) | add(_top_yoke_r) | add(_tie_blocks)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.52)
+)
+
+# 3 grooved brass multi-sheave pulleys visible between cheeks & divider plates (axis=x, z=0.76)
+_sheave_xs = [-0.092, 0.0, 0.092]
+_sheaves = [
+    cyl(0.185, 0.014, segs=28, axis=x, at=(sx - 0.020, 0.0, 0.76))
+    | add(cyl(0.185, 0.014, segs=28, axis=x, at=(sx + 0.020, 0.0, 0.76)))
+    | add(cyl(0.146, 0.036, segs=24, axis=x, at=(sx, 0.0, 0.76)))
+    for sx in _sheave_xs
+]
+
+sheaves_brass = add(_sheaves) | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)
+
+# Forged swivel collar & heavy curved crane J-hook descending into wooden cradle (z=0.095..0.42)
+_swivel_housing = cyl(0.082, 0.095, segs=20, z0=0.335, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.008, segs=1)
+_swivel_neck    = cyl(0.052, 0.075, segs=18, z0=0.275, at=(0.0, 0.0, 0.0))
+_hook_path = [
+    (0.0, 0.0, 0.285),
+    (0.0, -0.020, 0.230),
+    (0.0, -0.085, 0.165),
+    (0.0, -0.045, 0.122),
+    (0.0, 0.045, 0.118),
+    (0.0, 0.125, 0.165),
+    (0.0, 0.145, 0.255),
+    (0.0, 0.110, 0.305)
+]
+_hook_curve = tube(_hook_path, r=0.032, segs=14)
+_hook_tip   = sphere(0.030, segs=14, rings=10) | move(0.0, 0.110, 0.305)
+_safety_latch = box(0.014, 0.105, 0.016) | rot(38, 0, 0) | move(0.0, 0.058, 0.272)
+
+swivel_hook = (
+    _swivel_housing | add(_swivel_neck) | add(_hook_curve)
+    | add(_hook_tip) | add(_safety_latch)
+    | mat("forged_anchor_iron", color=forged_iron, metallic=0.80, roughness=0.42)
+)
+
+# Dark iron hardware: main axle pin, hex nuts, tie-rod bolts, top bail shackle & corner pad brackets
+_main_axle = cyl(0.038, 0.42, segs=16, axis=x, at=(0.0, 0.0, 0.76))
+_axle_nuts = [
+    cyl(0.052, 0.034, segs=6, axis=x, at=(sx * 0.202, 0.0, 0.76))
+    for sx in [-1, 1]
+]
+_top_pin = cyl(0.028, 0.29, segs=14, axis=x, at=(0.0, 0.0, 1.13))
+_top_ring = torus(0.088, 0.018, segs=24, rings=10) | rot(0, 90, 0) | move(0.0, 0.0, 1.215)
+_tie_bolts = [
+    cyl(0.018, 0.355, segs=6, axis=x, at=(0.0, by, bz))
+    for (by, bz) in [(-0.18, 0.56), (0.18, 0.56), (-0.17, 0.96), (0.17, 0.96), (-0.13, 0.46), (0.13, 0.46)]
+]
+_pad_brackets = [
+    box(0.068, 0.054, 0.012, at=(sx * 0.40, sy * 0.29, 0.098))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_pad_bolts = [
+    cyl(0.011, 0.014, segs=6, z0=0.100, at=(sx * 0.40, sy * 0.29, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+hardware_iron = (
+    _main_axle | add(_axle_nuts) | add(_top_pin) | add(_top_ring)
+    | add(_tie_bolts) | add(_pad_brackets) | add(_pad_bolts)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.72, roughness=0.48)
+)
+
+# Subtle red capacity stripe bands along both outer cheek faces
+_stripe_l = box(0.008, 0.31, 0.042, at=(-0.168, 0.0, 0.56))
+_stripe_r = box(0.008, 0.31, 0.042, at=(0.168, 0.0, 0.56))
+warning_stripe = _stripe_l | add(_stripe_r) | mat("warning_red", color=warn_red, metallic=0.14, roughness=0.66)
+
+assert grounded(deck_pad, z=0.0), "deck_pad must rest cleanly at z=0.0"

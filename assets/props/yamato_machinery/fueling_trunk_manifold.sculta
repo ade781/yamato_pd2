@@ -1,0 +1,108 @@
+# Naval Deck Fueling-at-Sea Trunk Manifold (Yamato PD2)
+# Grounded at z=0.0, +Y forward (hose coupling face)
+
+kure_grey   = (0.31, 0.35, 0.38)
+dark_iron   = (0.13, 0.15, 0.17)
+naval_brass = (0.76, 0.58, 0.24)
+dial_cream  = (0.86, 0.84, 0.78)
+_deg = 3.14159265 / 180.0
+
+# Bolted base deck plate grounded at z=0.0
+_base = box(1.24, 0.78, 0.036, at=(0.0, 0.0, 0.018)) | bevel(sharp, 0.005, segs=1)
+_anchor_pts = [
+    (-0.55, -0.32), (0.0, -0.32), (0.55, -0.32),
+    (-0.55,  0.32), (0.0,  0.32), (0.55,  0.32)
+]
+_anchor_bolts = [
+    cyl(0.018, 0.024, segs=6, z0=0.032, at=(ax, ay, 0.0)) for (ax, ay) in _anchor_pts
+]
+# Main armored trunk manifold box
+_trunk = box(1.04, 0.56, 0.46, at=(0.0, 0.0, 0.262)) | bevel(sharp, 0.012, segs=1)
+_top_lip = box(1.08, 0.60, 0.036, at=(0.0, 0.0, 0.492)) | bevel(sharp, 0.006, segs=1)
+# Vertical stiffening ribs on back (-Y) and sides
+_back_ribs = [box(0.038, 0.036, 0.42, at=(rx, -0.292, 0.255)) for rx in [-0.34, 0.0, 0.34]]
+_side_ribs = [box(0.036, 0.042, 0.42, at=(sx * 0.532, 0.0, 0.255)) for sx in [-1, 1]]
+# Horizontal header pipe & twin vertical risers (axis=x is centered)
+_riser_l = cyl(0.088, 0.21, segs=20, z0=0.502, at=(-0.27, 0.0, 0.0))
+_riser_r = cyl(0.088, 0.21, segs=20, z0=0.502, at=(0.27, 0.0, 0.0))
+_header = cyl(0.092, 0.80, segs=20, axis=x) | move(0.0, 0.0, 0.695)
+_header_flange_l = cyl(0.132, 0.032, segs=20, axis=x) | move(-0.395, 0.0, 0.695)
+_header_flange_r = cyl(0.132, 0.032, segs=20, axis=x) | move(0.395, 0.0, 0.695)
+
+manifold_body = (
+    _base
+    | add(_anchor_bolts)
+    | add(_trunk)
+    | add(_top_lip)
+    | add(_back_ribs)
+    | add(_side_ribs)
+    | add(_riser_l)
+    | add(_riser_r)
+    | add(_header)
+    | add(_header_flange_l)
+    | add(_header_flange_r)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.54)
+)
+
+# Twin front (+Y) fuel hose coupling stubs & bolted blind flange caps (axis=y centered)
+_stub_l = cyl(0.082, 0.16, segs=20, axis=y) | move(-0.27, 0.34, 0.29)
+_stub_r = cyl(0.082, 0.16, segs=20, axis=y) | move(0.27, 0.34, 0.29)
+_cap_l = cyl(0.128, 0.036, segs=20, axis=y) | move(-0.27, 0.425, 0.29)
+_cap_r = cyl(0.128, 0.036, segs=20, axis=y) | move(0.27, 0.425, 0.29)
+_cap_bolts_l = [
+    cyl(0.012, 0.022, segs=6, axis=y) | move(-0.27 + 0.102 * cos(a * _deg), 0.445, 0.29 + 0.102 * sin(a * _deg))
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_cap_bolts_r = [
+    cyl(0.012, 0.022, segs=6, axis=y) | move(0.27 + 0.102 * cos(a * _deg), 0.445, 0.29 + 0.102 * sin(a * _deg))
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_side_cap_l = cyl(0.118, 0.028, segs=20, axis=x) | move(-0.422, 0.0, 0.695)
+_side_cap_r = cyl(0.118, 0.028, segs=20, axis=x) | move(0.422, 0.0, 0.695)
+
+blind_flanges = (
+    _stub_l | add(_stub_r)
+    | add(_cap_l) | add(_cap_r)
+    | add(_cap_bolts_l) | add(_cap_bolts_r)
+    | add(_side_cap_l) | add(_side_cap_r)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.74, roughness=0.46)
+)
+
+# Twin brass gate valves mounted directly above the risers
+_vbody_l = box(0.16, 0.16, 0.11, at=(-0.27, 0.0, 0.81)) | bevel(sharp, 0.010, segs=1)
+_vbody_r = box(0.16, 0.16, 0.11, at=(0.27, 0.0, 0.81)) | bevel(sharp, 0.010, segs=1)
+_vstem_l = cyl(0.022, 0.14, segs=14, z0=0.855, at=(-0.27, 0.0, 0.0))
+_vstem_r = cyl(0.022, 0.14, segs=14, z0=0.855, at=(0.27, 0.0, 0.0))
+_vw_l = torus(0.125, 0.015, segs=24, rings=10) | move(-0.27, 0.0, 0.99)
+_vw_r = torus(0.125, 0.015, segs=24, rings=10) | move(0.27, 0.0, 0.99)
+_sp_lx = cyl(0.010, 0.25, segs=8, axis=x) | move(-0.27, 0.0, 0.99)
+_sp_ly = cyl(0.010, 0.25, segs=8, axis=y) | move(-0.27, 0.0, 0.99)
+_sp_rx = cyl(0.010, 0.25, segs=8, axis=x) | move(0.27, 0.0, 0.99)
+_sp_ry = cyl(0.010, 0.25, segs=8, axis=y) | move(0.27, 0.0, 0.99)
+_vcap_l = cyl(0.020, 0.024, segs=6, z0=0.992, at=(-0.27, 0.0, 0.0))
+_vcap_r = cyl(0.020, 0.024, segs=6, z0=0.992, at=(0.27, 0.0, 0.0))
+
+# Central pressure gauge (brass stem + bezel casing) & front stencil plaque
+_g_stem = cyl(0.018, 0.115, segs=12, z0=0.770, at=(0.0, 0.0, 0.0))
+_g_nut = cyl(0.032, 0.024, segs=6, z0=0.776, at=(0.0, 0.0, 0.0))
+_g_case = cyl(0.078, 0.052, segs=24, axis=y) | move(0.0, 0.0, 0.935)
+_plaque = box(0.22, 0.016, 0.078, at=(0.0, 0.286, 0.405)) | bevel(sharp, 0.003, segs=1)
+
+brass_fittings = (
+    _vbody_l | add(_vbody_r)
+    | add(_vstem_l) | add(_vstem_r)
+    | add(_vw_l) | add(_vw_r)
+    | add(_sp_lx) | add(_sp_ly) | add(_sp_rx) | add(_sp_ry)
+    | add(_vcap_l) | add(_vcap_r)
+    | add(_g_stem) | add(_g_nut) | add(_g_case)
+    | add(_plaque)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)
+)
+
+# Gauge dial face (+Y forward)
+gauge_dial = (
+    cyl(0.064, 0.012, segs=22, axis=y) | move(0.0, 0.024, 0.935)
+    | mat("gauge_dial", color=dial_cream, metallic=0.05, roughness=0.42)
+)
+
+assert grounded(manifold_body, z=0.0), "manifold_body must sit on z=0.0"

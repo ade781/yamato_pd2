@@ -1,0 +1,123 @@
+# WWII IJN Paravane ("Otter") Mine-Sweeping Gear on Deck Rack
+# Z-up, +Y forward, rack grounded at z=0.0
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.35, 0.39, 0.43), metallic=0.68, roughness=0.52)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.25), metallic=0.80, roughness=0.44)
+def m_oxide(g) = g | mat("hull_oxide_red", color=(0.54, 0.16, 0.13), metallic=0.42, roughness=0.58)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.90, roughness=0.30)
+
+# 1. Deck stowage rack stand (grounded cleanly at z=0.0)
+_skid_l = box(0.14, 1.85, 0.10, at=(-0.48, 0.0, 0.05)) | bevel(sharp, 0.015, segs=1)
+_skid_r = box(0.14, 1.85, 0.10, at=( 0.48, 0.0, 0.05)) | bevel(sharp, 0.015, segs=1)
+_cross_f = box(1.10, 0.14, 0.10, at=(0.0,  0.65, 0.05)) | bevel(sharp, 0.015, segs=1)
+_cross_b = box(1.10, 0.14, 0.10, at=(0.0, -0.65, 0.05)) | bevel(sharp, 0.015, segs=1)
+_foot_pads = [
+    box(0.24, 0.24, 0.04, at=(sx * 0.48, sy * 0.80, 0.02))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_uprights = [
+    box(0.10, 0.10, 0.62, at=(sx * 0.34, sy * 0.55, 0.36))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cradle_f = box(0.84, 0.12, 0.12, at=(0.0,  0.55, 0.62)) | bevel(sharp, 0.015, segs=1)
+_cradle_b = box(0.84, 0.12, 0.12, at=(0.0, -0.55, 0.62)) | bevel(sharp, 0.015, segs=1)
+# Always rotate at origin BEFORE move()!
+_chocks = [
+    box(0.12, 0.14, 0.22) | rot(0, sx * 24, 0) | move(sx * 0.24, sy * 0.55, 0.72)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_brace_l = tube([(-0.48, -0.65, 0.10), (-0.34, -0.55, 0.55)], r=0.032, segs=8)
+_brace_r = tube([( 0.48, -0.65, 0.10), ( 0.34, -0.55, 0.55)], r=0.032, segs=8)
+_brace_fl = tube([(-0.48, 0.65, 0.10), (-0.34, 0.55, 0.55)], r=0.032, segs=8)
+_brace_fr = tube([( 0.48, 0.65, 0.10), ( 0.34, 0.55, 0.55)], r=0.032, segs=8)
+deck_rack = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_b)
+    | add(_foot_pads) | add(_uprights) | add(_cradle_f) | add(_cradle_b)
+    | add(_chocks) | add([_brace_l, _brace_r, _brace_fl, _brace_fr])
+    | m_iron()
+)
+
+# 2. Paravane torpedo-shaped body (centered at z=0.92, pointing +Y)
+_body_z = 0.92
+_body_profile = [
+    (0.0, -1.35),
+    (0.05, -1.32),
+    (0.11, -1.16),
+    (0.17, -0.88),
+    (0.22, -0.45),
+    (0.24,  0.10),
+    (0.24,  0.65),
+    (0.22,  0.96),
+    (0.16,  1.18),
+    (0.08,  1.31),
+    (0.0,   1.35),
+]
+_body_core = revolve(_body_profile, segs=32) | rot(-90, 0, 0) | move(0, 0, _body_z)
+_band_f = pipe(0.252, 0.230, 0.06, segs=32) | rot(-90, 0, 0) | move(0, 0.62, _body_z)
+_band_b = pipe(0.238, 0.214, 0.06, segs=32) | rot(-90, 0, 0) | move(0, -0.48, _body_z)
+_dorsal_lug = box(0.07, 0.22, 0.09, at=(0, 0.05, _body_z + 0.255)) | bevel(top_rim, 0.015, segs=1)
+paravane_body = _body_core | add(_band_f) | add(_band_b) | add(_dorsal_lug) | smooth(38) | m_grey()
+
+# 3. Red anti-fouling nose collar & tail band
+_nose_collar = pipe(0.205, 0.165, 0.16, segs=28) | rot(-90, 0, 0) | move(0, 1.06, _body_z)
+_tail_cap = pipe(0.125, 0.085, 0.12, segs=24) | rot(-90, 0, 0) | move(0, -1.16, _body_z)
+hazard_bands = _nose_collar | add(_tail_cap) | smooth(35) | m_oxide()
+
+# 4. Horizontal swept hydrovane wing plane + wingtip endplates + tail stabilizer fins
+# Wing lies flat in XY (extruded Z), swept slightly backward toward -Y
+_wing_2d_r = [
+    (0.14,  0.38),
+    (0.84,  0.14),
+    (0.84, -0.26),
+    (0.14, -0.18),
+]
+_wing_2d_l = [
+    (-0.14,  0.38),
+    (-0.14, -0.18),
+    (-0.84, -0.26),
+    (-0.84,  0.14),
+]
+_wing_r = extrude2d(_wing_2d_r, -0.024, 0.024) | rot(0, -10, 0) | move(0.0, 0.12, _body_z + 0.06)
+_wing_l = extrude2d(_wing_2d_l, -0.024, 0.024) | rot(0,  10, 0) | move(0.0, 0.12, _body_z + 0.06)
+# Wingtip vertical endplates cleanly attached at outer wing edges (x = +-0.84)
+_wing_tip_r = box(0.032, 0.42, 0.24) | rot(0, -10, 0) | move( 0.83, 0.06, _body_z + 0.20)
+_wing_tip_l = box(0.032, 0.42, 0.24) | rot(0,  10, 0) | move(-0.83, 0.06, _body_z + 0.20)
+# Wing root gusset fairing across top of hull
+_wing_root = box(0.46, 0.56, 0.10, at=(0.0, 0.18, _body_z + 0.10)) | bevel(sharp, 0.015, segs=1)
+# Diagonal support struts from lower hull to underside of wings
+_wing_strut_l = tube([(-0.18, 0.18, _body_z - 0.10), (-0.54, 0.14, _body_z + 0.12)], r=0.022, segs=8)
+_wing_strut_r = tube([( 0.18, 0.18, _body_z - 0.10), ( 0.54, 0.14, _body_z + 0.12)], r=0.022, segs=8)
+# Tail stabilizer fins (vertical dorsal + port/stbd horizontal)
+_v_fin_top = extrude2d([(-1.26, 0.04), (-1.26, 0.42), (-0.82, 0.42), (-0.64, 0.08)], -0.018, 0.018) | rot(90, 0, 90) | move(0, 0, _body_z)
+_h_fin_l = extrude2d([(-1.26, 0.04), (-1.26, 0.46), (-0.88, 0.46), (-0.66, 0.08)], -0.018, 0.018) | rot(90, 0, 90) | rot(0, 90, 0) | move(0, 0, _body_z)
+_h_fin_r = extrude2d([(-1.26, 0.04), (-1.26, 0.46), (-0.88, 0.46), (-0.66, 0.08)], -0.018, 0.018) | rot(90, 0, 90) | rot(0, -90, 0) | move(0, 0, _body_z)
+wings_and_fins = (
+    _wing_l | add(_wing_r) | add(_wing_tip_l) | add(_wing_tip_r)
+    | add(_wing_root) | add([_wing_strut_l, _wing_strut_r])
+    | add([_v_fin_top, _h_fin_l, _h_fin_r])
+    | m_grey()
+)
+
+# 5. Forward serrated cable cutter jaw (steel V-jaw with serrated teeth rotated at origin first!)
+_jaw_base = box(0.22, 0.24, 0.16, at=(0.0, 1.32, _body_z)) | bevel(sharp, 0.015, segs=1)
+_jaw_arm_l = box(0.045, 0.34, 0.14) | rot(0, 0,  14) | move(-0.105, 1.52, _body_z)
+_jaw_arm_r = box(0.045, 0.34, 0.14) | rot(0, 0, -14) | move( 0.105, 1.52, _body_z)
+_teeth = [
+    box(0.055, 0.045, 0.10) | rot(0, 0, sx * 35) | move(sx * 0.072, 1.44 + i * 0.072, _body_z)
+    for sx in [-1, 1] for i in range(4)
+]
+_tow_arm = tube([(0.0, 1.22, _body_z + 0.18), (0.0, 1.58, _body_z + 0.14)], r=0.022, segs=8)
+cable_cutter_jaw = _jaw_base | add(_jaw_arm_l) | add(_jaw_arm_r) | add(_teeth) | add(_tow_arm) | m_iron()
+
+# 6. Brass towing shackle ring, lift eye & rack rivets
+_shackle = torus(0.075, 0.018, segs=20, rings=12) | rot(0, 90, 0) | move(0.0, 1.62, _body_z + 0.14)
+_eye_ring = torus(0.055, 0.014, segs=18, rings=10) | move(0.0, 0.05, _body_z + 0.335)
+_rivets = [
+    cyl(0.016, 0.024, segs=10, axis=z, at=(sx * 0.36, sy * 0.55, 0.69))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+brass_fittings = _shackle | add(_eye_ring) | add(_rivets) | m_brass()
+
+assert grounded(deck_rack, z=0.0), "paravane deck_rack must sit at z=0.0"

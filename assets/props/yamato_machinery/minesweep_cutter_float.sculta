@@ -1,0 +1,83 @@
+# WWII Naval Minesweep Cutter Float ("Oropesa" Float Otter) on Deck Cradle
+# Z-up, +Y forward, cradle grounded cleanly at z=0.0
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.36, 0.40, 0.44), metallic=0.65, roughness=0.52)
+def m_red(g) = g | mat("hazard_red", color=(0.68, 0.14, 0.11), metallic=0.22, roughness=0.46)
+def m_yellow(g) = g | mat("hazard_yellow", color=(0.86, 0.68, 0.14), metallic=0.18, roughness=0.48)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.25), metallic=0.80, roughness=0.45)
+def m_wood(g) = g | mat("wood_timber", color=(0.42, 0.29, 0.18), metallic=0.04, roughness=0.80)
+
+# 1. Deck timber/steel cradle stand (grounded cleanly at z=0.0)
+_base_l = box(0.14, 1.48, 0.08, at=(-0.40, 0.0, 0.04)) | bevel(sharp, 0.012, segs=1)
+_base_r = box(0.14, 1.48, 0.08, at=( 0.40, 0.0, 0.04)) | bevel(sharp, 0.012, segs=1)
+_sill_f = box(0.96, 0.16, 0.10, at=(0.0,  0.48, 0.05)) | bevel(sharp, 0.012, segs=1)
+_sill_b = box(0.96, 0.16, 0.10, at=(0.0, -0.48, 0.05)) | bevel(sharp, 0.012, segs=1)
+_bunk_f = box(0.76, 0.14, 0.34, at=(0.0,  0.48, 0.27)) | bevel(sharp, 0.015, segs=1)
+_bunk_b = box(0.76, 0.14, 0.34, at=(0.0, -0.48, 0.27)) | bevel(sharp, 0.015, segs=1)
+# Rotate at origin BEFORE move() so chocks hug the hull cleanly
+_saddle_chocks = [
+    box(0.14, 0.14, 0.26) | rot(0, sx * 28, 0) | move(sx * 0.25, sy * 0.48, 0.46)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+deck_cradle = _base_l | add(_base_r) | add(_sill_f) | add(_sill_b) | add(_bunk_f) | add(_bunk_b) | add(_saddle_chocks) | m_wood()
+
+# Steel corner tie brackets on cradle
+_strap_f = box(0.80, 0.04, 0.08, at=(0.0,  0.56, 0.26))
+_strap_b = box(0.80, 0.04, 0.08, at=(0.0, -0.56, 0.26))
+_steel_pads = [
+    box(0.18, 0.18, 0.03, at=(sx * 0.40, sy * 0.62, 0.015))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+cradle_hardware = _strap_f | add(_strap_b) | add(_steel_pads) | m_iron()
+
+# 2. Buoyant torpedo float body (centered at z=0.68, pointing +Y)
+_fz = 0.68
+_float_profile = [
+    (0.0,  -1.12),
+    (0.06, -1.09),
+    (0.13, -0.94),
+    (0.19, -0.68),
+    (0.23, -0.34),
+    (0.24,  0.00),
+    (0.24,  0.48),
+    (0.22,  0.76),
+    (0.16,  0.96),
+    (0.08,  1.08),
+    (0.0,   1.12),
+]
+_hull = revolve(_float_profile, segs=32) | rot(-90, 0, 0) | move(0, 0, _fz)
+_dorsal_lug_f = box(0.06, 0.16, 0.08, at=(0,  0.34, _fz + 0.245))
+_dorsal_lug_b = box(0.06, 0.16, 0.08, at=(0, -0.34, _fz + 0.245))
+float_body = _hull | add(_dorsal_lug_f) | add(_dorsal_lug_b) | smooth(38) | m_grey()
+
+# 3. Bright red hazard nose & tail bands
+_band_red_f = pipe(0.248, 0.224, 0.22, segs=32) | rot(-90, 0, 0) | move(0, 0.56, _fz)
+_band_red_b = pipe(0.220, 0.190, 0.20, segs=32) | rot(-90, 0, 0) | move(0, -0.58, _fz)
+hazard_band_red = _band_red_f | add(_band_red_b) | smooth(36) | m_red()
+
+# 4. Bright yellow mid-body hazard warning bands
+_band_yel_f = pipe(0.249, 0.226, 0.16, segs=32) | rot(-90, 0, 0) | move(0,  0.18, _fz)
+_band_yel_b = pipe(0.248, 0.224, 0.16, segs=32) | rot(-90, 0, 0) | move(0, -0.22, _fz)
+hazard_band_yellow = _band_yel_f | add(_band_yel_b) | smooth(36) | m_yellow()
+
+# 5. Swept horizontal cutter fin blades firmly attached to body + rear stabilizer fins
+_cutter_2d_r = [(0.16, 0.24), (0.62, 0.06), (0.62, -0.22), (0.16, -0.14)]
+_cutter_2d_l = [(-0.16, 0.24), (-0.16, -0.14), (-0.62, -0.22), (-0.62, 0.06)]
+_cutter_r = extrude2d(_cutter_2d_r, -0.020, 0.020) | rot(0, -8, 0) | move(0.0, 0.16, _fz + 0.02)
+_cutter_l = extrude2d(_cutter_2d_l, -0.020, 0.020) | rot(0,  8, 0) | move(0.0, 0.16, _fz + 0.02)
+_fin_v_top = extrude2d([(-1.05, 0.05), (-1.05, 0.36), (-0.68, 0.36), (-0.54, 0.08)], -0.016, 0.016) | rot(90, 0, 90) | move(0, 0, _fz)
+_fin_v_bot = extrude2d([(-1.05, 0.05), (-1.05, 0.28), (-0.70, 0.28), (-0.56, 0.08)], -0.016, 0.016) | rot(90, 0, 90) | rot(0, 180, 0) | move(0, 0, _fz)
+_fin_h_l = extrude2d([(-1.05, 0.05), (-1.05, 0.38), (-0.70, 0.38), (-0.54, 0.08)], -0.016, 0.016) | rot(90, 0, 90) | rot(0, 90, 0) | move(0, 0, _fz)
+_fin_h_r = extrude2d([(-1.05, 0.05), (-1.05, 0.38), (-0.70, 0.38), (-0.54, 0.08)], -0.016, 0.016) | rot(90, 0, 90) | rot(0, -90, 0) | move(0, 0, _fz)
+float_fins = add([_cutter_l, _cutter_r, _fin_v_top, _fin_v_bot, _fin_h_l, _fin_h_r]) | m_red()
+
+# 6. Forward towing eye, nose guard ring & lift eye
+_nose_bar = tube([(-0.18, 0.96, _fz), (0.0, 1.24, _fz), (0.18, 0.96, _fz)], r=0.022, segs=10)
+_tow_ring = torus(0.068, 0.016, segs=20, rings=10) | rot(0, 90, 0) | move(0.0, 1.28, _fz)
+_lift_ring = torus(0.052, 0.013, segs=18, rings=10) | move(0.0, 0.0, _fz + 0.30)
+_lift_tab = box(0.05, 0.12, 0.08, at=(0.0, 0.0, _fz + 0.24))
+tow_hardware = _nose_bar | add(_tow_ring) | add(_lift_ring) | add(_lift_tab) | m_iron()
+
+assert grounded(deck_cradle, z=0.0), "minesweep deck_cradle must sit at z=0.0"

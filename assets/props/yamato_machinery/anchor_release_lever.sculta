@@ -1,0 +1,71 @@
+# IJN Yamato Deck Anchor Brake/Release Pedestal & Handwheel (~0.76m W x 0.72m D x 1.32m H)
+# Grounded at z=0.0, forward +Y, separate animated `yaw_pivot` handwheel node
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.23, 0.27, 0.30)
+dark_iron   = (0.12, 0.14, 0.16)
+brass_col   = (0.76, 0.58, 0.25)
+dial_face   = (0.86, 0.82, 0.70)
+
+# Heavy bolted circular deck base flange (grounded at z=0.0)
+_base_disk = cyl(0.34, 0.06, segs=32, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_base_step = cyl(0.24, 0.05, segs=32, z0=0.055) | bevel(top_rim, 0.008, segs=1)
+_base_bolts = [
+    cyl(0.018, 0.028, segs=6, z0=0.052, at=(0.29 * cos(i * pi / 4), 0.29 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_base_gussets = [
+    box(0.11, 0.028, 0.14, at=(0.19, 0.0, 0.115)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.52)
+
+# Tapered cast-steel pedestal column with mid flange, access hatch & upper indicator head
+_col_profile = [
+    (0.0, 0.08), (0.175, 0.08), (0.16, 0.24), (0.14, 0.44),
+    (0.165, 0.47), (0.165, 0.52), (0.14, 0.55), (0.13, 0.82),
+    (0.175, 0.88), (0.185, 1.00), (0.165, 1.08), (0.0, 1.08)
+]
+_col_body = revolve(_col_profile, segs=28)
+_hatch = box(0.14, 0.04, 0.22, at=(0.0, -0.14, 0.32)) | bevel(sharp, 0.006, segs=1)
+# Side quadrant bracket housing on +X side for mechanical release lever
+_quad_mount = box(0.11, 0.16, 0.14, at=(0.17, 0.0, 0.72))
+_quad_arc = cyl(0.24, 0.036, segs=24, axis=x) | cut(cyl(0.19, 0.08, segs=20, axis=x)) | cut(box(0.20, 0.60, 0.30, at=(0.0, 0.0, -0.16))) | move(0.22, 0.0, 0.72)
+_quad_stay_f = box(0.09, 0.036, 0.036, at=(0.17, 0.21, 0.72))
+_quad_stay_b = box(0.09, 0.036, 0.036, at=(0.17, -0.21, 0.72))
+# Upper dial boss housing angled toward operator (-Y)
+_dial_housing = cyl(0.115, 0.08, segs=24, axis=y) | rot(25, 0, 0) | move(0.0, 0.145, 0.94)
+pedestal = _col_body | add(_hatch) | add(_quad_mount) | add(_quad_arc) | add(_quad_stay_f) | add(_quad_stay_b) | add(_dial_housing) | mat("kure_naval_grey", color=hull_grey, metallic=0.66, roughness=0.46)
+
+# Forged-iron mechanical release lever arm & side pivot shaft
+_lever_hub = cyl(0.042, 0.10, segs=16, axis=x, at=(0.205, 0.0, 0.72))
+_lever_arm = box(0.028, 0.052, 0.56) | move(0.0, 0.0, 0.26) | rot(-32, 0, 0) | move(0.255, 0.0, 0.72)
+_lever_catch = box(0.018, 0.022, 0.44) | move(0.0, -0.042, 0.22) | rot(-32, 0, 0) | move(0.255, 0.0, 0.72)
+release_lever = _lever_hub | add(_lever_arm) | add(_lever_catch) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+# Brass dial bezel, needle, release lever grip & nameplate
+_dial_bezel = torus(0.105, 0.014, segs=24, rings=10) | rot(115, 0, 0) | move(0.0, 0.185, 0.96)
+_dial_needle = box(0.012, 0.014, 0.08) | rot(25, 0, 0) | move(0.0, 0.195, 0.97)
+_lever_grip = cyl(0.026, 0.12, segs=14) | move(0.0, 0.0, 0.54) | rot(-32, 0, 0) | move(0.255, 0.0, 0.72)
+_plaque = box(0.16, 0.018, 0.065, at=(0.0, -0.148, 0.68))
+_collar_ring = cyl(0.172, 0.024, segs=28, z0=1.06)
+brass_dial = _dial_bezel | add(_dial_needle) | add(_lever_grip) | add(_plaque) | add(_collar_ring) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# Dial face disk (ivory enamel)
+_dial_plate = cyl(0.098, 0.016, segs=24, axis=y) | rot(25, 0, 0) | move(0.0, 0.18, 0.956)
+dial_enamel = _dial_plate | mat("dial_enamel", color=dial_face, metallic=0.05, roughness=0.42)
+
+# Separate animated node: top-mounted spoked naval brake handwheel rotating around Z (`yaw_pivot`)
+_wheel_shaft = cyl(0.036, 0.14, segs=18, z0=1.075)
+_wheel_hub = cyl(0.062, 0.055, segs=20, z0=1.185)
+_wheel_cap = sphere(0.042, segs=16, rings=8) | move(0.0, 0.0, 1.24)
+_wheel_rim = torus(0.20, 0.022, segs=32, rings=12) | move(0.0, 0.0, 1.215)
+_wheel_spokes = [
+    cyl(0.015, 0.19, segs=10, axis=x) | move(0.095, 0.0, 0.0) | rot(0, 0, i * 72) | move(0.0, 0.0, 1.215)
+    for i in range(5)
+]
+_spinner_stem = cyl(0.016, 0.09, segs=12, z0=1.22, at=(0.20, 0.0, 0.0))
+_spinner_knob = cyl(0.024, 0.05, segs=14, z0=1.28, at=(0.20, 0.0, 0.0))
+yaw_pivot = _wheel_shaft | add(_wheel_hub) | add(_wheel_cap) | add(_wheel_rim) | add(_wheel_spokes) | add(_spinner_stem) | add(_spinner_knob) | mat("naval_brass_wheel", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(base_flange, z=0.0), "anchor release pedestal must sit on z=0"

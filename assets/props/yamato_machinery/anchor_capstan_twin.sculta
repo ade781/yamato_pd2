@@ -1,0 +1,77 @@
+# Twin Heavy Steel Naval Anchor Capstans (Yamato PD2)
+# Grounded at z=0.0, +Y forward (chain stopper fairleads facing +Y)
+# Animation nodes: yaw_pivot_left, yaw_pivot_right
+
+kure_grey  = (0.30, 0.34, 0.37)
+armor_grey = (0.22, 0.25, 0.28)
+iron_dark  = (0.14, 0.15, 0.17)
+brass_col  = (0.76, 0.58, 0.25)
+
+def make_drum(cx) = (
+    frustum(0.57, 0.58, 0.08, segs=24, z0=0.30)
+    | add(frustum(0.58, 0.48, 0.16, segs=24, z0=0.38))
+    | add(frustum(0.48, 0.39, 0.24, segs=24, z0=0.54))
+    | add(cyl(0.39, 0.28, segs=24, z0=0.78))
+    | add(frustum(0.39, 0.45, 0.26, segs=24, z0=1.06))
+    | add(frustum(0.45, 0.57, 0.18, segs=24, z0=1.32))
+    | add(cyl(0.58, 0.12, segs=24, z0=1.50))
+    | add(frustum(0.58, 0.50, 0.04, segs=24, z0=1.62))
+    | add(cyl(0.61, 0.065, segs=24, z0=1.585))
+    | add([box(0.09, 0.11, 0.86, at=(0.43, 0.0, 0.94)) | rot(0, 0, a) for a in [0, 45, 90, 135, 180, 225, 270, 315]])
+    | add([box(0.16, 0.10, 0.09, at=(0.54, 0.0, 1.56)) | rot(0, 0, a) for a in [0, 45, 90, 135, 180, 225, 270, 315]])
+) | move(cx, 0.0, 0.0)
+
+def make_crown(cx) = (
+    cyl(0.36, 0.06, segs=20, z0=1.65)
+    | add(frustum(0.36, 0.24, 0.06, segs=20, z0=1.71))
+    | add(frustum(0.24, 0.12, 0.03, segs=20, z0=1.77))
+    | add(cyl(0.09, 0.055, segs=6, z0=1.78))
+    | add(torus(0.46, 0.025, segs=24, rings=10, at=(0.0, 0.0, 1.66)))
+) | move(cx, 0.0, 0.0)
+
+def make_gear_base(cx) = (
+    frustum(0.76, 0.74, 0.09, segs=24, z0=0.13)
+    | add(frustum(0.74, 0.64, 0.06, segs=24, z0=0.22))
+    | add(cyl(0.62, 0.05, segs=24, z0=0.28))
+    | add([box(0.11, 0.06, 0.08, at=(0.68, 0.0, 0.25)) | rot(0, 0, a * 22.5) for a in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]])
+    | add(box(0.26, 0.28, 0.18, at=(0.0, -0.78, 0.21)) | bevel(sharp, 0.012, segs=1))
+    | add([box(0.10, 0.22, 0.16, at=(sx * 0.72, 0.0, 0.20)) for sx in [-1, 1]])
+) | move(cx, 0.0, 0.0)
+
+def make_chock(cx) = (
+    box(0.10, 0.36, 0.26, at=(-0.16, 0.80, 0.26)) | bevel(sharp, 0.01, segs=1)
+    | add(box(0.10, 0.36, 0.26, at=(0.16, 0.80, 0.26)) | bevel(sharp, 0.01, segs=1))
+    | add(box(0.42, 0.12, 0.09, at=(0.0, 0.80, 0.18)))
+    | add(cyl(0.036, 0.44, segs=12, axis=x, at=(0.0, 0.82, 0.31)))
+) | move(cx, 0.0, 0.0)
+
+# Bolted deck bedplate (4.40m x 2.20m, grounded at z=0.0)
+_plate_main = box(4.40, 2.20, 0.11, at=(0.0, 0.0, 0.055)) | bevel(sharp, 0.015, segs=1)
+_plate_top  = box(4.12, 1.92, 0.04, at=(0.0, 0.0, 0.125))
+_mid_rib    = box(0.16, 1.88, 0.14, at=(0.0, 0.0, 0.20))
+_edge_l     = box(0.10, 1.88, 0.09, at=(-2.01, 0.0, 0.17))
+_edge_r     = box(0.10, 1.88, 0.09, at=( 2.01, 0.0, 0.17))
+_bolt_pos = [
+    (-2.05, -0.95), (-2.05, -0.32), (-2.05, 0.32), (-2.05, 0.95),
+    ( 2.05, -0.95), ( 2.05, -0.32), ( 2.05, 0.32), ( 2.05, 0.95),
+    (-1.15, -0.98), ( 0.00, -0.98), ( 1.15, -0.98),
+    (-1.15,  0.98), ( 0.00,  0.98), ( 1.15,  0.98),
+]
+_deck_bolts = [cyl(0.036, 0.045, segs=6, z0=0.105, at=(px, py, 0.0)) for (px, py) in _bolt_pos]
+bedplate = _plate_main | add(_plate_top) | add(_mid_rib) | add(_edge_l) | add(_edge_r) | add(_deck_bolts) | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+
+# Geared base housings & pawl teeth
+geared_bases = make_gear_base(-1.15) | add(make_gear_base(1.15)) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+
+# Forward chain stoppers / fairlead chocks
+chain_stoppers = make_chock(-1.15) | add(make_chock(1.15)) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+
+# Separate rotating animation nodes (left & right capstan drums)
+yaw_pivot_left  = make_drum(-1.15) | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.50)
+yaw_pivot_right = make_drum( 1.15) | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.50)
+
+# Brass crown caps & indicator rings
+crown_cap_left  = make_crown(-1.15) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+crown_cap_right = make_crown( 1.15) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+assert grounded(bedplate, z=0.0), "bedplate must rest at z=0.0"

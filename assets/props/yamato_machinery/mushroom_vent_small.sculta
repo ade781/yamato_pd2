@@ -1,0 +1,63 @@
+# IJN Yamato Compact Deck Mushroom Ventilator (~0.56m cap dia x 0.68m tall)
+# Grounded at z=0.0, stepped neck, louver collar, rounded cap, and top brass finial nut
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.64, roughness=0.53)
+def m_armor_grey(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.76, roughness=0.47)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.79, 0.60, 0.24), metallic=0.86, roughness=0.28)
+
+# 1. Bolted circular base flange, stepped vertical trunk & rounded cap (z=0.0)
+_base_flange = cyl(0.23, 0.038, segs=24, z0=0.0) | bevel(top_rim, 0.007, segs=1)
+_trunk = revolve([
+    (0.0, 0.032), (0.175, 0.032), (0.175, 0.12),
+    (0.155, 0.135), (0.155, 0.25),
+    (0.172, 0.262), (0.172, 0.295),
+    (0.148, 0.308), (0.148, 0.365), (0.0, 0.365)
+], segs=24)
+
+# Vertical support ribs inside louver opening
+_struts = [
+    box(0.022, 0.020, 0.13, at=(0.138, 0.0, 0.40)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+
+# Rounded domed mushroom cap with drip lip
+_cap = revolve([
+    (0.0, 0.425), (0.14, 0.425), (0.245, 0.405), (0.272, 0.382),
+    (0.285, 0.392), (0.285, 0.415), (0.268, 0.462),
+    (0.222, 0.525), (0.158, 0.576), (0.082, 0.604),
+    (0.0, 0.612)
+], segs=28)
+
+_cap_lip_ring = torus(0.274, 0.011, segs=28, rings=10) | move(0.0, 0.0, 0.404)
+
+vent_body = (
+    _base_flange | add(_trunk) | add(_struts)
+    | add(_cap) | add(_cap_lip_ring)
+    | m_kure_grey()
+)
+
+# 2. Stacked angled baffle louver rings
+_louvers = [
+    cone(0.168, 0.148, 0.022, segs=24, z0=lz)
+    for lz in [0.355, 0.386, 0.415]
+]
+louver_collar = add(_louvers) | m_armor_grey()
+
+# 3. Recessed dark mesh screen core & base flange hex bolts
+_screen = cyl(0.128, 0.12, segs=20, z0=0.335)
+_bolts = [
+    cyl(0.014, 0.020, segs=6, z0=0.034, at=(0.198 * cos(i * pi / 3), 0.198 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+screen_and_bolts = _screen | add(_bolts) | m_iron()
+
+# 4. Top brass cap nut & locking washer
+_washer = cyl(0.042, 0.016, segs=16, z0=0.604)
+_nut = cyl(0.028, 0.030, segs=6, z0=0.618)
+_finial = sphere(0.020, segs=14, rings=10) | move(0.0, 0.0, 0.654)
+top_brass = _washer | add(_nut) | add(_finial) | m_brass()
+
+assert grounded(vent_body, z=0.0), "mushroom_vent_small must sit on z=0"

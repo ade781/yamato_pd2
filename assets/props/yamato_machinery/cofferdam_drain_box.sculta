@@ -1,0 +1,86 @@
+# Heavy Cast Naval Deck Cofferdam Drain Grating Box (Yamato PD2)
+# Grounded at z=0.0, +Y forward
+
+kure_grey   = (0.31, 0.35, 0.38)
+dark_iron   = (0.13, 0.15, 0.17)
+sump_black  = (0.05, 0.06, 0.07)
+naval_brass = (0.76, 0.58, 0.24)
+
+# Wide bolted deck flange rim grounded at z=0.0
+_flange = box(1.12, 0.84, 0.032, at=(0.0, 0.0, 0.016)) | bevel(sharp, 0.005, segs=1)
+_fbolt_pts = [
+    (-0.50, -0.36), (-0.17, -0.36), (0.17, -0.36), (0.50, -0.36),
+    (-0.50,  0.36), (-0.17,  0.36), (0.17,  0.36), (0.50,  0.36),
+    (-0.50,  0.0),  ( 0.50,  0.0)
+]
+_fbolts = [
+    cyl(0.017, 0.022, segs=6, z0=0.028, at=(bx, by, 0.0)) for (bx, by) in _fbolt_pts
+]
+# Heavy cast sump housing body
+_body = box(0.96, 0.68, 0.20, at=(0.0, 0.0, 0.125)) | bevel(sharp, 0.010, segs=1)
+# Corner gusset ribs
+_gussets = [
+    box(0.055, 0.055, 0.18, at=(sx * 0.455, sy * 0.315, 0.115))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Top recessed grating frame walls (4 outer bars)
+_frame_f = box(0.96, 0.072, 0.052, at=(0.0, 0.304, 0.242)) | bevel(sharp, 0.006, segs=1)
+_frame_b = box(0.96, 0.072, 0.052, at=(0.0, -0.304, 0.242)) | bevel(sharp, 0.006, segs=1)
+_frame_l = box(0.072, 0.54, 0.052, at=(-0.444, 0.0, 0.242)) | bevel(sharp, 0.006, segs=1)
+_frame_r = box(0.072, 0.54, 0.052, at=(0.444, 0.0, 0.242)) | bevel(sharp, 0.006, segs=1)
+
+# Twin side pipe outlets (-X and +X) with bolted flange collars (axis=x centered)
+_deg = 3.14159265 / 180.0
+_pipe_l = cyl(0.074, 0.20, segs=20, axis=x) | move(-0.53, 0.0, 0.115)
+_pipe_r = cyl(0.074, 0.20, segs=20, axis=x) | move(0.53, 0.0, 0.115)
+_pcol_l = cyl(0.112, 0.028, segs=20, axis=x) | move(-0.625, 0.0, 0.115)
+_pcol_r = cyl(0.112, 0.028, segs=20, axis=x) | move(0.625, 0.0, 0.115)
+_pbolts_l = [
+    cyl(0.011, 0.020, segs=6, axis=x) | move(-0.642, 0.092 * cos(a * _deg), 0.115 + 0.092 * sin(a * _deg))
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_pbolts_r = [
+    cyl(0.011, 0.020, segs=6, axis=x) | move(0.642, 0.092 * cos(a * _deg), 0.115 + 0.092 * sin(a * _deg))
+    for a in [0, 60, 120, 180, 240, 300]
+]
+
+drain_box_body = (
+    _flange
+    | add(_fbolts)
+    | add(_body)
+    | add(_gussets)
+    | add(_frame_f) | add(_frame_b) | add(_frame_l) | add(_frame_r)
+    | add(_pipe_l) | add(_pipe_r)
+    | add(_pcol_l) | add(_pcol_r)
+    | add(_pbolts_l) | add(_pbolts_r)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.56)
+)
+
+# Dark interior sump backing plate just beneath the grating bars
+sump_dark = (
+    box(0.816, 0.536, 0.016, at=(0.0, 0.0, 0.222))
+    | mat("sump_shadow", color=sump_black, metallic=0.25, roughness=0.88)
+)
+
+# Slotted forged iron drain grating (9 transverse bars + 2 longitudinal cross-bars)
+_grate_y = [
+    box(0.028, 0.545, 0.026, at=(gx, 0.0, 0.246))
+    for gx in [-0.36, -0.27, -0.18, -0.09, 0.0, 0.09, 0.18, 0.27, 0.36]
+]
+_grate_x = [
+    box(0.82, 0.026, 0.024, at=(0.0, gy, 0.240))
+    for gy in [-0.105, 0.105]
+]
+drain_grate = (
+    _grate_y
+    | add(_grate_x)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.46)
+)
+
+# Brass drain cleanout plug cap on forward (+Y) wall
+cleanout_brass = (
+    cyl(0.036, 0.026, segs=6, axis=y) | move(0.0, 0.335, 0.105)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)
+)
+
+assert grounded(drain_box_body, z=0.0), "drain_box_body must sit on z=0.0"

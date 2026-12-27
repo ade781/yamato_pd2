@@ -1,0 +1,70 @@
+# IJN Yamato Cruciform Mooring Cleat (~1.38m x 0.58m x 0.44m)
+# Heavy cast naval deck cleat on bolted rectangular steel base plate
+# Grounded at z=0.0, longitudinal horns along Y
+
+kure_grey  = (0.29, 0.33, 0.36)
+armor_grey = (0.23, 0.26, 0.29)
+dark_iron  = (0.14, 0.15, 0.17)
+brass_col  = (0.74, 0.56, 0.24)
+
+# Heavy rectangular bolted base plate (grounded at z=0.0)
+_base_plate = box(0.56, 1.36, 0.056, at=(0.0, 0.0, 0.028)) | bevel(sharp, 0.012, segs=2)
+_base_step = box(0.44, 1.12, 0.032, at=(0.0, 0.0, 0.064)) | bevel(top_rim, 0.010, segs=2)
+_bolt_xy = [
+    (sx * 0.215, sy * 0.52) for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    (sx * 0.215, sy * 0.18) for sx in [-1, 1] for sy in [-1, 1]
+]
+_washers = [cyl(0.034, 0.012, segs=16, z0=0.052, at=(bx, by, 0.0)) for (bx, by) in _bolt_xy]
+_bolts = [cyl(0.022, 0.032, segs=6, z0=0.060, at=(bx, by, 0.0)) for (bx, by) in _bolt_xy]
+_end_lugs = [
+    box(0.24, 0.06, 0.042, at=(0.0, sy * 0.68, 0.021)) | bevel(top_rim, 0.008, segs=1)
+    for sy in [-1, 1]
+]
+base_plate = _base_plate | add(_base_step) | add(_end_lugs) | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.56)
+
+# Cast deck anchor bolts & washers
+bolts_iron = union(_washers) | add(_bolts) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.44)
+
+# Twin tapered cast riser legs supporting the cruciform head
+_leg_f = hull([
+    box(0.26, 0.30, 0.04, at=(0.0, 0.24, 0.075)),
+    box(0.18, 0.21, 0.04, at=(0.0, 0.19, 0.275))
+])
+_leg_a = hull([
+    box(0.26, 0.30, 0.04, at=(0.0, -0.24, 0.075)),
+    box(0.18, 0.21, 0.04, at=(0.0, -0.19, 0.275))
+])
+# Central web stiffening saddle between the legs
+_mid_web = box(0.11, 0.38, 0.17, at=(0.0, 0.0, 0.155)) | bevel(sharp, 0.010, segs=1)
+_side_ribs = [
+    box(0.042, 0.22, 0.12, at=(sx * 0.115, sy * 0.22, 0.125)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Longitudinal main horned cleat body along Y (swept upward smoothly toward tips)
+_horn_core = box(0.19, 0.90, 0.125, at=(0.0, 0.0, 0.318)) | bevel(sharp, 0.026, segs=2)
+_horn_f = cyl(0.068, 0.30, segs=20, axis=y) | rot(14, 0, 0) | move(0.0, 0.49, 0.350)
+_horn_a = cyl(0.068, 0.30, segs=20, axis=y) | rot(-14, 0, 0) | move(0.0, -0.49, 0.350)
+_tip_f = sphere(0.068, segs=20) | move(0.0, 0.635, 0.386)
+_tip_a = sphere(0.068, segs=20) | move(0.0, -0.635, 0.386)
+# Top flat cast saddle cap
+_top_cap = box(0.16, 0.68, 0.036, at=(0.0, 0.0, 0.386)) | bevel(top_rim, 0.012, segs=2)
+
+# Transverse cruciform cross-horns along X
+_cross_bar = cyl(0.056, 0.66, segs=20, axis=x, at=(0.0, 0.0, 0.316))
+_cross_cap_l = sphere(0.056, segs=18) | move(-0.33, 0.0, 0.316)
+_cross_cap_r = sphere(0.056, segs=18) | move(0.33, 0.0, 0.316)
+_cross_collar_l = cyl(0.072, 0.048, segs=20, axis=x, at=(-0.145, 0.0, 0.316))
+_cross_collar_r = cyl(0.072, 0.048, segs=20, axis=x, at=(0.145, 0.0, 0.316))
+
+cleat_body = _leg_f | add(_leg_a) | add(_mid_web) | add(_side_ribs) | add(_horn_core) | add(_horn_f) | add(_horn_a) | add(_tip_f) | add(_tip_a) | add(_top_cap) | add(_cross_bar) | add(_cross_cap_l) | add(_cross_cap_r) | add(_cross_collar_l) | add(_cross_collar_r) | mat("armor_belt_grey", color=armor_grey, metallic=0.66, roughness=0.48)
+
+# Burnished iron rope-chafe collar bands around the horn necks
+_chafe_f = cyl(0.074, 0.042, segs=20, axis=y, at=(0.0, 0.38, 0.326))
+_chafe_a = cyl(0.074, 0.042, segs=20, axis=y, at=(0.0, -0.38, 0.326))
+chafe_bands = _chafe_f | add(_chafe_a) | mat("forged_anchor_iron", color=dark_iron, metallic=0.80, roughness=0.38)
+
+# Small naval brass foundry plate on starboard base edge
+brass_plaque = box(0.014, 0.18, 0.042, at=(0.245, 0.0, 0.042)) | bevel(sharp, 0.003, segs=1) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+assert grounded(base_plate, z=0.0), "mooring cleat base must sit cleanly on z=0"

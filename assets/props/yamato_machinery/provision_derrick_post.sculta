@@ -1,0 +1,99 @@
+# Tall Steel Cargo / Provision Kingpost Derrick
+# Dimensions: ~1.85m base x ~4.95m forward reach x ~7.60m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: crane_boom, winch_drum
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_cable(g)  = g | mat("steel_wire_rope",    color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+
+# 1. Grounded octagonal steel base flange & bolted winch deck pad (z = 0.0 -> 0.14)
+_base_plate = cyl(0.86, 0.12, segs=8, z0=0.0) | bevel(top_rim, 0.015, segs=1)
+_winch_pad = box(1.42, 1.05, 0.10, at=(1.04, -0.10, 0.05)) | bevel(top_rim, 0.012, segs=1)
+_base_gussets = [
+    box(0.065, 0.44, 0.92) | move(0.0, 0.44, 0.56) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+_anchor_bolts = [
+    cyl(0.032, 0.045, segs=6, z0=0.105) | move(0.0, 0.72, 0.0) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+# Tall tapered kingpost mast rising to z = 7.45m
+_mast_base = cone(0.36, 0.31, 3.40, segs=22, z0=0.12)
+_mast_mid = cone(0.31, 0.23, 3.60, segs=22, z0=3.52)
+_mast_collar_low = cyl(0.355, 0.22, segs=22, z0=1.55)
+_mast_collar_mid = cyl(0.285, 0.18, segs=22, z0=4.60)
+_mast_crosstree = box(1.10, 0.34, 0.22, at=(0.0, 0.0, 6.86)) | bevel(sharp, 0.02, segs=1)
+_mast_cap = cone(0.26, 0.08, 0.26, segs=18, z0=7.12)
+_mast_beacon = cyl(0.065, 0.22, segs=12, z0=7.38)
+# Climbing ladder rungs on aft side (-Y)
+_ladder_rails = [
+    cyl(0.016, 6.20, segs=8, z0=0.45, at=(sx * 0.18, -0.38, 0.0))
+    for sx in [-1, 1]
+]
+_ladder_rungs = [
+    cyl(0.013, 0.36, segs=8, axis=x, at=(0.0, -0.38, 0.65 + i * 0.40))
+    for i in range(15)
+]
+_ladder_ties = [
+    box(0.028, 0.22, 0.035, at=(sx * 0.18, -0.28, tz))
+    for sx in [-1, 1] for tz in [1.45, 3.10, 4.75, 6.40]
+]
+# Side winch frame cheek plates anchored to _winch_pad
+_w_cheek_l = box(0.09, 0.68, 0.50, at=(0.62, -0.10, 0.34)) | bevel(top_rim, 0.015, segs=1)
+_w_cheek_r = box(0.09, 0.68, 0.50, at=(1.28, -0.10, 0.34)) | bevel(top_rim, 0.015, segs=1)
+_w_motor = cyl(0.19, 0.30, segs=18, axis=x, at=(1.46, -0.10, 0.46))
+
+kingpost_mast = (
+    _base_plate | add(_winch_pad) | add(_base_gussets)
+    | add(_mast_base) | add(_mast_mid)
+    | add(_mast_collar_low) | add(_mast_collar_mid)
+    | add(_mast_crosstree) | add(_mast_cap)
+    | add(_ladder_rails) | add(_ladder_rungs) | add(_ladder_ties)
+    | add(_w_cheek_l) | add(_w_cheek_r) | add(_w_motor)
+    | m_grey()
+)
+_iron_details = add(_anchor_bolts) | add(_mast_beacon) | m_iron()
+_beacon_ring = cyl(0.085, 0.06, segs=14, z0=7.36) | m_brass()
+
+# 2. Separate animation node: winch_drum (deck-side cable drum wrapped in steel wire)
+_drum_core = cyl(0.185, 0.54, segs=22, axis=x, at=(0.95, -0.10, 0.52))
+_drum_fl_l = cyl(0.305, 0.038, segs=24, axis=x, at=(0.69, -0.10, 0.52))
+_drum_fl_r = cyl(0.305, 0.038, segs=24, axis=x, at=(1.21, -0.10, 0.52))
+_drum_coils = [
+    torus(0.205, 0.019, segs=22, rings=9) | rot(0, 90, 0) | move(0.73 + i * 0.038, -0.10, 0.52)
+    for i in range(12)
+]
+_drum_axle = cyl(0.048, 0.86, segs=14, axis=x, at=(0.95, -0.10, 0.52))
+winch_drum = (
+    (_drum_core | add(_drum_fl_l) | add(_drum_fl_r) | m_armor())
+    | add((add(_drum_coils) | add(_drum_axle) | m_cable()))
+)
+
+# 3. Separate animation node: crane_boom (gooseneck swivel + tall cargo boom + topping stay + hook)
+_gn_bracket = box(0.28, 0.38, 0.34, at=(0.0, 0.36, 1.66)) | bevel(sharp, 0.018, segs=1)
+_gn_pin = cyl(0.065, 0.38, segs=14, z0=1.48, at=(0.0, 0.42, 0.0))
+_boom_main = tube([(0.0, 0.42, 1.66), (0.0, 4.45, 6.20)], r=0.145, segs=16)
+_boom_tip_collar = cyl(0.175, 0.24, segs=18, axis=x, at=(0.0, 4.48, 6.22))
+_boom_band_1 = tube([(0.0, 1.70, 3.10), (0.0, 1.82, 3.24)], r=0.172, segs=16)
+_boom_band_2 = tube([(0.0, 3.10, 4.68), (0.0, 3.22, 4.82)], r=0.168, segs=16)
+_tip_sheave = cyl(0.20, 0.09, segs=20, axis=x, at=(0.0, 4.62, 6.18))
+_topping_l = tube([(-0.46, 0.08, 6.92), (-0.12, 4.46, 6.32)], r=0.022, segs=8)
+_topping_r = tube([(0.46, 0.08, 6.92), (0.12, 4.46, 6.32)], r=0.022, segs=8)
+_cargo_wire = tube([(0.0, 4.68, 6.14), (0.0, 4.68, 2.85)], r=0.018, segs=8)
+_cargo_block = box(0.26, 0.20, 0.36, at=(0.0, 4.68, 2.70)) | bevel(sharp, 0.02, segs=1)
+_cargo_hook = tube([
+    (0.0, 4.68, 2.52), (0.0, 4.68, 2.28), (0.0, 4.86, 2.18),
+    (0.0, 4.98, 2.28), (0.0, 4.96, 2.40)
+], r=0.034, segs=10)
+
+crane_boom = (
+    (_gn_bracket | add(_boom_main) | add(_boom_tip_collar) | add(_boom_band_1) | add(_boom_band_2) | m_armor())
+    | add((_gn_pin | add(_tip_sheave) | add(_topping_l) | add(_topping_r) | add(_cargo_wire) | add(_cargo_block) | add(_cargo_hook) | m_iron()))
+)
+
+assert grounded(kingpost_mast, z=0.0), "provision derrick post must sit at z=0.0"

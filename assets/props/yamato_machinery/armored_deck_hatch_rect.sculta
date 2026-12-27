@@ -1,0 +1,112 @@
+# Rectangular Armored Steel Deck Hatch (Yamato PD2)
+# Grounded at z=0.0, +Y forward. Separate node: hatch_lid
+
+kure_grey   = (0.31, 0.35, 0.38)
+armor_grey  = (0.26, 0.29, 0.32)
+dark_iron   = (0.14, 0.16, 0.18)
+naval_brass = (0.76, 0.58, 0.24)
+
+# Bolted base flange plate grounded at z=0.0
+_base = box(1.36, 1.06, 0.032, at=(0.0, 0.0, 0.016)) | bevel(sharp, 0.005, segs=1)
+_bolt_pts = [
+    (-0.62, -0.47), (-0.21, -0.47), (0.21, -0.47), (0.62, -0.47),
+    (-0.62,  0.47), (-0.21,  0.47), (0.21,  0.47), (0.62,  0.47),
+    (-0.62,  0.0),  ( 0.62,  0.0)
+]
+_base_bolts = [
+    cyl(0.017, 0.022, segs=6, z0=0.028, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts
+]
+# Raised armored rectangular coaming & upper rim collar
+_coaming = box(1.18, 0.88, 0.26, at=(0.0, 0.0, 0.155)) | bevel(sharp, 0.012, segs=1)
+_collar = box(1.24, 0.94, 0.048, at=(0.0, 0.0, 0.268)) | bevel(sharp, 0.008, segs=1)
+# Vertical stiffening ribs on coaming sides
+_ribs_front = [box(0.038, 0.045, 0.22, at=(rx, 0.455, 0.145)) for rx in [-0.36, 0.0, 0.36]]
+_ribs_back  = [box(0.038, 0.045, 0.22, at=(rx, -0.455, 0.145)) for rx in [-0.36, 0.0, 0.36]]
+_ribs_side  = [
+    box(0.045, 0.038, 0.22, at=(sx * 0.605, ry, 0.145))
+    for sx in [-1, 1] for ry in [-0.20, 0.20]
+]
+# Fixed rear barrel hinge brackets along -Y edge
+_hinge_mounts = [
+    box(0.095, 0.10, 0.095, at=(hx, -0.485, 0.255)) | bevel(sharp, 0.006, segs=1)
+    for hx in [-0.38, 0.0, 0.38]
+]
+
+hatch_coaming = (
+    _base
+    | add(_base_bolts)
+    | add(_coaming)
+    | add(_collar)
+    | add(_ribs_front)
+    | add(_ribs_back)
+    | add(_ribs_side)
+    | add(_hinge_mounts)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.55)
+)
+
+# Dark gasket strip & rear barrel hinge pin
+_gasket_f = box(1.21, 0.024, 0.014, at=(0.0, 0.452, 0.292))
+_gasket_b = box(1.21, 0.024, 0.014, at=(0.0, -0.452, 0.292))
+_gasket_l = box(0.024, 0.88, 0.014, at=(-0.594, 0.0, 0.292))
+_gasket_r = box(0.024, 0.88, 0.014, at=(0.594, 0.0, 0.292))
+_hinge_pin = cyl(0.020, 0.96, segs=12, axis=x) | move(0.0, -0.515, 0.302)
+hatch_iron_trim = (
+    _gasket_f | add(_gasket_b) | add(_gasket_l) | add(_gasket_r) | add(_hinge_pin)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.48)
+)
+
+# Separate animation node: hatch_lid (beveled lid + stiffener panel + straps + dog latches)
+_lid_slab = box(1.23, 0.93, 0.064, at=(0.0, 0.0, 0.326)) | bevel(sharp, 0.012, segs=1)
+_lid_panel = box(1.02, 0.72, 0.026, at=(0.0, 0.0, 0.362)) | bevel(sharp, 0.008, segs=1)
+_lid_cross_x = box(0.96, 0.045, 0.022, at=(0.0, 0.0, 0.376))
+_lid_cross_y = box(0.045, 0.66, 0.022, at=(0.0, 0.0, 0.376))
+_lid_straps = [
+    box(0.072, 0.24, 0.036, at=(hx, -0.40, 0.340)) | bevel(sharp, 0.004, segs=1)
+    for hx in [-0.38, 0.0, 0.38]
+]
+_lid_knuckles = [
+    cyl(0.030, 0.072, segs=14, axis=x) | move(hx, -0.515, 0.302)
+    for hx in [-0.38, 0.0, 0.38]
+]
+# 6 dog latch brackets (2 front +Y, 2 left -X, 2 right +X)
+_dogs_f = [box(0.042, 0.11, 0.032, at=(dx, 0.455, 0.352)) for dx in [-0.32, 0.32]]
+_dogs_s = [
+    box(0.11, 0.042, 0.032, at=(sx * 0.605, dy, 0.352))
+    for sx in [-1, 1] for dy in [-0.20, 0.20]
+]
+_dog_pins_f = [cyl(0.014, 0.045, segs=8, z0=0.335, at=(dx, 0.485, 0.0)) for dx in [-0.32, 0.32]]
+_dog_pins_s = [
+    cyl(0.014, 0.045, segs=8, z0=0.335, at=(sx * 0.635, dy, 0.0))
+    for sx in [-1, 1] for dy in [-0.20, 0.20]
+]
+
+hatch_lid = (
+    _lid_slab
+    | add(_lid_panel)
+    | add(_lid_cross_x)
+    | add(_lid_cross_y)
+    | add(_lid_straps)
+    | add(_lid_knuckles)
+    | add(_dogs_f)
+    | add(_dogs_s)
+    | add(_dog_pins_f)
+    | add(_dog_pins_s)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.50)
+)
+
+# Twin brass grab handles near forward edge (+Y)
+_grab_l = tube([
+    (-0.32, 0.30, 0.362), (-0.32, 0.30, 0.422), (-0.16, 0.30, 0.422), (-0.16, 0.30, 0.362)
+], r=0.013, segs=10)
+_grab_r = tube([
+    (0.16, 0.30, 0.362), (0.16, 0.30, 0.422), (0.32, 0.30, 0.422), (0.32, 0.30, 0.362)
+], r=0.013, segs=10)
+_dog_handles = [
+    box(0.095, 0.022, 0.022, at=(dx, 0.495, 0.376)) for dx in [-0.32, 0.32]
+]
+hatch_brass = (
+    _grab_l | add(_grab_r) | add(_dog_handles)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.32)
+)
+
+assert grounded(hatch_coaming, z=0.0), "hatch_coaming must sit on z=0.0"

@@ -1,0 +1,56 @@
+# Lighter Stern Stockless Anchor (Yamato PD2)
+# Grounded flat at z=0.0, shank pointing +Y
+
+iron_dark = (0.15, 0.16, 0.18)
+brass_col = (0.76, 0.58, 0.25)
+
+def chamf_rect(hw, hh) = [(-hw * 0.72, -hh), (hw * 0.72, -hh), (hw, -hh * 0.72), (hw, hh * 0.72), (hw * 0.72, hh), (-hw * 0.72, hh), (-hw, hh * 0.72), (-hw, -hh * 0.72)]
+
+# Main crown block resting flat on z=0.0 (height 0.30, centered at z=0.15)
+_crown = box(1.18, 0.36, 0.30, at=(0.0, -0.82, 0.15)) | bevel(sharp, 0.03, segs=2)
+_trip_l = box(0.28, 0.20, 0.28, at=(-0.44, -1.04, 0.14)) | bevel(sharp, 0.02, segs=1)
+_trip_r = box(0.28, 0.20, 0.28, at=( 0.44, -1.04, 0.14)) | bevel(sharp, 0.02, segs=1)
+
+# Twin angled fluke palms extending forward (+Y), resting cleanly at z=0.0
+_fluke_poly = [
+    (-0.17, -0.05), (0.17, -0.05), (0.16, 0.58), (0.04, 1.05), (-0.04, 1.05), (-0.16, 0.58)
+]
+_fluke_l = extrude2d(_fluke_poly, 0.0, 0.14) | move(-0.46, -0.72, 0.0)
+_fluke_r = extrude2d(_fluke_poly, 0.0, 0.14) | move( 0.46, -0.72, 0.0)
+_rib_l = box(0.08, 0.86, 0.20, at=(-0.46, -0.26, 0.10)) | bevel(sharp, 0.012, segs=1)
+_rib_r = box(0.08, 0.86, 0.20, at=( 0.46, -0.26, 0.10)) | bevel(sharp, 0.012, segs=1)
+stern_flukes = _crown | add(_trip_l) | add(_trip_r) | add(_fluke_l) | add(_fluke_r) | add(_rib_l) | add(_rib_r) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.46)
+
+# Tapered shank extending along +Y
+_shank = loft([
+    (-0.78, chamf_rect(0.16, 0.13)),
+    (-0.15, chamf_rect(0.14, 0.12)),
+    ( 0.48, chamf_rect(0.12, 0.11)),
+    ( 1.05, chamf_rect(0.11, 0.10)),
+]) | rot(-90, 0, 0) | move(0.0, 0.0, 0.15)
+_collar = box(0.34, 0.16, 0.28, at=(0.0, -0.60, 0.14)) | bevel(sharp, 0.02, segs=1)
+_head_boss = cyl(0.14, 0.16, segs=14, axis=x, at=(0.0, 1.05, 0.15))
+_support_pad = box(0.24, 0.22, 0.04, at=(0.0, 0.90, 0.02))
+stern_shank = _shank | add(_collar) | add(_head_boss) | add(_support_pad) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.46)
+
+# Hinge pin with brass end caps
+_pin = cyl(0.06, 1.34, segs=14, axis=x, at=(0.0, -0.82, 0.15))
+_cap_l = cyl(0.09, 0.05, segs=10, axis=x, at=(-0.67, -0.82, 0.15))
+_cap_r = cyl(0.09, 0.05, segs=10, axis=x, at=( 0.67, -0.82, 0.15))
+stern_pin = _pin | add(_cap_l) | add(_cap_r) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Forged swivel shackle and ring at +Y end
+_shackle = tube([
+    (-0.12, 1.05, 0.15),
+    (-0.16, 1.22, 0.15),
+    (-0.10, 1.38, 0.15),
+    ( 0.00, 1.43, 0.15),
+    ( 0.10, 1.38, 0.15),
+    ( 0.16, 1.22, 0.15),
+    ( 0.12, 1.05, 0.15),
+], r=0.038, segs=10)
+_spin = cyl(0.04, 0.34, segs=10, axis=x, at=(0.0, 1.05, 0.15))
+_ring = torus(0.115, 0.032, segs=20, rings=10) | rot(0, 90, 0) | move(0.0, 1.50, 0.15)
+stern_shackle = _shackle | add(_spin) | add(_ring) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.46)
+
+assert grounded(stern_flukes, z=0.0), "stern anchor flukes must rest at z=0.0"

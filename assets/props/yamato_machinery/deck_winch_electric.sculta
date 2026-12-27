@@ -1,0 +1,103 @@
+# IJN Yamato Electric Naval Deck Cable Winch
+# Dimensions: ~2.35m wide (X) x ~1.55m long (Y) x ~1.35m tall (Z)
+# Z-up, +Y forward (cable payout direction), grounded cleanly at z = 0.0
+# Animated node: winch_drum (cable drum + wrapped steel wire coils)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_cable(g)  = g | mat("steel_wire_rope",    color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+
+# 1. Grounded heavy bolted steel bedplate & anchor bolts (z = 0.0 -> 0.14)
+_bed_main = box(2.18, 1.38, 0.12, at=(0.0, 0.0, 0.06)) | bevel(top_rim, 0.015, segs=1)
+_bed_skids = [
+    box(2.26, 0.22, 0.10, at=(0.0, sy * 0.62, 0.05)) | bevel(top_rim, 0.012, segs=1)
+    for sy in [-1, 1]
+]
+_anchor_bolts = [
+    cyl(0.028, 0.042, segs=6, z0=0.095, at=(bx, sy * 0.62, 0.0))
+    for bx in [-0.98, -0.49, 0.0, 0.49, 0.98] for sy in [-1, 1]
+]
+# A-frame bearing cheek pedestals flanking the central drum
+_cheek_l = box(0.11, 0.88, 0.56, at=(-0.44, 0.08, 0.40)) | bevel(top_rim, 0.02, segs=1)
+_cheek_r = box(0.11, 0.88, 0.56, at=(0.44, 0.08, 0.40)) | bevel(top_rim, 0.02, segs=1)
+_cheek_cap_l = cyl(0.135, 0.13, segs=18, axis=x, at=(-0.44, 0.08, 0.68))
+_cheek_cap_r = cyl(0.135, 0.13, segs=18, axis=x, at=(0.44, 0.08, 0.68))
+# Gusset ribs bracing the cheek pedestals
+_gussets = [
+    box(0.06, 0.26, 0.34, at=(sx * 0.52, sy * 0.30, 0.27))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Enclosed gear reducer housing on right side (+X)
+_gear_box = box(0.28, 0.72, 0.68, at=(0.64, 0.04, 0.46)) | bevel(sharp, 0.025, segs=1)
+_gear_cover = cyl(0.24, 0.06, segs=20, axis=x, at=(0.80, 0.08, 0.64))
+_gear_lower = cyl(0.17, 0.06, segs=18, axis=x, at=(0.80, -0.14, 0.36))
+# Electric motor pedestal & finned cylindrical housing on left side (-X)
+_motor_ped = box(0.56, 0.58, 0.22, at=(-0.78, 0.08, 0.22)) | bevel(sharp, 0.015, segs=1)
+_motor_body = cyl(0.275, 0.56, segs=24, axis=x, at=(-0.78, 0.08, 0.60))
+_motor_end_l = cyl(0.245, 0.08, segs=22, axis=x, at=(-1.09, 0.08, 0.60))
+_motor_end_r = cyl(0.245, 0.07, segs=22, axis=x, at=(-0.47, 0.08, 0.60))
+_motor_jbox = box(0.20, 0.22, 0.16, at=(-0.78, 0.08, 0.91)) | bevel(sharp, 0.015, segs=1)
+# Radial cooling fins along the electric motor body
+_motor_fins = [
+    cyl(0.305, 0.018, segs=24, axis=x, at=(-1.00 + i * 0.049, 0.08, 0.60))
+    for i in range(10)
+]
+# Operator starter/control pedestal on front-right corner
+_ctrl_post = box(0.16, 0.16, 0.78, at=(0.82, 0.42, 0.51))
+_ctrl_box = box(0.34, 0.24, 0.32, at=(0.82, 0.42, 1.00)) | bevel(sharp, 0.018, segs=1)
+# Outer warping gypsy head drum on right stub shaft
+_gypsy_shaft = cyl(0.065, 0.26, segs=16, axis=x, at=(0.94, 0.08, 0.68))
+_gypsy_head = cyl(0.155, 0.20, segs=20, axis=x, at=(1.03, 0.08, 0.68))
+_gypsy_flange = cyl(0.195, 0.032, segs=20, axis=x, at=(1.13, 0.08, 0.68))
+
+winch_frame = (
+    _bed_main | add(_bed_skids) | add(_cheek_l) | add(_cheek_r)
+    | add(_cheek_cap_l) | add(_cheek_cap_r) | add(_gussets)
+    | add(_gear_box) | add(_gear_cover) | add(_gear_lower)
+    | add(_motor_ped) | add(_motor_body) | add(_motor_end_l) | add(_motor_end_r)
+    | add(_motor_jbox) | add(_motor_fins)
+    | add(_ctrl_post) | add(_ctrl_box)
+    | m_grey()
+)
+
+# 2. Dark forged iron hardware: anchor bolts, brake band, lever arm, ratchet, gypsy drum
+_brake_band = cyl(0.285, 0.085, segs=24, axis=x, at=(0.35, 0.08, 0.68))
+_brake_ratchet = box(0.04, 0.34, 0.18, at=(0.35, -0.34, 0.21))
+_brake_arm = tube([(0.35, -0.22, 0.56), (0.35, -0.52, 0.92), (0.35, -0.58, 1.18)], r=0.022, segs=10)
+_shaft_axle = cyl(0.058, 1.56, segs=16, axis=x, at=(0.06, 0.08, 0.68))
+_cross_bar = cyl(0.028, 0.88, segs=12, axis=x, at=(0.0, 0.44, 0.40))
+_front_fairlead = box(0.84, 0.06, 0.08, at=(0.0, 0.64, 0.16))
+hardware_iron = (
+    add(_anchor_bolts) | add(_brake_band) | add(_brake_ratchet)
+    | add(_brake_arm) | add(_shaft_axle) | add(_cross_bar)
+    | add(_front_fairlead) | add(_gypsy_shaft) | add(_gypsy_head) | add(_gypsy_flange)
+    | m_iron()
+)
+
+# 3. Brass accents: brake grip handle, motor nameplate, control levers & gauge bezel
+_brake_grip = cyl(0.032, 0.12, segs=12, axis=y, at=(0.35, -0.58, 1.18))
+_nameplate = box(0.16, 0.02, 0.09, at=(-0.78, 0.36, 0.60))
+_ctrl_lever_l = tube([(0.75, 0.42, 1.16), (0.75, 0.52, 1.32)], r=0.014, segs=8)
+_ctrl_lever_r = tube([(0.89, 0.42, 1.16), (0.89, 0.34, 1.32)], r=0.014, segs=8)
+_ctrl_gauge = cyl(0.055, 0.028, segs=16, axis=y, at=(0.82, 0.55, 1.04))
+brass_trim = _brake_grip | add(_nameplate) | add(_ctrl_lever_l) | add(_ctrl_lever_r) | add(_ctrl_gauge) | m_brass()
+
+# 4. Separate animation node: winch_drum (flanged drum spool + wrapped steel cable coils)
+_drum_core = cyl(0.215, 0.64, segs=24, axis=x, at=(-0.02, 0.08, 0.68))
+_drum_flange_l = cyl(0.375, 0.045, segs=28, axis=x, at=(-0.34, 0.08, 0.68))
+_drum_flange_r = cyl(0.375, 0.045, segs=28, axis=x, at=(0.30, 0.08, 0.68))
+_cable_coils = [
+    torus(0.238, 0.021, segs=24, rings=10) | rot(0, 90, 0) | move(-0.29 + i * 0.041, 0.08, 0.68)
+    for i in range(14)
+]
+_cable_lead = tube([(-0.08, 0.315, 0.68), (-0.08, 0.64, 0.44), (-0.08, 0.64, 0.18)], r=0.018, segs=8)
+winch_drum = (
+    (_drum_core | add(_drum_flange_l) | add(_drum_flange_r) | m_armor())
+    | add((add(_cable_coils) | add(_cable_lead) | m_cable()))
+)
+
+assert grounded(winch_frame, z=0.0), "electric deck winch must sit at z=0.0"

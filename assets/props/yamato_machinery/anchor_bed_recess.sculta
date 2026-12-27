@@ -1,0 +1,87 @@
+# IJN Yamato Sloped Steel Billboard Anchor Bed Cradle Recess (~2.44m W x 1.84m L x 0.80m H)
+# Grounded at z=0.0, sloped downward toward +Y (outboard/forward)
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.23, 0.27, 0.30)
+teak_col    = (0.48, 0.35, 0.21)
+dark_iron   = (0.12, 0.14, 0.16)
+brass_col   = (0.76, 0.58, 0.25)
+
+# Main sloped steel wedge deck (X in [-1.20, 1.20], Y in [-0.90, 0.90], Z 0.0..0.72 at -Y -> 0.0..0.14 at +Y)
+# Slope angle: atan((0.68 - 0.12) / 1.80) = 17.28 deg
+_wedge = extrude2d([
+    (0.0, -0.90), (0.68, -0.90), (0.12, 0.90), (0.0, 0.90)
+], -1.20, 1.20) | rot(0, -90, 0)
+
+# Raised armored coaming walls forming the recessed anchor pocket on left/right/rear
+_wall_l = extrude2d([
+    (0.0, -0.92), (0.80, -0.92), (0.26, 0.92), (0.0, 0.92)
+], -1.22, -1.04) | rot(0, -90, 0)
+_wall_r = extrude2d([
+    (0.0, -0.92), (0.80, -0.92), (0.26, 0.92), (0.0, 0.92)
+], 1.04, 1.22) | rot(0, -90, 0)
+_wall_back = box(2.44, 0.16, 0.80, at=(0.0, -0.84, 0.40)) | bevel(top_rim, 0.015, segs=1)
+_lip_front = box(2.44, 0.14, 0.19, at=(0.0, 0.85, 0.095)) | bevel(top_rim, 0.012, segs=1)
+
+# Exterior stiffening ribs along side walls
+_side_ribs = [
+    box(0.06, 0.08, h, at=(sx * 1.24, ry, h * 0.5))
+    for sx in [-1, 1]
+    for (ry, h) in [(-0.56, 0.60), (-0.12, 0.46), (0.32, 0.32), (0.70, 0.20)]
+]
+
+# Rear bulkhead flange gussets
+_rear_ribs = [
+    box(0.06, 0.10, 0.72, at=(rx, -0.95, 0.36))
+    for rx in [-0.88, -0.44, 0.0, 0.44, 0.88]
+]
+
+# Foundation mounting skirt grounded at z=0.0
+_skirt = box(2.54, 1.92, 0.045, at=(0.0, 0.0, 0.0225))
+_skirt_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.04, at=(bx, by, 0.0))
+    for bx in [-1.18, -0.60, 0.0, 0.60, 1.18]
+    for by in [-0.90, 0.90]
+]
+steel_cradle = _wedge | add(_wall_l) | add(_wall_r) | add(_wall_back) | add(_lip_front) | add(_side_ribs) | add(_rear_ribs) | add(_skirt) | add(_skirt_bolts) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.54)
+
+# Five heavy teak timber rubbing strips bolted onto the sloped cradle floor
+_strip_xs = [-0.82, -0.41, 0.0, 0.41, 0.82]
+_timber_strips = [
+    box(0.18, 1.62, 0.075) | rot(-17.3, 0, 0) | move(sx, 0.02, 0.425)
+    for sx in _strip_xs
+]
+_cross_timber_back = box(2.02, 0.18, 0.075) | rot(-17.3, 0, 0) | move(0.0, -0.62, 0.625)
+_cross_timber_front = box(2.02, 0.18, 0.075) | rot(-17.3, 0, 0) | move(0.0, 0.68, 0.22)
+timber_strips = _timber_strips | add(_cross_timber_back) | add(_cross_timber_front) | mat("teak_deck_wood", color=teak_col, metallic=0.04, roughness=0.78)
+
+# Forged-iron release lashing bars, side pad-eyes, and front tripper bar
+_lash_bar_1 = cyl(0.028, 2.26, segs=14, axis=x) | move(0.0, -0.24, 0.64)
+_lash_bar_2 = cyl(0.028, 2.26, segs=14, axis=x) | move(0.0, 0.34, 0.45)
+_lash_brackets = [
+    box(0.12, 0.10, 0.14, at=(sx * 1.13, by, bz))
+    for sx in [-1, 1]
+    for (by, bz) in [(-0.24, 0.60), (0.34, 0.41)]
+]
+_padeyes = [
+    cyl(0.055, 0.036, segs=16, axis=x, at=(sx * 1.06, py, pz))
+    for sx in [-1, 1]
+    for (py, pz) in [(-0.52, 0.72), (0.10, 0.52), (0.64, 0.34)]
+]
+_tripper_bar = cyl(0.036, 2.26, segs=16, axis=x, at=(0.04, 0.85, 0.215))
+_tripper_lever = box(0.06, 0.38, 0.06) | rot(24, 0, 0) | move(1.24, 0.72, 0.28)
+_tripper_boss = cyl(0.055, 0.08, segs=16, axis=x, at=(1.22, 0.85, 0.215))
+lashing_iron = _lash_bar_1 | add(_lash_bar_2) | add(_lash_brackets) | add(_padeyes) | add(_tripper_bar) | add(_tripper_lever) | add(_tripper_boss) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+# Brass turnbuckle collars, release pin bosses, and spec plaque
+_turnbuckles = [
+    cyl(0.044, 0.22, segs=14, axis=x, at=(0.0, -0.24, 0.64)),
+    cyl(0.044, 0.22, segs=14, axis=x, at=(0.0, 0.34, 0.45)),
+]
+_tripper_bosses = [
+    cyl(0.050, 0.06, segs=16, axis=x, at=(sx * 1.08, 0.85, 0.215)) for sx in [-1, 1]
+]
+_plaque = box(0.28, 0.02, 0.10, at=(0.0, -0.925, 0.52))
+brass_hardware = _turnbuckles | add(_tripper_bosses) | add(_plaque) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(steel_cradle, z=0.0), "anchor bed recess must sit on z=0"

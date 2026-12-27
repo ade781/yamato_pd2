@@ -1,0 +1,81 @@
+# IJN Yamato Closed Oval Bow Panama Towing Chock (~1.92m x 0.92m x 1.06m)
+# Massive cast steel oval hawse opening with flared bell-mouth lips & bolted deck flange
+# Grounded at z=0.0, hawse bore axis along Y
+
+kure_grey  = (0.29, 0.33, 0.36)
+armor_grey = (0.22, 0.25, 0.28)
+dark_iron  = (0.13, 0.15, 0.17)
+brass_col  = (0.74, 0.56, 0.24)
+
+# Heavy bolted deck soleplate flange (grounded at z=0.0)
+_flange_main = box(1.88, 0.88, 0.085, at=(0.0, 0.0, 0.0425)) | bevel(sharp, 0.016, segs=2)
+_flange_step = box(1.64, 0.72, 0.055, at=(0.0, 0.0, 0.100)) | bevel(top_rim, 0.012, segs=2)
+_bolt_pts = [
+    (bx, sy * 0.355) for bx in [-0.80, -0.40, 0.0, 0.40, 0.80] for sy in [-1, 1]
+]
+_washers = [cyl(0.036, 0.016, segs=16, z0=0.080, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts]
+_bolts = [cyl(0.024, 0.034, segs=6, z0=0.092, at=(bx, by, 0.0)) for (bx, by) in _bolt_pts]
+
+# Build closed oval ring profile in XY (then rotate 90 around X so bore faces Y)
+_outer_pts = [
+    (0.80 * cos(i * 2 * pi / 36), 0.44 * sin(i * 2 * pi / 36))
+    for i in range(36)
+]
+_inner_pts = [
+    (0.55 * cos(i * 2 * pi / 36), 0.24 * sin(i * 2 * pi / 36))
+    for i in range(36)
+]
+_outer_ring = extrude2d(_outer_pts, -0.26, 0.26)
+_inner_bore = extrude2d(_inner_pts, -0.34, 0.34)
+_chock_core = _outer_ring | cut(_inner_bore) | rot(90, 0, 0) | move(0.0, 0.0, 0.56)
+
+# Flared bell-mouth lips on fore (+Y) and aft (-Y) faces using closed oval tubes
+_lip_pts_f = [
+    (0.665 * cos(i * 2 * pi / 36), 0.275, 0.56 + 0.335 * sin(i * 2 * pi / 36))
+    for i in range(37)
+]
+_lip_pts_a = [
+    (0.665 * cos(i * 2 * pi / 36), -0.275, 0.56 + 0.335 * sin(i * 2 * pi / 36))
+    for i in range(37)
+]
+_lip_f = tube(_lip_pts_f, r=0.118, segs=18)
+_lip_a = tube(_lip_pts_a, r=0.118, segs=18)
+
+# Side cast buttress feet & gusset ribs tying the oval sides down to the deck flange
+_gusset_l = hull([
+    box(0.24, 0.58, 0.06, at=(-0.74, 0.0, 0.13)),
+    box(0.16, 0.48, 0.06, at=(-0.66, 0.0, 0.52))
+])
+_gusset_r = hull([
+    box(0.24, 0.58, 0.06, at=(0.74, 0.0, 0.13)),
+    box(0.16, 0.48, 0.06, at=(0.66, 0.0, 0.52))
+])
+# Center saddle pedestal filling the gap between base flange and lower curve of the oval
+_saddle = box(0.98, 0.54, 0.20, at=(0.0, 0.0, 0.18)) | bevel(sharp, 0.016, segs=2)
+# Top reinforcement boss ridge on crown of chock
+_top_boss = box(0.46, 0.32, 0.075, at=(0.0, 0.0, 1.005)) | bevel(top_rim, 0.018, segs=2)
+
+# Structural casting assembly
+chock_casting = _flange_main | add(_flange_step) | add(_chock_core) | add(_lip_f) | add(_lip_a) | add(_gusset_l) | add(_gusset_r) | add(_saddle) | add(_top_boss) | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.54)
+
+# Heavy outer rib bands bracing the casting mid-body
+_side_rib_l = box(0.055, 0.62, 0.24, at=(-0.82, 0.0, 0.36)) | bevel(sharp, 0.010, segs=1)
+_side_rib_r = box(0.055, 0.62, 0.24, at=(0.82, 0.0, 0.36)) | bevel(sharp, 0.010, segs=1)
+# Inner cast corner stiffening knees
+_knee_pts = [(-0.56, 0.24), (-0.56, -0.24), (0.56, 0.24), (0.56, -0.24)]
+_knees = [box(0.12, 0.14, 0.18, at=(kx, ky, 0.22)) | bevel(sharp, 0.008, segs=1) for (kx, ky) in _knee_pts]
+chock_ribs = _side_rib_l | add(_side_rib_r) | add(_knees) | mat("armor_belt_grey", color=armor_grey, metallic=0.66, roughness=0.48)
+
+# Rubbed dark iron lower hawse wear liner & deck anchor bolts
+_wear_pts = [
+    (0.565 * cos((200 + i * 10) * pi / 180), 0.0, 0.56 + 0.248 * sin((200 + i * 10) * pi / 180))
+    for i in range(15)
+]
+_wear_f = tube([(p[0], 0.18, p[2]) for p in _wear_pts], r=0.032, segs=12)
+_wear_a = tube([(p[0], -0.18, p[2]) for p in _wear_pts], r=0.032, segs=12)
+hardware_iron = union(_washers) | add(_bolts) | add(_wear_f) | add(_wear_a) | mat("forged_anchor_iron", color=dark_iron, metallic=0.80, roughness=0.40)
+
+# Small naval brass inspection plate clearly mounted on front shoulder of saddle
+brass_plate = box(0.20, 0.020, 0.075, at=(0.0, 0.278, 0.185)) | bevel(sharp, 0.003, segs=1) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+assert grounded(chock_casting, z=0.0), "panama chock flange must sit cleanly on z=0"

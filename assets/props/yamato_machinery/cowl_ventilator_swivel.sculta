@@ -1,0 +1,110 @@
+# IJN Yamato Swiveling Naval Cowl Ventilator (~1.82m tall, mouth facing +Y)
+# Grounded at z=0.0, static bolted coaming + separate rotating `yaw_pivot` cowl scoop
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.64, roughness=0.54)
+def m_oxide_red(g)   = g | mat("hull_oxide_red",     color=(0.56, 0.16, 0.13), metallic=0.14, roughness=0.62)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.76, roughness=0.47)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.79, 0.60, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Static bolted deck coaming & lower bearing collar (grounded at z=0.0)
+_base_flange = cyl(0.39, 0.055, segs=32, z0=0.0) | bevel(top_rim, 0.010, segs=1)
+_coaming = revolve([
+    (0.0, 0.045), (0.28, 0.045), (0.26, 0.10),
+    (0.245, 0.48), (0.285, 0.50), (0.285, 0.56), (0.0, 0.56)
+], segs=32)
+_gussets = [
+    box(0.11, 0.022, 0.18, at=(0.28, 0.0, 0.13)) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+vent_base = _base_flange | add(_coaming) | add(_gussets) | m_kure_grey()
+
+# Base flange bolts & swivel lock clamp lugs
+_base_bolts = [
+    cyl(0.018, 0.026, segs=6, z0=0.050, at=(0.335 * cos(i * pi / 4), 0.335 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_lock_ring = torus(0.285, 0.020, segs=32, rings=10) | move(0.0, 0.0, 0.530)
+base_hardware = add(_base_bolts) | add(_lock_ring) | m_brass()
+
+# 2. Separate rotating cowl scoop node: `yaw_pivot` (pivoted at vertical swivel axis 0,0,0.54)
+# Build smooth 90-degree flared horn from overlapping circular discs/frusta along arc
+def cowl_seg(t_deg, r_cur, len_s) = (
+    # Arc center at (0, 0.44, 0.78), radius 0.44m -> t=0 at (0,0,0.78) pointing +Z, t=90 at (0,0.44,1.22) pointing +Y
+    cyl(r_cur, len_s, segs=32, z0=-len_s * 0.5)
+    | rot(-t_deg, 0, 0)
+    | move(0.0, 0.44 * (1.0 - cos(t_deg * pi / 180.0)), 0.78 + 0.44 * sin(t_deg * pi / 180.0))
+)
+
+_turn_neck = cyl(0.242, 0.28, segs=32, z0=0.55)
+_neck_collar = cyl(0.272, 0.050, segs=32, z0=0.56)
+_horn_segs = [
+    cowl_seg(0,  0.242, 0.09),
+    cowl_seg(5,  0.243, 0.09),
+    cowl_seg(10, 0.246, 0.09),
+    cowl_seg(15, 0.250, 0.09),
+    cowl_seg(20, 0.255, 0.09),
+    cowl_seg(25, 0.262, 0.09),
+    cowl_seg(30, 0.270, 0.09),
+    cowl_seg(35, 0.279, 0.09),
+    cowl_seg(40, 0.289, 0.09),
+    cowl_seg(45, 0.301, 0.09),
+    cowl_seg(50, 0.314, 0.09),
+    cowl_seg(55, 0.329, 0.09),
+    cowl_seg(60, 0.345, 0.09),
+    cowl_seg(65, 0.363, 0.09),
+    cowl_seg(70, 0.382, 0.09),
+    cowl_seg(75, 0.402, 0.09),
+    cowl_seg(80, 0.424, 0.09),
+    cowl_seg(85, 0.446, 0.09),
+    cowl_seg(90, 0.468, 0.09)
+]
+
+# Rolled lip bead ring around the flared forward mouth (centered at (0, 0.48, 1.22), facing +Y)
+_mouth_lip = torus(0.470, 0.028, segs=36, rings=12) | rot(90, 0, 0) | move(0.0, 0.485, 1.22)
+
+# Side turning grab handles bolted onto the lower swivel neck
+_handle_l = tube([
+    (-0.24, -0.05, 0.68), (-0.34, -0.05, 0.68), (-0.34, 0.05, 0.68), (-0.24, 0.05, 0.68)
+], r=0.015, segs=10)
+_handle_r = tube([
+    (0.24, -0.05, 0.68), (0.34, -0.05, 0.68), (0.34, 0.05, 0.68), (0.24, 0.05, 0.68)
+], r=0.015, segs=10)
+
+# Red painted interior mouth throat ring (nested slightly proud of forward face)
+_red_lip = torus(0.432, 0.026, segs=36, rings=12) | rot(90, 0, 0) | move(0.0, 0.495, 1.22)
+_red_throat = cyl(0.420, 0.06, segs=32, z0=-0.03) | rot(90, 0, 0) | move(0.0, 0.488, 1.22)
+
+# Inner dark shadow cavity & protective storm grille bars
+_cavity = cyl(0.355, 0.04, segs=28, z0=-0.02) | rot(90, 0, 0) | move(0.0, 0.506, 1.22)
+_grille_v = [
+    box(0.016, 0.018, 0.68, at=(gx, 0.520, 1.22))
+    for gx in [-0.20, 0.0, 0.20]
+]
+_grille_h = [
+    box(0.68, 0.018, 0.016, at=(0.0, 0.520, gz))
+    for gz in [1.06, 1.22, 1.38]
+]
+
+# Combine rotating assembly into `yaw_pivot` (note: Sculta exports separate top-level named parts)
+yaw_pivot = (
+    _turn_neck | add(_neck_collar) | add(_horn_segs)
+    | add(_mouth_lip) | add(_handle_l) | add(_handle_r)
+    | m_kure_grey()
+    | pivot((0.0, 0.0, 0.54))
+)
+
+cowl_interior_red = (
+    _red_lip | add(_red_throat)
+    | m_oxide_red()
+    | pivot((0.0, 0.0, 0.54))
+)
+
+cowl_grille_dark = (
+    _cavity | add(_grille_v) | add(_grille_h)
+    | m_iron()
+    | pivot((0.0, 0.0, 0.54))
+)
+
+assert grounded(vent_base, z=0.0), "cowl_ventilator_swivel must sit on z=0"

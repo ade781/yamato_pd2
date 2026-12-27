@@ -1,0 +1,95 @@
+# IJN Yamato Stern Towing Cable Protection Arch Bridge (~2.76m span x 0.72m deep x 1.24m tall)
+# Heavy curved steel arch bridge with corner gussets, stiffening ribs & bolted deck feet
+# Grounded at z=0.0, arch spans X axis, towing cable slides over crown along Y
+
+kure_grey  = (0.29, 0.33, 0.36)
+armor_grey = (0.22, 0.25, 0.28)
+dark_iron  = (0.13, 0.15, 0.17)
+brass_col  = (0.74, 0.56, 0.24)
+
+# Bolted deck soleplates (left & right feet, grounded at z=0.0)
+_foot_l = box(0.42, 0.72, 0.055, at=(-1.16, 0.0, 0.0275)) | bevel(sharp, 0.009, segs=1)
+_foot_r = box(0.42, 0.72, 0.055, at=(1.16, 0.0, 0.0275)) | bevel(sharp, 0.009, segs=1)
+_foot_pad_l = box(0.30, 0.56, 0.045, at=(-1.16, 0.0, 0.070)) | bevel(top_rim, 0.008, segs=1)
+_foot_pad_r = box(0.30, 0.56, 0.045, at=(1.16, 0.0, 0.070)) | bevel(top_rim, 0.008, segs=1)
+_bolt_xy = [
+    (sx * 1.16 + ox, sy * 0.26)
+    for sx in [-1, 1] for ox in [-0.135, 0.135] for sy in [-1, 1]
+] + [
+    (sx * 1.16 + ox, 0.0)
+    for sx in [-1, 1] for ox in [-0.135, 0.135]
+]
+_washers = [cyl(0.026, 0.012, segs=12, z0=0.052, at=(bx, by, 0.0)) for (bx, by) in _bolt_xy]
+_bolts = [cyl(0.017, 0.028, segs=6, z0=0.060, at=(bx, by, 0.0)) for (bx, by) in _bolt_xy]
+
+# Main curved arch bridge girder profile built with twin outer arch webs + solid top/bottom curved flanges
+_arch_outer = [
+    (-1.26, 0.08), (-1.26, 0.42), (-1.22, 0.62), (-1.10, 0.80),
+    (-0.90, 0.96), (-0.64, 1.09), (-0.34, 1.17), (0.0, 1.20),
+    (0.34, 1.17), (0.64, 1.09), (0.90, 0.96), (1.10, 0.80),
+    (1.22, 0.62), (1.26, 0.42), (1.26, 0.08)
+]
+_arch_inner = [
+    (1.06, 0.08), (1.06, 0.40), (1.02, 0.56), (0.91, 0.71),
+    (0.74, 0.84), (0.52, 0.94), (0.28, 1.00), (0.0, 1.02),
+    (-0.28, 1.00), (-0.52, 0.94), (-0.74, 0.84), (-0.91, 0.71),
+    (-1.02, 0.56), (-1.06, 0.40), (-1.06, 0.08)
+]
+_arch_poly = _arch_outer + _arch_inner
+# Build solid extruded curved arch (extrude along Z then rotate -90 around X so it stands in XZ plane)
+_arch_main = extrude2d(_arch_poly, -0.24, 0.24) | rot(90, 0, 0)
+
+# Overhanging fore (+Y) and aft (-Y) top curved flange lips for I-beam girder appearance
+_flange_outer_pts = [
+    (-1.29, 0.08), (-1.29, 0.42), (-1.25, 0.63), (-1.12, 0.82),
+    (-0.92, 0.99), (-0.65, 1.12), (-0.34, 1.205), (0.0, 1.235),
+    (0.34, 1.205), (0.65, 1.12), (0.92, 0.99), (1.12, 0.82),
+    (1.25, 0.63), (1.29, 0.42), (1.29, 0.08)
+]
+_flange_inner_pts = [
+    (1.22, 0.08), (1.22, 0.42), (1.18, 0.61), (1.06, 0.78),
+    (0.87, 0.93), (0.62, 1.05), (0.33, 1.13), (0.0, 1.16),
+    (-0.33, 1.13), (-0.62, 1.05), (-0.87, 0.93), (-1.06, 0.78),
+    (-1.18, 0.61), (-1.22, 0.42), (-1.22, 0.08)
+]
+_top_flange = extrude2d(_flange_outer_pts + _flange_inner_pts, -0.295, 0.295) | rot(90, 0, 0)
+
+# Transverse stiffening ribs along the arch curve (fore and aft faces)
+_rib_angles = [-65, -44, -22, 0, 22, 44, 65]
+_arch_ribs = [
+    box(0.036, 0.56, 0.19, at=(0.0, 0.0, 0.0)) | rot(0, a, 0) | move(1.16 * sin(a * pi / 180), 0.0, 0.42 + 0.68 * cos(a * pi / 180))
+    for a in _rib_angles
+]
+# Base vertical stiffening ribs connecting legs to soleplates
+_base_gussets_f = [
+    box(0.045, 0.14, 0.28, at=(sx * 1.16 + ox, sy * 0.27, 0.19)) | bevel(sharp, 0.005, segs=1)
+    for sx in [-1, 1] for ox in [-0.08, 0.08] for sy in [-1, 1]
+]
+# Heavy corner triangular gusset plates inside lower arch legs
+_gusset_in_l = extrude2d([(-1.08, 0.08), (-0.82, 0.08), (-1.08, 0.34)], -0.045, 0.045) | rot(90, 0, 0)
+_gusset_in_r = extrude2d([(1.08, 0.08), (1.08, 0.34), (0.82, 0.08)], -0.045, 0.045) | rot(90, 0, 0)
+# Outer angled buttress brackets at leg feet
+_gusset_out_l = extrude2d([(-1.24, 0.08), (-1.37, 0.08), (-1.24, 0.34)], -0.06, 0.06) | rot(90, 0, 0)
+_gusset_out_r = extrude2d([(1.24, 0.08), (1.24, 0.34), (1.37, 0.08)], -0.06, 0.06) | rot(90, 0, 0)
+
+# Lift pad-eyes welded onto mid-arch shoulders
+_pad_l = cyl(0.048, 0.032, segs=14, axis=x, at=(-1.29, 0.0, 0.56))
+_pad_r = cyl(0.048, 0.032, segs=14, axis=x, at=(1.29, 0.0, 0.56))
+
+arch_bridge = _foot_l | add(_foot_r) | add(_foot_pad_l) | add(_foot_pad_r) | add(_arch_main) | add(_top_flange) | add(_pad_l) | add(_pad_r) | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.55)
+
+arch_gussets = union(_arch_ribs) | add(_base_gussets_f) | add(_gusset_in_l) | add(_gusset_in_r) | add(_gusset_out_l) | add(_gusset_out_r) | mat("armor_belt_grey", color=armor_grey, metallic=0.65, roughness=0.49)
+
+# Dark iron curved chafing wear bar along the top crown where towing cables ride + anchor bolts
+_chafe_pts = [
+    (-0.92, 0.0, 0.960), (-0.65, 0.0, 1.115), (-0.34, 0.0, 1.202), (0.0, 0.0, 1.236),
+    (0.34, 0.0, 1.202), (0.65, 0.0, 1.115), (0.92, 0.0, 0.960)
+]
+_chafe_f = tube([(p[0], 0.14, p[2]) for p in _chafe_pts], r=0.022, segs=12)
+_chafe_a = tube([(p[0], -0.14, p[2]) for p in _chafe_pts], r=0.022, segs=12)
+hardware_iron = union(_washers) | add(_bolts) | add(_chafe_f) | add(_chafe_a) | mat("forged_anchor_iron", color=dark_iron, metallic=0.80, roughness=0.40)
+
+# Small naval brass caution plaque on front face of crown
+brass_plaque = box(0.24, 0.014, 0.062, at=(0.0, 0.255, 1.10)) | bevel(sharp, 0.003, segs=1) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+assert grounded(arch_bridge, z=0.0), "towing arch bridge feet must sit cleanly on z=0"

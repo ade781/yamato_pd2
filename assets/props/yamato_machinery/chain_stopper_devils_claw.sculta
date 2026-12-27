@@ -1,0 +1,60 @@
+# Heavy Forged Iron Devil's Claw Anchor Chain Stopper (Yamato PD2)
+# Grounded at z=0.0, +Y forward (claw facing +Y toward hawsepipe)
+
+iron_dark  = (0.14, 0.15, 0.17)
+armor_grey = (0.24, 0.27, 0.30)
+brass_col  = (0.76, 0.58, 0.25)
+
+# Bolted deck padeye baseplate grounded at z=0.0
+_base = box(0.76, 0.88, 0.075, at=(0.0, -0.52, 0.0375)) | bevel(sharp, 0.012, segs=1)
+_riser = box(0.42, 0.56, 0.055, at=(0.0, -0.52, 0.095))
+_ear_l = box(0.085, 0.36, 0.34, at=(-0.14, -0.50, 0.26)) | bevel(sharp, 0.015, segs=1)
+_ear_r = box(0.085, 0.36, 0.34, at=( 0.14, -0.50, 0.26)) | bevel(sharp, 0.015, segs=1)
+_bpts = [
+    (-0.29, -0.86), (-0.29, -0.52), (-0.29, -0.18),
+    ( 0.29, -0.86), ( 0.29, -0.52), ( 0.29, -0.18),
+]
+_bolts = [cyl(0.028, 0.04, segs=6, z0=0.07, at=(px, py, 0.0)) for (px, py) in _bpts]
+_rest_pad = box(0.44, 0.22, 0.06, at=(0.0, 0.72, 0.03)) | bevel(sharp, 0.01, segs=1)
+_rest_arm_l = box(0.06, 0.12, 0.22, at=(-0.14, 0.72, 0.16))
+_rest_arm_r = box(0.06, 0.12, 0.22, at=( 0.14, 0.72, 0.16))
+stopper_baseplate = _base | add(_riser) | add(_ear_l) | add(_ear_r) | add(_bolts) | add(_rest_pad) | add(_rest_arm_l) | add(_rest_arm_r) | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+
+# Turnbuckle tension rod & hexagonal sleeve
+_rear_eye = torus(0.11, 0.036, segs=18, rings=8) | rot(0, 90, 0) | move(0.0, -0.44, 0.30)
+_rod_rear = cyl(0.038, 0.38, segs=12, axis=y, at=(0.0, -0.16, 0.30))
+_tb_barrel = cyl(0.088, 0.44, segs=8, axis=y, at=(0.0, 0.14, 0.30)) | bevel(sharp, 0.01, segs=1)
+_tb_ring_a = cyl(0.105, 0.045, segs=12, axis=y, at=(0.0, -0.06, 0.30))
+_tb_ring_b = cyl(0.105, 0.045, segs=12, axis=y, at=(0.0,  0.34, 0.30))
+_rod_front = cyl(0.038, 0.34, segs=12, axis=y, at=(0.0, 0.46, 0.30))
+_lever = cyl(0.022, 0.42, segs=10, axis=x, at=(0.14, 0.14, 0.30))
+turnbuckle_rod = _rear_eye | add(_rod_rear) | add(_tb_barrel) | add(_tb_ring_a) | add(_tb_ring_b) | add(_rod_front) | add(_lever) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+
+# Devil's claw twin curved forged prongs + clevis yoke at +Y end
+_yoke = box(0.32, 0.18, 0.12, at=(0.0, 0.64, 0.30)) | bevel(sharp, 0.015, segs=1)
+_claw_l = tube([
+    (-0.12, 0.64, 0.30),
+    (-0.16, 0.84, 0.33),
+    (-0.16, 1.00, 0.28),
+    (-0.14, 1.06, 0.18),
+    (-0.14, 0.98, 0.10),
+], r=0.042, segs=10)
+_claw_r = tube([
+    ( 0.12, 0.64, 0.30),
+    ( 0.16, 0.84, 0.33),
+    ( 0.16, 1.00, 0.28),
+    ( 0.14, 1.06, 0.18),
+    ( 0.14, 0.98, 0.10),
+], r=0.042, segs=10)
+_claw_bar = cyl(0.036, 0.34, segs=10, axis=x, at=(0.0, 0.82, 0.33))
+devils_claw_hook = _yoke | add(_claw_l) | add(_claw_r) | add(_claw_bar) | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.48)
+
+# Brass locking pins & collar hardware
+_clevis_pin = cyl(0.042, 0.44, segs=12, axis=x, at=(0.0, -0.48, 0.30))
+_pin_cap_l = cyl(0.062, 0.035, segs=10, axis=x, at=(-0.22, -0.48, 0.30))
+_pin_cap_r = cyl(0.062, 0.035, segs=10, axis=x, at=( 0.22, -0.48, 0.30))
+_yoke_pin = cyl(0.034, 0.38, segs=10, axis=x, at=(0.0, 0.64, 0.30))
+_lever_knob = sphere(0.038, segs=10, rings=8, at=(0.36, 0.14, 0.30))
+stopper_hardware = _clevis_pin | add(_pin_cap_l) | add(_pin_cap_r) | add(_yoke_pin) | add(_lever_knob) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+assert grounded(stopper_baseplate, z=0.0), "stopper baseplate must rest at z=0.0"

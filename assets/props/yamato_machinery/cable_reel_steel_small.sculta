@@ -1,0 +1,80 @@
+# Compact Steel Mooring Cable Reel on Bolted Bracket with Hand Crank
+# Grounded at z=0.0, +Y forward, animation node: winch_drum
+
+kure_grey   = (0.31, 0.34, 0.37)
+forged_iron = (0.14, 0.16, 0.18)
+steel_wire  = (0.38, 0.41, 0.44)
+naval_brass = (0.76, 0.58, 0.24)
+
+# Heavy bolted steel base plate (grounded at z=0.0)
+_base = box(0.76, 0.52, 0.036, at=(0.0, 0.0, 0.018)) | bevel(sharp, 0.005, segs=1)
+_bolts = [
+    cyl(0.015, 0.020, segs=6, z0=0.032, at=(bx, by, 0.0))
+    for bx in [-0.32, 0.0, 0.32] for by in [-0.21, 0.21]
+]
+
+# Twin vertical sloped side bracket plates holding drum axle at z=0.38
+_br_prof = [
+    (-0.22, 0.032), (0.22, 0.032),
+    (0.085, 0.42), (-0.085, 0.42)
+]
+_br_l = extrude2d(_br_prof, -0.022, 0.022) | rot(90, 0, 0) | rot(0, 0, 90) | move(-0.275, 0.0, 0.0)
+_br_r = extrude2d(_br_prof, -0.022, 0.022) | rot(90, 0, 0) | rot(0, 0, 90) | move(0.275, 0.0, 0.0)
+
+# Side bearing bosses at z=0.38
+_boss_l = cyl(0.062, 0.064, segs=20, axis=x, at=(-0.275, 0.0, 0.38)) | bevel(sharp, 0.005, segs=1)
+_boss_r = cyl(0.062, 0.064, segs=20, axis=x, at=(0.275, 0.0, 0.38)) | bevel(sharp, 0.005, segs=1)
+
+# Rear stiffener tie bar connecting both brackets
+_tie_bar = cyl(0.018, 0.56, segs=12, axis=x, at=(0.0, 0.14, 0.16))
+_front_lip = box(0.56, 0.034, 0.044, at=(0.0, -0.19, 0.056)) | bevel(sharp, 0.004, segs=1)
+
+reel_bracket = (
+    _base | add(_bolts) | add(_br_l) | add(_br_r)
+    | add(_boss_l) | add(_boss_r) | add(_tie_bar) | add(_front_lip)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.54)
+)
+
+# Separate animation node: winch_drum (flanged compact steel reel drum + coiled cable)
+_fl_l = cyl(0.245, 0.022, segs=28, axis=x, at=(-0.215, 0.0, 0.38)) | bevel(sharp, 0.004, segs=1)
+_fl_r = cyl(0.245, 0.022, segs=28, axis=x, at=(0.215, 0.0, 0.38)) | bevel(sharp, 0.004, segs=1)
+_rim_l = torus(0.240, 0.012, segs=28, rings=8) | rot(0, 90, 0) | move(-0.215, 0.0, 0.38)
+_rim_r = torus(0.240, 0.012, segs=28, rings=8) | rot(0, 90, 0) | move(0.215, 0.0, 0.38)
+_core = cyl(0.155, 0.415, segs=24, axis=x, at=(0.0, 0.0, 0.38))
+_coils = [
+    torus(0.188, 0.017, segs=26, rings=8) | rot(0, 90, 0) | move(wx, 0.0, 0.38)
+    for wx in [-0.185, -0.152, -0.119, -0.086, -0.053, -0.020, 0.013, 0.046, 0.079, 0.112, 0.145, 0.178]
+]
+winch_drum = (
+    _fl_l | add(_fl_r) | add(_rim_l) | add(_rim_r)
+    | add(_core) | add(_coils)
+    | mat("steel_wire", color=steel_wire, metallic=0.76, roughness=0.44)
+)
+
+# Dark forged iron axle shaft, ratchet wheel & pawl, hand crank arm on +X side
+_axle = cyl(0.026, 0.72, segs=16, axis=x, at=(0.0, 0.0, 0.38))
+_ratchet_hub = cyl(0.088, 0.026, segs=18, axis=x, at=(0.33, 0.0, 0.38))
+_ratchet_teeth = [
+    (box(0.026, 0.020, 0.022) | move(0.0, 0.0, 0.095)) | rot(i * 30, 0, 0) | move(0.33, 0.0, 0.38)
+    for i in range(12)
+]
+_pawl = box(0.020, 0.085, 0.022) | rot(-28, 0, 0) | move(0.33, 0.105, 0.43)
+_crank_arm = box(0.020, 0.036, 0.21) | rot(26, 0, 0) | move(0.375, -0.045, 0.465)
+
+crank_iron = (
+    _axle | add(_ratchet_hub) | add(_ratchet_teeth)
+    | add(_pawl) | add(_crank_arm)
+    | mat("forged_anchor_iron", color=forged_iron, metallic=0.80, roughness=0.42)
+)
+
+# Brass hand crank grip sleeve, top bearing oil cups & front base rating plaque
+_grip = cyl(0.018, 0.115, segs=16, axis=x, at=(0.435, -0.092, 0.556)) | bevel(sharp, 0.003, segs=1)
+_oil_l = cyl(0.013, 0.024, segs=12, z0=0.436, at=(-0.275, 0.0, 0.0))
+_oil_r = cyl(0.013, 0.024, segs=12, z0=0.436, at=(0.275, 0.0, 0.0))
+_plaque = box(0.16, 0.012, 0.038, at=(0.0, -0.262, 0.020))
+crank_grip_brass = (
+    _grip | add(_oil_l) | add(_oil_r) | add(_plaque)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)
+)
+
+assert grounded(reel_bracket, z=0.0), "reel_bracket must sit cleanly on z=0.0"

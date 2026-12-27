@@ -1,0 +1,92 @@
+# IJN Yamato Heavy Horizontal Steam/Electric Anchor Windlass (~2.84m W x 1.44m D x 1.24m H)
+# Grounded at z=0.0, forward +Y, separate animated `winch_drum` node (main shaft + twin warping heads)
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.23, 0.27, 0.30)
+dark_iron   = (0.12, 0.14, 0.16)
+brass_col   = (0.76, 0.58, 0.25)
+
+# Heavy cast steel bedplate frame (grounded at z=0.0)
+_bed_main = box(2.36, 1.38, 0.11, at=(0.0, -0.04, 0.055)) | bevel(top_rim, 0.015, segs=1)
+_bed_rim_f = box(2.42, 0.10, 0.14, at=(0.0, 0.62, 0.07))
+_bed_rim_b = box(2.42, 0.10, 0.14, at=(0.0, -0.70, 0.07))
+_bed_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.10, at=(bx, by, 0.0))
+    for bx in [-1.06, -0.64, -0.22, 0.22, 0.64, 1.06]
+    for by in [-0.62, 0.54]
+]
+bedplate = _bed_main | add(_bed_rim_f) | add(_bed_rim_b) | add(_bed_bolts) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.54)
+
+# Twin A-frame pedestal cheek housings supporting the horizontal drum shaft (y=0.22, z=0.66)
+_frame_profile = [
+    (0.10, -0.44), (0.10, 0.56), (0.58, 0.50), (0.86, 0.34),
+    (0.86, 0.10), (0.64, -0.18), (0.48, -0.44)
+]
+_cheek_l = extrude2d(_frame_profile, -0.74, -0.56) | rot(0, -90, 0)
+_cheek_r = extrude2d(_frame_profile, 0.56, 0.74) | rot(0, -90, 0)
+_bearing_l = cyl(0.18, 0.24, segs=24, axis=x, at=(-0.65, 0.22, 0.66))
+_bearing_r = cyl(0.18, 0.24, segs=24, axis=x, at=(0.65, 0.22, 0.66))
+_cheek_ribs_l = [
+    box(0.05, 0.10, 0.52, at=(-0.76, ry, 0.36)) for ry in [-0.22, 0.22]
+]
+_cheek_ribs_r = [
+    box(0.05, 0.10, 0.52, at=(0.76, ry, 0.36)) for ry in [-0.22, 0.22]
+]
+
+# Central enclosed gearbox housing behind the main drum
+_gearbox = box(1.12, 0.56, 0.86, at=(0.0, -0.34, 0.52)) | bevel(top_rim, 0.025, segs=2)
+_gb_top = box(0.92, 0.42, 0.14, at=(0.0, -0.34, 1.00)) | bevel(top_rim, 0.015, segs=1)
+_gb_hatch = box(0.56, 0.28, 0.04, at=(0.0, -0.34, 1.08)) | bevel(sharp, 0.008, segs=1)
+# Drive motor cylinder mounted on left-rear flange of gearbox
+_motor = cyl(0.24, 0.52, segs=28, axis=x, at=(-0.82, -0.34, 0.46))
+_motor_cap = cyl(0.20, 0.08, segs=24, axis=x, at=(-1.10, -0.34, 0.46))
+_motor_fins = [
+    cyl(0.262, 0.024, segs=24, axis=x, at=(mx, -0.34, 0.46))
+    for mx in [-0.98, -0.88, -0.78, -0.68]
+]
+
+# Rear tie-beam crossbar connecting cheek frames
+_tie_beam = cyl(0.08, 1.32, segs=18, axis=x, at=(0.0, -0.02, 0.30))
+
+frame_housings = _cheek_l | add(_cheek_r) | add(_bearing_l) | add(_bearing_r) | add(_cheek_ribs_l) | add(_cheek_ribs_r) | add(_gearbox) | add(_gb_top) | add(_gb_hatch) | add(_motor) | add(_motor_cap) | add(_motor_fins) | add(_tie_beam) | mat("kure_naval_grey", color=hull_grey, metallic=0.66, roughness=0.46)
+
+# Separate animated node: horizontal windlass shaft, center cable drum, bull gear, and twin warping heads
+_main_shaft = cyl(0.11, 2.74, segs=24, axis=x, at=(0.0, 0.22, 0.66))
+_center_drum = cyl(0.25, 0.80, segs=28, axis=x, at=(0.0, 0.22, 0.66))
+_drum_cheek_l = cyl(0.38, 0.06, segs=32, axis=x, at=(-0.42, 0.22, 0.66))
+_drum_cheek_r = cyl(0.38, 0.06, segs=32, axis=x, at=(0.42, 0.22, 0.66))
+_drum_mid_rib = cyl(0.32, 0.04, segs=28, axis=x, at=(0.0, 0.22, 0.66))
+_drum_lugs = [
+    box(0.76, 0.045, 0.055) | rot(i * 45, 0, 0) | move(0.0, 0.22, 0.66)
+    for i in range(8)
+]
+_bull_gear = cyl(0.41, 0.08, segs=32, axis=x, at=(-0.50, 0.22, 0.66))
+
+# Twin hourglass cathead / warping drums outboard of the cheek frames
+_warp_prof = [
+    (0.0, -0.26), (0.31, -0.26), (0.31, -0.22), (0.22, -0.10),
+    (0.20, 0.0), (0.22, 0.10), (0.31, 0.22), (0.31, 0.26), (0.0, 0.26)
+]
+_warp_l = revolve(_warp_prof, segs=28) | rot(0, 90, 0) | move(-1.08, 0.22, 0.66)
+_warp_r = revolve(_warp_prof, segs=28) | rot(0, 90, 0) | move(1.08, 0.22, 0.66)
+_cap_l = cyl(0.14, 0.05, segs=18, axis=x, at=(-1.37, 0.22, 0.66))
+_cap_r = cyl(0.14, 0.05, segs=18, axis=x, at=(1.37, 0.22, 0.66))
+
+winch_drum = _main_shaft | add(_center_drum) | add(_drum_cheek_l) | add(_drum_cheek_r) | add(_drum_mid_rib) | add(_drum_lugs) | add(_bull_gear) | add(_warp_l) | add(_warp_r) | add(_cap_l) | add(_cap_r) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.44)
+
+# Brass brake screw handwheel, oil cups, bearing caps, and maker plate
+_brake_stem = cyl(0.024, 0.26, segs=12, z0=0.84, at=(0.65, 0.22, 0.0))
+_brake_wheel = torus(0.14, 0.018, segs=24, rings=10) | move(0.65, 0.22, 1.12)
+_brake_spokes = [
+    cyl(0.012, 0.27, segs=8, axis=x) | rot(0, 0, i * 60) | move(0.65, 0.22, 1.12)
+    for i in range(3)
+]
+_oil_cup_l = cyl(0.032, 0.07, segs=12, z0=0.84, at=(-0.65, 0.22, 0.0))
+_gb_plaque = box(0.32, 0.022, 0.12, at=(0.0, -0.63, 0.64))
+_bearing_bolts = [
+    cyl(0.018, 0.04, segs=6, z0=0.82, at=(sx * 0.65, 0.22 + sy * 0.12, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+brass_fittings = _brake_stem | add(_brake_wheel) | add(_brake_spokes) | add(_oil_cup_l) | add(_gb_plaque) | add(_bearing_bolts) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+assert grounded(bedplate, z=0.0), "windlass bedplate must sit on z=0"

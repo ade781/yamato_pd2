@@ -1,0 +1,76 @@
+# IJN Yamato Heavy Bow Hawse Pipe Lip Collar (~1.16m W x 1.56m L x 0.78m H)
+# Grounded at z=0.0, flared lip mouth facing forward-up (+Y, +Z)
+
+hull_grey   = (0.28, 0.32, 0.35)
+armor_grey  = (0.23, 0.27, 0.30)
+dark_iron   = (0.12, 0.14, 0.16)
+throat_dark = (0.04, 0.05, 0.06)
+brass_col   = (0.76, 0.58, 0.25)
+
+# Riveted deck backing flange plate (grounded at z=0.0)
+_flange_core = box(1.12, 0.52, 0.075, at=(0.0, 0.0, 0.0375))
+_flange_f = cyl(0.56, 0.075, segs=32, z0=0.0, at=(0.0, 0.26, 0.0))
+_flange_b = cyl(0.56, 0.075, segs=32, z0=0.0, at=(0.0, -0.26, 0.0))
+_flange_base = _flange_core | add(_flange_f) | add(_flange_b)
+
+# Sloped armored saddle bolster cradling the hawse pipe casting
+_bolster_main = extrude2d([
+    (0.06, -0.58), (0.34, -0.58), (0.56, -0.05), (0.44, 0.52), (0.06, 0.52)
+], -0.44, 0.44) | rot(0, -90, 0)
+
+# Side welded stiffener gussets
+_gusset_pts = [-0.46, 0.46]
+_gussets = [
+    extrude2d([(0.06, -0.46), (0.36, -0.20), (0.38, 0.22), (0.06, 0.44)], -0.028, 0.028) | rot(0, -90, 0) | move(gx, 0.0, 0.0)
+    for gx in _gusset_pts
+]
+
+# Outer raised flange lip bead
+_flange_step = box(0.96, 0.44, 0.035, at=(0.0, 0.0, 0.075)) | bevel(top_rim, 0.008, segs=1)
+_flange_step_f = cyl(0.48, 0.035, segs=28, z0=0.075, at=(0.0, 0.22, 0.0))
+_flange_step_b = cyl(0.48, 0.035, segs=28, z0=0.075, at=(0.0, -0.22, 0.0))
+
+base_bolster = _flange_base | add(_flange_step) | add(_flange_step_f) | add(_flange_step_b) | add(_bolster_main) | add(_gussets) | cut(cyl(0.255, 1.0, segs=28, z0=-0.20) | rot(-48, 0, 0) | move(0.0, 0.06, 0.42)) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.52)
+
+# Heavy flared cast-steel hawse pipe lip collar (closed thick-wall revolve, rotated at origin then placed)
+_lip_profile = [
+    (0.24, -0.26), (0.38, -0.26), (0.39, -0.10), (0.37, 0.04),
+    (0.41, 0.16), (0.48, 0.26), (0.50, 0.31), (0.46, 0.36),
+    (0.39, 0.36), (0.33, 0.31), (0.28, 0.20), (0.25, 0.04),
+    (0.24, -0.26)
+]
+_collar_raw = revolve(_lip_profile, segs=36)
+_collar_tilted = _collar_raw | rot(-48, 0, 0) | move(0.0, 0.06, 0.42) | cut(box(4.0, 4.0, 2.0, at=(0.0, 0.0, -0.96)))
+
+# Outer reinforcing chafing rib collar band around neck
+_neck_band = torus(0.385, 0.028, segs=32, rings=10) | rot(-48, 0, 0) | move(0.0, 0.02, 0.38)
+
+hawse_collar = _collar_tilted | add(_neck_band) | mat("kure_naval_grey", color=hull_grey, metallic=0.66, roughness=0.46)
+
+# Recessed forged-iron wear lip ring & flange rivet studs
+_wear_lip = torus(0.425, 0.036, segs=32, rings=12) | rot(-48, 0, 0) | move(0.0, 0.28, 0.62)
+
+_rivet_front = [
+    cyl(0.024, 0.032, segs=6, z0=0.068, at=(0.48 * cos(i * pi / 6), 0.26 + 0.48 * sin(i * pi / 6), 0.0))
+    for i in range(7)
+]
+_rivet_back = [
+    cyl(0.024, 0.032, segs=6, z0=0.068, at=(0.48 * cos(pi + i * pi / 6), -0.26 + 0.48 * sin(pi + i * pi / 6), 0.0))
+    for i in range(7)
+]
+_rivet_sides = [
+    cyl(0.024, 0.032, segs=6, z0=0.068, at=(-0.48, 0.0, 0.0)),
+    cyl(0.024, 0.032, segs=6, z0=0.068, at=(0.48, 0.0, 0.0)),
+]
+
+iron_fittings = _wear_lip | add(_rivet_front) | add(_rivet_back) | add(_rivet_sides) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.48)
+
+# Deep recessed dark throat plug inside the bore (clipped safely above z=0.02)
+_throat_plug = cyl(0.245, 0.34, segs=28, z0=-0.26) | rot(-48, 0, 0) | move(0.0, 0.06, 0.42) | cut(box(4.0, 4.0, 2.0, at=(0.0, 0.0, -0.96)))
+throat_recess = _throat_plug | mat("boot_topping_dark", color=throat_dark, metallic=0.25, roughness=0.88)
+
+# Brass builder plaque on rear bolster face
+_plaque = box(0.24, 0.018, 0.09, at=(0.0, -0.585, 0.20)) | bevel(sharp, 0.003, segs=1)
+brass_plaque = _plaque | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+assert grounded(base_bolster, z=0.0), "hawse pipe base must sit on z=0"

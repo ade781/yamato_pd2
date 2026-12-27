@@ -48,3 +48,43 @@
 | Fase 1B | `assets/props/yamato_boats_ext/boat_canvas_cover_arch.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Rangka hoop baja + penutup kanvas sekoci, grounding `z=0.0` |
 | Fase 1B | `assets/props/yamato_boats_ext/boat_fuel_drum_skid.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Skid kayu 2 drum bensin baja + pompa tangan, grounding `z=0.0` |
 | Fase 1B | `assets/props/yamato_boats_ext/boat_signal_kit_box.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Kotak sinyal & suar sekoci abu-abu, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/anchor_capstan_twin.sculta` | `WT=ok NM=0 B=0` | 7 | `yaw_pivot_left`, `yaw_pivot_right` | Twin capstan jangkar + tutup kuningan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/bower_anchor_heavy.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Jangkar haluan berat tipe Hall di rak baja, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/stern_anchor_light.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Jangkar buritan stockless ringan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/anchor_chain_link_10m.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Rantai jangkar stud-link 10 m (23 segmen), grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/chain_stopper_devils_claw.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Chain stopper devil's claw + turnbuckle, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/hawse_pipe_lip_heavy.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Bibir hawse pipe berlapis baja + flange paku keling, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/chain_pipe_bellmouth.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Pipa rantai bellmouth + tutup engsel belah, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/anchor_bed_recess.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Dudukan billboard jangkar + strip jati, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/windlass_horizontal_drum.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Windlass jangkar horizontal + twin warping heads, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/anchor_release_lever.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Pedestal rem/pelepas jangkar + dial kuningan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/deck_winch_electric.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Derek kabel dek listrik + motor bersirip, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/deck_winch_steam_twin.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Derek uap silinder kembar + katup kuningan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/ammunition_hoist_derrick.sculta` | `WT=ok NM=0 B=0` | 3 | `crane_boom`, `crane_hook` | Derrick hoist amunisi dek, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/provision_derrick_post.sculta` | `WT=ok NM=0 B=0` | 3 | `crane_boom`, `winch_drum` | Kingpost derrick perbekalan + winch dek, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/boat_crane_yamato_boom.sculta` | `WT=ok NM=0 B=0` | 4 | `yaw_pivot`, `crane_boom`, `crane_hook` | Derek buritan lattice-truss Yamato, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/cargo_hook_block_heavy.sculta` | `WT=ok NM=0 B=0` | 6 | `swivel_hook` | Blok kait kargo berat 3 puli kuningan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/cable_reel_steel_large.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Gulungan kawat baja besar di rangka A-frame, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/cable_reel_steel_small.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Gulungan kabel tambat kecil + ratchet, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/fairlead_sheave_twin.sculta` | `WT=ok NM=0 B=0` | 4 | `chain_roller_left`, `chain_roller_right` | Puli fairlead ganda horizontal, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/fairlead_roller_chock.sculta` | `WT=ok NM=0 B=0` | 5 | `chain_roller_1`, `chain_roller_2`, `chain_roller_3` | Chock fairlead terbuka 3 rol vertikal, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/paravane_otter_gear.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Paravane pemotong ranjau + rak dek, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/paravane_davit_pair.sculta` | `WT=ok NM=0 B=0` | 6 | `crane_boom_l`, `crane_boom_r`, `crane_hook_l`, `crane_hook_r` | Sepasang davit peluncur paravane, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/minesweep_cutter_float.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Pelampung otter penyapu ranjau bergaris bahaya, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/double_bollard_heavy.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Bollard tambat ganda berat 16 baut, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/double_bollard_light.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Bollard tambat ganda ringan pelat oval, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/mooring_cleat_cruciform.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Cleat tambat cruciform cor baja, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/panama_chock_bow.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Chock towing Panama haluan oval tertutup, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/towing_arch_bridge.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Lengkungan pelindung kabel towing buritan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/line_throwing_gun_box.sculta` | `WT=ok NM=0 B=0` | 8 | `hatch_lid` | Peti pelontar tali kuningan + tabung tali, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/heaving_line_coil_rack.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rak A-frame 3 gulungan tali lempar, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/mushroom_vent_large.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Ventilator jamur dek besar + roda pengunci, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/mushroom_vent_small.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Ventilator jamur dek kecil ber-louver, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/cowl_ventilator_swivel.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Ventilator cowl lengkung putar + bibir merah, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/gooseneck_vent_pipe.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Pipa ventilasi tangki gooseneck U-bend, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/engine_skylight_hatch.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Palka skylight ruang mesin kaca gelap, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/armored_deck_hatch_round.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Palka lapis baja bundar + roda pengunci, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/armored_deck_hatch_rect.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Palka lapis baja persegi + engsel barel, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/fueling_trunk_manifold.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Manifold bahan bakar dek + katup kuningan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/deck_sounding_cap_row.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Deret 4 tutup sounding tangki kuningan, grounding `z=0.0` |
+| Fase 2 | `assets/props/yamato_machinery/cofferdam_drain_box.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Kotak drainase cofferdam dek berjeruji, grounding `z=0.0` |

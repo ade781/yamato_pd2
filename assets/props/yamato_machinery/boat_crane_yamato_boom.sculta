@@ -1,0 +1,125 @@
+# IJN Yamato Heavy Stern Boat / Floatplane Lattice-Truss Crane Boom Assembly
+# Dimensions: ~3.2m base x ~10.8m forward reach x ~10.6m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: yaw_pivot, crane_boom, crane_hook
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.13, 0.17), metallic=0.28, roughness=0.14)
+def m_hook(g)   = g | mat("hook_hazard",        color=(0.68, 0.46, 0.14), metallic=0.45, roughness=0.55)
+
+# 1. Grounded armored swivel pedestal column & bolted deck flange (z = 0.0 -> 3.00)
+_ped_base = cyl(1.48, 0.22, segs=24, z0=0.0) | bevel(top_rim, 0.03, segs=1)
+_ped_gussets = [
+    box(0.11, 0.56, 1.24) | move(0.0, 1.06, 0.72) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_ped_bolts = [
+    cyl(0.042, 0.055, segs=6, z0=0.19) | move(0.0, 1.32, 0.0) | rot(0, 0, i * 30)
+    for i in range(12)
+]
+_ped_shaft = cyl(0.96, 2.55, segs=24, z0=0.20)
+_ped_hatch = box(0.56, 0.12, 0.86, at=(0.0, -0.96, 1.15)) | bevel(sharp, 0.015, segs=1)
+_slew_ring = cyl(1.26, 0.28, segs=28, z0=2.72) | bevel(top_rim, 0.025, segs=1)
+
+pedestal_base = (
+    (_ped_base | add(_ped_gussets) | add(_ped_shaft) | add(_ped_hatch) | m_grey())
+    | add((_slew_ring | add(_ped_bolts) | m_iron()))
+)
+
+# 2. Separate animation node: yaw_pivot (turret machinery cab, counterweight, A-frame gantry)
+_cab_main = box(2.10, 2.85, 1.72, at=(0.0, -0.35, 3.86)) | bevel(sharp, 0.04, segs=1)
+_cab_roof = box(2.26, 3.02, 0.14, at=(0.0, -0.35, 4.78)) | bevel(top_rim, 0.025, segs=1)
+_cab_counterwt = box(2.18, 0.96, 1.26, at=(0.0, -2.05, 3.68)) | bevel(sharp, 0.045, segs=1)
+_cab_cheek_l = box(0.24, 0.92, 0.94, at=(-0.94, 0.96, 3.55)) | bevel(sharp, 0.02, segs=1)
+_cab_cheek_r = box(0.24, 0.92, 0.94, at=(0.94, 0.96, 3.55)) | bevel(sharp, 0.02, segs=1)
+_cab_exhaust = cyl(0.11, 0.68, segs=14, z0=4.84, at=(-0.62, -1.25, 0.0))
+_cab_win_f = box(1.24, 0.06, 0.62, at=(0.0, 1.07, 4.22))
+_cab_win_s = [
+    box(0.06, 0.92, 0.56, at=(sx * 1.05, 0.25, 4.22))
+    for sx in [-1, 1]
+]
+# A-frame gantry mast above cab roof supporting topping-lift stay cables
+_af_fl = tube([(-0.88, 0.68, 4.82), (-0.42, 0.25, 6.95)], r=0.088, segs=8)
+_af_fr = tube([(0.88, 0.68, 4.82), (0.42, 0.25, 6.95)], r=0.088, segs=8)
+_af_bl = tube([(-0.88, -1.45, 4.82), (-0.42, 0.25, 6.95)], r=0.075, segs=8)
+_af_br = tube([(0.88, -1.45, 4.82), (0.42, 0.25, 6.95)], r=0.075, segs=8)
+_af_head = box(1.14, 0.38, 0.36, at=(0.0, 0.25, 6.98)) | bevel(sharp, 0.02, segs=1)
+_af_cross = tube([(-0.65, 0.46, 5.90), (0.65, 0.46, 5.90)], r=0.058, segs=8)
+
+yaw_pivot = (
+    (_cab_main | add(_cab_roof) | add(_cab_counterwt) | add(_cab_cheek_l) | add(_cab_cheek_r) | add(_cab_exhaust) | m_grey())
+    | add((_cab_win_f | add(_cab_win_s) | m_glass()))
+    | add((_af_fl | add(_af_fr) | add(_af_bl) | add(_af_br) | add(_af_head) | add(_af_cross) | m_armor()))
+)
+
+# 3. Separate animation node: crane_boom (4-chord open lattice-truss jib boom + tip sheaves + stays)
+def by(t) = 1.05 + 8.65 * t
+def bz(t) = 3.55 + 6.45 * t
+def bw(t) = 0.72 - 0.32 * t
+def bh(t) = 0.42 - 0.16 * t
+
+_ts = [0.0, 0.167, 0.333, 0.500, 0.667, 0.833, 1.0]
+# 4 primary chord tubes
+_chords = [
+    tube([(sx * bw(0.0), by(0.0) - sy * bh(0.0) * 0.6, bz(0.0) + sy * bh(0.0)),
+          (sx * bw(1.0), by(1.0) - sy * bh(1.0) * 0.6, bz(1.0) + sy * bh(1.0))], r=0.068, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Transverse horizontal rungs (upper & lower chords)
+_rungs = [
+    tube([(-bw(t), by(t) - sy * bh(t) * 0.6, bz(t) + sy * bh(t)),
+          ( bw(t), by(t) - sy * bh(t) * 0.6, bz(t) + sy * bh(t))], r=0.036, segs=6)
+    for t in _ts for sy in [-1, 1]
+]
+# Vertical side struts
+_sides = [
+    tube([(sx * bw(t), by(t) + bh(t) * 0.6, bz(t) - bh(t)),
+          (sx * bw(t), by(t) - bh(t) * 0.6, bz(t) + bh(t))], r=0.036, segs=6)
+    for t in _ts for sx in [-1, 1]
+]
+# Diagonal side lacing & top face lacing
+_side_diags = [
+    tube([(sx * bw(_ts[i]), by(_ts[i]) + bh(_ts[i]) * 0.6, bz(_ts[i]) - bh(_ts[i])),
+          (sx * bw(_ts[i + 1]), by(_ts[i + 1]) - bh(_ts[i + 1]) * 0.6, bz(_ts[i + 1]) + bh(_ts[i + 1]))], r=0.030, segs=6)
+    for i in range(6) for sx in [-1, 1]
+]
+_top_diags = [
+    tube([(-bw(_ts[i]), by(_ts[i]) - bh(_ts[i]) * 0.6, bz(_ts[i]) + bh(_ts[i])),
+          ( bw(_ts[i + 1]), by(_ts[i + 1]) - bh(_ts[i + 1]) * 0.6, bz(_ts[i + 1]) + bh(_ts[i + 1]))], r=0.028, segs=6)
+    for i in range(6)
+]
+# Boom-tip sheave head housing & twin pulleys
+_head_box = box(1.02, 0.72, 0.64, at=(0.0, 9.88, 10.06)) | bevel(sharp, 0.035, segs=1)
+_sheave_l = cyl(0.32, 0.12, segs=20, axis=x, at=(-0.30, 10.14, 10.04))
+_sheave_r = cyl(0.32, 0.12, segs=20, axis=x, at=(0.30, 10.14, 10.04))
+# Heavy trunnion axle pin at boom heel
+_heel_pin = cyl(0.085, 2.24, segs=14, axis=x, at=(0.0, 1.05, 3.55))
+# Dual topping-lift tension cables from A-frame head to boom head
+_stay_l = tube([(-0.42, 0.25, 7.02), (-0.42, 9.65, 10.18)], r=0.028, segs=8)
+_stay_r = tube([(0.42, 0.25, 7.02), (0.42, 9.65, 10.18)], r=0.028, segs=8)
+
+crane_boom = (
+    (add(_chords) | add(_rungs) | add(_sides) | add(_side_diags) | add(_top_diags) | add(_head_box) | m_grey())
+    | add((_sheave_l | add(_sheave_r) | add(_heel_pin) | add(_stay_l) | add(_stay_r) | m_iron()))
+)
+
+# 4. Separate animation node: crane_hook (twin vertical cables + heavy weighted block + curved hook)
+_cable_l = tube([(-0.30, 10.24, 9.94), (-0.20, 10.24, 4.78)], r=0.022, segs=8)
+_cable_r = tube([(0.30, 10.24, 9.94), (0.20, 10.24, 4.78)], r=0.022, segs=8)
+_hook_block = box(0.62, 0.44, 0.84, at=(0.0, 10.24, 4.46)) | bevel(sharp, 0.055, segs=1)
+_hook_shank = cyl(0.075, 0.46, segs=12, z0=3.58, at=(0.0, 10.24, 0.0))
+_hook_curve = tube([
+    (0.0, 10.24, 3.60), (0.0, 10.24, 3.24), (0.0, 10.56, 2.98),
+    (0.0, 10.88, 3.12), (0.0, 10.92, 3.42), (0.0, 10.74, 3.58)
+], r=0.064, segs=10)
+
+crane_hook = (
+    (_cable_l | add(_cable_r) | m_iron())
+    | add((_hook_block | add(_hook_shank) | add(_hook_curve) | m_hook()))
+)
+
+assert grounded(pedestal_base, z=0.0), "Yamato boat crane pedestal must sit at z=0.0"

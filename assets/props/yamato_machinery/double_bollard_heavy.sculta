@@ -1,0 +1,74 @@
+# Heavy Cast Steel Twin Mooring Bollard Bitts (IJN Yamato Scale)
+# Z-up, +Y forward, bolted deck bedplate grounded cleanly at z=0.0
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.30, 0.33, 0.37), metallic=0.72, roughness=0.50)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.23), metallic=0.84, roughness=0.42)
+
+# 1. Heavy bolted deck bedplate (2.40m x 1.08m, z=0.0..0.14)
+_bed_slab = box(1.08, 2.40, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.04, segs=1)
+_bed_skirt = box(1.16, 2.48, 0.04, at=(0.0, 0.0, 0.02)) | bevel(top_rim, 0.015, segs=1)
+# Center longitudinal stiffening web & transverse gussets
+_center_rib = box(0.18, 1.38, 0.32, at=(0.0, 0.0, 0.26)) | bevel(top_rim, 0.025, segs=1)
+_outer_gussets = [
+    box(0.08, 0.22, 0.26, at=(sx * 0.32, sy * 0.64, 0.24))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_end_gussets = [
+    box(0.10, 0.26, 0.26, at=(0.0, sy * 0.96, 0.24))
+    for sy in [-1, 1]
+]
+bedplate = (
+    _bed_skirt | add(_bed_slab) | add(_center_rib)
+    | add(_outer_gussets) | add(_end_gussets)
+    | m_iron()
+)
+
+# 2. Anchor bolts around bedplate perimeter (16 hex bolts)
+_bolt_ys = [-1.02, -0.62, -0.20, 0.20, 0.62, 1.02]
+_bolts_side = [
+    cyl(0.036, 0.06, segs=6, z0=0.13, at=(sx * 0.44, by, 0.0))
+    for sx in [-1, 1] for by in _bolt_ys
+]
+_bolts_end = [
+    cyl(0.036, 0.06, segs=6, z0=0.13, at=(bx, sy * 1.06, 0.0))
+    for bx in [-0.18, 0.18] for sy in [-1, 1]
+]
+deck_bolts = add(_bolts_side) | add(_bolts_end) | m_iron()
+
+# 3. Twin heavy cast steel bitt columns with flared horn/mushroom caps
+_bitt_profile = [
+    (0.0,   0.13),
+    (0.32,  0.13),
+    (0.30,  0.22),
+    (0.24,  0.30),
+    (0.22,  0.64),
+    (0.24,  0.74),
+    (0.31,  0.80),
+    (0.35,  0.86),
+    (0.34,  0.93),
+    (0.26,  0.97),
+    (0.0,   0.98),
+]
+_bitt_f = revolve(_bitt_profile, segs=32) | move(0.0,  0.62, 0.0)
+_bitt_b = revolve(_bitt_profile, segs=32) | move(0.0, -0.62, 0.0)
+# Cross mooring horn bars (subtle transverse cleats near cap neck)
+_horn_f = cyl(0.065, 0.72, segs=16, axis=x, at=(0.0,  0.62, 0.72))
+_horn_b = cyl(0.065, 0.72, segs=16, axis=x, at=(0.0, -0.62, 0.72))
+# Base fillet collars
+_collar_f = pipe(0.33, 0.25, 0.07, segs=32) | move(0.0,  0.62, 0.17)
+_collar_b = pipe(0.33, 0.25, 0.07, segs=32) | move(0.0, -0.62, 0.17)
+bollard_bitts = (
+    _bitt_f | add(_bitt_b)
+    | add(_horn_f) | add(_horn_b)
+    | add(_collar_f) | add(_collar_b)
+    | smooth(40) | m_grey()
+)
+
+# Darkened rope-wear waist bands on each bitt
+_wear_f = pipe(0.228, 0.210, 0.16, segs=32) | move(0.0,  0.62, 0.48)
+_wear_b = pipe(0.228, 0.210, 0.16, segs=32) | move(0.0, -0.62, 0.48)
+rope_wear = _wear_f | add(_wear_b) | smooth(36) | m_iron()
+
+assert grounded(bedplate, z=0.0), "double_bollard_heavy bedplate must sit at z=0.0"

@@ -1,0 +1,65 @@
+# Twin Horizontal Brass/Steel Deck Fairlead Sheave Pulleys on Heavy Bolted Base Plate
+# Grounded at z=0.0, +Y forward, animation nodes: chain_roller_left, chain_roller_right
+
+kure_grey   = (0.31, 0.34, 0.37)
+forged_iron = (0.14, 0.16, 0.18)
+naval_brass = (0.76, 0.58, 0.24)
+
+# Heavy chamfered steel base plate (grounded at z=0.0)
+_base_rect = box(1.36, 0.72, 0.056, at=(0.0, 0.0, 0.028)) | bevel(sharp, 0.009, segs=1)
+# Raised machined thrust pads beneath each horizontal sheave
+_pad_l = cyl(0.245, 0.026, segs=28, z0=0.052, at=(-0.34, 0.0, 0.0)) | bevel(top_rim, 0.005, segs=1)
+_pad_r = cyl(0.245, 0.026, segs=28, z0=0.052, at=(0.34, 0.0, 0.0)) | bevel(top_rim, 0.005, segs=1)
+# Outer protective deck cheek ribs along front and rear edges of base plate
+_rib_f = box(0.96, 0.046, 0.072, at=(0.0, -0.325, 0.092)) | bevel(sharp, 0.006, segs=1)
+_rib_b = box(0.96, 0.046, 0.072, at=(0.0, 0.325, 0.092)) | bevel(sharp, 0.006, segs=1)
+# Center stanchion saddle dividing the two pulleys
+_mid_post = box(0.088, 0.16, 0.24, at=(0.0, 0.0, 0.175)) | bevel(sharp, 0.007, segs=1)
+# Perimeter heavy hex deck anchor bolts (8 unobstructed bolts along flanged ends)
+_b_pts = [
+    (-0.61, -0.28), (-0.61, 0.0), (-0.61, 0.28), (-0.53, -0.28),
+    (0.53, -0.28), (0.61, -0.28), (0.61, 0.0), (0.61, 0.28),
+    (-0.53, 0.28), (0.53, 0.28)
+]
+_bolts = [cyl(0.020, 0.026, segs=6, z0=0.052, at=(bx, by, 0.0)) for (bx, by) in _b_pts]
+
+fairlead_base = (
+    _base_rect | add(_pad_l) | add(_pad_r) | add(_rib_f) | add(_rib_b)
+    | add(_mid_post) | add(_bolts)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.60, roughness=0.52)
+)
+
+# Left horizontal grooved brass fairlead sheave pulley (animation node)
+_l_bot = cyl(0.285, 0.036, segs=32, z0=0.078, at=(-0.34, 0.0, 0.0)) | bevel(sharp, 0.005, segs=1)
+_l_mid = cyl(0.220, 0.120, segs=28, z0=0.114, at=(-0.34, 0.0, 0.0))
+_l_top = cyl(0.285, 0.036, segs=32, z0=0.234, at=(-0.34, 0.0, 0.0)) | bevel(sharp, 0.005, segs=1)
+_l_hub = cyl(0.118, 0.022, segs=24, z0=0.270, at=(-0.34, 0.0, 0.0)) | bevel(top_rim, 0.004, segs=1)
+chain_roller_left = (
+    _l_bot | add(_l_mid) | add(_l_top) | add(_l_hub)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)
+)
+
+# Right horizontal grooved brass fairlead sheave pulley (animation node)
+_r_bot = cyl(0.285, 0.036, segs=32, z0=0.078, at=(0.34, 0.0, 0.0)) | bevel(sharp, 0.005, segs=1)
+_r_mid = cyl(0.220, 0.120, segs=28, z0=0.114, at=(0.34, 0.0, 0.0))
+_r_top = cyl(0.285, 0.036, segs=32, z0=0.234, at=(0.34, 0.0, 0.0)) | bevel(sharp, 0.005, segs=1)
+_r_hub = cyl(0.118, 0.022, segs=24, z0=0.270, at=(0.34, 0.0, 0.0)) | bevel(top_rim, 0.004, segs=1)
+chain_roller_right = (
+    _r_bot | add(_r_mid) | add(_r_top) | add(_r_hub)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.28)
+)
+
+# Heavy forged iron vertical center axle pins, retainer caps & spanning tie bridge
+_pin_l = cyl(0.056, 0.275, segs=20, z0=0.078, at=(-0.34, 0.0, 0.0))
+_pin_r = cyl(0.056, 0.275, segs=20, z0=0.078, at=(0.34, 0.0, 0.0))
+_bridge = box(0.84, 0.115, 0.042, at=(0.0, 0.0, 0.312)) | bevel(sharp, 0.006, segs=1)
+_cap_l = cyl(0.072, 0.034, segs=6, z0=0.332, at=(-0.34, 0.0, 0.0))
+_cap_r = cyl(0.072, 0.034, segs=6, z0=0.332, at=(0.34, 0.0, 0.0))
+_mid_nut = cyl(0.032, 0.028, segs=6, z0=0.332, at=(0.0, 0.0, 0.0))
+axle_bridge_iron = (
+    _pin_l | add(_pin_r) | add(_bridge)
+    | add(_cap_l) | add(_cap_r) | add(_mid_nut)
+    | mat("forged_anchor_iron", color=forged_iron, metallic=0.80, roughness=0.42)
+)
+
+assert grounded(fairlead_base, z=0.0), "fairlead_base must rest cleanly at z=0.0"

@@ -1,0 +1,105 @@
+# IJN Yamato Line-Throwing Gun Chest (~0.94m x 0.48m x 0.44m closed body)
+# Compact grey naval chest with hinged `hatch_lid` node (propped open 52 deg),
+# visible short brass barrel projectile launcher & coiled rope canister inside
+# Grounded at z=0.0, front faces +Y
+
+kure_grey  = (0.29, 0.33, 0.36)
+armor_grey = (0.23, 0.26, 0.29)
+dark_iron  = (0.14, 0.15, 0.17)
+brass_col  = (0.78, 0.59, 0.24)
+teak_wood  = (0.44, 0.30, 0.17)
+manila_col = (0.70, 0.59, 0.38)
+olive_can  = (0.30, 0.33, 0.24)
+red_warn   = (0.64, 0.17, 0.13)
+
+# Deck skid feet grounded at z=0.0
+_skid_l = box(0.11, 0.46, 0.048, at=(-0.38, 0.0, 0.024)) | bevel(sharp, 0.005, segs=1)
+_skid_r = box(0.11, 0.46, 0.048, at=(0.38, 0.0, 0.024)) | bevel(sharp, 0.005, segs=1)
+_foot_tabs = [
+    box(0.06, 0.06, 0.018, at=(sx * 0.43, sy * 0.18, 0.009))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_foot_bolts = [
+    cyl(0.012, 0.020, segs=6, z0=0.014, at=(sx * 0.43, sy * 0.18, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Hollow chest cabinet shell (walls surrounding interior cavity)
+_outer_box = box(0.92, 0.46, 0.37, at=(0.0, 0.0, 0.233)) | bevel(sharp, 0.008, segs=1)
+_inner_cut = box(0.84, 0.38, 0.34, at=(0.0, 0.0, 0.275))
+_chest_shell = _outer_box | cut(_inner_cut)
+# Top lip stiffening rim around chest opening
+_rim_f = box(0.94, 0.042, 0.028, at=(0.0, 0.222, 0.410))
+_rim_a = box(0.94, 0.042, 0.028, at=(0.0, -0.222, 0.410))
+_rim_l = box(0.042, 0.44, 0.028, at=(-0.452, 0.0, 0.410))
+_rim_r = box(0.042, 0.44, 0.028, at=(0.452, 0.0, 0.410))
+# Vertical stiffening ribs on front/back walls
+_wall_ribs = [
+    box(0.032, 0.018, 0.32, at=(rx, sy * 0.236, 0.235))
+    for rx in [-0.28, 0.0, 0.28] for sy in [-1, 1]
+]
+chest_body = _skid_l | add(_skid_r) | add(_foot_tabs) | add(_chest_shell) | add(_rim_f) | add(_rim_a) | add(_rim_l) | add(_rim_r) | add(_wall_ribs) | mat("kure_naval_grey", color=kure_grey, metallic=0.58, roughness=0.56)
+
+# Rear barrel hinges linking chest body to hinged hatch_lid
+_hinges = [
+    cyl(0.016, 0.082, segs=12, axis=x, at=(hx, -0.232, 0.422))
+    for hx in [-0.30, 0.0, 0.30]
+]
+# Side steel carrying handles + front toggle latch brackets
+_handle_l = tube([
+    (-0.46, -0.09, 0.26), (-0.515, -0.09, 0.26), (-0.515, 0.09, 0.26), (-0.46, 0.09, 0.26)
+], r=0.012, segs=10)
+_handle_r = tube([
+    (0.46, -0.09, 0.26), (0.515, -0.09, 0.26), (0.515, 0.09, 0.26), (0.46, 0.09, 0.26)
+], r=0.012, segs=10)
+_latch_bases = [box(0.048, 0.024, 0.068, at=(lx, 0.238, 0.365)) for lx in [-0.26, 0.26]]
+_hasp = box(0.042, 0.030, 0.056, at=(0.0, 0.242, 0.375))
+hardware_iron = union(_hinges) | add(_foot_bolts) | add(_handle_l) | add(_handle_r) | add(_latch_bases) | add(_hasp) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.44)
+
+# Red warning stripe plate on front wall (+Y)
+warning_plate = box(0.32, 0.010, 0.048, at=(-0.20, 0.236, 0.165)) | mat("danger_red", color=red_warn, metallic=0.10, roughness=0.68)
+
+# Interior wooden gun cradle & rifle-like line-throwing gun stock
+_cradle_base = box(0.42, 0.30, 0.038, at=(-0.18, 0.0, 0.125))
+_cradle_l = box(0.038, 0.20, 0.14, at=(-0.33, 0.0, 0.20)) | bevel(sharp, 0.004, segs=1)
+_cradle_r = box(0.038, 0.20, 0.14, at=(-0.03, 0.0, 0.20)) | bevel(sharp, 0.004, segs=1)
+_gun_stock = box(0.16, 0.065, 0.095) | rot(0, -18, 0) | move(-0.27, 0.0, 0.285)
+_gun_grip = box(0.055, 0.052, 0.12) | rot(0, 22, 0) | move(-0.21, 0.0, 0.245)
+wood_cradle = _cradle_base | add(_cradle_l) | add(_cradle_r) | add(_gun_stock) | add(_gun_grip) | mat("teak_deck_wood", color=teak_wood, metallic=0.0, roughness=0.76)
+
+# Short brass barrel line-throwing gun & visible projectile rod protruding from muzzle
+_brass_barrel = cyl(0.038, 0.28, segs=22, axis=x) | rot(0, -24, 0) | move(-0.09, 0.0, 0.365)
+_muzzle_ring = cyl(0.052, 0.036, segs=22, axis=x) | rot(0, -24, 0) | move(0.032, 0.0, 0.420)
+_breech_cap = cyl(0.044, 0.052, segs=18, axis=x) | rot(0, -24, 0) | move(-0.215, 0.0, 0.310)
+_projectile = cyl(0.018, 0.16, segs=14, axis=x) | rot(0, -24, 0) | move(0.095, 0.0, 0.448)
+_proj_head = sphere(0.026, segs=16) | move(0.168, 0.0, 0.481)
+_front_plaque = box(0.20, 0.012, 0.062, at=(0.20, 0.236, 0.165)) | bevel(sharp, 0.003, segs=1)
+gun_brass = _brass_barrel | add(_muzzle_ring) | add(_breech_cap) | add(_projectile) | add(_proj_head) | add(_front_plaque) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+# Cylindrical rope canister beside the gun cradle (right side inside chest)
+_can_outer = cyl(0.135, 0.28, segs=24, z0=0.11, at=(0.24, 0.0, 0.0))
+_can_cut = cyl(0.116, 0.24, segs=20, z0=0.17, at=(0.24, 0.0, 0.0))
+_can_body = _can_outer | cut(_can_cut)
+_can_rim = torus(0.135, 0.012, segs=24, rings=8) | move(0.24, 0.0, 0.388)
+rope_canister = _can_body | add(_can_rim) | mat("olive_drab", color=olive_can, metallic=0.35, roughness=0.66)
+
+# Neatly coiled manila heaving line visible inside top of canister
+_coil_1 = torus(0.090, 0.016, segs=22, rings=8) | move(0.24, 0.0, 0.365)
+_coil_2 = torus(0.058, 0.015, segs=18, rings=8) | move(0.24, 0.0, 0.382)
+_coil_3 = torus(0.028, 0.013, segs=14, rings=8) | move(0.24, 0.0, 0.394)
+_line_lead = tube([
+    (0.24, 0.0, 0.395), (0.20, 0.0, 0.45), (0.16, 0.0, 0.46)
+], r=0.008, segs=8)
+canister_rope = _coil_1 | add(_coil_2) | add(_coil_3) | add(_line_lead) | mat("manila_rope", color=manila_col, metallic=0.0, roughness=0.88)
+
+# Separate animation node: hinged armored chest lid (`hatch_lid`), propped open 65 deg upward at rear hinge (y=-0.232, z=0.422)
+_lid_slab = box(0.96, 0.50, 0.042, at=(0.0, 0.232, 0.021)) | bevel(top_rim, 0.008, segs=1)
+_lid_skirt = box(0.94, 0.48, 0.026, at=(0.0, 0.232, -0.005))
+_lid_ribs = [
+    box(0.040, 0.44, 0.022, at=(rx, 0.232, 0.048))
+    for rx in [-0.30, 0.0, 0.30]
+]
+_lid_latch_bar = box(0.68, 0.024, 0.020, at=(0.0, 0.478, 0.016))
+hatch_lid = _lid_slab | add(_lid_skirt) | add(_lid_ribs[0]) | add(_lid_ribs[1]) | add(_lid_ribs[2]) | add(_lid_latch_bar) | rot(65, 0, 0) | move(0.0, -0.232, 0.422) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.50)
+
+assert grounded(chest_body, z=0.0), "line throwing gun chest must sit cleanly on z=0"

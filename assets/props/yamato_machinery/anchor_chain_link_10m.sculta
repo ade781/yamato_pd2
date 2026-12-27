@@ -1,0 +1,22 @@
+# 10m Straight Run of Heavy Stud-Link Naval Anchor Chain (Yamato PD2)
+# Grounded at z=0.0 along +Y (-5.0m to +5.0m)
+
+iron_dark  = (0.14, 0.15, 0.17)
+armor_grey = (0.20, 0.22, 0.24)
+
+def make_stud_link() = (torus(0.155, 0.068, segs=20, rings=8) | scale(0.92, 1.55, 1.0)) | add(cyl(0.050, 0.24, segs=10, axis=x))
+
+# Build 23 alternating interlocked links along Y spanning ~10.0m
+_pitch = 0.43
+_flat_links = [make_stud_link() | move(0.0, (i - 11) * _pitch, 0.068) for i in range(0, 23, 2)]
+_vert_links = [make_stud_link() | rot(0, 72, 0) | move(0.0, (i - 11) * _pitch, 0.198) for i in range(1, 23, 2)]
+
+chain_flat = _flat_links | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.52)
+chain_vertical = _vert_links | mat("forged_anchor_iron", color=iron_dark, metallic=0.78, roughness=0.52)
+
+# End Kenter joining shackles
+_shackle_a = box(0.24, 0.30, 0.16, at=(0.0, -4.98, 0.08)) | bevel(sharp, 0.02, segs=1)
+_shackle_b = box(0.24, 0.30, 0.16, at=(0.0,  4.98, 0.08)) | bevel(sharp, 0.02, segs=1)
+chain_shackles = _shackle_a | add(_shackle_b) | mat("armor_belt_grey", color=armor_grey, metallic=0.72, roughness=0.48)
+
+assert grounded(chain_flat, z=0.0), "chain flat links must rest at z=0.0"

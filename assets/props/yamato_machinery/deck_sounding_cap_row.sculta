@@ -1,0 +1,81 @@
+# Deck Sounding Cap Row - 4 Recessed Brass Tank Sounding Plugs (Yamato PD2)
+# Grounded at z=0.0, +Y forward
+
+kure_grey   = (0.31, 0.35, 0.38)
+dark_iron   = (0.14, 0.16, 0.18)
+naval_brass = (0.76, 0.58, 0.24)
+
+# Outer riveted flange skirt grounded at z=0.0
+_skirt = box(1.66, 0.52, 0.024, at=(0.0, 0.0, 0.012)) | bevel(sharp, 0.004, segs=1)
+# Low beveled coaming strip
+_strip = box(1.54, 0.40, 0.072, at=(0.0, 0.0, 0.044)) | bevel(sharp, 0.012, segs=1)
+# Riveted perimeter along front (+Y), back (-Y), and ends
+_rivets_fb = [
+    sphere(0.013, segs=8, rings=6, at=(rx, sy * 0.228, 0.024))
+    for rx in [-0.74, -0.555, -0.37, -0.185, 0.0, 0.185, 0.37, 0.555, 0.74]
+    for sy in [-1, 1]
+]
+_rivets_end = [
+    sphere(0.013, segs=8, rings=6, at=(sx * 0.798, ry, 0.024))
+    for sx in [-1, 1] for ry in [-0.11, 0.11]
+]
+# 4 protective steel collar rims around sounding stations
+_xs = [-0.54, -0.18, 0.18, 0.54]
+_collars = [
+    cyl(0.118, 0.026, segs=24, z0=0.070, at=(px, 0.0, 0.0)) | bevel(sharp, 0.004, segs=1)
+    for px in _xs
+]
+
+coaming_strip = (
+    _skirt
+    | add(_strip)
+    | add(_rivets_fb)
+    | add(_rivets_end)
+    | add(_collars)
+    | mat("kure_naval_grey", color=kure_grey, metallic=0.62, roughness=0.56)
+)
+
+# Dark recessed seating rings & flush wrench socket slots
+_seats = [
+    cyl(0.098, 0.022, segs=24, z0=0.078, at=(px, 0.0, 0.0))
+    for px in _xs
+]
+_sockets_x = [
+    box(0.068, 0.022, 0.014, at=(px, 0.0, 0.106))
+    for px in _xs
+]
+_sockets_y = [
+    box(0.022, 0.068, 0.014, at=(px, 0.0, 0.106))
+    for px in _xs
+]
+
+iron_recesses = (
+    _seats
+    | add(_sockets_x)
+    | add(_sockets_y)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.74, roughness=0.48)
+)
+
+# 4 Brass threaded sounding plug caps & small index plaques (+Y edge)
+_caps = [
+    cyl(0.084, 0.024, segs=24, z0=0.085, at=(px, 0.0, 0.0)) | bevel(sharp, 0.004, segs=1)
+    for px in _xs
+]
+_cap_lugs = [
+    cyl(0.014, 0.012, segs=8, z0=0.104, at=(px + dx, dy, 0.0))
+    for px in _xs
+    for (dx, dy) in [(-0.040, -0.040), (0.040, -0.040), (0.040, 0.040), (-0.040, 0.040)]
+]
+_plaques = [
+    box(0.095, 0.036, 0.010, at=(px, 0.155, 0.080)) | bevel(sharp, 0.002, segs=1)
+    for px in _xs
+]
+
+brass_caps = (
+    _caps
+    | add(_cap_lugs)
+    | add(_plaques)
+    | mat("naval_brass", color=naval_brass, metallic=0.86, roughness=0.30)
+)
+
+assert grounded(coaming_strip, z=0.0), "coaming_strip must sit on z=0.0"

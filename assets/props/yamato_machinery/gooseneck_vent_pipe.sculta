@@ -1,0 +1,75 @@
+# IJN Yamato Deck Gooseneck Tank Vent Pipe (~1.18m tall, U-bend spout facing +Y)
+# Grounded at z=0.0, flanged base, union collar, 180-deg U-bend, screen collar & brass cap
+
+units("m")
+
+def m_kure_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.64, roughness=0.54)
+def m_iron(g)        = g | mat("forged_anchor_iron", color=(0.13, 0.15, 0.17), metallic=0.76, roughness=0.48)
+def m_brass(g)       = g | mat("naval_brass",        color=(0.79, 0.60, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Bolted deck base flange, vertical riser pipe & 180-degree gooseneck U-bend (z=0.0)
+_base_flange = cyl(0.20, 0.040, segs=24, z0=0.0) | bevel(top_rim, 0.007, segs=1)
+_gussets = [
+    box(0.085, 0.018, 0.14, at=(0.115, 0.0, 0.105)) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+
+# Vertical steel riser + mid bolted flange union
+_riser = cyl(0.095, 0.86, segs=24, z0=0.03)
+_union_a = cyl(0.142, 0.026, segs=24, z0=0.40) | bevel(top_rim, 0.004, segs=1)
+_union_b = cyl(0.142, 0.026, segs=24, z0=0.432) | bevel(sharp, 0.004, segs=1)
+
+# Smooth semicircular U-bend from (0, 0, 0.86) up over (0, 0.17, 1.07) to (0, 0.34, 0.80)
+_ubend_pts = [
+    (0.0, 0.0, 0.86),
+    (0.0, 0.008, 0.92),
+    (0.0, 0.030, 0.975),
+    (0.0, 0.068, 1.025),
+    (0.0, 0.116, 1.058),
+    (0.0, 0.170, 1.070),
+    (0.0, 0.224, 1.058),
+    (0.0, 0.272, 1.025),
+    (0.0, 0.310, 0.975),
+    (0.0, 0.332, 0.92),
+    (0.0, 0.340, 0.86),
+    (0.0, 0.340, 0.78)
+]
+_ubend = tube(_ubend_pts, r=0.095, segs=22)
+
+# Stiffener brace strap between riser and downspout
+_brace = box(0.038, 0.34, 0.032, at=(0.0, 0.17, 0.80))
+
+pipe_body = (
+    _base_flange | add(_gussets) | add(_riser)
+    | add(_union_a) | add(_union_b) | add(_ubend) | add(_brace)
+    | m_kure_grey()
+)
+
+# 2. Brass insect screen collar, flared retaining rim, top inspection cap & valve boss
+_screen_collar = cyl(0.118, 0.055, segs=24, z0=0.735, at=(0.0, 0.340, 0.0)) | bevel(sharp, 0.006, segs=1)
+_screen_rim = torus(0.116, 0.012, segs=24, rings=10) | move(0.0, 0.340, 0.735)
+_top_cap_boss = cyl(0.042, 0.035, segs=16, z0=1.150, at=(0.0, 0.170, 0.0))
+_top_cap_disc = cyl(0.056, 0.022, segs=6, z0=1.178, at=(0.0, 0.170, 0.0))
+_drain_boss = cyl(0.030, 0.048, segs=12, axis=y, at=(0.0, -0.105, 0.24))
+_drain_cap = cyl(0.034, 0.020, segs=6, axis=y, at=(0.0, -0.130, 0.24))
+
+brass_fittings = (
+    _screen_collar | add(_screen_rim)
+    | add(_top_cap_boss) | add(_top_cap_disc)
+    | add(_drain_boss) | add(_drain_cap)
+    | m_brass()
+)
+
+# 3. Dark mesh recess inside mouth, flange bolts & union bolts
+_mesh_recess = cyl(0.098, 0.016, segs=20, z0=0.728, at=(0.0, 0.340, 0.0))
+_base_bolts = [
+    cyl(0.014, 0.020, segs=6, z0=0.036, at=(0.165 * cos(i * pi / 3), 0.165 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+_union_bolts = [
+    cyl(0.010, 0.068, segs=6, z0=0.395, at=(0.122 * cos(i * pi / 3), 0.122 * sin(i * pi / 3), 0.0))
+    for i in range(6)
+]
+iron_details = _mesh_recess | add(_base_bolts) | add(_union_bolts) | m_iron()
+
+assert grounded(pipe_body, z=0.0), "gooseneck_vent_pipe must sit on z=0"
