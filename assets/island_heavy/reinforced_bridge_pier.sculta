@@ -1,0 +1,64 @@
+# ==============================================================================
+# Reinforced Concrete Coastal Bridge Pier (reinforced_bridge_pier)
+# ~8.8m long (Y) x 4.0m wide (X) x 6.3m tall | Z-up, +Y cutwater prow, grounded z=0.0
+# Animation nodes: none (static heavy civil structure)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.51, 0.50, 0.46), metallic=0.02, roughness=0.91)
+def m_conc_wet(g)  = g | mat("concrete_dark",      color=(0.28, 0.29, 0.27), metallic=0.04, roughness=0.80)
+def m_steel(g)     = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.78, roughness=0.46)
+def m_bearing(g)   = g | mat("armor_belt_grey",    color=(0.30, 0.33, 0.35), metallic=0.74, roughness=0.42)
+
+# Pointed cutwater pier cross-section in XY plane
+def _pier_hex(hx, hy_rect, hy_tip) = [
+    ( 0.0,  hy_tip),
+    ( hx,   hy_rect),
+    ( hx,  -hy_rect),
+    ( 0.0, -hy_tip),
+    (-hx,  -hy_rect),
+    (-hx,   hy_rect)
+]
+
+# 1. Stepped heavy foundation footing pad (grounded z=0.0)
+_foot_lo = extrude2d(_pier_hex(2.05, 2.75, 4.45), 0.0, 0.58) | m_conc_wet()
+_foot_hi = extrude2d(_pier_hex(1.78, 2.48, 4.02), 0.56, 1.05) | m_conc_wet()
+foundation_pad = _foot_lo | add(_foot_hi)
+
+# 2. Tapered main pier shaft with dark tidal band & formwork rustication grooves
+_shaft_lo = extrude2d(_pier_hex(1.52, 2.22, 3.62), 1.02, 2.25) | m_conc_wet()
+_shaft_mid = extrude2d(_pier_hex(1.44, 2.12, 3.44), 2.22, 3.85) | m_conc()
+_shaft_hi = extrude2d(_pier_hex(1.36, 2.02, 3.26), 3.82, 5.15) | m_conc()
+
+# Horizontal formwork bands
+_band_1 = extrude2d(_pier_hex(1.49, 2.17, 3.52), 2.20, 2.34) | m_conc_wet()
+_band_2 = extrude2d(_pier_hex(1.41, 2.07, 3.35), 3.80, 3.94) | m_conc_wet()
+
+# Armored steel nose-guard plates protecting both cutwater prows (+Y and -Y)
+_nose_f = box(0.28, 0.28, 4.02) | rot(0, 0, 45) | move(0.0,  3.46, 3.04) | m_steel()
+_nose_b = box(0.28, 0.28, 4.02) | rot(0, 0, 45) | move(0.0, -3.46, 3.04) | m_steel()
+
+pier_shaft = _shaft_lo | add(_shaft_mid) | add(_shaft_hi) | add(_band_1) | add(_band_2) | add(_nose_f) | add(_nose_b)
+
+# 3. Flared cantilevered concrete pier cap / crosshead beam
+_cap_corbel = extrude2d(_pier_hex(1.62, 2.32, 3.48), 5.12, 5.50) | m_conc_wet()
+_cap_deck = box(3.65, 5.40, 0.46, at=(0.0, 0.0, 5.71)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_cap_nose_f = extrude2d([(-1.78, 2.68), (1.78, 2.68), (0.0, 3.72)], 5.48, 5.94) | m_conc()
+_cap_nose_b = extrude2d([(-1.78, -2.68), (0.0, -3.72), (1.78, -2.68)], 5.48, 5.94) | m_conc()
+
+pier_cap = _cap_corbel | add(_cap_deck) | add(_cap_nose_f) | add(_cap_nose_b)
+
+# 4. Pair of heavy bolted steel girder bearing plates with rocker pins on top
+def _bearing_shoe(by) = (
+    box(1.90, 1.08, 0.12, at=(0.0, by, 6.00)) | bevel(top_rim, 0.02, segs=1) | m_steel()
+    | add(box(0.22, 0.72, 0.24, at=(-0.64, by, 6.18)) | m_bearing())
+    | add(box(0.22, 0.72, 0.24, at=( 0.64, by, 6.18)) | m_bearing())
+    | add(cyl(r=0.11, h=1.52, segs=16) | rot(0, 90, 0) | move(0.0, by, 6.20) | m_steel())
+    | add([cyl(r=0.045, h=0.08, segs=6, at=(sx * 0.78, by + sy * 0.38, 6.09)) | m_bearing() for sx in [-1, 1] for sy in [-1, 1]])
+)
+
+bearing_plates = _bearing_shoe(-1.45) | add(_bearing_shoe(1.45))
+
+assert grounded(foundation_pad, z=0.0)

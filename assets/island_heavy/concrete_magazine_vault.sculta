@@ -1,0 +1,106 @@
+# ==============================================================================
+# Concrete Subterranean Magazine Vault Bunker (concrete_magazine_vault)
+# ~11.2m wide x 10.6m deep x 4.9m tall | Z-up, +Y entrance, grounded z=0.0
+# Animation nodes: door_hinge_l, door_hinge_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_conc_dark(g) = g | mat("concrete_dark",      color=(0.35, 0.34, 0.31), metallic=0.04, roughness=0.94)
+def m_steel(g)     = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.74, roughness=0.48)
+def m_door(g)      = g | mat("armor_belt_grey",    color=(0.28, 0.31, 0.32), metallic=0.68, roughness=0.50)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.72, 0.56, 0.24), metallic=0.82, roughness=0.34)
+def m_interior(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.07, 0.08), metallic=0.10, roughness=0.85)
+def m_earth(g)     = g | mat("olive_drab",         color=(0.30, 0.32, 0.23), metallic=0.02, roughness=0.95)
+
+def _arch_outer(n=24, rx=4.4, rz=3.55, z0=0.25) = [
+    (rx * cos(pi * i / n), z0 + rz * sin(pi * i / n))
+    for i in range(n + 1)
+]
+def _arch_inner(n=24, rx=3.55, rz=2.75, z0=0.25) = [
+    (rx * cos(pi * (n - i) / n), z0 + rz * sin(pi * (n - i) / n))
+    for i in range(n + 1)
+]
+
+# 1. Foundation slab, entrance apron & drain trough (grounded z=0.0)
+_base_pad = box(10.8, 9.8, 0.28, at=(0.0, -0.30, 0.14)) | bevel(top_rim, 0.04, segs=1) | m_conc_dark()
+_apron = box(6.8, 2.2, 0.16, at=(0.0, 4.90, 0.08)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+_drain_lip = box(3.6, 0.22, 0.18, at=(0.0, 3.88, 0.09)) | m_steel()
+_bollard_l = cyl(r=0.14, h=0.62, segs=12, at=(-2.15, 5.20, 0.47)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_bollard_r = cyl(r=0.14, h=0.62, segs=12, at=( 2.15, 5.20, 0.47)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+foundation_base = _base_pad | add(_apron) | add(_drain_lip) | add(_bollard_l) | add(_bollard_r)
+
+# 2. Thick-walled arched concrete vault body & reinforcement ribs
+_vault_poly = _arch_outer(24, 4.55, 3.60, 0.24) + _arch_inner(24, 3.55, 2.75, 0.24)
+_vault_shell = extrude2d(_vault_poly, -4.60, 3.45) | rot(90, 0, 0) | m_conc()
+
+_rib_poly = _arch_outer(24, 4.78, 3.82, 0.24) + _arch_inner(24, 4.42, 3.48, 0.24)
+_rib_one = extrude2d(_rib_poly, -0.22, 0.22) | rot(90, 0, 0)
+_ribs = [_rib_one | move(0.0, -3.60 + i * 1.65, 0.0) | m_conc_dark() for i in range(5)]
+
+# Low earth-berm retaining cheeks hugging lower flanks
+_berm_l = box(1.35, 7.6, 1.35, at=(-4.75, -0.55, 0.68)) | bevel(top_rim, 0.25, segs=2) | m_earth()
+_berm_r = box(1.35, 7.6, 1.35, at=( 4.75, -0.55, 0.68)) | bevel(top_rim, 0.25, segs=2) | m_earth()
+
+# Rear bulkhead wall closing y=-4.60
+_rear_pts = _arch_outer(24, 4.52, 3.58, 0.24) + [(-4.52, 0.24), (4.52, 0.24)]
+_rear_wall = extrude2d(_rear_pts, -0.45, 0.45) | rot(90, 0, 0) | move(0.0, -4.40, 0.0) | m_conc_dark()
+
+vault_body = _vault_shell | add(_ribs) | add(_berm_l) | add(_berm_r) | add(_rear_wall)
+
+# 3. Front portal headwall, overhead blast lintel, recessed vestibule & blast wing walls
+_front_wall_pts = [
+    (-4.65, 0.24), (-4.65, 3.15), (-3.75, 3.92), (3.75, 3.92), (4.65, 3.15), (4.65, 0.24),
+    (1.48, 0.24), (1.48, 2.38), (-1.48, 2.38), (-1.48, 0.24), (-4.65, 0.24)
+]
+_front_face = extrude2d(_front_wall_pts, -0.55, 0.55) | rot(90, 0, 0) | move(0.0, 3.45, 0.0) | m_conc()
+_lintel = box(4.40, 0.88, 0.52, at=(0.0, 4.18, 2.66)) | bevel(sharp, 0.04, segs=1) | m_conc_dark()
+_frame_top = box(3.26, 0.22, 0.20, at=(0.0, 3.98, 2.42)) | m_steel()
+_frame_l = box(0.20, 0.22, 2.26, at=(-1.56, 3.98, 1.33)) | m_steel()
+_frame_r = box(0.20, 0.22, 2.26, at=( 1.56, 3.98, 1.33)) | m_steel()
+_vestibule_back = box(3.05, 0.40, 2.30, at=(0.0, 2.75, 1.36)) | m_interior()
+_vestibule_floor = box(3.10, 1.35, 0.08, at=(0.0, 3.35, 0.24)) | m_conc_dark()
+
+# Angled concrete blast wing walls flanking the entrance apron
+_wing_poly = [(0.0, 0.0), (2.45, 0.0), (2.45, 1.15), (0.0, 3.10)]
+_wing_l = extrude2d(_wing_poly, -0.34, 0.34) | rot(90, 0, 0) | rot(0, 0, 90) | move(-2.85, 3.55, 0.0) | m_conc()
+_wing_r = extrude2d(_wing_poly, -0.34, 0.34) | rot(90, 0, 0) | rot(0, 0, 90) | move( 2.85, 3.55, 0.0) | m_conc()
+
+# Wing wall coping caps
+_wcap_l = box(0.82, 2.75, 0.16) | rot(-38, 0, 0) | move(-2.85, 4.78, 2.12) | m_conc_dark()
+_wcap_r = box(0.82, 2.75, 0.16) | rot(-38, 0, 0) | move( 2.85, 4.78, 2.12) | m_conc_dark()
+
+# Exterior wall steel plaque & conduit box
+_plaque = box(1.25, 0.08, 0.36, at=(0.0, 4.63, 2.66)) | m_brass()
+_conduit = box(0.26, 0.20, 0.44, at=(2.05, 4.02, 1.75)) | m_steel()
+
+portal_and_wings = _front_face | add(_lintel) | add(_frame_top) | add(_frame_l) | add(_frame_r) | add(_vestibule_back) | add(_vestibule_floor) | add(_wing_l) | add(_wing_r) | add(_wcap_l) | add(_wcap_r) | add(_plaque) | add(_conduit)
+
+# 4. Twin armored roof vent stacks
+def _vent_stack(vx, vy, vz) = (
+    box(0.88, 0.88, 0.92, at=(vx, vy, vz + 0.46)) | bevel(sharp, 0.03, segs=1) | m_conc_dark()
+    | add(cyl(r=0.38, h=0.14, segs=16, at=(vx, vy, vz + 0.98)) | m_steel())
+    | add(cyl(r=0.26, h=0.38, segs=16, at=(vx, vy, vz + 1.18)) | m_steel())
+    | add(cone(0.46, 0.14, 0.24, segs=16, at=(vx, vy, vz + 1.44)) | m_door())
+)
+
+vent_stacks = _vent_stack(0.0, -2.05, 3.52) | add(_vent_stack(0.0, 0.95, 3.52))
+
+# 5. Twin hinged armored blast doors (separate animation nodes)
+_dl_slab = box(1.42, 0.14, 2.12, at=(-0.74, 3.92, 1.32)) | bevel(sharp, 0.02, segs=1) | m_door()
+_dl_trim = box(1.26, 0.06, 1.92, at=(-0.74, 4.00, 1.32)) | m_steel()
+_dl_h1 = box(0.24, 0.12, 0.14, at=(-1.38, 4.02, 1.92)) | m_steel()
+_dl_h2 = box(0.24, 0.12, 0.14, at=(-1.38, 4.02, 0.72)) | m_steel()
+_dl_wheel = torus(R=0.16, r=0.025, segs=16, rings=8) | rot(90, 0, 0) | move(-0.26, 4.06, 1.26) | m_brass()
+door_hinge_l = _dl_slab | add(_dl_trim) | add(_dl_h1) | add(_dl_h2) | add(_dl_wheel)
+
+_dr_slab = box(1.42, 0.14, 2.12, at=(0.74, 3.92, 1.32)) | bevel(sharp, 0.02, segs=1) | m_door()
+_dr_trim = box(1.26, 0.06, 1.92, at=(0.74, 4.00, 1.32)) | m_steel()
+_dr_h1 = box(0.24, 0.12, 0.14, at=(1.38, 4.02, 1.92)) | m_steel()
+_dr_h2 = box(0.24, 0.12, 0.14, at=(1.38, 4.02, 0.72)) | m_steel()
+_dr_bar = box(0.08, 0.08, 0.92, at=(0.24, 4.05, 1.28)) | m_brass()
+door_hinge_r = _dr_slab | add(_dr_trim) | add(_dr_h1) | add(_dr_h2) | add(_dr_bar)
+
+assert grounded(foundation_base, z=0.0)

@@ -1,0 +1,115 @@
+# ==============================================================================
+# Fortified Concrete Bridge Abutment Wingwall Pier (bridge_abutment_fortified)
+# ~9.6m wide x 9.8m deep x 4.05m tall | Z-up, +Y faces span, grounded z=0.0
+# Features bearing seat, splayed wingwalls, approach slab & embedded MG firing slit.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)    = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dk(g) = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.05, roughness=0.90)
+def m_asphalt(g) = g | mat("boot_topping_dark",  color=(0.18, 0.19, 0.20), metallic=0.04, roughness=0.88)
+def m_steel(g)   = g | mat("forged_anchor_iron", color=(0.19, 0.20, 0.21), metallic=0.80, roughness=0.44)
+def m_rail(g)    = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.66, roughness=0.44)
+def m_void(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.07, 0.08), metallic=0.10, roughness=0.80)
+
+# 1. Spread concrete foundation footing slab grounded at z=0.0
+_footing_main = box(9.40, 6.20, 0.46, at=(0.0, 0.85, 0.23)) | bevel(top_rim, 0.06, segs=1)
+_footing_toe  = box(8.20, 1.40, 0.34, at=(0.0, 4.10, 0.17)) | bevel(top_rim, 0.05, segs=1)
+_footing_rear = box(6.80, 3.60, 0.40, at=(0.0, -3.10, 0.20)) | bevel(top_rim, 0.05, segs=1)
+foundation = _footing_main | add(_footing_toe) | add(_footing_rear) | m_conc_dk()
+
+# 2. Main abutment pier core & stepped bridge bearing seat (+Y side receives span)
+_pier_lower = box(7.60, 3.40, 2.00, at=(0.0, 1.75, 1.38)) | bevel(sharp, 0.05, segs=1)
+_pier_seat  = box(7.60, 1.40, 0.32, at=(0.0, 2.75, 2.28)) | bevel(top_rim, 0.03, segs=1)
+_backwall   = box(7.60, 2.00, 0.56, at=(0.0, 0.95, 2.52)) | bevel(sharp, 0.04, segs=1)
+_buttress_l = box(0.95, 1.15, 2.15, at=(-3.38, 3.60, 1.44)) | bevel(top_rim, 0.05, segs=1)
+_buttress_r = box(0.95, 1.15, 2.15, at=( 3.38, 3.60, 1.44)) | bevel(top_rim, 0.05, segs=1)
+# Anchor bearing plates on the seat ledge
+_bearing_plates = [
+    box(1.18, 1.10, 0.09, at=(sx * 2.52, 2.72, 2.48)) | m_steel()
+    for sx in [-1, 1]
+]
+pier_body = _pier_lower | add(_pier_seat) | add(_backwall) | add(_buttress_l) | add(_buttress_r) | m_conc() | add(_bearing_plates)
+
+# 3. Embedded fortified MG firing slit (pillbox casemate integrated in +Y pier face)
+_casemate_blk = box(3.40, 1.10, 2.02, at=(0.0, 3.55, 1.40)) | bevel(sharp, 0.06, segs=1) | m_conc()
+_eyebrow = box(3.10, 0.62, 0.28, at=(0.0, 4.18, 2.12)) | bevel(sharp, 0.04, segs=1) | m_conc_dk()
+_sill = box(2.85, 0.52, 0.22, at=(0.0, 4.16, 1.24)) | bevel(top_rim, 0.03, segs=1) | m_conc_dk()
+_armor_frame = box(2.40, 0.24, 0.68, at=(0.0, 4.10, 1.68)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_slit_void = box(1.92, 0.26, 0.34, at=(0.0, 4.16, 1.68)) | m_void()
+_mg_shield = cyl(0.18, 0.12, segs=12) | rot(90, 0, 0) | move(0.0, 4.22, 1.68) | m_steel()
+_mg_barrel = cyl(0.045, 0.58, segs=10) | rot(90, 0, 0) | move(0.0, 4.52, 1.68) | m_steel()
+_side_slit_l = box(0.24, 0.90, 0.28, at=(-1.74, 3.55, 1.68)) | m_void()
+_side_slit_r = box(0.24, 0.90, 0.28, at=( 1.74, 3.55, 1.68)) | m_void()
+mg_casemate = (
+    _casemate_blk | add(_eyebrow) | add(_sill)
+    | add(_armor_frame) | add(_slit_void)
+    | add(_mg_shield) | add(_mg_barrel)
+    | add(_side_slit_l) | add(_side_slit_r)
+)
+
+# 4. Splayed retaining wingwalls extending back toward -Y with beveled coping caps
+_wing_profile = [
+    ( 0.20, 0.38),
+    ( 0.20, 3.35),
+    (-1.40, 3.20),
+    (-4.80, 1.15),
+    (-4.80, 0.38),
+]
+_wing_l = extrude2d(_wing_profile, -0.34, 0.34) | rot(90, 0, 90) | rot(0, 0, -14) | move(-3.55, -0.15, 0.0)
+_wing_r = extrude2d(_wing_profile, -0.34, 0.34) | rot(90, 0, 90) | rot(0, 0,  14) | move( 3.55, -0.15, 0.0)
+_wing_post_l = box(0.86, 0.86, 3.65, at=(-3.38, 0.20, 2.02)) | bevel(top_rim, 0.04, segs=1)
+_wing_post_r = box(0.86, 0.86, 3.65, at=( 3.38, 0.20, 2.02)) | bevel(top_rim, 0.04, segs=1)
+_wing_cap_l = box(0.98, 0.98, 0.16, at=(-3.38, 0.20, 3.90)) | bevel(top_rim, 0.03, segs=1)
+_wing_cap_r = box(0.98, 0.98, 0.16, at=( 3.38, 0.20, 3.90)) | bevel(top_rim, 0.03, segs=1)
+_weep_pipes = [
+    cyl(0.065, 0.78, segs=10) | rot(0, sx * 90, 0) | move(sx * 3.85, y, 0.92) | m_steel()
+    for sx in [-1, 1] for y in [-0.6, -2.0]
+]
+wingwalls = _wing_l | add(_wing_r) | add(_wing_post_l) | add(_wing_post_r) | add(_wing_cap_l) | add(_wing_cap_r) | m_conc() | add(_weep_pipes)
+
+# 5. Approach embankment concrete slab & asphalt roadway sloping down to -Y
+_approach_ramp = [
+    ( 0.45, 0.38),
+    ( 0.45, 2.70),
+    (-4.85, 0.65),
+    (-4.85, 0.38),
+]
+_embankment = extrude2d(_approach_ramp, -3.12, 3.12) | rot(90, 0, 90) | m_conc_dk()
+_road_flat  = box(4.92, 2.15, 0.12, at=(0.0, 0.95, 2.76)) | m_asphalt()
+_road_ramp_profile = [
+    ( 0.15, 2.70),
+    ( 0.15, 2.82),
+    (-4.80, 0.76),
+    (-4.80, 0.64),
+]
+_road_slope = extrude2d(_road_ramp_profile, -2.46, 2.46) | rot(90, 0, 90) | m_asphalt()
+_exp_strip  = box(5.10, 0.22, 0.14, at=(0.0, 1.98, 2.76)) | m_steel()
+_side_curbs = [
+    box(0.58, 1.90, 0.24, at=(sx * 2.76, 1.00, 2.84)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+    for sx in [-1, 1]
+]
+_guard_posts = [
+    cyl(0.044, 0.72, segs=10, z0=2.82, at=(sx * 3.85, -1.40, 0.0)) | m_rail()
+    for sx in [-1, 1]
+] + [
+    cyl(0.044, 0.72, segs=10, z0=1.22, at=(sx * 4.55, -4.35, 0.0)) | m_rail()
+    for sx in [-1, 1]
+]
+_guard_rails = [
+    tube([(sx * 3.45, 0.10, 3.68), (sx * 3.85, -1.40, 3.50), (sx * 4.55, -4.35, 1.90)], r=0.044, segs=10) | m_rail()
+    for sx in [-1, 1]
+]
+approach = _embankment | add(_road_flat) | add(_road_slope) | add(_exp_strip) | add(_side_curbs) | add(_guard_posts) | add(_guard_rails)
+
+# 6. Service iron ladder rungs on right abutment cheek (+X side)
+_ladder_rungs = [
+    box(0.18, 0.44, 0.05, at=(3.84, 1.85, 0.65 + i * 0.36)) | m_steel()
+    for i in range(6)
+]
+_side_hatch = box(0.22, 0.92, 1.35, at=(-3.82, 1.90, 1.15)) | bevel(sharp, 0.02, segs=1) | m_steel()
+details = add(_ladder_rungs) | add(_side_hatch)
+
+assert grounded(foundation, z=0.0), "bridge abutment foundation must rest at z=0.0"

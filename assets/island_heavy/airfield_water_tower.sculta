@@ -1,0 +1,142 @@
+# ==============================================================================
+# Elevated Riveted Steel Airfield Water Tower
+# ~7.0m x 7.0m x 15.8m tall | Z-up, +Y front, grounded z=0.0
+# Static prop with 4-leg lattice frame, conical roof, caged ladder, downpipe
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.45)
+def m_tank(g)   = g | mat("armor_belt_grey",    color=(0.44, 0.47, 0.49), metallic=0.70, roughness=0.42)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.78, roughness=0.46)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.24, 0.19), metallic=0.35, roughness=0.72)
+
+# 1. Four concrete corner piers + central riser sump block grounded at z=0.0
+_piers = [
+    box(1.30, 1.30, 0.55, at=(sx * 2.65, sy * 2.65, 0.275)) | bevel(top_rim, 0.08, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_sump = cyl(0.72, 0.50, segs=16, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.05, segs=1)
+foundation = add(_piers) | add(_sump) | m_conc()
+
+# 2. 4-leg battered steel lattice support frame (z=0.50..8.60m)
+def _lw(z) = 2.65 - 0.55 * ((z - 0.50) / 8.10)
+_zl = [0.50, 3.20, 5.90, 8.60]
+
+_baseplates = [
+    box(0.68, 0.68, 0.09, at=(sx * 2.65, sy * 2.65, 0.58))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    tube([(sx * _lw(0.50), sy * _lw(0.50), 0.54),
+          (sx * _lw(8.60), sy * _lw(8.60), 8.65)], r=0.14, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_girts_x = [
+    tube([(-_lw(z), sy * _lw(z), z), (_lw(z), sy * _lw(z), z)], r=0.085, segs=8)
+    for z in _zl[1:] for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * _lw(z), -_lw(z), z), (sx * _lw(z), _lw(z), z)], r=0.085, segs=8)
+    for z in _zl[1:] for sx in [-1, 1]
+]
+_xbr_x = [
+    tube([(-_lw(_zl[i]), sy * _lw(_zl[i]), _zl[i]),
+          ( _lw(_zl[i + 1]), sy * _lw(_zl[i + 1]), _zl[i + 1])], r=0.050, segs=8)
+    for i in range(3) for sy in [-1, 1]
+] + [
+    tube([( _lw(_zl[i]), sy * _lw(_zl[i]), _zl[i]),
+          (-_lw(_zl[i + 1]), sy * _lw(_zl[i + 1]), _zl[i + 1])], r=0.050, segs=8)
+    for i in range(3) for sy in [-1, 1]
+]
+_xbr_y = [
+    tube([(sx * _lw(_zl[i]), -_lw(_zl[i]), _zl[i]),
+          (sx * _lw(_zl[i + 1]),  _lw(_zl[i + 1]), _zl[i + 1])], r=0.050, segs=8)
+    for i in range(3) for sx in [-1, 1]
+] + [
+    tube([(sx * _lw(_zl[i]),  _lw(_zl[i]), _zl[i]),
+          (sx * _lw(_zl[i + 1]), -_lw(_zl[i + 1]), _zl[i + 1])], r=0.050, segs=8)
+    for i in range(3) for sx in [-1, 1]
+]
+# Central downpipe / riser with flange collars
+_riser = cyl(0.32, 8.60, segs=16, z0=0.45, at=(0.0, 0.0, 0.0))
+_flanges = [
+    cyl(0.42, 0.12, segs=16, z0=1.60 + i * 2.15, at=(0.0, 0.0, 0.0)) for i in range(4)
+]
+_valve = box(0.28, 0.65, 0.55, at=(0.0, 0.48, 1.35)) | m_dark()
+_aux_pipe = cyl(0.085, 8.95, segs=10, z0=0.05, at=(0.55, -0.35, 0.0)) | m_dark()
+
+lattice_frame = (
+    add(_baseplates) | add(_legs)
+    | add(_girts_x) | add(_girts_y)
+    | add(_xbr_x) | add(_xbr_y)
+    | add(_riser) | add(_flanges)
+    | m_steel()
+    | add(_valve) | add(_aux_pipe)
+)
+
+# 3. Circular catwalk deck + handrail around tank base (z=8.60..9.75)
+_deck = cyl(3.45, 0.22, segs=24, z0=8.52, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.03, segs=1)
+_deck_posts = [
+    cyl(0.042, 1.10, segs=8, z0=8.70, at=(3.32 * cos(i * 30), 3.32 * sin(i * 30), 0.0))
+    for i in range(12)
+]
+_rail_top = torus(3.32, 0.038, segs=28, rings=8) | move((0.0, 0.0, 9.76))
+_rail_mid = torus(3.32, 0.030, segs=28, rings=8) | move((0.0, 0.0, 9.24))
+catwalk = _deck | add(_deck_posts) | add(_rail_top) | add(_rail_mid) | m_dark()
+
+# 4. Riveted cylindrical steel water tank + dished bottom + conical roof
+_bottom_cone = cone(1.35, 2.75, 0.85, segs=24, z0=8.65, at=(0.0, 0.0, 0.0))
+_tank_cyl = cyl(2.75, 4.10, segs=28, z0=9.45, at=(0.0, 0.0, 0.0))
+_tank_rings = [
+    torus(2.77, 0.048, segs=28, rings=8) | move((0.0, 0.0, 9.65 + i * 0.92))
+    for i in range(5)
+]
+_roof_cone = cone(3.05, 0.24, 1.75, segs=28, z0=13.50, at=(0.0, 0.0, 0.0)) | m_rust()
+_vent_cap = cyl(0.32, 0.36, segs=14, z0=15.18, at=(0.0, 0.0, 0.0)) | m_dark()
+_finial = cone(0.42, 0.04, 0.30, segs=14, z0=15.52, at=(0.0, 0.0, 0.0)) | m_dark()
+_rod = cyl(0.025, 0.72, segs=8, z0=15.72, at=(0.0, 0.0, 0.0)) | m_dark()
+
+water_tank = (
+    _bottom_cone | add(_tank_cyl) | add(_tank_rings) | m_tank()
+    | add(_roof_cone) | add(_vent_cap) | add(_finial) | add(_rod)
+)
+
+# 5. Caged steel ladder rising on +Y side from z=0.0 to catwalk z=8.70
+_lad_l = tube([(-0.26, 2.86, 0.0), (-0.26, 2.34, 8.75)], r=0.032, segs=8)
+_lad_r = tube([( 0.26, 2.86, 0.0), ( 0.26, 2.34, 8.75)], r=0.032, segs=8)
+_rungs = [
+    tube([(-0.26, 2.86 - 0.52 * (i / 24.0), 0.30 + i * 0.35),
+          ( 0.26, 2.86 - 0.52 * (i / 24.0), 0.30 + i * 0.35)], r=0.020, segs=6)
+    for i in range(25)
+]
+# Curved safety cage hoops from z=2.3 to z=8.6
+_cage_hoops = [
+    torus(0.42, 0.022, segs=16, rings=6)
+    | move((0.0, 2.86 - 0.52 * ((z - 0.30) / 8.40) + 0.34, z))
+    for z in [2.40, 3.60, 4.80, 6.00, 7.20, 8.40]
+]
+_cage_straps = [
+    tube([(sx * 0.38, 2.86 - 0.52 * (2.1 / 8.4) + 0.52, 2.40),
+          (sx * 0.38, 2.86 - 0.52 * (8.1 / 8.4) + 0.52, 8.40)], r=0.018, segs=6)
+    for sx in [-1, 1]
+] + [
+    tube([(0.0, 2.86 - 0.52 * (2.1 / 8.4) + 0.76, 2.40),
+          (0.0, 2.86 - 0.52 * (8.1 / 8.4) + 0.76, 8.40)], r=0.018, segs=6)
+]
+# Upper stub ladder up to tank roof edge
+_upper_lad = [
+    tube([(sx * 0.22, 3.12, 8.70), (sx * 0.22, 3.12, 13.65)], r=0.028, segs=8) for sx in [-1, 1]
+] + [
+    tube([(-0.22, 3.12, 9.0 + i * 0.42), (0.22, 3.12, 9.0 + i * 0.42)], r=0.018, segs=6) for i in range(12)
+]
+
+caged_ladder = (
+    _lad_l | add(_lad_r) | add(_rungs)
+    | add(_cage_hoops) | add(_cage_straps)
+    | add(_upper_lad) | m_dark()
+)
+
+assert grounded(foundation, z=0.0), "water tower piers must rest at z=0.0"

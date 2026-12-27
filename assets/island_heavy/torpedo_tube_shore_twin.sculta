@@ -1,0 +1,127 @@
+# ==============================================================================
+# Shore-Based Twin Armored Torpedo Tube Pit (torpedo_tube_shore_twin)
+# ~9.6m x 9.6m x 3.6m tall | Z-up, +Y seaward tube muzzles, grounded z=0.0
+# Separate animated node:
+#   - `gun_yaw` pivoted at (0.0, 0.0, 1.02)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.35, 0.37, 0.38), metallic=0.18, roughness=0.80)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.34), metallic=0.68, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.22), metallic=0.84, roughness=0.28)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.27, 0.31, 0.23), metallic=0.28, roughness=0.66)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.12), metallic=0.08, roughness=0.60)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.40, roughness=0.14)
+
+# 1. Circular reinforced concrete coastal defense pit (grounded z=0.0)
+_apron = cyl(4.80, 0.28, segs=32, z0=0.0) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_floor = cyl(4.20, 0.20, segs=32, z0=0.24) | m_curb()
+
+# Curved concrete blast parapet wall segments leaving rear (-Y) access opening
+def _parapet_seg(ang_deg) = (
+    box(1.18, 0.72, 1.18)
+    | bevel(top_rim, 0.06, segs=1)
+    | rot(0, 0, ang_deg + 90)
+    | move(4.08 * cos(ang_deg * pi / 180.0), 4.08 * sin(ang_deg * pi / 180.0), 0.80)
+)
+_parapet = [
+    _parapet_seg(a)
+    for a in [-60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240]
+]
+# Coping cap bricks over parapet wall
+_coping = [
+    box(1.22, 0.82, 0.18) | bevel(top_rim, 0.03, segs=1)
+    | rot(0, 0, a + 90)
+    | move(4.08 * cos(a * pi / 180.0), 4.08 * sin(a * pi / 180.0), 1.44)
+    for a in [-60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240]
+]
+# Rear entry concrete cheek piers with hazard markers
+_entry_l = box(0.72, 1.10, 1.32, at=(-1.55, -3.95, 0.82)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_entry_r = box(0.72, 1.10, 1.32, at=( 1.55, -3.95, 0.82)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_haz_l = box(0.18, 0.78, 0.56, at=(-1.20, -3.95, 0.82)) | m_hazard()
+_haz_r = box(0.18, 0.78, 0.56, at=( 1.20, -3.95, 0.82)) | m_hazard()
+
+# Ready-use spare torpedo warhead cradle tucked beside the inner right parapet
+_spare_cradle = (
+    box(0.55, 0.48, 0.36, at=(2.85, -1.65, 0.58)) | m_iron()
+    | add(box(0.55, 0.48, 0.36, at=(2.85, -0.35, 0.58)) | m_iron())
+    | add(cyl(0.24, 1.95, segs=16, axis=y, at=(2.85, -1.00, 0.92)) | m_olive())
+    | add(sphere(0.24, segs=14, rings=8) | move(2.85, -0.02, 0.92) | m_brass())
+)
+
+concrete_pit = (
+    _apron | add(_floor)
+    | add(add(_parapet) | m_conc())
+    | add(add(_coping) | m_curb())
+    | add(_entry_l) | add(_entry_r) | add(_haz_l) | add(_haz_r)
+    | add(_spare_cradle)
+)
+
+# 2. Central armored barbette pedestal & traverse gear ring
+_ped_conc = cyl(1.65, 0.44, segs=16, z0=0.40) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_ped_ring = cyl(1.42, 0.28, segs=28, z0=0.80) | bevel(top_rim, 0.03, segs=1) | m_iron()
+_ped_teeth = torus(1.43, 0.045, segs=28, rings=8) | move(0.0, 0.0, 0.98) | m_brass()
+pedestal_base = _ped_conc | add(_ped_ring) | add(_ped_teeth)
+
+# 3. SEPARATE ROTATING PART `gun_yaw` pivoted at (0.0, 0.0, 1.02)
+_turntable = cyl(1.38, 0.22, segs=28, z0=1.02) | m_steel()
+_cheeks = [
+    box(0.24, 2.35, 1.05, at=(sx * 0.92, -0.15, 1.66)) | bevel(sharp, 0.04, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+_center_rib = box(0.22, 2.15, 0.96, at=(0.0, -0.15, 1.62)) | bevel(sharp, 0.03, segs=1) | m_iron()
+
+# Twin armored shore-based torpedo tubes pointing +Y
+def _torp_tube(tx) = (
+    cyl(0.36, 4.95, segs=22, axis=y, at=(tx, 0.55, 1.92)) | m_steel()
+    | add([
+        torus(0.385, 0.042, segs=22, rings=8) | rot(90, 0, 0) | move(tx, y_pos, 1.92) | m_iron()
+        for y_pos in [-1.45, -0.45, 0.55, 1.55, 2.55]
+    ])
+    # Heavy rear breech door with locking wheel
+    | add(cyl(0.39, 0.18, segs=20, axis=y, at=(tx, -1.96, 1.92)) | m_iron())
+    | add(torus(0.16, 0.028, segs=14, rings=8) | rot(90, 0, 0) | move(tx, -2.14, 1.92) | m_brass())
+    # Flared forward muzzle collar & launching spoon extension
+    | add(cyl(0.41, 0.24, segs=22, axis=y, at=(tx, 3.04, 1.92)) | m_iron())
+    | add(box(0.56, 0.92, 0.14, at=(tx, 3.45, 2.28)) | bevel(sharp, 0.02, segs=1) | m_steel())
+    # Recessed bronze torpedo nose visible inside muzzle
+    | add(sphere(0.24, segs=14, rings=8) | move(tx, 2.98, 1.92) | m_brass())
+)
+
+# High-pressure compressed air flask cylinder strapped between rear tubes
+_air_flask = (
+    cyl(0.19, 2.20, segs=16, axis=y, at=(0.0, -0.35, 2.48)) | m_olive()
+    | add(cyl(0.21, 0.08, segs=16, axis=y, at=(0.0, -1.05, 2.48)) | m_brass())
+    | add(cyl(0.21, 0.08, segs=16, axis=y, at=(0.0,  0.35, 2.48)) | m_brass())
+)
+
+# Armored sloped coastal blast shield wrapping front flanks (with wide tube cutouts)
+_sh_l = box(0.76, 0.14, 1.48) | bevel(sharp, 0.03, segs=1) | rot(-16, 0, 18) | move(-1.38, 0.85, 1.98) | m_olive()
+_sh_r = box(0.76, 0.14, 1.48) | bevel(sharp, 0.03, segs=1) | rot(-16, 0, -18) | move( 1.38, 0.85, 1.98) | m_olive()
+_sh_top = box(2.45, 1.35, 0.14, at=(0.0, 0.20, 2.74)) | bevel(sharp, 0.03, segs=1) | m_olive()
+_sh_side_l = box(0.14, 1.75, 1.35, at=(-1.62, -0.05, 2.02)) | bevel(sharp, 0.03, segs=1) | m_olive()
+_sh_side_r = box(0.14, 1.75, 1.35, at=( 1.62, -0.05, 2.02)) | bevel(sharp, 0.03, segs=1) | m_olive()
+
+# Operator aiming director cupola, optics & traverse handwheels
+_sight_box = box(0.68, 0.78, 0.56, at=(0.95, -0.15, 3.04)) | bevel(top_rim, 0.04, segs=1) | m_steel()
+_sight_visor = box(0.46, 0.12, 0.20, at=(0.95, 0.22, 3.08)) | m_glass()
+_range_bar = cyl(0.055, 0.96, segs=12, axis=x, at=(0.95, 0.18, 3.24)) | m_brass()
+_hw_l = torus(0.24, 0.032, segs=16, rings=8) | rot(0, 90, 0) | move(-1.18, -0.85, 1.78) | m_brass()
+_hw_r = torus(0.24, 0.032, segs=16, rings=8) | rot(0, 90, 0) | move( 1.18, -0.85, 1.78) | m_brass()
+_seat = box(0.46, 0.42, 0.10, at=(1.32, -1.25, 1.50)) | m_olive()
+
+gun_yaw = (
+    _turntable | add(_cheeks) | add(_center_rib)
+    | add(_torp_tube(-0.48)) | add(_torp_tube(0.48))
+    | add(_air_flask)
+    | add(_sh_l) | add(_sh_r) | add(_sh_top) | add(_sh_side_l) | add(_sh_side_r)
+    | add(_sight_box) | add(_sight_visor) | add(_range_bar)
+    | add(_hw_l) | add(_hw_r) | add(_seat)
+    | pivot((0.0, 0.0, 1.02))
+)
+
+assert grounded(concrete_pit, z=0.0), "torpedo tube concrete pit must rest at z=0.0"

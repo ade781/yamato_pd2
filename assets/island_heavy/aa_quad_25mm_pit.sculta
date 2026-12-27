@@ -1,0 +1,80 @@
+# ==============================================================================
+# Raised Circular Quad 25mm AA Pit (aa_quad_25mm_pit)
+# ~6.2m diameter x 3.2m tall | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: gun_yaw, gun_barrel_1, gun_barrel_2, gun_barrel_3, gun_barrel_4
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.08, roughness=0.86)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.72, roughness=0.44)
+def m_gun(g)      = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.29), metallic=0.80, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.84, roughness=0.32)
+def m_wood(g)     = g | mat("teak_deck_wood",     color=(0.44, 0.33, 0.21), metallic=0.00, roughness=0.86)
+
+# 1. Raised circular concrete platform (grounded cleanly at z=0.0)
+_plinth = cyl(3.12, 0.46, segs=24, z0=0.0, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.05, segs=1) | m_concrete()
+_deck_wood = cyl(2.42, 0.06, segs=24, z0=0.44, at=(0.0, 0.0, 0.0)) | m_wood()
+_center_pad = cyl(0.95, 0.18, segs=16, z0=0.46, at=(0.0, 0.0, 0.0)) | m_curb()
+
+# Rear -Y concrete access stairs descending from platform to z=0.0
+_step_1 = box(1.50, 0.42, 0.46, at=(0.0, -3.10, 0.23)) | bevel(top_rim, 0.03, segs=1) | m_curb()
+_step_2 = box(1.50, 0.42, 0.26, at=(0.0, -3.48, 0.13)) | bevel(top_rim, 0.03, segs=1) | m_curb()
+
+# 2. Circular concrete parapet wall with armored steel rim coping (open at -Y entry)
+def _parapet_seg(ang_deg) = (box(1.06, 0.56, 0.96, at=(0.0, 2.74, 0.92)) | bevel(top_rim, 0.04, segs=1) | m_concrete()
+    | add(box(1.10, 0.62, 0.10, at=(0.0, 2.74, 1.44)) | bevel(top_rim, 0.02, segs=1) | m_steel())
+    | add(box(1.08, 0.08, 0.32, at=(0.0, 3.04, 1.28)) | m_iron())
+    | rot(0, 0, ang_deg))
+
+_seg_angles = [i * 20.0 for i in range(18) if i != 9]
+_parapet = [_parapet_seg(a) for a in _seg_angles]
+
+# Interior ready-use steel ammo lockers mounted against parapet wall (rotate at origin BEFORE move)
+_locker_l = box(0.42, 0.84, 0.68) | bevel(top_rim, 0.02, segs=1) | rot(0, 0, 10) | move(-2.08, 0.35, 0.80) | m_steel()
+_locker_r = box(0.42, 0.84, 0.68) | bevel(top_rim, 0.02, segs=1) | rot(0, 0, -10) | move( 2.08, 0.35, 0.80) | m_steel()
+
+pit_structure = _plinth | add(_deck_wood) | add(_center_pad) | add(_step_1) | add(_step_2) | add(_parapet) | add(_locker_l) | add(_locker_r)
+
+# 3. Quad 25mm AA Gun Mount carriage (animated node: gun_yaw)
+_ped_base = cyl(0.76, 0.16, segs=20, z0=0.60, at=(0.0, 0.0, 0.0)) | m_iron()
+_ped_col  = cone(0.60, 0.42, 0.86, segs=18, z0=0.74, at=(0.0, 0.0, 0.0)) | m_steel()
+_ring     = cyl(0.88, 0.12, segs=20, z0=1.54, at=(0.0, 0.0, 0.0)) | m_steel()
+_ring_rim = torus(0.88, 0.032, segs=20, rings=10) | move(0.0, 0.0, 1.62) | m_iron()
+_trun_l   = box(0.18, 0.72, 0.64, at=(-0.48, 0.0, 1.92)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_trun_r   = box(0.18, 0.72, 0.64, at=( 0.48, 0.0, 1.92)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_cradle   = box(0.76, 0.68, 0.48, at=(0.0, 0.04, 2.12)) | bevel(sharp, 0.03, segs=1) | m_gun()
+# Angled splinter shield (rotate at origin BEFORE move)
+_shield_c = box(1.44, 0.08, 0.96) | rot(-20, 0, 0) | move(0.0, 0.54, 2.08) | m_steel()
+_shield_l = box(0.08, 0.66, 0.90, at=(-0.72, 0.24, 2.08)) | m_steel()
+_shield_r = box(0.08, 0.66, 0.90, at=( 0.72, 0.24, 2.08)) | m_steel()
+# Side gunner seats & elevation handwheels
+_seat_l = box(0.32, 0.30, 0.07, at=(-0.82, -0.52, 1.72)) | m_wood()
+_seat_r = box(0.32, 0.30, 0.07, at=( 0.82, -0.52, 1.72)) | m_wood()
+_sp_l = cyl(0.038, 0.24, segs=10, z0=1.52, at=(-0.82, -0.52, 0.0)) | m_iron()
+_sp_r = cyl(0.038, 0.24, segs=10, z0=1.52, at=( 0.82, -0.52, 0.0)) | m_iron()
+_hw_l = torus(0.16, 0.022, segs=14, rings=10) | rot(0, 90, 0) | move(-0.74, -0.05, 2.04) | m_brass()
+_hw_r = torus(0.16, 0.022, segs=14, rings=10) | rot(0, 90, 0) | move( 0.74, -0.05, 2.04) | m_brass()
+_mag_l = box(0.14, 0.30, 0.26) | rot(26, 0, 0) | move(-0.22, -0.06, 2.48) | m_iron()
+_mag_r = box(0.14, 0.30, 0.26) | rot(26, 0, 0) | move( 0.22, -0.06, 2.48) | m_iron()
+
+gun_yaw = _ped_base | add(_ped_col) | add(_ring) | add(_ring_rim) | add(_trun_l) | add(_trun_r) | add(_cradle) | add(_shield_c) | add(_shield_l) | add(_shield_r) | add(_seat_l) | add(_seat_r) | add(_sp_l) | add(_sp_r) | add(_hw_l) | add(_hw_r) | add(_mag_l) | add(_mag_r)
+
+# 4. Quad 25mm autocannon barrels (2x2 array, elevated 30 deg toward +Y)
+def _make_25mm(x_off, z_off) = (box(0.14, 0.56, 0.14, at=(0.0, -0.16, 0.0)) | bevel(sharp, 0.02, segs=1) | m_iron()
+    | add(cyl(0.056, 0.52, segs=12, z0=0.08) | rot(-90, 0, 0) | m_steel())
+    | add(cyl(0.034, 1.38, segs=12, z0=0.58) | rot(-90, 0, 0) | m_gun())
+    | add(cone(0.032, 0.062, 0.22, segs=12, z0=1.92) | rot(-90, 0, 0) | m_iron())
+    | move(x_off, 0.0, z_off)
+    | rot(30, 0, 0)
+    | move(0.0, 0.08, 2.18))
+
+gun_barrel_1 = _make_25mm(-0.22,  0.11)
+gun_barrel_2 = _make_25mm( 0.22,  0.11)
+gun_barrel_3 = _make_25mm(-0.22, -0.11)
+gun_barrel_4 = _make_25mm( 0.22, -0.11)
+
+assert grounded(pit_structure, z=0.0), "aa_quad_25mm_pit must be grounded at z=0.0"

@@ -1,0 +1,132 @@
+# ==============================================================================
+# Heavy Two-Story Reinforced Concrete Command Bunker (command_bunker_two_story)
+# ~14.4m wide x 10.6m deep x 7.6m tall (+ antennas to 11.4m) | Z-up, +Y front
+# Grounded z=0.0 | Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.06, roughness=0.88)
+def m_dark(g)   = g | mat("concrete_dark",      color=(0.30, 0.30, 0.28), metallic=0.04, roughness=0.94)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.18, 0.23), metallic=0.35, roughness=0.14)
+def m_beacon(g) = g | mat("beacon_glow",        color=(0.98, 0.22, 0.14), metallic=0.05, roughness=0.20, emissive=(0.98, 0.22, 0.14))
+
+# 1. Concrete foundation slab & entry apron (grounded z=0.0)
+_pad = box(14.4, 10.4, 0.44, at=(0.0, 0.0, 0.22)) | bevel(top_rim, 0.07, segs=1)
+_apron = box(4.4, 2.1, 0.22, at=(0.0, 5.75, 0.11)) | bevel(top_rim, 0.04, segs=1)
+_stoop = box(3.2, 1.0, 0.38, at=(0.0, 5.15, 0.19))
+foundation = _pad | add(_apron) | add(_stoop) | m_curb()
+
+# 2. Ground floor heavy battered concrete story (z=0.40..3.55)
+_f1_body = loft([
+    (0.40, [(-6.6, -4.6), (6.6, -4.6), (6.6, 4.6), (-6.6, 4.6)]),
+    (3.55, [(-6.25, -4.35), (6.25, -4.35), (6.25, 4.35), (-6.25, 4.35)]),
+]) | m_conc()
+_f1_pilasters = [
+    box(0.95, 0.95, 3.20, at=(sx * 6.25, sy * 4.25, 2.00)) | m_curb()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Ground floor observation slits (+Y flanking door, sides, -Y rear)
+_f1_slits = [
+    box(2.6, 0.32, 0.56, at=(sx * 3.8, 4.52, 2.25)) | m_glass() for sx in [-1, 1]
+] + [
+    box(3.0, 0.62, 0.22, at=(sx * 3.8, 4.62, 2.62)) | m_curb() for sx in [-1, 1]
+] + [
+    box(0.32, 3.8, 0.56, at=(sx * 6.45, 0.0, 2.25)) | m_glass() for sx in [-1, 1]
+] + [
+    box(0.62, 4.2, 0.22, at=(sx * 6.55, 0.0, 2.62)) | m_curb() for sx in [-1, 1]
+] + [
+    box(4.8, 0.32, 0.56, at=(0.0, -4.52, 2.25)) | m_glass()
+] + [
+    box(5.2, 0.62, 0.22, at=(0.0, -4.62, 2.62)) | m_curb()
+]
+# Side ventilation louver hoods with armored slat bars
+_louvers = [
+    box(0.45, 1.35, 0.85, at=(sx * 6.62, -2.6, 1.65)) | m_iron() for sx in [-1, 1]
+] + [
+    box(0.52, 1.24, 0.08, at=(sx * 6.66, -2.6, 1.38 + i * 0.22)) | m_steel()
+    for sx in [-1, 1] for i in range(3)
+]
+floor_one = _f1_body | add(_f1_pilasters) | add(_f1_slits) | add(_louvers)
+
+# 3. Mid-story cantilevered concrete belt cornice (z=3.45..3.90)
+_mid_slab = box(13.6, 9.6, 0.48, at=(0.0, 0.0, 3.68)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+
+# 4. Second-story command observation deck (z=3.90..6.55)
+_f2_lower = box(11.4, 7.8, 1.25, at=(0.0, 0.0, 4.50)) | m_conc()
+_f2_glass_band = box(11.05, 7.45, 0.78, at=(0.0, 0.0, 5.45)) | m_glass()
+_f2_upper = box(11.55, 7.95, 0.68, at=(0.0, 0.0, 6.18)) | m_conc()
+# Heavy concrete window mullions around 2nd floor slit band
+_mullions_fb = [
+    box(0.48, 7.92, 0.92, at=(ox, 0.0, 5.45)) | m_curb()
+    for ox in [-5.35, -2.65, 0.0, 2.65, 5.35]
+]
+_mullions_lr = [
+    box(11.52, 0.48, 0.92, at=(0.0, oy, 5.45)) | m_curb()
+    for oy in [-3.55, 0.0, 3.55]
+]
+# Heavy overhanging bombproof roof slab + parapet wall (z=6.48..7.58)
+_roof_overhang = box(13.4, 9.4, 0.56, at=(0.0, 0.0, 6.72)) | bevel(sharp, 0.08, segs=1) | m_curb()
+_roof_deck = box(12.2, 8.2, 0.14, at=(0.0, 0.0, 7.04)) | m_dark()
+_par_n = box(13.4, 0.62, 0.64, at=(0.0,  4.39, 7.30)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_par_s = box(13.4, 0.62, 0.64, at=(0.0, -4.39, 7.30)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_par_e = box(0.62, 8.16, 0.64, at=( 6.39, 0.0, 7.30)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_par_w = box(0.62, 8.16, 0.64, at=(-6.39, 0.0, 7.30)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+floor_two = (
+    _mid_slab | add(_f2_lower) | add(_f2_glass_band) | add(_f2_upper)
+    | add(_mullions_fb) | add(_mullions_lr)
+    | add(_roof_overhang) | add(_roof_deck)
+    | add(_par_n) | add(_par_s) | add(_par_e) | add(_par_w)
+)
+
+# 5. Roof equipment: armored observation cupola, vents, radio masts & beacon
+_cup_base = cyl(1.25, 0.95, segs=16, z0=7.06, at=(-2.2, 0.8, 0.0)) | m_conc()
+_cup_cap = cone(1.38, 1.15, 0.30, segs=16, z0=7.98, at=(-2.2, 0.8, 0.0)) | m_curb()
+_cup_slit = cyl(1.28, 0.24, segs=16, z0=7.62, at=(-2.2, 0.8, 0.0)) | m_glass()
+_vent1 = box(1.1, 0.9, 0.85, at=(3.6, -1.5, 7.48)) | m_steel()
+_vent2 = cyl(0.28, 0.85, segs=14, z0=7.08, at=(1.8, -2.2, 0.0)) | m_iron()
+_vent2_cap = cone(0.45, 0.08, 0.24, segs=14, z0=7.92, at=(1.8, -2.2, 0.0)) | m_steel()
+# Twin radio antennas
+_ant_base_l = box(0.42, 0.42, 0.32, at=(-4.8, -2.5, 7.22)) | m_iron()
+_ant_l = cyl(0.05, 4.10, segs=10, z0=7.30, at=(-4.8, -2.5, 0.0)) | m_iron()
+_ant_base_r = box(0.42, 0.42, 0.32, at=(4.8, 2.2, 7.22)) | m_iron()
+_ant_r = cyl(0.045, 3.20, segs=10, z0=7.30, at=(4.8, 2.2, 0.0)) | m_iron()
+_crossbar = cyl(0.028, 1.85, segs=8, axis=x, at=(-4.8, -2.5, 10.65)) | m_steel()
+_beacon_post = cyl(0.04, 0.65, segs=8, z0=7.55, at=(6.35, -4.35, 0.0)) | m_iron()
+_beacon = sphere(0.14, segs=14, rings=10) | move(6.35, -4.35, 8.26) | m_beacon()
+roof_equipment = (
+    _cup_base | add(_cup_cap) | add(_cup_slit)
+    | add(_vent1) | add(_vent2) | add(_vent2_cap)
+    | add(_ant_base_l) | add(_ant_l) | add(_ant_base_r) | add(_ant_r)
+    | add(_crossbar) | add(_beacon_post) | add(_beacon)
+)
+
+# 6. Front +Y armored entrance porch & blast frame
+_p_l = box(0.55, 1.20, 2.75, at=(-1.12, 4.92, 1.72)) | m_curb()
+_p_r = box(0.55, 1.20, 2.75, at=( 1.12, 4.92, 1.72)) | m_curb()
+_p_lintel = box(3.25, 1.55, 0.38, at=(0.0, 5.05, 3.12)) | bevel(top_rim, 0.05, segs=1) | m_curb()
+_p_recess = box(1.72, 0.38, 2.40, at=(0.0, 4.66, 1.58)) | m_dark()
+entry_portal = _p_l | add(_p_r) | add(_p_lintel) | add(_p_recess)
+
+# 7. Separate animated steel blast door (node: door_hinge)
+_d_leaf = box(1.52, 0.16, 2.28, at=(0.0, 4.96, 1.56)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_d_ribs = [
+    box(1.40, 0.08, 0.11, at=(0.0, 5.06, 0.72 + i * 0.56)) | m_iron()
+    for i in range(4)
+]
+_d_hinges = [
+    cyl(0.052, 0.24, segs=12, z0=0.62 + i * 0.80, at=(-0.76, 5.05, 0.0)) | m_iron()
+    for i in range(3)
+]
+_d_wheel = torus(0.13, 0.026, segs=14, rings=10) | rot(90, 0, 0) | move(0.36, 5.14, 1.56) | m_brass()
+door_hinge = (
+    _d_leaf | add(_d_ribs) | add(_d_hinges) | add(_d_wheel)
+    | pivot((-0.76, 4.96, 1.56))
+)
+
+assert grounded(foundation, z=0.0), "command bunker foundation must rest at z=0.0"

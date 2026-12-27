@@ -1,0 +1,85 @@
+# ==============================================================================
+# Angular Reinforced Concrete Bastion Corner Wall (concrete_bastion_corner)
+# ~8.8m wide x 7.4m deep x 4.4m tall | Z-up, +Y chevron prow, z=0.0
+# Animation nodes: none (static fortification)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.53, 0.52, 0.48), metallic=0.02, roughness=0.92)
+def m_curb(g)  = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.06, roughness=0.88)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.46)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.32), metallic=0.66, roughness=0.50)
+
+# Chevron corner geometry: prow apex points toward +Y, wings angle back ±35 deg
+# 1. Stepped wide concrete foundation footing (grounded cleanly at z=0.0)
+_foot_prow = cyl(2.15, 0.42, segs=6, z0=0.0, at=(0.0, 1.95, 0.0)) | bevel(top_rim, 0.05, segs=1)
+_foot_l = box(5.4, 2.35, 0.40) | bevel(top_rim, 0.05, segs=1) | rot(0, 0,  34) | move(-2.15, 0.52, 0.20)
+_foot_r = box(5.4, 2.35, 0.40) | bevel(top_rim, 0.05, segs=1) | rot(0, 0, -34) | move( 2.15, 0.52, 0.20)
+_foot_rear = box(6.8, 3.2, 0.34, at=(0.0, -0.85, 0.17)) | bevel(top_rim, 0.04, segs=1)
+foundation = _foot_prow | add(_foot_l) | add(_foot_r) | add(_foot_rear) | m_conc()
+
+# 2. Thick battered concrete chevron curtain walls & prow core
+_prow_core = cyl(1.75, 3.45, segs=6, z0=0.38, at=(0.0, 1.85, 0.0)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_wing_l = box(4.95, 1.55, 3.35) | bevel(top_rim, 0.05, segs=1) | rot(0, 0,  34) | move(-2.05, 0.48, 2.02) | m_conc()
+_wing_r = box(4.95, 1.55, 3.35) | bevel(top_rim, 0.05, segs=1) | rot(0, 0, -34) | move( 2.05, 0.48, 2.02) | m_conc()
+# Rear walkway support deck behind bastion corner
+_deck_l = box(4.15, 1.85, 2.15) | bevel(top_rim, 0.04, segs=1) | rot(0, 0,  34) | move(-1.35, -0.45, 1.38) | m_curb()
+_deck_r = box(4.15, 1.85, 2.15) | bevel(top_rim, 0.04, segs=1) | rot(0, 0, -34) | move( 1.35, -0.45, 1.38) | m_curb()
+_deck_c = box(3.40, 2.55, 2.15, at=(0.0, -0.35, 1.38)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+bastion_walls = _prow_core | add(_wing_l) | add(_wing_r) | add(_deck_l) | add(_deck_r) | add(_deck_c)
+
+# 3. Recessed horizontal firing slits with splayed jambs & armored steel backing
+def _firing_slit(ang_deg, mx, my, mz) = (
+    # Dark firing slot plate
+    box(1.72, 0.16, 0.34) | rot(0, 0, ang_deg) | move(mx, my, mz) | m_iron()
+    # Top & bottom projecting chamfered concrete lips
+    | add(box(2.04, 0.34, 0.18) | bevel(sharp, 0.03, segs=1) | rot(0, 0, ang_deg) | move(mx, my, mz + 0.25) | m_curb())
+    | add(box(2.04, 0.38, 0.20) | bevel(sharp, 0.03, segs=1) | rot(0, 0, ang_deg) | move(mx, my, mz - 0.25) | m_curb())
+    # Vertical steel armor cheek mullions
+    | add(box(0.16, 0.24, 0.36) | rot(0, 0, ang_deg) | move(mx, my, mz) | m_steel())
+)
+firing_slits = (
+    _firing_slit( 34, -2.55, 1.15, 2.38)
+    | add(_firing_slit(-34,  2.55, 1.15, 2.38))
+    | add(_firing_slit( 34, -1.68, 1.72, 1.68))
+    | add(_firing_slit(-34,  1.68, 1.72, 1.68))
+    | add(_firing_slit(  0,  0.00, 3.45, 2.42))
+)
+
+# 4. Heavy angled exterior buttresses bracing lower curtain wall to foundation (inward slope, clean z>=0.20)
+def _buttress(ang_deg, bx, by) = (
+    box(0.54, 1.10, 2.15) | bevel(sharp, 0.04, segs=1) | rot(16, 0, ang_deg) | move(bx, by, 1.38) | m_curb()
+    | add(box(0.68, 1.12, 0.36) | bevel(top_rim, 0.03, segs=1) | rot(0, 0, ang_deg) | move(bx, by, 0.48) | m_curb())
+)
+buttresses = (
+    _buttress( 34, -3.55, 0.55)
+    | add(_buttress( 34, -1.95, 1.65))
+    | add(_buttress(-34,  1.95, 1.65))
+    | add(_buttress(-34,  3.55, 0.55))
+)
+
+# 5. Upper walkway parapet wall, corner cap hood & drainage scuppers
+_par_l = box(5.15, 0.68, 0.82) | bevel(top_rim, 0.04, segs=1) | rot(0, 0,  34) | move(-2.22, 0.72, 3.92) | m_curb()
+_par_r = box(5.15, 0.68, 0.82) | bevel(top_rim, 0.04, segs=1) | rot(0, 0, -34) | move( 2.22, 0.72, 3.92) | m_curb()
+_par_prow = cyl(1.92, 0.76, segs=6, z0=3.58, at=(0.0, 1.92, 0.0)) | bevel(top_rim, 0.05, segs=1) | m_curb()
+_prow_cap = cyl(1.52, 0.24, segs=6, z0=4.22, at=(0.0, 1.92, 0.0)) | bevel(top_rim, 0.04, segs=1) | m_steel()
+# Steel handrail along rear open edge of walkway
+_rail_posts = [
+    cyl(0.04, 0.92, segs=10, z0=2.44, at=(px, -1.48, 0.0)) | m_iron()
+    for px in [-2.8, -1.4, 0.0, 1.4, 2.8]
+]
+_rail_top = cyl(0.036, 5.75, segs=10, axis=x, at=(0.0, -1.48, 3.32)) | m_iron()
+_rail_mid = cyl(0.028, 5.75, segs=10, axis=x, at=(0.0, -1.48, 2.90)) | m_iron()
+parapet_top = _par_l | add(_par_r) | add(_par_prow) | add(_prow_cap) | add(_rail_posts) | add(_rail_top) | add(_rail_mid)
+
+# Concrete access steps on rear flank climbing onto walkway deck
+_steps = [
+    box(1.35, 0.36, 0.34 + i * 0.34, at=(0.0, -2.95 + i * 0.34, (0.34 + i * 0.34) * 0.5)) | m_conc()
+    for i in range(6)
+]
+rear_steps = add(_steps)
+
+assert grounded(foundation, z=0.0), "bastion corner foundation must rest at z=0.0"
+assert grounded(rear_steps, z=0.0), "bastion corner steps must rest at z=0.0"

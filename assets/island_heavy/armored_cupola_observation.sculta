@@ -1,0 +1,69 @@
+# ==============================================================================
+# Heavy Cast-Steel Armored Observation Cupola (armored_cupola_observation)
+# ~5.4m across x 4.0m tall | Z-up, +Y main vision slit, z=0.0
+# Separate animated node: `turret_yaw` pivoted at (0.0, 0.0, 2.02)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.53, 0.52, 0.48), metallic=0.02, roughness=0.92)
+def m_curb(g)  = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.06, roughness=0.88)
+def m_armor(g) = g | mat("kure_naval_grey",    color=(0.27, 0.30, 0.32), metallic=0.72, roughness=0.44)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.82, roughness=0.40)
+def m_glass(g) = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.13), metallic=0.20, roughness=0.14)
+def m_brass(g) = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+
+# 1. Wide octagonal concrete foundation apron & stepped octagonal plinth (z=0.0)
+_apron = cyl(2.85, 0.32, segs=8, z0=0.0) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_plinth_low = cyl(2.38, 1.12, segs=8, z0=0.28) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_plinth_cap = cyl(2.12, 0.54, segs=8, z0=1.34) | bevel(top_rim, 0.06, segs=1) | m_curb()
+# Rear (-Y) armored access step sill & iron ladder rungs
+_entry_sill = box(1.25, 0.95, 0.34, at=(0.0, -2.42, 0.17)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+_entry_door = box(0.86, 0.22, 1.12, at=(0.0, -2.26, 0.90)) | bevel(sharp, 0.02, segs=1) | m_armor()
+_entry_wheel = torus(0.11, 0.022, segs=14, rings=10) | rot(90, 0, 0) | move(0.18, -2.40, 0.92) | m_brass()
+plinth = _apron | add(_plinth_low) | add(_plinth_cap) | add(_entry_sill) | add(_entry_door) | add(_entry_wheel)
+
+# 2. Steel traverse raceway collar & perimeter anchor bolts
+_race_ring = cyl(1.86, 0.24, segs=24, z0=1.82) | bevel(top_rim, 0.03, segs=1) | m_iron()
+_bolts = [
+    cyl(0.06, 0.12, segs=8, z0=1.88, at=(1.96 * cos(i * pi / 8.0), 1.96 * sin(i * pi / 8.0), 0.0)) | m_iron()
+    for i in range(16)
+]
+raceway = _race_ring | add(_bolts)
+
+# 3. SEPARATE ROTATING NODE `turret_yaw` pivoted at (0.0, 0.0, 2.02)
+_skirt = cyl(1.74, 0.42, segs=28, z0=2.02) | bevel(top_rim, 0.04, segs=1) | m_armor()
+# Heavy cast-steel dome shell (squashed sphere overlapping skirt cleanly)
+_dome = sphere(1.72, segs=28, rings=16) | scale(1.0, 1.0, 0.72) | move(0.0, 0.0, 2.40) | m_armor()
+# Thick cast-armor perimeter brow ring framing the vision slits
+_brow_ring = torus(1.62, 0.11, segs=28, rings=10) | move(0.0, 0.0, 2.74) | m_iron()
+
+# Panoramic armored vision slits (dark glass plate + projecting brow lip + steel mullions)
+def _vision_slit(ang_deg) = (
+    box(0.82, 0.18, 0.22) | rot(0, 0, ang_deg) | move(1.64 * -sin(ang_deg * pi / 180.0), 1.64 * cos(ang_deg * pi / 180.0), 2.52) | m_glass()
+    | add(box(0.96, 0.26, 0.09) | rot(0, 0, ang_deg) | move(1.72 * -sin(ang_deg * pi / 180.0), 1.72 * cos(ang_deg * pi / 180.0), 2.66) | m_iron())
+    | add(box(0.96, 0.26, 0.09) | rot(0, 0, ang_deg) | move(1.72 * -sin(ang_deg * pi / 180.0), 1.72 * cos(ang_deg * pi / 180.0), 2.38) | m_iron())
+)
+_slits = (
+    _vision_slit(0)
+    | add(_vision_slit(60))
+    | add(_vision_slit(-60))
+    | add(_vision_slit(120))
+    | add(_vision_slit(-120))
+    | add(_vision_slit(180))
+)
+# Crown rangefinder/periscope armored hood & ventilator mushroom cap
+_peri_base = box(0.76, 0.62, 0.34, at=(0.0, 0.18, 3.68)) | bevel(sharp, 0.04, segs=1) | m_armor()
+_peri_lens = box(0.56, 0.12, 0.16, at=(0.0, 0.48, 3.72)) | m_glass()
+_vent_cap = cyl(0.24, 0.22, segs=14, z0=3.58, at=(-0.58, -0.35, 0.0)) | m_iron()
+_lug_l = torus(0.11, 0.028, segs=12, rings=8) | rot(0, 90, 0) | move(-0.98, 0.0, 3.44) | m_iron()
+_lug_r = torus(0.11, 0.028, segs=12, rings=8) | rot(0, 90, 0) | move( 0.98, 0.0, 3.44) | m_iron()
+turret_yaw = (
+    _skirt | add(_dome) | add(_brow_ring) | add(_slits)
+    | add(_peri_base) | add(_peri_lens) | add(_vent_cap)
+    | add(_lug_l) | add(_lug_r)
+    | pivot((0.0, 0.0, 2.02))
+)
+
+assert grounded(plinth, z=0.0), "armored cupola plinth must rest at z=0.0"

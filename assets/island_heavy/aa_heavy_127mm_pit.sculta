@@ -1,0 +1,100 @@
+# ==============================================================================
+# Octagonal Heavy 127mm Twin AA Pit (aa_heavy_127mm_pit)
+# ~8.2m across x 4.4m tall | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: gun_yaw, gun_barrel_l, gun_barrel_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.08, roughness=0.86)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.72, roughness=0.44)
+def m_gun(g)      = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.29), metallic=0.80, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.84, roughness=0.32)
+def m_canvas(g)   = g | mat("blast_bag_canvas",   color=(0.52, 0.49, 0.41), metallic=0.00, roughness=0.94)
+def m_wood(g)     = g | mat("teak_deck_wood",     color=(0.42, 0.32, 0.20), metallic=0.00, roughness=0.86)
+def m_shell(g)    = g | mat("olive_drab",         color=(0.28, 0.33, 0.22), metallic=0.25, roughness=0.58)
+
+# 1. Grounded octagonal concrete floor slab & raised center pad (z=0.0)
+_base_slab = cyl(4.25, 0.32, segs=8, z0=0.0, at=(0.0, 0.0, 0.0)) | rot(0, 0, 22.5) | m_concrete()
+_inner_ring = cyl(2.85, 0.08, segs=24, z0=0.30, at=(0.0, 0.0, 0.0)) | m_curb()
+_pedestal_plinth = cyl(1.25, 0.28, segs=16, z0=0.34, at=(0.0, 0.0, 0.0)) | m_curb()
+_mount_flange = cyl(1.06, 0.16, segs=20, z0=0.60, at=(0.0, 0.0, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.04, 0.10, segs=8, z0=0.72, at=(0.94 * cos(i * pi / 6), 0.94 * sin(i * pi / 6), 0.0)) | m_brass()
+    for i in range(12)
+]
+
+# 2. Octagonal parapet wall segments (leaving rear -Y segment open for entry)
+def _wall_base(ang_deg) = (box(3.25, 0.68, 1.48, at=(0.0, 3.62, 0.96)) | bevel(top_rim, 0.05, segs=1) | m_concrete()
+    | add(box(3.38, 0.78, 0.16, at=(0.0, 3.62, 1.72)) | bevel(top_rim, 0.04, segs=1) | m_curb())
+    | add(box(2.50, 0.36, 0.18, at=(0.0, 3.16, 0.39)) | m_curb())
+    | rot(0, 0, ang_deg))
+
+def _wall_niche(ang_deg) = (box(3.25, 0.68, 1.48, at=(0.0, 3.62, 0.96)) | bevel(top_rim, 0.05, segs=1) | m_concrete()
+    | add(box(3.38, 0.78, 0.16, at=(0.0, 3.62, 1.72)) | bevel(top_rim, 0.04, segs=1) | m_curb())
+    | add(box(2.50, 0.36, 0.18, at=(0.0, 3.16, 0.39)) | m_curb())
+    | add(box(0.20, 0.34, 0.92, at=(-0.78, 3.22, 0.94)) | m_curb())
+    | add(box(0.20, 0.34, 0.92, at=( 0.78, 3.22, 0.94)) | m_curb())
+    | add(box(1.76, 0.38, 0.10, at=(0.0, 3.22, 0.56)) | m_wood())
+    | add(box(1.86, 0.38, 0.16, at=(0.0, 3.22, 1.40)) | m_curb())
+    | add([cyl(0.068, 0.52, segs=10, z0=0.61, at=(-0.48 + j * 0.19, 3.18, 0.0)) | m_brass() for j in range(6)])
+    | add([cone(0.068, 0.008, 0.22, segs=10, z0=1.13, at=(-0.48 + j * 0.19, 3.18, 0.0)) | m_shell() for j in range(6)])
+    | rot(0, 0, ang_deg))
+
+_walls = [
+    _wall_base(0), _wall_niche(45), _wall_base(90), _wall_niche(135),
+    _wall_niche(225), _wall_base(270), _wall_niche(315)
+]
+
+# Rear entrance wing cheeks flanking the -Y gap
+_entry_l = box(0.42, 0.85, 1.18, at=(-1.12, -3.55, 0.82)) | bevel(top_rim, 0.04, segs=1) | m_concrete()
+_entry_r = box(0.42, 0.85, 1.18, at=( 1.12, -3.55, 0.82)) | bevel(top_rim, 0.04, segs=1) | m_concrete()
+_entry_ramp = box(1.88, 1.10, 0.28, at=(0.0, -4.05, 0.14)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+
+pit_structure = _base_slab | add(_inner_ring) | add(_pedestal_plinth) | add(_mount_flange) | add(_bolts) | add(_walls) | add(_entry_l) | add(_entry_r) | add(_entry_ramp)
+
+# 3. Rotating Type 89 127mm twin AA gun carriage (animated node: gun_yaw)
+_pedestal = cyl(0.76, 0.82, segs=20, z0=0.72, at=(0.0, 0.0, 0.0)) | m_steel()
+_turntable = cyl(1.18, 0.14, segs=20, z0=1.48, at=(0.0, 0.0, 0.0)) | m_steel()
+_turntable_rim = torus(1.18, 0.04, segs=20, rings=10) | move(0.0, 0.0, 1.56) | m_iron()
+_cradle_l = box(0.28, 1.38, 1.12, at=(-0.64, -0.05, 2.04)) | bevel(top_rim, 0.04, segs=1) | m_steel()
+_cradle_r = box(0.28, 1.38, 1.12, at=( 0.64, -0.05, 2.04)) | bevel(top_rim, 0.04, segs=1) | m_steel()
+_cradle_c = box(0.42, 1.10, 0.86, at=(0.0, -0.10, 1.92)) | bevel(top_rim, 0.03, segs=1) | m_gun()
+# Sloped open armored gun shield cheeks (rotate at origin BEFORE move)
+_shield_f_l = box(0.78, 0.10, 1.24) | rot(-18, 0, -24) | move(-1.05, 0.72, 2.18) | m_steel()
+_shield_f_r = box(0.78, 0.10, 1.24) | rot(-18, 0,  24) | move( 1.05, 0.72, 2.18) | m_steel()
+_shield_s_l = box(0.10, 1.25, 1.14, at=(-1.36, 0.08, 2.14)) | bevel(top_rim, 0.02, segs=1) | m_steel()
+_shield_s_r = box(0.10, 1.25, 1.14, at=( 1.36, 0.08, 2.14)) | bevel(top_rim, 0.02, segs=1) | m_steel()
+# Trunnion axle bar & side handwheels + gunner seats
+_trunnion = cyl(0.12, 1.92, segs=16, z0=-0.96) | rot(0, 90, 0) | move(0.0, 0.15, 2.38) | m_iron()
+_hw_l = torus(0.20, 0.028, segs=16, rings=10) | rot(0, 90, 0) | move(-1.05, -0.35, 2.05) | m_brass()
+_hw_r = torus(0.20, 0.028, segs=16, rings=10) | rot(0, 90, 0) | move( 1.05, -0.35, 2.05) | m_brass()
+_seat_l = box(0.36, 0.34, 0.08, at=(-1.02, -0.78, 1.84)) | m_wood()
+_seat_r = box(0.36, 0.34, 0.08, at=( 1.02, -0.78, 1.84)) | m_wood()
+_seat_p_l = cyl(0.045, 0.36, segs=10, z0=1.54, at=(-1.02, -0.78, 0.0)) | m_iron()
+_seat_p_r = cyl(0.045, 0.36, segs=10, z0=1.54, at=( 1.02, -0.78, 0.0)) | m_iron()
+# Blast bag canvas boots at gun ports
+_bag_l = box(0.46, 0.42, 0.46, at=(-0.44, 0.62, 2.36)) | bevel(sharp, 0.08, segs=2) | m_canvas()
+_bag_r = box(0.46, 0.42, 0.46, at=( 0.44, 0.62, 2.36)) | bevel(sharp, 0.08, segs=2) | m_canvas()
+# Rear hoist tray & counterweight box
+_cw = box(1.36, 0.56, 0.48, at=(0.0, -0.82, 2.10)) | bevel(sharp, 0.03, segs=1) | m_iron()
+
+gun_yaw = _pedestal | add(_turntable) | add(_turntable_rim) | add(_cradle_l) | add(_cradle_r) | add(_cradle_c) | add(_shield_f_l) | add(_shield_f_r) | add(_shield_s_l) | add(_shield_s_r) | add(_trunnion) | add(_hw_l) | add(_hw_r) | add(_seat_l) | add(_seat_r) | add(_seat_p_l) | add(_seat_p_r) | add(_bag_l) | add(_bag_r) | add(_cw)
+
+# 4. Twin 127mm/40 AA barrels elevated ~28 deg toward +Y (gun_barrel_l, gun_barrel_r)
+def _make_barrel_127(x_off) = (box(0.34, 0.92, 0.34, at=(0.0, -0.42, 0.0)) | bevel(sharp, 0.03, segs=1) | m_iron()
+    | add(cyl(0.105, 1.48, segs=14, z0=-0.10) | rot(-90, 0, 0) | move(0.0, 0.0, 0.24) | m_steel())
+    | add(cyl(0.145, 1.65, segs=18, z0=0.0) | rot(-90, 0, 0) | m_gun())
+    | add(cone(0.125, 0.095, 1.90, segs=18, z0=1.55) | rot(-90, 0, 0) | m_gun())
+    | add(cyl(0.112, 0.24, segs=18, z0=3.40) | rot(-90, 0, 0) | m_iron())
+    | add(torus(0.148, 0.022, segs=18, rings=10) | rot(90, 0, 0) | move(0.0, 1.56, 0.0) | m_brass())
+    | rot(28, 0, 0)
+    | move(x_off, 0.15, 2.38))
+
+gun_barrel_l = _make_barrel_127(-0.44)
+gun_barrel_r = _make_barrel_127( 0.44)
+
+assert grounded(pit_structure, z=0.0), "aa_heavy_127mm_pit must be grounded at z=0.0"

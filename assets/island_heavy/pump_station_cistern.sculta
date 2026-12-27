@@ -1,0 +1,119 @@
+# ==============================================================================
+# Coastal Concrete Pump Station with Roof Cistern (pump_station_cistern)
+# ~6.8m wide x 6.0m deep x 6.2m tall | Z-up, +Y front, grounded z=0.0
+# Animation node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dk(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.05, roughness=0.88)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.46)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_glass(g)     = g | mat("bridge_glass_dark",  color=(0.12, 0.24, 0.30), metallic=0.28, roughness=0.16)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+def m_red(g)       = g | mat("hull_oxide_red",     color=(0.68, 0.17, 0.13), metallic=0.10, roughness=0.58)
+
+# 1. Foundation slab & front entrance apron (grounded z=0.0)
+_slab = box(6.8, 5.8, 0.36, at=(0.0, 0.0, 0.18)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_apron = box(2.8, 1.5, 0.30, at=(0.0, 3.25, 0.15)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_thruster_l = box(0.95, 1.15, 0.92, at=(-1.20, -3.35, 0.46)) | m_conc_dk()
+_thruster_r = box(0.95, 1.15, 0.92, at=( 1.20, -3.35, 0.46)) | m_conc_dk()
+station_foundation = _slab | add(_apron) | add(_thruster_l) | add(_thruster_r)
+
+# 2. Reinforced concrete pump house body, corner pilasters & parapet roof
+_body = box(6.0, 5.0, 3.10, at=(0.0, 0.0, 1.88)) | bevel(sharp, 0.05, segs=1) | m_conc()
+_pilasters = [
+    box(0.55, 0.55, 3.18, at=(sx * 2.95, sy * 2.45, 1.92)) | m_conc_dk()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_roof_slab = box(6.55, 5.55, 0.32, at=(0.0, 0.0, 3.55)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_parapet_f = box(6.55, 0.28, 0.34, at=(0.0,  2.63, 3.85)) | m_conc()
+_parapet_b = box(6.55, 0.28, 0.34, at=(0.0, -2.63, 3.85)) | m_conc()
+_parapet_l = box(0.28, 5.55, 0.34, at=(-3.13, 0.0, 3.85)) | m_conc()
+_parapet_r = box(0.28, 5.55, 0.34, at=( 3.13, 0.0, 3.85)) | m_conc()
+_canopy = box(2.10, 0.90, 0.20, at=(0.0, 2.92, 2.74)) | bevel(top_rim, 0.03, segs=1) | m_conc_dk()
+_door_frame = box(1.36, 0.24, 2.28, at=(0.0, 2.48, 1.48)) | m_iron()
+_door_recess = box(1.14, 0.16, 2.12, at=(0.0, 2.46, 1.44)) | m_iron()
+_win_l = box(1.15, 0.18, 0.72, at=(-1.72, 2.50, 2.15)) | m_glass()
+_win_r = box(1.15, 0.18, 0.72, at=( 1.72, 2.50, 2.15)) | m_glass()
+_sill_l = box(1.28, 0.28, 0.12, at=(-1.72, 2.56, 1.74)) | m_conc_dk()
+_sill_r = box(1.28, 0.28, 0.12, at=( 1.72, 2.56, 1.74)) | m_conc_dk()
+_louver_e = box(0.18, 1.45, 0.92, at=(3.02, 0.0, 2.18)) | m_iron()
+_louver_w = box(0.18, 1.45, 0.92, at=(-3.02, 0.0, 2.18)) | m_iron()
+_warning = box(0.95, 0.08, 0.28, at=(0.0, 2.60, 3.12)) | m_hazard()
+station_house = (
+    _body | add(_pilasters) | add(_roof_slab)
+    | add(_parapet_f) | add(_parapet_b) | add(_parapet_l) | add(_parapet_r)
+    | add(_canopy) | add(_door_frame) | add(_door_recess)
+    | add(_win_l) | add(_win_r) | add(_sill_l) | add(_sill_r)
+    | add(_louver_e) | add(_louver_w) | add(_warning)
+)
+
+# 3. Animated steel entrance door (`door_hinge`, +Y face)
+_d_leaf = box(1.10, 0.12, 2.08, at=(0.0, 2.58, 1.44)) | bevel(sharp, 0.015, segs=1) | m_steel()
+_d_ribs = [
+    box(0.98, 0.06, 0.10, at=(0.0, 2.64, 0.72 + i * 0.48)) | m_iron()
+    for i in range(4)
+]
+_d_hinges = [
+    cyl(0.042, 0.20, segs=10, z0=0.62 + i * 0.68, at=(-0.56, 2.64, 0.0)) | m_iron()
+    for i in range(3)
+]
+_d_handle = cyl(0.032, 0.24, segs=10, z0=1.30, at=(0.38, 2.68, 0.0)) | m_brass()
+_d_wheel = torus(0.09, 0.018, segs=14, rings=8) | rot(90, 0, 0) | move(0.24, 2.68, 1.42) | m_brass()
+door_hinge = _d_leaf | add(_d_ribs) | add(_d_hinges) | add(_d_handle) | add(_d_wheel)
+
+# 4. Roof cylindrical steel water cistern tank on concrete piers
+_pier_1 = box(0.55, 2.30, 0.62, at=(-1.15, -0.20, 4.00)) | m_conc_dk()
+_pier_2 = box(0.55, 2.30, 0.62, at=( 1.15, -0.20, 4.00)) | m_conc_dk()
+_tank_body = cyl(1.52, 1.56, segs=24, z0=4.28, at=(0.0, -0.20, 0.0)) | m_steel()
+_tank_band_1 = torus(1.54, 0.038, segs=24, rings=8) | move(0.0, -0.20, 4.65) | m_iron()
+_tank_band_2 = torus(1.54, 0.038, segs=24, rings=8) | move(0.0, -0.20, 5.45) | m_iron()
+_tank_roof = cone(1.62, 0.30, 0.48, segs=24, z0=5.82, at=(0.0, -0.20, 0.0)) | m_conc_dk()
+_tank_cap = cyl(0.32, 0.14, segs=16, z0=6.28, at=(0.0, -0.20, 0.0)) | m_iron()
+_overflow = tube([
+    (1.50, -0.20, 5.40),
+    (2.35, -0.20, 5.40),
+    (2.35, -0.20, 3.85),
+], r=0.065, segs=10) | m_iron()
+_tank_ladder_l = tube([(-0.18, 1.44, 3.70), (-0.18, 1.44, 5.85)], r=0.025, segs=8) | m_iron()
+_tank_ladder_r = tube([( 0.18, 1.44, 3.70), ( 0.18, 1.44, 5.85)], r=0.025, segs=8) | m_iron()
+_tank_rungs = [
+    tube([(-0.18, 1.44, z), (0.18, 1.44, z)], r=0.016, segs=8) | m_steel()
+    for z in [4.0, 4.35, 4.7, 5.05, 5.4, 5.75]
+]
+roof_cistern = (
+    _pier_1 | add(_pier_2) | add(_tank_body)
+    | add(_tank_band_1) | add(_tank_band_2)
+    | add(_tank_roof) | add(_tank_cap) | add(_overflow)
+    | add(_tank_ladder_l) | add(_tank_ladder_r) | add(_tank_rungs)
+)
+
+# 5. Flanged cast-iron intake pipes (-Y side) & gate valves
+_in_pipe_l = cyl(0.24, 1.80, segs=16) | rot(90, 0, 0) | move(-1.20, -2.25, 1.12) | m_iron()
+_in_pipe_r = cyl(0.24, 1.80, segs=16) | rot(90, 0, 0) | move( 1.20, -2.25, 1.12) | m_iron()
+_in_fl_l = [
+    cyl(0.36, 0.10, segs=16) | rot(90, 0, 0) | move(-1.20, y, 1.12) | m_steel()
+    for y in [-2.60, -3.55]
+]
+_in_fl_r = [
+    cyl(0.36, 0.10, segs=16) | rot(90, 0, 0) | move( 1.20, y, 1.12) | m_steel()
+    for y in [-2.60, -3.55]
+]
+_v_stems = [
+    cyl(0.048, 0.46, segs=10, z0=1.22, at=(sx * 1.20, -3.12, 0.0)) | m_brass()
+    for sx in [-1, 1]
+]
+_v_wheels = [
+    torus(0.18, 0.028, segs=14, rings=8) | move(sx * 1.20, -3.12, 1.68) | m_red()
+    for sx in [-1, 1]
+]
+intake_pipes = (
+    _in_pipe_l | add(_in_pipe_r) | add(_in_fl_l) | add(_in_fl_r)
+    | add(_v_stems) | add(_v_wheels)
+)
+
+assert grounded(station_foundation, z=0.0), "pump station foundation must rest cleanly at z=0.0"

@@ -1,0 +1,133 @@
+# ==============================================================================
+# Harbor Defense Boom Winch Control House (harbor_boom_winch_house)
+# ~10.6m wide x 12.6m deep x 5.8m tall | Z-up, +Y seaward fairlead, grounded z=0.0
+# Separate animated node:
+#   - `winch_drum` pivoted at (0.0, 2.15, 1.42)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.53, 0.52, 0.48), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.36, 0.38, 0.39), metallic=0.14, roughness=0.82)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.35), metallic=0.68, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.40)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.84, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.42, roughness=0.12)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.12), metallic=0.08, roughness=0.60)
+def m_olive(g)  = g | mat("olive_drab",         color=(0.28, 0.32, 0.24), metallic=0.12, roughness=0.84)
+
+# 1. Concrete foundation pad & seaward apron (grounded cleanly at z=0.0)
+_slab_main = box(9.8, 12.2, 0.36, at=(0.0, 0.0, 0.18)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_apron_curb = [
+    box(0.45, 5.4, 0.28, at=(sx * 4.45, 3.2, 0.42)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+    for sx in [-1, 1]
+]
+
+# Reinforced concrete bunker house on -Y half
+_bunker_body = box(7.6, 6.2, 3.85, at=(0.0, -2.55, 2.24)) | bevel(sharp, 0.08, segs=1) | m_conc()
+_bunker_roof = box(8.3, 6.9, 0.46, at=(0.0, -2.55, 4.35)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+_buttresses = [
+    box(0.62, 0.95, 3.70, at=(sx * 3.92, y, 2.15)) | bevel(sharp, 0.05, segs=1) | m_curb()
+    for sx in [-1, 1] for y in [-4.8, -0.3]
+]
+# Forward angled observation visor overlooking the boom winch & harbor
+_visor_hood = box(4.8, 0.65, 0.36, at=(0.0, 0.72, 3.68)) | bevel(sharp, 0.04, segs=1) | m_curb()
+_visor_sill = box(4.8, 0.48, 0.24, at=(0.0, 0.62, 2.68)) | m_curb()
+_visor_glass = box(4.2, 0.16, 0.72, at=(0.0, 0.56, 3.18)) | m_glass()
+_visor_mullions = [
+    box(0.16, 0.24, 0.78, at=(x, 0.58, 3.18)) | m_iron()
+    for x in [-1.4, 0.0, 1.4]
+]
+# Side steel blast door (-X wall) with hazard stripes
+_door_frame = box(0.26, 1.45, 2.38, at=(-3.88, -2.55, 1.54)) | m_curb()
+_door_leaf = box(0.16, 1.18, 2.12, at=(-3.96, -2.55, 1.48)) | m_steel()
+_door_wheel = torus(0.13, 0.025, segs=14, rings=8) | rot(0, 90, 0) | move(-4.10, -2.55, 1.48) | m_brass()
+_door_haz = box(0.12, 0.22, 1.65, at=(-3.96, -1.80, 1.22)) | m_hazard()
+
+# Rooftop exhaust stack, vent cowl & signal mast
+_roof_vent = (
+    box(1.15, 0.95, 0.65, at=(-2.15, -3.10, 4.86)) | bevel(top_rim, 0.04, segs=1) | m_steel()
+    | add(cyl(0.26, 0.75, segs=14, z0=4.56, at=(2.05, -3.45, 0.0)) | m_iron())
+    | add(cone(0.42, 0.08, 0.24, segs=14, z0=5.26, at=(2.05, -3.45, 0.0)) | m_steel())
+)
+_signal_mast = (
+    cyl(0.065, 1.35, segs=10, z0=4.56, at=(0.0, -1.25, 0.0)) | m_iron()
+    | add(box(1.10, 0.08, 0.08, at=(0.0, -1.25, 5.55)) | m_iron())
+)
+# Rear electrical cable box
+_jbox = box(1.65, 0.58, 1.22, at=(0.0, -5.82, 1.45)) | bevel(top_rim, 0.03, segs=1) | m_olive()
+
+concrete_bunker = (
+    _slab_main | add(_apron_curb)
+    | add(_bunker_body) | add(_bunker_roof) | add(_buttresses)
+    | add(_visor_hood) | add(_visor_sill) | add(_visor_glass) | add(_visor_mullions)
+    | add(_door_frame) | add(_door_leaf) | add(_door_wheel) | add(_door_haz)
+    | add(_roof_vent) | add(_signal_mast) | add(_jbox)
+)
+
+# 2. Static winch mount frame, drive motor housing & forward steel cable fairlead
+_winch_peds = [
+    box(0.56, 2.25, 1.55, at=(sx * 1.85, 2.15, 1.12)) | bevel(top_rim, 0.05, segs=1) | m_curb()
+    | add(box(0.42, 0.72, 0.56, at=(sx * 1.85, 2.15, 1.65)) | m_iron())
+    for sx in [-1, 1]
+]
+_motor_box = (
+    box(1.38, 1.65, 1.18, at=(-2.88, 1.95, 0.96)) | bevel(top_rim, 0.06, segs=1) | m_steel()
+    | add(cyl(0.48, 1.25, segs=18, axis=x, at=(-2.92, 1.95, 1.08)) | m_iron())
+)
+_gear_guard = box(0.38, 1.52, 1.46, at=(-1.42, 2.15, 1.38)) | bevel(sharp, 0.04, segs=1) | m_hazard()
+
+# Open heavy riveted steel A-frame / portal fairlead at +Y harbor edge
+_fl_posts = [
+    box(0.34, 0.42, 2.55, at=(sx * 1.55, 5.15, 1.62)) | bevel(sharp, 0.03, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+_fl_braces = [
+    box(0.24, 1.85, 0.24) | rot(38, 0, 0) | move(sx * 1.55, 4.35, 1.30) | m_steel()
+    for sx in [-1, 1]
+]
+_fl_top = box(3.65, 0.54, 0.34, at=(0.0, 5.15, 2.86)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_fl_bot = box(3.65, 0.62, 0.32, at=(0.0, 5.15, 0.56)) | bevel(sharp, 0.03, segs=1) | m_iron()
+# Twin vertical guide roller sheaves + lower horizontal fairlead roller
+_rollers = [
+    cyl(0.22, 1.95, segs=18, z0=0.68, at=(sx * 0.68, 5.15, 0.0)) | m_brass()
+    for sx in [-1, 1]
+]
+_roller_h = cyl(0.20, 1.60, segs=18, axis=x, at=(0.0, 5.15, 0.92)) | m_brass()
+# Heavy steel boom cable running from drum out through the fairlead
+_lead_cable = cyl(0.085, 4.20, segs=12, axis=y, at=(0.0, 4.10, 1.18)) | m_iron()
+# Corner mooring bollards on the apron
+_bollards = [
+    cyl(0.24, 0.68, segs=14, z0=0.34, at=(sx * 3.65, 5.05, 0.0)) | bevel(top_rim, 0.04, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+
+fairlead_frame = (
+    add(_winch_peds) | add(_motor_box) | add(_gear_guard)
+    | add(_fl_posts) | add(_fl_braces) | add(_fl_top) | add(_fl_bot)
+    | add(_rollers) | add(_roller_h) | add(_lead_cable) | add(_bollards)
+)
+
+# 3. SEPARATE ANIMATED NODE `winch_drum` pivoted at (0.0, 2.15, 1.42)
+_shaft = cyl(0.18, 4.10, segs=16, axis=x, at=(0.0, 2.15, 1.42)) | m_iron()
+_flanges = [
+    cyl(1.06, 0.14, segs=28, axis=x, at=(sx * 1.18, 2.15, 1.42)) | m_steel()
+    | add(torus(1.04, 0.055, segs=28, rings=8) | rot(0, 90, 0) | move(sx * 1.22, 2.15, 1.42) | m_iron())
+    for sx in [-1, 1]
+]
+# Grooved heavy steel cable spool core with coiled wrap rings
+_spool = cyl(0.76, 2.26, segs=24, axis=x, at=(0.0, 2.15, 1.42)) | m_iron()
+_wraps = [
+    torus(0.80, 0.058, segs=24, rings=8) | rot(0, 90, 0) | move(-0.92 + i * 0.155, 2.15, 1.42) | m_brass()
+    for i in range(13)
+]
+# Large spur bull gear on the right flank
+_bull_gear = cyl(0.92, 0.18, segs=24, axis=x, at=(1.42, 2.15, 1.42)) | m_iron()
+
+winch_drum = (
+    _shaft | add(_flanges) | add(_spool) | add(_wraps) | add(_bull_gear)
+    | pivot((0.0, 2.15, 1.42))
+)
+
+assert grounded(concrete_bunker, z=0.0), "harbor boom winch house must rest at z=0.0"

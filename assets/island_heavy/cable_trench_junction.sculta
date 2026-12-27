@@ -1,0 +1,86 @@
+# ==============================================================================
+# Armored Concrete Cable Trench Junction Chamber (cable_trench_junction)
+# ~5.4m wide x 3.6m deep x 1.25m tall | Z-up, +Y front, grounded z=0.0
+# Animation nodes: hatch_lid_l, hatch_lid_r
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dk(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.05, roughness=0.88)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.46)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Heavy concrete chamber body & side cable trench stubs (grounded z=0.0)
+_base = box(4.40, 3.20, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_walls = box(4.00, 2.80, 0.58, at=(0.0, 0.0, 0.54)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_top_deck = box(4.20, 3.00, 0.18, at=(0.0, 0.0, 0.86)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_trench_l = box(1.05, 1.35, 0.44, at=(-2.42, 0.0, 0.22)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+_trench_r = box(1.05, 1.35, 0.44, at=( 2.42, 0.0, 0.22)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+_grate_l = box(0.92, 1.02, 0.08, at=(-2.42, 0.0, 0.46)) | m_iron()
+_grate_r = box(0.92, 1.02, 0.08, at=( 2.42, 0.0, 0.46)) | m_iron()
+_grate_ribs_l = [
+    box(0.84, 0.06, 0.04, at=(-2.42, -0.36 + i * 0.18, 0.51)) | m_steel()
+    for i in range(5)
+]
+_grate_ribs_r = [
+    box(0.84, 0.06, 0.04, at=( 2.42, -0.36 + i * 0.18, 0.51)) | m_steel()
+    for i in range(5)
+]
+_coaming_l = box(1.38, 1.48, 0.18, at=(-0.92, 0.0, 1.02)) | m_iron()
+_coaming_r = box(1.38, 1.48, 0.18, at=( 0.92, 0.0, 1.02)) | m_iron()
+_corner_bumper = [
+    box(0.28, 0.28, 0.34, at=(sx * 2.02, sy * 1.42, 0.96)) | m_hazard()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+chamber_body = (
+    _base | add(_walls) | add(_top_deck)
+    | add(_trench_l) | add(_trench_r)
+    | add(_grate_l) | add(_grate_r)
+    | add(_grate_ribs_l) | add(_grate_ribs_r)
+    | add(_coaming_l) | add(_coaming_r)
+    | add(_corner_bumper)
+)
+
+# 2. Animated twin steel access hatches (`hatch_lid_l`, `hatch_lid_r`)
+_lid_l = box(1.24, 1.34, 0.10, at=(-0.92, 0.0, 1.15)) | bevel(top_rim, 0.02, segs=1) | m_steel()
+_ribs_l = [
+    box(1.10, 0.08, 0.04, at=(-0.92, -0.40 + i * 0.40, 1.21)) | m_iron()
+    for i in range(3)
+]
+_hinges_l = [
+    cyl(0.04, 0.18, segs=10) | rot(0, 90, 0) | move(-1.18 + i * 0.52, -0.67, 1.15) | m_iron()
+    for i in range(2)
+]
+_handle_l = box(0.28, 0.06, 0.08, at=(-0.92, 0.48, 1.23)) | m_brass()
+hatch_lid_l = _lid_l | add(_ribs_l) | add(_hinges_l) | add(_handle_l)
+
+_lid_r = box(1.24, 1.34, 0.10, at=(0.92, 0.0, 1.15)) | bevel(top_rim, 0.02, segs=1) | m_steel()
+_ribs_r = [
+    box(1.10, 0.08, 0.04, at=(0.92, -0.40 + i * 0.40, 1.21)) | m_iron()
+    for i in range(3)
+]
+_hinges_r = [
+    cyl(0.04, 0.18, segs=10) | rot(0, 90, 0) | move(0.66 + i * 0.52, -0.67, 1.15) | m_iron()
+    for i in range(2)
+]
+_handle_r = box(0.28, 0.06, 0.08, at=(0.92, 0.48, 1.23)) | m_brass()
+hatch_lid_r = _lid_r | add(_ribs_r) | add(_hinges_r) | add(_handle_r)
+
+# 3. Auxiliary conduit junction box & comms breather vent (-Y side)
+_jbox = box(0.76, 0.42, 0.56, at=(0.0, -1.56, 0.52)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_jbox_ped = box(0.32, 0.36, 0.32, at=(0.0, -1.52, 0.16)) | m_conc_dk()
+_conduit_l = tube([(-0.36, -1.56, 0.62), (-0.72, -1.56, 0.62), (-0.72, -1.36, 0.62)], r=0.042, segs=10) | m_iron()
+_conduit_r = tube([( 0.36, -1.56, 0.62), ( 0.72, -1.56, 0.62), ( 0.72, -1.36, 0.62)], r=0.042, segs=10) | m_iron()
+_vent = cyl(0.08, 0.44, segs=12, z0=0.92, at=(-1.78, -1.12, 0.0)) | m_iron()
+_vent_cap = cone(0.15, 0.04, 0.12, segs=12, z0=1.34, at=(-1.78, -1.12, 0.0)) | m_steel()
+_ground_plate = box(0.34, 0.10, 0.24, at=(1.35, 1.40, 0.56)) | m_brass()
+junction_aux = (
+    _jbox | add(_jbox_ped) | add(_conduit_l) | add(_conduit_r)
+    | add(_vent) | add(_vent_cap) | add(_ground_plate)
+)
+
+assert grounded(chamber_body, z=0.0), "cable trench junction chamber must rest cleanly at z=0.0"

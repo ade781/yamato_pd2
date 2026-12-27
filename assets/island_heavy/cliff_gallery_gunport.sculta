@@ -1,0 +1,101 @@
+# ==============================================================================
+# Cliff Artillery Gallery Gunport Facade (cliff_gallery_gunport)
+# ~11.2m wide x 6.4m deep x 5.6m tall | Z-up, +Y front embrasures, z=0.0
+# Animation nodes: none (static fortification facade)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_rock(g)   = g | mat("cliff_rock_dark",    color=(0.29, 0.28, 0.25), metallic=0.00, roughness=0.97)
+def m_rock_l(g) = g | mat("cliff_rock_mid",     color=(0.37, 0.35, 0.31), metallic=0.00, roughness=0.96)
+def m_moss(g)   = g | mat("olive_drab",         color=(0.23, 0.30, 0.17), metallic=0.00, roughness=0.96)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.46)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.32), metallic=0.66, roughness=0.50)
+
+# 1. Grounded concrete foundation apron & drainage trough (z=0.0)
+_base_pad = box(10.8, 4.4, 0.36, at=(0.0, 0.45, 0.18)) | bevel(top_rim, 0.05, segs=1)
+_apron_l = box(3.2, 1.4, 0.22, at=(-2.55, 2.55, 0.11)) | bevel(top_rim, 0.04, segs=1)
+_apron_r = box(3.2, 1.4, 0.22, at=( 2.55, 2.55, 0.11)) | bevel(top_rim, 0.04, segs=1)
+foundation = _base_pad | add(_apron_l) | add(_apron_r) | m_conc()
+
+# 2. Carved rock-backed cliff mass (-Y backing + flanking buttress outcrops, grounded z=0.0)
+_rk_main = box(10.6, 2.8, 5.2, at=(0.0, -1.65, 2.60)) | bevel(top_rim, 0.35, segs=2) | m_rock()
+_rk_top_l = box(4.6, 2.6, 1.15) | bevel(top_rim, 0.32, segs=2) | rot(0, -6, 8) | move(-2.85, -1.35, 5.05) | m_rock_l()
+_rk_top_r = box(4.8, 2.7, 1.25) | bevel(top_rim, 0.32, segs=2) | rot(0, 5, -7) | move( 2.75, -1.40, 5.10) | m_rock_l()
+_rk_flank_l = box(1.85, 3.8, 4.70) | bevel(sharp, 0.28, segs=2) | rot(0, 8, -10) | move(-5.15, -0.55, 2.55) | m_rock()
+_rk_flank_r = box(1.85, 3.9, 4.80) | bevel(sharp, 0.28, segs=2) | rot(0, -7, 11) | move( 5.15, -0.55, 2.60) | m_rock()
+_rk_crag_l = box(1.45, 2.2, 2.95) | bevel(top_rim, 0.22, segs=1) | rot(6, 10, 14) | move(-5.45, 0.85, 1.75) | m_rock_l()
+_rk_crag_r = box(1.45, 2.2, 3.05) | bevel(top_rim, 0.22, segs=1) | rot(5, -9, -12) | move( 5.45, 0.85, 1.80) | m_rock_l()
+_rk_rear_butt = box(7.8, 1.6, 3.3) | bevel(top_rim, 0.30, segs=2) | rot(10, 0, 0) | move(0.0, -2.95, 1.92) | m_rock()
+cliff_rock = (
+    _rk_main | add(_rk_top_l) | add(_rk_top_r)
+    | add(_rk_flank_l) | add(_rk_flank_r)
+    | add(_rk_crag_l) | add(_rk_crag_r)
+    | add(_rk_rear_butt)
+)
+
+# Sparse coastal moss/turf shelves capping the cliff brow
+_turf_l = box(4.2, 2.2, 0.36) | bevel(top_rim, 0.14, segs=2) | move(-2.75, -0.95, 5.42) | m_moss()
+_turf_r = box(4.4, 2.3, 0.38) | bevel(top_rim, 0.14, segs=2) | move( 2.65, -0.95, 5.48) | m_moss()
+_turf_c = box(2.8, 1.8, 0.34) | bevel(top_rim, 0.12, segs=2) | move(0.0, -0.55, 5.18) | m_moss()
+cliff_moss = _turf_l | add(_turf_r) | add(_turf_c)
+
+# 3. Reinforced concrete gallery facade wall & twin recessed gun embrasures
+# Build around openings using solid framing piers so watertightness is guaranteed
+_wall_back = box(9.4, 1.45, 4.15, at=(0.0, -0.10, 2.40)) | m_conc()
+_pier_l = box(1.45, 1.55, 4.15, at=(-4.15, 0.95, 2.40)) | bevel(sharp, 0.05, segs=1) | m_conc()
+_pier_c = box(1.75, 1.55, 4.15, at=( 0.00, 0.95, 2.40)) | bevel(sharp, 0.05, segs=1) | m_conc()
+_pier_r = box(1.45, 1.55, 4.15, at=( 4.15, 0.95, 2.40)) | bevel(sharp, 0.05, segs=1) | m_conc()
+_spandrel_low = box(9.75, 1.55, 1.18, at=(0.0, 0.95, 0.92)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_lintel_band = box(9.75, 1.62, 1.12, at=(0.0, 0.98, 3.88)) | bevel(sharp, 0.05, segs=1) | m_conc()
+
+# Twin embrasure splayed cheek frames, stepped recoil sills & armored steel casemate recesses
+def _embrasure(cx) = (
+    # Dark deep interior recoil backing plate
+    box(2.55, 0.18, 1.72, at=(cx, 0.68, 2.38)) | m_iron()
+    # Splayed left & right concrete cheek jambs
+    | add(box(0.36, 1.15, 1.88) | rot(0, 0,  18) | move(cx - 1.32, 1.38, 2.38) | m_curb())
+    | add(box(0.36, 1.15, 1.88) | rot(0, 0, -18) | move(cx + 1.32, 1.38, 2.38) | m_curb())
+    # Stepped blast baffle sill ribs below gunport
+    | add(box(2.85, 1.18, 0.22, at=(cx, 1.48, 1.46)) | bevel(sharp, 0.03, segs=1) | m_curb())
+    | add(box(2.58, 0.96, 0.14, at=(cx, 1.36, 1.60)) | m_steel())
+    # Armored eyebrow baffle lintel & horizontal splinter grooves
+    | add(box(3.05, 1.25, 0.28, at=(cx, 1.52, 3.30)) | bevel(sharp, 0.04, segs=1) | m_curb())
+    | add(box(2.60, 0.16, 0.12, at=(cx, 1.68, 3.16)) | m_steel())
+    # Twin recessed steel shutter frame rails
+    | add(box(0.14, 0.24, 1.66, at=(cx - 1.10, 0.84, 2.38)) | m_steel())
+    | add(box(0.14, 0.24, 1.66, at=(cx + 1.10, 0.84, 2.38)) | m_steel())
+)
+facade_wall = (
+    _wall_back | add(_pier_l) | add(_pier_c) | add(_pier_r)
+    | add(_spandrel_low) | add(_lintel_band)
+)
+embrasures = _embrasure(-2.30) | add(_embrasure(2.30))
+
+# 4. Heavy sloped concrete roof overhang slab & corbel brackets
+_roof_slab = box(10.6, 2.95, 0.56) | bevel(sharp, 0.05, segs=1) | rot(6, 0, 0) | move(0.0, 1.05, 4.66) | m_conc()
+_roof_lip = box(10.75, 0.42, 0.44, at=(0.0, 2.42, 4.46)) | bevel(sharp, 0.04, segs=1) | m_curb()
+_corbels = [
+    box(0.42, 1.05, 0.58) | rot(18, 0, 0) | move(cx, 1.92, 4.18) | m_curb()
+    for cx in [-4.25, -2.30, 0.0, 2.30, 4.25]
+]
+roof_overhang = _roof_slab | add(_roof_lip) | add(_corbels)
+
+# 5. Vertical cast-iron cliff drainage pipes with wall brackets & runoff spouts
+def _drain_pipe(dx) = (
+    cyl(0.11, 4.15, segs=14, z0=0.42, at=(dx, 1.88, 0.0)) | m_iron()
+    | add(cyl(0.15, 0.14, segs=14, z0=1.20, at=(dx, 1.88, 0.0)) | m_steel())
+    | add(cyl(0.15, 0.14, segs=14, z0=2.55, at=(dx, 1.88, 0.0)) | m_steel())
+    | add(cyl(0.15, 0.14, segs=14, z0=3.85, at=(dx, 1.88, 0.0)) | m_steel())
+    | add(box(0.28, 0.24, 0.12, at=(dx, 1.72, 1.27)) | m_steel())
+    | add(box(0.28, 0.24, 0.12, at=(dx, 1.72, 2.62)) | m_steel())
+    | add(box(0.28, 0.24, 0.12, at=(dx, 1.72, 3.92)) | m_steel())
+    | add(cyl(0.12, 0.45, segs=12) | rot(-55, 0, 0) | move(dx, 2.02, 0.36) | m_iron())
+)
+drainage_pipes = _drain_pipe(-4.65) | add(_drain_pipe(4.65))
+
+assert grounded(foundation, z=0.0), "cliff gallery foundation must rest at z=0.0"
+assert grounded(cliff_rock, z=0.0), "cliff gallery rock mass must rest at z=0.0"

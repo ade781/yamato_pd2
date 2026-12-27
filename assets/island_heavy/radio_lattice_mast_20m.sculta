@@ -1,0 +1,129 @@
+# ==============================================================================
+# 20m Tapered Square Steel Radio Lattice Mast Tower
+# ~5.4m x 5.4m x 20.6m tall | Z-up, +Y front, grounded z=0.0
+# Static prop with concrete footing, cross-arms & glowing red beacon cap
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.78, roughness=0.44)
+def m_insul(g)  = g | mat("ceramic_insulator",  color=(0.86, 0.85, 0.82), metallic=0.06, roughness=0.28)
+def m_beacon(g) = g | mat("beacon_red",         color=(0.98, 0.20, 0.12), metallic=0.05, roughness=0.22, emissive=(0.98, 0.20, 0.12))
+
+# 1. Heavy concrete footing pad & 4 anchor piers grounded at z=0.0
+_pad = box(5.40, 5.40, 0.42, at=(0.0, 0.0, 0.21)) | bevel(top_rim, 0.08, segs=1)
+_piers = [
+    box(1.10, 1.10, 0.65, at=(sx * 2.15, sy * 2.15, 0.52)) | bevel(top_rim, 0.06, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+concrete_footing = _pad | add(_piers) | m_conc()
+
+# 2. Tapered 4-leg square steel lattice mast (z=0.80..19.20m)
+def _mw(z) = 2.15 - 1.63 * ((z - 0.80) / 18.40)
+_zm = [0.80, 3.40, 6.00, 8.60, 11.20, 13.80, 16.50, 19.20]
+
+_anchor_plates = [
+    box(0.58, 0.58, 0.08, at=(sx * 2.15, sy * 2.15, 0.86))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_legs = [
+    tube([(sx * _mw(0.80), sy * _mw(0.80), 0.82),
+          (sx * _mw(19.20), sy * _mw(19.20), 19.24)], r=0.095, segs=10)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_gx = [
+    tube([(-_mw(z), sy * _mw(z), z), (_mw(z), sy * _mw(z), z)], r=0.056, segs=8)
+    for z in _zm[1:] for sy in [-1, 1]
+]
+_gy = [
+    tube([(sx * _mw(z), -_mw(z), z), (sx * _mw(z), _mw(z), z)], r=0.056, segs=8)
+    for z in _zm[1:] for sx in [-1, 1]
+]
+_xa = [
+    tube([(-_mw(_zm[i]), sy * _mw(_zm[i]), _zm[i]),
+          ( _mw(_zm[i + 1]), sy * _mw(_zm[i + 1]), _zm[i + 1])], r=0.036, segs=6)
+    for i in range(7) for sy in [-1, 1]
+] + [
+    tube([( _mw(_zm[i]), sy * _mw(_zm[i]), _zm[i]),
+          (-_mw(_zm[i + 1]), sy * _mw(_zm[i + 1]), _zm[i + 1])], r=0.036, segs=6)
+    for i in range(7) for sy in [-1, 1]
+]
+_xb = [
+    tube([(sx * _mw(_zm[i]), -_mw(_zm[i]), _zm[i]),
+          (sx * _mw(_zm[i + 1]),  _mw(_zm[i + 1]), _zm[i + 1])], r=0.036, segs=6)
+    for i in range(7) for sx in [-1, 1]
+] + [
+    tube([(sx * _mw(_zm[i]),  _mw(_zm[i]), _zm[i]),
+          (sx * _mw(_zm[i + 1]), -_mw(_zm[i + 1]), _zm[i + 1])], r=0.036, segs=6)
+    for i in range(7) for sx in [-1, 1]
+]
+# Central vertical ladder column up to maintenance deck z=13.8m
+_lad_rails = [
+    tube([(sx * 0.20, 0.0, 0.42), (sx * 0.20, 0.0, 14.05)], r=0.024, segs=8)
+    for sx in [-1, 1]
+]
+_lad_rungs = [
+    tube([(-0.20, 0.0, 0.90 + i * 0.46), (0.20, 0.0, 0.90 + i * 0.46)], r=0.016, segs=6)
+    for i in range(29)
+]
+
+lattice_mast = (
+    add(_anchor_plates) | add(_legs)
+    | add(_gx) | add(_gy) | add(_xa) | add(_xb)
+    | add(_lad_rails) | add(_lad_rungs)
+    | m_steel()
+)
+
+# 3. Maintenance platform deck with guardrails at z=13.80m
+_plat = box(2.65, 2.65, 0.14, at=(0.0, 0.0, 13.80)) | bevel(top_rim, 0.03, segs=1)
+_rail_posts = [
+    cyl(0.030, 1.05, segs=8, z0=13.84, at=(sx * 1.24, sy * 1.24, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rail_h_x = [
+    tube([(-1.24, sy * 1.24, z), (1.24, sy * 1.24, z)], r=0.024, segs=6)
+    for sy in [-1, 1] for z in [14.36, 14.88]
+]
+_rail_h_y = [
+    tube([(sx * 1.24, -1.24, z), (sx * 1.24, 1.24, z)], r=0.024, segs=6)
+    for sx in [-1, 1] for z in [14.36, 14.88]
+]
+service_platform = (
+    _plat | add(_rail_posts) | add(_rail_h_x) | add(_rail_h_y) | m_dark()
+)
+
+# 4. Upper cross-arms, insulators, top cap, lightning finial & beacon
+_xarm_1 = box(4.60, 0.14, 0.14, at=(0.0, 0.0, 16.50))
+_xarm_2 = box(0.14, 3.60, 0.14, at=(0.0, 0.0, 18.10))
+_xarm_1_br = [
+    tube([(sx * 0.72, 0.0, 15.85), (sx * 1.55, 0.0, 16.46)], r=0.024, segs=6) for sx in [-1, 1]
+]
+_xarm_2_br = [
+    tube([(0.0, sy * 0.62, 17.50), (0.0, sy * 1.25, 18.06)], r=0.024, segs=6) for sy in [-1, 1]
+]
+_insul_1 = [
+    cyl(0.065, 0.34, segs=10, z0=16.54, at=(sx * 2.10, 0.0, 0.0)) for sx in [-1, 1]
+] + [
+    cyl(0.065, 0.34, segs=10, z0=16.54, at=(sx * 1.45, 0.0, 0.0)) for sx in [-1, 1]
+]
+_insul_2 = [
+    cyl(0.065, 0.32, segs=10, z0=18.14, at=(0.0, sy * 1.62, 0.0)) for sy in [-1, 1]
+]
+_top_cap = box(1.24, 1.24, 0.14, at=(0.0, 0.0, 19.24)) | bevel(top_rim, 0.03, segs=1)
+_finial_stem = cyl(0.045, 0.90, segs=10, z0=19.30, at=(0.0, 0.0, 0.0))
+_beacon_collar = cyl(0.16, 0.18, segs=14, z0=19.95, at=(0.0, 0.0, 0.0))
+_beacon_globe = sphere(0.17, segs=16, at=(0.0, 0.0, 20.24)) | m_beacon()
+_lightning_tip = cone(0.05, 0.008, 0.38, segs=8, z0=20.36, at=(0.0, 0.0, 0.0))
+
+top_assembly = (
+    _xarm_1 | add(_xarm_2) | add(_xarm_1_br) | add(_xarm_2_br)
+    | add(_top_cap) | add(_finial_stem) | add(_beacon_collar) | add(_lightning_tip)
+    | m_dark()
+    | add(add(_insul_1) | add(_insul_2) | m_insul())
+    | add(_beacon_globe)
+)
+
+assert grounded(concrete_footing, z=0.0), "radio mast footing must rest at z=0.0"

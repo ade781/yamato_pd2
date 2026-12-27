@@ -1,0 +1,100 @@
+# ==============================================================================
+# Heavy Concrete Armored Blast Door Frame (armored_blast_door_frame)
+# ~4.8m wide x 2.4m deep x 3.8m tall | Z-up, +Y outer face, z=0.0
+# Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.51, 0.50, 0.46), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.37, 0.38, 0.36), metallic=0.06, roughness=0.88)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.33), metallic=0.74, roughness=0.44)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.40)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.32)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Thick stepped concrete threshold apron (grounded z=0.0)
+_thresh = box(4.80, 2.40, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.05, segs=1) | m_curb()
+_ramp = box(3.00, 0.72, 0.16, at=(0.0, 1.48, 0.08)) | bevel(top_rim, 0.06, segs=1) | m_concrete()
+foundation_threshold = _thresh | add(_ramp)
+
+# 2. Massive concrete bunker portal frame with recessed left hinge pocket
+# Right pier (full thickness)
+_pier_r = box(1.22, 1.80, 2.92, at=(1.74, -0.10, 1.72)) | bevel(sharp, 0.08, segs=1) | m_concrete()
+# Left pier split back/outer to form a true recessed hinge pocket facing +Y/-X
+_pier_l_back = box(1.28, 1.24, 2.92, at=(-1.72, -0.38, 1.72)) | bevel(sharp, 0.08, segs=1) | m_concrete()
+_pier_l_cheek = box(0.76, 0.62, 2.92, at=(-1.98, 0.49, 1.72)) | bevel(sharp, 0.06, segs=1) | m_curb()
+# Back concrete seal panel inside doorway
+_backing = box(2.40, 0.48, 2.52, at=(0.0, -0.58, 1.52)) | m_iron()
+# Massive cantilevered concrete lintel brow & parapet cap
+_lintel = box(4.84, 2.04, 0.68, at=(0.0, -0.02, 3.36)) | bevel(top_rim, 0.09, segs=1) | m_curb()
+_cap = box(4.36, 1.62, 0.24, at=(0.0, -0.12, 3.74)) | bevel(top_rim, 0.05, segs=1) | m_concrete()
+# Steel doorway channel jambs & top lintel trim
+_jamb_l = box(0.24, 0.56, 2.52, at=(-1.18, 0.06, 1.54)) | m_steel()
+_jamb_r = box(0.24, 0.56, 2.52, at=( 1.18, 0.06, 1.54)) | m_steel()
+_jamb_top = box(2.60, 0.60, 0.24, at=(0.0, 0.08, 2.90)) | m_steel()
+_warning = box(1.20, 0.06, 0.20, at=(0.0, 0.99, 3.36)) | m_hazard()
+# Heavy steel hinge anchor blocks seated inside recessed left hinge pocket
+_pocket_brackets = [
+    box(0.46, 0.34, 0.22, at=(-1.36, 0.32, 0.72 + i * 0.80)) | m_iron()
+    for i in range(3)
+]
+portal_frame = (
+    _pier_r | add(_pier_l_back) | add(_pier_l_cheek) | add(_backing)
+    | add(_lintel) | add(_cap) | add(_jamb_l) | add(_jamb_r) | add(_jamb_top)
+    | add(_warning) | add(_pocket_brackets)
+)
+
+# 3. Overhead armored bulkhead lamp
+_lamp_box = box(0.32, 0.26, 0.16, at=(0.0, 0.98, 3.10)) | m_iron()
+_lamp_lens = sphere(0.09, segs=12, rings=8) | move(0.0, 1.08, 3.06) | m_brass()
+bulkhead_lamp = _lamp_box | add(_lamp_lens)
+
+# 4. Thick riveted steel blast door with dogging wheel (animated node: door_hinge)
+_door_core = box(2.14, 0.24, 2.50, at=(0.0, 0.18, 1.54)) | bevel(sharp, 0.03, segs=1) | m_steel()
+_door_border_t = box(2.08, 0.08, 0.14, at=(0.0, 0.32, 2.66)) | m_iron()
+_door_border_b = box(2.08, 0.08, 0.14, at=(0.0, 0.32, 0.42)) | m_iron()
+_door_border_l = box(0.14, 0.08, 2.26, at=(-0.96, 0.32, 1.54)) | m_iron()
+_door_border_r = box(0.14, 0.08, 2.26, at=( 0.96, 0.32, 1.54)) | m_iron()
+# Cross stiffener ribs
+_rib_h1 = box(1.88, 0.07, 0.10, at=(0.0, 0.32, 1.06)) | m_iron()
+_rib_h2 = box(1.88, 0.07, 0.10, at=(0.0, 0.32, 2.02)) | m_iron()
+_rib_v1 = box(0.10, 0.07, 2.18, at=(0.0, 0.32, 1.54)) | m_iron()
+# Heavy perimeter rivet rows (top/bottom & vertical edges)
+_rivets_h = [
+    cyl(0.032, 0.05, segs=8) | rot(90, 0, 0) | move(-0.84 + i * 0.28, 0.37, z_r) | m_brass()
+    for z_r in [0.42, 2.66] for i in range(7)
+]
+_rivets_v = [
+    cyl(0.032, 0.05, segs=8) | rot(90, 0, 0) | move(x_r, 0.37, 0.68 + i * 0.34) | m_brass()
+    for x_r in [-0.96, 0.96] for i in range(6)
+]
+# Heavy forged hinge straps & pins reaching into recessed pocket
+_hinge_pins = [
+    cyl(0.068, 0.30, segs=12, z0=0.58 + i * 0.80, at=(-1.18, 0.38, 0.0)) | m_iron()
+    for i in range(3)
+]
+_hinge_straps = [
+    box(0.86, 0.09, 0.14, at=(-0.74, 0.34, 0.72 + i * 0.80)) | m_iron()
+    for i in range(3)
+]
+# Prominent central dogging wheel (rim + 4 spokes + brass hub)
+_wheel_rim = torus(0.32, 0.038, segs=18, rings=10) | rot(90, 0, 0) | move(0.28, 0.46, 1.48) | m_iron()
+_wheel_hub = cyl(0.085, 0.16, segs=12, z0=-0.08) | rot(90, 0, 0) | move(0.28, 0.46, 1.48) | m_brass()
+_spoke_1 = cyl(0.024, 0.60, segs=8, z0=-0.30) | move(0.28, 0.46, 1.48) | m_iron()
+_spoke_2 = cyl(0.024, 0.60, segs=8, z0=-0.30) | rot(0, 90, 0) | move(0.28, 0.46, 1.48) | m_iron()
+# Dogging latch dogs on right edge
+_dogs = [
+    box(0.24, 0.08, 0.09, at=(0.94, 0.36, 0.88 + i * 0.66)) | m_brass()
+    for i in range(3)
+]
+door_hinge = (
+    _door_core | add(_door_border_t) | add(_door_border_b) | add(_door_border_l) | add(_door_border_r)
+    | add(_rib_h1) | add(_rib_h2) | add(_rib_v1)
+    | add(_rivets_h) | add(_rivets_v)
+    | add(_hinge_pins) | add(_hinge_straps)
+    | add(_wheel_rim) | add(_wheel_hub) | add(_spoke_1) | add(_spoke_2) | add(_dogs)
+)
+
+assert grounded(foundation_threshold, z=0.0), "armored_blast_door_frame must rest at z=0.0"

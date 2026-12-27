@@ -1,0 +1,82 @@
+# ==============================================================================
+# Heavy Flanking Concrete Casemate Bunker A (casemate_heavy_flank_a)
+# ~8.8m wide x 6.8m deep x 3.8m tall | Angled left embrasure | Z-up, +Y, z=0.0
+# Static reinforced concrete flanking fortification (no moving nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.51, 0.50, 0.46), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.37, 0.38, 0.36), metallic=0.06, roughness=0.88)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.33), metallic=0.72, roughness=0.46)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.82, roughness=0.42)
+def m_dark(g)     = g | mat("bridge_glass_dark",  color=(0.06, 0.08, 0.10), metallic=0.25, roughness=0.35)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.34)
+
+# 1. Stepped battered concrete foundation apron (grounded z=0.0)
+_apron_lo = box(8.60, 6.40, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+_apron_hi = box(7.60, 5.50, 0.26, at=(0.15, -0.10, 0.40)) | bevel(top_rim, 0.05, segs=1) | m_concrete()
+foundation_plinth = _apron_lo | add(_apron_hi)
+
+# 2. Thick battered main casemate mass (angled left toward -X/+Y)
+_body_lo = box(6.60, 4.90, 1.35) | bevel(sharp, 0.12, segs=1) | rot(0, 0, 22) | move(0.25, -0.15, 1.15) | m_concrete()
+_body_hi = box(6.10, 4.50, 1.30) | bevel(sharp, 0.14, segs=1) | rot(0, 0, 22) | move(0.25, -0.15, 2.28) | m_concrete()
+# Heavy rear battered buttresses & side shield
+_butt_1 = box(0.95, 1.45, 2.25) | bevel(top_rim, 0.08, segs=1) | rot(10, 0, 22) | move(2.15, -1.85, 1.35) | m_curb()
+_butt_2 = box(0.95, 1.45, 2.25) | bevel(top_rim, 0.08, segs=1) | rot(10, 0, 22) | move(0.45, -2.55, 1.35) | m_curb()
+_butt_3 = box(1.25, 0.90, 2.15) | bevel(top_rim, 0.08, segs=1) | rot(0, -10, 22) | move(3.05, 0.85, 1.32) | m_curb()
+# Rear entrance vestibule cheek walls
+_rear_vest = box(2.10, 1.30, 2.15) | bevel(top_rim, 0.06, segs=1) | rot(0, 0, 22) | move(2.25, -0.95, 1.42) | m_concrete()
+_rear_door = box(0.96, 0.16, 1.82) | rot(0, 0, 22) | move(2.49, -1.52, 1.32) | m_steel()
+_rear_bar = box(0.86, 0.08, 0.10) | rot(0, 0, 22) | move(2.53, -1.62, 1.36) | m_iron()
+casemate_body = (
+    _body_lo | add(_body_hi) | add(_butt_1) | add(_butt_2) | add(_butt_3)
+    | add(_rear_vest) | add(_rear_door) | add(_rear_bar)
+)
+
+# 3. Stepped left flanking wingwall (deflects enfilade fire & anchors hillside)
+_ww_1 = box(2.90, 0.88, 2.45) | bevel(top_rim, 0.06, segs=1) | rot(0, 0, 38) | move(-2.85, 0.55, 1.25) | m_concrete()
+_ww_2 = box(2.20, 0.78, 1.75) | bevel(top_rim, 0.06, segs=1) | rot(0, 0, 38) | move(-3.55, -0.25, 0.90) | m_concrete()
+_ww_3 = box(1.50, 0.72, 1.05) | bevel(top_rim, 0.05, segs=1) | rot(0, 0, 38) | move(-4.05, -0.88, 0.54) | m_curb()
+_ww_cap1 = box(2.98, 0.98, 0.16) | rot(0, 0, 38) | move(-2.85, 0.55, 2.48) | m_curb()
+_ww_cap2 = box(2.28, 0.88, 0.16) | rot(0, 0, 38) | move(-3.55, -0.25, 1.78) | m_curb()
+_ww_cap3 = box(1.58, 0.82, 0.16) | rot(0, 0, 38) | move(-4.05, -0.88, 1.08) | m_curb()
+wingwall_stepped = _ww_1 | add(_ww_2) | add(_ww_3) | add(_ww_cap1) | add(_ww_cap2) | add(_ww_cap3)
+
+# 4. Recessed angled embrasure bay (angled left +Y/-X) with stepped concrete cheeks
+_emb_cheek_l = box(1.05, 1.25, 1.95) | bevel(sharp, 0.06, segs=1) | rot(0, 0, 22) | move(-2.05, 1.38, 1.75) | m_curb()
+_emb_cheek_r = box(1.15, 1.25, 1.95) | bevel(sharp, 0.06, segs=1) | rot(0, 0, 22) | move(0.95, 2.58, 1.75) | m_curb()
+_emb_sill = box(3.60, 1.40, 0.34) | bevel(top_rim, 0.04, segs=1) | rot(0, 0, 22) | move(-0.55, 1.98, 1.04) | m_curb()
+_emb_cavity = box(2.45, 0.42, 1.12) | rot(0, 0, 22) | move(-0.52, 1.92, 1.72) | m_dark()
+_emb_frame_l = box(0.18, 0.48, 1.22) | rot(0, 0, 22) | move(-1.58, 1.48, 1.72) | m_steel()
+_emb_frame_r = box(0.18, 0.48, 1.22) | rot(0, 0, 22) | move(0.55, 2.34, 1.72) | m_steel()
+_emb_lintel = box(2.60, 0.56, 0.20) | rot(0, 0, 22) | move(-0.54, 1.96, 2.36) | m_steel()
+_emb_step_1 = box(2.90, 0.26, 0.14) | rot(0, 0, 22) | move(-0.62, 2.16, 1.22) | m_curb()
+_emb_step_2 = box(2.70, 0.22, 0.12) | rot(0, 0, 22) | move(-0.68, 2.30, 1.08) | m_curb()
+embrasure_bay = (
+    _emb_cheek_l | add(_emb_cheek_r) | add(_emb_sill) | add(_emb_cavity)
+    | add(_emb_frame_l) | add(_emb_frame_r) | add(_emb_lintel)
+    | add(_emb_step_1) | add(_emb_step_2)
+)
+
+# 5. Thick reinforced roof slab, protective parapet lip, vent mushroom & lugs
+_roof_main = box(6.85, 5.20, 0.52) | bevel(top_rim, 0.10, segs=1) | rot(0, 0, 22) | move(0.25, -0.15, 3.12) | m_curb()
+_roof_cap = box(6.15, 4.55, 0.24) | bevel(top_rim, 0.08, segs=1) | rot(0, 0, 22) | move(0.25, -0.15, 3.46) | m_concrete()
+_brow_lip = box(3.85, 1.05, 0.34) | bevel(top_rim, 0.06, segs=1) | rot(8, 0, 22) | move(-0.68, 2.15, 2.94) | m_curb()
+_vent_pipe = cyl(0.18, 0.38, segs=14, z0=3.52, at=(1.35, -0.95, 0.0)) | m_iron()
+_vent_cap = cone(0.32, 0.06, 0.18, segs=14, z0=3.86, at=(1.35, -0.95, 0.0)) | m_steel()
+_periscope_base = cyl(0.28, 0.20, segs=14, z0=3.54, at=(-0.45, 0.45, 0.0)) | m_steel()
+_periscope_cap = sphere(0.22, segs=14, rings=10) | move(-0.45, 0.45, 3.74) | m_dark()
+_lugs = [
+    torus(0.12, 0.032, segs=12, rings=8) | rot(90, 0, 22) | move(2.10, 0.85, 3.58) | m_iron(),
+    torus(0.12, 0.032, segs=12, rings=8) | rot(90, 0, 22) | move(-1.75, -0.75, 3.58) | m_iron(),
+    torus(0.12, 0.032, segs=12, rings=8) | rot(90, 0, 22) | move(0.95, -1.85, 3.58) | m_iron(),
+]
+_range_plaque = box(0.76, 0.06, 0.18) | rot(0, 0, 22) | move(-0.62, 2.48, 2.66) | m_brass()
+roof_and_details = (
+    _roof_main | add(_roof_cap) | add(_brow_lip) | add(_vent_pipe) | add(_vent_cap)
+    | add(_periscope_base) | add(_periscope_cap) | add(_lugs) | add(_range_plaque)
+)
+
+assert grounded(foundation_plinth, z=0.0), "casemate_heavy_flank_a must rest at z=0.0"

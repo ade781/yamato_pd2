@@ -1,0 +1,100 @@
+# ==============================================================================
+# Concrete AA Fire-Control Director Pit (aa_director_concrete_pit)
+# ~6.8m outer diameter x 4.0m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: director_yaw
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.80, roughness=0.42)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.35, roughness=0.18)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Revolved circular concrete apron + thick parapet wall (hollow interior, grounded z=0.0)
+_pit_profile = [
+    (0.00, 0.00),
+    (3.40, 0.00),
+    (3.40, 0.24),
+    (3.08, 0.34),
+    (3.00, 1.48),
+    (2.88, 1.62),
+    (2.42, 1.62),
+    (2.36, 1.46),
+    (2.32, 0.42),
+    (0.00, 0.42),
+]
+pit_parapet_wall = revolve(_pit_profile, segs=32) | m_concrete()
+
+# 2. Parapet coping ring, exterior buttresses & bearing stripe
+_coping_profile = [
+    (2.36, 1.56),
+    (3.04, 1.56),
+    (3.08, 1.68),
+    (2.34, 1.68),
+    (2.36, 1.56),
+]
+_coping = revolve(_coping_profile, segs=32) | m_curb()
+_stripe_profile = [
+    (2.97, 1.32),
+    (3.03, 1.32),
+    (3.03, 1.44),
+    (2.97, 1.44),
+    (2.97, 1.32),
+]
+_stripe = revolve(_stripe_profile, segs=32) | m_hazard()
+_buttresses = [
+    box(0.56, 0.72, 1.24) | bevel(top_rim, 0.05, segs=1) | rot(0, 0, a)
+    | move(sin(rad(a)) * 3.02, cos(rad(a)) * 3.02, 0.80) | m_curb()
+    for a in [0, 60, 120, 180, 240, 300]
+]
+# Rear stepped access pad
+_step_1 = box(1.60, 0.58, 0.22, at=(0.0, -3.55, 0.11)) | bevel(top_rim, 0.03, segs=1) | m_curb()
+_step_2 = box(1.40, 0.42, 0.42, at=(0.0, -3.18, 0.21)) | bevel(top_rim, 0.03, segs=1) | m_concrete()
+parapet_trim = _coping | add(_stripe) | add(_buttresses) | add(_step_1) | add(_step_2)
+
+# 3. Central reinforced concrete & bolted steel director pedestal
+_ped_base = cyl(1.08, 0.36, segs=20, z0=0.40, at=(0.0, 0.0, 0.0)) | m_curb()
+_ped_col = cyl(0.76, 1.05, segs=20, z0=0.72, at=(0.0, 0.0, 0.0)) | m_concrete()
+_ped_ring = cyl(0.88, 0.20, segs=20, z0=1.74, at=(0.0, 0.0, 0.0)) | m_steel()
+_ped_bearing = cyl(0.74, 0.18, segs=24, z0=1.92, at=(0.0, 0.0, 0.0)) | m_iron()
+_bolts = [
+    cyl(0.045, 0.08, segs=6, z0=1.92, at=(cos(rad(a)) * 0.80, sin(rad(a)) * 0.80, 0.0)) | m_brass()
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+central_pedestal = _ped_base | add(_ped_col) | add(_ped_ring) | add(_ped_bearing) | add(_bolts)
+
+# 4. Separate rotating AA fire-control director hood & rangefinder (director_yaw)
+_dir_base = cyl(0.72, 0.22, segs=20, z0=2.08, at=(0.0, 0.0, 0.0)) | m_steel()
+_cab = box(1.36, 1.52, 1.18, at=(0.0, -0.04, 2.86)) | bevel(sharp, 0.10, segs=1) | m_steel()
+_cab_front = box(1.18, 0.42, 0.88) | rot(-14, 0, 0) | move(0.0, 0.72, 2.88) | m_steel()
+_visor_hood = box(1.08, 0.36, 0.12) | rot(-12, 0, 0) | move(0.0, 0.86, 3.22) | m_iron()
+_visor_glass = box(0.92, 0.12, 0.22, at=(0.0, 0.88, 3.06)) | m_glass()
+# Wide optical stereoscopic rangefinder tube crossing X axis (centered on x=0)
+_rf_tube = cyl(0.18, 3.50, segs=16, z0=-1.75) | rot(0, 90, 0) | move(0.0, 0.18, 3.08) | m_steel()
+_rf_collar_l = cyl(0.24, 0.18, segs=16, z0=-0.09) | rot(0, 90, 0) | move(-0.96, 0.18, 3.08) | m_iron()
+_rf_collar_r = cyl(0.24, 0.18, segs=16, z0=-0.09) | rot(0, 90, 0) | move( 0.96, 0.18, 3.08) | m_iron()
+_rf_end_l = cyl(0.22, 0.24, segs=16, z0=-0.12) | rot(0, 90, 0) | move(-1.74, 0.18, 3.08) | m_iron()
+_rf_end_r = cyl(0.22, 0.24, segs=16, z0=-0.12) | rot(0, 90, 0) | move( 1.74, 0.18, 3.08) | m_iron()
+_rf_lens_l = cyl(0.14, 0.08, segs=14, z0=-0.04) | rot(90, 0, 0) | move(-1.74, 0.41, 3.08) | m_glass()
+_rf_lens_r = cyl(0.14, 0.08, segs=14, z0=-0.04) | rot(90, 0, 0) | move( 1.74, 0.41, 3.08) | m_glass()
+_rf_ring_l = cyl(0.17, 0.05, segs=14, z0=-0.025) | rot(90, 0, 0) | move(-1.74, 0.39, 3.08) | m_brass()
+_rf_ring_r = cyl(0.17, 0.05, segs=14, z0=-0.025) | rot(90, 0, 0) | move( 1.74, 0.39, 3.08) | m_brass()
+# Top commander cupola & bearing ring
+_cupola = cyl(0.36, 0.28, segs=16, z0=3.42, at=(0.0, -0.18, 0.0)) | m_iron()
+_cupola_dome = sphere(0.32, segs=16, rings=10) | move(0.0, -0.18, 3.68) | m_steel()
+_antenna_mast = cyl(0.032, 0.56, segs=10, z0=3.44, at=(0.42, -0.45, 0.0)) | m_iron()
+_wheel_l = torus(0.18, 0.026, segs=14, rings=8) | rot(0, 90, 0) | move(-0.78, -0.22, 2.74) | m_brass()
+_wheel_r = torus(0.18, 0.026, segs=14, rings=8) | rot(0, 90, 0) | move(0.78, -0.22, 2.74) | m_brass()
+director_yaw = (
+    _dir_base | add(_cab) | add(_cab_front) | add(_visor_hood) | add(_visor_glass)
+    | add(_rf_tube) | add(_rf_collar_l) | add(_rf_collar_r) | add(_rf_end_l) | add(_rf_end_r)
+    | add(_rf_lens_l) | add(_rf_lens_r) | add(_rf_ring_l) | add(_rf_ring_r)
+    | add(_cupola) | add(_cupola_dome) | add(_antenna_mast) | add(_wheel_l) | add(_wheel_r)
+)
+
+assert grounded(pit_parapet_wall, z=0.0), "aa_director_concrete_pit must rest at z=0.0"

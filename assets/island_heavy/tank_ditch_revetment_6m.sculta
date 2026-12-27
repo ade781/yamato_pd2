@@ -1,0 +1,70 @@
+# ==============================================================================
+# 6m Concrete Anti-Tank Ditch Revetment Module (tank_ditch_revetment_6m)
+# 6.0m wide x 3.6m deep x 2.8m tall | Z-up, +Y enemy glacis face, grounded z=0.0
+# Animation nodes: none (static modular fortification)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_conc_dark(g) = g | mat("concrete_dark",      color=(0.35, 0.34, 0.31), metallic=0.04, roughness=0.94)
+def m_steel(g)     = g | mat("forged_anchor_iron", color=(0.22, 0.24, 0.25), metallic=0.72, roughness=0.50)
+def m_drain(g)     = g | mat("bridge_glass_dark",  color=(0.07, 0.08, 0.09), metallic=0.10, roughness=0.88)
+
+# 1. Grounded base footing & ditch floor apron (spans x in [-3.0, +3.0], z=0.0)
+_footing = box(6.00, 3.60, 0.30, at=(0.0, 0.0, 0.15)) | bevel(top_rim, 0.03, segs=1) | m_conc_dark()
+_toe_apron = box(6.00, 0.90, 0.12, at=(0.0, 1.35, 0.30)) | m_conc()
+base_footing = _footing | add(_toe_apron)
+
+# 2. Stepped retaining wall profile extruded across 6.0m width (X axis)
+# Cross-section in YZ mapped via XY extrude then rot(90,0,0) -> rot(0,0,90)
+_wall_poly = [
+    (-1.60, 0.28),
+    ( 1.25, 0.28),
+    ( 1.25, 0.64),
+    ( 0.88, 0.64),
+    ( 0.88, 1.18),
+    ( 0.50, 1.18),
+    ( 0.12, 2.48),
+    (-0.55, 2.68),
+    (-1.15, 2.68),
+    (-1.60, 2.25)
+]
+_main_wall = extrude2d(_wall_poly, -3.00, 3.00) | rot(90, 0, 0) | rot(0, 0, 90) | m_conc()
+
+# Coping cap beam along top ridge
+_coping = box(6.04, 0.92, 0.22, at=(0.0, -0.82, 2.74)) | bevel(top_rim, 0.04, segs=1) | m_conc_dark()
+# Steel edge nosing rail protecting glacis lip against tank treads
+_nosing = box(6.02, 0.14, 0.12, at=(0.0, 0.12, 2.48)) | m_steel()
+
+revetment_wall = _main_wall | add(_coping) | add(_nosing)
+
+# 3. Rear counterfort buttresses (-Y side) for structural massing
+_b_poly = [(-1.60, 0.28), (-1.10, 0.28), (-1.10, 2.45), (-1.52, 2.45), (-1.78, 0.28)]
+_buttress_one = extrude2d(_b_poly, -0.22, 0.22) | rot(90, 0, 0) | rot(0, 0, 90) | m_conc_dark()
+_buttresses = [_buttress_one | move(-2.25 + i * 2.25, 0.0, 0.0) for i in range(3)]
+
+# Modular shear keyway ribs on -X and +X ends
+_key_l = box(0.12, 0.85, 1.55, at=(-3.04, -0.70, 1.35)) | m_conc_dark()
+_key_r = box(0.12, 0.85, 1.55, at=( 3.04, -0.70, 1.35)) | m_conc_dark()
+
+buttresses_and_keys = add(_buttresses) | add(_key_l) | add(_key_r)
+
+# 4. Base drain slots & steel tie-rod anchor plates on +Y glacis face
+_drains = [
+    box(0.46, 0.24, 0.24, at=(-1.80 + i * 1.80, 1.22, 0.44)) | m_drain()
+    for i in range(3)
+]
+_drain_hoods = [
+    box(0.56, 0.26, 0.08, at=(-1.80 + i * 1.80, 1.24, 0.60)) | m_steel()
+    for i in range(3)
+]
+_anchors = [
+    box(0.28, 0.12, 0.28) | rot(16, 0, 0) | move(-2.10 + i * 2.10, 0.34, 1.82) | m_steel()
+    for i in range(3)
+]
+
+drain_and_hardware = add(_drains) | add(_drain_hoods) | add(_anchors)
+
+assert grounded(base_footing, z=0.0)

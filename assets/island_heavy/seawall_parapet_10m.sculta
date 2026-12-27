@@ -1,0 +1,95 @@
+# ==============================================================================
+# 10m Heavy Curved Reinforced Concrete Seawall Parapet (seawall_parapet_10m)
+# 10.0m long (X) x 3.6m deep (Y) x 4.0m tall (Z) | Z-up, +Y seaward, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dk(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.05, roughness=0.88)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.46)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Foundation footing block (10.0m x 3.5m, grounded z=0.0)
+_footing = box(10.0, 3.50, 0.52, at=(0.0, -0.05, 0.26)) | bevel(top_rim, 0.05, segs=1) | m_conc_dk()
+_toe_apron = box(10.0, 0.85, 0.36, at=(0.0, 1.55, 0.18)) | bevel(top_rim, 0.05, segs=1) | m_conc_dk()
+seawall_footing = _footing | add(_toe_apron)
+
+# 2. Curved seaward wave-deflecting concrete parapet profile (runs along X)
+_wall_prof = [
+    (-1.55, 0.00),
+    ( 1.58, 0.00),
+    ( 1.58, 0.48),
+    ( 1.18, 0.92),
+    ( 0.92, 1.55),
+    ( 0.80, 2.25),
+    ( 0.88, 2.95),
+    ( 1.18, 3.52),
+    ( 1.48, 3.88),
+    ( 1.48, 4.02),
+    ( 0.25, 4.02),
+    ( 0.25, 2.85),
+    (-0.20, 2.55),
+    (-1.55, 2.55),
+]
+_main_wall = extrude2d(_wall_prof, -5.0, 5.0) | rot(90, 0, 90) | m_conc()
+_coping = box(10.0, 1.38, 0.24, at=(0.0, 0.88, 3.96)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_curb_rear = box(10.0, 0.28, 0.22, at=(0.0, -1.46, 2.66)) | m_conc_dk()
+_hazard_edge = box(10.0, 0.12, 0.16, at=(0.0, 1.54, 3.92)) | m_hazard()
+seawall_wall = _main_wall | add(_coping) | add(_curb_rear) | add(_hazard_edge)
+
+# 3. 4 heavy rear trapezoidal buttresses (-Y side, grounded z=0.0)
+_butt_prof = [
+    (-1.82, 0.00),
+    (-0.18, 0.00),
+    (-0.18, 2.62),
+    (-1.12, 2.62),
+    (-1.82, 0.55),
+]
+_buttresses = [
+    extrude2d(_butt_prof, -0.28, 0.28) | rot(90, 0, 90) | move(x, 0.0, 0.0) | m_conc_dk()
+    for x in [-3.75, -1.25, 1.25, 3.75]
+]
+seawall_buttresses = add(_buttresses)
+
+# 4. Scupper drains along lower parapet wall (+Y face) with iron louver bars
+_scupper_frames = [
+    box(0.86, 0.32, 0.48, at=(x, 1.06, 0.96)) | m_iron()
+    for x in [-3.0, 0.0, 3.0]
+]
+_scupper_bars = [
+    cyl(0.025, 0.42, segs=8, z0=0.75, at=(x + dx, 1.18, 0.0)) | m_steel()
+    for x in [-3.0, 0.0, 3.0] for dx in [-0.22, 0.0, 0.22]
+]
+scupper_drains = add(_scupper_frames) | add(_scupper_bars)
+
+# 5. Mooring rings (+Y face) & cast-iron deck bollards (-Y rear shelf)
+_ring_plates = [
+    box(0.46, 0.24, 0.46, at=(x, 0.80, 2.02)) | m_iron()
+    for x in [-3.5, 0.0, 3.5]
+]
+_rings = [
+    torus(0.16, 0.032, segs=16, rings=8) | rot(90, 0, 0) | move(x, 0.94, 1.94) | m_iron()
+    for x in [-3.5, 0.0, 3.5]
+]
+_bollard_bases = [
+    box(0.56, 0.56, 0.14, at=(x, -0.92, 2.62)) | m_iron()
+    for x in [-2.6, 2.6]
+]
+_bollard_posts = [
+    cyl(0.14, 0.48, segs=14, z0=2.66, at=(x, -0.92, 0.0)) | m_iron()
+    for x in [-2.6, 2.6]
+]
+_bollard_caps = [
+    cyl(0.21, 0.10, segs=14, z0=3.12, at=(x, -0.92, 0.0)) | m_steel()
+    for x in [-2.6, 2.6]
+]
+mooring_hardware = (
+    add(_ring_plates) | add(_rings)
+    | add(_bollard_bases) | add(_bollard_posts) | add(_bollard_caps)
+)
+
+assert grounded(seawall_footing, z=0.0), "seawall footing must rest cleanly at z=0.0"
+assert grounded(seawall_wall, z=0.0), "seawall main wall must rest cleanly at z=0.0"

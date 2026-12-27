@@ -1,0 +1,104 @@
+# ==============================================================================
+# Sandbagged High-Angle 88mm AA Gun Pit (aa_heavy_88mm_pit)
+# ~7.2m diameter x 3.9m tall | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: gun_yaw, gun_barrel
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.08, roughness=0.86)
+def m_sandbag(g)  = g | mat("blast_bag_canvas",   color=(0.58, 0.52, 0.40), metallic=0.00, roughness=0.96)
+def m_sandbag2(g) = g | mat("sandbag_tan",        color=(0.51, 0.45, 0.34), metallic=0.00, roughness=0.97)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.34), metallic=0.72, roughness=0.44)
+def m_gun(g)      = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.29), metallic=0.80, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.82, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.84, roughness=0.32)
+def m_olive(g)    = g | mat("olive_drab",         color=(0.28, 0.33, 0.21), metallic=0.22, roughness=0.68)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.38, 0.29, 0.19), metallic=0.00, roughness=0.88)
+
+# 1. Concrete circular apron slab & low retaining ring curb (grounded at z=0.0)
+_slab = cyl(3.75, 0.24, segs=24, z0=0.0, at=(0.0, 0.0, 0.0)) | m_concrete()
+_center_pad = cyl(1.10, 0.12, segs=16, z0=0.22, at=(0.0, 0.0, 0.0)) | m_curb()
+
+def _curb_seg(ang_deg) = box(1.16, 0.72, 0.46, at=(0.0, 3.12, 0.44)) | bevel(top_rim, 0.04, segs=1) | rot(0, 0, ang_deg) | m_curb()
+_curb_angles = [i * 22.5 for i in range(16) if i != 8]
+_curbs = [_curb_seg(a) for a in _curb_angles]
+
+# 2. Stacked sandbag wall courses encircling the pit (rear -Y gap left open)
+def _bag_course_a(z_base, r_ring, count, phase_deg) = [
+    box(0.82, 0.46, 0.26, at=(0.0, 0.0, 0.0))
+    | bevel(sharp, 0.08, segs=2)
+    | rot(0, 0, phase_deg + i * (360.0 / count))
+    | move(r_ring * -sin((phase_deg + i * (360.0 / count)) * pi / 180.0),
+           r_ring *  cos((phase_deg + i * (360.0 / count)) * pi / 180.0),
+           z_base)
+    | m_sandbag()
+    for i in range(count)
+    if abs(((phase_deg + i * (360.0 / count)) % 360.0) - 180.0) > 22.0
+]
+
+def _bag_course_b(z_base, r_ring, count, phase_deg) = [
+    box(0.82, 0.46, 0.26, at=(0.0, 0.0, 0.0))
+    | bevel(sharp, 0.08, segs=2)
+    | rot(0, 0, phase_deg + i * (360.0 / count))
+    | move(r_ring * -sin((phase_deg + i * (360.0 / count)) * pi / 180.0),
+           r_ring *  cos((phase_deg + i * (360.0 / count)) * pi / 180.0),
+           z_base)
+    | m_sandbag2()
+    for i in range(count)
+    if abs(((phase_deg + i * (360.0 / count)) % 360.0) - 180.0) > 22.0
+]
+
+_bags_1 = _bag_course_a(0.76, 3.12, 22, 0.0)
+_bags_2 = _bag_course_b(0.98, 3.10, 22, 8.2)
+_bags_3 = _bag_course_a(1.20, 3.08, 22, 0.0)
+_bags_4 = _bag_course_b(1.42, 3.05, 22, 8.2)
+
+# Ready-use wooden ammo crates inside pit flank (rotate at origin BEFORE move)
+_crate_l = box(0.76, 0.46, 0.36) | bevel(sharp, 0.02, segs=1) | rot(0, 0, 22) | move(-2.05, -0.75, 0.42) | m_wood()
+_crate_r = box(0.76, 0.46, 0.36) | bevel(sharp, 0.02, segs=1) | rot(0, 0, -22) | move( 2.05, -0.75, 0.42) | m_wood()
+
+# 3. Four cruciform steel stabilizer outrigger legs grounded on the concrete slab
+def _outrigger_leg(ang_deg) = (box(0.32, 1.95, 0.24, at=(0.0, 1.25, 0.36)) | bevel(top_rim, 0.03, segs=1) | m_olive()
+    | add(box(0.58, 0.48, 0.14, at=(0.0, 2.28, 0.30)) | bevel(top_rim, 0.02, segs=1) | m_iron())
+    | add(box(0.42, 0.14, 0.26, at=(0.0, 2.48, 0.36)) | m_iron())
+    | add(cyl(0.06, 0.34, segs=10, z0=0.28, at=(0.0, 2.28, 0.0)) | m_brass())
+    | rot(0, 0, ang_deg))
+
+_legs = [_outrigger_leg(45), _outrigger_leg(135), _outrigger_leg(225), _outrigger_leg(315)]
+
+pit_structure = _slab | add(_center_pad) | add(_curbs) | add(_bags_1) | add(_bags_2) | add(_bags_3) | add(_bags_4) | add(_crate_l) | add(_crate_r) | add(_legs)
+
+# 4. Rotating 88mm high-angle AA gun carriage (animated node: gun_yaw)
+_pedestal = cyl(0.54, 0.88, segs=18, z0=0.34, at=(0.0, 0.0, 0.0)) | m_olive()
+_az_ring = cyl(0.68, 0.16, segs=18, z0=1.18, at=(0.0, 0.0, 0.0)) | m_iron()
+_fork_l = box(0.18, 0.68, 0.88, at=(-0.34, 0.0, 1.72)) | bevel(top_rim, 0.03, segs=1) | m_olive()
+_fork_r = box(0.18, 0.68, 0.88, at=( 0.34, 0.0, 1.72)) | bevel(top_rim, 0.03, segs=1) | m_olive()
+_trunnion = cyl(0.09, 0.96, segs=14, z0=-0.48) | rot(0, 90, 0) | move(0.0, 0.0, 2.02) | m_iron()
+# Sloped armored gun shield with left/right wings (rotate at origin BEFORE move)
+_sh_l   = box(0.56, 0.08, 1.32) | rot(-16, 0, -14) | move(-0.54, 0.54, 1.88) | m_olive()
+_sh_r   = box(0.56, 0.08, 1.32) | rot(-16, 0,  14) | move( 0.54, 0.54, 1.88) | m_olive()
+_sh_top = box(0.56, 0.08, 0.36) | rot(-16, 0, 0) | move(0.0, 0.62, 2.34) | m_steel()
+_sh_bot = box(1.22, 0.08, 0.36) | rot(-16, 0, 0) | move(0.0, 0.48, 1.30) | m_steel()
+# Handwheels & optical sight bracket
+_hw_l = torus(0.17, 0.024, segs=14, rings=10) | rot(0, 90, 0) | move(-0.62, -0.28, 1.66) | m_brass()
+_hw_r = torus(0.17, 0.024, segs=14, rings=10) | rot(0, 90, 0) | move( 0.62, -0.28, 1.66) | m_brass()
+_sight = cyl(0.05, 0.42, segs=10, z0=-0.20) | rot(-90, 0, 0) | move(-0.52, 0.25, 2.18) | m_brass()
+_seat = box(0.34, 0.32, 0.07, at=(-0.72, -0.66, 1.38)) | m_wood()
+_seat_post = cyl(0.04, 0.90, segs=10, z0=0.46, at=(-0.72, -0.66, 0.0)) | m_iron()
+
+gun_yaw = _pedestal | add(_az_ring) | add(_fork_l) | add(_fork_r) | add(_trunnion) | add(_sh_l) | add(_sh_r) | add(_sh_top) | add(_sh_bot) | add(_hw_l) | add(_hw_r) | add(_sight) | add(_seat) | add(_seat_post)
+
+# 5. High-angle 88mm barrel elevated ~35 deg toward +Y (animated node: gun_barrel)
+_breech = box(0.28, 0.72, 0.28, at=(0.0, -0.32, 0.0)) | bevel(sharp, 0.03, segs=1) | m_iron()
+_recup_l = cyl(0.07, 1.32, segs=12, z0=-0.10) | rot(-90, 0, 0) | move(-0.11, 0.0, 0.16) | m_olive()
+_recup_r = cyl(0.07, 1.32, segs=12, z0=-0.10) | rot(-90, 0, 0) | move( 0.11, 0.0, 0.16) | m_olive()
+_tube_rear = cyl(0.115, 1.25, segs=16, z0=0.0) | rot(-90, 0, 0) | m_gun()
+_tube_mid  = cone(0.102, 0.072, 1.85, segs=16, z0=1.22) | rot(-90, 0, 0) | m_gun()
+_tube_tip  = cyl(0.078, 0.45, segs=16, z0=3.02) | rot(-90, 0, 0) | m_iron()
+_muzzle_ring = torus(0.088, 0.018, segs=16, rings=10) | rot(90, 0, 0) | move(0.0, 3.44, 0.0) | m_brass()
+gun_barrel = _breech | add(_recup_l) | add(_recup_r) | add(_tube_rear) | add(_tube_mid) | add(_tube_tip) | add(_muzzle_ring) | rot(35, 0, 0) | move(0.0, 0.0, 2.02)
+
+assert grounded(pit_structure, z=0.0), "aa_heavy_88mm_pit must be grounded at z=0.0"

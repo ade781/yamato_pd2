@@ -1,0 +1,131 @@
+# ==============================================================================
+# Circular Coastal Railway Artillery Turntable Pit (rail_turntable_coastal)
+# ~18.8m dia x 2.0m height | Z-up, +Y rail alignment, grounded z=0.0
+# Separate animated node:
+#   - `yaw_pivot` pivoted at (0.0, 0.0, 0.65)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.35, 0.37, 0.38), metallic=0.16, roughness=0.80)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.28, 0.32, 0.35), metallic=0.68, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.38)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.36, 0.25, 0.16), metallic=0.02, roughness=0.88)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.84, roughness=0.28)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.12), metallic=0.08, roughness=0.60)
+
+# 1. Circular recessed concrete turntable pit (grounded cleanly at z=0.0)
+_pit_base = cyl(9.40, 0.28, segs=40, z0=0.0) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_inner_floor = cyl(7.80, 0.10, segs=40, z0=0.24) | m_curb()
+
+# Segmented outer coping wall ring forming recessed pit interior
+def _wall_seg(ang_deg) = (
+    box(1.56, 1.48, 0.72) | bevel(top_rim, 0.04, segs=1)
+    | rot(0, 0, ang_deg + 90)
+    | move(8.56 * cos(ang_deg * pi / 180.0), 8.56 * sin(ang_deg * pi / 180.0), 0.62)
+)
+_rim_wall = add([_wall_seg(i * 10.0) for i in range(36)]) | m_conc()
+
+# Hazard yellow coping blocks on +Y/-Y rail entry lips
+_lip_haz = [
+    box(2.85, 0.28, 0.12, at=(0.0, sy * 7.86, 1.00)) | m_hazard()
+    for sy in [-1, 1]
+]
+
+# Circular steel perimeter roller rail track seated inside the pit
+_roller_rail = torus(7.15, 0.11, segs=44, rings=8) | move(0.0, 0.0, 0.42) | m_iron()
+_rail_ties = [
+    box(0.55, 0.22, 0.10) | rot(0, 0, i * 15.0)
+    | move(7.15 * cos(i * 15.0 * pi / 180.0), 7.15 * sin(i * 15.0 * pi / 180.0), 0.34)
+    for i in range(24)
+]
+
+# Central massive concrete & cast-iron king-post pivot pedestal
+_pivot_conc = cyl(1.35, 0.32, segs=20, z0=0.28) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_pivot_cap = cyl(0.92, 0.26, segs=20, z0=0.56) | m_iron()
+_pivot_collar = torus(0.86, 0.06, segs=20, rings=8) | move(0.0, 0.0, 0.72) | m_brass()
+
+# Short approach railway tracks + timber sleepers on both +Y and -Y concrete lips
+def _approach_track(sy) = (
+    box(0.14, 1.65, 0.16, at=(-0.72, sy * 8.62, 1.05)) | m_iron()
+    | add(box(0.14, 1.65, 0.16, at=(0.72, sy * 8.62, 1.05)) | m_iron())
+    | add([box(2.25, 0.22, 0.10, at=(0.0, sy * (8.05 + i * 0.42), 0.99)) | m_wood() for i in range(4)])
+)
+
+turntable_pit = (
+    _pit_base | add(_inner_floor) | add(_rim_wall) | add(_lip_haz)
+    | add(_roller_rail) | add(add(_rail_ties) | m_wood())
+    | add(_pivot_conc) | add(_pivot_cap) | add(_pivot_collar)
+    | add(_approach_track(1)) | add(_approach_track(-1))
+)
+
+# 2. SEPARATE ROTATING BRIDGE `yaw_pivot` pivoted at (0.0, 0.0, 0.65)
+# Twin deep riveted steel plate girders spanning the pit along Y
+_girders = [
+    box(0.36, 15.10, 0.96, at=(sx * 1.18, 0.0, 0.98)) | bevel(sharp, 0.03, segs=1) | m_steel()
+    | add(box(0.56, 15.20, 0.14, at=(sx * 1.18, 0.0, 1.48)) | m_iron())
+    | add(box(0.56, 15.20, 0.14, at=(sx * 1.18, 0.0, 0.50)) | m_iron())
+    # Vertical web stiffeners along both girders
+    | add([
+        box(0.52, 0.14, 0.92, at=(sx * 1.18, -6.4 + i * 1.6, 0.98)) | m_iron()
+        for i in range(9)
+    ])
+    for sx in [-1, 1]
+]
+# Transverse cross-beams binding the twin girders
+_cross_beams = [
+    box(2.36, 0.24, 0.42, at=(0.0, -6.4 + i * 1.6, 0.72)) | m_iron()
+    for i in range(9)
+]
+# Bridge center rail deck sleepers & twin parallel steel running rails (aligned +Y)
+_bridge_ties = [
+    box(2.22, 0.22, 0.12, at=(0.0, -7.2 + i * 0.48, 0.96)) | m_wood()
+    for i in range(31)
+]
+_bridge_rails = [
+    box(0.14, 15.30, 0.16, at=(sx * 0.72, 0.0, 1.07)) | m_iron()
+    for sx in [-1, 1]
+]
+# Side steel maintenance catwalks & outer safety railings
+_catwalks = [
+    box(0.72, 14.80, 0.10, at=(sx * 1.82, 0.0, 0.96)) | m_curb()
+    for sx in [-1, 1]
+]
+_stanchions = [
+    cyl(0.036, 1.02, segs=8, z0=0.98, at=(sx * 2.12, -7.0 + i * 2.0, 0.0)) | m_iron()
+    for sx in [-1, 1] for i in range(8)
+]
+_top_rails = [
+    box(0.06, 14.20, 0.06, at=(sx * 2.12, 0.0, 1.98)) | m_iron()
+    for sx in [-1, 1]
+]
+_mid_rails = [
+    box(0.05, 14.20, 0.05, at=(sx * 2.12, 0.0, 1.48)) | m_iron()
+    for sx in [-1, 1]
+]
+# End roller bogie wheel trucks riding directly on the circular pit roller rail
+_end_wheels = [
+    cyl(0.28, 0.22, segs=16, axis=y, at=(sx * 1.18, sy * 7.05, 0.62)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_end_beams = [
+    box(3.25, 0.34, 0.36, at=(0.0, sy * 7.36, 0.76)) | bevel(sharp, 0.03, segs=1) | m_hazard()
+    for sy in [-1, 1]
+]
+# Operator hand-lever control stand on +X flank near center
+_op_stand = (
+    box(0.45, 0.85, 0.92, at=(1.82, 0.0, 1.44)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+    | add(cyl(0.04, 0.72, segs=8, z0=1.82, at=(1.82, 0.15, 0.0)) | m_brass())
+)
+
+yaw_pivot = (
+    add(_girders) | add(_cross_beams)
+    | add(_bridge_ties) | add(_bridge_rails)
+    | add(_catwalks) | add(_stanchions) | add(_top_rails) | add(_mid_rails)
+    | add(_end_wheels) | add(_end_beams) | add(_op_stand)
+    | pivot((0.0, 0.0, 0.65))
+)
+
+assert grounded(turntable_pit, z=0.0), "rail turntable pit must rest at z=0.0"

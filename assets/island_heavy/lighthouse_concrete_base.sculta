@@ -1,0 +1,121 @@
+# ==============================================================================
+# Heavy Octagonal Concrete Coastal Lighthouse Base (lighthouse_concrete_base)
+# ~9.7m diameter x 12.6m tall | Z-up, +Y arched entry, grounded z=0.0
+# Separate animated node: `door_hinge` (left-hinged steel watertight entry door)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)    = g | mat("concrete_grey",      color=(0.60, 0.59, 0.55), metallic=0.02, roughness=0.90)
+def m_white(g)   = g | mat("lighthouse_white",   color=(0.86, 0.85, 0.81), metallic=0.02, roughness=0.84)
+def m_band(g)    = g | mat("hull_oxide_red",     color=(0.62, 0.19, 0.16), metallic=0.04, roughness=0.78)
+def m_trim(g)    = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_door(g)    = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.34), metallic=0.70, roughness=0.46)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.80, roughness=0.44)
+def m_brass(g)   = g | mat("naval_brass",        color=(0.76, 0.61, 0.28), metallic=0.84, roughness=0.30)
+def m_glass(g)   = g | mat("bridge_glass_dark",  color=(0.12, 0.26, 0.34), metallic=0.32, roughness=0.14, transmission=0.25)
+def m_glow(g)    = g | mat("entry_lantern_glow", color=(0.98, 0.84, 0.48), metallic=0.02, roughness=0.20, emissive=(0.98, 0.80, 0.40))
+
+def _oct(r, z0, z1) = extrude2d([(r * cos(pi * (2 * i + 1) / 8.0), r * sin(pi * (2 * i + 1) / 8.0)) for i in range(8)], z0, z1)
+def _oct_cone(r0, r1, h, z0) = cone(r0, r1, h, segs=8, z0=z0) | rot(0, 0, 22.5)
+
+# 1. Stepped heavy octagonal concrete base plinth (grounded cleanly at z=0.0)
+_plinth_1 = _oct(4.85, 0.0, 0.52) | bevel(top_rim, 0.06, segs=1) | m_trim()
+_plinth_2 = _oct(4.32, 0.48, 1.24) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_batter   = _oct_cone(4.15, 3.55, 1.15, 1.20) | m_conc()
+base_plinth = _plinth_1 | add(_plinth_2) | add(_batter)
+
+# 2. Tapered octagonal lower tower shaft with coastal navigation band & belt courses
+_shaft_low  = _oct_cone(3.52, 3.16, 2.75, 2.30) | m_white()
+_belt_1     = _oct(3.38, 4.92, 5.18) | bevel(top_rim, 0.04, segs=1) | m_trim()
+_shaft_band = _oct_cone(3.18, 2.86, 2.25, 5.12) | m_band()
+_belt_2     = _oct(3.04, 7.26, 7.52) | bevel(top_rim, 0.04, segs=1) | m_trim()
+_shaft_top  = _oct_cone(2.88, 2.62, 2.15, 7.46) | m_white()
+tower_shaft = _shaft_low | add(_belt_1) | add(_shaft_band) | add(_belt_2) | add(_shaft_top)
+
+# Vertical recessed/raised stairwell windows placed around the shaft flanks & rear
+_win_frames = [
+    box(0.58, 0.34, 1.18, at=(0.0, 2.78, 5.95)) | rot(0, 0, ang) | m_trim()
+    for ang in [90, 180, 270]
+]
+_win_panes = [
+    box(0.36, 0.38, 0.92, at=(0.0, 2.82, 5.95)) | rot(0, 0, ang) | m_glass()
+    for ang in [90, 180, 270]
+]
+windows = add(_win_frames) | add(_win_panes)
+
+# 3. Arched concrete entry portico on +Y face + stoop + brass storm lantern
+_stoop_1 = box(3.20, 1.95, 0.26, at=(0.0, 4.55, 0.13)) | bevel(top_rim, 0.04, segs=1) | m_trim()
+_stoop_2 = box(2.60, 1.25, 0.28, at=(0.0, 4.18, 0.40)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_portico_wall = box(2.38, 1.45, 2.55, at=(0.0, 3.72, 1.78)) | bevel(sharp, 0.05, segs=1) | m_conc()
+_arch_pts = [(1.19 * cos(pi * i / 16), 3.00 + 0.92 * sin(pi * i / 16)) for i in range(17)] + [(-1.19, 3.00), (1.19, 3.00)]
+_portico_arch = extrude2d(_arch_pts, -0.76, 0.76) | rot(90, 0, 0) | move(0.0, 3.76, 0.0) | m_white()
+_arch_trim = extrude2d([(1.06 * cos(pi * i / 16), 3.00 + 0.80 * sin(pi * i / 16)) for i in range(17)] + [(-1.06, 3.00), (1.06, 3.00)], -0.14, 0.14) | rot(90, 0, 0) | move(0.0, 4.46, 0.0) | m_trim()
+_door_recess = box(1.36, 0.28, 2.26, at=(0.0, 4.38, 1.66)) | m_iron()
+_jamb_l = box(0.24, 0.36, 2.40, at=(-0.78, 4.38, 1.70)) | m_trim()
+_jamb_r = box(0.24, 0.36, 2.40, at=( 0.78, 4.38, 1.70)) | m_trim()
+_bollards = [
+    cyl(0.14, 0.78, segs=12, z0=0.22, at=(sx * 1.38, 5.20, 0.0)) | m_iron()
+    for sx in [-1, 1]
+]
+_lantern_br = box(0.12, 0.38, 0.12, at=(0.0, 4.66, 3.22)) | m_iron()
+_lantern_body = cyl(0.16, 0.28, segs=8, z0=2.88, at=(0.0, 4.82, 0.0)) | m_glow()
+_lantern_cap = cone(0.24, 0.04, 0.16, segs=8, z0=3.14, at=(0.0, 4.82, 0.0)) | m_brass()
+portico = (
+    _stoop_1 | add(_stoop_2) | add(_portico_wall) | add(_portico_arch) | add(_arch_trim)
+    | add(_door_recess) | add(_jamb_l) | add(_jamb_r) | add(_bollards)
+    | add(_lantern_br) | add(_lantern_body) | add(_lantern_cap)
+)
+
+# 4. Separate animated node: arched/framed steel entry door (door_hinge)
+_door_leaf = box(1.24, 0.14, 2.16, at=(0.0, 4.48, 1.64)) | bevel(sharp, 0.02, segs=1) | m_door()
+_door_ribs = [
+    box(1.16, 0.07, 0.10, at=(0.0, 4.56, 0.86 + i * 0.52)) | m_iron()
+    for i in range(4)
+]
+_door_porthole = torus(0.16, 0.032, segs=16, rings=10) | rot(90, 0, 0) | move(0.0, 4.58, 2.12) | m_brass()
+_door_glass = cyl(0.14, 0.06, segs=14) | rot(90, 0, 0) | move(0.0, 4.56, 2.12) | m_glass()
+_door_wheel = torus(0.11, 0.022, segs=14, rings=10) | rot(90, 0, 0) | move(0.36, 4.62, 1.62) | m_brass()
+_door_hinges = [
+    cyl(0.048, 0.22, segs=12, z0=0.80 + i * 0.72, at=(-0.62, 4.54, 0.0)) | m_iron()
+    for i in range(3)
+]
+door_hinge = _door_leaf | add(_door_ribs) | add(_door_porthole) | add(_door_glass) | add(_door_wheel) | add(_door_hinges)
+
+# 5. Upper cantilevered octagonal gallery deck, corbels & perimeter iron railing
+_corbel_ring = _oct_cone(2.68, 3.62, 0.68, 9.02) | m_trim()
+_gallery_deck = _oct(3.78, 9.66, 10.04) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_corbel_ribs = [
+    box(0.28, 0.92, 0.72, at=(0.0, 3.05, 9.32)) | rot(0, 0, 22.5 + i * 45.0) | m_trim()
+    for i in range(8)
+]
+_rposts = [
+    cyl(0.046, 1.16, segs=10, z0=10.02, at=(3.52 * cos(pi * (2 * i + 1) / 8.0), 3.52 * sin(pi * (2 * i + 1) / 8.0), 0.0)) | m_iron()
+    for i in range(8)
+]
+_rtop = [
+    tube([(3.52 * cos(pi * (2 * i + 1) / 8.0), 3.52 * sin(pi * (2 * i + 1) / 8.0), 11.16),
+          (3.52 * cos(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 3.52 * sin(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 11.16)], r=0.040, segs=8) | m_iron()
+    for i in range(8)
+]
+_rmid = [
+    tube([(3.52 * cos(pi * (2 * i + 1) / 8.0), 3.52 * sin(pi * (2 * i + 1) / 8.0), 10.60),
+          (3.52 * cos(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 3.52 * sin(pi * (2 * ((i + 1) % 8) + 1) / 8.0), 10.60)], r=0.030, segs=8) | m_iron()
+    for i in range(8)
+]
+gallery = _corbel_ring | add(_gallery_deck) | add(_corbel_ribs) | add(_rposts) | add(_rtop) | add(_rmid)
+
+# 6. Upper masonry lantern drum stub with steel roof flange ready for lantern module
+_drum_base = _oct(2.22, 10.00, 11.66) | m_white()
+_drum_band = _oct(2.44, 11.58, 12.04) | m_band()
+_drum_cap  = cyl(1.98, 0.42, segs=16, z0=11.98) | m_iron()
+_drum_ring = torus(1.94, 0.08, segs=24, rings=10) | move(0.0, 0.0, 12.42) | m_brass()
+_drum_mull = [
+    box(0.18, 0.28, 1.24, at=(0.0, 2.08, 10.86)) | rot(0, 0, i * 45.0) | m_iron()
+    for i in range(8)
+]
+upper_drum = _drum_base | add(_drum_band) | add(_drum_cap) | add(_drum_ring) | add(_drum_mull)
+
+assert grounded(base_plinth, z=0.0), "lighthouse concrete base plinth must rest at z=0.0"
+assert grounded(portico, z=0.0), "lighthouse entry portico stoop must rest at z=0.0"

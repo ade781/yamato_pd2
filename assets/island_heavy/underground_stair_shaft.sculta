@@ -1,0 +1,83 @@
+# ==============================================================================
+# Underground Bunker Stairwell Entry Shaft (underground_stair_shaft)
+# ~4.4m wide x 5.8m deep x 3.4m tall | Z-up, +Y front entry, z=0.0
+# Separate animated node: `hatch_lid` pivoted at (-0.72, 1.55, 0.56)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.53, 0.52, 0.48), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.06, roughness=0.88)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.45)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.33), metallic=0.68, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Concrete foundation pad, front apron & side drainage curbs (grounded z=0.0)
+_pad = box(4.30, 5.60, 0.26, at=(0.0, 0.0, 0.13)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+_sill_front = box(2.15, 0.44, 0.32, at=(0.0, 2.38, 0.16)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+foundation = _pad | add(_sill_front)
+
+# 2. Flank concrete stairwell cheek walls & rear bunker headwall
+_cheek_l = box(0.72, 4.95, 2.35, at=(-1.42, -0.15, 1.38)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_cheek_r = box(0.72, 4.95, 2.35, at=( 1.42, -0.15, 1.38)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_rear_wall = box(3.56, 1.15, 2.75, at=(0.0, -2.18, 1.56)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+# Internal descending concrete steps visible inside the throat
+_stairs = [
+    box(2.12, 0.38, 0.28 + i * 0.22, at=(0.0, -0.60 + i * 0.36, 0.24 + (0.28 + i * 0.22) * 0.5)) | m_curb()
+    for i in range(4)
+]
+_dark_throat = box(2.08, 0.22, 1.85, at=(0.0, -1.55, 1.18)) | m_iron()
+# Raised steel-framed hatch collar coaming at front of stair deck
+_collar_l = box(0.22, 1.58, 0.32, at=(-0.74, 1.55, 0.42)) | m_curb()
+_collar_r = box(0.22, 1.58, 0.32, at=( 0.74, 1.55, 0.42)) | m_curb()
+_collar_f = box(1.70, 0.22, 0.32, at=( 0.00, 2.24, 0.42)) | m_curb()
+_collar_b = box(1.70, 0.22, 0.32, at=( 0.00, 0.86, 0.42)) | m_curb()
+_haz_f = box(1.38, 0.08, 0.14, at=(0.0, 2.36, 0.40)) | m_hazard()
+shaft_body = (
+    _cheek_l | add(_cheek_r) | add(_rear_wall)
+    | add(_stairs) | add(_dark_throat)
+    | add(_collar_l) | add(_collar_r) | add(_collar_f) | add(_collar_b) | add(_haz_f)
+)
+
+# 3. Stepped reinforced concrete roof cowl overarching the stairwell
+_cowl_1 = box(3.88, 3.65, 0.44, at=(0.0, -0.95, 2.74)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_cowl_2 = box(3.52, 2.75, 0.38, at=(0.0, -1.35, 3.10)) | bevel(top_rim, 0.05, segs=1) | m_curb()
+_cowl_3 = box(3.10, 1.85, 0.30, at=(0.0, -1.75, 3.38)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+_eyebrow = box(3.88, 0.56, 0.24, at=(0.0, 0.92, 2.66)) | bevel(sharp, 0.03, segs=1) | m_curb()
+roof_cowl = _cowl_1 | add(_cowl_2) | add(_cowl_3) | add(_eyebrow)
+
+# 4. Steel handrails cleanly flanking the exposed entry hatch collar on the front apron
+def _handrail(sx) = (
+    cyl(0.036, 0.96, segs=10, z0=0.26, at=(sx * 0.92, 2.52, 0.0)) | m_iron()
+    | add(cyl(0.036, 0.96, segs=10, z0=0.26, at=(sx * 0.92, 1.75, 0.0)) | m_iron())
+    | add(cyl(0.036, 0.96, segs=10, z0=0.26, at=(sx * 0.92, 0.98, 0.0)) | m_iron())
+    | add(cyl(0.032, 1.64, segs=10, axis=y, at=(sx * 0.92, 1.75, 1.20)) | m_steel())
+    | add(cyl(0.024, 1.64, segs=10, axis=y, at=(sx * 0.92, 1.75, 0.78)) | m_steel())
+)
+handrails = _handrail(-1) | add(_handrail(1))
+
+# 5. Armored steel vent hood mounted on rear roof cowl
+_v_base = cyl(0.36, 0.24, segs=16, z0=3.48, at=(0.82, -1.78, 0.0)) | m_curb()
+_v_pipe = cyl(0.22, 0.62, segs=16, z0=3.64, at=(0.82, -1.78, 0.0)) | m_iron()
+_v_ring = torus(0.24, 0.03, segs=16, rings=10) | move(0.82, -1.78, 4.18) | m_steel()
+_v_hood = cone(0.42, 0.08, 0.24, segs=16, z0=4.22, at=(0.82, -1.78, 0.0)) | m_steel()
+vent_hood = _v_base | add(_v_pipe) | add(_v_ring) | add(_v_hood)
+
+# 6. SEPARATE ANIMATED NODE `hatch_lid` pivoted at (-0.72, 1.55, 0.56)
+_hl_plate = box(1.56, 1.44, 0.14, at=(0.0, 1.55, 0.62)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_hl_rib_1 = box(1.42, 0.12, 0.08, at=(0.0, 1.95, 0.72)) | m_iron()
+_hl_rib_2 = box(1.42, 0.12, 0.08, at=(0.0, 1.15, 0.72)) | m_iron()
+_hl_wheel = torus(0.18, 0.028, segs=16, rings=10) | move(0.18, 1.55, 0.78) | m_brass()
+_hl_spindle = cyl(0.045, 0.14, segs=12, z0=0.68, at=(0.18, 1.55, 0.0)) | m_brass()
+_hl_hinge_1 = cyl(0.06, 0.24, segs=12) | rot(90, 0, 0) | move(-0.76, 1.95, 0.58) | m_iron()
+_hl_hinge_2 = cyl(0.06, 0.24, segs=12) | rot(90, 0, 0) | move(-0.76, 1.15, 0.58) | m_iron()
+hatch_lid = (
+    _hl_plate | add(_hl_rib_1) | add(_hl_rib_2)
+    | add(_hl_wheel) | add(_hl_spindle)
+    | add(_hl_hinge_1) | add(_hl_hinge_2)
+    | pivot((-0.72, 1.55, 0.56))
+)
+
+assert grounded(foundation, z=0.0), "underground stair shaft foundation must rest at z=0.0"

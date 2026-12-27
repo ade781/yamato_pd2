@@ -1,0 +1,102 @@
+# ==============================================================================
+# Coastal Radar Bunker w/ Rotating Wide Open-Lattice Mattress Array
+# ~9.6m x 8.4m x 8.2m tall | Z-up, +Y front, grounded z=0.0
+# Separate rotating node: `radar_dish` pivoted at (0.0, 0.0, 4.70)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_trim(g)  = g | mat("concrete_trim",      color=(0.41, 0.40, 0.37), metallic=0.04, roughness=0.88)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_dish(g)  = g | mat("armor_belt_grey",    color=(0.62, 0.64, 0.66), metallic=0.78, roughness=0.36)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.78, roughness=0.46)
+def m_glass(g) = g | mat("bridge_glass_dark",  color=(0.14, 0.28, 0.36), metallic=0.30, roughness=0.14, transmission=0.25)
+
+# 1. Low reinforced concrete coastal radar bunker grounded at z=0.0
+_plinth = box(9.60, 8.40, 0.38, at=(0.0, 0.0, 0.19)) | bevel(top_rim, 0.08, segs=1)
+_body = box(8.60, 7.20, 2.40, at=(0.0, 0.0, 1.54)) | bevel(sharp, 0.10, segs=1)
+_roof = box(9.20, 7.80, 0.42, at=(0.0, 0.0, 2.90)) | bevel(top_rim, 0.08, segs=1)
+_butt = [
+    box(1.10, 1.10, 2.55, at=(sx * 4.05, sy * 3.35, 1.52)) | bevel(top_rim, 0.07, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Rear armored entrance alcove (-Y side)
+_entry_stoop = box(2.60, 1.30, 0.26, at=(0.0, -4.15, 0.13)) | bevel(top_rim, 0.04, segs=1)
+_entry_canopy = box(2.80, 1.45, 0.26, at=(0.0, -4.10, 2.55)) | bevel(top_rim, 0.05, segs=1)
+_entry_wings = [
+    box(0.38, 1.25, 2.25, at=(sx * 1.15, -4.05, 1.35)) for sx in [-1, 1]
+]
+# Central concrete radar turret pedestal (z=3.05..4.60)
+_pedestal = cyl(1.75, 1.55, segs=24, z0=3.05, at=(0.0, 0.0, 0.0)) | bevel(top_rim, 0.08, segs=1)
+
+bunker_base = (
+    _plinth | add(_body) | add(_roof) | add(_butt)
+    | add(_entry_stoop) | add(_entry_canopy) | add(_entry_wings)
+    | add(_pedestal)
+    | m_conc()
+)
+
+# 2. Bunker steel fittings: blast door, armored slits, vent stacks & azimuth collar
+_door = box(1.30, 0.22, 2.05, at=(0.0, -3.65, 1.28)) | m_dark()
+_slits_front = [
+    box(1.65, 0.20, 0.36, at=(sx * 2.15, 3.62, 1.98)) | m_glass() for sx in [-1, 1]
+]
+_slit_visors = [
+    box(1.85, 0.38, 0.12, at=(sx * 2.15, 3.74, 2.20)) | m_steel() for sx in [-1, 1]
+]
+_exhaust = [
+    cyl(0.22, 1.15, segs=14, z0=3.05, at=(3.05, -2.10 + i * 0.85, 0.0)) | m_steel()
+    for i in range(2)
+]
+_vent_box = box(1.25, 0.90, 0.58, at=(-3.05, -1.95, 3.35)) | bevel(top_rim, 0.04, segs=1) | m_steel()
+_collar = cyl(1.18, 0.22, segs=24, z0=4.52, at=(0.0, 0.0, 0.0)) | m_dark()
+
+bunker_fittings = (
+    _door | add(_slits_front) | add(_slit_visors)
+    | add(_exhaust) | add(_vent_box) | add(_collar)
+)
+
+# 3. Separate rotating wide open-lattice mattress radar array (`radar_dish`)
+_mast = cyl(0.32, 1.55, segs=16, z0=4.70, at=(0.0, 0.0, 0.0)) | m_steel()
+_yoke = box(1.30, 0.88, 0.56, at=(0.0, -0.18, 6.28)) | bevel(sharp, 0.05, segs=1) | m_steel()
+_cwt  = box(1.15, 0.72, 0.62, at=(0.0, -1.18, 6.25)) | bevel(sharp, 0.05, segs=1) | m_dark()
+_cwt_arms = [
+    tube([(sx * 0.42, -0.50, 6.25), (sx * 0.42, -0.95, 6.25)], r=0.058, segs=8) | m_steel()
+    for sx in [-1, 1]
+]
+# Wide mattress frame (width 5.6m: x=-2.80..2.80, height 2.40m: z=5.35..7.75) at y=+0.52
+_bars_h = [
+    tube([(-2.80, 0.52, 5.35 + i * 0.60), (2.80, 0.52, 5.35 + i * 0.60)], r=0.048, segs=8)
+    for i in range(5)
+]
+_bars_v = [
+    tube([(-2.80 + i * 0.70, 0.52, 5.35), (-2.80 + i * 0.70, 0.52, 7.75)], r=0.044, segs=8)
+    for i in range(9)
+]
+# Rear truss outriggers tying wide mattress back to rotating yoke
+_truss = [
+    tube([(sx * 2.15, 0.52, 6.55), (sx * 0.50, -0.18, 6.28)], r=0.045, segs=8) for sx in [-1, 1]
+] + [
+    tube([(sx * 1.40, 0.52, 5.45), (sx * 0.45, -0.18, 6.12)], r=0.036, segs=8) for sx in [-1, 1]
+] + [
+    tube([(sx * 1.40, 0.52, 7.65), (sx * 0.45, -0.18, 6.44)], r=0.036, segs=8) for sx in [-1, 1]
+]
+# Forward dipole cross-elements
+_dipole_stems = [
+    tube([(x, 0.52, z), (x, 0.96, z)], r=0.024, segs=6)
+    for x in [-2.10, -0.70, 0.70, 2.10] for z in [5.95, 7.15]
+]
+_dipole_arms = [
+    tube([(x - 0.28, 0.96, z), (x + 0.28, 0.96, z)], r=0.022, segs=6)
+    for x in [-2.10, -0.70, 0.70, 2.10] for z in [5.95, 7.15]
+]
+
+radar_dish = (
+    _mast | add(_yoke) | add(_cwt) | add(_cwt_arms)
+    | add(add(_bars_h) | add(_bars_v) | add(_truss) | add(_dipole_stems) | add(_dipole_arms) | m_dish())
+    | pivot((0.0, 0.0, 4.70))
+)
+
+assert grounded(bunker_base, z=0.0), "radar bunker base must rest at z=0.0"

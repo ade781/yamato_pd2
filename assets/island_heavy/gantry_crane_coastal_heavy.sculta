@@ -1,0 +1,156 @@
+# ==============================================================================
+# Heavy Coastal Harbor Portal Gantry Crane (gantry_crane_coastal_heavy)
+# ~13.6m wide x 15.0m deep x 18.8m tall | Z-up, +Y seaward boom, grounded z=0.0
+# Separate animated nodes:
+#   - `crane_boom` pivoted at (0.0, 2.05, 9.60)
+#   - `crane_hook` pivoted at (0.0, 11.40, 17.30)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.68, roughness=0.46)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.38)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.12), metallic=0.10, roughness=0.58)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.42, roughness=0.12)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.84, roughness=0.28)
+
+# 1. Twin parallel dockside concrete crane rail beams & steel tracks (grounded z=0.0)
+_rail_beams = [
+    box(1.45, 13.80, 0.34, at=(sx * 5.60, 0.0, 0.17)) | bevel(top_rim, 0.04, segs=1) | m_conc()
+    | add(box(0.24, 13.60, 0.18, at=(sx * 5.60, 0.0, 0.42)) | m_iron())
+    | add([box(0.42, 0.32, 0.28, at=(sx * 5.60, sy * 6.55, 0.52)) | m_hazard() for sy in [-1, 1]])
+    for sx in [-1, 1]
+]
+gantry_rails = add(_rail_beams)
+
+# 2. Four-legged splayed riveted steel portal gantry frame
+_bogies = [
+    box(0.95, 2.35, 0.62, at=(sx * 5.60, sy * 4.50, 0.88)) | bevel(sharp, 0.04, segs=1) | m_hazard()
+    | add(cyl(0.32, 0.56, segs=16, axis=x, at=(sx * 5.60, sy * 4.50 - 0.68, 0.72)) | m_iron())
+    | add(cyl(0.32, 0.56, segs=16, axis=x, at=(sx * 5.60, sy * 4.50 + 0.68, 0.72)) | m_iron())
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# 4 inclined portal legs rising INWARD from (±5.6, ±4.5) to (±3.05, ±3.05) at z=7.68
+_legs = [
+    box(0.66, 0.66, 7.55)
+    | bevel(sharp, 0.04, segs=1)
+    | rot(sy * 13.0, -sx * 22.0, 0)
+    | move(sx * 4.32, sy * 3.78, 4.53)
+    | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Lower portal sill beams along Y linking front & rear bogies
+_sills = [
+    box(0.72, 9.60, 0.72, at=(sx * 5.60, 0.0, 1.38)) | bevel(sharp, 0.04, segs=1) | m_armor()
+    for sx in [-1, 1]
+]
+# Upper portal ring girders spanning across X and Y at z=7.8
+_top_girders_x = [
+    box(7.20, 0.78, 0.88, at=(0.0, sy * 3.05, 7.68)) | bevel(sharp, 0.04, segs=1) | m_armor()
+    for sy in [-1, 1]
+]
+_top_girders_y = [
+    box(0.78, 6.80, 0.88, at=(sx * 3.05, 0.0, 7.68)) | bevel(sharp, 0.04, segs=1) | m_armor()
+    for sx in [-1, 1]
+]
+# Mid-height side cross-braces & X-diagonals
+_side_braces = [
+    box(0.32, 7.60, 0.34, at=(sx * 4.25, 0.0, 4.65)) | m_steel()
+    for sx in [-1, 1]
+]
+_portal_deck = box(6.80, 6.80, 0.36, at=(0.0, 0.0, 8.15)) | bevel(top_rim, 0.05, segs=1) | m_armor()
+_slew_ring = cyl(2.35, 0.42, segs=32, z0=8.32) | m_iron()
+
+portal_legs = (
+    add(_bogies) | add(_legs) | add(_sills)
+    | add(_top_girders_x) | add(_top_girders_y)
+    | add(_side_braces) | add(_portal_deck) | add(_slew_ring)
+)
+
+# 3. Machinery house, counterweight, operator cab & A-frame mast
+_mach_house = box(3.85, 5.20, 2.75, at=(0.0, -0.35, 10.08)) | bevel(top_rim, 0.06, segs=1) | m_steel()
+_mach_roof = box(4.15, 5.55, 0.24, at=(0.0, -0.35, 11.52)) | bevel(top_rim, 0.04, segs=1) | m_armor()
+_counterwt = box(3.65, 1.55, 1.95, at=(0.0, -3.55, 9.75)) | bevel(sharp, 0.05, segs=1) | m_conc()
+_cwt_stripe = box(3.72, 1.62, 0.32, at=(0.0, -3.55, 9.05)) | m_hazard()
+
+# Cantilevered forward operator cab offset on +X side
+_cab_body = box(1.65, 2.15, 2.15, at=(2.25, 1.95, 10.12)) | bevel(sharp, 0.04, segs=1) | m_steel()
+_cab_win_f = box(1.32, 0.14, 1.05, at=(2.25, 3.00, 10.35)) | m_glass()
+_cab_win_s = box(0.14, 1.45, 1.05, at=(3.06, 2.15, 10.35)) | m_glass()
+
+# Rear A-frame gantry mast & upper stay pulley sheaves
+_a_legs = [
+    box(0.38, 0.38, 4.05)
+    | rot(-20.0, -sx * 7.5, 0)
+    | move(sx * 1.12, -0.70, 13.20)
+    | m_armor()
+    for sx in [-1, 1]
+]
+_a_cross = box(2.15, 0.42, 0.38, at=(0.0, -0.05, 14.92)) | bevel(sharp, 0.03, segs=1) | m_iron()
+_a_sheave = cyl(0.42, 0.32, segs=18, axis=x, at=(0.0, -0.05, 14.98)) | m_brass()
+_exhaust = cyl(0.22, 1.25, segs=14, z0=11.58, at=(-1.15, -1.85, 0.0)) | m_iron()
+
+crane_house = (
+    _mach_house | add(_mach_roof) | add(_counterwt) | add(_cwt_stripe)
+    | add(_cab_body) | add(_cab_win_f) | add(_cab_win_s)
+    | add(_a_legs) | add(_a_cross) | add(_a_sheave) | add(_exhaust)
+)
+
+# 4. SEPARATE ANIMATED NODE `crane_boom` pivoted at (0.0, 2.05, 9.60)
+# Built along its tilted axis from (0, 2.05, 9.60) up to tip (0, 11.40, 17.30)
+_boom_len = 12.10
+_boom_pitch = -50.5  # degrees around X to point +Y and +Z
+_chords = [
+    box(0.32, 0.32, _boom_len)
+    | rot(_boom_pitch, 0, 0)
+    | move(sx * 0.62, 6.72, 13.45 + sz * 0.46)
+    | m_steel()
+    for sx in [-1, 1] for sz in [-1, 1]
+]
+_lacing = [
+    box(1.48, 0.16, 0.16)
+    | rot(_boom_pitch, 0, 0)
+    | move(0.0, 2.65 + i * 0.90, 10.10 + i * 0.74)
+    | m_armor()
+    for i in range(10)
+]
+_tip_head = box(1.55, 0.85, 0.95, at=(0.0, 11.40, 17.30)) | bevel(sharp, 0.04, segs=1) | m_hazard()
+_tip_sheave = cyl(0.46, 0.38, segs=18, axis=x, at=(0.0, 11.45, 17.42)) | m_brass()
+# Twin diagonal steel guy stay cables tying A-frame apex to boom head
+_stay_cables = [
+    box(0.09, 0.09, 11.75)
+    | rot(-78.0, 0, 0)
+    | move(sx * 0.56, 5.68, 16.12)
+    | m_iron()
+    for sx in [-1, 1]
+]
+# Boom foot pivot pins
+_foot_pin = cyl(0.24, 1.95, segs=14, axis=x, at=(0.0, 2.05, 9.60)) | m_iron()
+
+crane_boom = (
+    add(_chords) | add(_lacing) | add(_tip_head) | add(_tip_sheave)
+    | add(_stay_cables) | add(_foot_pin)
+    | pivot((0.0, 2.05, 9.60))
+)
+
+# 5. SEPARATE ANIMATED NODE `crane_hook` pivoted at (0.0, 11.40, 17.30)
+_hoist_wires = [
+    cyl(0.045, 6.40, segs=10, z0=10.95, at=(sx * 0.16, 11.40, 0.0)) | m_iron()
+    for sx in [-1, 1]
+]
+_pulley_block = box(0.68, 0.48, 0.92, at=(0.0, 11.40, 10.65)) | bevel(sharp, 0.04, segs=1) | m_hazard()
+_swivel_shank = cyl(0.11, 0.58, segs=12, z0=9.68, at=(0.0, 11.40, 0.0)) | m_iron()
+_hook_curve = (
+    torus(0.38, 0.11, segs=18, rings=10) | rot(0, 90, 0) | move(0.0, 11.40, 9.42) | m_iron()
+    | add(box(0.24, 0.24, 0.36, at=(0.0, 11.40, 9.76)) | m_brass())
+)
+
+crane_hook = (
+    add(_hoist_wires) | add(_pulley_block) | add(_swivel_shank) | add(_hook_curve)
+    | pivot((0.0, 11.40, 17.30))
+)
+
+assert grounded(gantry_rails, z=0.0), "gantry crane rails must rest at z=0.0"

@@ -1,0 +1,90 @@
+# ==============================================================================
+# Coastal Mine-Field Control Hut (coastal_mine_control_hut)
+# ~4.6m wide x 4.0m deep x 3.6m tall | Z-up, +Y observation slit, z=0.0
+# Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)     = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.06, roughness=0.88)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.28, 0.31, 0.33), metallic=0.72, roughness=0.45)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.42)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.06, 0.10, 0.14), metallic=0.35, roughness=0.18)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.82, roughness=0.34)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Stepped concrete foundation slab & rear entry stoop (grounded z=0.0)
+_base = box(4.60, 4.00, 0.30, at=(0.0, 0.0, 0.15)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+_stoop = box(1.75, 0.82, 0.20, at=(0.0, -2.35, 0.10)) | bevel(top_rim, 0.03, segs=1) | m_concrete()
+foundation_slab = _base | add(_stoop)
+
+# 2. Thick reinforced concrete walls with chamfered corner pilasters
+_walls = box(4.00, 3.40, 2.38, at=(0.0, 0.0, 1.49)) | bevel(sharp, 0.08, segs=1) | m_concrete()
+_pilasters = [
+    box(0.36, 0.36, 2.42, at=(sx * 1.92, sy * 1.62, 1.51)) | m_curb()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Rear door frame jambs + lintel + hazard tag
+_jamb_l = box(0.20, 0.28, 1.98, at=(-0.62, -1.72, 1.29)) | m_curb()
+_jamb_r = box(0.20, 0.28, 1.98, at=( 0.62, -1.72, 1.29)) | m_curb()
+_lintel = box(1.48, 0.34, 0.22, at=(0.0, -1.74, 2.34)) | m_curb()
+_tag = box(0.56, 0.06, 0.18, at=(0.0, -1.90, 2.34)) | m_hazard()
+hut_walls = _walls | add(_pilasters) | add(_jamb_l) | add(_jamb_r) | add(_lintel) | add(_tag)
+
+# 3. Wide front (+Y) armored observation slit with visor brow & mullions
+_slit_sill = box(3.25, 0.42, 0.18, at=(0.0, 1.80, 1.52)) | bevel(top_rim, 0.03, segs=1) | m_curb()
+_slit_glass = box(2.88, 0.16, 0.42, at=(0.0, 1.72, 1.80)) | m_glass()
+_slit_visor = box(3.38, 0.62, 0.14) | rot(-16, 0, 0) | move(0.0, 1.88, 2.12) | m_steel()
+_slit_cheek_l = box(0.18, 0.38, 0.56, at=(-1.50, 1.80, 1.82)) | m_curb()
+_slit_cheek_r = box(0.18, 0.38, 0.56, at=( 1.50, 1.80, 1.82)) | m_curb()
+_mullions = [
+    box(0.08, 0.22, 0.46, at=(-0.92 + i * 0.92, 1.78, 1.80)) | m_iron()
+    for i in range(3)
+]
+observation_slit = (
+    _slit_sill | add(_slit_glass) | add(_slit_visor)
+    | add(_slit_cheek_l) | add(_slit_cheek_r) | add(_mullions)
+)
+
+# 4. Overhanging beveled concrete blast roof slab, parapet & vent
+_roof = box(4.64, 4.04, 0.34, at=(0.0, 0.0, 2.84)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+_roof_cap = box(4.12, 3.52, 0.16, at=(0.0, 0.0, 3.06)) | bevel(top_rim, 0.04, segs=1) | m_concrete()
+_vent_stem = cyl(0.14, 0.32, segs=12, z0=3.12, at=(-1.10, -0.80, 0.0)) | m_iron()
+_vent_cap = cone(0.24, 0.05, 0.14, segs=12, z0=3.40, at=(-1.10, -0.80, 0.0)) | m_steel()
+_lugs = [
+    torus(0.10, 0.026, segs=12, rings=8) | rot(90, 0, 0) | move(sx * 1.68, sy * 1.38, 3.16) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+roof_slab = _roof | add(_roof_cap) | add(_vent_stem) | add(_vent_cap) | add(_lugs)
+
+# 5. Armored mine-firing cable conduits & telegraph insulator mast on +X wall
+_jbox = box(0.28, 0.68, 0.78, at=(2.12, 0.15, 1.44)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_pipes = [
+    cyl(0.045, 1.18, segs=10, z0=0.0, at=(2.14, -0.04 + i * 0.19, 0.0)) | m_iron()
+    for i in range(3)
+]
+_cable_curb = box(0.38, 0.74, 0.16, at=(2.22, 0.15, 0.08)) | m_curb()
+_mast = cyl(0.048, 1.12, segs=10, z0=3.10, at=(1.35, -0.95, 0.0)) | m_iron()
+_crossbar = box(0.74, 0.07, 0.07, at=(1.35, -0.95, 4.02)) | m_steel()
+_insulators = [
+    cyl(0.042, 0.10, segs=10, z0=4.04, at=(1.08 + i * 0.27, -0.95, 0.0)) | m_brass()
+    for i in range(3)
+]
+cable_conduit_mast = _jbox | add(_pipes) | add(_cable_curb) | add(_mast) | add(_crossbar) | add(_insulators)
+
+# 6. Separate armored steel entry door (animated node: door_hinge)
+_door_plate = box(1.04, 0.14, 1.92, at=(0.0, -1.78, 1.26)) | bevel(sharp, 0.02, segs=1) | m_steel()
+_door_ribs = [
+    box(0.94, 0.08, 0.09, at=(0.0, -1.86, 0.60 + i * 0.64)) | m_iron()
+    for i in range(3)
+]
+_hinges = [
+    cyl(0.042, 0.16, segs=10, z0=0.52 + i * 0.70, at=(-0.50, -1.86, 0.0)) | m_iron()
+    for i in range(3)
+]
+_latch = box(0.16, 0.08, 0.06, at=(0.36, -1.88, 1.26)) | m_brass()
+door_hinge = _door_plate | add(_door_ribs) | add(_hinges) | add(_latch)
+
+assert grounded(foundation_slab, z=0.0), "coastal_mine_control_hut must rest at z=0.0"

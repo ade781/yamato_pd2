@@ -1,0 +1,162 @@
+# ==============================================================================
+# Reinforced Concrete Radio Comms Bunker w/ Twin Lattice Antenna Masts
+# ~10.0m x 8.0m x 18.2m tall | Z-up, +Y front, grounded z=0.0
+# Separate animated node: `door_hinge` pivoted at (-0.65, 3.68, 1.40)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",       color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_trim(g)   = g | mat("concrete_trim",       color=(0.41, 0.40, 0.37), metallic=0.04, roughness=0.88)
+def m_steel(g)  = g | mat("kure_naval_grey",     color=(0.30, 0.33, 0.36), metallic=0.68, roughness=0.46)
+def m_door(g)   = g | mat("forged_anchor_iron",  color=(0.20, 0.22, 0.24), metallic=0.76, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",         color=(0.76, 0.60, 0.28), metallic=0.86, roughness=0.34)
+def m_olive(g)  = g | mat("olive_drab",          color=(0.34, 0.36, 0.29), metallic=0.22, roughness=0.68)
+def m_insul(g)  = g | mat("ceramic_insulator",   color=(0.86, 0.85, 0.82), metallic=0.06, roughness=0.28)
+def m_beacon(g) = g | mat("beacon_red",          color=(0.98, 0.20, 0.12), metallic=0.05, roughness=0.22, emissive=(0.98, 0.20, 0.12))
+
+# 1. Bunker concrete main structure grounded at z=0.0
+_plinth = box(10.0, 8.0, 0.40, at=(0.0, 0.0, 0.20)) | bevel(top_rim, 0.08, segs=1)
+_body = box(9.0, 7.0, 3.00, at=(0.0, 0.0, 1.85)) | bevel(sharp, 0.10, segs=1)
+_roof = box(9.6, 7.6, 0.42, at=(0.0, 0.0, 3.52)) | bevel(top_rim, 0.08, segs=1)
+_buttresses = [
+    box(1.15, 1.15, 3.15, at=(sx * 4.25, sy * 3.25, 1.82)) | bevel(top_rim, 0.07, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Side wall mid-buttresses
+_mid_butt = [
+    box(0.75, 0.90, 2.95, at=(sx * 4.65, 0.0, 1.75)) | bevel(top_rim, 0.06, segs=1)
+    for sx in [-1, 1]
+]
+# Front blast entry stoop, flanking wing walls, and overhead canopy (+Y)
+_stoop = box(3.0, 1.45, 0.28, at=(0.0, 4.10, 0.14)) | bevel(top_rim, 0.04, segs=1)
+_wing_l = box(0.42, 1.35, 2.65, at=(-1.28, 4.05, 1.55)) | bevel(sharp, 0.04, segs=1)
+_wing_r = box(0.42, 1.35, 2.65, at=( 1.28, 4.05, 1.55)) | bevel(sharp, 0.04, segs=1)
+_canopy = box(3.15, 1.55, 0.28, at=(0.0, 4.10, 2.95)) | bevel(top_rim, 0.05, segs=1)
+# Raised concrete roof mast pedestals at x = +/- 3.0
+_ped_l = box(1.90, 1.90, 0.55, at=(-3.0, 0.0, 3.98)) | bevel(top_rim, 0.06, segs=1)
+_ped_r = box(1.90, 1.90, 0.55, at=( 3.0, 0.0, 3.98)) | bevel(top_rim, 0.06, segs=1)
+# Armored radio cable feed-through curb
+_cable_curb = box(2.40, 1.20, 0.34, at=(0.0, -0.8, 3.88)) | bevel(top_rim, 0.04, segs=1)
+
+bunker_body = (
+    _plinth | add(_body) | add(_roof) | add(_buttresses) | add(_mid_butt)
+    | add(_stoop) | add(_wing_l) | add(_wing_r) | add(_canopy)
+    | add(_ped_l) | add(_ped_r) | add(_cable_curb)
+    | m_conc()
+)
+
+# 2. Door frame, armored vent hoods, conduits, and insulator feed-throughs
+_door_frame_l = box(0.18, 0.28, 2.28, at=(-0.74, 3.55, 1.42))
+_door_frame_r = box(0.18, 0.28, 2.28, at=( 0.74, 3.55, 1.42))
+_door_frame_t = box(1.66, 0.28, 0.18, at=( 0.00, 3.55, 2.47))
+_door_sill    = box(1.66, 0.32, 0.12, at=( 0.00, 3.56, 0.30))
+
+# Armored mushroom vent hoods on roof
+_vent_stems = [
+    cyl(0.28, 0.85, segs=16, z0=3.70, at=(sx * 1.15, 1.55, 0.0)) for sx in [-1, 1]
+]
+_vent_necks = [
+    cyl(0.46, 0.18, segs=16, z0=4.48, at=(sx * 1.15, 1.55, 0.0)) for sx in [-1, 1]
+]
+_vent_caps = [
+    cone(0.58, 0.14, 0.32, segs=16, z0=4.64, at=(sx * 1.15, 1.55, 0.0)) for sx in [-1, 1]
+]
+# Side armored louver vents (rear & front flanking)
+_rear_vents = [
+    box(1.30, 0.18, 0.56, at=(sx * 2.40, -3.55, 2.20)) for sx in [-1, 1]
+]
+_front_slits = [
+    box(1.10, 0.18, 0.42, at=(sx * 2.75, 3.55, 2.25)) for sx in [-1, 1]
+]
+# External cable conduit & grounding box on right wall
+_radio_box = box(0.32, 1.05, 1.25, at=(4.62, -1.60, 1.65)) | bevel(sharp, 0.03, segs=1)
+_conduit = tube([(4.62, -1.60, 2.25), (4.62, -1.60, 3.55), (4.10, -1.60, 3.85)], r=0.055, segs=10)
+# Ceramic roof lead-in insulators
+_ins_stems = [
+    cyl(0.08, 0.65, segs=12, z0=4.02, at=(sx * 0.65, -0.80, 0.0)) for sx in [-1, 1]
+]
+_ins_discs = [
+    cyl(0.16 - d * 0.02, 0.07, segs=14, z0=4.12 + d * 0.14, at=(sx * 0.65, -0.80, 0.0))
+    for sx in [-1, 1] for d in range(3)
+]
+
+bunker_fittings = (
+    _door_frame_l | add(_door_frame_r) | add(_door_frame_t) | add(_door_sill)
+    | add(_vent_stems) | add(_vent_necks) | add(_vent_caps)
+    | add(_rear_vents) | add(_front_slits)
+    | add(_radio_box) | add(_conduit)
+    | m_steel()
+    | add(add(_ins_stems) | add(_ins_discs) | m_insul())
+)
+
+# 3. Separate animated blast door (`door_hinge`) pivoted at left hinge edge
+_d_slab = box(1.28, 0.14, 2.08, at=(0.0, 3.60, 1.40)) | bevel(sharp, 0.02, segs=1)
+_d_ribs = [
+    box(1.16, 0.07, 0.09, at=(0.0, 3.69, 0.72 + i * 0.68)) for i in range(3)
+]
+_d_hinges = [
+    cyl(0.055, 0.22, segs=10, z0=0.62 + i * 0.70, at=(-0.65, 3.68, 0.0)) for i in range(3)
+]
+_d_wheel = torus(0.14, 0.025, segs=16, rings=8) | rot(90, 0, 0) | move((0.32, 3.74, 1.40)) | m_brass()
+_d_hub   = cyl(0.05, 0.12, segs=10, axis=y, at=(0.32, 3.70, 1.40)) | m_brass()
+
+door_hinge = (
+    _d_slab | add(_d_ribs) | add(_d_hinges) | m_door()
+    | add(_d_wheel) | add(_d_hub)
+    | pivot((-0.65, 3.68, 1.40))
+)
+
+# 4. Twin tall tapered steel lattice antenna masts (x = -3.0 and x = +3.0, z=4.22..17.6m)
+def _mw(z) = 0.72 - 0.50 * ((z - 4.22) / 13.38)
+_mz = [4.22, 6.45, 8.68, 10.91, 13.14, 15.37, 17.60]
+
+def _mast_base(cx) = box(1.56, 1.56, 0.10, at=(cx, 0.0, 4.26))
+def _mast_legs(cx) = [
+    tube([(cx + sx * _mw(4.22), sy * _mw(4.22), 4.20),
+          (cx + sx * _mw(17.60), sy * _mw(17.60), 17.62)], r=0.058, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+def _mast_gx(cx) = [
+    tube([(cx - _mw(z), sy * _mw(z), z), (cx + _mw(z), sy * _mw(z), z)], r=0.036, segs=6)
+    for z in _mz[1:] for sy in [-1, 1]
+]
+def _mast_gy(cx) = [
+    tube([(cx + sx * _mw(z), -_mw(z), z), (cx + sx * _mw(z), _mw(z), z)], r=0.036, segs=6)
+    for z in _mz[1:] for sx in [-1, 1]
+]
+def _mast_xa(cx) = [
+    tube([(cx - _mw(_mz[i]), sy * _mw(_mz[i]), _mz[i]),
+          (cx + _mw(_mz[i + 1]), sy * _mw(_mz[i + 1]), _mz[i + 1])], r=0.025, segs=6)
+    for i in range(6) for sy in [-1, 1]
+] + [
+    tube([(cx + _mw(_mz[i]), sy * _mw(_mz[i]), _mz[i]),
+          (cx - _mw(_mz[i + 1]), sy * _mw(_mz[i + 1]), _mz[i + 1])], r=0.025, segs=6)
+    for i in range(6) for sy in [-1, 1]
+]
+def _mast_xb(cx) = [
+    tube([(cx + sx * _mw(_mz[i]), -_mw(_mz[i]), _mz[i]),
+          (cx + sx * _mw(_mz[i + 1]), _mw(_mz[i + 1]), _mz[i + 1])], r=0.025, segs=6)
+    for i in range(6) for sx in [-1, 1]
+] + [
+    tube([(cx + sx * _mw(_mz[i]), _mw(_mz[i]), _mz[i]),
+          (cx + sx * _mw(_mz[i + 1]), -_mw(_mz[i + 1]), _mz[i + 1])], r=0.025, segs=6)
+    for i in range(6) for sx in [-1, 1]
+]
+def _mast_top(cx) = box(0.60, 0.60, 0.10, at=(cx, 0.0, 17.64)) | add(box(0.10, 2.20, 0.10, at=(cx, 0.0, 16.50))) | add(cyl(0.024, 0.90, segs=8, z0=17.65, at=(cx, 0.0, 0.0)))
+def make_mast(cx) = _mast_base(cx) | add(_mast_legs(cx)) | add(_mast_gx(cx)) | add(_mast_gy(cx)) | add(_mast_xa(cx)) | add(_mast_xb(cx)) | add(_mast_top(cx))
+
+_wire_bar = tube([(-3.0, 0.0, 16.50), (3.0, 0.0, 16.50)], r=0.026, segs=8)
+_drop_wire_l = tube([(-0.65, -0.80, 4.65), (-0.65, 0.0, 16.50)], r=0.020, segs=6)
+_drop_wire_r = tube([( 0.65, -0.80, 4.65), ( 0.65, 0.0, 16.50)], r=0.020, segs=6)
+_beacons = [sphere(0.11, segs=12, at=(sx * 3.0, 0.0, 18.58)) | m_beacon() for sx in [-1, 1]]
+
+twin_masts = (
+    make_mast(-3.0) | add(make_mast(3.0))
+    | add(_wire_bar) | add(_drop_wire_l) | add(_drop_wire_r)
+    | m_steel()
+    | add(_beacons)
+)
+
+assert grounded(bunker_body, z=0.0), "radio bunker base must rest at z=0.0"

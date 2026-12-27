@@ -1,0 +1,82 @@
+# ==============================================================================
+# 6m Reinforced Concrete Defensive Blast Baffle Wall (blast_wall_baffle_6m)
+# ~6.2m wide x 3.2m deep x 4.1m tall | Z-up, +Y blast face, z=0.0
+# Animation nodes: none (static fortification)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.06, roughness=0.88)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.45)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.29, 0.32, 0.33), metallic=0.68, roughness=0.48)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Heavy concrete base footing slab (grounded cleanly at z=0.0)
+_foot = box(6.30, 3.15, 0.44, at=(0.0, 0.0, 0.22)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+foundation = _foot
+
+# 2. Sloped trapezoidal concrete baffle core extruded along X (6.0m wide)
+_baffle_prof = [
+    (-1.38, 0.40),
+    ( 1.38, 0.40),
+    ( 0.88, 3.10),
+    ( 0.62, 3.80),
+    (-0.62, 3.80),
+    (-0.88, 3.10),
+]
+_core = extrude2d(_baffle_prof, -2.92, 2.92) | rot(90, 0, 90) | m_conc()
+# Crown cap coping slab
+_crown = box(5.96, 1.38, 0.22, at=(0.0, 0.0, 3.86)) | bevel(top_rim, 0.04, segs=1) | m_curb()
+# Horizontal blast-deflection seam bands along +Y and -Y sloped faces
+_seam_f = box(5.65, 0.14, 0.18) | rot(10, 0, 0) | move(0.0, 1.12, 1.92) | m_curb()
+_seam_b = box(5.65, 0.14, 0.18) | rot(-10, 0, 0) | move(0.0, -1.12, 1.92) | m_curb()
+# Center expansion joint reveal strip matching sloped trapezoid profile
+_joint_prof = [
+    (-1.42, 0.40),
+    ( 1.42, 0.40),
+    ( 0.92, 3.10),
+    ( 0.66, 3.80),
+    (-0.66, 3.80),
+    (-0.92, 3.10),
+]
+_joint = extrude2d(_joint_prof, -0.07, 0.07) | rot(90, 0, 90) | m_curb()
+baffle_body = _core | add(_crown) | add(_seam_f) | add(_seam_b) | add(_joint)
+
+# 3. Four corner chamfered concrete buttresses flanking both ends of the 6m baffle
+def _corner_butt(sx, sy) = (
+    box(0.68, 1.18, 2.85) | bevel(sharp, 0.09, segs=1)
+    | rot(-16 * sy, 0, 0)
+    | move(sx * 2.72, sy * 1.10, 1.56)
+    | m_conc()
+    | add(box(0.76, 0.92, 0.42, at=(sx * 2.72, sy * 1.28, 0.56)) | bevel(top_rim, 0.05, segs=1) | m_curb())
+)
+corner_buttresses = (
+    _corner_butt(-1,  1)
+    | add(_corner_butt( 1,  1))
+    | add(_corner_butt(-1, -1))
+    | add(_corner_butt( 1, -1))
+)
+
+# 4. Steel corner bumper plates, tie-rod anchor bosses & caution edge stripes
+_bumpers = [
+    box(0.18, 0.42, 1.05, at=(sx * 2.98, sy * 1.32, 0.72)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_haz_l = box(0.16, 0.48, 0.92, at=(-3.02, 0.0, 0.90)) | m_hazard()
+_haz_r = box(0.16, 0.48, 0.92, at=( 3.02, 0.0, 0.90)) | m_hazard()
+_ties = [
+    cyl(0.085, 0.16, segs=12, axis=y, at=(tx, sy * 1.14, 1.65)) | m_iron()
+    for tx in [-1.85, -0.62, 0.62, 1.85] for sy in [-1, 1]
+]
+armor_trim = add(_bumpers) | add(_haz_l) | add(_haz_r) | add(_ties)
+
+# 5. Heavy cast-steel lifting lugs along top crest (base plates + torus hoist eyes)
+def _lifting_lug(lx) = (
+    box(0.42, 0.34, 0.14, at=(lx, 0.0, 3.98)) | m_steel()
+    | add(torus(0.15, 0.042, segs=16, rings=10) | rot(90, 0, 0) | move(lx, 0.0, 4.18) | m_iron())
+)
+lifting_lugs = _lifting_lug(-2.05) | add(_lifting_lug(0.0)) | add(_lifting_lug(2.05))
+
+assert grounded(foundation, z=0.0), "blast wall baffle foundation must rest at z=0.0"

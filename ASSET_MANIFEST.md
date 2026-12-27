@@ -298,3 +298,53 @@
 | Fase 7 | `assets/island_props/guard_tower_steel_lattice.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Menara jaga kisi baja 4-kaki 8.6 m, grounding `z=0.0` |
 | Fase 7 | `assets/island_props/runway_number_marker_box.sculta` | `WT=ok NM=0 B=0` | 3 | *(statis)* | Panel penanda chevron tepi landasan, grounding `z=0.0` |
 | Fase 7 | `assets/island_props/perimeter_fence_section_5m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul pagar kawat berduri perimeter 5 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_gun_155mm_pit.sculta` | `WT=ok NM=0 B=0` | 10 | `gun_yaw`, `gun_barrel` | Baterai meriam pantai 155 mm di lubang beton, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_gun_200mm_casemate.sculta` | `WT=ok NM=0 B=0` | 7 | `gun_yaw`, `gun_barrel` | Casemate beton lapis baja meriam pantai 200 mm, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_gun_120mm_twin.sculta` | `WT=ok NM=0 B=0` | 5 | `turret_yaw`, `gun_barrel` | Meriam pantai kembar 120 mm di pit beton, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_gun_140mm_shielded.sculta` | `WT=ok NM=0 B=0` | 3 | `gun_yaw`, `gun_barrel` | Meriam pantai 140 mm berperisai pedestal, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/howitzer_240mm_mortar_pit.sculta` | `WT=ok NM=0 B=0` | 8 | `gun_yaw`, `gun_barrel` | Mortir pengepungan pantai 240 mm + derek, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/aa_heavy_127mm_pit.sculta` | `WT=ok NM=0 B=0` | 4 | `gun_yaw`, `gun_barrel_l/r` | Pit AA berat 127 mm kembar oktagonal, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/aa_heavy_88mm_pit.sculta` | `WT=ok NM=0 B=0` | 3 | `gun_yaw`, `gun_barrel` | Pit karung pasir meriam AA berat 88 mm, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/aa_quad_25mm_pit.sculta` | `WT=ok NM=0 B=0` | 6 | `gun_yaw`, `gun_barrel_1..4` | Pit bundar AA 25 mm laras 4, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/rangefinder_bunker_coastal.sculta` | `WT=ok NM=0 B=0` | 2 | `director_yaw` | Bunker pengukur jarak pantai 2-tingkat, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_battery_shell_niche.sculta` | `WT=ok NM=0 B=0` | 2 | *(statis)* | Ceruk lengkung beton peluru 155 mm, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/flak_tower_concrete.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Menara beton AA bertingkat 4 balkon, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/command_bunker_two_story.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Bunker komando beton 2 lantai, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/pillbox_hex_concrete.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Pillbox MG beton heksagonal 3 celah, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/pillbox_mg_slit_low.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Pillbox MG pantai rendah bertanggul, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/tunnel_portal_reinforced.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge_l`, `door_hinge_r` | Portal terowongan gunung beton lengkung, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/cliff_gallery_gunport.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Galeri artileri tebing karang kembar, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/concrete_bastion_corner.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Sudut bastion benteng beton chevron, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/blast_wall_baffle_6m.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Dinding penahan ledak beton 6 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/underground_stair_shaft.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Poros tangga bunker bawah tanah, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/armored_cupola_observation.sculta` | `WT=ok NM=0 B=0` | 3 | `turret_yaw` | Kubah baja pengamatan observasi, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/radio_bunker_antenna.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Bunker radio beton + 2 menara antena 18.7 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/airfield_water_tower.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Menara air baja kisi 4-kaki 16.4 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/radio_lattice_mast_20m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tiang kisi antena radio 20 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/radar_bunker_rotating.sculta` | `WT=ok NM=0 B=0` | 3 | `radar_dish` | Bunker radar pantai + antena mattress putar, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/power_substation_yard.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Gardu listrik pulau berpagar + 2 trafo, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/concrete_chimney_stack.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Cerobong beton pembangkit 18.7 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/fuel_silo_reinforced.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Silo BBM beton tahan bom + kubah, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/pump_station_cistern.sculta` | `WT=ok NM=0 B=0` | 5 | `door_hinge` | Rumah pompa pantai + tandon atap baja, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/cable_trench_junction.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid_l`, `hatch_lid_r` | Ruang sambung parit kabel bawah tanah, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/seawall_parapet_10m.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tembok laut penahan ombak beton 10 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/drydock_caisson_gate.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Pintu caisson apung drydock baja 28.7 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/torpedo_tube_shore_twin.sculta` | `WT=ok NM=0 B=0` | 3 | `gun_yaw` | Peluncur torpedo pantai kembar di pit beton, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/harbor_boom_winch_house.sculta` | `WT=ok NM=0 B=0` | 3 | `winch_drum` | Rumah winch rantai penghalang pelabuhan, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/rail_turntable_coastal.sculta` | `WT=ok NM=0 B=0` | 2 | `yaw_pivot` | Turntable rel artileri pantai 18.8 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/gantry_crane_coastal_heavy.sculta` | `WT=ok NM=0 B=0` | 5 | `crane_boom`, `crane_hook` | Derek portal gantry berat pantai 17.9 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/concrete_bridge_span_12m.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Bentang jembatan beton lengkung 12 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/bridge_abutment_fortified.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Abutment jembatan beton berpintu MG, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/lighthouse_concrete_base.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Dasar mercusuar beton oktagonal, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/signal_station_ridge.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Bunker stasiun sinyal puncak bukit, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/ammo_lift_elevator_shaft.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l/r`, `winch_drum` | Poros lift elevator amunisi pantai, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/casemate_heavy_flank_a.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Casemate beton flank miring kiri, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/casemate_heavy_flank_b.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Casemate beton flank miring kanan, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/aa_director_concrete_pit.sculta` | `WT=ok NM=0 B=0` | 4 | `director_yaw` | Pit beton director kendali tembak AA, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_mine_control_hut.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge` | Pos kontrol peledakan ranjau laut beton, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/armored_blast_door_frame.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Kusen portal pintu blast door baja berat, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/concrete_magazine_vault.sculta` | `WT=ok NM=0 B=0` | 6 | `door_hinge_l`, `door_hinge_r` | Bunker gudang mesiu bawah tanah beton, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/coastal_vent_shaft_hood.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Menara ventilasi bunker ber-hood baja, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/tank_ditch_revetment_6m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul dinding parit anti-tank beton 6 m, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/reinforced_bridge_pier.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Pilar penyangga jembatan beton runcing, grounding `z=0.0` |
+| Fase 8 | `assets/island_heavy/heavy_searchlight_casemate.sculta` | `WT=ok NM=0 B=0` | 4 | `drum_yaw` | Casemate lampu sorot pantai 150 cm, grounding `z=0.0` |

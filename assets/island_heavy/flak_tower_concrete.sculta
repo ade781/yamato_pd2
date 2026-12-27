@@ -1,0 +1,150 @@
+# ==============================================================================
+# Multi-Tier Bombproof Concrete Flak Tower (flak_tower_concrete)
+# ~19.0m x 19.0m base x 18.2m tall | Z-up, +Y front, grounded z=0.0
+# Animation nodes: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.40, 0.41, 0.39), metallic=0.06, roughness=0.88)
+def m_dark(g)   = g | mat("concrete_dark",      color=(0.31, 0.31, 0.29), metallic=0.04, roughness=0.94)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.20), metallic=0.35, roughness=0.16)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# Helper: square polygon at half-width w
+def _sq(w) = [(-w, -w), (w, -w), (w, w), (-w, w)]
+
+# 1. Grounded foundation plinth & entrance apron (z=0.0..0.75)
+_base_pad = box(16.8, 16.8, 0.60, at=(0.0, 0.0, 0.30)) | bevel(top_rim, 0.10, segs=1)
+_apron    = box(5.4, 2.8, 0.28, at=(0.0, 8.60, 0.14)) | bevel(top_rim, 0.05, segs=1)
+_step1    = box(4.0, 1.4, 0.42, at=(0.0, 7.95, 0.21))
+_step2    = box(3.4, 0.9, 0.60, at=(0.0, 7.62, 0.30))
+foundation = _base_pad | add(_apron) | add(_step1) | add(_step2) | m_curb()
+
+# 2. Battered lower fortress core (z=0.55..8.0)
+_tier1 = loft([
+    (0.55, _sq(7.60)),
+    (7.60, _sq(6.55)),
+    (8.05, _sq(6.35)),
+]) | m_conc()
+_t1_belt = box(13.6, 13.6, 0.52, at=(0.0, 0.0, 7.95)) | bevel(sharp, 0.08, segs=1) | m_curb()
+
+# Corner battered buttress pilasters on Tier 1
+_buttresses = [
+    loft([
+        (0.55, [(sx * 5.8, sy * 5.8), (sx * 8.05, sy * 5.8), (sx * 8.05, sy * 8.05), (sx * 5.8, sy * 8.05)]),
+        (7.90, [(sx * 5.0, sy * 5.0), (sx * 6.95, sy * 5.0), (sx * 6.95, sy * 6.95), (sx * 5.0, sy * 6.95)]),
+    ])
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Recessed armored window slits & steel shutters on sides/rear of Tier 1
+_t1_slits = [
+    box(2.8, 0.40, 0.65, at=(sx * 3.1, -6.92, 4.95)) | m_glass() for sx in [-1, 1]
+] + [
+    box(3.2, 0.58, 0.22, at=(sx * 3.1, -7.08, 5.40)) | m_curb() for sx in [-1, 1]
+] + [
+    box(0.40, 2.8, 0.65, at=(sx * 6.92, sy * 2.5, 4.95)) | m_glass() for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(0.58, 3.2, 0.22, at=(sx * 7.08, sy * 2.5, 5.40)) | m_curb() for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(2.2, 0.40, 0.65, at=(sx * 3.7, 6.92, 4.95)) | m_glass() for sx in [-1, 1]
+] + [
+    box(2.6, 0.58, 0.22, at=(sx * 3.7, 7.08, 5.40)) | m_curb() for sx in [-1, 1]
+]
+tier1_core = _tier1 | add(_t1_belt) | add(_buttresses) | add(_t1_slits)
+
+# 3. Battered upper fortress core (z=8.05..13.4)
+_tier2 = loft([
+    (8.05, _sq(6.25)),
+    (13.10, _sq(5.65)),
+    (13.45, _sq(5.55)),
+]) | m_conc()
+_t2_ribs = [
+    box(0.75, 12.1, 4.6, at=(ox, 0.0, 10.65)) | m_curb() for ox in [-3.1, 0.0, 3.1]
+] + [
+    box(12.1, 0.75, 4.6, at=(0.0, oy, 10.65)) | m_curb() for oy in [-3.1, 0.0, 3.1]
+]
+_t2_vents = [
+    box(1.5, 0.35, 0.85, at=(sx * 1.55, sy * 5.95, 10.8)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+] + [
+    box(0.35, 1.5, 0.85, at=(sx * 5.95, sy * 1.55, 10.8)) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+tier2_core = _tier2 | add(_t2_ribs) | add(_t2_vents)
+
+# 4. Four corner cantilevered AA balconies (z=10.3..13.4)
+def _aa_balcony(sx, sy) = (cyl(3.15, 0.58, segs=16, z0=11.15, at=(sx * 6.55, sy * 6.55, 0.0)) | m_curb()) | add(cone(1.65, 3.05, 1.65, segs=16, z0=9.55, at=(sx * 6.55, sy * 6.55, 0.0)) | m_conc()) | add(cyl(3.08, 1.12, segs=16, z0=11.70, at=(sx * 6.55, sy * 6.55, 0.0)) | m_conc()) | add(torus(2.92, 0.19, segs=16, rings=10) | move(sx * 6.55, sy * 6.55, 12.82) | m_curb()) | add(cyl(2.62, 0.16, segs=16, z0=12.66, at=(sx * 6.55, sy * 6.55, 0.0)) | m_dark()) | add(cyl(0.95, 0.34, segs=14, z0=12.78, at=(sx * 6.55, sy * 6.55, 0.0)) | m_steel()) | add(cyl(0.36, 0.32, segs=12, z0=13.08, at=(sx * 6.55, sy * 6.55, 0.0)) | m_iron()) | add(tube([(sx * 5.1, sy * 5.1, 8.75), (sx * 6.55, sy * 6.55, 11.20)], r=0.34, segs=8) | m_curb())
+
+aa_balconies = (
+    _aa_balcony( 1,  1)
+    | add(_aa_balcony(-1,  1))
+    | add(_aa_balcony( 1, -1))
+    | add(_aa_balcony(-1, -1))
+)
+
+# 5. Upper flat gun deck, heavy parapet & command rangefinder superstructure (z=13.3..18.2)
+_deck_slab = box(12.8, 12.8, 0.72, at=(0.0, 0.0, 13.68)) | bevel(sharp, 0.08, segs=1) | m_curb()
+_deck_floor = box(10.8, 10.8, 0.14, at=(0.0, 0.0, 14.08)) | m_dark()
+_par_n = box(12.8, 0.92, 1.18, at=(0.0,  5.94, 14.60)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_par_s = box(12.8, 0.92, 1.18, at=(0.0, -5.94, 14.60)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_par_e = box(0.92, 11.0, 1.18, at=( 5.94, 0.0, 14.60)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_par_w = box(0.92, 11.0, 1.18, at=(-5.94, 0.0, 14.60)) | bevel(top_rim, 0.06, segs=1) | m_conc()
+# 4 main deck gun-mount pads
+_deck_mounts = [
+    cyl(1.15, 0.28, segs=16, z0=14.12, at=(sx * 3.15, sy * 3.15, 0.0)) | m_steel()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Central armored command cupola & rangefinder pedestal
+_cupola_base = box(3.6, 3.6, 1.95, at=(0.0, 0.0, 15.05)) | bevel(top_rim, 0.08, segs=1) | m_conc()
+_cupola_cap = box(4.0, 4.0, 0.36, at=(0.0, 0.0, 16.12)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+_cupola_slit = box(3.75, 2.2, 0.38, at=(0.0, 0.0, 15.55)) | m_glass()
+_rf_ped = cyl(0.92, 0.72, segs=16, z0=16.25) | m_steel()
+_rf_head = box(1.35, 1.10, 0.62, at=(0.0, 0.0, 17.15)) | bevel(sharp, 0.04, segs=1) | m_steel()
+_rf_bar = cyl(0.18, 3.40, segs=14, axis=x, at=(0.0, 0.15, 17.22)) | m_iron()
+_mast = cyl(0.055, 2.25, segs=10, z0=16.28, at=(-1.25, -1.25, 0.0)) | m_iron()
+_mast_tip = cone(0.09, 0.01, 0.28, segs=10, z0=18.50, at=(-1.25, -1.25, 0.0)) | m_brass()
+# Ready-ammo lockers against parapet
+_lockers = [
+    box(1.6, 0.85, 1.05, at=(sx * 2.2, -5.05, 14.62)) | m_steel() for sx in [-1, 1]
+]
+upper_gun_deck = (
+    _deck_slab | add(_deck_floor)
+    | add(_par_n) | add(_par_s) | add(_par_e) | add(_par_w)
+    | add(_deck_mounts)
+    | add(_cupola_base) | add(_cupola_cap) | add(_cupola_slit)
+    | add(_rf_ped) | add(_rf_head) | add(_rf_bar)
+    | add(_mast) | add(_mast_tip) | add(_lockers)
+)
+
+# 6. Front +Y armored entrance portal frame & canopy
+_p_l = box(0.68, 1.35, 3.35, at=(-1.42, 7.22, 2.15)) | m_curb()
+_p_r = box(0.68, 1.35, 3.35, at=( 1.42, 7.22, 2.15)) | m_curb()
+_p_canopy = box(3.95, 1.85, 0.44, at=(0.0, 7.45, 3.78)) | bevel(top_rim, 0.06, segs=1) | m_curb()
+_p_recess = box(2.22, 0.48, 2.90, at=(0.0, 7.05, 2.02)) | m_dark()
+_p_hazard = box(2.8, 0.10, 0.26, at=(0.0, 8.38, 3.78)) | m_hazard()
+blast_portal = _p_l | add(_p_r) | add(_p_canopy) | add(_p_recess) | add(_p_hazard)
+
+# 7. Separate animated steel blast door (node: door_hinge, pivoted at left hinge edge)
+_d_leaf = box(1.96, 0.20, 2.74, at=(0.0, 7.36, 1.98)) | bevel(sharp, 0.025, segs=1) | m_steel()
+_d_ribs = [
+    box(1.82, 0.09, 0.14, at=(0.0, 7.48, 0.92 + i * 0.68)) | m_iron()
+    for i in range(4)
+]
+_d_hinges = [
+    cyl(0.065, 0.28, segs=12, z0=0.82 + i * 0.96, at=(-0.98, 7.47, 0.0)) | m_iron()
+    for i in range(3)
+]
+_d_wheel = torus(0.16, 0.032, segs=14, rings=10) | rot(90, 0, 0) | move(0.45, 7.56, 1.98) | m_brass()
+_d_spindle = cyl(0.045, 0.18, segs=10, axis=y, at=(0.45, 7.48, 1.98)) | m_iron()
+door_hinge = (
+    _d_leaf | add(_d_ribs) | add(_d_hinges) | add(_d_wheel) | add(_d_spindle)
+    | pivot((-0.98, 7.36, 1.98))
+)
+
+assert grounded(foundation, z=0.0), "flak tower foundation must rest at z=0.0"

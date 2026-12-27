@@ -1,0 +1,150 @@
+# ==============================================================================
+# Drydock Floating Steel Caisson Gate (drydock_caisson_gate)
+# ~28.0m wide x 6.4m thick x 11.4m tall | Z-up, +Y seaward, grounded z=0.0
+# Static heavy harbor infrastructure with riveted hull strakes, buttresses,
+# top walkway deck, safety railings, ballast valves & access ladders.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_hull(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.62, roughness=0.52)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.46)
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.44, 0.14, 0.11), metallic=0.18, roughness=0.72)
+def m_boot(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.22, roughness=0.66)
+def m_deck(g)   = g | mat("teak_deck_wood",     color=(0.42, 0.32, 0.21), metallic=0.02, roughness=0.86)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.19), metallic=0.78, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.24), metallic=0.84, roughness=0.28)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.12), metallic=0.08, roughness=0.60)
+def m_lamp_r(g) = g | mat("signal_red",         color=(0.78, 0.12, 0.10), metallic=0.10, roughness=0.32)
+
+# 1. Massive riveted steel caisson gate hull (grounded cleanly at z=0.0)
+_keel_shoe = box(25.2, 4.60, 0.45, at=(0.0, 0.0, 0.225)) | bevel(top_rim, 0.06, segs=1) | m_boot()
+_lower_hull = box(26.0, 5.20, 3.60, at=(0.0, 0.0, 2.20)) | bevel(sharp, 0.08, segs=1) | m_oxide()
+_boot_band = box(26.35, 5.36, 0.72, at=(0.0, 0.0, 4.25)) | bevel(sharp, 0.04, segs=1) | m_boot()
+_upper_hull = box(26.8, 5.00, 4.65, at=(0.0, 0.0, 6.85)) | bevel(sharp, 0.08, segs=1) | m_hull()
+_crown_tier = box(27.2, 4.30, 0.85, at=(0.0, 0.0, 9.52)) | bevel(top_rim, 0.06, segs=1) | m_armor()
+
+# End mating flanges/seals that lock into drydock masonry grooves
+_flange_l = (
+    box(0.85, 3.40, 9.65, at=(-13.75, 0.0, 5.02)) | bevel(sharp, 0.06, segs=1) | m_armor()
+    | add(box(0.45, 2.00, 9.40, at=(-14.12, 0.0, 4.95)) | m_iron())
+)
+_flange_r = (
+    box(0.85, 3.40, 9.65, at=(13.75, 0.0, 5.02)) | bevel(sharp, 0.06, segs=1) | m_armor()
+    | add(box(0.45, 2.00, 9.40, at=(14.12, 0.0, 4.95)) | m_iron())
+)
+
+# Vertical riveted stiffening buttresses across both +Y and -Y faces
+_buttresses = [
+    box(0.36, 0.42, 8.70, at=(x, sy * 2.62, 4.88)) | bevel(sharp, 0.03, segs=1) | m_armor()
+    for x in [-11.6, -8.7, -5.8, -2.9, 0.0, 2.9, 5.8, 8.7, 11.6]
+    for sy in [-1, 1]
+]
+
+# Horizontal riveted hull strake / stiffener ribs
+_strakes = [
+    box(26.2, 5.56, 0.22, at=(0.0, 0.0, z)) | bevel(sharp, 0.02, segs=1) | m_iron()
+    for z in [1.45, 2.85, 5.15, 6.55, 7.95, 9.05]
+]
+
+# Lower ballast flood-gate intake frames on +Y seaward face
+_intakes = [
+    box(1.50, 0.28, 1.05, at=(x, 2.74, 2.15)) | bevel(sharp, 0.03, segs=1) | m_iron()
+    | add(box(1.22, 0.22, 0.78, at=(x, 2.82, 2.15)) | m_boot())
+    for x in [-7.25, -1.45, 4.35, 10.15]
+]
+
+# Heavy timber fender rubbing strakes near waterline
+_fenders = [
+    box(26.6, 0.34, 0.32, at=(0.0, sy * 2.78, 4.65)) | bevel(sharp, 0.03, segs=1) | m_deck()
+    for sy in [-1, 1]
+]
+
+# Lifting padeyes bolted to the lower shoulders
+_padeyes = [
+    box(0.45, 0.50, 0.65, at=(x, sy * 2.62, 8.55)) | bevel(sharp, 0.03, segs=1) | m_iron()
+    for x in [-10.2, 10.2] for sy in [-1, 1]
+]
+
+caisson_hull = (
+    _keel_shoe | add(_lower_hull) | add(_boot_band) | add(_upper_hull) | add(_crown_tier)
+    | add(_flange_l) | add(_flange_r)
+    | add(_buttresses) | add(_strakes) | add(_intakes) | add(_fenders) | add(_padeyes)
+)
+
+# 2. Top walkway deck, coamings, hatches & access ladder on -Y dry side
+_deck_plate = box(27.6, 4.55, 0.24, at=(0.0, 0.0, 9.98)) | bevel(top_rim, 0.04, segs=1) | m_armor()
+_timber_walk = box(26.8, 3.85, 0.12, at=(0.0, 0.0, 10.12)) | bevel(top_rim, 0.02, segs=1) | m_deck()
+_coamings = [
+    box(27.4, 0.18, 0.22, at=(0.0, sy * 2.18, 10.16)) | m_iron()
+    for sy in [-1, 1]
+]
+# Raised deck inspection hatches
+_hatches = [
+    box(1.65, 1.35, 0.26, at=(x, 0.0, 10.28)) | bevel(top_rim, 0.03, segs=1) | m_hull()
+    | add(box(1.42, 1.12, 0.12, at=(x, 0.0, 10.44)) | bevel(top_rim, 0.02, segs=1) | m_iron())
+    | add(torus(0.14, 0.028, segs=14, rings=8) | move(x, 0.0, 10.56) | m_brass())
+    for x in [-9.6, 9.6]
+]
+# End hazard bumper strips at walkway approaches
+_hazards = [
+    box(0.55, 4.35, 0.16, at=(sx * 13.45, 0.0, 10.15)) | m_hazard()
+    for sx in [-1, 1]
+]
+# Vertical access ladders descending -Y dry face
+def _ladder(lx) = (
+    box(0.08, 0.14, 9.75, at=(lx - 0.30, -2.86, 5.18))
+    | add(box(0.08, 0.14, 9.75, at=(lx + 0.30, -2.86, 5.18)))
+    | add([box(0.60, 0.06, 0.06, at=(lx, -2.92, 0.85 + i * 0.45)) for i in range(21)])
+    | m_iron()
+)
+walkway_deck = (
+    _deck_plate | add(_timber_walk) | add(_coamings)
+    | add(_hatches) | add(_hazards)
+    | add(_ladder(-7.3)) | add(_ladder(7.3))
+)
+
+# 3. Safety railings, stanchions & end mooring bollards
+_stanchions = [
+    cyl(0.042, 1.12, segs=8, z0=10.12, at=(x, sy * 2.18, 0.0)) | m_iron()
+    for x in [-13.0, -10.4, -7.8, -5.2, -2.6, 0.0, 2.6, 5.2, 7.8, 10.4, 13.0]
+    for sy in [-1, 1]
+]
+_top_rails = [
+    box(26.2, 0.07, 0.07, at=(0.0, sy * 2.18, 11.20)) | m_iron()
+    for sy in [-1, 1]
+]
+_mid_rails = [
+    box(26.2, 0.055, 0.055, at=(0.0, sy * 2.18, 10.68)) | m_iron()
+    for sy in [-1, 1]
+]
+_bollards = [
+    cyl(0.22, 0.62, segs=14, z0=10.10, at=(sx * 12.1, sy * 1.45, 0.0)) | bevel(top_rim, 0.04, segs=1) | m_iron()
+    | add(cyl(0.28, 0.12, segs=14, z0=10.64, at=(sx * 12.1, sy * 1.45, 0.0)) | m_iron())
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+deck_railings = add(_stanchions) | add(_top_rails) | add(_mid_rails) | add(_bollards)
+
+# 4. Ballast valve standpipes, manifolds, brass handwheels & indicator kiosk
+def _valve_station(vx) = (
+    box(0.56, 0.56, 0.18, at=(vx, 0.72, 10.22)) | m_iron()
+    | add(cyl(0.11, 0.88, segs=12, z0=10.28, at=(vx, 0.72, 0.0)) | m_armor())
+    | add(cyl(0.16, 0.12, segs=12, z0=10.65, at=(vx, 0.72, 0.0)) | m_iron())
+    | add(torus(0.28, 0.036, segs=16, rings=8) | move(vx, 0.72, 11.20) | m_brass())
+    | add(box(0.54, 0.05, 0.05, at=(vx, 0.72, 11.20)) | m_brass())
+    | add(box(0.05, 0.54, 0.05, at=(vx, 0.72, 11.20)) | m_brass())
+)
+_valve_pipe = cyl(0.095, 13.6, segs=12, axis=x, at=(0.0, 0.72, 10.36)) | m_iron()
+_kiosk_base = box(1.90, 1.35, 1.38, at=(0.0, -0.55, 10.82)) | bevel(top_rim, 0.05, segs=1) | m_hull()
+_kiosk_roof = box(2.12, 1.56, 0.14, at=(0.0, -0.55, 11.54)) | bevel(top_rim, 0.03, segs=1) | m_armor()
+_kiosk_mast = cyl(0.055, 1.05, segs=10, z0=11.58, at=(0.0, -0.55, 0.0)) | m_iron()
+_kiosk_lamp = sphere(0.13, segs=12, rings=8) | move(0.0, -0.55, 12.68) | m_lamp_r()
+
+ballast_valves = (
+    add([_valve_station(x) for x in [-6.0, -3.0, 0.0, 3.0, 6.0]])
+    | add(_valve_pipe)
+    | add(_kiosk_base) | add(_kiosk_roof) | add(_kiosk_mast) | add(_kiosk_lamp)
+)
+
+assert grounded(caisson_hull, z=0.0), "drydock caisson gate hull must rest at z=0.0"

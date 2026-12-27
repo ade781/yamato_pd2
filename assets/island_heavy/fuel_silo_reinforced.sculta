@@ -1,0 +1,104 @@
+# ==============================================================================
+# Bombproof Concrete-Jacketed Naval Fuel Storage Silo (fuel_silo_reinforced)
+# ~9.2m dia x 8.4m tall | Z-up, +Y front pipe manifold, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dk(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.05, roughness=0.88)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.46)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_red(g)       = g | mat("hull_oxide_red",     color=(0.68, 0.17, 0.13), metallic=0.10, roughness=0.58)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Stepped circular concrete foundation plinth & containment curb (grounded z=0.0)
+_base_pad = cyl(4.60, 0.44, segs=32, z0=0.0) | bevel(top_rim, 0.06, segs=1) | m_conc_dk()
+_ring_curb = torus(4.32, 0.16, segs=32, rings=10) | move(0.0, 0.0, 0.46) | m_conc()
+_pipe_apron = box(3.40, 2.30, 0.30, at=(0.0, 4.45, 0.15)) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_stair_pad = box(1.90, 2.10, 0.26, at=(4.15, 2.30, 0.13)) | m_conc_dk()
+silo_foundation = _base_pad | add(_ring_curb) | add(_pipe_apron) | add(_stair_pad)
+
+# 2. Thick bombproof concrete cylindrical jacket + 8 radial buttress pilasters
+_core_cyl = cyl(3.85, 5.55, segs=32, z0=0.38) | m_conc()
+_lower_skirt = cone(4.22, 3.88, 0.85, segs=32, z0=0.38) | m_conc_dk()
+_pilasters = [
+    box(0.56, 0.72, 5.42, at=(0.0, 3.92, 3.12)) | rot(0, 0, i * 45) | m_conc_dk()
+    for i in range(8)
+]
+_bands = [
+    torus(3.96, 0.075, segs=32, rings=10) | move(0.0, 0.0, z) | m_iron()
+    for z in [1.95, 3.45, 4.95]
+]
+_hazard_band = cone(3.91, 3.91, 0.32, segs=32, z0=0.88) | m_hazard()
+silo_jacket = _core_cyl | add(_lower_skirt) | add(_pilasters) | add(_bands) | add(_hazard_band)
+
+# 3. Heavy blast cap dome, overhang cornice & pressure relief vent
+_cornice = cyl(4.28, 0.44, segs=32, z0=5.82) | bevel(top_rim, 0.06, segs=1) | m_conc_dk()
+_dome_lower = cone(4.12, 3.18, 0.88, segs=32, z0=6.22) | m_conc()
+_dome_mid = cone(3.18, 1.85, 0.68, segs=32, z0=7.06) | m_conc()
+_dome_cap = cyl(1.88, 0.28, segs=24, z0=7.70) | bevel(top_rim, 0.05, segs=1) | m_conc_dk()
+_top_hatch_curb = cyl(0.72, 0.26, segs=18, z0=7.94, at=(0.0, 0.45, 0.0)) | m_iron()
+_top_hatch_lid = cyl(0.76, 0.12, segs=18, z0=8.18, at=(0.0, 0.45, 0.0)) | m_steel()
+_vent_pipe = cyl(0.18, 0.72, segs=14, z0=7.90, at=(0.0, -0.82, 0.0)) | m_iron()
+_vent_cap = cone(0.32, 0.06, 0.22, segs=14, z0=8.60, at=(0.0, -0.82, 0.0)) | m_red()
+blast_dome = (
+    _cornice | add(_dome_lower) | add(_dome_mid) | add(_dome_cap)
+    | add(_top_hatch_curb) | add(_top_hatch_lid)
+    | add(_vent_pipe) | add(_vent_cap)
+)
+
+# 4. Front flanged steel fuel pipe outlets & valve manifold (+Y face)
+_saddle_l = box(0.60, 0.70, 0.90, at=(-0.82, 4.92, 0.70)) | m_conc_dk()
+_saddle_r = box(0.60, 0.70, 0.90, at=( 0.82, 4.92, 0.70)) | m_conc_dk()
+_pipe_l = cyl(0.22, 1.85, segs=16) | rot(90, 0, 0) | move(-0.82, 5.45, 1.32) | m_iron()
+_pipe_r = cyl(0.22, 1.85, segs=16) | rot(90, 0, 0) | move( 0.82, 5.45, 1.32) | m_iron()
+_flanges_l = [
+    cyl(0.34, 0.10, segs=16) | rot(90, 0, 0) | move(-0.82, y, 1.32) | m_steel()
+    for y in [4.35, 5.38]
+]
+_flanges_r = [
+    cyl(0.34, 0.10, segs=16) | rot(90, 0, 0) | move( 0.82, y, 1.32) | m_steel()
+    for y in [4.35, 5.38]
+]
+_valve_stems = [
+    cyl(0.055, 0.56, segs=10, z0=1.42, at=(sx * 0.82, 4.86, 0.0)) | m_brass()
+    for sx in [-1, 1]
+]
+_valve_wheels = [
+    torus(0.22, 0.032, segs=16, rings=8) | move(sx * 0.82, 4.86, 1.98) | m_red()
+    for sx in [-1, 1]
+]
+_plate = box(1.25, 0.10, 0.42, at=(0.0, 3.92, 3.10)) | m_hazard()
+pipe_manifold = (
+    _saddle_l | add(_saddle_r) | add(_pipe_l) | add(_pipe_r)
+    | add(_flanges_l) | add(_flanges_r) | add(_valve_stems)
+    | add(_valve_wheels) | add(_plate)
+)
+
+# 5. External steel inspection stair & top access railing (+X side)
+_s_steps = [
+    box(0.86, 0.36, 0.08, at=(4.42, 2.30 - i * 0.38, 0.48 + i * 0.42)) | m_steel()
+    for i in range(13)
+]
+_s_str_in  = tube([(4.04, 2.48, 0.24), (4.04, -2.55, 5.88)], r=0.055, segs=8) | m_iron()
+_s_str_out = tube([(4.80, 2.48, 0.24), (4.80, -2.55, 5.88)], r=0.055, segs=8) | m_iron()
+_s_rail    = tube([(4.80, 2.48, 1.24), (4.80, -2.55, 6.88)], r=0.036, segs=8) | m_iron()
+_s_posts   = [
+    cyl(0.034, 1.02, segs=8, z0=0.28 + i * 1.40, at=(4.80, 2.42 - i * 1.24, 0.0)) | m_iron()
+    for i in range(5)
+]
+_landing = box(1.25, 1.40, 0.14, at=(4.22, -2.85, 5.86)) | m_steel()
+_land_post_1 = cyl(0.032, 0.98, segs=8, z0=5.90, at=(4.80, -3.50, 0.0)) | m_iron()
+_land_post_2 = cyl(0.032, 0.98, segs=8, z0=5.90, at=(3.64, -3.50, 0.0)) | m_iron()
+_land_rail_s = tube([(4.80, -2.55, 6.88), (4.80, -3.50, 6.88)], r=0.034, segs=8) | m_iron()
+_land_rail_b = tube([(4.80, -3.50, 6.88), (3.64, -3.50, 6.88)], r=0.034, segs=8) | m_iron()
+inspection_stair = (
+    add(_s_steps) | add(_s_str_in) | add(_s_str_out)
+    | add(_s_rail) | add(_s_posts) | add(_landing)
+    | add(_land_post_1) | add(_land_post_2) | add(_land_rail_s) | add(_land_rail_b)
+)
+
+assert grounded(silo_foundation, z=0.0), "fuel silo foundation must rest cleanly at z=0.0"

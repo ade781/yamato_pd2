@@ -1,0 +1,122 @@
+# ==============================================================================
+# 240mm Coastal Siege Howitzer Mortar Pit (howitzer_240mm_mortar_pit)
+# ~10.6m dia x 4.6m tall | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes:
+#   - `gun_yaw`    pivoted at (0.0, 0.0, 1.02)
+#   - `gun_barrel` pivoted at (0.0, -0.18, 2.18)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.45), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.08, roughness=0.86)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.29, 0.32, 0.34), metallic=0.68, roughness=0.44)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.25), metallic=0.86, roughness=0.28)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.39, 0.29, 0.18), metallic=0.02, roughness=0.88)
+
+# 1. Deep circular concrete pit foundation pad (grounded at z=0.0)
+_pad = cyl(5.20, 0.34, segs=36, z0=0.0) | bevel(top_rim, 0.05, segs=1)
+_rear_apron = box(3.6, 2.0, 0.28, at=(0.0, -4.85, 0.14)) | bevel(top_rim, 0.04, segs=1)
+pit_base = _pad | add(_rear_apron) | m_conc()
+
+# 2. High reinforced concrete siege parapet wall with rear ramp cutout (-Y)
+def _wall_seg(r, ang, h, w_arc, thick) = (
+    box(thick, w_arc, h)
+    | bevel(top_rim, 0.06, segs=1)
+    | rot(0, 0, ang)
+    | move(r * cos(ang * pi / 180.0), r * sin(ang * pi / 180.0), 0.32 + h * 0.5)
+)
+_wall_segs = [_wall_seg(4.48, -50.0 + k * 14.7, 2.15, 1.32, 1.24) for k in range(20)]
+_cap_segs = [_wall_seg(4.46, -50.0 + k * 14.7, 0.22, 1.36, 1.36) | move(0.0, 0.0, 2.14) for k in range(20)]
+_buttresses = [
+    box(0.66, 0.48, 1.88)
+    | bevel(top_rim, 0.06, segs=1)
+    | rot(0, 0, -35.0 + k * 31.2)
+    | move(5.05 * cos((-35.0 + k * 31.2) * pi / 180.0), 5.05 * sin((-35.0 + k * 31.2) * pi / 180.0), 1.18)
+    for k in range(9)
+]
+_wing_l = box(0.76, 1.75, 2.28, at=(-1.85, -4.55, 1.44)) | bevel(top_rim, 0.05, segs=1)
+_wing_r = box(0.76, 1.75, 2.28, at=( 1.85, -4.55, 1.44)) | bevel(top_rim, 0.05, segs=1)
+parapet_wall = add(_wall_segs) | add(_buttresses) | add(_wing_l) | add(_wing_r) | m_conc()
+parapet_cap = add(_cap_segs) | m_curb()
+
+# 3. Heavy 240mm siege shells & timber ammo pallet tucked along inner wall
+def _big_shell(x, y) = (
+    cyl(0.125, 0.88, segs=12, z0=0.34, at=(x, y, 0.0)) | m_dark()
+    | add(cone(0.125, 0.025, 0.26, segs=12, z0=1.20, at=(x, y, 0.0)) | m_brass())
+)
+_shells = (
+    _big_shell(-2.95, 1.45) | add(_big_shell(-2.65, 1.62)) | add(_big_shell(-3.12, 1.12))
+    | add(_big_shell(-2.82, -1.65)) | add(_big_shell(-2.52, -1.85))
+)
+_pallet = box(1.25, 0.85, 0.14) | bevel(sharp, 0.02, segs=1) | rot(0, 0, -28) | move(-2.78, -1.75, 0.41) | m_wood()
+ammo_group = _shells | add(_pallet)
+
+# 4. Ammo crane stub mounted on right side of pit floor/rim
+_cr_pad = cyl(0.56, 0.34, segs=14, z0=0.30, at=(2.95, 0.55, 0.0)) | m_curb()
+_cr_post = cyl(0.18, 2.95, segs=14, z0=0.58, at=(2.95, 0.55, 0.0)) | m_steel()
+_cr_cap = cyl(0.24, 0.18, segs=14, z0=3.48, at=(2.95, 0.55, 0.0)) | m_dark()
+_cr_jib = box(0.20, 1.85, 0.22) | bevel(sharp, 0.02, segs=1) | rot(22, 0, 18) | move(2.68, 1.28, 3.62) | m_steel()
+_cr_brace = box(0.12, 1.25, 0.12) | rot(46, 0, 18) | move(2.78, 1.02, 2.98) | m_dark()
+_cr_pulley = cyl(0.14, 0.12, segs=12) | rot(0, 90, 18) | move(2.42, 2.02, 3.92) | m_dark()
+_cr_cable = cyl(0.028, 1.28, segs=8, z0=2.56, at=(2.42, 2.02, 0.0)) | m_dark()
+_cr_hook = torus(0.10, 0.028, segs=12, rings=8) | rot(90, 0, 0) | move(2.42, 2.02, 2.48) | m_brass()
+ammo_crane = (
+    _cr_pad | add(_cr_post) | add(_cr_cap) | add(_cr_jib)
+    | add(_cr_brace) | add(_cr_pulley) | add(_cr_cable) | add(_cr_hook)
+)
+
+# 5. Central reinforced concrete siege mount base & bolted steel baseplate
+_mount_conc = cyl(2.15, 0.42, segs=24, z0=0.32) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_base_plate = cyl(1.86, 0.30, segs=28, z0=0.72) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_bolts = [
+    cyl(0.044, 0.10, segs=6, z0=0.98, at=(1.68 * cos(k * pi / 8.0), 1.68 * sin(k * pi / 8.0), 0.0)) | m_dark()
+    for k in range(16)
+]
+mount_base = _mount_conc | add(_base_plate) | add(_bolts)
+
+# 6. SEPARATE ROTATING NODE `gun_yaw` pivoted at (0.0, 0.0, 1.02)
+_turntable = cyl(1.62, 0.18, segs=28, z0=1.02) | m_dark()
+_cheek_l = box(0.38, 2.35, 1.24, at=(-0.82, -0.18, 1.72)) | bevel(sharp, 0.04, segs=1) | m_steel()
+_cheek_r = box(0.38, 2.35, 1.24, at=( 0.82, -0.18, 1.72)) | bevel(sharp, 0.04, segs=1) | m_steel()
+_brace_f = box(1.34, 0.44, 0.36, at=(0.0, 0.72, 1.38)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_brace_r = box(1.34, 0.56, 0.28, at=(0.0, -1.08, 1.36)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_trunnion_l = cyl(0.20, 0.28, segs=16) | rot(0, 90, 0) | move(-0.98, -0.18, 2.18) | m_dark()
+_trunnion_r = cyl(0.20, 0.28, segs=16) | rot(0, 90, 0) | move( 0.98, -0.18, 2.18) | m_dark()
+_wheel_l = torus(0.26, 0.030, segs=16, rings=8) | rot(0, 90, 0) | move(-1.14, 0.12, 1.88) | m_brass()
+_wheel_r = torus(0.26, 0.030, segs=16, rings=8) | rot(0, 90, 0) | move( 1.14, 0.12, 1.88) | m_brass()
+_sector_l = cyl(0.42, 0.08, segs=18) | rot(0, 90, 0) | move(-0.98, 0.18, 1.78) | m_brass()
+
+gun_yaw = (
+    _turntable | add(_cheek_l) | add(_cheek_r)
+    | add(_brace_f) | add(_brace_r)
+    | add(_trunnion_l) | add(_trunnion_r)
+    | add(_wheel_l) | add(_wheel_r) | add(_sector_l)
+    | pivot((0.0, 0.0, 1.02))
+)
+
+# 7. SEPARATE ELEVATING NODE `gun_barrel` pivoted at (0.0, -0.18, 2.18)
+# Heavy short-barreled 240mm howitzer mortar pitched at +38 deg elevation
+_cradle_l = box(1.06, 1.98, 0.44, at=(0.0, 0.18, 0.0)) | bevel(sharp, 0.04, segs=1) | m_dark()
+_breech_l = box(0.72, 0.78, 0.72, at=(0.0, -0.96, 0.06)) | bevel(sharp, 0.05, segs=1) | m_dark()
+_tube_1 = cyl(0.36, 1.65, segs=24, axis=y, at=(0.0, 0.15, 0.06)) | m_steel()
+_tube_2 = cyl(0.295, 1.38, segs=24, axis=y, at=(0.0, 1.56, 0.06)) | m_steel()
+_collar_1 = torus(0.34, 0.042, segs=22, rings=8) | rot(90, 0, 0) | move(0.0, 0.94, 0.06) | m_dark()
+_muzzle = cyl(0.34, 0.34, segs=24, axis=y, at=(0.0, 2.32, 0.06)) | m_dark()
+_bore = cyl(0.165, 0.10, segs=20, axis=y, at=(0.0, 2.46, 0.06)) | m_dark()
+_rec_l = cyl(0.16, 1.85, segs=16, axis=y, at=(-0.38, 0.36, -0.28)) | m_dark()
+_rec_r = cyl(0.16, 1.85, segs=16, axis=y, at=( 0.38, 0.36, -0.28)) | m_dark()
+_rec_top = cyl(0.145, 1.55, segs=16, axis=y, at=(0.0, 0.38, 0.46)) | m_steel()
+
+gun_barrel = (
+    _cradle_l | add(_breech_l) | add(_tube_1) | add(_tube_2)
+    | add(_collar_1) | add(_muzzle) | add(_bore)
+    | add(_rec_l) | add(_rec_r) | add(_rec_top)
+    | rot(38, 0, 0)
+    | move(0.0, -0.18, 2.18)
+    | pivot((0.0, -0.18, 2.18))
+)
+
+assert grounded(pit_base, z=0.0), "240mm howitzer mortar pit base must rest at z=0.0"

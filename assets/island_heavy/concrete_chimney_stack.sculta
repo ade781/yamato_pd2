@@ -1,0 +1,104 @@
+# ==============================================================================
+# Reinforced Concrete Power-Plant Chimney Stack (concrete_chimney_stack)
+# ~4.8m x 4.8m x 18.4m tall | Z-up, +Y front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)      = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_conc_dk(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.05, roughness=0.88)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.68, roughness=0.46)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.78, roughness=0.44)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.72, 0.58, 0.28), metallic=0.82, roughness=0.34)
+def m_red(g)       = g | mat("hull_oxide_red",     color=(0.68, 0.17, 0.13), metallic=0.08, roughness=0.58)
+def m_white(g)     = g | mat("blast_bag_canvas",   color=(0.88, 0.87, 0.84), metallic=0.04, roughness=0.66)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+def _oct_prism(r, z0, z1) = extrude2d(
+    [(r * cos(pi * (2 * i + 1) / 8.0), r * sin(pi * (2 * i + 1) / 8.0)) for i in range(8)],
+    z0, z1
+)
+
+# 1. Stepped square/octagonal reinforced concrete base plinth (grounded z=0.0)
+_pad = box(4.8, 4.8, 0.42, at=(0.0, 0.0, 0.21)) | bevel(top_rim, 0.06, segs=1) | m_conc_dk()
+_step = box(3.9, 3.9, 0.55, at=(0.0, 0.0, 0.68)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_ped = _oct_prism(1.88, 0.90, 2.55) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_ped_cap = _oct_prism(1.98, 2.48, 2.74) | bevel(top_rim, 0.04, segs=1) | m_conc_dk()
+_flue_stub = box(1.55, 1.45, 1.65, at=(0.0, -1.75, 1.72)) | bevel(top_rim, 0.05, segs=1) | m_conc_dk()
+_flue_collar = box(1.70, 0.22, 1.78, at=(0.0, -2.42, 1.72)) | m_iron()
+_cleanout_frame = box(0.95, 0.18, 1.25, at=(0.0, 1.74, 1.52)) | m_iron()
+_cleanout_door = box(0.76, 0.12, 1.06, at=(0.0, 1.82, 1.52)) | m_steel()
+_corner_blocks = [
+    box(0.55, 0.55, 0.46, at=(sx * 2.05, sy * 2.05, 0.23)) | m_hazard()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+chimney_base = (
+    _pad | add(_step) | add(_ped) | add(_ped_cap)
+    | add(_flue_stub) | add(_flue_collar)
+    | add(_cleanout_frame) | add(_cleanout_door)
+    | add(_corner_blocks)
+)
+
+# 2. Main tapered reinforced concrete shaft (z=2.65..17.65)
+_shaft = cone(1.56, 0.90, 15.0, segs=24, z0=2.65) | m_conc()
+
+# Tension steel reinforcing bands along shaft
+def _r_at(z) = 1.56 - (1.56 - 0.90) * ((z - 2.65) / 15.0)
+_bands = [
+    torus(_r_at(z) + 0.03, 0.045, segs=24, rings=10) | move(0.0, 0.0, z) | m_iron()
+    for z in [4.5, 6.8, 9.1, 11.4]
+]
+chimney_shaft = _shaft | add(_bands)
+
+# 3. Red-white aviation warning bands on upper shaft (z=12.4..16.9)
+_band_w1 = cone(_r_at(12.40) + 0.025, _r_at(13.52) + 0.025, 1.12, segs=24, z0=12.40) | m_white()
+_band_r1 = cone(_r_at(13.52) + 0.028, _r_at(14.64) + 0.028, 1.12, segs=24, z0=13.52) | m_red()
+_band_w2 = cone(_r_at(14.64) + 0.025, _r_at(15.76) + 0.025, 1.12, segs=24, z0=14.64) | m_white()
+_band_r2 = cone(_r_at(15.76) + 0.028, _r_at(16.88) + 0.028, 1.12, segs=24, z0=15.76) | m_red()
+warning_bands = _band_w1 | add(_band_r1) | add(_band_w2) | add(_band_r2)
+
+# 4. Corbelled crown collar, cast-iron flue rim & lightning rods
+_corbel_1 = cone(1.00, 1.24, 0.42, segs=24, z0=17.05) | m_conc_dk()
+_corbel_2 = cyl(1.26, 0.36, segs=24, z0=17.44) | m_conc()
+_rim_cap  = cyl(1.16, 0.24, segs=24, z0=17.78) | m_iron()
+_flue_void = cyl(0.76, 0.14, segs=20, z0=17.90) | m_iron()
+_rods = [
+    cyl(0.025, 0.72, segs=8, z0=17.85, at=(1.08 * cos(i * pi / 2.0), 1.08 * sin(i * pi / 2.0), 0.0)) | m_brass()
+    for i in range(4)
+]
+_rod_tips = [
+    cone(0.048, 0.006, 0.16, segs=8, z0=18.55, at=(1.08 * cos(i * pi / 2.0), 1.08 * sin(i * pi / 2.0), 0.0)) | m_brass()
+    for i in range(4)
+]
+chimney_crown = _corbel_1 | add(_corbel_2) | add(_rim_cap) | add(_flue_void) | add(_rods) | add(_rod_tips)
+
+# 5. External steel maintenance ladder & upper safety cage (+Y side)
+_rail_l = tube([(-0.24, _r_at(2.75) + 0.24, 2.75), (-0.24, _r_at(17.10) + 0.24, 17.10)], r=0.032, segs=8) | m_iron()
+_rail_r = tube([( 0.24, _r_at(2.75) + 0.24, 2.75), ( 0.24, _r_at(17.10) + 0.24, 17.10)], r=0.032, segs=8) | m_iron()
+_rungs = [
+    tube([(-0.24, _r_at(z) + 0.24, z), (0.24, _r_at(z) + 0.24, z)], r=0.020, segs=8) | m_steel()
+    for z in [3.1, 3.6, 4.1, 4.6, 5.1, 5.6, 6.1, 6.6, 7.1, 7.6, 8.1, 8.6, 9.1, 9.6, 10.1, 10.6, 11.1, 11.6, 12.1, 12.6, 13.1, 13.6, 14.1, 14.6, 15.1, 15.6, 16.1, 16.6]
+]
+_standoffs = [
+    box(0.08, 0.30, 0.08, at=(sx * 0.24, _r_at(z) + 0.12, z)) | m_iron()
+    for sx in [-1, 1] for z in [3.2, 6.2, 9.2, 12.2, 15.2, 16.8]
+]
+_cage_hoops = [
+    torus(0.38, 0.022, segs=16, rings=8) | move(0.0, _r_at(z) + 0.56, z) | m_iron()
+    for z in [11.5, 13.2, 14.9, 16.6]
+]
+_cage_straps = [
+    tube([
+        (0.38 * cos(a), _r_at(11.5) + 0.56 + 0.38 * sin(a), 11.5),
+        (0.38 * cos(a), _r_at(16.6) + 0.56 + 0.38 * sin(a), 16.6),
+    ], r=0.018, segs=8) | m_iron()
+    for a in [pi * 0.25, pi * 0.5, pi * 0.75]
+]
+_service_ledge = torus(1.22, 0.06, segs=24, rings=10) | move(0.0, 0.0, 17.08) | m_steel()
+maintenance_ladder = (
+    _rail_l | add(_rail_r) | add(_rungs)
+    | add(_standoffs) | add(_cage_hoops) | add(_cage_straps) | add(_service_ledge)
+)
+
+assert grounded(chimney_base, z=0.0), "chimney base must rest cleanly at z=0.0"

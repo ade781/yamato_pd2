@@ -1,0 +1,91 @@
+# ==============================================================================
+# Shielded 140mm Naval Coastal Pedestal Gun (coastal_gun_140mm_shielded)
+# ~4.8m wide x 6.8m long x 3.2m tall | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes:
+#   - `gun_yaw`    pivoted at (0.0, 0.0, 1.88)
+#   - `gun_barrel` pivoted at (0.0, 0.14, 2.44)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.39, 0.40, 0.38), metallic=0.08, roughness=0.86)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.36), metallic=0.70, roughness=0.42)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.80, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.25), metallic=0.86, roughness=0.28)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.54, 0.50, 0.40), metallic=0.00, roughness=0.94)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.39, 0.29, 0.18), metallic=0.02, roughness=0.88)
+
+# 1. Bolted octagonal concrete coastal pedestal (grounded at z=0.0)
+_pad = cyl(2.65, 0.36, segs=8, z0=0.0) | bevel(top_rim, 0.05, segs=1) | m_conc()
+_plinth = cyl(1.62, 0.62, segs=8, z0=0.34) | bevel(top_rim, 0.05, segs=1) | m_curb()
+_flange = cyl(1.26, 0.18, segs=24, z0=0.94) | bevel(top_rim, 0.03, segs=1) | m_dark()
+_bolts = [
+    cyl(0.042, 0.11, segs=6, z0=1.08, at=(1.08 * cos(k * pi / 8.0), 1.08 * sin(k * pi / 8.0), 0.0)) | m_dark()
+    for k in range(16)
+]
+# Tapered steel naval deck pedestal cone with gusset ribs
+_cone = cone(0.92, 0.62, 0.78, segs=24, z0=1.10) | m_steel()
+_gussets = [
+    box(0.10, 0.42, 0.62)
+    | rot(0, 0, k * 45.0)
+    | move(0.78 * cos(k * pi / 4.0), 0.78 * sin(k * pi / 4.0), 1.38)
+    | m_dark()
+    for k in range(8)
+]
+_collar = cyl(0.72, 0.14, segs=24, z0=1.78) | bevel(top_rim, 0.02, segs=1) | m_brass()
+# Ready ammo box on rear left of concrete pad
+_ammo_box = box(0.78, 0.46, 0.44) | bevel(sharp, 0.025, segs=1) | rot(0, 0, 22) | move(-1.84, -1.16, 0.56) | m_wood()
+concrete_pedestal = (
+    _pad | add(_plinth) | add(_flange) | add(_bolts)
+    | add(_cone) | add(_gussets) | add(_collar) | add(_ammo_box)
+)
+
+# 2. SEPARATE ROTATING NODE `gun_yaw` pivoted at (0.0, 0.0, 1.88)
+_yoke_base = cyl(0.66, 0.14, segs=24, z0=1.88) | m_steel()
+_cheek_l = box(0.20, 1.24, 0.78, at=(-0.48, -0.05, 2.28)) | bevel(sharp, 0.025, segs=1) | m_steel()
+_cheek_r = box(0.20, 1.24, 0.78, at=( 0.48, -0.05, 2.28)) | bevel(sharp, 0.025, segs=1) | m_steel()
+_trunnion_l = cyl(0.12, 0.20, segs=14) | rot(0, 90, 0) | move(-0.56, 0.14, 2.44) | m_dark()
+_trunnion_r = cyl(0.12, 0.20, segs=14) | rot(0, 90, 0) | move( 0.56, 0.14, 2.44) | m_dark()
+# Open-backed sloped naval armored gun shield (IJN 140mm/50 Type 3 style)
+_sh_front_l = box(0.84, 0.10, 1.42) | bevel(sharp, 0.025, segs=1) | rot(-18, 0, 14) | move(-0.62, 0.90, 2.46) | m_steel()
+_sh_front_r = box(0.84, 0.10, 1.42) | bevel(sharp, 0.025, segs=1) | rot(-18, 0, -14) | move( 0.62, 0.90, 2.46) | m_steel()
+_sh_side_l = box(0.10, 1.48, 1.38) | bevel(sharp, 0.02, segs=1) | rot(0, 0, -8) | move(-1.08, 0.22, 2.42) | m_steel()
+_sh_side_r = box(0.10, 1.48, 1.38) | bevel(sharp, 0.02, segs=1) | rot(0, 0,  8) | move( 1.08, 0.22, 2.42) | m_steel()
+_sh_roof = box(2.14, 1.24, 0.10) | bevel(top_rim, 0.025, segs=1) | rot(6, 0, 0) | move(0.0, 0.34, 3.12) | m_steel()
+_blast_bag = sphere(0.28, segs=12, rings=8) | scale(1.0, 1.15, 0.92) | move(0.0, 0.96, 2.44) | m_canvas()
+_handwheel_l = torus(0.19, 0.024, segs=14, rings=8) | rot(0, 90, 0) | move(-0.74, -0.26, 2.22) | m_brass()
+_handwheel_r = torus(0.16, 0.022, segs=14, rings=8) | rot(0, 90, 0) | move( 0.74, -0.34, 2.18) | m_brass()
+_sight = box(0.18, 0.32, 0.22, at=(-0.72, 0.22, 2.74)) | bevel(sharp, 0.02, segs=1) | m_brass()
+
+gun_yaw = (
+    _yoke_base | add(_cheek_l) | add(_cheek_r)
+    | add(_trunnion_l) | add(_trunnion_r)
+    | add(_sh_front_l) | add(_sh_front_r) | add(_sh_side_l) | add(_sh_side_r) | add(_sh_roof)
+    | add(_blast_bag) | add(_handwheel_l) | add(_handwheel_r) | add(_sight)
+    | pivot((0.0, 0.0, 1.88))
+)
+
+# 3. SEPARATE ELEVATING NODE `gun_barrel` pivoted at (0.0, 0.14, 2.44)
+# Crisp 140mm/50 naval gun barrel pointing +Y
+_cradle = box(0.62, 1.38, 0.32, at=(0.0, 0.28, 2.40)) | bevel(sharp, 0.025, segs=1) | m_dark()
+_breech = box(0.42, 0.62, 0.44, at=(0.0, -0.68, 2.44)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_jacket = cyl(0.185, 1.85, segs=20, axis=y, at=(0.0, 0.56, 2.44)) | m_steel()
+_chase_1 = cyl(0.145, 1.92, segs=20, axis=y, at=(0.0, 2.38, 2.44)) | m_steel()
+_chase_2 = cyl(0.115, 1.82, segs=20, axis=y, at=(0.0, 4.18, 2.44)) | m_steel()
+_ring = torus(0.16, 0.024, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 1.50, 2.44) | m_dark()
+_muzzle = cyl(0.148, 0.28, segs=20, axis=y, at=(0.0, 5.12, 2.44)) | m_dark()
+_bore = cyl(0.072, 0.06, segs=16, axis=y, at=(0.0, 5.24, 2.44)) | m_dark()
+_rec_l = cyl(0.088, 1.48, segs=12, axis=y, at=(-0.18, 0.72, 2.20)) | m_dark()
+_rec_r = cyl(0.088, 1.48, segs=12, axis=y, at=( 0.18, 0.72, 2.20)) | m_dark()
+_recup_top = cyl(0.084, 1.24, segs=12, axis=y, at=(0.0, 0.68, 2.68)) | m_steel()
+
+gun_barrel = (
+    _cradle | add(_breech) | add(_jacket) | add(_chase_1) | add(_chase_2)
+    | add(_ring) | add(_muzzle) | add(_bore)
+    | add(_rec_l) | add(_rec_r) | add(_recup_top)
+    | pivot((0.0, 0.14, 2.44))
+)
+
+assert grounded(concrete_pedestal, z=0.0), "140mm shielded gun pedestal must rest at z=0.0"

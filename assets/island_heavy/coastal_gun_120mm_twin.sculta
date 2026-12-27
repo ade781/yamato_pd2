@@ -1,0 +1,95 @@
+# ==============================================================================
+# Twin 120mm Naval Coastal Gun Turret Emplacement (coastal_gun_120mm_twin)
+# ~8.4m dia x 3.6m tall | Z-up, +Y forward, grounded z=0.0
+# Separate animation nodes:
+#   - `turret_yaw` pivoted at (0.0, 0.0, 1.48)
+#   - `gun_barrel` pivoted at (0.0, 0.52, 2.34)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.38, 0.39, 0.37), metallic=0.08, roughness=0.86)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.36), metallic=0.70, roughness=0.42)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.80, roughness=0.38)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.59, 0.25), metallic=0.86, roughness=0.28)
+def m_canvas(g) = g | mat("blast_bag_canvas",   color=(0.54, 0.50, 0.40), metallic=0.00, roughness=0.94)
+
+# 1. Circular stepped concrete foundation pad (grounded at z=0.0)
+_base_pad = cyl(4.15, 0.34, segs=32, z0=0.0) | bevel(top_rim, 0.05, segs=1)
+_step_rear = box(2.2, 1.25, 0.22, at=(0.0, -4.05, 0.11)) | bevel(top_rim, 0.03, segs=1)
+emplacement_base = _base_pad | add(_step_rear) | m_conc()
+
+# 2. Low circular concrete blast parapet wall (rear entry gap at -Y)
+def _parapet_seg(r, ang, h) = (
+    box(0.82, 1.12, h)
+    | bevel(top_rim, 0.05, segs=1)
+    | rot(0, 0, ang)
+    | move(r * cos(ang * pi / 180.0), r * sin(ang * pi / 180.0), 0.32 + h * 0.5)
+)
+_wall = add([_parapet_seg(3.62, -48.0 + k * 15.2, 1.18) for k in range(19)]) | m_conc()
+_cap = add([_parapet_seg(3.62, -48.0 + k * 15.2, 0.18) | move(0.0, 0.0, 1.18) for k in range(19)]) | m_curb()
+# Ready-use steel ammo lockers tucked inside rear flanks
+_locker_l = box(0.85, 0.52, 0.92) | bevel(sharp, 0.025, segs=1) | rot(0, 0, 32) | move(-2.35, -1.78, 0.78) | m_steel()
+_locker_r = box(0.85, 0.52, 0.92) | bevel(sharp, 0.025, segs=1) | rot(0, 0, -32) | move( 2.35, -1.78, 0.78) | m_steel()
+parapet_assembly = _wall | add(_cap) | add(_locker_l) | add(_locker_r)
+
+# 3. Central concrete barbette & bolted steel bearing ring (z=0.32..1.48)
+_barbette = cyl(2.15, 0.86, segs=28, z0=0.32) | bevel(top_rim, 0.06, segs=1) | m_conc()
+_steel_ring = cyl(1.88, 0.30, segs=32, z0=1.18) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_bolts = [
+    cyl(0.038, 0.08, segs=8, z0=1.44, at=(1.76 * cos(k * pi / 10.0), 1.76 * sin(k * pi / 10.0), 0.0)) | m_dark()
+    for k in range(20)
+]
+barbette_pedestal = _barbette | add(_steel_ring) | add(_bolts)
+
+# 4. SEPARATE ROTATING NODE `turret_yaw` pivoted at (0.0, 0.0, 1.48)
+_turret_ring = cyl(1.82, 0.14, segs=32, z0=1.48) | m_dark()
+_house_core = box(2.86, 2.55, 1.42, at=(0.0, -0.36, 2.28)) | bevel(top_rim, 0.12, segs=2) | m_steel()
+# Sloped armored front glacis face with twin recessed vertical gun slots
+_front_slope = box(2.74, 0.88, 1.44) | bevel(sharp, 0.08, segs=1) | rot(24, 0, 0) | move(0.0, 1.02, 2.24) | m_steel()
+_cheek_l = box(0.28, 1.65, 1.24) | bevel(sharp, 0.05, segs=1) | rot(0, 0, -14) | move(-1.38, 0.38, 2.24) | m_steel()
+_cheek_r = box(0.28, 1.65, 1.24) | bevel(sharp, 0.05, segs=1) | rot(0, 0,  14) | move( 1.38, 0.38, 2.24) | m_steel()
+# Twin gun slot dark recesses
+_slot_l = box(0.46, 0.22, 0.96) | rot(24, 0, 0) | move(-0.52, 1.36, 2.28) | m_dark()
+_slot_r = box(0.46, 0.22, 0.96) | rot(24, 0, 0) | move( 0.52, 1.36, 2.28) | m_dark()
+# Rear bustle overhang & vent louver
+_bustle = box(2.48, 0.78, 1.05, at=(0.0, -1.86, 2.38)) | bevel(sharp, 0.08, segs=1) | m_steel()
+_vent = box(1.24, 0.12, 0.42, at=(0.0, -2.24, 2.38)) | m_dark()
+# Roof commander hatch, rangefinder ears, & dual periscope sight hoods
+_roof_cap = box(2.58, 2.25, 0.16, at=(0.0, -0.32, 3.04)) | bevel(top_rim, 0.05, segs=1) | m_curb()
+_hatch = cyl(0.36, 0.14, segs=16, z0=3.10, at=(0.0, -1.02, 0.0)) | bevel(top_rim, 0.025, segs=1) | m_dark()
+_sight_l = box(0.32, 0.44, 0.28, at=(-0.78, 0.18, 3.22)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_sight_r = box(0.32, 0.44, 0.28, at=( 0.78, 0.18, 3.22)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_rf_ear_l = box(0.48, 0.34, 0.30, at=(-1.58, -0.18, 2.66)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_rf_ear_r = box(0.48, 0.34, 0.30, at=( 1.58, -0.18, 2.66)) | bevel(sharp, 0.03, segs=1) | m_dark()
+_lens_l = cyl(0.08, 0.08, segs=12, axis=y, at=(-1.62, 0.01, 2.66)) | m_brass()
+_lens_r = cyl(0.08, 0.08, segs=12, axis=y, at=( 1.62, 0.01, 2.66)) | m_brass()
+# Canvas blast bags sealing the twin gun slots
+_bag_l = sphere(0.28, segs=12, rings=8) | scale(0.95, 1.25, 0.92) | move(-0.52, 1.38, 2.34) | m_canvas()
+_bag_r = sphere(0.28, segs=12, rings=8) | scale(0.95, 1.25, 0.92) | move( 0.52, 1.38, 2.34) | m_canvas()
+
+turret_yaw = (
+    _turret_ring | add(_house_core) | add(_front_slope)
+    | add(_cheek_l) | add(_cheek_r) | add(_slot_l) | add(_slot_r)
+    | add(_bustle) | add(_vent) | add(_roof_cap) | add(_hatch)
+    | add(_sight_l) | add(_sight_r) | add(_rf_ear_l) | add(_rf_ear_r)
+    | add(_lens_l) | add(_lens_r) | add(_bag_l) | add(_bag_r)
+    | pivot((0.0, 0.0, 1.48))
+)
+
+# 5. SEPARATE ELEVATING NODE `gun_barrel` (twin linked 120mm barrels) pivoted at (0.0, 0.52, 2.34)
+def _one_barrel(sx) = (
+    cyl(0.165, 1.65, segs=18, axis=y, at=(sx, 1.68, 2.34)) | m_steel()
+    | add(cyl(0.125, 2.05, segs=18, axis=y, at=(sx, 3.42, 2.34)) | m_steel())
+    | add(cyl(0.102, 1.62, segs=18, axis=y, at=(sx, 5.15, 2.34)) | m_steel())
+    | add(torus(0.14, 0.024, segs=18, rings=8) | rot(90, 0, 0) | move(sx, 2.48, 2.34) | m_dark())
+    | add(cyl(0.13, 0.24, segs=18, axis=y, at=(sx, 5.95, 2.34)) | m_dark())
+    | add(cyl(0.064, 0.06, segs=14, axis=y, at=(sx, 6.06, 2.34)) | m_dark())
+    | add(cyl(0.088, 1.55, segs=12, axis=y, at=(sx, 1.88, 2.10)) | m_dark())
+)
+_trunnion_bar = cyl(0.09, 1.44, segs=12) | rot(0, 90, 0) | move(0.0, 0.52, 2.34) | m_dark()
+gun_barrel = _trunnion_bar | add(_one_barrel(-0.52)) | add(_one_barrel(0.52)) | pivot((0.0, 0.52, 2.34))
+
+assert grounded(emplacement_base, z=0.0), "120mm twin emplacement base must rest at z=0.0"

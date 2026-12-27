@@ -1,0 +1,123 @@
+# ==============================================================================
+# Enclosed Island Electrical Power Substation Yard
+# ~10.0m x 8.4m x 4.4m tall | Z-up, +Y front, grounded z=0.0
+# Static prop: slab, fence, twin finned transformers, gantry, switchgear box
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)  = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_trim(g)  = g | mat("concrete_trim",      color=(0.42, 0.41, 0.38), metallic=0.04, roughness=0.88)
+def m_steel(g) = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_xfmr(g)  = g | mat("olive_drab",         color=(0.32, 0.36, 0.30), metallic=0.45, roughness=0.58)
+def m_dark(g)  = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.78, roughness=0.46)
+def m_insul(g) = g | mat("ceramic_insulator",  color=(0.86, 0.84, 0.80), metallic=0.06, roughness=0.26)
+def m_cu(g)    = g | mat("naval_brass",        color=(0.76, 0.56, 0.26), metallic=0.88, roughness=0.32)
+def m_red(g)   = g | mat("ind_red",            color=(0.90, 0.18, 0.12), metallic=0.10, roughness=0.30, emissive=(0.80, 0.12, 0.08))
+def m_grn(g)   = g | mat("ind_green",          color=(0.18, 0.78, 0.28), metallic=0.10, roughness=0.30, emissive=(0.12, 0.65, 0.20))
+
+# 1. Poured concrete yard slab, raised perimeter knee wall & transformer pads (grounded z=0.0)
+_slab = box(10.0, 8.4, 0.28, at=(0.0, 0.0, 0.14)) | bevel(top_rim, 0.05, segs=1)
+_wall_back = box(9.8, 0.26, 0.62, at=(0.0, -4.02, 0.55))
+_wall_left = box(0.26, 8.2, 0.62, at=(-4.82, 0.0, 0.55))
+_wall_right = box(0.26, 8.2, 0.62, at=(4.82, 0.0, 0.55))
+# Front knee wall split for gate opening (-1.4..+1.4)
+_wall_fl = box(3.45, 0.26, 0.62, at=(-3.12, 4.02, 0.55))
+_wall_fr = box(3.45, 0.26, 0.62, at=( 3.12, 4.02, 0.55))
+# Raised equipment pads
+_pad_l = box(2.85, 3.20, 0.24, at=(-2.15, -0.55, 0.36)) | bevel(top_rim, 0.04, segs=1)
+_pad_r = box(2.85, 3.20, 0.24, at=( 2.15, -0.55, 0.36)) | bevel(top_rim, 0.04, segs=1)
+_pad_sw = box(2.40, 1.35, 0.22, at=(-2.65, 2.55, 0.35)) | bevel(top_rim, 0.03, segs=1)
+
+yard_slab = (
+    _slab | add(_wall_back) | add(_wall_left) | add(_wall_right)
+    | add(_wall_fl) | add(_wall_fr)
+    | add(_pad_l) | add(_pad_r) | add(_pad_sw)
+    | m_conc()
+)
+
+# 2. Perimeter steel security fence + front gate frame
+_px = [-4.82, -2.41, 0.0, 2.41, 4.82]
+_py = [-4.02, -1.34, 1.34, 4.02]
+_posts = (
+    [cyl(0.055, 2.10, segs=8, z0=0.82, at=(x, -4.02, 0.0)) for x in _px]
+    + [cyl(0.055, 2.10, segs=8, z0=0.82, at=(-4.82, y, 0.0)) for y in _py[1:3]]
+    + [cyl(0.055, 2.10, segs=8, z0=0.82, at=( 4.82, y, 0.0)) for y in _py[1:3]]
+    + [cyl(0.055, 2.10, segs=8, z0=0.82, at=(x, 4.02, 0.0)) for x in [-4.82, -3.12, -1.42, 1.42, 3.12, 4.82]]
+)
+_rails_back = [tube([(-4.82, -4.02, z), (4.82, -4.02, z)], r=0.032, segs=6) for z in [1.45, 2.15, 2.86]]
+_rails_side = [tube([(sx * 4.82, -4.02, z), (sx * 4.82, 4.02, z)], r=0.032, segs=6) for sx in [-1, 1] for z in [1.45, 2.15, 2.86]]
+_rails_front = [
+    tube([(-4.82, 4.02, z), (-1.42, 4.02, z)], r=0.032, segs=6) for z in [1.45, 2.15, 2.86]
+] + [
+    tube([(1.42, 4.02, z), (4.82, 4.02, z)], r=0.032, segs=6) for z in [1.45, 2.15, 2.86]
+]
+# Closed double gate frame
+_gate_h = [tube([(-1.38, 4.02, z), (1.38, 4.02, z)], r=0.036, segs=6) for z in [0.42, 1.62, 2.82]]
+_gate_v = [tube([(x, 4.02, 0.42), (x, 4.02, 2.82)], r=0.036, segs=6) for x in [-1.38, -0.02, 0.02, 1.38]]
+_gate_x = [
+    tube([(-1.38, 4.02, 0.42), (-0.04, 4.02, 2.82)], r=0.024, segs=6),
+    tube([( 0.04, 4.02, 2.82), ( 1.38, 4.02, 0.42)], r=0.024, segs=6),
+]
+
+fence_perimeter = (
+    add(_posts) | add(_rails_back) | add(_rails_side) | add(_rails_front)
+    | add(_gate_h) | add(_gate_v) | add(_gate_x)
+    | m_steel()
+)
+
+# 3. Twin finned power transformers at x = -2.15 and x = +2.15
+def _xfmr_body(cx) = box(1.55, 2.15, 1.85, at=(cx, -0.55, 1.38)) | bevel(sharp, 0.05, segs=1) | add(box(1.66, 2.26, 0.14, at=(cx, -0.55, 2.34)) | bevel(top_rim, 0.03, segs=1))
+def _xfmr_fins(cx) = [box(0.32, 0.06, 1.48, at=(cx + sx * 0.90, -1.25 + i * 0.28, 1.34)) for sx in [-1, 1] for i in range(6)]
+def _xfmr_hdrs(cx) = [tube([(cx + sx * 0.90, -1.30, z), (cx + sx * 0.90, 0.20, z)], r=0.045, segs=8) for sx in [-1, 1] for z in [0.68, 2.02]]
+def _xfmr_drum(cx) = cyl(0.30, 1.65, segs=16, axis=y, at=(cx - 0.55, -0.55, 2.85)) | add([box(0.08, 0.12, 0.36, at=(cx - 0.55, -0.55 + sy * 0.55, 2.52)) for sy in [-1, 1]])
+def _xfmr_bstm(cx) = [cyl(0.075, 0.72, segs=12, z0=2.38, at=(cx + 0.30, -1.15 + i * 0.60, 0.0)) for i in range(3)]
+def _xfmr_bdsc(cx) = [cyl(0.145 - d * 0.015, 0.06, segs=12, z0=2.48 + d * 0.14, at=(cx + 0.30, -1.15 + i * 0.60, 0.0)) for i in range(3) for d in range(4)]
+def _xfmr_btip(cx) = [cyl(0.036, 0.16, segs=10, z0=3.08, at=(cx + 0.30, -1.15 + i * 0.60, 0.0)) for i in range(3)]
+def make_transformer(cx) = _xfmr_body(cx) | add(_xfmr_fins(cx)) | add(_xfmr_hdrs(cx)) | add(_xfmr_drum(cx)) | m_xfmr() | add(add(_xfmr_bstm(cx)) | add(_xfmr_bdsc(cx)) | m_insul()) | add(add(_xfmr_btip(cx)) | m_cu())
+
+transformers = make_transformer(-2.15) | add(make_transformer(2.15))
+
+# 4. Overhead steel gantry portal frame & busbars connecting twin transformers
+_g_legs = [
+    cyl(0.095, 4.10, segs=10, z0=0.26, at=(sx * 3.85, -0.55, 0.0)) for sx in [-1, 1]
+]
+_g_beam = box(8.10, 0.22, 0.24, at=(0.0, -0.55, 4.25)) | bevel(sharp, 0.03, segs=1)
+_bus_rods = [
+    tube([(-2.85, -1.15 + i * 0.60, 3.22), (2.85, -1.15 + i * 0.60, 3.22)], r=0.028, segs=8)
+    for i in range(3)
+]
+_drop_taps = [
+    tube([(cx + 0.30, -1.15 + i * 0.60, 3.22), (cx + 0.30, -1.15 + i * 0.60, 4.18)], r=0.022, segs=6)
+    for cx in [-2.15, 2.15] for i in range(3)
+]
+_hang_ins = [
+    cyl(0.085, 0.42, segs=10, z0=3.74, at=(cx + 0.30, -1.15 + i * 0.60, 0.0))
+    for cx in [-2.15, 2.15] for i in range(3)
+]
+
+gantry_busbars = (
+    add(_g_legs) | add(_g_beam) | m_steel()
+    | add(add(_bus_rods) | add(_drop_taps) | m_cu())
+    | add(add(_hang_ins) | m_insul())
+)
+
+# 5. Electrical switchgear control cabinet on front-left concrete pad
+_cab = box(1.90, 0.88, 1.95, at=(-2.65, 2.55, 1.42)) | bevel(sharp, 0.04, segs=1) | m_dark()
+_cab_hood = box(2.04, 1.04, 0.14, at=(-2.65, 2.55, 2.42)) | bevel(top_rim, 0.03, segs=1) | m_steel()
+_meter_l = box(0.42, 0.06, 0.36, at=(-3.05, 3.00, 1.78)) | m_steel()
+_meter_r = box(0.42, 0.06, 0.36, at=(-2.25, 3.00, 1.78)) | m_steel()
+_ind_r = sphere(0.048, segs=10, at=(-3.10, 3.01, 2.10)) | m_red()
+_ind_g = sphere(0.048, segs=10, at=(-2.88, 3.01, 2.10)) | m_grn()
+_conduits = [
+    tube([(-2.65 + dx, 2.12, 0.42), (-2.65 + dx, 1.20, 0.42)], r=0.055, segs=8) | m_steel()
+    for dx in [-0.45, 0.0, 0.45]
+]
+
+switchgear_box = (
+    _cab | add(_cab_hood) | add(_meter_l) | add(_meter_r)
+    | add(_ind_r) | add(_ind_g) | add(_conduits)
+)
+
+assert grounded(yard_slab, z=0.0), "substation yard slab must rest at z=0.0"
