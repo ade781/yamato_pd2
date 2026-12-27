@@ -797,3 +797,53 @@
 | Fase 17 | `assets/props/carrier_deck/deck_push_broom_rack.sculta` | `WT=ok NM=0 B=0` | 12 | - (statis) | Rak kayu penyimpan sapu dorong & pel dek, grounding `z=0.0` |
 | Fase 17 | `assets/props/carrier_deck/drip_pan_oil_sheet.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Baki besi rendah penampung tetesan oli pesawat, grounding `z=0.0` |
 | Fase 17 | `assets/props/carrier_deck/aircraft_canvas_engine_cover.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Penutup kanvas pelindung cowling mesin di rak, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_periscope_attack_mast.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Tiang periskop serang ramping berkepala lensa, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_periscope_search_mast.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Tiang periskop pengintai berjendela lebar, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_snorkel_intake_head.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Kepala pipa snorkel udara kapal selam ber-fairing, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_conning_hatch_round.sculta` | `WT=ok NM=0 B=0` | 4 | `hatch_lid` | Palka bulat menara kapal selam beroda kunci, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_escape_hatch_trunk.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Tabung palka evakuasi darurat vertikal, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_df_loop_mast.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Tiang antena loop DF kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_radar_mast_retract.sculta` | `WT=ok NM=0 B=0` | 6 | `radar_dish` | Tiang radar kapal selam lipat berkisi, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_deck_gun_140mm_stub.sculta` | `WT=ok NM=0 B=0` | 4 | `gun_yaw`, `gun_pitch` | Meriam dek 140mm kapal selam berlaras pendek, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_bridge_rail_section.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul pagar anjungan menara kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_bow_plane_guard.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Pelindung sirip selam haluan kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_fender_heavy.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Fender kayu & karet berat dinding pen selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_gangway_ramp.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Jembatan tangga akses kapal selam berpagar kuning, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_torpedo_rail.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Rel pemuat torpedo lantai dermaga bunker selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_air_manifold.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Panel manifold pipa udara tekanan tinggi bunker, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_shore_power_box.sculta` | `WT=ok NM=0 B=0` | 2 | `door_hinge` | Kotak panel listrik pengisi daya pantai bunker, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_lighting_hood.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Lampu bunker beton kapal selam bertudung baja, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_flood_marker.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Papan skala ketinggian air dinding bunker selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_drain_channel.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Saluran drainase beton lantai pen selam berjeruji, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_winch_capstan.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Kapstan listrik penarik kapal selam dermaga, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_pen_entry_bumper.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bantalan karet & baja mulut bunker kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_battery_cell_crate.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Peti kayu/baja sel baterai besar kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_battery_bank_rack.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rak susun 4 sel baterai besar & busbar tembaga, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/high_pressure_air_flask_6.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rak baja isi 6 tabung udara tekan tinggi, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/air_compressor_skid_heavy.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Mesin kompresor udara tekan tinggi di skid baja, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/battery_charging_switchboard.sculta` | `WT=ok NM=0 B=0` | 9 | `door_hinge` | Panel saklar pengisian baterai kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/distilled_water_carboy_rack.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Rak kayu isi 4 botol kaca carboy air suling, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/ventilation_blower_drum.sculta` | `WT=ok NM=0 B=0` | 5 | `propeller` | Kipas blower ventilasi lambung kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/hydraulic_accumulator_bank.sculta` | `WT=ok NM=0 B=0` | 7 | `yaw_pivot` | Bank 4 tabung akumulator hidrolik kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/diesel_exhaust_muffler.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Tabung peredam knalpot mesin diesel kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/fuel_transfer_pump_unit.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Unit pompa transfer bahan bakar solar kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_rescue_buoy_marker.sculta` | `WT=ok NM=0 B=0` | 8 | `hatch_lid` | Pelampung telepon penyelamatan kapal selam kuning, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_escape_bell_pod.sculta` | `WT=ok NM=0 B=0` | 8 | `hatch_lid` | Lonceng penyelamat bawah laut McCann/pod baja, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/decompression_chamber_sm.sculta` | `WT=ok NM=0 B=0` | 8 | `door_hinge` | Ruang dekompresi penyelam baja silinder horizontal, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/diving_bell_frame.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Lonceng selam berkaca bulat dalam rangka baja, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/diving_suit_rack_wood.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rak kayu 2 baju selam kanvas & helm tembaga, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/diving_air_pump_manual.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Pompa udara selam engkol manual roda kembar, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/diving_lead_weight_box.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Peti kayu berat isi balok timah penyelam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/rescue_rope_reel_sub.sculta` | `WT=ok NM=0 B=0` | 4 | `winch_drum` | Gulungan tali penyelamat baja dermaga selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sonar_hydrophone_dome.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Kubah sensor sonar hidrofon bawah lambung, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sonobuoy_canister_rack.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rak penyimpan 6 tabung sonobuoy kuning-abu, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_torpedo_skid_2tier.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rak baja 2 tingkat penyimpan torpedo kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_deck_ammo_locker.sculta` | `WT=ok NM=0 B=0` | 5 | `hatch_lid` | Peti baja kedap air amunisi meriam dek, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_bunk_folding_narrow.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Ranjang lipat sempit kru kapal selam 2 susun, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_chart_desk_compact.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Meja peta navigasi kompak kapal selam berlaci, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_wheel_diving_plane.sculta` | `WT=ok NM=0 B=0` | 6 | `yaw_pivot` | Konsol roda kemudi sirip selam ganda kuningan, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_depth_gauge_panel.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Panel dial pengukur kedalaman kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_valve_christmas_tree.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Manifold katup udara selam (Christmas tree), grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_mine_chute_tube.sculta` | `WT=ok NM=0 B=0` | 3 | `hatch_lid` | Tabung peluncur ranjau vertikal kapal selam, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/kaiten_craft_cradle.sculta` | `WT=ok NM=0 B=0` | 5 | `propeller`, `rudder` | Cradle penyangga wahana torpedo mini Kaiten, grounding `z=0.0` |
+| Fase 18 | `assets/props/sub_base/sub_marker_flag_buoy.sculta` | `WT=ok NM=0 B=0` | 4 | `flag_cloth` | Pelampung penanda selam berbendera merah-putih, grounding `z=0.0` |
