@@ -1,0 +1,107 @@
+# Classic 1940s Curved-Arm Naval Dockside Cast-Iron Lamp Post (~1.42m D x 0.64m W x 4.52m H)
+# Lamp arm arches toward +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_cast(g) = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.76, roughness=0.46)
+def m_enamel(g) = g | mat("enamel_shade_green", color=(0.14, 0.25, 0.21), metallic=0.22, roughness=0.28)
+def m_reflector(g) = g | mat("enamel_white_inner", color=(0.86, 0.85, 0.80), metallic=0.05, roughness=0.32)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.86, roughness=0.30)
+def m_bulb(g) = g | mat("lamp_bulb_glow", color=(1.0, 0.90, 0.62), metallic=0.0, roughness=0.18)
+
+# 1. Grounded stepped octagonal cast-iron plinth base (z=0.0..1.02)
+_foot_slab = cyl(0.32, 0.08, segs=8, z0=0.0) | rot(0, 0, 22.5) | bevel(top_rim, 0.014, segs=1)
+_foot_bolts = [
+    cyl(0.016, 0.032, segs=6, z0=0.072, at=(0.245 * cos(a), 0.245 * sin(a), 0.0))
+    for a in [0, 90, 180, 270]
+]
+_plinth_lower = revolve([(0.0, 0.075), (0.24, 0.075), (0.215, 0.355), (0.0, 0.355)], segs=8) | rot(0, 0, 22.5)
+_plinth_collar = cyl(0.232, 0.06, segs=8, z0=0.345) | rot(0, 0, 22.5) | bevel(sharp, 0.012, segs=1)
+_plinth_shaft = revolve([(0.0, 0.395), (0.185, 0.395), (0.145, 0.835), (0.0, 0.835)], segs=8) | rot(0, 0, 22.5)
+_plinth_cap = revolve([
+    (0.0, 0.82), (0.175, 0.82), (0.185, 0.855), (0.155, 0.895),
+    (0.130, 0.94), (0.140, 0.97), (0.108, 1.01), (0.0, 1.01)
+], segs=16)
+# Recessed electrical inspection hatch plate on -Y face
+_hatch_plate = box(0.14, 0.025, 0.26, at=(0.0, -0.170, 0.60)) | bevel(sharp, 0.006, segs=1)
+lamp_base = (
+    _foot_slab | add(_foot_bolts) | add(_plinth_lower) | add(_plinth_collar)
+    | add(_plinth_shaft) | add(_plinth_cap) | add(_hatch_plate)
+    | m_cast()
+)
+
+# 2. Tapered main column (z=1.00..3.52) with decorative capital rings
+_shaft_main = revolve([
+    (0.0, 0.99), (0.102, 0.99), (0.095, 1.85), (0.112, 1.88), (0.112, 1.94),
+    (0.088, 1.97), (0.072, 3.12), (0.096, 3.16), (0.096, 3.22),
+    (0.068, 3.26), (0.064, 3.52), (0.0, 3.52)
+], segs=18)
+# Curved gooseneck arm sweeping forward toward +Y
+_arm_curve = tube([
+    (0.0, 0.0, 3.44), (0.0, 0.03, 3.74), (0.0, 0.14, 4.06),
+    (0.0, 0.34, 4.30), (0.0, 0.58, 4.44), (0.0, 0.84, 4.42),
+    (0.0, 1.02, 4.30), (0.0, 1.08, 4.16)
+], r=0.036, segs=14)
+# Lower forged-iron scroll brace under the gooseneck arm
+_brace_tube = tube([
+    (0.0, 0.06, 3.20), (0.0, 0.24, 3.48), (0.0, 0.44, 3.84),
+    (0.0, 0.58, 4.14), (0.0, 0.66, 4.38)
+], r=0.017, segs=10)
+_scroll_ring = torus(R=0.095, r=0.014, segs=18, rings=10) | rot(0, 90, 0) | move(0.0, 0.24, 3.82)
+# Top finial spike above post capital
+_post_cap = cyl(0.076, 0.045, segs=16, z0=3.50) | add(sphere(0.046, segs=14, at=(0.0, 0.0, 3.565)))
+# Wire bulb cage ribs hanging beneath dome shade (around bulb at y=1.08, z=3.86)
+_cage_ribs = [
+    tube([
+        (0.115 * cos(a), 1.08 + 0.115 * sin(a), 3.98),
+        (0.125 * cos(a), 1.08 + 0.125 * sin(a), 3.84),
+        (0.072 * cos(a), 1.08 + 0.072 * sin(a), 3.72),
+        (0.0, 1.08, 3.69)
+    ], r=0.007, segs=8)
+    for a in [0, 90, 180, 270]
+]
+_cage_ring = torus(R=0.122, r=0.007, segs=18, rings=8) | move(0.0, 1.08, 3.84)
+lamp_frame = (
+    _shaft_main | add(_arm_curve) | add(_brace_tube) | add(_scroll_ring)
+    | add(_post_cap) | add(_cage_ribs) | add(_cage_ring)
+    | m_cast()
+)
+
+# 3. Brass accent collar rings, hatch latch, socket neck, and bottom cage finial
+_brass_mid = cyl(0.118, 0.042, segs=18, z0=1.89)
+_brass_top = cyl(0.102, 0.036, segs=18, z0=3.17)
+_hatch_latch = box(0.022, 0.018, 0.045, at=(0.0, -0.188, 0.60))
+_socket_neck = revolve([
+    (0.0, 4.18), (0.056, 4.18), (0.068, 4.11), (0.088, 4.06), (0.088, 4.00), (0.0, 4.00)
+], segs=16) | move(0.0, 1.08, 0.0)
+_cage_finial = sphere(0.018, segs=12, at=(0.0, 1.08, 3.685))
+lamp_brass = (
+    _brass_mid | add(_brass_top) | add(_hatch_latch)
+    | add(_socket_neck) | add(_cage_finial)
+    | m_brass()
+)
+
+# 4. Enameled industrial dome shade (dark green exterior)
+_dome_outer = revolve([
+    (0.0, 4.11), (0.105, 4.10), (0.195, 4.04), (0.285, 3.96),
+    (0.325, 3.91), (0.312, 3.90), (0.265, 3.95), (0.175, 4.02),
+    (0.088, 4.06), (0.0, 4.06)
+], segs=24) | move(0.0, 1.08, 0.0)
+lamp_shade = _dome_outer | m_enamel()
+
+# 5. White enameled inner reflector cone
+_reflector = revolve([
+    (0.0, 4.055), (0.086, 4.055), (0.172, 4.012), (0.262, 3.944),
+    (0.308, 3.900), (0.294, 3.896), (0.246, 3.938), (0.158, 4.002),
+    (0.072, 4.038), (0.0, 4.038)
+], segs=24) | move(0.0, 1.08, 0.0)
+lamp_reflector = _reflector | m_reflector()
+
+# 6. Frosted glowing bulb globe
+_bulb_glass = revolve([
+    (0.0, 4.01), (0.048, 4.01), (0.068, 3.94), (0.082, 3.86),
+    (0.066, 3.79), (0.032, 3.75), (0.0, 3.74)
+], segs=18) | move(0.0, 1.08, 0.0)
+lamp_bulb = _bulb_glass | m_bulb()
+
+assert grounded(lamp_base, z=0.0), "quay_lamp_post_vintage base must sit on z=0"

@@ -1,0 +1,78 @@
+# IJN Naval Restricted-Zone Coastal Warning Sign Post
+# ~1.22m W x 0.62m D x 2.48m H, facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber", color=(0.36, 0.25, 0.16), metallic=0.0, roughness=0.86)
+def m_timber_dark(g) = g | mat("wood_dark", color=(0.24, 0.16, 0.10), metallic=0.0, roughness=0.90)
+def m_steel(g) = g | mat("kure_naval_grey", color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.48)
+def m_sign_bg(g) = g | mat("sign_enamel_white", color=(0.86, 0.84, 0.78), metallic=0.05, roughness=0.46)
+def m_sign_red(g) = g | mat("warning_red", color=(0.72, 0.13, 0.11), metallic=0.06, roughness=0.44)
+def m_ink(g) = g | mat("stencil_black", color=(0.10, 0.10, 0.11), metallic=0.08, roughness=0.65)
+def m_roof_tin(g) = g | mat("roof_slate_steel", color=(0.26, 0.29, 0.31), metallic=0.68, roughness=0.58)
+
+# 1. Grounded concrete footing plinth & beveled collar
+_foot_base = box(0.56, 0.56, 0.16, at=(0.0, 0.0, 0.08)) | bevel(top_rim, 0.02, segs=1)
+_foot_cap = box(0.38, 0.38, 0.16, at=(0.0, 0.0, 0.22)) | bevel(top_rim, 0.03, segs=1)
+concrete_footing = _foot_base | add(_foot_cap) | m_concrete()
+
+# 2. Steel base anchor shoe & mounting bolts
+_shoe_plate = box(0.28, 0.28, 0.025, at=(0.0, 0.0, 0.305))
+_shoe_side_l = box(0.02, 0.16, 0.20, at=(-0.08, 0.0, 0.40))
+_shoe_side_r = box(0.02, 0.16, 0.20, at=(0.08, 0.0, 0.40))
+_bolts = [
+    cyl(0.016, 0.03, segs=8, z0=0.315, at=(sx * 0.10, sy * 0.10, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Sign rear clamping straps
+_strap_top = box(0.18, 0.06, 0.04, at=(0.0, -0.055, 1.92))
+_strap_bot = box(0.18, 0.06, 0.04, at=(0.0, -0.055, 1.48))
+steel_hardware = _shoe_plate | add(_shoe_side_l) | add(_shoe_side_r) | add(_bolts) | add(_strap_top) | add(_strap_bot) | m_steel()
+
+# 3. Main timber post, rear backing battens & diagonal knee braces (angled UP into sign battens)
+_post = box(0.14, 0.14, 2.02, at=(0.0, 0.0, 1.32)) | bevel(sharp, 0.01, segs=1)
+_kbrace_l = box(0.50, 0.06, 0.07) | rot(0, 44, 0) | move(-0.22, 0.0, 1.28)
+_kbrace_r = box(0.50, 0.06, 0.07) | rot(0, -44, 0) | move(0.22, 0.0, 1.28)
+_kbrace_back = box(0.07, 0.56, 0.07) | rot(58, 0, 0) | move(0.0, -0.15, 0.34)
+_batten_top = box(0.94, 0.045, 0.08, at=(0.0, 0.065, 1.92))
+_batten_bot = box(0.94, 0.045, 0.08, at=(0.0, 0.065, 1.48))
+timber_frame = _post | add(_kbrace_l) | add(_kbrace_r) | add(_kbrace_back) | add(_batten_top) | add(_batten_bot) | m_timber()
+
+# Rear brace concrete pad grounded at z=0.0
+rear_brace_pad = box(0.26, 0.26, 0.14, at=(0.0, -0.26, 0.07)) | bevel(top_rim, 0.02, segs=1) | m_concrete()
+
+# 4. Warning sign board facing +Y (white enamel panel + raised red border + dark naval markings)
+_panel_back = box(1.00, 0.036, 0.76, at=(0.0, 0.095, 1.70)) | bevel(sharp, 0.008, segs=1)
+sign_backing = _panel_back | m_timber_dark()
+
+_face_white = box(0.94, 0.022, 0.70, at=(0.0, 0.118, 1.70))
+sign_face = _face_white | m_sign_bg()
+
+# Raised red border frame around all 4 edges on +Y face
+_red_top = box(0.96, 0.018, 0.055, at=(0.0, 0.132, 2.025))
+_red_bot = box(0.96, 0.018, 0.055, at=(0.0, 0.132, 1.375))
+_red_l = box(0.055, 0.018, 0.68, at=(-0.452, 0.132, 1.70))
+_red_r = box(0.055, 0.018, 0.68, at=(0.452, 0.132, 1.70))
+# Top red warning header bar inside frame
+_red_hdr = box(0.76, 0.016, 0.095, at=(0.0, 0.133, 1.89))
+sign_red_border = _red_top | add(_red_bot) | add(_red_l) | add(_red_r) | add(_red_hdr) | m_sign_red()
+
+# Dark naval stencil lines & anchor-inspired warning motif (abstract crisp geometry)
+_st_line1 = box(0.68, 0.012, 0.042, at=(0.0, 0.134, 1.74))
+_st_line2 = box(0.56, 0.012, 0.036, at=(0.0, 0.134, 1.65))
+_st_line3 = box(0.62, 0.012, 0.032, at=(0.0, 0.134, 1.56))
+_st_emblem = cyl(0.042, 0.014, segs=16, axis=y, at=(0.0, 0.134, 1.465))
+_st_bar = box(0.28, 0.012, 0.022, at=(0.0, 0.134, 1.465))
+sign_markings = _st_line1 | add(_st_line2) | add(_st_line3) | add(_st_emblem) | add(_st_bar) | m_ink()
+
+# 5. Small pitched rain roof cap over post & signboard
+_roof_l = box(1.22, 0.34, 0.045) | rot(26, 0, 0) | move(0.0, -0.11, 2.34)
+_roof_r = box(1.22, 0.34, 0.045) | rot(-26, 0, 0) | move(0.0, 0.13, 2.34)
+_ridge = box(1.24, 0.08, 0.055, at=(0.0, 0.01, 2.415))
+_fascia_top = box(1.06, 0.08, 0.12, at=(0.0, 0.01, 2.27))
+roof_cap = _roof_l | add(_roof_r) | add(_ridge) | m_roof_tin()
+roof_trim = _fascia_top | m_timber_dark()
+
+assert grounded(concrete_footing, z=0.0), "concrete_footing must rest at z=0.0"
+assert grounded(rear_brace_pad, z=0.0), "rear_brace_pad must rest at z=0.0"

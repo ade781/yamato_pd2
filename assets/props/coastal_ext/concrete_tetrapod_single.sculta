@@ -1,0 +1,59 @@
+# Heavy Cast Concrete Coastal Breakwater Tetrapod (Single Unit)
+# ~2.45m span x 1.98m height, resting solidly on 3 legs grounded at z=0.0
+# Facing +Y (one base leg forward +Y), Z-up
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.54, 0.53, 0.50), metallic=0.02, roughness=0.92)
+def m_conc_damp(g) = g | mat("concrete_damp", color=(0.36, 0.37, 0.33), metallic=0.02, roughness=0.86)
+def m_conc_trim(g) = g | mat("concrete_seam", color=(0.45, 0.44, 0.41), metallic=0.02, roughness=0.94)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.20, 0.19, 0.18), metallic=0.72, roughness=0.62)
+
+# Regular tetrahedral geometry:
+# Top leg along +Z; 3 base legs 109.4712 deg from +Z (19.4712 deg below horizontal)
+# Leg length L=1.24, root radius r0=0.42, tip radius r1=0.24
+# Tip face drop below tip center = r1 * cos(19.4712 deg) = 0.24 * 0.942809 = 0.22627
+# Hub height above z=0.0 = L/3 + 0.22627 = 0.41333 + 0.22627 = 0.63960
+# Use 0.6396 for exact grounding of all 3 base leg rims at z=0.0
+
+def make_leg_main() = (
+    cone(0.42, 0.24, 1.24, segs=20, z0=0.0)
+    | add(cyl(0.24, 0.03, segs=20, z0=1.23) | bevel(top_rim, 0.025, segs=1))
+)
+
+def make_leg_band() = (
+    cyl(0.352, 0.045, segs=20, z0=0.50)
+)
+
+# 1. Central cast concrete core hub & 4 tapered legs
+# Flat-resting 3-leg tetrahedral base; shift down cleanly to z=0.0
+_hub = sphere(0.45, segs=20, rings=14, at=(0.0, 0.0, 0.638))
+_leg_top = make_leg_main() | move(0.0, 0.0, 0.638)
+_leg_b1 = make_leg_main() | rot(-109.4712, 0, 0) | move(0.0, 0.0, 0.638)
+_leg_b2 = make_leg_main() | rot(-109.4712, 0, 0) | rot(0, 0, 120) | move(0.0, 0.0, 0.638)
+_leg_b3 = make_leg_main() | rot(-109.4712, 0, 0) | rot(0, 0, 240) | move(0.0, 0.0, 0.638)
+
+tetrapod_body = _hub | add(_leg_top) | add(_leg_b1) | add(_leg_b2) | add(_leg_b3) | align(axis=z, mode=min, val=0.0) | m_concrete()
+
+# 2. Formwork mold seam collars around all 4 legs
+_band_top = make_leg_band() | move(0.0, 0.0, 0.638)
+_band_b1 = make_leg_band() | rot(-109.4712, 0, 0) | move(0.0, 0.0, 0.638)
+_band_b2 = make_leg_band() | rot(-109.4712, 0, 0) | rot(0, 0, 120) | move(0.0, 0.0, 0.638)
+_band_b3 = make_leg_band() | rot(-109.4712, 0, 0) | rot(0, 0, 240) | move(0.0, 0.0, 0.638)
+seam_collars = _band_top | add(_band_b1) | add(_band_b2) | add(_band_b3) | m_conc_trim()
+
+# 3. Damp tide-stained lower foot collars on the 3 grounded legs (seated at tip end)
+def make_foot_stain() = (
+    cone(0.305, 0.246, 0.30, segs=20, z0=0.88)
+)
+_stain_1 = make_foot_stain() | rot(-109.4712, 0, 0) | move(0.0, 0.0, 0.638)
+_stain_2 = make_foot_stain() | rot(-109.4712, 0, 0) | rot(0, 0, 120) | move(0.0, 0.0, 0.638)
+_stain_3 = make_foot_stain() | rot(-109.4712, 0, 0) | rot(0, 0, 240) | move(0.0, 0.0, 0.638)
+damp_feet = _stain_1 | add(_stain_2) | add(_stain_3) | m_conc_damp()
+
+# 4. Embedded forged iron lifting eye ring on top leg apex
+_eye_plate = cyl(0.09, 0.032, segs=16, z0=1.89)
+_eye_ring = torus(0.068, 0.018, segs=18, rings=10) | rot(90, 0, 0) | move(0.0, 0.0, 1.98)
+lifting_eye = _eye_plate | add(_eye_ring) | m_iron()
+
+assert grounded(tetrapod_body, z=0.0), "tetrapod_body must rest solidly at z=0.0"

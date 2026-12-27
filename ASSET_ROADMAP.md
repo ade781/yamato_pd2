@@ -118,7 +118,7 @@
 ---
 
 ## Fase 9 — Upgrade Ultra-Detail Aset Pulau & Pantai + Pelengkap *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/props/coastal_pack/` (upgrade lama) + `assets/props/coastal_ext/` (pelengkap baru)
 - **Catatan:** Baca `.sculta` lama terlebih dulu; **pertahankan nama node animasi** & grounding `z=0.0`.
 - **Aset (3 upgrade + 47 pelengkap):**
@@ -334,4 +334,5 @@
 | `2026-12-27T04:24Z` | Fase 6 | `40/40 OK` | 40 aset `island_vehicles/` via 8 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `1d935d8` |
 | `2026-12-27T04:51Z` | Upgrade 12× | `18×50 queued` | +10 fase baru (`Fase 15`–`24`), `10 subagent × 5 = 50 aset/fase`, cron `0,30 * * * *` mulai `12:00 WIB` | `e4865b0` |
 | `2026-12-27T05:17Z` | Fase 7 | `50/50 OK` | 50 aset `island_props/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `5d302be` |
-| `2026-12-27T05:47Z` | Fase 8 | `50/50 OK` | 50 aset `island_heavy/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-08` |
+| `2026-12-27T05:47Z` | Fase 8 | `50/50 OK` | 50 aset `island_heavy/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `837c5f8` |
+| `2026-12-27T06:14Z` | Fase 9 | `50/50 OK` | 3 *upgrade* `coastal_pack/` + 47 baru `coastal_ext/` via 10 subagent paralel (`WT=ok NM=0 B=0`, 2-pass visual + spot-check koordinator) | `phase-09` |

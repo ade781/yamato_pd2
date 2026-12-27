@@ -1,0 +1,49 @@
+# Staggered Stack of 8 Weathered Wooden Cargo Pallets (~1.30m x 1.10m x 1.16m)
+# Grounded at z=0.0, visible slat gaps & corner blocks, natural dockyard stagger
+
+wood_light = (0.48, 0.37, 0.25)
+wood_mid   = (0.41, 0.31, 0.21)
+wood_dark  = (0.34, 0.26, 0.18)
+iron_nail  = (0.16, 0.17, 0.19)
+
+# Standard pallet footprint: 1.24m (X) x 1.04m (Y) x 0.145m (Z)
+def make_pallet(ox, oy, oz, yaw_deg) = (add([box(1.24, 0.135, 0.022, at=(0.0, by, 0.011)) | bevel(sharp, 0.003, segs=1) for by in [-0.45, 0.0, 0.45]]) | add([box(0.135, 0.135, 0.078, at=(bx, by, 0.061)) | bevel(sharp, 0.003, segs=1) for bx in [-0.55, 0.0, 0.55] for by in [-0.45, 0.0, 0.45]]) | add([box(0.135, 1.04, 0.022, at=(bx, 0.0, 0.111)) | bevel(sharp, 0.003, segs=1) for bx in [-0.55, 0.0, 0.55]]) | add([box(1.24, 0.125, 0.023, at=(0.0, ty, 0.1335)) | bevel(sharp, 0.003, segs=1) for ty in [-0.455, -0.273, -0.091, 0.091, 0.273, 0.455]])) | rot(0, 0, yaw_deg) | move(ox, oy, oz)
+
+_h = 0.145
+
+# Group pallets across 3 weathered timber tones for realistic dockyard variety
+pallets_dark = (
+    make_pallet( 0.00,  0.00, 0 * _h,  0.0)
+    | add(make_pallet(-0.02,  0.015, 3 * _h,  2.2))
+    | add(make_pallet( 0.015, -0.02, 6 * _h, -1.8))
+    | mat("wood_timber_dark", color=wood_dark, metallic=0.02, roughness=0.90)
+)
+
+pallets_mid = (
+    make_pallet( 0.025, -0.015, 1 * _h, -2.5)
+    | add(make_pallet( 0.030,  0.020, 4 * _h,  1.5))
+    | add(make_pallet(-0.025,  0.010, 7 * _h,  3.2))
+    | mat("wood_timber", color=wood_mid, metallic=0.02, roughness=0.88)
+)
+
+pallets_light = (
+    make_pallet(-0.015,  0.025, 2 * _h,  3.0)
+    | add(make_pallet( 0.010, -0.010, 5 * _h, -2.8))
+    | mat("wood_timber_light", color=wood_light, metallic=0.02, roughness=0.86)
+)
+
+# Subtle iron nail heads / reinforcement corner straps on top pallet
+_straps = [
+    box(0.09, 0.022, 0.028, at=(sx * 0.56, sy * 0.48, 7 * _h + 0.136))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_nail_pts = [
+    (bx, ty) for bx in [-0.55, 0.0, 0.55] for ty in [-0.455, -0.091, 0.273, 0.455]
+]
+_nails = [
+    cyl(0.008, 0.006, segs=6, z0=7 * _h + 0.144, at=(nx, ny, 0.0))
+    for (nx, ny) in _nail_pts
+]
+pallet_hardware = (add(_straps) | add(_nails)) | rot(0, 0, 3.2) | move(-0.025, 0.010, 0.0) | mat("forged_anchor_iron", color=iron_nail, metallic=0.72, roughness=0.52)
+
+assert grounded(pallets_dark, z=0.0), "pallet stack must sit on z=0"

@@ -1,0 +1,108 @@
+# Dockside Weatherproof Fire Hose Cabinet (~0.92m W x 0.48m D x 1.56m H)
+# Facing +Y, grounded cleanly at z=0.0
+# Animation node: door_hinge (hinged cabinet door on left vertical edge)
+
+units("m")
+
+def m_red(g) = g | mat("fire_red", color=(0.56, 0.11, 0.09), metallic=0.22, roughness=0.52)
+def m_red_dark(g) = g | mat("fire_red_dark", color=(0.38, 0.07, 0.06), metallic=0.28, roughness=0.58)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.54)
+def m_brass(g) = g | mat("naval_brass", color=(0.74, 0.58, 0.24), metallic=0.88, roughness=0.30)
+def m_canvas(g) = g | mat("blast_bag_canvas", color=(0.68, 0.64, 0.54), metallic=0.02, roughness=0.88)
+def m_glass(g) = g | mat("bridge_glass_dark", color=(0.08, 0.12, 0.15), metallic=0.25, roughness=0.14)
+def m_wood(g) = g | mat("teak_deck_wood", color=(0.40, 0.30, 0.20), metallic=0.02, roughness=0.84)
+def m_white(g) = g | mat("placard_cream", color=(0.82, 0.80, 0.74), metallic=0.05, roughness=0.65)
+
+# 1. Raised steel legs, footplates, cross-bracing & drip shelf (grounded z=0.0)
+_foot_fl = box(0.11, 0.11, 0.024, at=(-0.38, 0.17, 0.012)) | bevel(top_rim, 0.008, segs=1)
+_foot_fr = box(0.11, 0.11, 0.024, at=(0.38, 0.17, 0.012)) | bevel(top_rim, 0.008, segs=1)
+_foot_rl = box(0.11, 0.11, 0.024, at=(-0.38, -0.17, 0.012)) | bevel(top_rim, 0.008, segs=1)
+_foot_rr = box(0.11, 0.11, 0.024, at=(0.38, -0.17, 0.012)) | bevel(top_rim, 0.008, segs=1)
+
+_leg_fl = box(0.052, 0.052, 0.56, at=(-0.38, 0.17, 0.30))
+_leg_fr = box(0.052, 0.052, 0.56, at=(0.38, 0.17, 0.30))
+_leg_rl = box(0.052, 0.052, 0.56, at=(-0.38, -0.17, 0.30))
+_leg_rr = box(0.052, 0.052, 0.56, at=(0.38, -0.17, 0.30))
+
+_brace_f = box(0.76, 0.036, 0.036, at=(0.0, 0.17, 0.22))
+_brace_b = box(0.76, 0.036, 0.036, at=(0.0, -0.17, 0.22))
+_brace_l = box(0.036, 0.34, 0.036, at=(-0.38, 0.0, 0.22))
+_brace_r = box(0.036, 0.34, 0.036, at=(0.38, 0.0, 0.22))
+_shelf = box(0.80, 0.38, 0.026, at=(0.0, 0.0, 0.235)) | bevel(sharp, 0.005, segs=1)
+
+cabinet_legs = _foot_fl | add(_foot_fr) | add(_foot_rl) | add(_foot_rr) | add(_leg_fl) | add(_leg_fr) | add(_leg_rl) | add(_leg_rr) | add(_brace_f) | add(_brace_b) | add(_brace_l) | add(_brace_r) | add(_shelf) | m_iron()
+
+# 2. Weatherproof red cabinet shell (open front +Y recessed slightly)
+_floor = box(0.88, 0.44, 0.045, at=(0.0, 0.0, 0.582)) | bevel(sharp, 0.006, segs=1)
+_back = box(0.88, 0.042, 0.88, at=(0.0, -0.199, 1.02))
+_side_l = box(0.044, 0.44, 0.88, at=(-0.418, 0.0, 1.02))
+_side_r = box(0.044, 0.44, 0.88, at=(0.418, 0.0, 1.02))
+_top_plate = box(0.88, 0.44, 0.042, at=(0.0, 0.0, 1.44))
+
+# Corner vertical steel trim pilasters
+_trim_fl = box(0.032, 0.032, 0.90, at=(-0.428, 0.212, 1.01))
+_trim_fr = box(0.032, 0.032, 0.90, at=(0.428, 0.212, 1.01))
+_trim_rl = box(0.032, 0.032, 0.90, at=(-0.428, -0.212, 1.01))
+_trim_rr = box(0.032, 0.032, 0.90, at=(0.428, -0.212, 1.01))
+
+# Side weather louver vents
+_louvers_l = [box(0.022, 0.16, 0.020, at=(-0.446, 0.0, lz)) for lz in [0.76, 0.81, 0.86, 0.91]]
+_louvers_r = [box(0.022, 0.16, 0.020, at=(0.446, 0.0, lz)) for lz in [0.76, 0.81, 0.86, 0.91]]
+
+cabinet_body = _floor | add(_back) | add(_side_l) | add(_side_r) | add(_top_plate) | add(_trim_fl) | add(_trim_fr) | add(_trim_rl) | add(_trim_rr) | add(_louvers_l) | add(_louvers_r) | m_red()
+
+# Sloped overhanging weather roof cap (slopes downward toward -Y)
+_roof_cap = box(0.96, 0.58, 0.052, at=(0.0, 0.0, 0.0)) | bevel(sharp, 0.008, segs=1) | rot(7, 0, 0) | move(0.0, 0.01, 1.482)
+_roof_fascia = box(0.96, 0.038, 0.072, at=(0.0, 0.272, 1.512)) | bevel(sharp, 0.006, segs=1)
+_roof_lip = box(0.96, 0.48, 0.038, at=(0.0, 0.0, 1.455))
+cabinet_roof = _roof_cap | add(_roof_fascia) | add(_roof_lip) | m_red_dark()
+
+# Timber internal mounting backboard
+interior_backboard = box(0.76, 0.024, 0.78, at=(0.0, -0.164, 1.01)) | m_wood()
+
+# 3. Coiled canvas fire hose mounted inside
+_coil_outer = torus(0.20, 0.042, rings=24) | rot(90, 0, 0) | move(-0.10, -0.06, 1.02)
+_coil_mid = torus(0.145, 0.038, rings=22) | rot(90, 0, 0) | move(-0.10, -0.06, 1.02)
+_coil_inner = torus(0.095, 0.032, rings=18) | rot(90, 0, 0) | move(-0.10, -0.06, 1.02)
+_hose_tail = cyl(0.030, 0.22) | move(0.10, -0.06, 0.84)
+hose_interior = _coil_outer | add(_coil_mid) | add(_coil_inner) | add(_hose_tail) | m_canvas()
+
+# 4. Brass hose rack hub, couplings, nozzle & exterior side nozzle bracket
+_rack_hub = cyl(0.055, 0.14) | rot(90, 0, 0) | move(-0.10, -0.09, 1.02)
+_coupling_1 = cyl(0.044, 0.055) | move(0.10, -0.06, 0.94)
+_nozzle_cone = cone(0.038, 0.018, 0.24) | move(0.24, -0.06, 1.04)
+_nozzle_base = cyl(0.044, 0.05) | move(0.24, -0.06, 0.90)
+_brk_hi = box(0.11, 0.06, 0.028, at=(0.24, -0.12, 1.08))
+_brk_lo = box(0.11, 0.06, 0.028, at=(0.24, -0.12, 0.88))
+
+# Exterior right-side brass hydrant wrench & spare nozzle bracket
+_ext_plate = box(0.022, 0.12, 0.28, at=(0.452, 0.0, 1.12))
+_ext_hook_hi = box(0.075, 0.08, 0.024, at=(0.482, 0.0, 1.18))
+_ext_hook_lo = box(0.075, 0.08, 0.024, at=(0.482, 0.0, 1.02))
+_ext_nozzle = cone(0.030, 0.014, 0.22) | move(0.495, 0.0, 1.11)
+
+brass_nozzle_bracket = _rack_hub | add(_coupling_1) | add(_nozzle_cone) | add(_nozzle_base) | add(_brk_hi) | add(_brk_lo) | add(_ext_plate) | add(_ext_hook_hi) | add(_ext_hook_lo) | add(_ext_nozzle) | m_brass()
+
+# 5. Placard fascia plate (cream enamel strip)
+hose_box_sign = box(0.44, 0.016, 0.048, at=(0.0, 0.288, 1.512)) | bevel(sharp, 0.004, segs=1) | m_white()
+
+# 6. Hinged front door (animation node: door_hinge, hinged on left edge)
+_d_top = box(0.79, 0.036, 0.09, at=(0.0, 0.204, 1.385))
+_d_bot = box(0.79, 0.036, 0.28, at=(0.0, 0.204, 0.745))
+_d_left = box(0.11, 0.036, 0.80, at=(-0.34, 0.204, 1.01))
+_d_right = box(0.11, 0.036, 0.80, at=(0.34, 0.204, 1.01))
+_d_mull_v = box(0.024, 0.038, 0.48, at=(0.0, 0.206, 1.10))
+_d_mull_h = box(0.60, 0.038, 0.024, at=(0.0, 0.206, 1.10))
+_d_panel = _d_top | add(_d_bot) | add(_d_left) | add(_d_right) | add(_d_mull_v) | add(_d_mull_h) | m_red()
+
+_d_glass = box(0.58, 0.012, 0.46, at=(0.0, 0.200, 1.10)) | m_glass()
+
+_h_top = cyl(0.018, 0.09) | move(-0.402, 0.218, 1.28)
+_h_bot = cyl(0.018, 0.09) | move(-0.402, 0.218, 0.76)
+_latch_base = box(0.048, 0.022, 0.11, at=(0.345, 0.226, 1.01))
+_latch_pull = box(0.022, 0.045, 0.075, at=(0.345, 0.248, 1.01))
+_d_hardware = _h_top | add(_h_bot) | add(_latch_base) | add(_latch_pull) | m_brass()
+
+door_hinge = _d_panel | add(_d_glass) | add(_d_hardware)
+
+assert grounded(cabinet_legs, z=0.0)

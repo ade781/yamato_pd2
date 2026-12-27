@@ -1,0 +1,95 @@
+# Conical Red Steel Channel Marker Buoy with Slatted Top Cage & Lantern Cap
+# Resting on timber/steel chock base grounded cleanly at z=0.0
+# Separate animated node: `bob_pivot` (main conical buoy body)
+
+units("m")
+
+def m_red(g)      = g | mat("hull_oxide_red",     color=(0.72, 0.14, 0.11), metallic=0.25, roughness=0.46)
+def m_white(g)    = g | mat("channel_band_white", color=(0.88, 0.87, 0.82), metallic=0.12, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.46)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.78, 0.60, 0.24), metallic=0.88, roughness=0.28)
+def m_glass(g)    = g | mat("lantern_lens_amber", color=(0.95, 0.68, 0.18), metallic=0.08, roughness=0.12)
+def m_timber(g)   = g | mat("wood_timber",        color=(0.35, 0.25, 0.16), metallic=0.0,  roughness=0.88)
+
+# 1. Grounded harbor storage chock base (z=0.0 -> 0.34m)
+_sleepers = [
+    box(1.92, 0.22, 0.14, at=(0.0, 0.0, 0.07)) | rot(0, 0, a)
+    for a in [0, 90]
+]
+_chock_blocks = [
+    box(0.28, 0.22, 0.26, at=(0.0, 0.72, 0.22)) | rot(0, 0, a)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+chock_base = add(_sleepers) | add(_chock_blocks) | m_timber()
+
+_chock_collar = pipe(0.86, 0.76, 0.09, segs=24) | move(0.0, 0.0, 0.13)
+chock_steel = _chock_collar | m_iron()
+
+# 2. Separate `bob_pivot` node: Conical red steel buoy body (z=0.18 -> 2.15m)
+_cone_prof = [
+    (0.00, 0.18),
+    (0.24, 0.18),
+    (0.46, 0.26),
+    (0.76, 0.42),
+    (0.86, 0.48),
+    (0.92, 0.50),
+    (0.92, 0.56),
+    (0.84, 0.59),
+    (0.79, 0.88),
+    (0.68, 1.18),
+    (0.55, 1.48),
+    (0.42, 1.78),
+    (0.32, 2.02),
+    (0.36, 2.05),
+    (0.36, 2.12),
+    (0.00, 2.12),
+]
+bob_pivot = revolve(_cone_prof, segs=32) | smooth(40) | m_red()
+
+# High-visibility white channel stripe band proud of mid-cone taper
+_stripe_prof = [
+    (0.660, 1.00), (0.768, 1.00), (0.648, 1.32), (0.560, 1.32), (0.660, 1.00)
+]
+bob_stripe = revolve(_stripe_prof, segs=32) | smooth(40) | m_white()
+
+# Rivet studs & side mooring pad-eyes on float skirt
+_skirt_rivets = [
+    cyl(0.016, 0.028, segs=8, axis=x, at=(0.915, 0.0, 0.53)) | rot(0, 0, i * 18)
+    for i in range(20)
+]
+_padeyes = [
+    box(0.14, 0.05, 0.14, at=(0.88, 0.0, 0.68)) | rot(0, 0, a)
+    for a in [0, 180]
+]
+buoy_trim = add(_skirt_rivets) | add(_padeyes) | m_iron()
+
+# 3. Slatted top daymark cage (z=2.10 -> 2.86m), rot BEFORE move!
+_cage_slats = [
+    box(0.036, 0.062, 0.66) | rot(0, -7.1, 0) | move(0.28, 0.0, 2.47) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_cage_hoop_b = torus(0.32, 0.026, segs=10, rings=28) | move(0.0, 0.0, 2.15)
+_cage_hoop_m = torus(0.28, 0.024, segs=10, rings=28) | move(0.0, 0.0, 2.48)
+_cage_hoop_t = torus(0.24, 0.026, segs=10, rings=28) | move(0.0, 0.0, 2.79)
+daymark_cage = (
+    add(_cage_slats)
+    | add(_cage_hoop_b) | add(_cage_hoop_m) | add(_cage_hoop_t)
+    | m_red()
+)
+
+# 4. Lantern pedestal, glass lens, guard bars & cap finial (z=2.79 -> 3.38m)
+_lantern_base = cyl(0.21, 0.11, segs=20, z0=2.79, at=(0.0, 0.0, 0.0))
+_guard_bars = [
+    cyl(0.012, 0.24, segs=8, z0=2.89, at=(0.17, 0.0, 0.0)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_cap_prof = [
+    (0.00, 3.10), (0.20, 3.10), (0.18, 3.18),
+    (0.11, 3.24), (0.04, 3.27), (0.018, 3.38), (0.00, 3.38)
+]
+_lantern_cap = revolve(_cap_prof, segs=20)
+lantern_metal = _lantern_base | add(_guard_bars) | add(_lantern_cap) | m_brass()
+
+lantern_lens = cyl(0.135, 0.21, segs=20, z0=2.90, at=(0.0, 0.0, 0.0)) | smooth(35) | m_glass()
+
+assert grounded(chock_base, z=0.0), "chock base must sit cleanly on z=0.0"

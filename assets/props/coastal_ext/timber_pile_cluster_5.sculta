@@ -1,0 +1,73 @@
+# Bound Stack of 5 Heavy Creosote Timber Dock Piling Logs (~4.7m W x 1.38m D x 0.80m H)
+# Broad side facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_creosote(g) = g | mat("creosote_timber", color=(0.18, 0.13, 0.09), metallic=0.02, roughness=0.90)
+def m_skid(g) = g | mat("wood_timber", color=(0.36, 0.26, 0.16), metallic=0.0, roughness=0.92)
+def m_endgrain(g) = g | mat("timber_endgrain", color=(0.48, 0.35, 0.22), metallic=0.0, roughness=0.94)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.76, roughness=0.54)
+
+# 1. Three grounded heavy hardwood sleeper skids + outer wheel-chock wedges (z=0.0..0.14)
+_skids = [
+    box(0.22, 1.38, 0.14, at=(sx, 0.0, 0.07)) | bevel(top_rim, 0.012, segs=1)
+    for sx in [-1.62, 0.0, 1.62]
+]
+# Chock wedges nailed outside bottom outer logs to prevent rolling
+_chocks = [
+    extrude2d([(0.0, 0.0), (0.13, 0.0), (0.0, 0.14)], -0.09, 0.09)
+    | rot(0, -90, 0) | rot(0, 0, 90 if sy > 0 else -90) | move(sx, sy * 0.535, 0.14)
+    for sx in [-1.62, 0.0, 1.62] for sy in [-1, 1]
+]
+timber_skids = _skids | add(_chocks) | m_skid()
+
+# 2. Five heavy creosote timber piling logs in stable 3-on-2 pyramid stack
+# Bottom row resting on z=0.14 skids (r=0.175 -> center z=0.315)
+_log_b1 = cyl(0.175, 4.62, segs=14, axis=x, at=(-0.03, -0.375, 0.315)) | bevel(sharp, 0.015, segs=1)
+_log_b2 = cyl(0.178, 4.48, segs=14, axis=x, at=(0.04, 0.00, 0.318)) | bevel(sharp, 0.015, segs=1)
+_log_b3 = cyl(0.172, 4.58, segs=14, axis=x, at=(-0.02, 0.375, 0.312)) | bevel(sharp, 0.015, segs=1)
+# Top row nestled in valleys (center z ~ 0.618)
+_log_t1 = cyl(0.168, 4.52, segs=14, axis=x, at=(0.06, -0.188, 0.612)) | bevel(sharp, 0.015, segs=1)
+_log_t2 = cyl(0.170, 4.42, segs=14, axis=x, at=(-0.05, 0.188, 0.614)) | bevel(sharp, 0.015, segs=1)
+piling_logs = _log_b1 | add(_log_b2) | add(_log_b3) | add(_log_t1) | add(_log_t2) | m_creosote()
+
+# 3. Lighter cut heartwood end-grain discs on both ends of each log
+_ends = [
+    cyl(r - 0.018, 0.022, segs=14, axis=x, at=(cx + sx * (L * 0.5 + 0.002), cy, cz))
+    for (r, L, cx, cy, cz) in [
+        (0.175, 4.62, -0.03, -0.375, 0.315),
+        (0.178, 4.48, 0.04, 0.00, 0.318),
+        (0.172, 4.58, -0.02, 0.375, 0.312),
+        (0.168, 4.52, 0.06, -0.188, 0.612),
+        (0.170, 4.42, -0.05, 0.188, 0.614)
+    ] for sx in [-1, 1]
+]
+log_endgrain = _ends | m_endgrain()
+
+# 4. Two forged-iron binding strap bands wrapping the 5-log pyramid + top tension bolts
+def make_band_strap(bx) = (
+    tube([
+        (bx, -0.37, 0.142), (bx, 0.37, 0.142),
+        (bx, 0.535, 0.235), (bx, 0.535, 0.385),
+        (bx, 0.355, 0.675), (bx, 0.205, 0.785),
+        (bx, -0.205, 0.785), (bx, -0.355, 0.675),
+        (bx, -0.535, 0.385), (bx, -0.535, 0.235),
+        (bx, -0.37, 0.142)
+    ], r=0.020, segs=10)
+    | add(box(0.058, 0.16, 0.048, at=(bx, 0.0, 0.790)) | bevel(sharp, 0.006, segs=1))
+    | add(cyl(0.015, 0.19, segs=8, axis=y, at=(bx, 0.0, 0.802)))
+)
+# Iron anti-split end-rings hammered onto the log ends
+_end_rings = [
+    torus(R=r - 0.032, r=0.010, segs=14, rings=8) | rot(0, 90, 0) | move(cx + sx * (L * 0.5 - 0.045), cy, cz)
+    for (r, L, cx, cy, cz) in [
+        (0.175, 4.62, -0.03, -0.375, 0.315),
+        (0.178, 4.48, 0.04, 0.00, 0.318),
+        (0.172, 4.58, -0.02, 0.375, 0.312),
+        (0.168, 4.52, 0.06, -0.188, 0.612),
+        (0.170, 4.42, -0.05, 0.188, 0.614)
+    ] for sx in [-1, 1]
+]
+iron_bands = make_band_strap(-1.12) | add(make_band_strap(1.12)) | add(_end_rings) | m_iron()
+
+assert grounded(timber_skids, z=0.0), "timber_pile_cluster_5 skids must sit on z=0"

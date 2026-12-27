@@ -1,0 +1,175 @@
+# Dockside Timber/Tin Electric Winch Shed (~2.8m W x 2.4m D x 2.45m H)
+# Grounded at z=0.0, wide cable drum opening facing +Y, exposed winch_drum node
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.54, 0.53, 0.50), metallic=0.04, roughness=0.88)
+def m_timber(g)   = g | mat("wood_timber", color=(0.40, 0.28, 0.17), metallic=0.02, roughness=0.82)
+def m_tin(g)      = g | mat("kure_naval_grey", color=(0.35, 0.38, 0.40), metallic=0.58, roughness=0.56)
+def m_rust_tin(g) = g | mat("hull_oxide_red", color=(0.44, 0.23, 0.15), metallic=0.35, roughness=0.76)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.46)
+def m_steel(g)    = g | mat("forecastle_steel", color=(0.48, 0.50, 0.52), metallic=0.82, roughness=0.38)
+def m_brass(g)    = g | mat("naval_brass", color=(0.74, 0.56, 0.24), metallic=0.85, roughness=0.30)
+def m_cable(g)    = g | mat("boot_topping_dark", color=(0.20, 0.21, 0.22), metallic=0.60, roughness=0.58)
+def m_motor(g)    = g | mat("olive_drab", color=(0.28, 0.33, 0.25), metallic=0.52, roughness=0.52)
+
+# 1. Grounded concrete foundation plinth (z=0.0 .. 0.14)
+_pad = box(2.86, 2.46, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.025, segs=1)
+_apron = box(1.86, 0.34, 0.08, at=(0.0, 1.30, 0.04)) | bevel(top_rim, 0.015, segs=1)
+_anchors = [
+    cyl(0.022, 0.04, segs=6, z0=0.13, at=(sx * 1.24, sy * 1.04, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+concrete_pad = _pad | add(_apron) | add(_anchors) | m_concrete()
+
+# 2. Timber structural frame (posts, sills, plates, rafters, side battens)
+_posts = [
+    box(0.14, 0.14, 2.02, at=(sx * 1.22, -1.02, 1.15)) for sx in [-1, 1]
+] + [
+    box(0.14, 0.14, 2.26, at=(sx * 1.22, 1.02, 1.27)) for sx in [-1, 1]
+] + [
+    box(0.12, 0.12, 2.26, at=(sx * 0.88, 1.02, 1.27)) for sx in [-1, 1]
+]
+_sills = [
+    box(2.58, 0.14, 0.12, at=(0.0, -1.02, 0.20)),
+    box(0.14, 2.18, 0.12, at=(-1.22, 0.0, 0.20)),
+    box(0.14, 2.18, 0.12, at=(1.22, 0.0, 0.20)),
+]
+_plates = [
+    box(2.60, 0.14, 0.12, at=(0.0, -1.02, 2.14)),
+    box(2.60, 0.14, 0.14, at=(0.0, 1.02, 2.38)),
+    # Front lintel above wide cable drum opening
+    box(1.90, 0.16, 0.16, at=(0.0, 1.02, 1.56)),
+]
+_rafters = [
+    box(0.09, 2.74, 0.11) | rot(6.7, 0.0, 0.0) | move(rx, 0.0, 2.34)
+    for rx in [-1.18, -0.59, 0.0, 0.59, 1.18]
+]
+# Timber cladding walls on sides and back
+_wall_l = box(0.06, 1.92, 1.96, at=(-1.22, 0.0, 1.18))
+_wall_r = box(0.06, 1.92, 1.96, at=(1.22, 0.0, 1.18))
+# Side upper triangular filler strips to close slope gap under rafters
+_gable_l = box(0.06, 2.04, 0.18) | rot(6.7, 0.0, 0.0) | move(-1.22, 0.0, 2.18)
+_gable_r = box(0.06, 2.04, 0.18) | rot(6.7, 0.0, 0.0) | move(1.22, 0.0, 2.18)
+_wall_b = box(2.34, 0.06, 1.92, at=(0.0, -1.02, 1.14))
+_front_l = box(0.26, 0.06, 2.12, at=(-1.05, 1.02, 1.24))
+_front_r = box(0.26, 0.06, 2.12, at=(1.05, 1.02, 1.24))
+_front_top = box(1.88, 0.06, 0.72, at=(0.0, 1.02, 1.98))
+# External vertical board battens
+_battens_l = [box(0.03, 0.05, 1.88, at=(-1.26, by, 1.14)) for by in [-0.72, -0.36, 0.0, 0.36, 0.72]]
+_battens_r = [box(0.03, 0.05, 1.88, at=(1.26, by, 1.14)) for by in [-0.72, -0.36, 0.0, 0.36, 0.72]]
+_battens_b = [box(0.05, 0.03, 1.86, at=(bx, -1.06, 1.12)) for bx in [-0.90, -0.45, 0.0, 0.45, 0.90]]
+# Diagonal knee braces framing front cable opening
+_knee_l = tube([(-0.88, 1.02, 1.22), (-0.56, 1.02, 1.54)], r=0.042, segs=6) | smooth(0)
+_knee_r = tube([(0.88, 1.02, 1.22), (0.56, 1.02, 1.54)], r=0.042, segs=6) | smooth(0)
+
+# Side timber maintenance door trim (left wall, closed)
+_door_panel = box(0.045, 0.68, 1.62, at=(-1.265, -0.18, 0.98)) | bevel(sharp, 0.008, segs=1)
+_door_z1 = box(0.03, 0.56, 0.07, at=(-1.292, -0.18, 1.56))
+_door_z2 = box(0.03, 0.56, 0.07, at=(-1.292, -0.18, 0.42))
+_door_zd = tube([(-1.292, -0.44, 0.46), (-1.292, 0.08, 1.52)], r=0.028, segs=6) | smooth(0)
+
+timber_shed = (
+    add(_posts) | add(_sills) | add(_plates) | add(_rafters)
+    | add(_wall_l) | add(_wall_r) | add(_gable_l) | add(_gable_r) | add(_wall_b)
+    | add(_front_l) | add(_front_r) | add(_front_top)
+    | add(_battens_l) | add(_battens_r) | add(_battens_b)
+    | add(_knee_l) | add(_knee_r)
+    | add(_door_panel) | add(_door_z1) | add(_door_z2) | add(_door_zd)
+    | m_timber()
+)
+
+# 3. Corrugated tin sloped roof with overhang & weathered trim
+_roof_base = box(3.04, 2.86, 0.055)
+_corrug = [
+    box(0.055, 2.86, 0.032, at=(cx, 0.0, 0.038))
+    for cx in [-1.42, -1.24, -1.06, -0.88, -0.70, -0.52, -0.34, -0.16, 0.02, 0.20, 0.38, 0.56, 0.74, 0.92, 1.10, 1.28, 1.44]
+]
+_roof_sheet = (_roof_base | add(_corrug)) | rot(6.7, 0.0, 0.0) | move(0.0, 0.0, 2.40)
+_front_hood = box(1.98, 0.44, 0.045) | rot(-14.0, 0.0, 0.0) | move(0.0, 1.24, 1.58)
+_hood_struts = [
+    tube([(sx * 0.86, 1.04, 1.38), (sx * 0.86, 1.40, 1.54)], r=0.02, segs=8)
+    for sx in [-1, 1]
+]
+tin_roof = _roof_sheet | add(_front_hood) | add(_hood_struts) | m_tin()
+
+# Rust trim flashing & rear vent louver box
+_eave_trim = box(3.06, 0.05, 0.09, at=(0.0, 1.43, 2.54))
+_back_vent = box(0.92, 0.08, 0.46, at=(0.0, -1.07, 1.64))
+_vent_slats = [
+    box(0.82, 0.06, 0.035) | rot(25.0, 0.0, 0.0) | move(0.0, -1.11, sz)
+    for sz in [1.49, 1.59, 1.69, 1.79]
+]
+rust_trim = _eave_trim | add(_back_vent) | add(_vent_slats) | m_rust_tin()
+
+# 4. Internal steel winch bedframe, cheek pedestals & fairlead roller
+_bed_l = box(0.14, 1.36, 0.14, at=(-0.62, 0.46, 0.21))
+_bed_r = box(0.14, 1.36, 0.14, at=(0.62, 0.46, 0.21))
+_bed_cross = [
+    box(1.38, 0.14, 0.12, at=(0.0, -0.14, 0.20)),
+    box(1.38, 0.14, 0.12, at=(0.0, 1.06, 0.20)),
+]
+# Cheek pedestals supporting drum axle at y=0.62, z=0.72
+_cheek_l = box(0.11, 0.56, 0.62, at=(-0.56, 0.62, 0.56)) | bevel(top_rim, 0.02, segs=1)
+_cheek_r = box(0.11, 0.56, 0.62, at=(0.56, 0.62, 0.56)) | bevel(top_rim, 0.02, segs=1)
+_bear_l = cyl(0.105, 0.14, segs=16, axis=x, at=(-0.56, 0.62, 0.72))
+_bear_r = cyl(0.105, 0.14, segs=16, axis=x, at=(0.56, 0.62, 0.72))
+# Heavy brake lever on right side & door hinge/handle on left side
+_brake_lever = tube([(0.72, 0.48, 0.34), (0.72, 0.78, 1.08)], r=0.022, segs=10)
+_brake_grip = cyl(0.030, 0.16, segs=10, axis=y, at=(0.72, 0.84, 1.12))
+_hinges = [
+    cyl(0.018, 0.09, segs=10, z0=hz, at=(-1.28, 0.15, 0.0))
+    for hz in [0.46, 1.44]
+]
+# Fairlead guide bar across front apron
+_fairlead_posts = [
+    cyl(0.042, 0.34, segs=12, z0=0.08, at=(sx * 0.66, 1.32, 0.0))
+    for sx in [-1, 1]
+]
+_fairlead_top = cyl(0.032, 1.42, segs=12, axis=x, at=(0.0, 1.32, 0.40))
+winch_frame = (
+    _bed_l | add(_bed_r) | add(_bed_cross)
+    | add(_cheek_l) | add(_cheek_r) | add(_bear_l) | add(_bear_r)
+    | add(_brake_lever) | add(_brake_grip) | add(_hinges)
+    | add(_fairlead_posts) | add(_fairlead_top)
+    | m_iron()
+)
+
+# 5. Electric drive motor, gearbox & side junction box
+_motor_body = cyl(0.24, 0.56, segs=20, axis=x, at=(-0.18, -0.22, 0.52))
+_motor_fins = [
+    cyl(0.265, 0.022, segs=20, axis=x, at=(-0.38 + i * 0.068, -0.22, 0.52))
+    for i in range(7)
+]
+_motor_cap = cyl(0.22, 0.08, segs=16, axis=x, at=(0.13, -0.22, 0.52))
+_gearbox = box(0.24, 0.72, 0.48, at=(0.48, 0.18, 0.52)) | bevel(sharp, 0.025, segs=1)
+_motor_mount = box(0.62, 0.36, 0.16, at=(-0.18, -0.22, 0.28))
+_elec_box = box(0.14, 0.36, 0.44, at=(1.32, 0.42, 1.24)) | bevel(sharp, 0.015, segs=1)
+_conduit = tube([(1.32, 0.42, 1.02), (1.32, 0.42, 0.38), (1.26, 0.42, 0.38)], r=0.022, segs=10)
+drive_unit = (
+    _motor_body | add(_motor_fins) | add(_motor_cap)
+    | add(_gearbox) | add(_motor_mount) | add(_elec_box) | add(_conduit)
+    | m_motor()
+)
+
+# Brass door handle & nameplate
+_door_knob = sphere(0.032, segs=12, at=(-1.31, -0.44, 0.96))
+_plate = box(0.32, 0.02, 0.12, at=(0.0, 1.06, 1.72))
+brass_trim = _door_knob | add(_plate) | m_brass()
+
+# 6. Animated node: exposed winch_drum (centered at x=0.0, y=0.62, z=0.72)
+_drum_core = cyl(0.22, 0.88, segs=24, axis=x, at=(0.0, 0.62, 0.72))
+_drum_axle = cyl(0.068, 1.38, segs=16, axis=x, at=(0.0, 0.62, 0.72))
+_flange_l = cyl(0.42, 0.045, segs=28, axis=x, at=(-0.44, 0.62, 0.72))
+_flange_r = cyl(0.42, 0.045, segs=28, axis=x, at=(0.44, 0.62, 0.72))
+_gear_rim = cyl(0.39, 0.065, segs=20, axis=x, at=(0.49, 0.62, 0.72))
+_cable_wraps = [
+    torus(0.275, 0.036, segs=24, rings=10) | rot(0.0, 90.0, 0.0) | move(-0.36 + i * 0.066, 0.62, 0.72)
+    for i in range(12)
+]
+winch_drum = (
+    _drum_core | add(_drum_axle) | add(_flange_l) | add(_flange_r) | add(_gear_rim)
+    | m_steel()
+) | add(add(_cable_wraps) | m_cable())
+
+assert grounded(concrete_pad, z=0.0, tol=0.01)

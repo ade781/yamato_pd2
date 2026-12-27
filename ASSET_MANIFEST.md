@@ -348,3 +348,53 @@
 | Fase 8 | `assets/island_heavy/tank_ditch_revetment_6m.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul dinding parit anti-tank beton 6 m, grounding `z=0.0` |
 | Fase 8 | `assets/island_heavy/reinforced_bridge_pier.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Pilar penyangga jembatan beton runcing, grounding `z=0.0` |
 | Fase 8 | `assets/island_heavy/heavy_searchlight_casemate.sculta` | `WT=ok NM=0 B=0` | 4 | `drum_yaw` | Casemate lampu sorot pantai 150 cm, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_pack/coastal_bunker.sculta` | `WT=ok NM=0 B=0` | 13 | `coastal_guns` | **UPGRADED** — bunker pantai + eyebrow hoods, karung pasir, tangga, 3 vent |
+| Fase 9 | `assets/props/coastal_pack/radar_tower_shore.sculta` | `WT=ok NM=0 B=0` | 8 | `radar_dish` | **UPGRADED** — menara radar kisi baja, kabin radio ber-louver, tangga |
+| Fase 9 | `assets/props/coastal_pack/harbor_crane_kure.sculta` | `WT=ok NM=0 B=0` | 10 | `jib_boom`, `cable_hook`, `hoist_cables` | **UPGRADED** — derek Kure + rel bogie, tangga kabin, puli & gusset |
+| Fase 9 | `assets/props/coastal_ext/harbor_bollard_row_4.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Deret 4 bollard tambat pelabuhan di curb beton, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/harbor_fender_timber.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tiang fender kayu dermaga + rantai & tali baja, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/harbor_ladder_iron.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tangga dinding dermaga besi 12 anak tangga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/cargo_net_sling_loaded.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Jaring sling kargo penuh peti & drum di palet, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/crate_cluster_naval_a.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tumpukan 6 peti kayu suplai angkatan laut, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/crate_cluster_naval_b.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tumpukan 5 peti kayu panjang + terpal olive, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/drum_cluster_fuel_12.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tumpukan 12 drum BBM 200 L di palet, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/drum_cluster_oil_6.sculta` | `WT=ok NM=0 B=0` | 13 | *(statis)* | Skid kayu 6 drum oli + pompa tangan, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/anchor_spare_shore_rack.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Rak baja jangkar cadangan battleship darat, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/buoy_mooring_spherical.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Pelampung tambat bola baja paku keling, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/buoy_channel_conical.sculta` | `WT=ok NM=0 B=0` | 8 | `bob_pivot` | Pelampung alur kerucut merah + sangkar lampu, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/buoy_bell_navigation.sculta` | `WT=ok NM=0 B=0` | 9 | *(statis)* | Pelampung lonceng navigasi hijau menara kisi, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/quay_rail_section_6m.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Modul pagar pipa dermaga 6 m + rantai, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/quay_lamp_post_vintage.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tiang lampu dermaga klasik 1940-an, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/quay_capstan_electric.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Capstan tambat listrik dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/timber_pile_cluster_5.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tumpukan 5 tiang pancang kayu kreosot, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/coal_pile_bunker_bin.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Bak bunker beton gundukan batu bara + sekop, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/coal_cart_tipper.sculta` | `WT=ok NM=0 B=0` | 9 | `wheel_fl/fr/rl/rr` | Lori tipper batu bara rel sempit 4 roda, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_bell_frame.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rangka A-frame lonceng peringatan kuningan, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_signal_semaphore.sculta` | `WT=ok NM=0 B=0` | 6 | `boom_pivot_l`, `boom_pivot_r` | Tiang sinyal semaphor lalu lintas pelabuhan, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/cargo_scale_platform.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Timbangan platform kargo industri dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/rope_coil_dock_giant.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Gulungan besar tali hawser manila di palet, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/chain_pile_heavy_anchor.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tumpukan gulungan rantai jangkar berat di mat kayu, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/wooden_pallet_stack_8.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tumpukan 8 palet kargo kayu, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/tarpaulin_cargo_pile_a.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tumpukan kargo bertenda olive + tali ikat, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/tarpaulin_cargo_pile_b.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Tumpukan kargo rendah bertenda khaki + peti, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/sand_bag_pallet_reserve.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Palet cadangan 4 lapis karung pasir, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/concrete_tetrapod_single.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tetrapod beton pemecah ombak tunggal, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/concrete_tetrapod_group.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Kelompok 3 tetrapod beton pemecah ombak, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/coastal_warning_sign_ijn.sculta` | `WT=ok NM=0 B=0` | 10 | *(statis)* | Papan peringatan zona terlarang IJN, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/harbor_notice_board.sculta` | `WT=ok NM=0 B=0` | 10 | *(statis)* | Papan pengumuman operasi pelabuhan beratap, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/life_ring_post_pier.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Tiang pelampung kapok & kotak tali dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_fire_hose_box.sculta` | `WT=ok NM=0 B=0` | 8 | `door_hinge` | Lemari selang pemadam kebakaran merah dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_bench_timber.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Bangku kayu panjang tunggu dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/fuel_hose_standpipe.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Pipa tegak BBM dermaga + selang hitam, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_gauge_clock_post.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Tiang jam/pengukur pasang surut 2 sisi kuningan, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_gangplank_wheeled.sculta` | `WT=ok NM=0 B=0` | 6 | `wheel_fl`, `wheel_fr` | Tangga gangplank naik kapal beroda, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_winch_house_small.sculta` | `WT=ok NM=0 B=0` | 8 | `winch_drum` | Rumah derek listrik kecil dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/quay_cleat_heavy_pair.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Sepasang cleat tambat berat di blok beton, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/harbor_buoy_rack_shore.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Rak baja darat 2 pelampung cadangan, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/timber_crate_tall_machinery.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Peti mesin kayu tinggi ber-X brace, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/cargo_hook_rack_shore.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Rak A-frame rantai, shackle & kait kargo, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/port_captain_kiosk.sculta` | `WT=ok NM=0 B=0` | 10 | `door_hinge` | Kios pos syahbandar berkaca, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/pier_lantern_bracket_pair.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Sepasang tiang lentera dermaga kuningan, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/shore_oil_separator_tank.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tangki pemisah oli-air dermaga + catwalk, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/dock_rain_drain_grate.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Jeruji drainase air hujan beton dermaga, grounding `z=0.0` |
+| Fase 9 | `assets/props/coastal_ext/quay_step_landing_module.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul tangga batu turun ke air dermaga, grounding `z=0.0` |

@@ -1,0 +1,130 @@
+# Standing Steel A-Frame Dock Rack for Hanging Chains, Spreader Hooks & Shackles
+# ~2.80m W x 1.24m D x 2.26m H, grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_steel(g)  = g | mat("kure_naval_grey", color=(0.32, 0.35, 0.38), metallic=0.70, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.42)
+def m_hook(g)   = g | mat("hook_hazard", color=(0.68, 0.48, 0.15), metallic=0.48, roughness=0.52)
+def m_timber(g) = g | mat("wood_timber", color=(0.42, 0.30, 0.18), metallic=0.02, roughness=0.84)
+
+# 1. Grounded steel base skids & bolted A-frame uprights (z=0.0)
+_skids = [
+    box(0.18, 1.24, 0.09, at=(sx * 1.22, 0.0, 0.045)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_legs = [
+    tube([(sx * 1.22, sy * 0.50, 0.08), (sx * 1.22, 0.0, 2.08)], r=0.048, segs=6) | smooth(0)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Lower & mid horizontal ties on A-frames
+_side_ties = [
+    box(0.08, 0.88, 0.075, at=(sx * 1.22, 0.0, 0.48))
+    for sx in [-1, 1]
+] + [
+    box(0.08, 0.52, 0.07, at=(sx * 1.22, 0.0, 1.22))
+    for sx in [-1, 1]
+]
+# Top heavy crossbar beam & lower longitudinal rail
+_top_beam = box(2.82, 0.16, 0.16, at=(0.0, 0.0, 2.10)) | bevel(sharp, 0.012, segs=1)
+_top_caps = [box(0.04, 0.20, 0.20, at=(sx * 1.41, 0.0, 2.10)) for sx in [-1, 1]]
+_low_rail = box(2.44, 0.09, 0.07, at=(0.0, 0.0, 0.48))
+_knees = [
+    tube([(sx * 1.22, 0.0, 1.66), (sx * 0.88, 0.0, 2.06)], r=0.036, segs=6) | smooth(0)
+    for sx in [-1, 1]
+]
+# Front peg bar mounted along +Y face of top beam
+_peg_bar = box(2.26, 0.04, 0.07, at=(0.0, 0.09, 2.08))
+_pegs = [
+    tube([(px, 0.10, 2.08), (px, 0.24, 2.11)], r=0.018, segs=10)
+    for px in [-0.82, -0.48, -0.16, 0.18, 0.52, 0.84]
+]
+# Anchor bolts on base skids
+_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.085, at=(sx * 1.22, sy * 0.54, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+rack_frame = (
+    add(_skids) | add(_legs) | add(_side_ties)
+    | add(_top_beam) | add(_top_caps) | add(_low_rail)
+    | add(_knees) | add(_peg_bar) | add(_pegs) | add(_bolts)
+    | m_steel()
+)
+
+# 2. Lower timber drip/gear tray shelf resting on lower rail
+_shelf_planks = [
+    box(2.28, 0.16, 0.045, at=(0.0, py, 0.535)) | bevel(sharp, 0.005, segs=1)
+    for py in [-0.18, 0.0, 0.18]
+]
+shelf_wood = add(_shelf_planks) | m_timber()
+
+# 3. Hanging forged iron chains, shackles & spare hardware on shelf
+# Helper for vertical alternating chain links anchored at top (cx, cy, z_top)
+def chain_drop(cx, cy, z_top, count) = [
+    torus(0.048, 0.014, segs=12, rings=6)
+    | rot(90.0, 0.0, (i % 2) * 90.0)
+    | move(cx, cy, z_top - i * 0.068)
+    for i in range(count)
+]
+
+# Chain drops on pegs x=-0.48 (10 links) and x=+0.18 (8 links)
+_chain_l = chain_drop(-0.48, 0.18, 2.04, 10)
+_chain_r = chain_drop(0.18, 0.18, 2.04, 8)
+# Master rings at top of chains
+_ring_l = torus(0.055, 0.016, segs=14, rings=8) | rot(90.0, 0.0, 0.0) | move(-0.48, 0.18, 2.08)
+_ring_r = torus(0.055, 0.016, segs=14, rings=8) | rot(90.0, 0.0, 0.0) | move(0.18, 0.18, 2.08)
+
+# Spreader bridle bar suspended from peg x=-0.16 (twin chain legs down to spreader beam)
+_bridle_ring = torus(0.055, 0.016, segs=14, rings=8) | rot(90.0, 0.0, 0.0) | move(-0.16, 0.18, 2.08)
+_bridle_l = tube([(-0.16, 0.18, 2.03), (-0.36, 0.18, 1.56)], r=0.014, segs=8)
+_bridle_r = tube([(-0.16, 0.18, 2.03), (0.04, 0.18, 1.56)], r=0.014, segs=8)
+_spreader_bar = box(0.52, 0.05, 0.055, at=(-0.16, 0.18, 1.54))
+
+# Hanging oversized forged D-shackles on right pegs (x=+0.52, x=+0.84)
+def shackle_hang(cx, cy, cz) = (
+    torus(0.075, 0.020, segs=16, rings=8) | rot(90.0, 0.0, 0.0) | move(cx, cy, cz)
+    | add(cyl(0.020, 0.19, segs=10, axis=x, at=(cx, cy, cz - 0.068)))
+)
+_shackle_1 = shackle_hang(0.52, 0.18, 2.02)
+_shackle_2 = shackle_hang(0.84, 0.18, 2.02)
+# Spare shackles resting flat on lower wooden shelf
+_shelf_shackles = [
+    torus(0.085, 0.022, segs=16, rings=8) | move(sx, 0.04, 0.58)
+    for sx in [-0.72, -0.44, 0.42, 0.72]
+]
+_shelf_pins = [
+    cyl(0.022, 0.24, segs=10, axis=y, at=(px, 0.02, 0.58))
+    for px in [-0.14, 0.0, 0.14]
+]
+
+chains_iron = (
+    add(_chain_l) | add(_chain_r)
+    | add(_ring_l) | add(_ring_r)
+    | add(_bridle_ring) | add(_bridle_l) | add(_bridle_r) | add(_spreader_bar)
+    | add(_shackle_1) | add(_shackle_2)
+    | add(_shelf_shackles) | add(_shelf_pins)
+    | m_iron()
+)
+
+# 4. Hazard-yellow heavy forged cargo spreader hooks on left peg (-0.96) and end of chain_r (+0.18)
+def make_hook(cx, cy, z_eye) = (
+    torus(0.052, 0.016, segs=14, rings=8) | rot(90.0, 0.0, 0.0) | move(cx, cy, z_eye)
+    | add(cyl(0.030, 0.08, segs=12, z0=z_eye - 0.11, at=(cx, cy, 0.0)))
+    | add(tube([
+        (cx,        cy, z_eye - 0.10),
+        (cx,        cy, z_eye - 0.18),
+        (cx - 0.07, cy, z_eye - 0.25),
+        (cx - 0.09, cy, z_eye - 0.34),
+        (cx - 0.02, cy, z_eye - 0.41),
+        (cx + 0.07, cy, z_eye - 0.38),
+        (cx + 0.10, cy, z_eye - 0.30),
+    ], r=0.024, segs=12))
+)
+hooks_hazard = (
+    make_hook(-0.82, 0.18, 2.04)
+    | add(make_hook(0.18, 0.18, 1.48))
+    | add(make_hook(-0.48, 0.18, 1.34))
+    | m_hook()
+)
+
+assert grounded(rack_frame, z=0.0, tol=0.01)

@@ -1,0 +1,130 @@
+# Port Captain Harbor Master Check-In Kiosk (~2.45m W x 2.25m D x 2.75m H)
+# Facing +Y (glazed counter window forward), hinged door on +X side, grounded at z=0.0
+
+units("m")
+
+def m_conc(g)      = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g)     = g | mat("kure_naval_grey", color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_steel_dk(g)  = g | mat("armor_belt_grey", color=(0.20, 0.23, 0.26), metallic=0.65, roughness=0.46)
+def m_roof(g)      = g | mat("forecastle_steel", color=(0.25, 0.27, 0.30), metallic=0.56, roughness=0.56)
+def m_wood(g)      = g | mat("teak_deck_wood", color=(0.44, 0.31, 0.19), metallic=0.02, roughness=0.78)
+def m_glass(g)     = g | mat("bridge_glass_dark", color=(0.08, 0.13, 0.17), metallic=0.18, roughness=0.12)
+def m_brass(g)     = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.84, roughness=0.32)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.76, roughness=0.50)
+def m_gold(g)      = g | mat("imperial_gold", color=(0.82, 0.67, 0.28), metallic=0.78, roughness=0.36)
+
+# 1. Grounded concrete foundation plinth & doorway threshold step
+_plinth = box(2.44, 2.24, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.02, segs=1)
+_step_door = box(0.32, 0.96, 0.075, at=(1.32, -0.10, 0.0375)) | bevel(top_rim, 0.012, segs=1)
+_step_front = box(1.90, 0.22, 0.075, at=(0.0, 1.18, 0.0375)) | bevel(top_rim, 0.012, segs=1)
+kiosk_plinth = _plinth | add(_step_door) | add(_step_front) | m_conc()
+
+# 2. Structural steel corner posts, lower wainscot walls, upper lintel beams & window mullions
+_posts = [
+    box(0.11, 0.11, 2.08, at=(sx * 1.06, sy * 0.96, 1.18))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Lower solid steel wainscot walls (z=0.14..1.04)
+_wall_front = box(2.02, 0.10, 0.90, at=(0.0, 0.96, 0.59))
+_wall_back  = box(2.02, 0.10, 0.90, at=(0.0, -0.96, 0.59))
+_wall_left  = box(0.10, 1.82, 0.90, at=(-1.06, 0.0, 0.59))
+# Right (+X) wall split around doorway opening (y in [-0.50, 0.30])
+_wall_r_f   = box(0.10, 0.62, 2.18, at=(1.06, 0.61, 1.23))
+_wall_r_b   = box(0.10, 0.42, 2.18, at=(1.06, -0.71, 1.23))
+_wall_r_top = box(0.10, 0.80, 0.22, at=(1.06, -0.10, 2.21))
+# Exterior vertical wainscot stiffener ribs
+_ribs_f = [box(0.035, 0.025, 0.80, at=(rx, 1.02, 0.58)) for rx in [-0.72, -0.36, 0.0, 0.36, 0.72]]
+_ribs_b = [box(0.035, 0.025, 0.80, at=(rx, -1.02, 0.58)) for rx in [-0.72, -0.36, 0.0, 0.36, 0.72]]
+_ribs_l = [box(0.025, 0.035, 0.80, at=(-1.12, ry, 0.58)) for ry in [-0.56, 0.0, 0.56]]
+# Base kick-plates
+_kick_f = box(2.14, 0.03, 0.12, at=(0.0, 1.015, 0.20))
+_kick_b = box(2.14, 0.03, 0.12, at=(0.0, -1.015, 0.20))
+_kick_l = box(0.03, 1.94, 0.12, at=(-1.115, 0.0, 0.20))
+# Upper lintel header ring (sloped to meet roof)
+_hdr_f = box(2.22, 0.11, 0.22, at=(0.0, 0.96, 2.34))
+_hdr_b = box(2.22, 0.11, 0.18, at=(0.0, -0.96, 2.18))
+_hdr_l = extrude2d([
+    (2.08, -0.98), (2.28, -0.98), (2.46, 0.98), (2.22, 0.98)
+], -1.115, -1.005) | rot(0, -90, 0)
+_hdr_r = extrude2d([
+    (2.08, -0.98), (2.28, -0.98), (2.46, 0.98), (2.22, 0.98)
+], 1.005, 1.115) | rot(0, -90, 0)
+# Window mullions
+_mul_f = [box(0.045, 0.075, 1.22, at=(mx, 0.96, 1.64)) for mx in [-0.36, 0.36]]
+_mul_f_h = box(2.02, 0.065, 0.04, at=(0.0, 0.96, 1.96))
+_mul_b = [box(0.045, 0.075, 1.08, at=(mx, -0.96, 1.58)) for mx in [-0.36, 0.36]]
+_mul_l = [box(0.075, 0.045, 1.16, at=(-1.06, my, 1.62)) for my in [-0.32, 0.32]]
+# Door jamb frame trim on +X
+_jamb_f = box(0.14, 0.05, 1.98, at=(1.08, 0.30, 1.13))
+_jamb_b = box(0.14, 0.05, 1.98, at=(1.08, -0.50, 1.13))
+_jamb_t = box(0.14, 0.85, 0.05, at=(1.08, -0.10, 2.11))
+kiosk_walls = (
+    _wall_front | add(_wall_back) | add(_wall_left)
+    | add(_wall_r_f) | add(_wall_r_b) | add(_wall_r_top)
+    | add(_posts) | add(_ribs_f) | add(_ribs_b) | add(_ribs_l)
+    | add(_kick_f) | add(_kick_b) | add(_kick_l)
+    | add(_hdr_f) | add(_hdr_b) | add(_hdr_l) | add(_hdr_r)
+    | add(_mul_f) | add(_mul_f_h) | add(_mul_b) | add(_mul_l)
+    | add(_jamb_f) | add(_jamb_b) | add(_jamb_t)
+    | m_steel()
+)
+
+# 3. Glazed recessed window panes (front +Y, back -Y, left -X) & interior dark core backing
+_glass_f = box(1.98, 0.032, 1.18, at=(0.0, 0.94, 1.63))
+_glass_b = box(1.98, 0.032, 1.06, at=(0.0, -0.94, 1.57))
+_glass_l = box(0.032, 1.78, 1.12, at=(-1.04, 0.0, 1.60))
+_interior_floor = box(1.98, 1.80, 0.04, at=(0.0, 0.0, 0.16))
+_interior_desk = box(1.88, 0.56, 0.05, at=(0.0, 0.62, 1.00))
+kiosk_glass = _glass_f | add(_glass_b) | add(_glass_l) | m_glass()
+kiosk_interior = _interior_floor | add(_interior_desk) | m_steel_dk()
+
+# 4. Exterior teak check-in counter shelf (+Y) & interior window sills
+_counter_ext = box(2.14, 0.34, 0.055, at=(0.0, 1.14, 1.045)) | bevel(top_rim, 0.008, segs=1)
+_sill_b = box(2.08, 0.18, 0.045, at=(0.0, -0.96, 1.045))
+_sill_l = box(0.18, 1.88, 0.045, at=(-1.06, 0.0, 1.045))
+_brackets = [
+    extrude2d([(0.0, 0.0), (0.24, 0.0), (0.24, 0.22)], -0.025, 0.025)
+    | rot(0, 0, 90) | move(bx, 1.01, 0.80)
+    for bx in [-0.72, 0.0, 0.72]
+]
+kiosk_counter = _counter_ext | add(_sill_b) | add(_sill_l) | m_wood()
+counter_brackets = _brackets[0] | add(_brackets[1:]) | m_iron()
+
+# 5. Sloped overhanging corrugated roof, fascia edge, rear rain gutter & vent cap
+_roof_slab = extrude2d([
+    (2.22, -1.32), (2.34, -1.32), (2.60, 1.40), (2.46, 1.40)
+], -1.44, 1.44) | rot(0, -90, 0)
+_roof_ribs = [
+    extrude2d([
+        (2.33, -1.30), (2.375, -1.30), (2.635, 1.38), (2.59, 1.38)
+    ], rx - 0.025, rx + 0.025) | rot(0, -90, 0)
+    for rx in [-1.20, -0.80, -0.40, 0.0, 0.40, 0.80, 1.20]
+]
+_fascia_f = box(2.90, 0.04, 0.14, at=(0.0, 1.41, 2.53))
+_gutter_b = box(2.90, 0.09, 0.08, at=(0.0, -1.35, 2.24))
+_vent_pipe = cyl(0.085, 0.24, segs=16, z0=2.36, at=(-0.55, -0.45, 0.0))
+_vent_cap = cone(0.16, 0.02, 0.075, segs=16, z0=2.59, at=(-0.55, -0.45, 0.0))
+kiosk_roof = _roof_slab | add(_roof_ribs) | add(_fascia_f) | add(_gutter_b) | add(_vent_pipe) | add(_vent_cap) | m_roof()
+
+# 6. Front harbor master signboard plaque & brass details
+_sign_board = box(1.36, 0.055, 0.22, at=(0.0, 1.425, 2.66)) | bevel(sharp, 0.008, segs=1)
+_sign_posts = [box(0.045, 0.045, 0.16, at=(sx, 1.38, 2.58)) for sx in [-0.46, 0.46]]
+_sign_trim = box(1.24, 0.015, 0.14, at=(0.0, 1.456, 2.66))
+_pass_bell = cyl(0.045, 0.032, segs=14, z0=1.072, at=(0.74, 1.15, 0.0))
+sign_frame = _sign_board | add(_sign_posts) | m_steel_dk()
+brass_trim = _sign_trim | add(_pass_bell) | m_gold()
+
+# 7. Separate hinged door animation node: door_hinge (pivoted cleanly along +X edge at y=-0.48)
+_door_leaf = box(0.055, 0.74, 1.90, at=(1.08, -0.10, 1.11)) | bevel(sharp, 0.006, segs=1)
+_door_panel_lo = box(0.018, 0.54, 0.66, at=(1.112, -0.10, 0.58))
+_door_panel_hi_frame = box(0.018, 0.56, 0.76, at=(1.110, -0.10, 1.50))
+_door_hinges = [cyl(0.016, 0.085, segs=12, z0=hz, at=(1.112, -0.47, 0.0)) for hz in [0.40, 1.10, 1.76]]
+_door_knob_shaft = cyl(0.014, 0.05, segs=10, axis=x, at=(1.12, 0.18, 1.04))
+_door_knob = sphere(0.028, segs=12, at=(1.155, 0.18, 1.04))
+door_hinge = (
+    _door_leaf | add(_door_panel_lo) | add(_door_panel_hi_frame)
+    | add(_door_hinges) | add(_door_knob_shaft) | add(_door_knob)
+    | m_steel()
+)
+
+assert grounded(kiosk_plinth, z=0.0), "kiosk plinth must sit cleanly at z=0.0"

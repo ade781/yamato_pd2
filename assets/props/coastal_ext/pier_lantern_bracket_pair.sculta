@@ -1,0 +1,98 @@
+# Pair of Bolted Steel Dockside Stanchion Lamp Brackets with Brass Hooded Pier Lanterns
+# Spaced 2.30m apart along X, lamp arms facing +Y, grounded at z=0.0
+
+units("m")
+
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.76, roughness=0.48)
+def m_steel(g) = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.46)
+def m_brass(g) = g | mat("naval_brass", color=(0.78, 0.58, 0.24), metallic=0.86, roughness=0.28)
+def m_glow(g)  = g | mat("lantern_glow", color=(0.98, 0.84, 0.44), metallic=0.0, roughness=0.22)
+
+def make_stanchion(xc) = (
+    # Heavy bolted square anchor baseplate (grounded at z=0.0)
+    box(0.38, 0.38, 0.036, at=(xc, 0.0, 0.018)) | bevel(top_rim, 0.006, segs=1)
+    # 4 corner anchor bolts
+    | add([cyl(0.018, 0.030, segs=6, z0=0.032, at=(xc + sx * 0.135, sy * 0.135, 0.0)) for sx in [-1, 1] for sy in [-1, 1]])
+    # 4 triangular base gusset fins
+    | add([
+        extrude2d([(0.0, 0.0), (0.12, 0.0), (0.0, 0.22)], -0.012, 0.012)
+        | rot(0, 0, ang) | move(xc, 0.0, 0.032)
+        for ang in [0, 90, 180, 270]
+    ])
+    # Tapered octagonal base plinth & tall cylindrical steel stanchion column
+    | add(cyl(0.088, 0.28, segs=12, z0=0.032, at=(xc, 0.0, 0.0)))
+    | add(cyl(0.068, 0.10, segs=16, z0=0.30, at=(xc, 0.0, 0.0)))
+    | add(revolve([
+        (0.0, 0.38), (0.058, 0.38), (0.052, 1.45), (0.060, 1.48),
+        (0.060, 1.54), (0.048, 1.57), (0.042, 2.52), (0.056, 2.55),
+        (0.056, 2.61), (0.036, 2.65), (0.0, 2.71)
+    ], segs=18) | move(xc, 0.0, 0.0))
+    # Decorative mid-column clamp collar
+    | add(cyl(0.062, 0.065, segs=16, z0=1.84, at=(xc, 0.0, 0.0)))
+    # Curved swan-neck bracket arm reaching +Y
+    | add(tube([
+        (xc, 0.0, 2.38),
+        (xc, 0.14, 2.50),
+        (xc, 0.34, 2.56),
+        (xc, 0.50, 2.50),
+        (xc, 0.58, 2.38),
+        (xc, 0.58, 2.26)
+    ], r=0.022, segs=12))
+    # Lower diagonal strut brace supporting arm
+    | add(tube([
+        (xc, 0.0, 1.87),
+        (xc, 0.22, 2.18),
+        (xc, 0.42, 2.52)
+    ], r=0.015, segs=10))
+    # Scroll loop ring tucked inside brace triangle
+    | add(torus(0.075, 0.011, segs=18, rings=10) | rot(0, 90, 0) | move(xc, 0.15, 2.31))
+)
+
+def make_lantern_brass(xc) = (
+    # Hanging stem & top suspension ring
+    cyl(0.018, 0.08, segs=12, z0=2.20, at=(xc, 0.58, 0.0))
+    | add(torus(0.032, 0.008, segs=14, rings=8) | rot(0, 90, 0) | move(xc, 0.58, 2.27))
+    # Wide flared brass lantern weather hood & finial cap
+    | add(revolve([
+        (0.0, 2.22), (0.048, 2.21), (0.068, 2.16), (0.145, 2.11),
+        (0.215, 2.04), (0.228, 2.01), (0.205, 1.99), (0.145, 2.02), (0.0, 2.02)
+    ], segs=22) | move(xc, 0.58, 0.0))
+    # Lower brass base cup & drip finial
+    | add(revolve([
+        (0.0, 1.66), (0.026, 1.69), (0.082, 1.72), (0.105, 1.76),
+        (0.095, 1.78), (0.0, 1.78)
+    ], segs=20) | move(xc, 0.58, 0.0))
+    # 4 vertical brass protective cage guard rods
+    | add([
+        tube([
+            (xc + 0.118 * cos(a), 0.58 + 0.118 * sin(a), 2.01),
+            (xc + 0.130 * cos(a), 0.58 + 0.130 * sin(a), 1.88),
+            (xc + 0.096 * cos(a), 0.58 + 0.096 * sin(a), 1.75)
+        ], r=0.008, segs=8)
+        for a in [45, 135, 225, 315]
+    ])
+    # Horizontal brass cage guard ring
+    | add(torus(0.128, 0.007, segs=20, rings=8) | move(xc, 0.58, 1.88))
+)
+
+def make_lantern_globe(xc) = (
+    # Glowing amber glass Fresnel-style diffuser globe
+    revolve([
+        (0.0, 1.77), (0.086, 1.78), (0.108, 1.84), (0.112, 1.91),
+        (0.098, 1.98), (0.072, 2.03), (0.0, 2.03)
+    ], segs=20) | move(xc, 0.58, 0.0)
+)
+
+# Grounded bolted steel stanchions (pair)
+stanchion_pair = make_stanchion(-1.15) | add(make_stanchion(1.15)) | m_iron()
+
+# Junction conduit boxes near base of each column
+_jbox_l = box(0.14, 0.11, 0.22, at=(-1.15, -0.09, 0.72)) | bevel(sharp, 0.008, segs=1)
+_jbox_r = box(0.14, 0.11, 0.22, at=(1.15, -0.09, 0.72)) | bevel(sharp, 0.008, segs=1)
+junction_boxes = _jbox_l | add(_jbox_r) | m_steel()
+
+# Brass hooded pier lanterns & glowing glass globes
+lantern_brass = make_lantern_brass(-1.15) | add(make_lantern_brass(1.15)) | m_brass()
+lantern_glass = make_lantern_globe(-1.15) | add(make_lantern_globe(1.15)) | m_glow()
+
+assert grounded(stanchion_pair, z=0.0), "stanchion lamp pair must sit cleanly at z=0.0"

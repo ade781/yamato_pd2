@@ -1,0 +1,109 @@
+# Wide Low Khaki-Tarp Covered Naval Cargo Pallet Heap (~2.60m x 1.75m x 1.18m)
+# Grounded at z=0.0, rope ties & distinct peeking corner crate
+
+wood_col    = (0.44, 0.34, 0.23)
+wood_batten = (0.37, 0.28, 0.19)
+khaki_col   = (0.50, 0.46, 0.34)
+khaki_dark  = (0.43, 0.39, 0.28)
+rope_col    = (0.62, 0.52, 0.36)
+brass_col   = (0.76, 0.57, 0.24)
+iron_col    = (0.16, 0.17, 0.19)
+
+# Wide wooden cargo pallet base grounded at z=0.0 (2.56m x 1.70m x 0.12m)
+_skids = [
+    box(2.56, 0.13, 0.075, at=(0.0, sy, 0.0375)) | bevel(sharp, 0.005, segs=1)
+    for sy in [-0.74, -0.25, 0.25, 0.74]
+]
+_deck = [
+    box(2.56, 0.18, 0.045, at=(0.0, dy, 0.0975)) | bevel(sharp, 0.004, segs=1)
+    for dy in [-0.74, -0.50, -0.25, 0.0, 0.25, 0.50, 0.74]
+]
+pallet_base = (add(_skids) | add(_deck)) | mat("wood_timber", color=wood_col, metallic=0.02, roughness=0.88)
+
+# Distinct peeking corner wooden crate on the +X, +Y side (sticking out beneath the khaki tarp)
+_peek_body = box(0.76, 0.62, 0.52, at=(0.88, 0.46, 0.38)) | bevel(sharp, 0.007, segs=1)
+_peek_edge_b = box(0.60, 0.58, 0.42, at=(-0.92, -0.34, 0.33)) | bevel(sharp, 0.007, segs=1)
+peeking_crates = (_peek_body | add(_peek_edge_b)) | mat("wood_timber_crate", color=wood_col, metallic=0.02, roughness=0.86)
+
+# Crate framing battens & iron corner brackets on the peeking +X, +Y crate
+_peek_battens = [
+    box(0.78, 0.06, 0.06, at=(0.88, 0.75, 0.16)),
+    box(0.78, 0.06, 0.06, at=(0.88, 0.75, 0.60)),
+    box(0.06, 0.06, 0.50, at=(1.23, 0.75, 0.38)),
+    box(0.06, 0.06, 0.50, at=(0.53, 0.75, 0.38)),
+    box(0.06, 0.64, 0.06, at=(1.23, 0.46, 0.16)),
+    box(0.06, 0.64, 0.06, at=(1.23, 0.46, 0.60)),
+]
+crate_battens = add(_peek_battens) | mat("wood_batten", color=wood_batten, metallic=0.02, roughness=0.90)
+
+_brackets = [
+    box(0.075, 0.075, 0.075, at=(1.24, 0.75, 0.60)),
+    box(0.075, 0.075, 0.075, at=(1.24, 0.75, 0.16)),
+]
+_cleat_pts = [(-1.10, -0.78), (-0.40, -0.78), (0.35, -0.78), (1.05, -0.78),
+              (-1.10,  0.78), (-0.40,  0.78), (0.35,  0.78), (1.05,  0.78)]
+_cleats = [box(0.06, 0.045, 0.045, at=(cx, cy, 0.11)) for (cx, cy) in _cleat_pts]
+iron_hardware = (add(_brackets) | add(_cleats)) | mat("forged_anchor_iron", color=iron_col, metallic=0.72, roughness=0.50)
+
+# Wide low khaki canvas tarpaulin draped unevenly over cargo heap
+# Pulled slightly back at (+X, +Y) so the peeking corner crate is clearly visible
+_tarp_base_l = box(1.68, 1.56, 0.72, at=(-0.38, -0.02, 0.56)) | bevel(all, 0.08, segs=2)
+_tarp_base_r = box(1.06, 1.12, 0.62, at=( 0.66, -0.22, 0.52)) | bevel(all, 0.07, segs=2)
+# Upper cargo mound bump on the left/center
+_tarp_bump = box(1.32, 1.24, 0.36, at=(-0.34, 0.02, 0.98)) | bevel(all, 0.09, segs=2)
+# Draped corner fold hanging softly over edge of the peeking crate
+_drape_flap = box(0.62, 0.42, 0.18, at=(0.76, 0.22, 0.68)) | rot(10, 6, -12) | bevel(all, 0.05, segs=2)
+# Softly beveled flush canvas crease ribs tucked cleanly below the tier shoulders
+_folds = [
+    box(0.11, 0.055, 0.48, at=(fx, -0.785, 0.50)) | bevel(all, 0.024, segs=1)
+    for fx in [-0.90, -0.26, 0.38, 0.88]
+] + [
+    box(0.11, 0.055, 0.48, at=(fx,  0.745, 0.50)) | bevel(all, 0.024, segs=1)
+    for fx in [-0.90, -0.26]
+]
+tarp_body = (_tarp_base_l | add(_tarp_base_r) | add(_tarp_bump) | add(_drape_flap) | add(_folds)) | mat("khaki_canvas", color=khaki_col, metallic=0.0, roughness=0.92)
+
+# Darker folded hem edge around skirt bottom
+_hem_f = box(2.28, 0.045, 0.075, at=(-0.06, -0.79, 0.24)) | bevel(all, 0.015, segs=1)
+_hem_b = box(1.68, 0.045, 0.075, at=(-0.38,  0.76, 0.24)) | bevel(all, 0.015, segs=1)
+_hem_l = box(0.045, 1.54, 0.075, at=(-1.20, -0.02, 0.24)) | bevel(all, 0.015, segs=1)
+tarp_hem = (_hem_f | add(_hem_b) | add(_hem_l)) | mat("khaki_canvas_dark", color=khaki_dark, metallic=0.0, roughness=0.94)
+
+# Brass grommets along the front and back hem
+_grommets = [
+    torus(0.022, 0.007, segs=10, rings=8) | rot(90, 0, 0) | move(gx, gy, 0.24)
+    for (gx, gy) in [(-1.05, -0.81), (-0.40, -0.81), (0.35, -0.81), (0.98, -0.81),
+                     (-1.05,  0.78), (-0.40,  0.78), (0.18,  0.78)]
+]
+grommets = add(_grommets) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.34)
+
+# Perimeter & crisscross manila rope lashings hugging the stepped tarp contour
+_belt = tube([
+    (-1.23, -0.80, 0.50), ( 1.20, -0.80, 0.50),
+    ( 1.20,  0.34, 0.50), ( 0.48,  0.34, 0.50),
+    ( 0.48,  0.78, 0.50), (-1.23,  0.78, 0.50),
+    (-1.23, -0.80, 0.50)
+], r=0.015, segs=8)
+_over_a = tube([
+    (-0.62, -0.81, 0.12), (-0.62, -0.80, 0.88), (-0.62, -0.62, 0.93),
+    (-0.62, -0.58, 1.15), (-0.62,  0.60, 1.15), (-0.62,  0.64, 0.93),
+    (-0.62,  0.77, 0.88), (-0.62,  0.78, 0.12)
+], r=0.014, segs=8)
+_over_b = tube([
+    ( 0.05, -0.81, 0.12), ( 0.05, -0.80, 0.88), ( 0.05, -0.62, 0.93),
+    ( 0.05, -0.58, 1.15), ( 0.05,  0.60, 1.15), ( 0.05,  0.64, 0.93),
+    ( 0.05,  0.77, 0.88), ( 0.05,  0.78, 0.12)
+], r=0.014, segs=8)
+_over_long = tube([
+    (-1.23, -0.10, 0.12), (-1.22, -0.10, 0.88), (-1.01, -0.10, 0.93),
+    (-0.98, -0.10, 1.15), ( 0.30, -0.10, 1.15), ( 0.34, -0.10, 0.93),
+    ( 0.48, -0.18, 0.84), ( 1.18, -0.18, 0.82), ( 1.20, -0.18, 0.12)
+], r=0.014, segs=8)
+_ties = [
+    tube([(gx, sy, 0.24), (gx, sy * 0.96, 0.11)], r=0.012, segs=8)
+    for (gx, sy) in [(-1.05, -0.80), (-0.40, -0.80), (0.35, -0.80), (0.98, -0.80),
+                     (-1.05,  0.78), (-0.40,  0.78)]
+]
+rope_lashings = (_belt | add(_over_a) | add(_over_b) | add(_over_long) | add(_ties)) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.92)
+
+assert grounded(pallet_base, z=0.0), "tarpaulin cargo pile B must sit on z=0"

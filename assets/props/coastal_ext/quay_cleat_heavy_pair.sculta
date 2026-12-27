@@ -1,0 +1,64 @@
+# Pair of Oversized Cast-Iron Quay Mooring Cleats on Chamfered Concrete Coping Block
+# ~2.80m W x 1.15m D x 0.84m H, grounded at z=0.0, facing +Y
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.55, 0.54, 0.51), metallic=0.03, roughness=0.88)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.78, roughness=0.45)
+def m_rust(g)     = g | mat("hull_oxide_red", color=(0.38, 0.20, 0.14), metallic=0.35, roughness=0.78)
+def m_brass(g)    = g | mat("naval_brass", color=(0.74, 0.56, 0.24), metallic=0.84, roughness=0.32)
+
+# 1. Chamfered concrete coping block (z=0.0 .. 0.34)
+_coping_main = box(2.84, 1.16, 0.30, at=(0.0, 0.0, 0.15)) | bevel(top_rim, 0.045, segs=2)
+_coping_cap  = box(2.70, 1.04, 0.05, at=(0.0, 0.0, 0.315)) | bevel(top_rim, 0.02, segs=1)
+# Front edge drainage / expansion notches
+_seam_strip = box(0.03, 1.08, 0.015, at=(0.0, 0.0, 0.335))
+_curb_lip   = box(2.84, 0.14, 0.10, at=(0.0, -0.51, 0.34)) | bevel(top_rim, 0.025, segs=1)
+concrete_block = _coping_main | add(_coping_cap) | add(_seam_strip) | add(_curb_lip) | m_concrete()
+
+# 2. Macro for one oversized cast-iron quay mooring cleat centered at cx
+def make_cleat(cx) = (
+    # Heavy bolted base plate
+    box(0.84, 0.52, 0.055, at=(cx, 0.04, 0.365)) | bevel(top_rim, 0.015, segs=1)
+    # 6 heavy hex anchor bolts
+    | add([
+        cyl(0.036, 0.048, segs=6, z0=0.39, at=(cx + bx, 0.04 + by, 0.0))
+        for bx in [-0.34, 0.0, 0.34] for by in [-0.18, 0.18]
+    ])
+    # Flared central cast pedestal legs (twin neck buttresses)
+    | add(box(0.46, 0.24, 0.30, at=(cx, 0.04, 0.52)) | bevel(sharp, 0.03, segs=1))
+    | add(cyl(0.115, 0.32, segs=16, z0=0.38, at=(cx - 0.14, 0.04, 0.0)))
+    | add(cyl(0.115, 0.32, segs=16, z0=0.38, at=(cx + 0.14, 0.04, 0.0)))
+    # Top sweeping double horns (X-axis heavy rounded bar + upturned tips)
+    | add(
+        tube([
+            (cx - 0.58, 0.04, 0.78),
+            (cx - 0.36, 0.04, 0.71),
+            (cx,        0.04, 0.69),
+            (cx + 0.36, 0.04, 0.71),
+            (cx + 0.58, 0.04, 0.78),
+        ], r=0.095, segs=16)
+    )
+    | add(sphere(0.098, segs=14, at=(cx - 0.58, 0.04, 0.78)))
+    | add(sphere(0.098, segs=14, at=(cx + 0.58, 0.04, 0.78)))
+    # Lower cast reinforcement ridge between necks
+    | add(box(0.32, 0.14, 0.10, at=(cx, 0.04, 0.44)))
+)
+
+cleats_iron = make_cleat(-0.74) | add(make_cleat(0.74)) | m_iron()
+
+# 3. Subtle base rust collars / washer shims & brass front quay marker plaque
+_shims = [
+    box(0.88, 0.56, 0.016, at=(cx, 0.04, 0.342))
+    for cx in [-0.74, 0.74]
+]
+rust_washers = add(_shims) | m_rust()
+
+_marker_plate = box(0.36, 0.025, 0.13, at=(0.0, 0.585, 0.16)) | bevel(sharp, 0.005, segs=1)
+_marker_rivets = [
+    cyl(0.012, 0.016, segs=8, axis=y, at=(rx, 0.598, rz))
+    for rx in [-0.14, 0.14] for rz in [0.12, 0.20]
+]
+quay_plaque = _marker_plate | add(_marker_rivets) | m_brass()
+
+assert grounded(concrete_block, z=0.0, tol=0.01)

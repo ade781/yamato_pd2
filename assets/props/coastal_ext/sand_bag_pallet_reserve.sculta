@@ -1,0 +1,103 @@
+# Reserve Burlap Sandbag Pallet (4 Cross-Bonded Tiers on Wooden Shipping Pallet)
+# Grounded at z=0.0, ~1.38m x 1.08m x 0.78m
+
+wood_col     = (0.43, 0.33, 0.22)
+burlap_light = (0.58, 0.50, 0.36)
+burlap_dark  = (0.50, 0.42, 0.30)
+rope_col     = (0.64, 0.54, 0.38)
+
+# Weathered wooden shipping pallet grounded at z=0.0 (1.38m x 1.08m x 0.14m)
+_bot = [
+    box(1.38, 0.13, 0.022, at=(0.0, by, 0.011)) | bevel(sharp, 0.003, segs=1)
+    for by in [-0.47, 0.0, 0.47]
+]
+_blocks = [
+    box(0.135, 0.135, 0.074, at=(bx, by, 0.059)) | bevel(sharp, 0.003, segs=1)
+    for bx in [-0.62, 0.0, 0.62] for by in [-0.47, 0.0, 0.47]
+]
+_stringers = [
+    box(0.135, 1.08, 0.022, at=(bx, 0.0, 0.107)) | bevel(sharp, 0.003, segs=1)
+    for bx in [-0.62, 0.0, 0.62]
+]
+_top = [
+    box(1.38, 0.13, 0.022, at=(0.0, ty, 0.129)) | bevel(sharp, 0.003, segs=1)
+    for ty in [-0.47, -0.282, -0.094, 0.094, 0.282, 0.47]
+]
+pallet_base = (add(_bot) | add(_blocks) | add(_stringers) | add(_top)) | mat("wood_timber", color=wood_col, metallic=0.02, roughness=0.89)
+
+# Helper to build one plump filled burlap sandbag (~0.56m x 0.315m x 0.158m)
+def sandbag(px, py, pz, yaw_deg) = ((box(0.54, 0.310, 0.158, at=(0.0, 0.0, 0.079)) | bevel(all, 0.050, segs=2)) | add(box(0.050, 0.20, 0.062, at=(-0.275, 0.0, 0.075)) | bevel(all, 0.016, segs=1)) | add(box(0.050, 0.20, 0.062, at=(0.275, 0.0, 0.075)) | bevel(all, 0.016, segs=1))) | rot(0, 0, yaw_deg) | move(px, py, pz)
+# Shorter cross-tier sandbag (0.48m long) so 2 rows fit neatly along the 1.08m Y pallet with a crisp center seam
+def sandbag_y(px, py, pz, yaw_deg) = ((box(0.46, 0.310, 0.158, at=(0.0, 0.0, 0.079)) | bevel(all, 0.050, segs=2)) | add(box(0.045, 0.20, 0.062, at=(-0.235, 0.0, 0.075)) | bevel(all, 0.016, segs=1)) | add(box(0.045, 0.20, 0.062, at=(0.235, 0.0, 0.075)) | bevel(all, 0.016, segs=1))) | rot(0, 0, yaw_deg) | move(px, py, pz)
+
+# 4 cross-bonded tiers sitting squarely on top of pallet (z0 = 0.140, tier step = 0.148)
+_z0 = 0.140
+_dz = 0.148
+
+# Tier 1: Lengthwise along X (2 cols x 3 rows = 6 bags)
+_t1_a = [
+    sandbag(-0.33, -0.33, _z0,  1.2),
+    sandbag( 0.33,  0.00, _z0, -0.8),
+    sandbag(-0.33,  0.33, _z0,  0.5),
+]
+_t1_b = [
+    sandbag( 0.33, -0.33, _z0, -1.5),
+    sandbag(-0.33,  0.00, _z0,  0.9),
+    sandbag( 0.33,  0.33, _z0, -0.6),
+]
+
+# Tier 2: Crosswise along Y (4 cols x 2 distinct rows = 8 bags, crisp seam along X=0)
+_t2_a = [
+    sandbag_y(-0.48, -0.265, _z0 + _dz,  90.8),
+    sandbag_y(-0.16,  0.265, _z0 + _dz,  89.2),
+    sandbag_y( 0.16, -0.265, _z0 + _dz,  91.0),
+    sandbag_y( 0.48,  0.265, _z0 + _dz,  89.0),
+]
+_t2_b = [
+    sandbag_y(-0.48,  0.265, _z0 + _dz,  89.5),
+    sandbag_y(-0.16, -0.265, _z0 + _dz,  90.3),
+    sandbag_y( 0.16,  0.265, _z0 + _dz,  90.5),
+    sandbag_y( 0.48, -0.265, _z0 + _dz,  89.7),
+]
+
+# Tier 3: Lengthwise along X (2 cols x 3 rows = 6 bags)
+_t3_a = [
+    sandbag( 0.32, -0.32, _z0 + 2 * _dz,  0.7),
+    sandbag(-0.32,  0.00, _z0 + 2 * _dz, -1.0),
+    sandbag( 0.32,  0.32, _z0 + 2 * _dz,  1.4),
+]
+_t3_b = [
+    sandbag(-0.32, -0.32, _z0 + 2 * _dz, -0.9),
+    sandbag( 0.32,  0.00, _z0 + 2 * _dz,  0.6),
+    sandbag(-0.32,  0.32, _z0 + 2 * _dz, -1.2),
+]
+
+# Tier 4: Crosswise along Y (4 cols x 2 distinct rows = 8 bags, slightly skewed)
+_t4_a = [
+    sandbag_y(-0.47, -0.260, _z0 + 3 * _dz,  91.2),
+    sandbag_y(-0.47,  0.260, _z0 + 3 * _dz,  89.6),
+    sandbag_y( 0.16,  0.260, _z0 + 3 * _dz,  88.8),
+    sandbag_y( 0.47, -0.260, _z0 + 3 * _dz,  92.5),
+]
+_t4_b = [
+    sandbag_y(-0.16, -0.260, _z0 + 3 * _dz,  89.0),
+    sandbag_y(-0.16,  0.260, _z0 + 3 * _dz,  90.6),
+    sandbag_y( 0.16, -0.260, _z0 + 3 * _dz,  90.2),
+    sandbag_y( 0.47,  0.260, _z0 + 3 * _dz,  87.2),
+]
+
+sandbags_light = add(_t1_a) | add(_t2_a) | add(_t3_a) | add(_t4_a) | mat("burlap_light", color=burlap_light, metallic=0.0, roughness=0.95)
+sandbags_dark  = add(_t1_b) | add(_t2_b) | add(_t3_b) | add(_t4_b) | mat("burlap_dark", color=burlap_dark, metallic=0.0, roughness=0.96)
+
+# Two snug transport rope lashing straps holding the reserve sandbags to the pallet
+_strap_l = tube([
+    (-0.32, -0.535, 0.12), (-0.32, -0.535, 0.72), (-0.32, -0.49, 0.745),
+    (-0.32,  0.49, 0.745), (-0.32,  0.535, 0.72), (-0.32,  0.535, 0.12)
+], r=0.014, segs=8)
+_strap_r = tube([
+    ( 0.32, -0.535, 0.12), ( 0.32, -0.535, 0.72), ( 0.32, -0.49, 0.745),
+    ( 0.32,  0.49, 0.745), ( 0.32,  0.535, 0.72), ( 0.32,  0.535, 0.12)
+], r=0.014, segs=8)
+tie_ropes = (_strap_l | add(_strap_r)) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.92)
+
+assert grounded(pallet_base, z=0.0), "sandbag pallet must sit on z=0"

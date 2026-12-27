@@ -1,0 +1,68 @@
+# Cast-Iron Harbor Tide/Time Clock Post (~0.78m W x 0.64m D x 2.92m H)
+# Dual-faced brass clock housing (+Y and -Y), ornate collar & concrete plinth
+# Grounded cleanly at z=0.0
+
+units("m")
+
+def m_conc(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.80, roughness=0.48)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.60, 0.25), metallic=0.88, roughness=0.28)
+def m_dial(g) = g | mat("clock_enamel_cream", color=(0.90, 0.88, 0.80), metallic=0.02, roughness=0.42)
+def m_hands(g) = g | mat("clock_hands_dark", color=(0.06, 0.07, 0.08), metallic=0.70, roughness=0.35)
+
+# 1. Stepped chamfered concrete plinth (grounded z=0.0..0.44)
+_plinth_low = box(0.74, 0.74, 0.18, at=(0.0, 0.0, 0.09)) | bevel(top_rim, 0.028, segs=1)
+_plinth_hi = box(0.56, 0.56, 0.26, at=(0.0, 0.0, 0.31)) | bevel(top_rim, 0.026, segs=1)
+concrete_plinth = _plinth_low | add(_plinth_hi) | m_conc()
+
+# 2. Cast-iron anchor flange, ornate pedestal base, tapered fluted column & capital collar
+_flange = cyl(0.22, 0.036) | move(0.0, 0.0, 0.458)
+_anchor_bolts = [cyl(0.014, 0.05) | move(0.175 * cos(a), 0.175 * sin(a), 0.472) for a in [45, 135, 225, 315]]
+_base_prof = revolve([
+    (0.0, 0.47), (0.185, 0.47), (0.185, 0.54), (0.15, 0.60),
+    (0.135, 0.72), (0.145, 0.88), (0.125, 0.94), (0.105, 1.06), (0.0, 1.06)
+], segs=24)
+_collar_low = torus(0.118, 0.020, rings=24) | move(0.0, 0.0, 1.06)
+_shaft = cone(0.096, 0.072, 1.08) | move(0.0, 0.0, 1.59)
+_ribs = [box(0.022, 0.175, 0.94, at=(0.0, 0.0, 0.0)) | rot(0, 0, a) | move(0.0, 0.0, 1.58) for a in [0, 45, 90, 135]]
+_collar_mid = torus(0.094, 0.018, rings=22) | move(0.0, 0.0, 1.62)
+_capital = revolve([
+    (0.0, 2.08), (0.088, 2.08), (0.125, 2.13), (0.152, 2.18),
+    (0.158, 2.22), (0.118, 2.25), (0.0, 2.25)
+], segs=24)
+
+# Dual-faced drum clock housing centered at z=2.54
+_drum = cyl(0.285, 0.24) | rot(90, 0, 0) | move(0.0, 0.0, 2.54)
+_side_scroll_l = torus(0.085, 0.016, rings=16) | rot(90, 0, 0) | move(-0.295, 0.0, 2.34)
+_side_scroll_r = torus(0.085, 0.016, rings=16) | rot(90, 0, 0) | move(0.295, 0.0, 2.34)
+_yoke_l = box(0.055, 0.12, 0.22, at=(0.0, 0.0, 0.0)) | rot(0, -18, 0) | move(-0.18, 0.0, 2.28)
+_yoke_r = box(0.055, 0.12, 0.22, at=(0.0, 0.0, 0.0)) | rot(0, 18, 0) | move(0.18, 0.0, 2.28)
+
+pillar_and_housing = _flange | add(_anchor_bolts) | add(_base_prof) | add(_collar_low) | add(_shaft) | add(_ribs) | add(_collar_mid) | add(_capital) | add(_drum) | add(_side_scroll_l) | add(_side_scroll_r) | add(_yoke_l) | add(_yoke_r) | m_iron()
+
+# 3. Ornate brass bezels, trim collars & top finial spire
+_bezel_f = torus(0.278, 0.024, rings=32) | rot(90, 0, 0) | move(0.0, 0.122, 2.54)
+_bezel_b = torus(0.278, 0.024, rings=32) | rot(90, 0, 0) | move(0.0, -0.122, 2.54)
+_brass_band = torus(0.148, 0.016, rings=24) | move(0.0, 0.0, 2.18)
+_finial_base = cyl(0.095, 0.045) | move(0.0, 0.0, 2.835)
+_finial_ball = sphere(0.046, segs=16) | move(0.0, 0.0, 2.885)
+_finial_tip = cone(0.028, 0.006, 0.11) | move(0.0, 0.0, 2.95)
+brass_ornaments = _bezel_f | add(_bezel_b) | add(_brass_band) | add(_finial_base) | add(_finial_ball) | add(_finial_tip) | m_brass()
+
+# 4. Dual cream enamel clock faces (+Y and -Y)
+_dial_f = cyl(0.258, 0.014) | rot(90, 0, 0) | move(0.0, 0.118, 2.54)
+_dial_b = cyl(0.258, 0.014) | rot(90, 0, 0) | move(0.0, -0.118, 2.54)
+clock_dials = _dial_f | add(_dial_b) | m_dial()
+
+# 5. Clock hour ticks (12 per face) & hands (10:10 iconic pose)
+_ticks_f = [box(0.016, 0.010, 0.036, at=(0.0, 0.130, 0.215)) | rot(0, a, 0) | move(0.0, 0.0, 2.54) for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]]
+_ticks_b = [box(0.016, 0.010, 0.036, at=(0.0, -0.130, 0.215)) | rot(0, a, 0) | move(0.0, 0.0, 2.54) for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]]
+_hub_f = cyl(0.020, 0.018) | rot(90, 0, 0) | move(0.0, 0.132, 2.54)
+_hub_b = cyl(0.020, 0.018) | rot(90, 0, 0) | move(0.0, -0.132, 2.54)
+_hr_f = box(0.018, 0.010, 0.13, at=(0.0, 0.134, 0.06)) | rot(0, -55, 0) | move(0.0, 0.0, 2.54)
+_min_f = box(0.012, 0.010, 0.185, at=(0.0, 0.138, 0.088)) | rot(0, 58, 0) | move(0.0, 0.0, 2.54)
+_hr_b = box(0.018, 0.010, 0.13, at=(0.0, -0.134, 0.06)) | rot(0, 55, 0) | move(0.0, 0.0, 2.54)
+_min_b = box(0.012, 0.010, 0.185, at=(0.0, -0.138, 0.088)) | rot(0, -58, 0) | move(0.0, 0.0, 2.54)
+clock_hands = _ticks_f | add(_ticks_b) | add(_hub_f) | add(_hub_b) | add(_hr_f) | add(_min_f) | add(_hr_b) | add(_min_b) | m_hands()
+
+assert grounded(concrete_plinth, z=0.0)

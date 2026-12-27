@@ -1,0 +1,81 @@
+# Dockside Steel Fuel Transfer Standpipe Riser (~0.92m W x 0.96m D x 1.56m H)
+# Facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_conc(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g) = g | mat("kure_naval_grey", color=(0.30, 0.33, 0.36), metallic=0.68, roughness=0.46)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.80, roughness=0.52)
+def m_red(g) = g | mat("valve_red", color=(0.60, 0.10, 0.08), metallic=0.30, roughness=0.48)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.59, 0.25), metallic=0.88, roughness=0.28)
+def m_hose(g) = g | mat("rubber_hose_black", color=(0.08, 0.085, 0.09), metallic=0.04, roughness=0.72)
+def m_dial(g) = g | mat("gauge_dial_cream", color=(0.86, 0.84, 0.78), metallic=0.02, roughness=0.55)
+
+# 1. Grounded chamfered concrete plinth pad (z=0.0..0.11)
+_pad = box(0.68, 0.68, 0.11, at=(0.0, 0.0, 0.055)) | bevel(top_rim, 0.032, segs=1)
+concrete_pad = _pad | m_conc()
+
+# 2. Heavy flanged steel standpipe riser
+_base_flange = cyl(0.165, 0.032) | move(0.0, 0.0, 0.126)
+_bolts_base = [cyl(0.014, 0.046) | move(0.125 * cos(a), 0.125 * sin(a), 0.138) for a in [0, 60, 120, 180, 240, 300]]
+_pipe_low = cyl(0.078, 0.58) | move(0.0, 0.0, 0.42)
+_mid_flange_1 = cyl(0.125, 0.028) | move(0.0, 0.0, 0.72)
+_mid_flange_2 = cyl(0.125, 0.028) | move(0.0, 0.0, 0.752)
+_pipe_hi = cyl(0.078, 0.46) | move(0.0, 0.0, 0.99)
+_top_flange = cyl(0.118, 0.028) | move(0.0, 0.0, 1.22)
+_top_cap = sphere(0.088, segs=18) | scale(1.0, 1.0, 0.65) | move(0.0, 0.0, 1.24)
+
+# Forward +Y fuel outlet branch tee
+_tee_body = cyl(0.082, 0.24) | rot(90, 0, 0) | move(0.0, 0.10, 1.06)
+_tee_flange = cyl(0.116, 0.028) | rot(90, 0, 0) | move(0.0, 0.22, 1.06)
+
+# Curved steel hose hanger saddle on -X side of riser
+_saddle_arm = box(0.22, 0.055, 0.042, at=(-0.15, 0.0, 0.92))
+_saddle_arc = torus(0.11, 0.018, rings=16) | rot(90, 0, 0) | move(-0.26, 0.0, 0.88)
+
+riser_pipe = _base_flange | add(_bolts_base) | add(_pipe_low) | add(_mid_flange_1) | add(_mid_flange_2) | add(_pipe_hi) | add(_top_flange) | add(_top_cap) | add(_tee_body) | add(_tee_flange) | add(_saddle_arm) | add(_saddle_arc) | m_steel()
+
+# 3. Inline cast-iron gate valve housing & bonnet
+_gv_body = box(0.20, 0.22, 0.17, at=(0.0, 0.0, 0.86)) | bevel(sharp, 0.016, segs=1)
+_gv_bonnet = cyl(0.072, 0.14) | rot(0, 90, 0) | move(0.15, 0.0, 0.86)
+gate_valve_body = _gv_body | add(_gv_bonnet) | m_iron()
+
+# 4. Red 5-spoke gate valve handwheel projecting +X
+_vw_stem = cyl(0.018, 0.12) | rot(0, 90, 0) | move(0.24, 0.0, 0.86)
+_vw_hub = cyl(0.036, 0.042) | rot(0, 90, 0) | move(0.30, 0.0, 0.86)
+_vw_rim = torus(0.135, 0.017, rings=24) | rot(0, 90, 0) | move(0.30, 0.0, 0.86)
+_vw_spokes = [box(0.018, 0.26, 0.018, at=(0.0, 0.0, 0.0)) | rot(a, 0, 0) | move(0.30, 0.0, 0.86) for a in [0, 72, 144]]
+valve_wheel = _vw_stem | add(_vw_hub) | add(_vw_rim) | add(_vw_spokes) | m_red()
+
+# 5. Brass pressure gauge housing on top shoulder + outlet coupling
+_g_stem = cyl(0.016, 0.16) | move(0.0, 0.0, 1.38)
+_g_case = cyl(0.078, 0.044) | rot(90, 0, 0) | move(0.0, 0.012, 1.48)
+_g_bezel = torus(0.076, 0.010, rings=22) | rot(90, 0, 0) | move(0.0, 0.034, 1.48)
+_outlet_coupling = cyl(0.058, 0.095) | rot(90, 0, 0) | move(0.0, 0.28, 1.06)
+_outlet_lug_l = box(0.022, 0.052, 0.018, at=(-0.068, 0.275, 1.06))
+_outlet_lug_r = box(0.022, 0.052, 0.018, at=(0.068, 0.275, 1.06))
+_nozzle_tip = cone(0.042, 0.022, 0.18) | rot(160, 0, 0) | move(-0.32, 0.16, 0.56)
+brass_fittings = _g_stem | add(_g_case) | add(_g_bezel) | add(_outlet_coupling) | add(_outlet_lug_l) | add(_outlet_lug_r) | add(_nozzle_tip) | m_brass()
+
+_dial_face = cyl(0.066, 0.008) | rot(90, 0, 0) | move(0.0, 0.034, 1.48) | m_dial()
+_dial_needle = box(0.008, 0.008, 0.056, at=(0.0, 0.0, 0.020)) | rot(0, 32, 0) | move(0.0, 0.041, 1.48) | m_iron()
+gauge_face = _dial_face | add(_dial_needle)
+
+# 6. Draped black rubber fueling hose (smooth loop from +Y outlet to side saddle)
+_hose_path = [
+    (0.0, 0.31, 1.06),
+    (0.0, 0.42, 0.96),
+    (-0.02, 0.44, 0.68),
+    (-0.06, 0.38, 0.36),
+    (-0.14, 0.26, 0.18),
+    (-0.24, 0.10, 0.16),
+    (-0.29, -0.06, 0.36),
+    (-0.28, -0.04, 0.72),
+    (-0.26, 0.0, 0.95),
+    (-0.27, 0.06, 0.88),
+    (-0.30, 0.12, 0.72),
+    (-0.32, 0.16, 0.58)
+]
+fuel_hose = tube(_hose_path, 0.034, segs=12) | m_hose()
+
+assert grounded(concrete_pad, z=0.0)

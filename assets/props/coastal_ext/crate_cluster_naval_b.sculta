@@ -1,0 +1,82 @@
+# Naval Military Supply Box Cluster B (5 long & square crates + rope handles + tarp corner)
+# Grounded at z=0.0
+
+wood_warm   = (0.54, 0.41, 0.25)
+wood_aged   = (0.43, 0.32, 0.19)
+olive_tarp  = (0.27, 0.31, 0.20)
+hemp_rope   = (0.60, 0.49, 0.31)
+dark_iron   = (0.14, 0.15, 0.17)
+brass_latch = (0.72, 0.56, 0.24)
+
+# Box 1: Long equipment crate (1.66 x 0.52 x 0.44) grounded z=0..0.44
+_b1_main = box(1.66, 0.52, 0.44, at=(0, 0, 0.22))
+_b1_ribs = [box(0.055, 0.56, 0.48, at=(rx, 0, 0.24)) for rx in [-0.72, -0.24, 0.24, 0.72]]
+_b1_rope = [
+    tube([(sx * 0.83, -0.10, 0.28), (sx * 0.90, -0.09, 0.22), (sx * 0.90, 0.09, 0.22), (sx * 0.83, 0.10, 0.28)], r=0.015, segs=8)
+    for sx in [-1, 1]
+]
+_b1_latch = [box(0.04, 0.025, 0.09, at=(lx, -0.27, 0.34)) for lx in [-0.46, 0.46]]
+
+_b1_w = (_b1_main | add(_b1_ribs)) | rot(0, 0, -5) | move(0.06, -0.34, 0.0)
+_b1_r = (_b1_rope[0] | add(_b1_rope[1])) | rot(0, 0, -5) | move(0.06, -0.34, 0.0)
+_b1_l = (_b1_latch[0] | add(_b1_latch[1])) | rot(0, 0, -5) | move(0.06, -0.34, 0.0)
+
+# Box 2: Tall square supply crate (0.74 x 0.74 x 0.76) grounded z=0..0.76
+_b2_main = box(0.74, 0.74, 0.76, at=(0, 0, 0.38))
+_b2_batt = (
+    box(0.78, 0.05, 0.05, at=(0, -0.365, 0.735))
+    | add(box(0.78, 0.05, 0.05, at=(0, 0.365, 0.735)))
+    | add(box(0.05, 0.78, 0.05, at=(-0.365, 0, 0.735)))
+    | add(box(0.05, 0.78, 0.05, at=(0.365, 0, 0.735)))
+    | add(box(0.78, 0.05, 0.05, at=(0, -0.365, 0.025)))
+    | add(box(0.78, 0.05, 0.05, at=(0, 0.365, 0.025)))
+)
+_b2_iron = [box(0.032, 0.78, 0.78, at=(sx, 0, 0.39)) for sx in [-0.24, 0.24]]
+_b2_w = (_b2_main | add(_b2_batt)) | rot(0, 0, 8) | move(-0.54, 0.34, 0.0)
+_b2_i = (_b2_iron[0] | add(_b2_iron[1])) | rot(0, 0, 8) | move(-0.54, 0.34, 0.0)
+
+# Box 3: Medium rectangular crate (0.86 x 0.58 x 0.50) grounded z=0..0.50
+_b3_main = box(0.86, 0.58, 0.50, at=(0, 0, 0.25))
+_b3_batt = (
+    box(0.90, 0.048, 0.048, at=(0, -0.285, 0.475))
+    | add(box(0.90, 0.048, 0.048, at=(0, 0.285, 0.475)))
+    | add(box(0.90, 0.048, 0.048, at=(0, -0.285, 0.024)))
+    | add(box(0.90, 0.048, 0.048, at=(0, 0.285, 0.024)))
+)
+_b3_rope = [
+    tube([(sx * 0.43, -0.09, 0.30), (sx * 0.49, -0.08, 0.24), (sx * 0.49, 0.08, 0.24), (sx * 0.43, 0.09, 0.30)], r=0.014, segs=8)
+    for sx in [-1, 1]
+]
+_b3_w = (_b3_main | add(_b3_batt)) | rot(0, 0, -10) | move(0.36, 0.34, 0.0)
+_b3_r = (_b3_rope[0] | add(_b3_rope[1])) | rot(0, 0, -10) | move(0.36, 0.34, 0.0)
+
+# Box 4: Small square instrument box (0.48 x 0.48 x 0.40) stacked on Box 2 (z=0.76..1.16)
+_b4_main = box(0.48, 0.48, 0.40, at=(0, 0, 0.20)) | bevel(sharp, 0.008, segs=1)
+_b4_iron = box(0.028, 0.50, 0.42, at=(0, 0, 0.21))
+_b4_w = _b4_main | rot(0, 0, -15) | move(-0.56, 0.36, 0.76)
+_b4_i = _b4_iron | rot(0, 0, -15) | move(-0.56, 0.36, 0.76)
+
+# Box 5: Long narrow munitions chest (1.16 x 0.40 x 0.32) stacked on Box 1 (z=0.44..0.76)
+_b5_main = box(1.16, 0.40, 0.32, at=(0, 0, 0.16)) | bevel(sharp, 0.008, segs=1)
+_b5_latch = [box(0.036, 0.022, 0.08, at=(lx, -0.205, 0.24)) for lx in [-0.32, 0.32]]
+_b5_rope = [
+    tube([(sx * 0.58, -0.07, 0.20), (sx * 0.64, -0.06, 0.15), (sx * 0.64, 0.06, 0.15), (sx * 0.58, 0.07, 0.20)], r=0.013, segs=8)
+    for sx in [-1, 1]
+]
+_b5_w = _b5_main | rot(0, 0, 6) | move(0.14, -0.32, 0.44)
+_b5_l = (_b5_latch[0] | add(_b5_latch[1])) | rot(0, 0, 6) | move(0.14, -0.32, 0.44)
+_b5_r = (_b5_rope[0] | add(_b5_rope[1])) | rot(0, 0, 6) | move(0.14, -0.32, 0.44)
+
+# Olive canvas tarp draped over corner of Box 2 & Box 3
+_tarp_top = box(0.46, 0.44, 0.048, at=(0.56, 0.38, 0.524)) | bevel(sharp, 0.016, segs=2)
+_tarp_side = box(0.44, 0.052, 0.36, at=(0.58, 0.61, 0.35)) | bevel(sharp, 0.016, segs=2)
+_tarp_fold = box(0.055, 0.42, 0.30, at=(0.79, 0.39, 0.38)) | bevel(sharp, 0.016, segs=2)
+tarp_drape = (_tarp_top | add(_tarp_side) | add(_tarp_fold)) | rot(0, 0, -10) | mat("olive_drab", color=olive_tarp, metallic=0.02, roughness=0.90)
+
+boxes_warm = _b1_w | add(_b3_w) | add(_b5_w) | mat("wood_timber", color=wood_warm, metallic=0.02, roughness=0.80)
+boxes_aged = _b2_w | add(_b4_w) | mat("crate_wood_aged", color=wood_aged, metallic=0.02, roughness=0.84)
+iron_bands = _b2_i | add(_b4_i) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.48)
+rope_handles = _b1_r | add(_b3_r) | add(_b5_r) | mat("hemp_rope", color=hemp_rope, metallic=0.0, roughness=0.92)
+brass_clasps = _b1_l | add(_b5_l) | mat("naval_brass", color=brass_latch, metallic=0.84, roughness=0.34)
+
+assert grounded(boxes_warm, z=0.0), "crate cluster B must sit on z=0"

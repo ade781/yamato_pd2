@@ -1,0 +1,80 @@
+# Pier Life Ring Buoy Post & Coiled Throw-Rope Box
+# ~0.90m W x 0.48m D x 1.96m H, facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_grey(g) = g | mat("kure_naval_grey", color=(0.35, 0.38, 0.40), metallic=0.72, roughness=0.46)
+def m_yellow(g) = g | mat("safety_yellow", color=(0.82, 0.64, 0.12), metallic=0.14, roughness=0.42)
+def m_orange(g) = g | mat("buoy_orange", color=(0.82, 0.26, 0.09), metallic=0.04, roughness=0.58)
+def m_canvas_white(g) = g | mat("blast_bag_canvas", color=(0.90, 0.88, 0.83), metallic=0.02, roughness=0.82)
+def m_rope(g) = g | mat("hemp_rope", color=(0.64, 0.54, 0.36), metallic=0.0, roughness=0.92)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.76, roughness=0.50)
+
+# 1. Bolted steel base plate grounded cleanly at z=0.0
+_base_plate = box(0.42, 0.42, 0.036, at=(0.0, 0.0, 0.018)) | bevel(top_rim, 0.008, segs=1)
+_gussets = [
+    box(0.024, 0.14, 0.18) | rot(0, 0, a) | move(0.0, 0.0, 0.125)
+    for a in [0, 90]
+]
+_anchor_bolts = [
+    cyl(0.018, 0.032, segs=6, z0=0.032, at=(sx * 0.15, sy * 0.15, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_mount = _base_plate | add(_gussets) | add(_anchor_bolts) | m_grey()
+
+# 2. Vertical steel stanchion post (grey lower + high-vis yellow upper bands)
+_post_lower = cyl(0.056, 1.06, segs=20, z0=0.034)
+_post_collar_mid = cyl(0.068, 0.045, segs=20, z0=1.08)
+# Cradle arm brackets extending forward (+Y) to hold the life ring & rope box
+_arm_l = box(0.035, 0.18, 0.045, at=(-0.22, 0.11, 1.44))
+_arm_r = box(0.035, 0.18, 0.045, at=(0.22, 0.11, 1.44))
+_hook_l = box(0.035, 0.035, 0.10, at=(-0.22, 0.185, 1.49))
+_hook_r = box(0.035, 0.035, 0.10, at=(0.22, 0.185, 1.49))
+_cross_bar = box(0.50, 0.04, 0.055, at=(0.0, 0.055, 1.44))
+post_grey = _post_lower | add(_post_collar_mid) | add(_arm_l) | add(_arm_r) | add(_hook_l) | add(_hook_r) | add(_cross_bar) | m_grey()
+
+_post_upper = cyl(0.058, 0.72, segs=20, z0=1.125)
+_post_cap = sphere(0.072, segs=18, rings=12, at=(0.0, 0.0, 1.88))
+_cap_rim = cyl(0.076, 0.03, segs=20, z0=1.835)
+# Lower painted yellow safety band on rope box
+_box_lid = box(0.46, 0.24, 0.036, at=(0.0, 0.15, 0.885)) | bevel(top_rim, 0.006, segs=1)
+post_yellow = _post_upper | add(_post_cap) | add(_cap_rim) | add(_box_lid) | m_yellow()
+
+# 3. Orange/white striped kapok life ring buoy mounted upright facing +Y
+life_ring_body = (
+    torus(0.34, 0.088, segs=32, rings=16)
+    | rot(90, 0, 0)
+    | move(0.0, 0.135, 1.38)
+    | m_orange()
+)
+
+# 4 crisp white canvas band wraps at N/S/E/W quadrants
+_band_top = cyl(0.094, 0.11, segs=18, axis=x, at=(0.0, 0.135, 1.72))
+_band_bot = cyl(0.094, 0.11, segs=18, axis=x, at=(0.0, 0.135, 1.04))
+_band_l = cyl(0.094, 0.11, segs=18, axis=z, at=(-0.34, 0.135, 1.38))
+_band_r = cyl(0.094, 0.11, segs=18, axis=z, at=(0.34, 0.135, 1.38))
+life_ring_bands = _band_top | add(_band_bot) | add(_band_l) | add(_band_r) | m_canvas_white()
+
+# Grab-line rope loop around outer perimeter of the buoy
+_grab_rope = torus(0.442, 0.012, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, 0.135, 1.38)
+
+# 4. Bolted throw-rope box mounted lower on post (open front face showing coiled rope)
+_rbox_back = box(0.42, 0.028, 0.34, at=(0.0, 0.06, 0.70))
+_rbox_bot = box(0.42, 0.21, 0.028, at=(0.0, 0.15, 0.544))
+_rbox_l = box(0.028, 0.21, 0.34, at=(-0.196, 0.15, 0.70))
+_rbox_r = box(0.028, 0.21, 0.34, at=(0.196, 0.15, 0.70))
+_rbox_front_lip = box(0.42, 0.026, 0.11, at=(0.0, 0.242, 0.595))
+rope_box = _rbox_back | add(_rbox_bot) | add(_rbox_l) | add(_rbox_r) | add(_rbox_front_lip) | m_grey()
+
+# Coiled hemp throw-rope spool resting inside the open-front rope box
+_coil_1 = torus(0.115, 0.024, segs=22, rings=10) | rot(90, 0, 0) | move(0.0, 0.16, 0.705)
+_coil_2 = torus(0.072, 0.022, segs=20, rings=10) | rot(90, 0, 0) | move(0.0, 0.16, 0.705)
+_coil_3 = torus(0.115, 0.024, segs=22, rings=10) | rot(90, 0, 0) | move(0.0, 0.115, 0.705)
+coiled_rope = _grab_rope | add(_coil_1) | add(_coil_2) | add(_coil_3) | m_rope()
+
+# Dark iron mounting strap & rope-box latch
+_strap_ropebox = box(0.14, 0.14, 0.04, at=(0.0, 0.0, 0.70))
+_latch = box(0.04, 0.03, 0.06, at=(0.0, 0.268, 0.855))
+iron_fittings = _strap_ropebox | add(_latch) | m_iron()
+
+assert grounded(base_mount, z=0.0), "base_mount must rest cleanly at z=0.0"

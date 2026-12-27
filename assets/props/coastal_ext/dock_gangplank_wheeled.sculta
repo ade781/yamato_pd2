@@ -1,0 +1,68 @@
+# Wheeled Steel-and-Timber Ship Boarding Gangplank Brow (~1.26m W x 4.40m L x 1.30m H)
+# Facing +Y (ship/wheel end), grounded cleanly at z=0.0
+# Animation nodes: wheel_fl, wheel_fr
+
+units("m")
+
+def m_steel(g) = g | mat("kure_naval_grey", color=(0.30, 0.33, 0.37), metallic=0.72, roughness=0.46)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.52)
+def m_timber(g) = g | mat("teak_deck_wood", color=(0.44, 0.34, 0.23), metallic=0.02, roughness=0.84)
+def m_cleat(g) = g | mat("wood_timber", color=(0.32, 0.24, 0.16), metallic=0.02, roughness=0.88)
+def m_tire(g) = g | mat("rubber_tire_dark", color=(0.09, 0.095, 0.10), metallic=0.05, roughness=0.78)
+
+# Helper: spoked harbor wheel centered at (xp, yp, r) so bottom touches z=0.0 exactly
+def make_wheel(xp, yp, r) = (torus(r - 0.036, 0.036, rings=26) | rot(0, 90, 0) | move(xp, yp, r) | m_tire()) | add((torus(r - 0.068, 0.018, rings=24) | rot(0, 90, 0) | move(xp, yp, r)) | add(cyl(0.056, 0.095) | rot(0, 90, 0) | move(xp, yp, r)) | add([box(0.026, (r - 0.07) * 2.0, 0.024, at=(0.0, 0.0, 0.0)) | rot(a, 0, 0) | move(xp, yp, r) for a in [0, 60, 120]]) | m_iron())
+
+# 1. Twin front wheels (animation nodes: wheel_fl, wheel_fr, r=0.22 -> bottom z=0.0)
+wheel_fl = make_wheel(-0.56, 1.38, 0.22)
+wheel_fr = make_wheel(0.56, 1.38, 0.22)
+
+# 2. Steel axle, wheel fork brackets, main side I-beam stringers, cross-beams & landing skids
+_axle = cyl(0.028, 1.24) | rot(0, 90, 0) | move(0.0, 1.38, 0.22)
+_fork_l = box(0.055, 0.14, 0.14, at=(-0.47, 1.38, 0.26))
+_fork_r = box(0.055, 0.14, 0.14, at=(0.47, 1.38, 0.26))
+
+# Twin steel side stringers running along Y (y=-1.98..1.98) at z=0.28
+_str_l = box(0.072, 3.96, 0.14, at=(-0.47, 0.0, 0.28)) | bevel(sharp, 0.008, segs=1)
+_str_r = box(0.072, 3.96, 0.14, at=(0.47, 0.0, 0.28)) | bevel(sharp, 0.008, segs=1)
+# Bottom flange lips
+_flange_l = box(0.11, 3.96, 0.022, at=(-0.47, 0.0, 0.21))
+_flange_r = box(0.11, 3.96, 0.022, at=(0.47, 0.0, 0.21))
+# Transverse cross-beams underneath deck
+_cross = [box(0.88, 0.058, 0.09, at=(0.0, cy, 0.255)) for cy in [-1.80, -1.20, -0.60, 0.0, 0.60, 1.20, 1.80]]
+
+# Rear grounded dock-side landing legs/shoes at y=-1.65 (bottom z=0.0)
+_skid_l = box(0.09, 0.28, 0.032, at=(-0.47, -1.58, 0.016)) | bevel(top_rim, 0.006, segs=1)
+_skid_r = box(0.09, 0.28, 0.032, at=(0.47, -1.58, 0.016)) | bevel(top_rim, 0.006, segs=1)
+_rear_leg_l = box(0.058, 0.068, 0.23, at=(-0.47, -1.58, 0.125))
+_rear_leg_r = box(0.058, 0.068, 0.23, at=(0.47, -1.58, 0.125))
+
+# Hinged-look sloped steel transition ramp flaps at both ends
+_ramp_f = box(0.90, 0.36, 0.034, at=(0.0, 0.0, 0.0)) | rot(-24, 0, 0) | move(0.0, 2.11, 0.255)
+_ramp_b = box(0.90, 0.58, 0.034, at=(0.0, 0.0, 0.0)) | rot(29, 0, 0) | move(0.0, -2.18, 0.185)
+
+steel_stringers = _axle | add(_fork_l) | add(_fork_r) | add(_str_l) | add(_str_r) | add(_flange_l) | add(_flange_r) | add(_cross) | add(_skid_l) | add(_skid_r) | add(_rear_leg_l) | add(_rear_leg_r) | add(_ramp_f) | add(_ramp_b) | m_steel()
+
+# 3. Heavy timber walking deck planks (5 longitudinal planks)
+_planks = [box(0.162, 3.92, 0.044, at=(px, 0.0, 0.332)) | bevel(top_rim, 0.006, segs=1) for px in [-0.34, -0.17, 0.0, 0.17, 0.34]]
+timber_deck = _planks[0] | add(_planks[1:]) | m_timber()
+
+# 4. Raised anti-slip transverse wooden cleat treads
+_cleats = [box(0.84, 0.048, 0.024, at=(0.0, cy, 0.362)) | bevel(top_rim, 0.005, segs=1) for cy in [-1.72, -1.40, -1.08, -0.76, -0.44, -0.12, 0.20, 0.52, 0.84, 1.16, 1.48, 1.80]]
+deck_cleats = _cleats[0] | add(_cleats[1:]) | m_cleat()
+
+# 5. Tubular steel handrails & vertical stanchions on both sides
+_posts_l = [cyl(0.022, 0.94) | move(-0.47, py, 0.80) for py in [-1.84, -0.92, 0.0, 0.92, 1.84]]
+_posts_r = [cyl(0.022, 0.94) | move(0.47, py, 0.80) for py in [-1.84, -0.92, 0.0, 0.92, 1.84]]
+_top_rail_l = cyl(0.024, 3.74) | rot(90, 0, 0) | move(-0.47, 0.0, 1.27)
+_top_rail_r = cyl(0.024, 3.74) | rot(90, 0, 0) | move(0.47, 0.0, 1.27)
+_mid_rail_l = cyl(0.016, 3.70) | rot(90, 0, 0) | move(-0.47, 0.0, 0.82)
+_mid_rail_r = cyl(0.016, 3.70) | rot(90, 0, 0) | move(0.47, 0.0, 0.82)
+_caps = [sphere(0.026, segs=10) | move(sx, py, 1.27) for sx in [-0.47, 0.47] for py in [-1.87, 1.87]]
+_toe_l = box(0.020, 3.70, 0.09, at=(-0.45, 0.0, 0.39))
+_toe_r = box(0.020, 3.70, 0.09, at=(0.45, 0.0, 0.39))
+handrails = _posts_l | add(_posts_r) | add(_top_rail_l) | add(_top_rail_r) | add(_mid_rail_l) | add(_mid_rail_r) | add(_caps) | add(_toe_l) | add(_toe_r) | m_iron()
+
+assert grounded(wheel_fl, z=0.0)
+assert grounded(wheel_fr, z=0.0)
+assert grounded(steel_stringers, z=0.0)

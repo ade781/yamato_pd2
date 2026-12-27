@@ -1,0 +1,134 @@
+# Giant Spare Battleship Stockless Anchor on Heavy Bolted Steel Shore-Side Rack
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_rack(g)     = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.92)
+def m_timber(g)   = g | mat("wood_timber",        color=(0.35, 0.25, 0.16), metallic=0.0,  roughness=0.88)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_rust(g)     = g | mat("armor_belt_grey",    color=(0.28, 0.24, 0.22), metallic=0.55, roughness=0.68)
+
+# 1. Grounded concrete anchor-display sill plinth (4.20m W x 2.70m D x 0.22m H)
+_plinth = box(4.20, 2.70, 0.22, at=(0.0, 0.0, 0.11)) | bevel(top_rim, 0.035, segs=1)
+_plinth_lip_l = box(0.32, 2.50, 0.08, at=(-1.88, 0.0, 0.24))
+_plinth_lip_r = box(0.32, 2.50, 0.08, at=( 1.88, 0.0, 0.24))
+concrete_plinth = _plinth | add(_plinth_lip_l) | add(_plinth_lip_r) | m_concrete()
+
+# 2. Heavy bolted steel shore rack (A-frame cradles supporting tilted spare anchor)
+# Bottom H-beam skids resting on plinth (z=0.22 -> 0.42)
+_skid_l = box(0.24, 2.38, 0.20, at=(-1.25, 0.0, 0.32))
+_skid_r = box(0.24, 2.38, 0.20, at=( 1.25, 0.0, 0.32))
+_cross_f = box(3.40, 0.26, 0.20, at=(0.0,  0.90, 0.32))
+_cross_m = box(2.74, 0.22, 0.18, at=(0.0,  0.00, 0.31))
+_cross_b = box(3.40, 0.26, 0.20, at=(0.0, -0.96, 0.32))
+
+# Timber cushion blocks where anchor crown rests (anchor pivot at y=0.48, z=0.54)
+_chock_c = box(1.36, 0.66, 0.18, at=(0.0, 0.48, 0.49)) | bevel(top_rim, 0.02, segs=1)
+_chock_l = box(0.58, 0.60, 0.22, at=(-1.25, 0.56, 0.51)) | bevel(top_rim, 0.02, segs=1)
+_chock_r = box(0.58, 0.60, 0.22, at=( 1.25, 0.56, 0.51)) | bevel(top_rim, 0.02, segs=1)
+rack_timber_pads = _chock_c | add(_chock_l) | add(_chock_r) | m_timber()
+
+# Twin tilted A-frame front columns hugging the back of the anchor shank (rot BEFORE move!)
+# Bottom: (±0.56, 0.04, 0.36) -> Top: (±0.56, -0.82, 3.36)
+_col_fl = box(0.16, 0.16, 3.16) | rot(16, 0, 0) | move(-0.56, -0.39, 1.86)
+_col_fr = box(0.16, 0.16, 3.16) | rot(16, 0, 0) | move( 0.56, -0.39, 1.86)
+# Twin rear vertical-angled bracing struts: (±0.56, -0.98, 0.36) -> (±0.56, -0.82, 3.36)
+_brace_bl = box(0.15, 0.15, 3.04) | rot(-3.0, 0, 0) | move(-0.56, -0.90, 1.86)
+_brace_br = box(0.15, 0.15, 3.04) | rot(-3.0, 0, 0) | move( 0.56, -0.90, 1.86)
+
+# Horizontal tie beams along the tilted spine & rear struts
+_tie_low  = box(1.28, 0.16, 0.16, at=(0.0, -0.24, 1.35))
+_tie_mid  = box(1.28, 0.16, 0.16, at=(0.0, -0.52, 2.35))
+_tie_top  = box(1.36, 0.24, 0.22, at=(0.0, -0.81, 3.36))
+_tie_back_m = box(1.28, 0.14, 0.14, at=(0.0, -0.90, 1.86))
+# Side strut braces linking front column to rear brace
+_side_l_l = box(0.10, 0.68, 0.12, at=(-0.56, -0.56, 1.35))
+_side_r_l = box(0.10, 0.68, 0.12, at=( 0.56, -0.56, 1.35))
+_side_l_m = box(0.10, 0.42, 0.12, at=(-0.56, -0.71, 2.35))
+_side_r_m = box(0.10, 0.42, 0.12, at=( 0.56, -0.71, 2.35))
+
+# Upper shank cradle collar & front retention strap hugging shank (center at y=-0.33, z=3.36)
+_collar_l = box(0.12, 0.72, 0.24, at=(-0.35, -0.45, 3.36))
+_collar_r = box(0.12, 0.72, 0.24, at=( 0.35, -0.45, 3.36))
+_u_strap  = box(0.84, 0.10, 0.18, at=( 0.00, -0.08, 3.36))
+
+# Front steel toe-stops holding anchor crown forward edge
+_toe_l = box(0.18, 0.22, 0.42, at=(-1.25, 0.96, 0.56))
+_toe_r = box(0.18, 0.22, 0.42, at=( 1.25, 0.96, 0.56))
+
+# Gusset base plates at corner joints
+_gussets = [
+    box(0.36, 0.36, 0.04, at=(sx * 1.25, sy, 0.24))
+    for sx in [-1, 1] for sy in [-0.96, 0.90]
+]
+steel_rack = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_m) | add(_cross_b)
+    | add(_col_fl) | add(_col_fr) | add(_brace_bl) | add(_brace_br)
+    | add(_tie_low) | add(_tie_mid) | add(_tie_top) | add(_tie_back_m)
+    | add(_side_l_l) | add(_side_r_l) | add(_side_l_m) | add(_side_r_m)
+    | add(_collar_l) | add(_collar_r) | add(_u_strap)
+    | add(_toe_l) | add(_toe_r) | add(_gussets)
+    | m_rack()
+)
+
+# Brass bolts on crossbeams, collar clamp & front display plaque
+_bolts = [
+    cyl(0.025, 0.045, segs=6, axis=y, at=(bx, 1.04, 0.32))
+    for bx in [-1.45, -1.05, 1.05, 1.45]
+] + [
+    cyl(0.022, 0.045, segs=6, axis=y, at=(bx, -0.02, 3.36))
+    for bx in [-0.35, 0.35]
+]
+_plaque = box(0.76, 0.032, 0.16, at=(0.0, 1.045, 0.32))
+rack_brass = add(_bolts) | add(_plaque) | m_brass()
+
+# 3. Giant Spare Battleship Stockless Anchor (tilted BACK +16 deg into rack!)
+_crown_main = box(2.58, 0.82, 0.62, at=(0.0, 0.0, 0.31)) | bevel(sharp, 0.08, segs=2)
+_crown_mid  = box(1.10, 0.92, 0.72, at=(0.0, 0.0, 0.36)) | bevel(sharp, 0.09, segs=2)
+_horn_l = box(0.32, 0.98, 0.42, at=(-1.32, -0.04, 0.34)) | bevel(sharp, 0.05, segs=1)
+_horn_r = box(0.32, 0.98, 0.42, at=( 1.32, -0.04, 0.34)) | bevel(sharp, 0.05, segs=1)
+_trunnion = cyl(0.18, 2.86, segs=18, axis=x, at=(0.0, 0.0, 0.34))
+
+# Twin massive wedge-shaped pivoting flukes (sweeping up & forward slightly)
+def make_fluke(sx) = (
+    extrude2d([
+        (-0.34, 0.00), (0.34, 0.00), (0.28, 0.95), (0.14, 1.72), (0.0, 2.02),
+        (-0.14, 1.72), (-0.28, 0.95)
+    ], -0.18, 0.18)
+    | rot(90, 0, 0)
+    | rot(18, 0, 0)
+    | move(sx * 0.96, 0.14, 0.44)
+)
+_fluke_l = make_fluke(-1.0)
+_fluke_r = make_fluke( 1.0)
+
+# Massive tapered square-chamfered shank rising from crown up to top collar
+_shank = extrude2d([
+    (-0.26, -0.26), (0.26, -0.26), (0.26, 0.26), (-0.26, 0.26)
+], 0.50, 3.65) | bevel(sharp, 0.055, segs=1)
+_shank_boss = box(0.60, 0.62, 0.52, at=(0.0, 0.0, 3.74)) | bevel(sharp, 0.06, segs=1)
+_pin_boss   = cyl(0.20, 0.72, segs=18, axis=x, at=(0.0, 0.0, 3.78))
+
+# Upper forged D-shackle + giant mooring ring
+_shackle_l = box(0.12, 0.24, 0.54, at=(-0.28, 0.0, 4.02))
+_shackle_r = box(0.12, 0.24, 0.54, at=( 0.28, 0.0, 4.02))
+_shackle_arc = torus(0.28, 0.09, segs=14, rings=24) | rot(90, 0, 0) | move(0.0, 0.0, 4.24)
+_anchor_ring = torus(0.42, 0.095, segs=14, rings=28) | rot(90, 0, 0) | move(0.0, 0.08, 4.62)
+
+anchor_forged = (
+    _crown_main | add(_crown_mid) | add(_horn_l) | add(_horn_r) | add(_trunnion)
+    | add(_fluke_l) | add(_fluke_r)
+    | add(_shank) | add(_shank_boss) | add(_pin_boss)
+    | add(_shackle_l) | add(_shackle_r) | add(_shackle_arc) | add(_anchor_ring)
+    | rot(16, 0, 0)
+    | move(0.0, 0.48, 0.54)
+    | m_iron()
+)
+
+# Subtle rust collar weathering plate on crown joint (exact same transform as anchor)
+_collar_rust = box(1.16, 0.88, 0.14, at=(0.0, 0.0, 0.62)) | rot(16, 0, 0) | move(0.0, 0.48, 0.54)
+anchor_wear = _collar_rust | m_rust()
+
+assert grounded(concrete_plinth, z=0.0), "concrete plinth must sit cleanly on z=0.0"

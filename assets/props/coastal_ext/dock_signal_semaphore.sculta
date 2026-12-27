@@ -1,0 +1,124 @@
+# Tall Steel Harbor Traffic Semaphore Signal Post
+# Dimensions: ~3.10m wide (arms) x ~1.10m deep x ~6.45m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+# Animated nodes: boom_pivot_l, boom_pivot_r
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.48, 0.49, 0.47), metallic=0.05, roughness=0.88)
+def m_grey(g)     = g | mat("kure_naval_grey", color=(0.31, 0.35, 0.38), metallic=0.65, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_red(g)      = g | mat("signal_red", color=(0.68, 0.11, 0.10), metallic=0.18, roughness=0.42)
+def m_white(g)    = g | mat("signal_white", color=(0.86, 0.85, 0.80), metallic=0.10, roughness=0.48)
+def m_brass(g)    = g | mat("naval_brass", color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_lens_g(g)   = g | mat("signal_green_glass", color=(0.12, 0.58, 0.28), metallic=0.15, roughness=0.16)
+
+# 1. Grounded concrete foundation plinth (z = 0.0 -> 0.42)
+_plinth = box(0.96, 0.96, 0.42, at=(0.0, 0.0, 0.21)) | bevel(top_rim, 0.04, segs=1)
+semaphore_base = _plinth | m_concrete()
+
+# 2. Tapered steel mast, flange collars, maintenance ladder & upper gallery platform
+_mast_flange = cyl(0.32, 0.08, segs=16, z0=0.42)
+_mast_gussets = [
+    box(0.04, 0.22, 0.38) | move(0.0, 0.21, 0.63) | rot(0, 0, i * 90)
+    for i in range(4)
+]
+_mast_low = cone(0.17, 0.14, 2.80, segs=16, z0=0.48)
+_mast_up  = cone(0.14, 0.105, 2.68, segs=16, z0=3.26)
+_collar_mid = cyl(0.17, 0.10, segs=16, z0=3.22)
+_collar_top = cyl(0.145, 0.12, segs=16, z0=5.88)
+_finial = cone(0.13, 0.03, 0.34, segs=14, z0=5.98) | add(sphere(0.065, segs=12, at=(0.0, 0.0, 6.36)))
+
+# Rear (-Y) maintenance ladder
+_lad_rails = [
+    cyl(0.015, 4.90, segs=8, z0=0.48, at=(sx * 0.19, -0.26, 0.0))
+    for sx in [-1, 1]
+]
+_lad_rungs = [
+    cyl(0.012, 0.38, segs=8, axis=x, at=(0.0, -0.26, 0.68 + i * 0.35))
+    for i in range(13)
+]
+_lad_ties = [
+    box(0.025, 0.18, 0.03, at=(sx * 0.19, -0.18, tz))
+    for sx in [-1, 1] for tz in [1.2, 2.4, 3.6, 4.8]
+]
+
+# Upper small steel service gallery & handrail
+_gallery_deck = box(0.92, 0.72, 0.055, at=(0.0, -0.28, 4.58)) | bevel(sharp, 0.01, segs=1)
+_rail_posts = [
+    cyl(0.016, 0.86, segs=8, z0=4.60, at=(sx * 0.42, -0.60, 0.0))
+    for sx in [-1, 1]
+]
+_rail_top = cyl(0.018, 0.88, segs=8, axis=x, at=(0.0, -0.60, 5.44))
+_rail_mid = cyl(0.014, 0.88, segs=8, axis=x, at=(0.0, -0.60, 5.02))
+_rail_sides = [
+    cyl(0.016, 0.56, segs=8, axis=y, at=(sx * 0.42, -0.32, 5.44))
+    for sx in [-1, 1]
+]
+
+semaphore_mast = (
+    _mast_flange | add(_mast_gussets) | add(_mast_low) | add(_mast_up)
+    | add(_collar_mid) | add(_collar_top) | add(_finial)
+    | add(_lad_rails) | add(_lad_rungs) | add(_lad_ties)
+    | add(_gallery_deck) | add(_rail_posts) | add(_rail_top) | add(_rail_mid) | add(_rail_sides)
+    | m_grey()
+)
+
+# 3. Signal lever box, control rods & signal lamp housings
+_lever_box = box(0.28, 0.24, 0.42, at=(0.24, 0.06, 1.15)) | bevel(sharp, 0.016, segs=1)
+_ctrl_rod_l = cyl(0.012, 4.30, segs=8, z0=1.20, at=(-0.18, 0.08, 0.0))
+_ctrl_rod_r = cyl(0.012, 3.85, segs=8, z0=1.20, at=( 0.18, 0.08, 0.0))
+_lamp_box_l = box(0.18, 0.22, 0.22, at=(-0.16, 0.14, 5.48)) | bevel(sharp, 0.015, segs=1)
+_lamp_box_r = box(0.18, 0.22, 0.22, at=( 0.16, 0.14, 5.02)) | bevel(sharp, 0.015, segs=1)
+_pivot_bracket_l = cyl(0.055, 0.16, segs=12, axis=y, at=(-0.14, 0.14, 5.48))
+_pivot_bracket_r = cyl(0.055, 0.16, segs=12, axis=y, at=( 0.14, 0.14, 5.02))
+
+mast_hardware = (
+    _lever_box | add(_ctrl_rod_l) | add(_ctrl_rod_r)
+    | add(_lamp_box_l) | add(_lamp_box_r)
+    | add(_pivot_bracket_l) | add(_pivot_bracket_r)
+    | m_iron()
+)
+
+# Brass lamp bezels facing forward
+_lamp_rings = (
+    torus(0.072, 0.014, segs=8, rings=18) | rot(90, 0, 0) | move(-0.16, 0.25, 5.48)
+    | add(torus(0.072, 0.014, segs=8, rings=18) | rot(90, 0, 0) | move(0.16, 0.25, 5.02))
+)
+mast_brass = _lamp_rings | m_brass()
+
+# 4. Separate animation node: boom_pivot_l (left upper red/white semaphore arm)
+_l_blade = box(1.38, 0.042, 0.24, at=(-0.68, 0.0, 0.0)) | bevel(sharp, 0.008, segs=1)
+_l_stripe = box(0.18, 0.052, 0.246, at=(-1.04, 0.0, 0.0))
+_l_spec = box(0.32, 0.046, 0.36, at=(0.18, 0.0, 0.0)) | bevel(sharp, 0.012, segs=1)
+_l_lens_r = cyl(0.068, 0.058, segs=14, axis=y, at=(0.20, 0.0,  0.09))
+_l_lens_g = cyl(0.068, 0.058, segs=14, axis=y, at=(0.20, 0.0, -0.09))
+_l_hub = cyl(0.062, 0.085, segs=14, axis=y, at=(0.0, 0.0, 0.0))
+boom_pivot_l = (
+    ((_l_blade | m_red())
+     | add(_l_stripe | m_white())
+     | add((_l_spec | add(_l_hub) | m_iron()))
+     | add(_l_lens_r | m_red())
+     | add(_l_lens_g | m_lens_g()))
+    | rot(0, -16, 0)
+    | move(-0.14, 0.20, 5.48)
+)
+
+# 5. Separate animation node: boom_pivot_r (right lower red/white semaphore arm)
+_r_blade = box(1.38, 0.042, 0.24, at=(0.68, 0.0, 0.0)) | bevel(sharp, 0.008, segs=1)
+_r_stripe = box(0.18, 0.052, 0.246, at=(1.04, 0.0, 0.0))
+_r_spec = box(0.32, 0.046, 0.36, at=(-0.18, 0.0, 0.0)) | bevel(sharp, 0.012, segs=1)
+_r_lens_r = cyl(0.068, 0.058, segs=14, axis=y, at=(-0.20, 0.0,  0.09))
+_r_lens_g = cyl(0.068, 0.058, segs=14, axis=y, at=(-0.20, 0.0, -0.09))
+_r_hub = cyl(0.062, 0.085, segs=14, axis=y, at=(0.0, 0.0, 0.0))
+boom_pivot_r = (
+    ((_r_blade | m_red())
+     | add(_r_stripe | m_white())
+     | add((_r_spec | add(_r_hub) | m_iron()))
+     | add(_r_lens_r | m_red())
+     | add(_r_lens_g | m_lens_g()))
+    | rot(0, 14, 0)
+    | move(0.14, 0.20, 5.02)
+)
+
+assert grounded(semaphore_base, z=0.0), "semaphore concrete plinth must sit at z=0.0"

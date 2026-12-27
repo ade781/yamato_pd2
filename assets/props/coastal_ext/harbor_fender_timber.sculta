@@ -1,0 +1,69 @@
+# Harbor Timber Fender Pilings (vertical creosote dockside fender cluster)
+# Phase 9 NEW asset (~6.2m W x 1.6m D x 4.4m H), +Y water side, grounded z=0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber", color=(0.24, 0.18, 0.13), metallic=0.0, roughness=0.92)
+def m_timber_dark(g) = g | mat("timber_creosote", color=(0.14, 0.11, 0.08), metallic=0.0, roughness=0.95)
+def m_concrete(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.52)
+def m_rust(g) = g | mat("bunker_rust", color=(0.38, 0.20, 0.12), metallic=0.38, roughness=0.78)
+
+# 1. Rear concrete quay wall footing base grounded cleanly at z=0.0 with coping cap & formwork seams
+_footing = box(6.20, 0.88, 0.46, at=(0.0, -0.34, 0.23)) | bevel(top_rim, 0.05, segs=1)
+_back_wall = box(6.00, 0.48, 3.85, at=(0.0, -0.52, 2.15)) | bevel(sharp, 0.04, segs=1)
+_coping_cap = box(6.16, 0.64, 0.22, at=(0.0, -0.52, 4.08)) | bevel(top_rim, 0.04, segs=1)
+_wall_ribs = [box(0.28, 0.14, 3.60, at=(rx, -0.78, 2.20)) for rx in [-2.25, -0.75, 0.75, 2.25]]
+_wall_seams = [box(6.04, 0.08, 0.08, at=(0.0, -0.77, sz)) for sz in [1.30, 2.45, 3.55]]
+quay_footing = _footing | add(_back_wall) | add(_coping_cap) | add(_wall_ribs) | add(_wall_seams) | m_concrete()
+
+# 2. Four heavy vertical timber fender pilings (grounded at z=0.0 -> 4.30m)
+_px_list = [-2.25, -0.75, 0.75, 2.25]
+_pilings = [
+    cyl(0.24, 4.18, segs=16, z0=0.0, at=(px, 0.26, 0.0)) | bevel(top_rim, 0.04, segs=1)
+    for px in _px_list
+]
+_pile_caps = [
+    cone(0.24, 0.16, 0.16, segs=16, z0=4.16, at=(px, 0.26, 0.0))
+    for px in _px_list
+]
+# Rear angled brace blocks wedging pilings against quay wall
+_spacer_blocks = [
+    box(0.38, 0.62, 0.36, at=(px, -0.10, sz)) | bevel(sharp, 0.03, segs=1)
+    for px in _px_list for sz in [1.15, 2.45, 3.65]
+]
+fender_pilings = add(_pilings) | add(_pile_caps) | add(_spacer_blocks) | m_timber()
+
+# 3. Horizontal cross-walings / rubbing timbers facing +Y
+_walings = [
+    box(5.60, 0.22, 0.34, at=(0.0, 0.56, wz)) | bevel(sharp, 0.03, segs=1)
+    for wz in [1.15, 2.45, 3.65]
+]
+cross_timbers = add(_walings) | m_timber_dark()
+
+# 4. Steel rubbing straps facing +Y, iron piling cap bands & bolt heads
+_rub_straps = [
+    box(5.64, 0.06, 0.14, at=(0.0, 0.68, wz))
+    for wz in [1.15, 2.45, 3.65]
+]
+_pile_bands = [
+    cyl(0.258, 0.12, segs=16, z0=bz, at=(px, 0.26, 0.0))
+    for px in _px_list for bz in [0.65, 3.98]
+]
+_strap_bolts = [
+    cyl(0.032, 0.08, segs=6, axis=y, at=(px, 0.72, wz))
+    for px in _px_list for wz in [1.15, 2.45, 3.65]
+]
+steel_straps = add(_rub_straps) | add(_pile_bands) | add(_strap_bolts) | m_iron()
+
+# 5. Restraint anchor chains draping from outer piling bands to quay wall rings
+_chain_l = tube([(-2.25, 0.26, 3.98), (-2.55, 0.02, 3.68), (-2.68, -0.32, 3.85)], r=0.034, segs=8)
+_chain_r = tube([(2.25, 0.26, 3.98), (2.55, 0.02, 3.68), (2.68, -0.32, 3.85)], r=0.034, segs=8)
+_rings = [
+    torus(0.11, 0.024, segs=14, rings=8) | rot(90, 0, 0) | move(sx * 2.68, -0.26, 3.85)
+    for sx in [-1, 1]
+]
+restraint_chains = _chain_l | add(_chain_r) | add(_rings) | m_rust()
+
+assert grounded(quay_footing, z=0.0), "harbor fender footing must rest at z=0.0"
+assert grounded(fender_pilings, z=0.0), "harbor fender pilings must rest at z=0.0"

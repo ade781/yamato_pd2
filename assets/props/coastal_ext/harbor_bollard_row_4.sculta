@@ -1,0 +1,52 @@
+# Harbor Bollard Row (4 heavy cast iron mooring bollards on chamfered concrete quay curb)
+# Phase 9 NEW asset (~12.4m W x 1.8m D x 1.48m H), +Y water side, grounded z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_conc_dark(g) = g | mat("bunker_conc_dark", color=(0.38, 0.37, 0.35), metallic=0.02, roughness=0.94)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.78, roughness=0.52)
+def m_rust(g) = g | mat("bunker_rust", color=(0.38, 0.20, 0.12), metallic=0.38, roughness=0.78)
+
+# 1. Chamfered concrete quay curb (4 segments with expansion joints + rear apron lip)
+_curb_segs = [
+    box(3.04, 1.56, 0.42, at=(-4.62 + i * 3.08, 0.0, 0.21)) | bevel(top_rim, 0.08, segs=1)
+    for i in range(4)
+]
+_base_slab = box(12.40, 1.80, 0.18, at=(0.0, 0.0, 0.09))
+quay_curb = _base_slab | add(_curb_segs) | m_concrete()
+
+# Steel nosing angle plate along +Y quay edge
+_nosing = box(12.36, 0.14, 0.16, at=(0.0, 0.78, 0.35)) | bevel(sharp, 0.02, segs=1)
+_joints = [box(0.06, 1.58, 0.40, at=(-3.08 + i * 3.08, 0.0, 0.20)) for i in range(3)]
+curb_steel = _nosing | add(_joints) | m_conc_dark()
+
+# 2. Four heavy cast iron mooring bollards (T-head / mushroom naval style)
+def make_bollard(bx) = (
+    # Heavy bolted circular base flange
+    cyl(0.46, 0.12, segs=20, z0=0.40, at=(bx, 0.0, 0.0)) | bevel(top_rim, 0.02, segs=1)
+    # Tapered cast-iron body column
+    | add(revolve([
+        (0.0, 0.50), (0.34, 0.50), (0.28, 0.62), (0.24, 0.96),
+        (0.28, 1.18), (0.36, 1.32), (0.36, 1.42), (0.28, 1.48), (0.0, 1.48)
+    ], segs=22) | move(bx, 0.0, 0.0))
+    # Twin horizontal mooring horns along ±X
+    | add(cyl(0.11, 0.88, segs=14, axis=x, at=(bx, 0.0, 1.18)))
+    | add(sphere(0.125, segs=12, rings=8) | move(bx - 0.44, 0.0, 1.18))
+    | add(sphere(0.125, segs=12, rings=8) | move(bx + 0.44, 0.0, 1.18))
+)
+_bx_list = [-4.62, -1.54, 1.54, 4.62]
+mooring_bollards = add([make_bollard(bx) for bx in _bx_list]) | m_iron()
+
+# 3. Anchor bolts & wear rings around base flanges
+_bolts = [
+    cyl(0.036, 0.08, segs=6, z0=0.50, at=(bx + 0.37 * cos(a), 0.37 * sin(a), 0.0))
+    for bx in _bx_list for a in [0, 60, 120, 180, 240, 300]
+]
+_mooring_rings = [
+    torus(0.12, 0.026, segs=16, rings=8) | rot(90, 0, 0) | move(bx + 1.54, 0.88, 0.24)
+    for bx in [-4.62, -1.54, 1.54]
+]
+bollard_hardware = add(_bolts) | add(_mooring_rings) | m_rust()
+
+assert grounded(quay_curb, z=0.0), "harbor bollard row curb must rest at z=0.0"

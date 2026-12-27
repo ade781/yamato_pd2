@@ -1,0 +1,136 @@
+# Narrow-Gauge Iron Dockyard V-Body Tipping Coal Skip Cart
+# Dimensions: ~1.26m wide x ~1.72m long x ~1.30m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+# Animated nodes: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+
+units("m")
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.17, 0.19), metallic=0.80, roughness=0.46)
+def m_rust(g)   = g | mat("cart_weathered_rust", color=(0.34, 0.20, 0.14), metallic=0.52, roughness=0.70)
+def m_grey(g)   = g | mat("armor_belt_grey", color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_coal(g)   = g | mat("coal_lump_dark", color=(0.06, 0.06, 0.07), metallic=0.12, roughness=0.84)
+def m_brass(g)  = g | mat("naval_brass", color=(0.74, 0.56, 0.22), metallic=0.86, roughness=0.32)
+
+# Helper: flanged narrow-gauge steel wheel centered at (wx, wy, 0.20)
+# Flange outer r=0.20 touches z=0.0 cleanly; tread r=0.175
+def make_wheel(wx, wy, flange_dir) = (
+    (cyl(0.175, 0.075, segs=24, axis=x, at=(wx, wy, 0.20))
+     | add(cyl(0.20, 0.024, segs=24, axis=x, at=(wx + flange_dir * 0.036, wy, 0.20)))
+     | add(cyl(0.125, 0.056, segs=18, axis=x, at=(wx, wy, 0.20)))
+     | add(cyl(0.052, 0.115, segs=14, axis=x, at=(wx, wy, 0.20)))
+     | add(box(0.092, 0.28, 0.038, at=(wx, wy, 0.20)))
+     | add(box(0.092, 0.038, 0.28, at=(wx, wy, 0.20))))
+    | m_iron()
+)
+
+# 4 separate animated wheel nodes (flange on inner track side)
+wheel_fl = make_wheel(-0.38,  0.46,  1)
+wheel_fr = make_wheel( 0.38,  0.46, -1)
+wheel_rl = make_wheel(-0.38, -0.46,  1)
+wheel_rr = make_wheel( 0.38, -0.46, -1)
+
+# 1. Underframe chassis, axles, axle boxes, end bumpers & drawbar coupler hooks
+_axles = [
+    cyl(0.034, 0.88, segs=12, axis=x, at=(0.0, sy * 0.46, 0.20))
+    for sy in [-1, 1]
+]
+_axle_boxes = [
+    box(0.11, 0.16, 0.16, at=(sx * 0.46, sy * 0.46, 0.24)) | bevel(sharp, 0.012, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_side_rails = [
+    box(0.08, 1.48, 0.10, at=(sx * 0.46, 0.0, 0.36)) | bevel(sharp, 0.01, segs=1)
+    for sx in [-1, 1]
+]
+_cross_beams = [
+    box(1.00, 0.09, 0.10, at=(0.0, cy, 0.36)) | bevel(sharp, 0.01, segs=1)
+    for cy in [-0.71, -0.34, 0.34, 0.71]
+]
+# Rounded buffer beam guards & coupler loops at front (+Y) and rear (-Y)
+_bumpers = [
+    box(1.06, 0.07, 0.14, at=(0.0, sy * 0.78, 0.36)) | bevel(sharp, 0.015, segs=1)
+    for sy in [-1, 1]
+]
+_coupler_pins = [
+    box(0.09, 0.14, 0.08, at=(0.0, sy * 0.84, 0.36))
+    | add(cyl(0.022, 0.18, segs=10, z0=0.28, at=(0.0, sy * 0.88, 0.0)))
+    for sy in [-1, 1]
+]
+# Rocker A-frame trunnion pedestals at front and rear
+_rocker_frames = [
+    (tube([(sx * 0.36, sy * 0.59, 0.40), (sx * 0.12, sy * 0.59, 0.84)], r=0.032, segs=8)
+     | add(tube([(-0.40, sy * 0.59, 0.56), (0.40, sy * 0.59, 0.56)], r=0.028, segs=8)))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_trunnion_caps = [
+    box(0.32, 0.09, 0.06, at=(0.0, sy * 0.59, 0.85)) | bevel(sharp, 0.01, segs=1)
+    for sy in [-1, 1]
+]
+# Tipping lock lever on rear (-Y) side
+_latch_lever = (
+    tube([(0.0, -0.66, 0.62), (0.28, -0.68, 0.78)], r=0.018, segs=8)
+    | add(cyl(0.026, 0.09, segs=10, z0=0.75, at=(0.28, -0.68, 0.0)))
+)
+
+cart_chassis = (
+    add(_axles) | add(_axle_boxes) | add(_side_rails) | add(_cross_beams)
+    | add(_bumpers) | add(_coupler_pins) | add(_rocker_frames) | add(_trunnion_caps)
+    | m_iron()
+)
+cart_latch = _latch_lever | m_brass()
+
+# 2. Classic V-body tipping skip trough built from clean closed sloped plates + end bulkheads
+_v_keel = box(0.24, 1.14, 0.08, at=(0.0, 0.0, 0.51))
+_v_wall_l = box(0.055, 1.14, 0.84) | rot(0, -34, 0) | move(-0.32, 0.0, 0.86)
+_v_wall_r = box(0.055, 1.14, 0.84) | rot(0,  34, 0) | move( 0.32, 0.0, 0.86)
+_v_lip_l = box(0.075, 1.18, 0.055, at=(-0.57, 0.0, 1.21)) | bevel(sharp, 0.008, segs=1)
+_v_lip_r = box(0.075, 1.18, 0.055, at=( 0.57, 0.0, 1.21)) | bevel(sharp, 0.008, segs=1)
+# Triangular end bulkheads flush inside the angled V-side walls
+_end_plates = [
+    (box(0.24, 0.055, 0.14, at=(0.0, sy * 0.56, 0.56))
+     | add(box(0.42, 0.055, 0.16, at=(0.0, sy * 0.56, 0.68)))
+     | add(box(0.60, 0.055, 0.16, at=(0.0, sy * 0.56, 0.81)))
+     | add(box(0.78, 0.055, 0.16, at=(0.0, sy * 0.56, 0.94)))
+     | add(box(0.96, 0.055, 0.16, at=(0.0, sy * 0.56, 1.07)))
+     | add(box(1.14, 0.055, 0.12, at=(0.0, sy * 0.56, 1.15)))
+     | add(box(1.20, 0.075, 0.055, at=(0.0, sy * 0.57, 1.21))))
+    for sy in [-1, 1]
+]
+# External side reinforcing ribs
+_side_ribs = [
+    (box(0.07, 0.045, 0.80) | rot(0, sx * 34, 0) | move(sx * 0.35, ry, 0.86))
+    for sx in [-1, 1] for ry in [-0.32, 0.0, 0.32]
+]
+
+skip_body = (
+    _v_keel | add(_v_wall_l) | add(_v_wall_r) | add(_v_lip_l) | add(_v_lip_r)
+    | add(_end_plates) | add(_side_ribs)
+    | m_rust()
+)
+
+# 3. Rocker trunnion bars mounted beneath the V-body ends
+_trunnion_bars = [
+    cyl(0.042, 0.16, segs=12, axis=y, at=(0.0, sy * 0.62, 0.86))
+    for sy in [-1, 1]
+]
+_skip_bands = [
+    box(1.22, 0.04, 0.04, at=(0.0, sy * 0.59, 1.16))
+    for sy in [-1, 1]
+]
+skip_trim = add(_trunnion_bars) | add(_skip_bands) | m_grey()
+
+# 4. Chunky dark coal load mounded inside the V-body trough
+_coal_core = ellipsoid(0.46, 0.50, 0.22, segs=14, at=(0.0, 0.0, 1.09))
+_coal_lumps = [
+    ellipsoid(0.16, 0.14, 0.11, segs=10, at=(-0.22,  0.22, 1.18)),
+    ellipsoid(0.18, 0.15, 0.12, segs=10, at=( 0.18, -0.18, 1.19)),
+    ellipsoid(0.15, 0.17, 0.11, segs=10, at=(-0.14, -0.26, 1.16)),
+    ellipsoid(0.17, 0.13, 0.10, segs=10, at=( 0.24,  0.24, 1.15)),
+    ellipsoid(0.20, 0.18, 0.14, segs=10, at=( 0.02,  0.04, 1.24))
+]
+coal_load = _coal_core | add(_coal_lumps) | m_coal()
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must touch z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must touch z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must touch z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must touch z=0.0"

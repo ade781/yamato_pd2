@@ -1,0 +1,99 @@
+# Roofed Twin-Post Wooden Harbor Operations Notice Board
+# ~2.50m W x 1.04m D x 2.58m H, facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.52, 0.51, 0.48), metallic=0.02, roughness=0.92)
+def m_timber(g) = g | mat("wood_timber", color=(0.40, 0.28, 0.18), metallic=0.0, roughness=0.84)
+def m_timber_dark(g) = g | mat("wood_dark", color=(0.24, 0.16, 0.10), metallic=0.0, roughness=0.88)
+def m_cork(g) = g | mat("cork_backing", color=(0.46, 0.34, 0.22), metallic=0.0, roughness=0.94)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.20), metallic=0.72, roughness=0.56)
+def m_roof(g) = g | mat("roof_slate_steel", color=(0.25, 0.28, 0.30), metallic=0.62, roughness=0.60)
+def m_paper_cream(g) = g | mat("paper_cream", color=(0.89, 0.85, 0.75), metallic=0.0, roughness=0.88)
+def m_paper_chart(g) = g | mat("paper_chart_blue", color=(0.74, 0.82, 0.84), metallic=0.0, roughness=0.84)
+def m_pin_red(g) = g | mat("pin_red", color=(0.72, 0.15, 0.12), metallic=0.1, roughness=0.5)
+def m_brass(g) = g | mat("naval_brass", color=(0.72, 0.56, 0.24), metallic=0.82, roughness=0.34)
+
+# 1. Twin grounded concrete footing pads (x = +/-0.98)
+_pad_l = box(0.46, 0.46, 0.18, at=(-0.98, 0.0, 0.09)) | bevel(top_rim, 0.025, segs=1)
+_pad_r = box(0.46, 0.46, 0.18, at=(0.98, 0.0, 0.09)) | bevel(top_rim, 0.025, segs=1)
+_collar_l = box(0.30, 0.30, 0.12, at=(-0.98, 0.0, 0.22)) | bevel(top_rim, 0.02, segs=1)
+_collar_r = box(0.30, 0.30, 0.12, at=(0.98, 0.0, 0.22)) | bevel(top_rim, 0.02, segs=1)
+concrete_footings = _pad_l | add(_pad_r) | add(_collar_l) | add(_collar_r) | m_concrete()
+
+# 2. Iron post shoe brackets & anchor bolts
+_shoes = [
+    box(0.20, 0.20, 0.14, at=(sx * 0.98, 0.0, 0.34))
+    for sx in [-1, 1]
+]
+_ridge_cap = box(2.54, 0.09, 0.055, at=(0.0, 0.0, 2.555))
+iron_hardware = add(_shoes) | add(_ridge_cap) | m_iron()
+
+# 3. Twin stout timber posts, horizontal cross rails, lower shelf & diagonal braces
+_post_l = box(0.15, 0.15, 1.98, at=(-0.98, 0.0, 1.32)) | bevel(sharp, 0.01, segs=1)
+_post_r = box(0.15, 0.15, 1.98, at=(0.98, 0.0, 1.32)) | bevel(sharp, 0.01, segs=1)
+_tie_bot = box(1.90, 0.09, 0.10, at=(0.0, 0.0, 0.86))
+_tie_top = box(2.18, 0.12, 0.12, at=(0.0, 0.0, 2.18))
+# Side knee braces at top cleanly supporting the horizontal top tie beam under eaves
+_brace_fl = box(0.08, 0.44, 0.08) | rot(42, 0, 0) | move(-0.98, 0.16, 2.02)
+_brace_fr = box(0.08, 0.44, 0.08) | rot(42, 0, 0) | move(0.98, 0.16, 2.02)
+_brace_bl = box(0.08, 0.44, 0.08) | rot(-42, 0, 0) | move(-0.98, -0.16, 2.02)
+_brace_br = box(0.08, 0.44, 0.08) | rot(-42, 0, 0) | move(0.98, -0.16, 2.02)
+# Small front ledge shelf beneath bulletin board
+_ledge = box(1.96, 0.22, 0.048, at=(0.0, 0.14, 0.94)) | bevel(sharp, 0.008, segs=1)
+# Exposed roof rafters tucked cleanly beneath the sloped roof panels
+_rafters = [
+    box(0.06, 0.88, 0.065, at=(rx, 0.0, 2.20))
+    for rx in [-0.98, -0.49, 0.0, 0.49, 0.98]
+]
+timber_structure = (
+    _post_l | add(_post_r) | add(_tie_bot) | add(_tie_top)
+    | add(_brace_fl) | add(_brace_fr) | add(_brace_bl) | add(_brace_br)
+    | add(_ledge) | add(_rafters) | m_timber()
+)
+
+# 4. Framed bulletin cabinet body & dark outer trim
+_cab_back = box(1.88, 0.07, 1.08, at=(0.0, 0.0, 1.50))
+_frame_t = box(1.94, 0.13, 0.08, at=(0.0, 0.03, 2.02))
+_frame_b = box(1.94, 0.13, 0.08, at=(0.0, 0.03, 0.98))
+_frame_l = box(0.08, 0.13, 1.02, at=(-0.93, 0.03, 1.50))
+_frame_r = box(0.08, 0.13, 1.02, at=(0.93, 0.03, 1.50))
+_fascia_f = box(2.50, 0.04, 0.09, at=(0.0, 0.46, 2.21))
+_fascia_b = box(2.50, 0.04, 0.09, at=(0.0, -0.46, 2.21))
+cabinet_frame = _cab_back | add(_frame_t) | add(_frame_b) | add(_frame_l) | add(_frame_r) | add(_fascia_f) | add(_fascia_b) | m_timber_dark()
+
+# Cork pin-board surface facing +Y
+cork_surface = box(1.78, 0.025, 0.96, at=(0.0, 0.045, 1.50)) | m_cork()
+
+# 5. Pinned paper harbor chart sheets & operational bulletins on +Y cork face
+_sheet_1 = box(0.54, 0.008, 0.66) | rot(0, -1.5, 0) | move(-0.54, 0.062, 1.53)
+_sheet_2 = box(0.36, 0.008, 0.46) | rot(0, 2.0, 0) | move(0.02, 0.063, 1.62)
+_sheet_3 = box(0.32, 0.008, 0.28) | rot(0, -2.5, 0) | move(0.05, 0.062, 1.20)
+_sheet_4 = box(0.28, 0.008, 0.36) | rot(0, 1.0, 0) | move(0.66, 0.063, 1.26)
+paper_sheets = _sheet_1 | add(_sheet_2) | add(_sheet_3) | add(_sheet_4) | m_paper_cream()
+
+# Larger blue-grey coastal chart sheet
+chart_sheet = box(0.50, 0.009, 0.42) | rot(0, 0.8, 0) | move(0.56, 0.062, 1.68) | m_paper_chart()
+
+# Push-pins on corners of sheets
+_pins = [
+    cyl(0.014, 0.018, segs=10, axis=y, at=(px, 0.072, pz))
+    for (px, pz) in [
+        (-0.76, 1.82), (-0.32, 1.82), (-0.76, 1.24), (-0.32, 1.24),
+        (-0.12, 1.81), (0.16, 1.81),
+        (0.35, 1.85), (0.77, 1.85), (0.35, 1.51), (0.77, 1.51),
+        (-0.08, 1.31), (0.18, 1.31),
+        (0.56, 1.40), (0.76, 1.40)
+    ]
+]
+push_pins = add(_pins) | m_pin_red()
+
+# Brass header nameplate plaque centered above board
+header_plaque = box(0.92, 0.025, 0.11, at=(0.0, 0.105, 2.02)) | bevel(sharp, 0.005, segs=1) | m_brass()
+
+# 6. Double-sloped gabled rain roof
+_roof_f = box(2.52, 0.62, 0.045) | rot(-28, 0, 0) | move(0.0, 0.25, 2.385)
+_roof_b = box(2.52, 0.62, 0.045) | rot(28, 0, 0) | move(0.0, -0.25, 2.385)
+gabled_roof = _roof_f | add(_roof_b) | m_roof()
+
+assert grounded(concrete_footings, z=0.0), "concrete_footings must rest at z=0.0"

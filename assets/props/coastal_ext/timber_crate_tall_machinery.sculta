@@ -1,0 +1,113 @@
+# Tall Heavy Diagonally Braced Wooden Naval Machinery Shipping Crate
+# ~1.90m W x 1.48m D x 2.38m H, grounded at z=0.0, stencil panel facing +Y
+
+units("m")
+
+def m_wood(g)    = g | mat("wood_timber", color=(0.46, 0.34, 0.21), metallic=0.02, roughness=0.84)
+def m_frame(g)   = g | mat("wood_frame_dark", color=(0.35, 0.24, 0.14), metallic=0.02, roughness=0.86)
+def m_iron(g)    = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.80, roughness=0.44)
+def m_stencil(g) = g | mat("stencil_cream", color=(0.74, 0.70, 0.58), metallic=0.02, roughness=0.78)
+def m_ink(g)     = g | mat("stencil_ink", color=(0.14, 0.14, 0.13), metallic=0.04, roughness=0.82)
+
+# 1. Heavy timber pallet skids grounded at z=0.0 (3 runners + cross bearers)
+_skids = [
+    box(0.16, 1.48, 0.13, at=(sx, 0.0, 0.065)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-0.78, 0.0, 0.78]
+]
+_deck_bearers = [
+    box(1.86, 0.16, 0.055, at=(0.0, sy, 0.155))
+    for sy in [-0.64, 0.0, 0.64]
+]
+# Inner planked shipping crate core
+_core = box(1.74, 1.32, 2.04, at=(0.0, 0.0, 1.20))
+# Subtle horizontal plank seam slats on inner core
+_planks_fb = [
+    box(1.76, 0.018, 0.018, at=(0.0, sy * 0.662, pz))
+    for sy in [-1, 1] for pz in [0.46, 0.76, 1.06, 1.36, 1.66, 1.96]
+]
+_planks_lr = [
+    box(0.018, 1.34, 0.018, at=(sx * 0.872, 0.0, pz))
+    for sx in [-1, 1] for pz in [0.46, 0.76, 1.06, 1.36, 1.66, 1.96]
+]
+crate_wood = add(_skids) | add(_deck_bearers) | add(_core) | add(_planks_fb) | add(_planks_lr) | m_wood()
+
+# 2. Outer heavy corner posts, perimeter rails, mid-belt & diagonal X-bracing
+_posts = [
+    box(0.11, 0.11, 2.08, at=(sx * 0.86, sy * 0.65, 1.22)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rails_fb = [
+    box(1.84, 0.09, 0.11, at=(0.0, sy * 0.66, rz))
+    for sy in [-1, 1] for rz in [0.24, 1.22, 2.20]
+]
+_rails_lr = [
+    box(0.09, 1.42, 0.11, at=(sx * 0.87, 0.0, rz))
+    for sx in [-1, 1] for rz in [0.24, 1.22, 2.20]
+]
+# Diagonal braces (lower & upper bays on front/back and sides)
+_diag_fb = [
+    tube([(-0.80, sy * 0.68, 0.30), (0.80, sy * 0.68, 1.16)], r=0.044, segs=6) | smooth(0)
+    for sy in [-1, 1]
+] + [
+    tube([(0.80, sy * 0.68, 1.28), (-0.80, sy * 0.68, 2.14)], r=0.044, segs=6) | smooth(0)
+    for sy in [-1, 1]
+]
+_diag_lr = [
+    tube([(sx * 0.89, -0.58, 0.30), (sx * 0.89, 0.58, 1.16)], r=0.044, segs=6) | smooth(0)
+    for sx in [-1, 1]
+] + [
+    tube([(sx * 0.89, 0.58, 1.28), (sx * 0.89, -0.58, 2.14)], r=0.044, segs=6) | smooth(0)
+    for sx in [-1, 1]
+]
+# Overhanging framed top lid
+_lid = box(1.94, 1.52, 0.09, at=(0.0, 0.0, 2.30)) | bevel(top_rim, 0.015, segs=1)
+_lid_cleats = [
+    box(0.14, 1.48, 0.045, at=(lx, 0.0, 2.365))
+    for lx in [-0.72, 0.0, 0.72]
+]
+crate_frame = (
+    add(_posts) | add(_rails_fb) | add(_rails_lr)
+    | add(_diag_fb) | add(_diag_lr)
+    | add(_lid) | add(_lid_cleats)
+    | m_frame()
+)
+
+# 3. Forged steel lift straps, corner L-brackets & top sling eyes
+_straps = [
+    box(0.055, 1.56, 0.016, at=(sx, 0.0, 2.36))
+    for sx in [-0.52, 0.52]
+] + [
+    box(0.055, 0.018, 2.14, at=(sx, sy * 0.71, 1.28))
+    for sx in [-0.52, 0.52] for sy in [-1, 1]
+]
+_corner_plates = [
+    box(0.18, 0.18, 0.14, at=(sx * 0.85, sy * 0.64, cz))
+    for sx in [-1, 1] for sy in [-1, 1] for cz in [0.24, 2.20]
+]
+_sling_eyes = [
+    torus(0.065, 0.018, segs=14, rings=8) | rot(90.0, 0.0, 0.0) | move(sx * 0.52, sy * 0.58, 2.41)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+steel_straps = add(_straps) | add(_corner_plates) | add(_sling_eyes) | m_iron()
+
+# Stenciled naval shipping identification panels (+Y and -Y faces)
+_stencil_bg = [
+    box(0.68, 0.022, 0.42, at=(0.0, sy * 0.705, 1.72)) | bevel(sharp, 0.004, segs=1)
+    for sy in [-1, 1]
+]
+stencil_panel = add(_stencil_bg) | m_stencil()
+
+_mark_bars = [
+    box(0.46, 0.012, 0.045, at=(0.0, sy * 0.718, 1.84)) for sy in [-1, 1]
+] + [
+    box(0.34, 0.012, 0.032, at=(-0.06, sy * 0.718, 1.74)) for sy in [-1, 1]
+] + [
+    box(0.42, 0.012, 0.028, at=(0.0, sy * 0.718, 1.65)) for sy in [-1, 1]
+] + [
+    box(0.028, 0.012, 0.12, at=(0.24, sy * 0.718, 1.68)) for sy in [-1, 1]
+] + [
+    box(0.065, 0.012, 0.024, at=(0.24, sy * 0.718, 1.75)) for sy in [-1, 1]
+]
+stencil_ink = add(_mark_bars) | m_ink()
+
+assert grounded(crate_wood, z=0.0, tol=0.01)

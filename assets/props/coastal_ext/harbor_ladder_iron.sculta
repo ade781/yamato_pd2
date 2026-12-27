@@ -1,0 +1,124 @@
+# Harbor Iron Quay Wall Ladder (~0.62m wide x 0.75m deep x 4.48m tall)
+# Grounded at z=0.0, climbing face facing -Y, mounting back wall at y=+0.22
+
+dark_iron   = (0.14, 0.16, 0.18)
+rust_iron   = (0.24, 0.18, 0.15)
+steel_grey  = (0.27, 0.30, 0.33)
+hazard_yel  = (0.82, 0.64, 0.16)
+brass_bolt  = (0.68, 0.54, 0.24)
+
+# Heavy base anchor foot plates grounded cleanly at z=0.0
+_foot_l = box(0.14, 0.18, 0.032, at=(-0.27, -0.02, 0.016)) | bevel(sharp, 0.004, segs=1)
+_foot_r = box(0.14, 0.18, 0.032, at=(0.27, -0.02, 0.016)) | bevel(sharp, 0.004, segs=1)
+_foot_gus_l = box(0.032, 0.11, 0.14, at=(-0.27, 0.02, 0.085))
+_foot_gus_r = box(0.032, 0.11, 0.14, at=(0.27, 0.02, 0.085))
+
+# Twin vertical side rails (heavy steel flat bars)
+_rail_l = box(0.034, 0.068, 3.60, at=(-0.27, -0.02, 1.816)) | bevel(sharp, 0.004, segs=1)
+_rail_r = box(0.034, 0.068, 3.60, at=(0.27, -0.02, 1.816)) | bevel(sharp, 0.004, segs=1)
+
+# Recessed quay wall mounting standoffs & anchor plates at 4 heights
+_standoff_zs = [0.42, 1.42, 2.42, 3.38]
+_standoffs = [
+    box(0.032, 0.22, 0.056, at=(sx * 0.27, 0.10, sz))
+    for sx in [-1, 1] for sz in _standoff_zs
+]
+_wall_plates = [
+    box(0.11, 0.028, 0.18, at=(sx * 0.27, 0.21, sz)) | bevel(sharp, 0.004, segs=1)
+    for sx in [-1, 1] for sz in _standoff_zs
+]
+
+# Base lower wet-zone skirt/kickplate tabs
+_lower_collar = [
+    box(0.052, 0.084, 0.08, at=(sx * 0.27, -0.02, 0.30))
+    for sx in [-1, 1]
+]
+
+# Overhead curved gooseneck grab loops (extending up to z=4.48 and back over quay edge)
+_grab_l = tube([
+    (-0.27, -0.02, 3.56),
+    (-0.27, -0.02, 4.18),
+    (-0.27, 0.04, 4.40),
+    (-0.27, 0.18, 4.46),
+    (-0.27, 0.34, 4.38),
+    (-0.27, 0.40, 4.15),
+    (-0.27, 0.40, 3.62),
+], r=0.022, segs=12)
+_grab_r = tube([
+    (0.27, -0.02, 3.56),
+    (0.27, -0.02, 4.18),
+    (0.27, 0.04, 4.40),
+    (0.27, 0.18, 4.46),
+    (0.27, 0.34, 4.38),
+    (0.27, 0.40, 4.15),
+    (0.27, 0.40, 3.62),
+], r=0.022, segs=12)
+_grab_feet = [
+    box(0.11, 0.11, 0.028, at=(sx * 0.27, 0.40, 3.61))
+    for sx in [-1, 1]
+]
+_grab_cross = cyl(0.016, 0.56, segs=12, axis=x, at=(0.0, 0.40, 3.92))
+
+ladder_frame = (
+    _foot_l | add(_foot_r) | add(_foot_gus_l) | add(_foot_gus_r)
+    | add(_rail_l) | add(_rail_r) | add(_standoffs) | add(_wall_plates)
+    | add(_lower_collar) | add(_grab_l) | add(_grab_r) | add(_grab_feet) | add(_grab_cross)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.52)
+)
+
+# 12 ribbed steel rungs spaced evenly
+_rung_zs = [0.26 + i * 0.28 for i in range(12)]
+_rungs = [
+    cyl(0.018, 0.56, segs=12, axis=x, at=(0.0, -0.02, rz))
+    for rz in _rung_zs
+]
+_rung_collars = [
+    cyl(0.026, 0.032, segs=12, axis=x, at=(sx * 0.23, -0.02, rz))
+    for sx in [-1, 1] for rz in _rung_zs
+]
+ladder_rungs = (
+    _rungs[0]
+    | add(_rungs[1:])
+    | add(_rung_collars)
+    | mat("kure_naval_grey", color=steel_grey, metallic=0.72, roughness=0.46)
+)
+
+# Safety cage stub on upper section (z=2.05 to z=3.55)
+_cage_zs = [2.08, 2.56, 3.04, 3.52]
+_cage_hoops = [
+    tube([
+        (-0.27, -0.04, cz),
+        (-0.34, -0.22, cz),
+        (-0.32, -0.44, cz),
+        (-0.18, -0.60, cz),
+        (0.00, -0.65, cz),
+        (0.18, -0.60, cz),
+        (0.32, -0.44, cz),
+        (0.34, -0.22, cz),
+        (0.27, -0.04, cz),
+    ], r=0.016, segs=10)
+    for cz in _cage_zs
+]
+_cage_straps = [
+    box(0.024, 0.012, 1.48, at=(cx, cy, 2.80))
+    for (cx, cy) in [(-0.32, -0.44), (-0.18, -0.60), (0.0, -0.65), (0.18, -0.60), (0.32, -0.44)]
+]
+safety_cage = (
+    _cage_hoops[0]
+    | add(_cage_hoops[1:])
+    | add(_cage_straps)
+    | mat("rust_iron_cage", color=rust_iron, metallic=0.68, roughness=0.62)
+)
+
+# Wall anchor hex bolts & top safety yellow marker band
+_bolts = [
+    cyl(0.012, 0.024, segs=6, axis=y, at=(sx * 0.27 + bx, 0.20, sz + bz))
+    for sx in [-1, 1] for sz in _standoff_zs for bx in [-0.032, 0.032] for bz in [-0.06, 0.06]
+]
+anchor_bolts = _bolts[0] | add(_bolts[1:]) | mat("naval_brass", color=brass_bolt, metallic=0.80, roughness=0.38)
+
+_marker_l = box(0.038, 0.072, 0.22, at=(-0.27, -0.02, 3.45))
+_marker_r = box(0.038, 0.072, 0.22, at=(0.27, -0.02, 3.45))
+hazard_bands = _marker_l | add(_marker_r) | mat("hazard_yellow", color=hazard_yel, metallic=0.12, roughness=0.58)
+
+assert grounded(ladder_frame, z=0.0), "harbor ladder must sit flush on z=0"

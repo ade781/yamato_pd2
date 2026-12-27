@@ -1,0 +1,55 @@
+# Flush Cast-Iron Slotted Quay Stormwater Drain Channel Grate in Chamfered Concrete Apron Slab
+# ~2.60m W x 1.05m D x 0.16m H, grounded cleanly at z=0.0
+
+units("m")
+
+def m_conc(g)  = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.78, roughness=0.52)
+def m_void(g)  = g | mat("drain_sump_dark", color=(0.04, 0.045, 0.05), metallic=0.10, roughness=0.95)
+def m_brass(g) = g | mat("naval_brass", color=(0.76, 0.57, 0.24), metallic=0.84, roughness=0.34)
+
+# 1. Chamfered concrete apron slab surrounding the recessed drain channel (grounded at z=0.0)
+_base_floor = box(2.60, 1.04, 0.055, at=(0.0, 0.0, 0.0275)) | bevel(sharp, 0.008, segs=1)
+_apron_f = box(2.60, 0.24, 0.105, at=(0.0, 0.40, 0.1025)) | bevel(top_rim, 0.018, segs=1)
+_apron_b = box(2.60, 0.24, 0.105, at=(0.0, -0.40, 0.1025)) | bevel(top_rim, 0.018, segs=1)
+_apron_l = box(0.22, 0.56, 0.105, at=(-1.19, 0.0, 0.1025)) | bevel(top_rim, 0.018, segs=1)
+_apron_r = box(0.22, 0.56, 0.105, at=(1.19, 0.0, 0.1025)) | bevel(top_rim, 0.018, segs=1)
+apron_slab = _base_floor | add(_apron_f) | add(_apron_b) | add(_apron_l) | add(_apron_r) | m_conc()
+
+# 2. Dark recessed drainage trough lining underneath slotted grates
+sump_trough = box(2.14, 0.54, 0.036, at=(0.0, 0.0, 0.068)) | m_void()
+
+# 3. Heavy cast-iron bolted perimeter frame seated flush at z=0.155
+_fr_f = box(2.16, 0.055, 0.072, at=(0.0, 0.255, 0.119)) | bevel(top_rim, 0.005, segs=1)
+_fr_b = box(2.16, 0.055, 0.072, at=(0.0, -0.255, 0.119)) | bevel(top_rim, 0.005, segs=1)
+_fr_l = box(0.055, 0.46, 0.072, at=(-1.052, 0.0, 0.119)) | bevel(top_rim, 0.005, segs=1)
+_fr_r = box(0.055, 0.46, 0.072, at=(1.052, 0.0, 0.119)) | bevel(top_rim, 0.005, segs=1)
+# Transverse divider ribs separating 3 modular grate panels
+_div_1 = box(0.042, 0.46, 0.070, at=(-0.35, 0.0, 0.118))
+_div_2 = box(0.042, 0.46, 0.070, at=(0.35, 0.0, 0.118))
+# Center longitudinal load-bearing spine
+_spine = box(2.06, 0.038, 0.068, at=(0.0, 0.0, 0.118))
+# Corner & mid-span cast-iron hold-down anchor bolts
+_bolts = [
+    cyl(0.016, 0.018, segs=6, z0=0.148, at=(bx, by, 0.0))
+    for bx in [-1.05, -0.35, 0.35, 1.05] for by in [-0.255, 0.255]
+]
+# Slotted cast-iron grate bars across all 3 modular panels (dense crisp drainage slots)
+_bars = [
+    box(0.026, 0.445, 0.042, at=(-0.99 + i * 0.062, 0.0, 0.132))
+    for i in range(33)
+]
+# Grate edge binding rails
+_sub_f = box(2.05, 0.022, 0.042, at=(0.0, 0.195, 0.132))
+_sub_b = box(2.05, 0.022, 0.042, at=(0.0, -0.195, 0.132))
+drain_grate = (
+    _fr_f | add(_fr_b) | add(_fr_l) | add(_fr_r)
+    | add(_div_1) | add(_div_2) | add(_spine)
+    | add(_bolts) | add(_bars) | add(_sub_f) | add(_sub_b)
+    | m_iron()
+)
+
+# 4. Small recessed brass municipal inspection ID plate set into front concrete apron
+id_plate = box(0.18, 0.095, 0.018, at=(0.0, 0.40, 0.152)) | bevel(top_rim, 0.002, segs=1) | m_brass()
+
+assert grounded(apron_slab, z=0.0), "drain grate apron slab must sit cleanly at z=0.0"

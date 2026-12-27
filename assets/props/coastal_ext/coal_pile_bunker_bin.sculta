@@ -1,0 +1,103 @@
+# Open-Front Concrete & Plank Coal Storage Bunker Bin (3.56m W x 2.74m D x 1.66m H)
+# Open front facing +Y, grounded cleanly at z=0.0
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_plank(g) = g | mat("wood_timber", color=(0.34, 0.25, 0.17), metallic=0.0, roughness=0.94)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.76, roughness=0.52)
+def m_coal(g) = g | mat("coal_anthracite", color=(0.08, 0.085, 0.095), metallic=0.14, roughness=0.72)
+def m_coal_dust(g) = g | mat("coal_matte_dark", color=(0.055, 0.058, 0.065), metallic=0.04, roughness=0.92)
+
+# 1. Grounded reinforced concrete slab apron & low wing buttress walls (open front +Y)
+_slab = box(3.56, 2.74, 0.12, at=(0.0, 0.0, 0.06)) | bevel(top_rim, 0.02, segs=1)
+_back_wall_base = box(3.38, 0.24, 0.62, at=(0.0, -1.20, 0.42)) | bevel(top_rim, 0.015, segs=1)
+# Tapered concrete left & right wing buttresses facing +Y
+_wing_l = extrude2d([
+    (0.11, -1.32), (1.62, -1.32), (1.62, -0.78),
+    (0.68, 0.96), (0.11, 0.96)
+], -1.72, -1.48) | rot(0, -90, 0) | bevel(top_rim, 0.018, segs=1)
+_wing_r = extrude2d([
+    (0.11, -1.32), (1.62, -1.32), (1.62, -0.78),
+    (0.68, 0.96), (0.11, 0.96)
+], 1.48, 1.72) | rot(0, -90, 0) | bevel(top_rim, 0.018, segs=1)
+# Short outer front curb stops flanking open shoveling apron
+_curb_l = box(0.26, 0.42, 0.16, at=(-1.60, 1.12, 0.20)) | bevel(top_rim, 0.012, segs=1)
+_curb_r = box(0.26, 0.42, 0.16, at=(1.60, 1.12, 0.20)) | bevel(top_rim, 0.012, segs=1)
+# External rear counterfort ribs for structural strength
+_rear_ribs = [
+    box(0.20, 0.26, 1.48, at=(rx, -1.32, 0.84)) | bevel(top_rim, 0.012, segs=1)
+    for rx in [-0.95, 0.0, 0.95]
+]
+bunker_concrete = (
+    _slab | add(_back_wall_base) | add(_wing_l) | add(_wing_r)
+    | add(_curb_l) | add(_curb_r) | add(_rear_ribs)
+    | m_concrete()
+)
+
+# 2. Horizontal heavy timber retaining planks lining rear & side upper walls
+_back_planks = [
+    box(3.04, 0.095, 0.195, at=(0.0, -1.16, pz)) | bevel(sharp, 0.008, segs=1)
+    for pz in [0.82, 1.03, 1.24, 1.45]
+]
+_side_planks_l = [
+    box(0.085, 1.68, 0.19, at=(-1.44, -0.26, pz)) | bevel(sharp, 0.008, segs=1)
+    for pz in [0.23, 0.44, 0.65]
+]
+_side_planks_r = [
+    box(0.085, 1.68, 0.19, at=(1.44, -0.26, pz)) | bevel(sharp, 0.008, segs=1)
+    for pz in [0.23, 0.44, 0.65]
+]
+bunker_planks = _back_planks | add(_side_planks_l) | add(_side_planks_r) | m_plank()
+
+# 3. Steel I-beam stanchion channels and corner angle brackets holding timber planks
+_rear_posts = [
+    box(0.11, 0.16, 1.54, at=(px, -1.17, 0.88)) | bevel(sharp, 0.008, segs=1)
+    for px in [-1.45, -0.48, 0.48, 1.45]
+]
+_front_caps = [
+    box(0.13, 0.10, 0.68, at=(sx * 1.46, 0.94, 0.45)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1]
+]
+_cap_rail = box(3.08, 0.14, 0.06, at=(0.0, -1.17, 1.61)) | bevel(sharp, 0.008, segs=1)
+# Leaning coal shovel resting cleanly against front right wing edge
+_shovel_handle = cyl(0.018, 0.98, segs=10, z0=0.0) | rot(20, 0, 0) | move(1.26, 0.90, 0.24)
+_shovel_blade = box(0.24, 0.024, 0.26) | bevel(sharp, 0.006, segs=1) | rot(20, 0, 0) | move(1.26, 0.93, 0.22)
+bunker_iron = (
+    _rear_posts | add(_front_caps) | add(_cap_rail)
+    | add(_shovel_handle) | add(_shovel_blade)
+    | m_iron()
+)
+
+# 4. Main heaped coal mound bed (faceted sloped embankment rising toward -Y back wall)
+_mound_slope = extrude2d([
+    (0.11, -1.16), (1.38, -1.16), (1.28, -0.78),
+    (0.84, -0.22), (0.42, 0.28), (0.14, 0.78), (0.11, 0.78)
+], -1.42, 1.42) | rot(0, -90, 0) | bevel(top_rim, 0.16, segs=1)
+_mound_crown = extrude2d([
+    (0.11, -1.14), (1.52, -1.14), (1.42, -0.82),
+    (0.98, -0.34), (0.50, 0.16), (0.11, 0.42)
+], -0.88, 0.88) | rot(0, -90, 0) | bevel(top_rim, 0.20, segs=1)
+coal_base_mound = _mound_slope | add(_mound_crown) | m_coal_dust()
+
+# 5. Faceted angular anthracite coal chunks heaped prominently across slope & spilled onto front apron
+_coal_lumps = [
+    revolve([(0.0, -0.14), (0.28, -0.14), (0.14, 0.14), (0.0, 0.14)], segs=6) | rot(18, 22, 15) | move(-0.62, -0.74, 1.28),
+    revolve([(0.0, -0.16), (0.32, -0.16), (0.16, 0.16), (0.0, 0.16)], segs=6) | rot(-14, 19, 42) | move(0.06, -0.72, 1.38),
+    revolve([(0.0, -0.13), (0.26, -0.13), (0.12, 0.13), (0.0, 0.13)], segs=5) | rot(12, -26, 70) | move(0.72, -0.68, 1.26),
+    revolve([(0.0, -0.12), (0.24, -0.12), (0.11, 0.12), (0.0, 0.12)], segs=6) | rot(-20, 14, 30) | move(-0.96, -0.22, 0.82),
+    revolve([(0.0, -0.13), (0.28, -0.13), (0.14, 0.13), (0.0, 0.13)], segs=5) | rot(15, 18, 55) | move(-0.28, -0.24, 0.96),
+    revolve([(0.0, -0.13), (0.26, -0.13), (0.12, 0.13), (0.0, 0.13)], segs=6) | rot(-18, -15, 22) | move(0.46, -0.20, 0.92),
+    revolve([(0.0, -0.11), (0.22, -0.11), (0.10, 0.11), (0.0, 0.11)], segs=5) | rot(10, 24, 12) | move(1.02, -0.18, 0.78),
+    revolve([(0.0, -0.10), (0.22, -0.10), (0.10, 0.10), (0.0, 0.10)], segs=6) | rot(14, -18, 48) | move(-0.76, 0.30, 0.42),
+    revolve([(0.0, -0.11), (0.24, -0.11), (0.11, 0.11), (0.0, 0.11)], segs=5) | rot(-16, 12, 65) | move(-0.08, 0.32, 0.46),
+    revolve([(0.0, -0.10), (0.22, -0.10), (0.10, 0.10), (0.0, 0.10)], segs=6) | rot(19, 14, 10) | move(0.58, 0.28, 0.42),
+    # Spilled chunks resting on concrete shoveling apron (z=0.12)
+    box(0.18, 0.14, 0.11) | bevel(sharp, 0.025, segs=1) | rot(0, 0, 28) | move(-0.52, 0.88, 0.175),
+    box(0.15, 0.13, 0.095) | bevel(sharp, 0.022, segs=1) | rot(0, 0, -18) | move(0.14, 0.94, 0.168),
+    box(0.16, 0.12, 0.090) | bevel(sharp, 0.020, segs=1) | rot(0, 0, 40) | move(0.68, 0.84, 0.165),
+    box(0.12, 0.11, 0.075) | bevel(sharp, 0.018, segs=1) | rot(0, 0, 12) | move(-0.18, 1.04, 0.158)
+]
+coal_lumps = _coal_lumps | m_coal()
+
+assert grounded(bunker_concrete, z=0.0), "coal_pile_bunker_bin slab must sit on z=0"

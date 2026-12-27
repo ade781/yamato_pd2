@@ -1,0 +1,106 @@
+# Concrete-Curbed Industrial Dockside Steel Oil/Water Separator Tank (~3.65m W x 2.35m D x 2.15m H)
+# Grounded cleanly at z=0.0, catwalk & brass valve on +Y front
+
+units("m")
+
+def m_conc(g)     = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_tank(g)     = g | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.64, roughness=0.48)
+def m_steel_dk(g) = g | mat("armor_belt_grey", color=(0.19, 0.22, 0.25), metallic=0.70, roughness=0.46)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.13, 0.14, 0.16), metallic=0.78, roughness=0.50)
+def m_brass(g)    = g | mat("naval_brass", color=(0.78, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_red(g)      = g | mat("hull_oxide_red", color=(0.54, 0.18, 0.14), metallic=0.22, roughness=0.62)
+
+# 1. Grounded concrete containment bund / curb base
+_slab = box(3.60, 2.28, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.015, segs=1)
+_curb_f = box(3.60, 0.16, 0.22, at=(0.0, 1.06, 0.24)) | bevel(top_rim, 0.015, segs=1)
+_curb_b = box(3.60, 0.16, 0.22, at=(0.0, -1.06, 0.24)) | bevel(top_rim, 0.015, segs=1)
+_curb_l = box(0.16, 1.98, 0.22, at=(-1.72, 0.0, 0.24)) | bevel(top_rim, 0.015, segs=1)
+_curb_r = box(0.16, 1.98, 0.22, at=(1.72, 0.0, 0.24)) | bevel(top_rim, 0.015, segs=1)
+# Concrete equipment pedestals supporting separator tank saddles
+_peds = [box(0.28, 1.16, 0.26, at=(px, -0.26, 0.26)) for px in [-0.96, 0.0, 0.96]]
+containment_curb = _slab | add(_curb_f) | add(_curb_b) | add(_curb_l) | add(_curb_r) | add(_peds) | m_conc()
+
+# 2. Welded steel oil/water separator tank body with rounded horizontal drum profile & stiffening ribs
+_tank_core = box(2.58, 1.06, 1.18, at=(0.0, -0.26, 0.98)) | bevel(sharp, 0.08, segs=2)
+# Cylindrical dome ends
+_cap_l = cyl(0.49, 0.22, segs=22, axis=x, at=(-1.32, -0.26, 0.98))
+_cap_r = cyl(0.49, 0.22, segs=22, axis=x, at=(1.32, -0.26, 0.98))
+# External circumferential stiffening flange ribs
+_ribs = [box(0.06, 1.14, 1.26, at=(rx, -0.26, 0.98)) | bevel(sharp, 0.02, segs=1) for rx in [-0.82, -0.27, 0.27, 0.82]]
+# Top bolted manway inspection hatch collars
+_hatch_1 = cyl(0.26, 0.14, segs=18, z0=1.55, at=(-0.54, -0.26, 0.0))
+_hatch_1_lid = cyl(0.30, 0.045, segs=18, z0=1.68, at=(-0.54, -0.26, 0.0))
+_hatch_2 = cyl(0.22, 0.12, segs=18, z0=1.55, at=(0.54, -0.26, 0.0))
+_hatch_2_lid = cyl(0.26, 0.045, segs=18, z0=1.66, at=(0.54, -0.26, 0.0))
+# Top breather gooseneck vent pipe
+_vent = tube([
+    (0.0, -0.26, 1.56), (0.0, -0.26, 1.98), (0.0, -0.36, 2.08), (0.0, -0.46, 1.96)
+], r=0.042, segs=12)
+separator_tank = (
+    _tank_core | add(_cap_l) | add(_cap_r) | add(_ribs)
+    | add(_hatch_1) | add(_hatch_1_lid) | add(_hatch_2) | add(_hatch_2_lid) | add(_vent)
+    | m_tank()
+)
+
+# 3. Steel flanged pipe inlets (-X) and outlets (+X) with vertical pipe stands
+_pipe_in_lo = cyl(0.085, 0.56, segs=16, axis=x, at=(-1.56, -0.44, 0.72))
+_pipe_in_hi = cyl(0.072, 0.52, segs=16, axis=x, at=(-1.54, -0.06, 1.18))
+_pipe_out_main = cyl(0.085, 0.56, segs=16, axis=x, at=(1.56, -0.26, 0.72))
+_pipe_front_tap = cyl(0.058, 0.58, segs=14, axis=y, at=(1.22, 0.54, 0.62))
+_flanges = [
+    cyl(0.13, 0.032, segs=16, axis=x, at=(-1.62, -0.44, 0.72)),
+    cyl(0.12, 0.032, segs=16, axis=x, at=(-1.58, -0.06, 1.18)),
+    cyl(0.13, 0.032, segs=16, axis=x, at=(1.62, -0.26, 0.72)),
+    cyl(0.10, 0.028, segs=14, axis=y, at=(1.22, 0.62, 0.62)),
+    cyl(0.10, 0.028, segs=14, axis=y, at=(1.22, 0.80, 0.62))
+]
+_pipe_stanchions = [
+    cyl(0.035, 0.58, segs=10, z0=0.14, at=(-1.55, -0.44, 0.0)),
+    cyl(0.035, 0.58, segs=10, z0=0.14, at=(1.55, -0.26, 0.0))
+]
+pipe_manifold = (
+    _pipe_in_lo | add(_pipe_in_hi) | add(_pipe_out_main) | add(_pipe_front_tap)
+    | add(_flanges) | add(_pipe_stanchions) | m_steel_dk()
+)
+
+# 4. Raised front catwalk grate platform (+Y side) with frame, slatted grate bars, handrail & access steps
+_cw_frame_f = box(2.38, 0.055, 0.075, at=(-0.18, 0.90, 0.86))
+_cw_frame_b = box(2.38, 0.055, 0.075, at=(-0.18, 0.34, 0.86))
+_cw_frame_l = box(0.055, 0.56, 0.075, at=(-1.34, 0.62, 0.86))
+_cw_frame_r = box(0.055, 0.56, 0.075, at=(0.98, 0.62, 0.86))
+# Slatted grate crossbars
+_grate_bars = [box(0.032, 0.52, 0.026, at=(-1.24 + i * 0.145, 0.62, 0.875)) for i in range(16)]
+# Support legs down to concrete floor inside curb
+_cw_legs = [
+    box(0.06, 0.06, 0.72, at=(lx, ly, 0.50))
+    for lx in [-1.32, -0.18, 0.96] for ly in [0.36, 0.88]
+]
+# Access step ladder on -X end leading from curb to catwalk
+_st_rails = [box(0.04, 0.04, 0.78, at=(-1.44, sy, 0.48)) for sy in [0.40, 0.84]]
+_st_rungs = [box(0.14, 0.46, 0.03, at=(-1.42, 0.62, sz)) for sz in [0.34, 0.52, 0.70]]
+# Catwalk handrail along +Y front edge
+_hr_posts = [cyl(0.020, 0.94, segs=10, z0=0.88, at=(px, 0.90, 0.0)) for px in [-1.34, -0.56, 0.22, 0.96]]
+_hr_top = cyl(0.022, 2.34, segs=10, axis=x, at=(-0.19, 0.90, 1.81))
+_hr_mid = cyl(0.016, 2.34, segs=10, axis=x, at=(-0.19, 0.90, 1.38))
+catwalk_grate = (
+    _cw_frame_f | add(_cw_frame_b) | add(_cw_frame_l) | add(_cw_frame_r)
+    | add(_grate_bars) | add(_cw_legs) | add(_st_rails) | add(_st_rungs)
+    | add(_hr_posts) | add(_hr_top) | add(_hr_mid) | m_iron()
+)
+
+# 5. Prominent naval brass gate valve assembly & red handwheel on front outlet tap (clear of catwalk)
+_valve_body = box(0.15, 0.14, 0.18, at=(1.22, 0.71, 0.62)) | bevel(sharp, 0.015, segs=1)
+_valve_bonnet = cyl(0.055, 0.18, segs=14, z0=0.70, at=(1.22, 0.71, 0.0))
+_valve_stem = cyl(0.018, 0.18, segs=10, z0=0.86, at=(1.22, 0.71, 0.0))
+_gauge_plate = box(0.28, 0.022, 0.22, at=(-0.78, 0.285, 1.24)) | bevel(sharp, 0.004, segs=1)
+brass_valve = _valve_body | add(_valve_bonnet) | add(_valve_stem) | add(_gauge_plate) | m_brass()
+
+# Valve handwheel (red-painted industrial iron)
+_wheel_rim = torus(0.135, 0.018, segs=22, rings=10) | move(1.22, 0.71, 1.03)
+_wheel_spokes = [
+    cyl(0.011, 0.25, segs=8, axis=x, at=(1.22, 0.71, 1.03)),
+    cyl(0.011, 0.25, segs=8, axis=y, at=(1.22, 0.71, 1.03))
+]
+valve_handwheel = _wheel_rim | add(_wheel_spokes) | m_red()
+
+assert grounded(containment_curb, z=0.0), "oil separator curb must sit cleanly at z=0.0"

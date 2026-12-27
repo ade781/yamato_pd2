@@ -1,6 +1,6 @@
 # WWII Kure Dockyard Gantry Portal Harbor Crane
+# Upgraded Phase 9: detailed rail bogies, cab access ladder & catwalk, grooved pulleys, gusset plates, sharper hook block
 # ~12m wide gantry portal legs (spanning rail tracks on z=0.0), ~26m total height
-# Weathered battleship grey / rust steel
 
 units("m")
 
@@ -10,35 +10,41 @@ def m_rust(g) = g | mat("crane_rust", color=(0.43, 0.22, 0.13), metallic=0.38, r
 def m_glass(g) = g | mat("cab_glass", color=(0.10, 0.16, 0.20), metallic=0.25, roughness=0.14)
 def m_hook(g) = g | mat("hook_hazard", color=(0.68, 0.46, 0.14), metallic=0.45, roughness=0.55)
 
-# 1. Grounded rail tracks & 4 wheeled gantry rail bogie trucks (spanning ~11.8m width on z=0.0)
+# 1. Grounded rail tracks & 4 detailed wheeled gantry rail bogie trucks
 def make_bogie(bx, by) = (
-    # Heavy welded side truck beam
-    box(0.96, 2.70, 0.72, at=(bx, by, 0.78)) | bevel(sharp, 0.04, segs=1)
-    # 2 flanged steel crane wheels resting cleanly on top of rail base plate (z=0.12)
+    box(0.98, 2.74, 0.72, at=(bx, by, 0.78)) | bevel(sharp, 0.04, segs=1)
     | add(cyl(0.42, 0.26, segs=24, axis=x, at=(bx, by - 0.78, 0.54)))
     | add(cyl(0.42, 0.26, segs=24, axis=x, at=(bx, by + 0.78, 0.54)))
-    # Outer wheel flanges
-    | add(cyl(0.47, 0.06, segs=24, axis=x, at=(bx - 0.12, by - 0.78, 0.54)))
-    | add(cyl(0.47, 0.06, segs=24, axis=x, at=(bx + 0.12, by + 0.78, 0.54)))
-    # End bumper guards
-    | add(box(0.84, 0.24, 0.28, at=(bx, by - 1.42, 0.68)))
-    | add(box(0.84, 0.24, 0.28, at=(bx, by + 1.42, 0.68)))
-    # Top saddle pivot pin block
-    | add(box(1.16, 1.32, 0.46, at=(bx, by, 1.34)) | bevel(top_rim, 0.05, segs=1))
+    # Inner & outer wheel flanges + axle bearing caps
+    | add(cyl(0.47, 0.06, segs=24, axis=x, at=(bx - 0.14, by - 0.78, 0.54)))
+    | add(cyl(0.47, 0.06, segs=24, axis=x, at=(bx + 0.14, by + 0.78, 0.54)))
+    | add(cyl(0.14, 1.12, segs=12, axis=x, at=(bx, by - 0.78, 0.54)))
+    | add(cyl(0.14, 1.12, segs=12, axis=x, at=(bx, by + 0.78, 0.54)))
+    # End rubber/steel buffers & rail sweep clamps
+    | add(box(0.86, 0.26, 0.30, at=(bx, by - 1.44, 0.68)))
+    | add(box(0.86, 0.26, 0.30, at=(bx, by + 1.44, 0.68)))
+    | add(box(0.56, 0.22, 0.22, at=(bx, by - 1.38, 0.26)))
+    | add(box(0.56, 0.22, 0.22, at=(bx, by + 1.38, 0.26)))
+    # Top saddle pivot pin block & bolt flange
+    | add(box(1.18, 1.36, 0.46, at=(bx, by, 1.34)) | bevel(top_rim, 0.05, segs=1))
+    | add(box(1.06, 0.14, 0.22, at=(bx, by, 1.12)))
 )
-_rail_l = box(0.42, 13.0, 0.12, at=(-5.40, 0.0, 0.06))
-_rail_r = box(0.42, 13.0, 0.12, at=(5.40, 0.0, 0.06))
+_rail_l = box(0.44, 13.4, 0.12, at=(-5.40, 0.0, 0.06))
+_rail_r = box(0.44, 13.4, 0.12, at=(5.40, 0.0, 0.06))
+_rail_ties = [
+    box(0.92, 0.22, 0.05, at=(sx * 5.40, ty, 0.025))
+    for sx in [-1, 1] for ty in [-6.0, -4.5, -3.0, -1.5, 0.0, 1.5, 3.0, 4.5, 6.0]
+]
 _bogies = [
     make_bogie(sx * 5.40, sy * 4.40) for sx in [-1, 1] for sy in [-1, 1]
 ]
-rail_bogies = _rail_l | add(_rail_r) | add(_bogies) | m_dark()
+rail_bogies = _rail_l | add(_rail_r) | add(_rail_ties) | add(_bogies) | m_dark()
 
-# 2. Splayed gantry portal legs & clear arch cross-girders (z=1.50 -> 8.85)
+# 2. Splayed gantry portal legs, clear arch cross-girders & steel gusset plates
 _leg_beams = [
     tube([(sx * 5.40, sy * 4.40, 1.48), (sx * 2.95, sy * 2.75, 8.65)], r=0.38, segs=6) | smooth(0)
     for sx in [-1, 1] for sy in [-1, 1]
 ]
-# Transverse & longitudinal arch cross girders creating tall portal clearance
 _cross_x = [
     box(6.70, 0.88, 0.96, at=(0.0, sy * 2.75, 8.35)) | bevel(sharp, 0.04, segs=1)
     for sy in [-1, 1]
@@ -47,7 +53,15 @@ _cross_y = [
     box(0.88, 6.20, 0.96, at=(sx * 2.95, 0.0, 8.35)) | bevel(sharp, 0.04, segs=1)
     for sx in [-1, 1]
 ]
-# Diagonal knee braces under upper portal corners (keeping clear central vehicle arch)
+# Chamfered gusset plates reinforcing leg-to-girder joints
+_gussets_top = [
+    box(0.95, 0.95, 0.82, at=(sx * 2.85, sy * 2.65, 7.65)) | bevel(sharp, 0.14, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_gussets_mid = [
+    box(0.56, 0.62, 0.56, at=(sx * 4.48, sy * 3.78, 4.18)) | bevel(sharp, 0.06, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
 _knees_x = [
     tube([(sx * 3.85, sy * 3.35, 6.00), (sx * 1.45, sy * 2.75, 8.30)], r=0.18, segs=6)
     for sx in [-1, 1] for sy in [-1, 1]
@@ -56,7 +70,6 @@ _knees_y = [
     tube([(sx * 3.70, sy * 3.25, 6.00), (sx * 2.95, sy * 1.25, 8.30)], r=0.18, segs=6)
     for sx in [-1, 1] for sy in [-1, 1]
 ]
-# Side mid-height horizontal tie beams & X braces along ±X (parallel to rails)
 _mid_ties_y = [
     tube([(sx * 4.48, -3.78, 4.18), (sx * 4.48, 3.78, 4.18)], r=0.16, segs=6)
     for sx in [-1, 1]
@@ -69,9 +82,29 @@ _side_x2 = [
     tube([(sx * 4.48, 3.78, 4.18), (sx * 3.22, -2.90, 7.90)], r=0.095, segs=6)
     for sx in [-1, 1]
 ]
-# Upper portal ring deck slab
 _portal_deck = box(6.80, 6.40, 0.34, at=(0.0, 0.0, 8.88)) | bevel(top_rim, 0.05, segs=1)
-gantry_portal = add(_leg_beams) | add(_cross_x) | add(_cross_y) | add(_knees_x) | add(_knees_y) | add(_mid_ties_y) | add(_side_x1) | add(_side_x2) | add(_portal_deck) | m_grey()
+# Access ladder running cleanly along the +X portal leg from mid-tie to upper deck + bogie rung
+_p_ladder_r = [
+    tube([(4.58, ly, 4.18), (3.12, ly, 8.92)], r=0.030, segs=8) for ly in [-0.24, 0.24]
+]
+_p_ladder_s = [
+    cyl(0.020, 0.50, segs=8, axis=y, at=(4.58 - (1.46 * (i / 10.0)), 0.0, 4.18 + (4.74 * (i / 10.0))))
+    for i in range(11)
+]
+_p_lower_l = [
+    tube([(5.36, -4.15, 1.48), (4.58, -3.55, 4.18)], r=0.026, segs=8),
+    tube([(5.36, -3.67, 1.48), (4.58, -3.07, 4.18)], r=0.026, segs=8)
+]
+_p_lower_s = [
+    cyl(0.018, 0.50, segs=8, axis=y, at=(5.36 - (0.78 * (i / 6.0)), -3.91 + (0.60 * (i / 6.0)), 1.48 + (2.70 * (i / 6.0))))
+    for i in range(7)
+]
+gantry_portal = (
+    add(_leg_beams) | add(_cross_x) | add(_cross_y) | add(_gussets_top) | add(_gussets_mid)
+    | add(_knees_x) | add(_knees_y) | add(_mid_ties_y) | add(_side_x1) | add(_side_x2)
+    | add(_portal_deck) | add(_p_ladder_r) | add(_p_ladder_s) | add(_p_lower_l) | add(_p_lower_s)
+    | m_grey()
+)
 
 # 3. Weathered rust wear bands on lower portal leg sleeves & bumpers
 _rust_sleeves = [
@@ -86,45 +119,50 @@ _slew_drum = cyl(2.35, 0.78, segs=28, z0=9.02) | bevel(top_rim, 0.05, segs=1)
 _slew_collar = cyl(2.68, 0.22, segs=28, z0=9.58)
 slew_ring = _slew_drum | add(_slew_collar) | m_dark()
 
-# 5. Machinery house, operator cab, exhaust stack & rear counterweight slab
+# 5. Machinery house, operator cab, access ladder, catwalk rails & rear counterweight
 _house_body = box(4.40, 6.20, 3.45, at=(0.0, -0.65, 11.48)) | bevel(sharp, 0.06, segs=1)
 _house_roof = box(4.65, 6.50, 0.24, at=(0.0, -0.65, 13.30)) | bevel(top_rim, 0.04, segs=1)
-# Forward cantilevered operator cab (+Y right cheek)
 _cab_box = box(1.90, 2.10, 2.35, at=(1.35, 2.55, 11.45)) | bevel(sharp, 0.04, segs=1)
-# Rear heavy counterweight block (ballast slab)
 _counterwt = box(4.10, 1.85, 2.30, at=(0.0, -4.45, 11.05)) | bevel(sharp, 0.08, segs=1)
-# Side machinery louver panels & exhaust stack
 _exhaust = cyl(0.18, 1.35, segs=14, z0=13.38, at=(-1.15, -2.45, 0.0)) | add(
     cone(0.28, 0.06, 0.16, segs=14, z0=14.72, at=(-1.15, -2.45, 0.0))
 )
-machinery_house = _house_body | add(_house_roof) | add(_cab_box) | add(_counterwt) | add(_exhaust) | m_grey()
+# Operator cab side ladder & safety rail along +X cheek of house
+_cab_ladder_r = [cyl(0.024, 3.55, segs=8, z0=9.75, at=(2.36, ly, 0.0)) for ly in [-0.30, 0.22]]
+_cab_ladder_s = [cyl(0.016, 0.52, segs=8, axis=y, at=(2.36, -0.04, 10.10 + i * 0.45)) for i in range(7)]
+_cab_catwalk = box(0.68, 2.40, 0.12, at=(2.58, 1.35, 10.28))
+_cab_rail_top = tube([(2.88, 0.20, 11.20), (2.88, 2.50, 11.20)], r=0.024, segs=8)
+_cab_rail_posts = [cyl(0.022, 0.92, segs=8, z0=10.28, at=(2.88, py, 0.0)) for py in [0.20, 1.35, 2.50]]
+machinery_house = (
+    _house_body | add(_house_roof) | add(_cab_box) | add(_counterwt) | add(_exhaust)
+    | add(_cab_ladder_r) | add(_cab_ladder_s) | add(_cab_catwalk)
+    | add(_cab_rail_top) | add(_cab_rail_posts)
+    | m_grey()
+)
 
-# Dark operator cab glazing windows
 _win_f = box(1.56, 0.08, 1.15, at=(1.35, 3.60, 11.78))
 _win_r = box(0.08, 1.50, 1.15, at=(2.30, 2.55, 11.78))
 cab_glass = _win_f | add(_win_r) | m_glass()
 
-# 6. A-frame kingpost gantry rising above machinery house roof (z=13.3 -> 17.8)
+# 6. A-frame kingpost gantry with twin head pulley sheaves
 _af_l = tube([(-1.75, -0.10, 13.28), (-0.55, 0.90, 17.80)], r=0.14, segs=8)
 _af_r = tube([(1.75, -0.10, 13.28), (0.55, 0.90, 17.80)], r=0.14, segs=8)
 _af_bl = tube([(-1.75, -3.50, 13.28), (-0.55, 0.90, 17.80)], r=0.12, segs=8)
 _af_br = tube([(1.75, -3.50, 13.28), (0.55, 0.90, 17.80)], r=0.12, segs=8)
-_af_head = box(1.60, 0.58, 0.55, at=(0.0, 0.90, 17.82)) | bevel(sharp, 0.04, segs=1)
-a_frame_mast = _af_l | add(_af_r) | add(_af_bl) | add(_af_br) | add(_af_head) | m_dark()
+_af_head = box(1.62, 0.62, 0.58, at=(0.0, 0.90, 17.82)) | bevel(sharp, 0.04, segs=1)
+_af_pulleys = [cyl(0.30, 0.14, segs=16, axis=x, at=(sx * 0.50, 0.90, 17.92)) for sx in [-1, 1]]
+a_frame_mast = _af_l | add(_af_r) | add(_af_bl) | add(_af_br) | add(_af_head) | add(_af_pulleys) | m_dark()
 
-# 7. Tall angled lattice jib boom rising from (0, 2.1, 10.6) to (0, 14.8, 25.4) (~26m total height!)
-def jx(t) = 0.85 - 0.35 * t
+# 7. Tall angled lattice jib boom rising from (0, 2.1, 10.6) to (0, 14.8, 25.4)
 def jy(t) = 2.10 + (14.80 - 2.10) * t
 def jz(t) = 10.60 + (25.40 - 10.60) * t
 def jw(t) = 1.00 - 0.42 * t
 
 _t_steps = [0.0, 0.167, 0.333, 0.500, 0.667, 0.833, 1.0]
-# 4 chord tubes (lower offset slightly backward-down from upper)
 _j_chords = [
     tube([(sx * jw(0.0), jy(0.0) - sy * 0.42, jz(0.0) + sy * 0.46), (sx * jw(1.0), jy(1.0) - sy * 0.28, jz(1.0) + sy * 0.28)], r=0.092, segs=8)
     for sx in [-1, 1] for sy in [-1, 1]
 ]
-# Transverse rungs & diagonal lattice lacing along boom
 _j_rungs = [
     tube([(-jw(t), jy(t) - sy * (0.42 - 0.14 * t), jz(t) + sy * (0.46 - 0.18 * t)), (jw(t), jy(t) - sy * (0.42 - 0.14 * t), jz(t) + sy * (0.46 - 0.18 * t))], r=0.050, segs=6)
     for t in _t_steps for sy in [-1, 1]
@@ -143,25 +181,29 @@ _j_top_diags = [
           (jw(_t_steps[i + 1]), jy(_t_steps[i + 1]) - (0.42 - 0.14 * _t_steps[i + 1]), jz(_t_steps[i + 1]) + (0.46 - 0.18 * _t_steps[i + 1]))], r=0.044, segs=6)
     for i in range(6)
 ]
-# Boom tip sheave head block + dual pulley wheels
-_head_frame = box(1.38, 1.05, 0.92, at=(0.0, 15.05, 25.48)) | bevel(sharp, 0.05, segs=1)
-_sheave_l = cyl(0.46, 0.16, segs=20, axis=x, at=(-0.42, 15.42, 25.52))
-_sheave_r = cyl(0.46, 0.16, segs=20, axis=x, at=(0.42, 15.42, 25.52))
-# Twin backstay tension tie-rods connecting A-frame head to boom head
-_stay_l = tube([(-0.55, 0.90, 17.85), (-0.52, 14.85, 25.60)], r=0.042, segs=8)
-_stay_r = tube([(0.55, 0.90, 17.85), (0.52, 14.85, 25.60)], r=0.042, segs=8)
-jib_boom = add(_j_chords) | add(_j_rungs) | add(_j_sides) | add(_j_diags) | add(_j_top_diags) | add(_head_frame) | add(_sheave_l) | add(_sheave_r) | add(_stay_l) | add(_stay_r) | m_grey()
+# Grooved boom tip sheave head block + dual pulley wheels with outer flanges & axle pin
+_head_frame = box(1.42, 1.08, 0.94, at=(0.0, 15.05, 25.48)) | bevel(sharp, 0.05, segs=1)
+_sheave_l = cyl(0.46, 0.14, segs=22, axis=x, at=(-0.42, 15.42, 25.52)) | add(cyl(0.52, 0.04, segs=22, axis=x, at=(-0.50, 15.42, 25.52))) | add(cyl(0.52, 0.04, segs=22, axis=x, at=(-0.34, 15.42, 25.52)))
+_sheave_r = cyl(0.46, 0.14, segs=22, axis=x, at=(0.42, 15.42, 25.52)) | add(cyl(0.52, 0.04, segs=22, axis=x, at=(0.34, 15.42, 25.52))) | add(cyl(0.52, 0.04, segs=22, axis=x, at=(0.50, 15.42, 25.52)))
+_sheave_axle = cyl(0.11, 1.56, segs=12, axis=x, at=(0.0, 15.42, 25.52))
+_stay_l = tube([(-0.55, 0.90, 17.85), (-0.52, 14.85, 25.60)], r=0.044, segs=8)
+_stay_r = tube([(0.55, 0.90, 17.85), (0.52, 14.85, 25.60)], r=0.044, segs=8)
+jib_boom = add(_j_chords) | add(_j_rungs) | add(_j_sides) | add(_j_diags) | add(_j_top_diags) | add(_head_frame) | add(_sheave_l) | add(_sheave_r) | add(_sheave_axle) | add(_stay_l) | add(_stay_r) | m_grey()
 
-# 8. Hanging steel hoist cables & weighted crane hook block
-_cable_l = tube([(-0.42, 15.55, 25.30), (-0.28, 15.55, 13.80)], r=0.028, segs=8)
-_cable_r = tube([(0.42, 15.55, 25.30), (0.28, 15.55, 13.80)], r=0.028, segs=8)
+# 8. Hanging steel hoist cables & sharper chamfered crane hook block with safety latch
+_cable_l = tube([(-0.42, 15.55, 25.30), (-0.28, 15.55, 13.92)], r=0.028, segs=8)
+_cable_r = tube([(0.42, 15.55, 25.30), (0.28, 15.55, 13.92)], r=0.028, segs=8)
 hoist_cables = _cable_l | add(_cable_r) | m_dark()
-_hook_block = box(0.86, 0.56, 1.18, at=(0.0, 15.55, 13.35)) | bevel(sharp, 0.08, segs=1)
-_hook_shank = cyl(0.10, 0.62, segs=12, z0=12.18, at=(0.0, 15.55, 0.0))
+
+_hook_cheek = box(0.92, 0.58, 1.24, at=(0.0, 15.55, 13.38)) | bevel(sharp, 0.14, segs=1)
+_hook_axle = cyl(0.10, 1.04, segs=12, axis=x, at=(0.0, 15.55, 13.48))
+_hook_collar = cyl(0.18, 0.24, segs=14, z0=12.56, at=(0.0, 15.55, 0.0))
+_hook_shank = cyl(0.10, 0.44, segs=12, z0=12.18, at=(0.0, 15.55, 0.0))
 _hook_curve = tube([
-    (0.0, 15.55, 12.22), (0.0, 15.55, 11.78), (0.0, 15.92, 11.45),
-    (0.0, 16.32, 11.60), (0.0, 16.38, 11.98), (0.0, 16.16, 12.18)
-], r=0.088, segs=10)
-cable_hook = _hook_block | add(_hook_shank) | add(_hook_curve) | m_hook()
+    (0.0, 15.55, 12.22), (0.0, 15.55, 11.72), (0.0, 15.96, 11.38),
+    (0.0, 16.38, 11.56), (0.0, 16.44, 11.98), (0.0, 16.18, 12.22)
+], r=0.092, segs=10)
+_hook_latch = tube([(0.0, 15.62, 12.26), (0.0, 16.14, 12.18)], r=0.024, segs=8)
+cable_hook = _hook_cheek | add(_hook_axle) | add(_hook_collar) | add(_hook_shank) | add(_hook_curve) | add(_hook_latch) | m_hook()
 
 assert grounded(rail_bogies, z=0.0), "crane rail bogies must sit at z=0.0"

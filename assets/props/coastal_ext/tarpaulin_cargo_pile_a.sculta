@@ -1,0 +1,102 @@
+# Tall Dockside Crate Stack Draped Under Olive Canvas Tarpaulin (~1.95m x 1.55m x 1.92m)
+# Grounded at z=0.0, rope lashings & peeking base crate edges
+
+wood_col   = (0.43, 0.33, 0.22)
+olive_col  = (0.28, 0.33, 0.21)
+olive_fold = (0.24, 0.29, 0.18)
+rope_col   = (0.62, 0.52, 0.36)
+brass_col  = (0.76, 0.57, 0.24)
+iron_col   = (0.16, 0.17, 0.19)
+
+# Heavy timber pallet base grounded at z=0.0 (1.92m x 1.52m x 0.12m)
+_skids = [
+    box(1.92, 0.13, 0.075, at=(0.0, sy, 0.0375)) | bevel(sharp, 0.005, segs=1)
+    for sy in [-0.66, 0.0, 0.66]
+]
+_deck = [
+    box(1.92, 0.18, 0.045, at=(0.0, dy, 0.0975)) | bevel(sharp, 0.004, segs=1)
+    for dy in [-0.66, -0.44, -0.22, 0.0, 0.22, 0.44, 0.66]
+]
+# Peeking inner wooden crates just visible below the tarp skirt hem
+_crate_l = box(0.92, 1.32, 0.34, at=(-0.40, 0.0, 0.29)) | bevel(sharp, 0.008, segs=1)
+_crate_r = box(0.84, 1.30, 0.34, at=( 0.46, 0.0, 0.29)) | bevel(sharp, 0.008, segs=1)
+_battens = [
+    box(0.08, 1.34, 0.06, at=(bx, 0.0, 0.17)) for bx in [-0.82, 0.02, 0.84]
+]
+pallet_and_crates = add(_skids) | add(_deck) | add(_crate_l) | add(_crate_r) | add(_battens) | mat("wood_timber", color=wood_col, metallic=0.02, roughness=0.88)
+
+# Iron tie-down cleats mounted along the wooden pallet perimeter
+_cleat_pts = [(-0.88, -0.68), (-0.30, -0.68), (0.30, -0.68), (0.88, -0.68),
+              (-0.88,  0.68), (-0.30,  0.68), (0.30,  0.68), (0.88,  0.68),
+              (-0.92,  0.00), ( 0.92,  0.00)]
+_cleats = [
+    box(0.06, 0.045, 0.045, at=(cx, cy, 0.11))
+    for (cx, cy) in _cleat_pts
+]
+tie_cleats = add(_cleats) | mat("forged_anchor_iron", color=iron_col, metallic=0.72, roughness=0.50)
+
+# Tall draped olive canvas tarpaulin built from softly beveled, slightly flared tiers
+# Bottom skirt stops at z=0.22 so peeking crate edges & pallet stay crisp
+_tarp_low = box(1.82, 1.44, 0.72, at=(0.0, 0.0, 0.58)) | bevel(all, 0.06, segs=2)
+_tarp_mid = box(1.76, 1.38, 0.62, at=(-0.02, 0.01, 1.16)) | bevel(all, 0.07, segs=2)
+# Stepped asymmetric top crown reflecting uneven crates beneath
+_tarp_top_l = box(1.06, 1.28, 0.54, at=(-0.34, -0.02, 1.62)) | bevel(all, 0.08, segs=2)
+_tarp_top_r = box(0.76, 1.18, 0.36, at=( 0.44,  0.03, 1.54)) | bevel(all, 0.07, segs=2)
+# Softly beveled flush canvas crease ribs tucked cleanly beneath the tier shoulders
+_folds = [
+    box(0.11, 0.055, 0.56, at=(fx, sy * 0.705, 0.56)) | bevel(all, 0.024, segs=1)
+    for fx in [-0.56, 0.04, 0.56] for sy in [-1, 1]
+] + [
+    box(0.055, 0.11, 0.56, at=(sx * 0.895, fy, 0.56)) | bevel(all, 0.024, segs=1)
+    for sx in [-1, 1] for fy in [-0.36, 0.36]
+]
+tarp_body = (_tarp_low | add(_tarp_mid) | add(_tarp_top_l) | add(_tarp_top_r) | add(_folds)) | mat("olive_drab", color=olive_col, metallic=0.0, roughness=0.92)
+
+# Slightly darker draped canvas skirt hem trim around the bottom edge
+_hem_f = box(1.84, 0.045, 0.08, at=(0.0, -0.71, 0.25)) | bevel(all, 0.015, segs=1)
+_hem_b = box(1.84, 0.045, 0.08, at=(0.0,  0.71, 0.25)) | bevel(all, 0.015, segs=1)
+_hem_l = box(0.045, 1.44, 0.08, at=(-0.90, 0.0, 0.25)) | bevel(all, 0.015, segs=1)
+_hem_r = box(0.045, 1.44, 0.08, at=( 0.90, 0.0, 0.25)) | bevel(all, 0.015, segs=1)
+tarp_hem = (_hem_f | add(_hem_b) | add(_hem_l) | add(_hem_r)) | mat("olive_drab_fold", color=olive_fold, metallic=0.0, roughness=0.94)
+
+# Brass grommet rings along the tarp hem above tie-down cleats
+_grommets = [
+    torus(0.022, 0.007, segs=10, rings=8) | rot(90, 0, 0) | move(cx, cy * 1.045, 0.25)
+    for (cx, cy) in [(-0.82, -0.70), (-0.30, -0.70), (0.30, -0.70), (0.82, -0.70),
+                     (-0.82,  0.70), (-0.30,  0.70), (0.30,  0.70), (0.82,  0.70)]
+]
+grommets = add(_grommets) | mat("naval_brass", color=brass_col, metallic=0.84, roughness=0.34)
+
+# Perimeter manila rope lashings hugging the stepped tarp contour tightly
+_belt_low = tube([
+    (-0.92, -0.73, 0.56), ( 0.92, -0.73, 0.56),
+    ( 0.92,  0.73, 0.56), (-0.92,  0.73, 0.56),
+    (-0.92, -0.73, 0.56)
+], r=0.015, segs=8)
+_belt_mid = tube([
+    (-0.91, -0.71, 1.12), ( 0.87, -0.71, 1.12),
+    ( 0.87,  0.71, 1.12), (-0.91,  0.71, 1.12),
+    (-0.91, -0.71, 1.12)
+], r=0.015, segs=8)
+_over_x1 = tube([
+    (-0.34, -0.73, 0.12), (-0.34, -0.73, 0.90), (-0.34, -0.70, 1.44),
+    (-0.34, -0.65, 1.48), (-0.34, -0.65, 1.88), (-0.34, -0.58, 1.90),
+    (-0.34,  0.54, 1.90), (-0.34,  0.62, 1.88), (-0.34,  0.62, 1.48),
+    (-0.34,  0.70, 1.44), (-0.34,  0.73, 0.90), (-0.34,  0.73, 0.12)
+], r=0.014, segs=8)
+_over_x2 = tube([
+    ( 0.42, -0.73, 0.12), ( 0.42, -0.73, 0.90), ( 0.42, -0.70, 1.44),
+    ( 0.42, -0.58, 1.48), ( 0.42, -0.56, 1.72), ( 0.42,  0.58, 1.72),
+    ( 0.42,  0.62, 1.48), ( 0.42,  0.70, 1.44), ( 0.42,  0.73, 0.90),
+    ( 0.42,  0.73, 0.12)
+], r=0.014, segs=8)
+_skirt_ties = [
+    tube([(cx, sy * 0.72, 0.25), (cx, sy * 0.69, 0.11)], r=0.012, segs=8)
+    for cx in [-0.82, -0.30, 0.30, 0.82] for sy in [-1, 1]
+] + [
+    tube([(sx * 0.91, 0.0, 0.25), (sx * 0.92, 0.0, 0.11)], r=0.012, segs=8)
+    for sx in [-1, 1]
+]
+rope_lashings = (_belt_low | add(_belt_mid) | add(_over_x1) | add(_over_x2) | add(_skirt_ties)) | mat("manila_rope", color=rope_col, metallic=0.0, roughness=0.92)
+
+assert grounded(pallet_and_crates, z=0.0), "tarpaulin cargo pile A must sit on z=0"

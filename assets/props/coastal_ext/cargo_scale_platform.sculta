@@ -1,0 +1,78 @@
+# Heavy Industrial Dockside Platform Weighing Scale
+# Dimensions: ~1.44m wide x ~2.08m long x ~2.12m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+
+units("m")
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.17, 0.19), metallic=0.80, roughness=0.46)
+def m_grey(g)   = g | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.66, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass", color=(0.78, 0.59, 0.24), metallic=0.88, roughness=0.28)
+def m_dial(g)   = g | mat("scale_dial_ivory", color=(0.90, 0.88, 0.80), metallic=0.04, roughness=0.38)
+def m_red(g)    = g | mat("needle_red", color=(0.72, 0.11, 0.09), metallic=0.22, roughness=0.36)
+
+# 1. Grounded heavy cast-iron outer weighbridge curb frame (z = 0.0 -> 0.14)
+_frame_main = box(1.44, 1.66, 0.14, at=(0.0, 0.14, 0.07)) | bevel(sharp, 0.018, segs=1)
+_corner_lugs = [
+    box(0.18, 0.18, 0.16, at=(sx * 0.66, 0.14 + sy * 0.77, 0.08)) | bevel(top_rim, 0.015, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Rear neck pedestal linking weighbridge to upright balance column
+_neck_base = box(0.68, 0.44, 0.28, at=(0.0, -0.82, 0.14)) | bevel(top_rim, 0.025, segs=1)
+_neck_collar = box(0.46, 0.34, 0.20, at=(0.0, -0.88, 0.32)) | bevel(sharp, 0.02, segs=1)
+
+scale_base = _frame_main | add(_corner_lugs) | add(_neck_base) | add(_neck_collar) | m_iron()
+
+# 2. Raised ribbed iron weighing floor plate (sits solidly inside frame)
+_plate_core = box(1.24, 1.46, 0.055, at=(0.0, 0.14, 0.142)) | bevel(top_rim, 0.012, segs=1)
+_plate_ribs_x = [
+    box(1.14, 0.028, 0.016, at=(0.0, -0.44 + i * 0.19, 0.172))
+    for i in range(7)
+]
+_plate_ribs_y = [
+    box(0.028, 1.34, 0.016, at=(-0.45 + i * 0.30, 0.14, 0.172))
+    for i in range(4)
+]
+scale_platform = _plate_core | add(_plate_ribs_x) | add(_plate_ribs_y) | m_grey()
+
+# 3. Upright cast-iron balance column & circular indicator back housing
+_col_shaft = box(0.24, 0.20, 1.24, at=(0.0, -0.90, 0.96)) | bevel(sharp, 0.024, segs=1)
+_col_flare_b = box(0.34, 0.28, 0.14, at=(0.0, -0.90, 0.42)) | bevel(top_rim, 0.018, segs=1)
+_col_flare_t = box(0.32, 0.26, 0.14, at=(0.0, -0.90, 1.54)) | bevel(sharp, 0.018, segs=1)
+_dial_housing = cyl(0.30, 0.13, segs=32, axis=y, at=(0.0, -0.89, 1.82)) | bevel(sharp, 0.016, segs=1)
+_tare_bar_sup = box(0.10, 0.16, 0.12, at=(0.14, -0.78, 1.44))
+
+scale_column = (
+    _col_shaft | add(_col_flare_b) | add(_col_flare_t)
+    | add(_dial_housing) | add(_tare_bar_sup)
+    | m_grey()
+)
+
+# 4. Brass bezel ring, central cap, horizontal tare balance beam & sliding poise weight
+_bezel = torus(0.275, 0.026, segs=12, rings=32) | rot(90, 0, 0) | move(0.0, -0.825, 1.82)
+_center_cap = cyl(0.036, 0.028, segs=16, axis=y, at=(0.0, -0.805, 1.82))
+_tare_beam = box(0.76, 0.036, 0.048, at=(0.24, -0.72, 1.44)) | bevel(sharp, 0.006, segs=1)
+_poise_weight = box(0.11, 0.075, 0.095, at=(0.42, -0.72, 1.44)) | bevel(sharp, 0.012, segs=1)
+_lock_knob = cyl(0.026, 0.06, segs=12, axis=x, at=(0.64, -0.72, 1.44))
+_rear_plate = box(0.24, 0.016, 0.11, at=(0.0, -0.96, 1.82)) | bevel(sharp, 0.004, segs=1)
+_rear_hub = cyl(0.045, 0.024, segs=14, axis=y, at=(0.0, -0.96, 1.98))
+
+scale_brass = (
+    _bezel | add(_center_cap) | add(_tare_beam) | add(_poise_weight) | add(_lock_knob)
+    | add(_rear_plate) | add(_rear_hub)
+    | m_brass()
+)
+
+# 5. Crisp ivory dial face, dark perimeter tick marks & red indicator needle
+_dial_face = cyl(0.258, 0.018, segs=32, axis=y, at=(0.0, -0.822, 1.82))
+scale_dial_face = _dial_face | m_dial()
+
+_ticks = [
+    (box(0.014, 0.012, 0.042) | move(0.0, 0.0, 0.215) | rot(0, i * 30, 0) | move(0.0, -0.812, 1.82))
+    for i in range(12)
+]
+scale_ticks = add(_ticks) | m_iron()
+
+_needle = box(0.016, 0.014, 0.22) | move(0.0, 0.0, 0.085) | rot(0, 38, 0) | move(0.0, -0.806, 1.82)
+scale_needle = _needle | m_red()
+
+assert grounded(scale_base, z=0.0), "cargo scale base must sit cleanly at z=0.0"

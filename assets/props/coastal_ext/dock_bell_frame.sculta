@@ -1,0 +1,106 @@
+# Heavy Timber A-Frame Harbor Fog / Warning Bell Stand
+# Dimensions: ~1.62m wide x ~1.30m deep x ~2.84m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+
+units("m")
+
+def m_timber(g) = g | mat("wood_timber", color=(0.36, 0.25, 0.16), metallic=0.04, roughness=0.80)
+def m_dark_wood(g) = g | mat("teak_deck_wood", color=(0.28, 0.19, 0.12), metallic=0.04, roughness=0.76)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.45)
+def m_brass(g)  = g | mat("naval_brass", color=(0.78, 0.59, 0.23), metallic=0.88, roughness=0.28)
+def m_rope(g)   = g | mat("manila_hawser_rope", color=(0.64, 0.52, 0.34), metallic=0.02, roughness=0.90)
+
+# 1. Grounded heavy timber sill base frame (z = 0.0 -> 0.16)
+_sill_front = box(1.58, 0.18, 0.16, at=(0.0,  0.48, 0.08)) | bevel(sharp, 0.014, segs=1)
+_sill_back  = box(1.58, 0.18, 0.16, at=(0.0, -0.48, 0.08)) | bevel(sharp, 0.014, segs=1)
+_sill_l     = box(0.18, 1.18, 0.16, at=(-0.62, 0.0, 0.08)) | bevel(sharp, 0.014, segs=1)
+_sill_r     = box(0.18, 1.18, 0.16, at=( 0.62, 0.0, 0.08)) | bevel(sharp, 0.014, segs=1)
+_sill_mid   = box(1.16, 0.14, 0.12, at=(0.0, 0.0, 0.06))
+
+# Heavy angled timber A-frame legs rising from sill corners to crosshead
+_leg_fl = box(0.16, 0.16, 2.38) | rot(10, 0, 0) | move(-0.62,  0.26, 1.24)
+_leg_bl = box(0.16, 0.16, 2.38) | rot(-10, 0, 0) | move(-0.62, -0.26, 1.24)
+_leg_fr = box(0.16, 0.16, 2.38) | rot(10, 0, 0) | move( 0.62,  0.26, 1.24)
+_leg_br = box(0.16, 0.16, 2.38) | rot(-10, 0, 0) | move( 0.62, -0.26, 1.24)
+
+# Side horizontal A-frame tie rails & diagonal knee braces under crossbeam
+_tie_l = box(0.12, 0.72, 0.12, at=(-0.62, 0.0, 1.16)) | bevel(sharp, 0.01, segs=1)
+_tie_r = box(0.12, 0.72, 0.12, at=( 0.62, 0.0, 1.16)) | bevel(sharp, 0.01, segs=1)
+_knee_l = box(0.11, 0.11, 0.66) | rot(0,  42, 0) | move(-0.38, 0.0, 2.08)
+_knee_r = box(0.11, 0.11, 0.66) | rot(0, -42, 0) | move( 0.38, 0.0, 2.08)
+
+# Stout upper timber crosshead lintel beam
+_crosshead = box(1.64, 0.24, 0.22, at=(0.0, 0.0, 2.34)) | bevel(sharp, 0.016, segs=1)
+
+bell_frame = (
+    _sill_front | add(_sill_back) | add(_sill_l) | add(_sill_r) | add(_sill_mid)
+    | add(_leg_fl) | add(_leg_bl) | add(_leg_fr) | add(_leg_br)
+    | add(_tie_l) | add(_tie_r) | add(_knee_l) | add(_knee_r)
+    | add(_crosshead)
+    | m_timber()
+)
+
+# 2. Pitched timber/zinc harbor rain hood canopy cap over the bell
+# Roof slopes: rot(-26) tilts +Y down for front slope; rot(26) tilts -Y down for back slope
+_roof_l = box(1.78, 0.72, 0.055) | rot(-26, 0, 0) | move(0.0,  0.29, 2.66)
+_roof_r = box(1.78, 0.72, 0.055) | rot( 26, 0, 0) | move(0.0, -0.29, 2.66)
+_ridge_cap = box(1.82, 0.16, 0.08, at=(0.0, 0.0, 2.82)) | bevel(top_rim, 0.015, segs=1)
+_gable_l = box(0.07, 0.90, 0.24, at=(-0.62, 0.0, 2.48))
+_gable_r = box(0.07, 0.90, 0.24, at=( 0.62, 0.0, 2.48))
+rain_hood = _roof_l | add(_roof_r) | add(_ridge_cap) | add(_gable_l) | add(_gable_r) | m_dark_wood()
+
+# 3. Iron corner brackets, tie bolts, bell yoke & hanger gudgeons
+_corner_plates = [
+    box(0.20, 0.20, 0.05, at=(sx * 0.62, sy * 0.44, 0.18))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_top_straps = [
+    box(0.20, 0.28, 0.26, at=(sx * 0.62, 0.0, 2.34))
+    for sx in [-1, 1]
+]
+_yoke_bar = box(0.46, 0.12, 0.10, at=(0.0, 0.0, 2.15)) | bevel(sharp, 0.01, segs=1)
+_yoke_hangers = [
+    box(0.05, 0.08, 0.18, at=(sx * 0.18, 0.0, 2.24))
+    for sx in [-1, 1]
+]
+_lever_arm = tube([(0.0, 0.0, 2.14), (0.0, 0.34, 2.08)], r=0.022, segs=8)
+_rope_cleat = (
+    box(0.06, 0.04, 0.16, at=(0.68, 0.18, 1.05))
+    | add(cyl(0.014, 0.14, segs=8, axis=y, at=(0.73, 0.18, 1.05)))
+)
+iron_hardware = (
+    add(_corner_plates) | add(_top_straps) | add(_yoke_bar)
+    | add(_yoke_hangers) | add(_lever_arm) | add(_rope_cleat)
+    | m_iron()
+)
+
+# 4. Large flared cast naval brass harbor fog bell + clapper
+_bell_crown = cyl(0.11, 0.12, segs=24, z0=2.00)
+_bell_shoulder = cone(0.21, 0.13, 0.12, segs=28, z0=1.89)
+_bell_waist = cone(0.25, 0.20, 0.28, segs=28, z0=1.62)
+_bell_skirt = cone(0.35, 0.24, 0.26, segs=32, z0=1.37)
+_bell_lip = cone(0.43, 0.34, 0.14, segs=32, z0=1.24)
+_bell_ring_top = torus(0.215, 0.016, segs=10, rings=28, at=(0.0, 0.0, 1.88))
+_bell_ring_bot = torus(0.355, 0.018, segs=10, rings=32, at=(0.0, 0.0, 1.38))
+_clapper_rod = cyl(0.018, 0.56, segs=10, z0=1.22)
+_clapper_ball = sphere(0.072, segs=16, at=(0.0, 0.0, 1.19))
+
+brass_bell = (
+    _bell_crown | add(_bell_shoulder) | add(_bell_waist)
+    | add(_bell_skirt) | add(_bell_lip)
+    | add(_bell_ring_top) | add(_bell_ring_bot)
+    | add(_clapper_rod) | add(_clapper_ball)
+    | m_brass()
+)
+
+# 5. Braided manila bell pull rope hanging cleanly from lever arm tip
+_pull_rope = tube([
+    (0.0, 0.34, 2.08),
+    (0.02, 0.36, 1.68),
+    (0.04, 0.35, 1.24),
+    (0.02, 0.34, 0.84)
+], r=0.016, segs=8)
+_rope_knot = sphere(0.036, segs=12, at=(0.02, 0.34, 0.82))
+bell_rope = _pull_rope | add(_rope_knot) | m_rope()
+
+assert grounded(bell_frame, z=0.0), "dock bell frame must sit cleanly at z=0.0"

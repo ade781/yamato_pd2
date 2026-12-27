@@ -1,0 +1,68 @@
+# Massive Coiled Manila Harbor Hawser Mooring Rope on Slatted Timber Pallet
+# Dimensions: ~1.68m wide x ~1.72m deep x ~0.72m tall (Z)
+# Z-up, +Y forward, base grounded cleanly at z = 0.0
+
+units("m")
+
+def m_timber(g)  = g | mat("wood_timber", color=(0.36, 0.26, 0.16), metallic=0.04, roughness=0.82)
+def m_rope(g)    = g | mat("manila_hawser_rope", color=(0.66, 0.54, 0.35), metallic=0.02, roughness=0.90)
+def m_rope_alt(g)= g | mat("manila_hawser_shaded", color=(0.56, 0.44, 0.27), metallic=0.02, roughness=0.92)
+def m_strap(g)   = g | mat("blast_bag_canvas", color=(0.26, 0.24, 0.20), metallic=0.04, roughness=0.88)
+
+# 1. Low slatted heavy timber dock pallet grounded cleanly at z = 0.0 -> 0.155
+_runners = [
+    box(0.14, 1.62, 0.105, at=(sx * 0.64, 0.0, 0.0525)) | bevel(sharp, 0.01, segs=1)
+    for sx in [-1, 0, 1]
+]
+_slats = [
+    box(1.62, 0.18, 0.048, at=(0.0, -0.69 + i * 0.23, 0.129)) | bevel(top_rim, 0.008, segs=1)
+    for i in range(7)
+]
+timber_pallet = add(_runners) | add(_slats) | m_timber()
+
+# 2. Massive 4-tier coiled thick manila harbor hawser rope (outer d ~1.48m)
+_layer_1 = (
+    torus(0.66, 0.068, segs=14, rings=32, at=(0.0, 0.0, 0.215))
+    | add(torus(0.52, 0.068, segs=14, rings=28, at=(0.0, 0.0, 0.215)))
+    | add(torus(0.38, 0.066, segs=14, rings=24, at=(0.0, 0.0, 0.215)))
+)
+_layer_2 = (
+    torus(0.64, 0.068, segs=14, rings=32, at=(0.015, -0.01, 0.345))
+    | add(torus(0.50, 0.067, segs=14, rings=28, at=(-0.01, 0.01, 0.345)))
+    | add(torus(0.37, 0.065, segs=14, rings=24, at=(0.0, 0.0, 0.345)))
+)
+_layer_3 = (
+    torus(0.60, 0.066, segs=14, rings=30, at=(-0.01, 0.012, 0.472))
+    | add(torus(0.46, 0.066, segs=14, rings=26, at=(0.01, -0.008, 0.472)))
+    | add(torus(0.33, 0.064, segs=14, rings=22, at=(0.0, 0.0, 0.472)))
+)
+_layer_4 = (
+    torus(0.54, 0.064, segs=14, rings=28, at=(0.01, 0.0, 0.595))
+    | add(torus(0.41, 0.062, segs=14, rings=24, at=(-0.008, 0.01, 0.595)))
+)
+
+# Draped lead hawser tail end curving cleanly outside the front-right corner of the pallet to z=0.062
+_lead_tail = tube([
+    (0.42, 0.30, 0.59),
+    (0.62, 0.44, 0.49),
+    (0.76, 0.58, 0.35),
+    (0.86, 0.72, 0.20),
+    (0.90, 0.88, 0.09),
+    (0.76, 1.00, 0.062)
+], r=0.062, segs=12)
+
+hawser_coil_main = _layer_1 | add(_layer_3) | add(_lead_tail) | m_rope()
+hawser_coil_alt  = _layer_2 | add(_layer_4) | m_rope_alt()
+
+# 3. Four neat dark canvas lashing straps wrapping outside the 4-tier coil cross-section (zero clipping)
+_lashing_straps = [
+    (torus(0.275, 0.020, segs=8, rings=24) | rot(90, 0, 0) | move(sx * 0.51, 0.0, 0.415))
+    for sx in [-1, 1]
+]
+_lashing_straps_y = [
+    (torus(0.275, 0.020, segs=8, rings=24) | rot(0, 90, 0) | move(0.0, sy * 0.51, 0.415))
+    for sy in [-1, 1]
+]
+coil_lashings = add(_lashing_straps) | add(_lashing_straps_y) | m_strap()
+
+assert grounded(timber_pallet, z=0.0), "rope coil timber pallet must sit cleanly at z=0.0"

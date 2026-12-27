@@ -1,0 +1,74 @@
+# Interlocked Cluster of 3 Heavy Concrete Breakwater Tetrapods
+# ~4.1m W x 3.9m D x 2.04m H, all 3 units grounded solidly at z=0.0
+# Facing +Y, Z-up
+
+units("m")
+
+def m_conc_a(g) = g | mat("concrete_grey", color=(0.55, 0.54, 0.51), metallic=0.02, roughness=0.92)
+def m_conc_b(g) = g | mat("concrete_weathered", color=(0.48, 0.47, 0.44), metallic=0.02, roughness=0.94)
+def m_conc_c(g) = g | mat("concrete_light", color=(0.60, 0.58, 0.54), metallic=0.02, roughness=0.90)
+def m_conc_damp(g) = g | mat("concrete_damp", color=(0.35, 0.36, 0.32), metallic=0.02, roughness=0.88)
+def m_iron(g) = g | mat("forged_anchor_iron", color=(0.20, 0.19, 0.18), metallic=0.72, roughness=0.62)
+
+# Standard single tetrapod helper (hub at z=0.640 -> 3 foot rims touch z=0.0)
+def make_leg() = (
+    cone(0.41, 0.235, 1.22, segs=18, z0=0.0)
+    | add(cyl(0.235, 0.03, segs=18, z0=1.21) | bevel(top_rim, 0.022, segs=1))
+)
+
+def make_band() = cyl(0.342, 0.042, segs=18, z0=0.49)
+
+def make_tetrapod_unit(yaw_deg, px, py) = (
+    (
+        sphere(0.44, segs=16, rings=12, at=(0.0, 0.0, 0.625))
+        | add(make_leg() | move(0.0, 0.0, 0.625))
+        | add(make_leg() | rot(-109.4712, 0, 0) | move(0.0, 0.0, 0.625))
+        | add(make_leg() | rot(-109.4712, 0, 0) | rot(0, 0, 120) | move(0.0, 0.0, 0.625))
+        | add(make_leg() | rot(-109.4712, 0, 0) | rot(0, 0, 240) | move(0.0, 0.0, 0.625))
+        | add(make_band() | move(0.0, 0.0, 0.625))
+        | add(make_band() | rot(-109.4712, 0, 0) | move(0.0, 0.0, 0.625))
+        | add(make_band() | rot(-109.4712, 0, 0) | rot(0, 0, 120) | move(0.0, 0.0, 0.625))
+        | add(make_band() | rot(-109.4712, 0, 0) | rot(0, 0, 240) | move(0.0, 0.0, 0.625))
+    )
+    | align(axis=z, mode=min, val=0.0)
+    | rot(0, 0, yaw_deg)
+    | move(px, py, 0.0)
+)
+
+def make_damp_collars(yaw_deg, px, py) = (
+    (
+        (cone(0.30, 0.242, 0.30, segs=18, z0=0.86) | rot(-109.4712, 0, 0) | move(0.0, 0.0, 0.625))
+        | add(cone(0.30, 0.242, 0.30, segs=18, z0=0.86) | rot(-109.4712, 0, 0) | rot(0, 0, 120) | move(0.0, 0.0, 0.625))
+        | add(cone(0.30, 0.242, 0.30, segs=18, z0=0.86) | rot(-109.4712, 0, 0) | rot(0, 0, 240) | move(0.0, 0.0, 0.625))
+    )
+    | rot(0, 0, yaw_deg)
+    | move(px, py, 0.0)
+)
+
+def make_lifting_eye(px, py) = (
+    cyl(0.085, 0.03, segs=14, z0=1.86, at=(px, py, 0.0))
+    | add(torus(0.064, 0.017, segs=16, rings=10) | rot(90, 0, 0) | move(px, py, 1.945))
+)
+
+# 3 tightly interlocked coastal armor units with slight weathering variation
+tetrapod_front_left = make_tetrapod_unit(22, -0.96, 0.56) | m_conc_a()
+tetrapod_front_right = make_tetrapod_unit(-38, 0.96, 0.52) | m_conc_b()
+tetrapod_rear = make_tetrapod_unit(82, 0.02, -0.98) | m_conc_c()
+
+damp_tide_bands = (
+    make_damp_collars(22, -0.96, 0.56)
+    | add(make_damp_collars(-38, 0.96, 0.52))
+    | add(make_damp_collars(82, 0.02, -0.98))
+    | m_conc_damp()
+)
+
+lifting_eyes = (
+    make_lifting_eye(-0.96, 0.56)
+    | add(make_lifting_eye(0.96, 0.52))
+    | add(make_lifting_eye(0.02, -0.98))
+    | m_iron()
+)
+
+assert grounded(tetrapod_front_left, z=0.0), "tetrapod_front_left must touch z=0.0"
+assert grounded(tetrapod_front_right, z=0.0), "tetrapod_front_right must touch z=0.0"
+assert grounded(tetrapod_rear, z=0.0), "tetrapod_rear must touch z=0.0"

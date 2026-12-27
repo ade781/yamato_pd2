@@ -1,0 +1,87 @@
+# Heavy Shore-Side Electric Mooring Capstan Drum (1.44m W x 1.44m D x 1.16m H)
+# Facing +Y, grounded cleanly at z=0.0, separate rotating node `yaw_pivot`
+
+units("m")
+
+def m_concrete(g) = g | mat("concrete_grey", color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_bed_iron(g) = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.78, roughness=0.50)
+def m_drum_steel(g) = g | mat("kure_naval_grey", color=(0.28, 0.32, 0.35), metallic=0.72, roughness=0.42)
+def m_brass(g) = g | mat("naval_brass", color=(0.78, 0.59, 0.25), metallic=0.88, roughness=0.28)
+def m_dark_seal(g) = g | mat("boot_topping_dark", color=(0.09, 0.10, 0.11), metallic=0.40, roughness=0.68)
+
+# 1. Grounded chamfered concrete anchor block plinth (z=0.0..0.24)
+_conc_main = box(1.42, 1.42, 0.22, at=(0.0, 0.0, 0.11)) | bevel(top_rim, 0.045, segs=1)
+_conc_apron = box(1.48, 1.48, 0.06, at=(0.0, 0.0, 0.03))
+_conc_plinth = _conc_main | add(_conc_apron)
+concrete_block = _conc_plinth | m_concrete()
+
+# 2. Heavy bolted cast-steel bedplate, inspection hatch, and electrical conduit
+_plate = box(1.16, 1.16, 0.065, at=(0.0, 0.0, 0.2525)) | bevel(top_rim, 0.014, segs=1)
+_plate_rim = box(1.06, 1.06, 0.026, at=(0.0, 0.0, 0.292)) | bevel(top_rim, 0.008, segs=1)
+_anchor_bolts = [
+    cyl(0.026, 0.038, segs=6, z0=0.278, at=(bx, by, 0.0))
+    for bx in [-0.49, 0.0, 0.49] for by in [-0.49, 0.0, 0.49]
+    if not (bx == 0.0 and by == 0.0)
+]
+# Fixed circular bearing pedestal housing rising out of bedplate (z=0.29..0.41)
+_pedestal = revolve([
+    (0.0, 0.29), (0.43, 0.29), (0.43, 0.34), (0.39, 0.37), (0.39, 0.40), (0.0, 0.40)
+], segs=24)
+# Rear electrical junction box & armored cable conduit (-Y side)
+_jbox = box(0.28, 0.18, 0.14, at=(0.0, -0.52, 0.32)) | bevel(sharp, 0.012, segs=1)
+_conduit = tube([
+    (0.0, -0.58, 0.30), (0.0, -0.66, 0.29), (0.0, -0.71, 0.24), (0.0, -0.71, 0.06)
+], r=0.024, segs=10)
+# Front foot-switch guard stirrup arch (+X/+Y deck corner) centered over pedal
+_guard_arch = tube([
+    (0.30, 0.46, 0.28), (0.30, 0.46, 0.40), (0.50, 0.46, 0.40), (0.50, 0.46, 0.28)
+], r=0.014, segs=10)
+_switch_body = cyl(0.068, 0.042, segs=16, z0=0.28, at=(0.40, 0.46, 0.0))
+bedplate_iron = (
+    _plate | add(_plate_rim) | add(_anchor_bolts) | add(_pedestal)
+    | add(_jbox) | add(_conduit) | add(_guard_arch) | add(_switch_body)
+    | m_bed_iron()
+)
+
+# 3. Brass foot-switch treadle button and rear nameplate plaque
+_pedal_cap = cyl(0.052, 0.032, segs=18, z0=0.318, at=(0.40, 0.46, 0.0)) | bevel(top_rim, 0.008, segs=1)
+_nameplate = box(0.18, 0.012, 0.065, at=(0.0, -0.614, 0.325)) | bevel(sharp, 0.003, segs=1)
+deck_brass = _pedal_cap | add(_nameplate) | m_brass()
+
+# 4. Separate rotating capstan drum node (`yaw_pivot`)
+_drum_profile = revolve([
+    (0.0, 0.405), (0.37, 0.405), (0.37, 0.455), (0.33, 0.485),
+    (0.255, 0.56), (0.215, 0.68), (0.210, 0.78), (0.235, 0.88),
+    (0.305, 0.96), (0.345, 0.995), (0.345, 1.045), (0.305, 1.065), (0.0, 1.065)
+], segs=24)
+# 8 vertical cast whelp ribs gripping hawser turns around waist
+_whelps = [
+    box(0.048, 0.075, 0.42, at=(0.0, 0.228, 0.73)) | bevel(sharp, 0.008, segs=1) | rot(0, 0, a)
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+# Lower pawl/ratchet collar ring teeth
+_ratchet_teeth = [
+    box(0.042, 0.045, 0.042, at=(0.0, 0.365, 0.428)) | rot(0, 0, a)
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+# Domed naval brass cap on top of drum with center nut boss
+_cap_dome = revolve([
+    (0.0, 1.158), (0.12, 1.154), (0.24, 1.125), (0.305, 1.078),
+    (0.312, 1.058), (0.28, 1.058), (0.0, 1.058)
+], segs=24)
+_cap_bolts = [
+    cyl(0.015, 0.022, segs=6, z0=1.088, at=(0.24 * cos(a), 0.24 * sin(a), 0.0))
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_center_nut = cyl(0.052, 0.032, segs=6, z0=1.142)
+
+# Dark bearing seal ring between pedestal and drum
+_seal_ring = torus(R=0.355, r=0.016, segs=24, rings=10) | move(0.0, 0.0, 0.402)
+bearing_seal = _seal_ring | m_dark_seal()
+
+yaw_pivot = (
+    (_drum_profile | add(_whelps) | add(_ratchet_teeth) | m_drum_steel())
+    | add((_cap_dome | add(_cap_bolts) | add(_center_nut)) | m_brass())
+)
+
+assert grounded(concrete_block, z=0.0), "quay_capstan_electric block must sit on z=0"

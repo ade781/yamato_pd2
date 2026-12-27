@@ -1,0 +1,134 @@
+# Lattice-Towered Green Steel Harbor Bell Navigation Buoy
+# Brass bell, top Fresnel lantern, grounded base stand at z=0.0
+
+units("m")
+
+def m_green(g)  = g | mat("buoy_harbor_green",  color=(0.11, 0.34, 0.22), metallic=0.28, roughness=0.48)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.14, 0.15), metallic=0.45, roughness=0.56)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.18), metallic=0.78, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.82, 0.63, 0.24), metallic=0.90, roughness=0.24)
+def m_lens(g)   = g | mat("lantern_lens_green", color=(0.30, 0.88, 0.48), metallic=0.08, roughness=0.10)
+def m_timber(g) = g | mat("wood_timber",        color=(0.35, 0.25, 0.16), metallic=0.0,  roughness=0.88)
+
+# 1. Grounded harbor chock stand (z=0.0 -> 0.36m)
+_skids = [
+    box(2.24, 0.24, 0.15, at=(0.0, 0.0, 0.075)) | rot(0, 0, a)
+    for a in [0, 90]
+]
+_blocks = [
+    box(0.30, 0.26, 0.28, at=(0.0, 0.88, 0.24)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+stand_timber = add(_skids) | add(_blocks) | m_timber()
+stand_ring   = pipe(1.02, 0.90, 0.08, segs=28) | move(0.0, 0.0, 0.14) | m_iron()
+
+# 2. Wide cylindrical riveted green steel float drum (z=0.20 -> 1.06m)
+_float_prof = [
+    (0.00, 0.20),
+    (0.34, 0.20),
+    (0.56, 0.28),
+    (0.86, 0.42),
+    (1.04, 0.48),
+    (1.08, 0.52),
+    (1.08, 0.92),
+    (1.13, 0.94),
+    (1.13, 1.00),
+    (1.04, 1.02),
+    (0.88, 1.06),
+    (0.00, 1.06),
+]
+float_hull = revolve(_float_prof, segs=36) | smooth(42) | m_green()
+
+_float_band = pipe(1.12, 1.07, 0.14, segs=36) | move(0.0, 0.0, 0.68)
+_float_rivets = [
+    cyl(0.017, 0.030, segs=8, axis=x, at=(1.115, 0.0, 0.75)) | rot(0, 0, i * 15)
+    for i in range(24)
+]
+_padeyes = [
+    box(0.16, 0.055, 0.16, at=(1.02, 0.0, 1.08)) | rot(0, 0, a)
+    for a in [45, 135, 225, 315]
+]
+float_trim = _float_band | add(_float_rivets) | add(_padeyes) | m_dark()
+
+# 3. Tapered 4-leg green lattice tower (z=1.04 -> 3.44m)
+# Corner legs lean inward from r=0.79 at base to r=0.40 at gallery (rot BEFORE move!)
+_legs = [
+    box(0.075, 0.075, 2.44)
+    | rot(0, -9.2, 0)
+    | move(0.595, 0.0, 2.24)
+    | rot(0, 0, a)
+    for a in [45, 135, 225, 315]
+]
+# 3 horizontal collar tiers matching tapered square cross-section
+_tier_1 = [box(0.99, 0.062, 0.062, at=(0.0, 0.492, 1.62)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+_tier_2 = [box(0.82, 0.058, 0.058, at=(0.0, 0.404, 2.38)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+_tier_3 = [box(0.66, 0.058, 0.058, at=(0.0, 0.322, 3.08)) | rot(0, 0, a) for a in [0, 90, 180, 270]]
+
+# Diagonal X-bracing lying cleanly in each tapered tower face (rot BEFORE move!)
+_x_low = [
+    box(0.038, 0.038, 1.15) | rot(0,  49.8, 0) | rot(6.6, 0, 0) | move(0.0, 0.448, 2.00) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+] + [
+    box(0.038, 0.038, 1.15) | rot(0, -49.8, 0) | rot(6.6, 0, 0) | move(0.0, 0.448, 2.00) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_x_top = [
+    box(0.034, 0.034, 1.00) | rot(0,  46.2, 0) | rot(6.6, 0, 0) | move(0.0, 0.363, 2.73) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+] + [
+    box(0.034, 0.034, 1.00) | rot(0, -46.2, 0) | rot(6.6, 0, 0) | move(0.0, 0.363, 2.73) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_gallery_plate = cyl(0.42, 0.085, segs=20, z0=3.42, at=(0.0, 0.0, 0.0))
+_gallery_rail  = torus(0.40, 0.020, segs=10, rings=24) | move(0.0, 0.0, 3.58)
+_rail_posts = [
+    cyl(0.014, 0.14, segs=8, z0=3.46, at=(0.39, 0.0, 0.0)) | rot(0, 0, a)
+    for a in [0, 60, 120, 180, 240, 300]
+]
+lattice_tower = (
+    add(_legs) | add(_tier_1) | add(_tier_2) | add(_tier_3)
+    | add(_x_low) | add(_x_top)
+    | add(_gallery_plate) | add(_gallery_rail) | add(_rail_posts)
+    | m_green()
+)
+
+# 4. Internal bell mounting yoke & hanging naval brass bell (z=1.75 -> 2.48m)
+_bell_yoke = box(0.82, 0.08, 0.075, at=(0.0, 0.0, 2.38))
+_yoke_stem = cyl(0.032, 0.14, segs=12, z0=2.25, at=(0.0, 0.0, 0.0))
+bell_mount = _bell_yoke | add(_yoke_stem) | m_iron()
+
+_bell_prof = [
+    (0.00, 2.28),
+    (0.08, 2.27),
+    (0.13, 2.22),
+    (0.15, 2.10),
+    (0.18, 1.98),
+    (0.24, 1.88),
+    (0.28, 1.82),
+    (0.26, 1.80),
+    (0.22, 1.86),
+    (0.15, 1.98),
+    (0.11, 2.18),
+    (0.00, 2.18),
+]
+_clapper_rod = cyl(0.014, 0.42, segs=10, z0=1.78, at=(0.0, 0.0, 0.0))
+_clapper_ball = revolve([
+    (0.0, 1.72), (0.042, 1.73), (0.055, 1.77), (0.042, 1.81), (0.0, 1.82)
+], segs=14)
+brass_bell = revolve(_bell_prof, segs=28) | add(_clapper_rod) | add(_clapper_ball) | smooth(45) | m_brass()
+
+# 5. Top navigation lantern assembly (z=3.50 -> 4.18m)
+_lan_base = cyl(0.23, 0.13, segs=20, z0=3.50, at=(0.0, 0.0, 0.0))
+_lan_bars = [
+    cyl(0.014, 0.28, segs=8, z0=3.61, at=(0.185, 0.0, 0.0)) | rot(0, 0, a)
+    for a in [0, 90, 180, 270]
+]
+_lan_cap = revolve([
+    (0.00, 3.86), (0.22, 3.86), (0.20, 3.96),
+    (0.12, 4.03), (0.04, 4.06), (0.018, 4.18), (0.00, 4.18)
+], segs=20)
+lantern_housing = _lan_base | add(_lan_bars) | add(_lan_cap) | m_dark()
+
+lantern_lens = cyl(0.15, 0.24, segs=20, z0=3.62, at=(0.0, 0.0, 0.0)) | smooth(35) | m_lens()
+
+assert grounded(stand_timber, z=0.0), "stand timber must sit cleanly on z=0.0"
