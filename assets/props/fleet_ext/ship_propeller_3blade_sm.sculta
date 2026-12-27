@@ -1,0 +1,65 @@
+# Smaller 3-Blade Bronze Destroyer/Escort Propeller on Low Wooden Cradle (~1.85m screw dia, ~2.30m H)
+# Grounded at z=0.0, +Y forward (shaft axis along Y). Separate "propeller" node pivoted at hub center.
+
+bronze_col  = (0.78, 0.58, 0.25)
+teak_col    = (0.46, 0.33, 0.19)
+dark_iron   = (0.14, 0.16, 0.18)
+armor_grey  = (0.25, 0.29, 0.32)
+
+_hub_z = 1.48
+_hub_y = 0.12
+
+# Low heavy timber cradle block grounded at z=0.0
+_skid_l = box(0.24, 1.36, 0.22, at=(-0.62, -0.06, 0.11)) | bevel(top_rim, 0.018, segs=1)
+_skid_r = box(0.24, 1.36, 0.22, at=(0.62, -0.06, 0.11)) | bevel(top_rim, 0.018, segs=1)
+_cross_f = box(1.62, 0.22, 0.18, at=(0.0, 0.38, 0.29)) | bevel(top_rim, 0.015, segs=1)
+_cross_b = box(1.62, 0.26, 0.20, at=(0.0, -0.34, 0.30)) | bevel(top_rim, 0.015, segs=1)
+_chock_block = box(0.92, 0.44, 0.18, at=(0.0, -0.34, 0.48)) | bevel(top_rim, 0.015, segs=1)
+wood_cradle = _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_b) | add(_chock_block) | mat("teak_deck_wood", color=teak_col, metallic=0.03, roughness=0.80)
+
+# Forged iron tie straps & bolts binding the wooden cradle
+_straps = [
+    box(0.28, 0.08, 0.42, at=(sx * 0.62, sy, 0.21))
+    for sx in [-1, 1]
+    for sy in [-0.34, 0.38]
+]
+_strap_bolts = [
+    cyl(0.018, 0.03, segs=6, z0=0.40, at=(sx * 0.62, sy, 0.0))
+    for sx in [-1, 1]
+    for sy in [-0.34, 0.38]
+]
+_cradle_plate = box(0.68, 0.36, 0.05, at=(0.0, -0.34, 0.59))
+_upright_l = box(0.09, 0.24, 0.88, at=(-0.20, -0.34, 1.02))
+_upright_r = box(0.09, 0.24, 0.88, at=(0.20, -0.34, 1.02))
+_upright_web = box(0.42, 0.12, 0.78, at=(0.0, -0.34, 0.98))
+_bearing = cyl(0.25, 0.34, segs=22, axis=y) | move(0.0, -0.30, _hub_z)
+_shaft = cyl(0.14, 0.30, segs=18, axis=y) | move(0.0, -0.06, _hub_z)
+steel_cradle = _straps | add(_strap_bolts) | add(_cradle_plate) | add(_upright_l) | add(_upright_r) | add(_upright_web) | add(_bearing) | add(_shaft) | mat("forged_anchor_iron", color=dark_iron, metallic=0.78, roughness=0.46)
+
+# Separate "propeller" node pivoted at hub center (0.0, 0.12, _hub_z)
+_hub_body = revolve([
+    (0.0, -0.28), (0.20, -0.28), (0.24, -0.14), (0.24, 0.18),
+    (0.18, 0.30), (0.11, 0.46), (0.03, 0.58), (0.0, 0.59)
+], segs=24) | rot(-90, 0, 0) | move(0.0, 0.12, _hub_z)
+
+_hub_cap_ring = torus(0.19, 0.020, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, 0.29, _hub_z)
+_hub_bolts = [
+    cyl(0.016, 0.03, segs=6, axis=y) | move(0.16 * cos(i * pi / 3), 0.32, _hub_z + 0.16 * sin(i * pi / 3))
+    for i in range(6)
+]
+
+# 3 pitched skewed bronze blades extending radially along +Z from r=0.14 to r=0.96, thin along Y
+_blade_3 = extrude2d([
+    (-0.09, 0.14), (0.09, 0.14),
+    (0.22, 0.34), (0.31, 0.60), (0.28, 0.80),
+    (0.15, 0.92), (0.0, 0.96), (-0.14, 0.90),
+    (-0.23, 0.72), (-0.19, 0.46), (-0.12, 0.30)
+], -0.028, 0.028) | rot(90, 0, 0) | bevel(sharp, 0.010, segs=1) | rot(0, 0, 28)
+
+_blades = [
+    _blade_3 | rot(0, ang, 0) | move(0.0, _hub_y, _hub_z)
+    for ang in [0, 120, 240]
+]
+propeller = _hub_body | add(_hub_cap_ring) | add(_hub_bolts) | add(_blades) | mat("naval_brass", color=bronze_col, metallic=0.86, roughness=0.28) | pivot((0.0, _hub_y, _hub_z))
+
+assert grounded(wood_cradle, z=0.0), "ship_propeller_3blade_sm cradle must sit on z=0"

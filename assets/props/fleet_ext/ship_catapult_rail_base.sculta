@@ -1,0 +1,113 @@
+# Warship Aircraft Catapult Steel Lattice Launch Truss Rail on Turntable Base
+# Grounded at z=0.0, launch direction +Y
+# Separate rotating node "yaw_pivot" with pivot=(0.0, 0.0, 0.78)
+
+naval_grey  = (0.28, 0.32, 0.35)
+armor_grey  = (0.21, 0.24, 0.27)
+dark_iron   = (0.14, 0.16, 0.19)
+brass_col   = (0.76, 0.58, 0.25)
+oxide_red   = (0.56, 0.18, 0.14)
+
+# --- STATIC BOLTED CIRCULAR TURNTABLE BASE (grounded at z=0.0) ---
+_base_ring = cyl(1.48, 0.14, segs=36, z0=0.0) | bevel(top_rim, 0.016, segs=2)
+_base_step = cyl(1.22, 0.12, segs=36, z0=0.12) | bevel(top_rim, 0.014, segs=1)
+_ped_drum = cyl(1.02, 0.48, segs=32, z0=0.24)
+_top_flange = cyl(1.18, 0.08, segs=36, z0=0.66) | bevel(top_rim, 0.010, segs=1)
+_anchor_bolts = [
+    cyl(0.030, 0.042, segs=6, z0=0.135, at=(1.36 * cos(i * pi / 8), 1.36 * sin(i * pi / 8), 0.0))
+    for i in range(16)
+]
+_gussets = [
+    box(0.28, 0.055, 0.46) | rot(0, 0, i * 45) | move(1.08 * cos(i * pi / 4), 1.08 * sin(i * pi / 4), 0.44)
+    for i in range(8)
+]
+_hatch = box(0.38, 0.05, 0.36, at=(0.0, -1.01, 0.46)) | bevel(sharp, 0.006, segs=1)
+base_pedestal = (
+    _base_ring | add(_base_step) | add(_ped_drum) | add(_top_flange)
+    | add(_anchor_bolts) | add(_gussets) | add(_hatch)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.52)
+)
+
+# Brass azimuth roller bearing raceway ring (z=0.73..0.80)
+_race_ring = pipe(1.16, 0.94, 0.072, segs=36) | move(0.0, 0.0, 0.73)
+base_brass = _race_ring | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.28)
+
+# --- ROTATING CATAPULT LAUNCH TRUSS BEAM (yaw_pivot at (0, 0, 0.78)) ---
+# Upper saddle turntable ring & trunnion cheeks
+_saddle_disk = cyl(1.06, 0.14, segs=32, z0=0.78) | bevel(top_rim, 0.012, segs=1)
+_trun_l = box(0.18, 1.55, 0.28, at=(-0.54, 0.0, 0.98)) | bevel(sharp, 0.010, segs=1)
+_trun_r = box(0.18, 1.55, 0.28, at=(0.54, 0.0, 0.98)) | bevel(sharp, 0.010, segs=1)
+
+# Long twin steel lattice launch truss rail (Y: -3.20 .. +4.10, length 7.30m)
+# Bottom & top longitudinal chords (left & right at X = ±0.56)
+_chords_bot = [box(0.11, 7.30, 0.10, at=(sx * 0.56, 0.45, 1.07)) | bevel(sharp, 0.008, segs=1) for sx in [-1, 1]]
+_chords_top = [box(0.13, 7.30, 0.11, at=(sx * 0.56, 0.45, 1.69)) | bevel(sharp, 0.008, segs=1) for sx in [-1, 1]]
+
+# Vertical truss posts along both sides
+_post_ys = [-3.10, -2.18, -1.26, -0.34, 0.58, 1.50, 2.42, 3.34, 4.02]
+_v_posts = [
+    box(0.085, 0.085, 0.62, at=(sx * 0.56, py, 1.38))
+    for sx in [-1, 1] for py in _post_ys
+]
+# Cross transverse floor beams linking left & right trusses
+_cross_bot = [box(1.12, 0.085, 0.085, at=(0.0, py, 1.07)) for py in _post_ys]
+_cross_top = [box(1.12, 0.085, 0.075, at=(0.0, py, 1.67)) for py in _post_ys]
+# Diagonal Warren lattice bracing on both outer truss sides
+_diag_l = [
+    tube([(-0.56, _post_ys[i], 1.07 if i % 2 == 0 else 1.69), (-0.56, _post_ys[i + 1], 1.69 if i % 2 == 0 else 1.07)], r=0.032, segs=8)
+    for i in range(8)
+]
+_diag_r = [
+    tube([(0.56, _post_ys[i], 1.07 if i % 2 == 0 else 1.69), (0.56, _post_ys[i + 1], 1.69 if i % 2 == 0 else 1.07)], r=0.032, segs=8)
+    for i in range(8)
+]
+_diags = _diag_l + _diag_r
+
+# Top steel guide deck runner strips
+_guide_l = box(0.18, 7.36, 0.06, at=(-0.44, 0.45, 1.77)) | bevel(sharp, 0.006, segs=1)
+_guide_r = box(0.18, 7.36, 0.06, at=(0.44, 0.45, 1.77)) | bevel(sharp, 0.006, segs=1)
+
+# Maintenance operator catwalk grating on -X flank
+_walk_deck = box(0.42, 3.20, 0.045, at=(-0.82, -0.55, 1.12))
+_walk_rail = tube([
+    (-1.02, -2.10, 1.14), (-1.02, -2.10, 1.88), (-1.02, 1.00, 1.88), (-1.02, 1.00, 1.14)
+], r=0.018, segs=8)
+_walk_posts = [tube([(-1.02, wy, 1.12), (-1.02, wy, 1.88)], r=0.016, segs=8) for wy in [-1.05, 0.0]]
+
+truss_beam = (
+    _saddle_disk | add(_trun_l) | add(_trun_r)
+    | add(_chords_bot) | add(_chords_top) | add(_v_posts)
+    | add(_cross_bot) | add(_cross_top) | add(_diags)
+    | add(_guide_l) | add(_guide_r) | add(_walk_deck) | add(_walk_rail) | add(_walk_posts)
+    | mat("kure_naval_grey", color=naval_grey, metallic=0.64, roughness=0.48)
+)
+
+# Internal pneumatic/powder launch cylinder, rear pulley sheave, forward bumper stop
+_launch_cyl = cyl(0.19, 6.20, segs=22, axis=y, at=(0.0, 0.25, 1.37))
+_cyl_bands = [
+    cyl(0.225, 0.075, segs=22, axis=y, at=(0.0, cy, 1.37))
+    for cy in [-2.65, -0.80, 1.05, 2.90]
+]
+_rear_sheave = cyl(0.24, 0.14, segs=24, axis=x, at=(0.0, -3.12, 1.48))
+_fwd_bumper = box(1.24, 0.18, 0.26, at=(0.0, 4.06, 1.72)) | bevel(sharp, 0.014, segs=1)
+_fwd_buffer_l = cyl(0.08, 0.28, segs=16, axis=y, at=(-0.44, 3.88, 1.84))
+_fwd_buffer_r = cyl(0.08, 0.28, segs=16, axis=y, at=(0.44, 3.88, 1.84))
+launch_machinery = (
+    _launch_cyl | add(_cyl_bands) | add(_rear_sheave)
+    | add(_fwd_bumper) | add(_fwd_buffer_l) | add(_fwd_buffer_r)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.76, roughness=0.42)
+)
+
+# Aircraft launch shuttle trolley carriage parked near rear ready position (Y = -1.65)
+_trolley_bed = box(0.98, 1.15, 0.14, at=(0.0, -1.65, 1.84)) | bevel(sharp, 0.010, segs=1)
+_trolley_cradle_l = box(0.14, 0.85, 0.24, at=(-0.38, -1.65, 2.00)) | bevel(sharp, 0.008, segs=1)
+_trolley_cradle_r = box(0.14, 0.85, 0.24, at=(0.38, -1.65, 2.00)) | bevel(sharp, 0.008, segs=1)
+_trolley_hook = box(0.16, 0.24, 0.22, at=(0.0, -1.25, 1.98)) | bevel(sharp, 0.008, segs=1)
+launch_trolley = (
+    _trolley_bed | add(_trolley_cradle_l) | add(_trolley_cradle_r) | add(_trolley_hook)
+    | mat("hull_oxide_red", color=oxide_red, metallic=0.35, roughness=0.58)
+)
+
+yaw_pivot = group("yaw_pivot", ["truss_beam", "launch_machinery", "launch_trolley"], pivot=(0.0, 0.0, 0.78))
+
+assert grounded(base_pedestal, z=0.0), "ship_catapult_rail_base base must sit on z=0"

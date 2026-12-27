@@ -1,0 +1,144 @@
+# ==============================================================================
+# IJN Type 89 127mm AA Turret Blast Shield House (ship_turret_127mm_shield)
+# ~2.96m wide x ~3.04m long x ~2.38m tall | Z-up, +Y forward, grounded z=0.0
+# Standalone armored blast shield housing with twin barrel slots, roof vents,
+# and rear armored door on bolted plinth.
+# Separate animated node:
+#   - `turret_yaw` pivoted at (0.0, 0.0, 0.24)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.20, 0.22, 0.25), metallic=0.64, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.09, 0.12), metallic=0.15, roughness=0.12)
+
+# 1. Bolted circular armored plinth base (grounded z=0.0)
+_plinth_flange = cyl(1.48, 0.08, segs=36, z0=0.0) | bevel(top_rim, 0.014, segs=1)
+_plinth_core   = cyl(1.30, 0.17, segs=36, z0=0.075) | bevel(top_rim, 0.012, segs=1)
+_plinth_bolts  = [
+    cyl(0.028, 0.036, segs=6, z0=0.075, at=(1.39 * cos(i * pi / 12), 1.39 * sin(i * pi / 12), 0.0))
+    for i in range(24)
+]
+_plinth_gussets = [
+    box(0.22, 0.045, 0.16) | move(1.32, 0.0, 0.14) | rot(0, 0, i * 30)
+    for i in range(12)
+]
+_az_ring = cyl(1.315, 0.042, segs=36, z0=0.19) | m_brass()
+plinth_base = (
+    (_plinth_flange | add(_plinth_core) | add(_plinth_bolts) | add(_plinth_gussets) | m_steel())
+    | add(_az_ring)
+)
+
+# 2. Rotating armored blast shield house (`turret_yaw`, pivoted at 0, 0, 0.24)
+_skirt = cyl(1.24, 0.16, segs=32, z0=0.24) | bevel(top_rim, 0.012, segs=1) | m_armor()
+
+# Main interior dark core block giving depth behind twin barrel slots
+_inner_shadow = box(2.12, 1.94, 1.56, at=(0.0, -0.06, 1.14)) | m_iron()
+
+# Sloped front armor shield (rot(+14, 0, 0) slopes top inward toward -Y)
+# Split into 3 vertical piers framing twin 127mm barrel slots at x = -0.52 / +0.52
+_fr_outer_l = box(0.68, 0.12, 1.82) | bevel(sharp, 0.012, segs=1) | rot(14, 0, -6) | move(-1.02, 1.06, 1.16) | m_kure()
+_fr_outer_r = box(0.68, 0.12, 1.82) | bevel(sharp, 0.012, segs=1) | rot(14, 0,  6) | move( 1.02, 1.06, 1.16) | m_kure()
+_fr_center  = box(0.70, 0.12, 1.82) | bevel(sharp, 0.012, segs=1) | rot(14, 0,  0) | move( 0.00, 1.12, 1.16) | m_kure()
+_fr_low     = box(2.58, 0.14, 0.44) | bevel(sharp, 0.010, segs=1) | rot(14, 0,  0) | move( 0.00, 1.28, 0.50) | m_kure()
+_fr_brow    = box(2.60, 0.14, 0.30) | bevel(sharp, 0.010, segs=1) | rot(14, 0,  0) | move( 0.00, 0.94, 1.92) | m_kure()
+# Armored slot cheek rain hoods around each barrel slot
+_slot_frame_l = (
+    box(0.07, 0.24, 1.16) | rot(14, 0, 0) | move(-0.70, 1.12, 1.22)
+    | add(box(0.07, 0.24, 1.16) | rot(14, 0, 0) | move(-0.34, 1.12, 1.22))
+    | add(box(0.44, 0.28, 0.08) | rot(14, 0, 0) | move(-0.52, 1.00, 1.78))
+    | m_armor()
+)
+_slot_frame_r = (
+    box(0.07, 0.24, 1.16) | rot(14, 0, 0) | move( 0.34, 1.12, 1.22)
+    | add(box(0.07, 0.24, 1.16) | rot(14, 0, 0) | move( 0.70, 1.12, 1.22))
+    | add(box(0.44, 0.28, 0.08) | rot(14, 0, 0) | move( 0.52, 1.00, 1.78))
+    | m_armor()
+)
+
+# Side armored walls
+_side_l = box(0.12, 2.34, 1.78) | bevel(sharp, 0.012, segs=1) | move(-1.30, -0.08, 1.17) | m_kure()
+_side_r = box(0.12, 2.34, 1.78) | bevel(sharp, 0.012, segs=1) | move( 1.30, -0.08, 1.17) | m_kure()
+_side_ribs_l = [
+    box(0.055, 0.09, 1.62) | move(-1.37, -0.78 + i * 0.70, 1.16)
+    for i in range(3)
+]
+_side_ribs_r = [
+    box(0.055, 0.09, 1.62) | move( 1.37, -0.78 + i * 0.70, 1.16)
+    for i in range(3)
+]
+_side_vents = (
+    box(0.06, 0.44, 0.26, at=(-1.37, -0.44, 1.48))
+    | add(box(0.06, 0.44, 0.26, at=( 1.37, -0.44, 1.48)))
+    | m_iron()
+)
+
+# Rear armored bulkhead with vertical dogged access door
+_rear_wall = box(2.68, 0.14, 1.78) | bevel(sharp, 0.012, segs=1) | move(0.0, -1.22, 1.17) | m_kure()
+_rear_door_frame = box(0.86, 0.09, 1.26) | move(0.0, -1.30, 1.00) | m_armor()
+_rear_door_leaf  = box(0.70, 0.07, 1.10) | bevel(sharp, 0.010, segs=1) | move(0.0, -1.34, 1.00) | m_steel()
+_rear_door_handle = (
+    cyl(0.022, 0.14, segs=10, axis=x, at=(0.24, -1.39, 0.98))
+    | add(cyl(0.022, 0.14, segs=10, axis=x, at=(0.24, -1.39, 1.22)))
+    | add(box(0.045, 0.06, 0.09, at=(-0.34, -1.37, 0.68)))
+    | add(box(0.045, 0.06, 0.09, at=(-0.34, -1.37, 1.30)))
+    | m_brass()
+)
+_rear_step = box(0.78, 0.20, 0.07, at=(0.0, -1.36, 0.34)) | m_armor()
+
+# Roof armor plate & raised cap
+_roof_main = box(2.68, 2.34, 0.12) | bevel(sharp, 0.014, segs=1) | move(0.0, -0.14, 2.02) | m_armor()
+_roof_cap  = box(2.30, 1.98, 0.09) | bevel(sharp, 0.012, segs=1) | move(0.0, -0.16, 2.11) | m_kure()
+
+# Twin armored roof mushroom vents + central box vent
+def _roof_mushroom(vx, vy) = (
+    cyl(0.11, 0.16, segs=16, z0=2.14, at=(vx, vy, 0.0)) | m_armor()
+    | add(cyl(0.20, 0.07, segs=20, z0=2.28, at=(vx, vy, 0.0)) | bevel(top_rim, 0.020, segs=2) | m_kure())
+    | add(cyl(0.22, 0.025, segs=20, z0=2.27, at=(vx, vy, 0.0)) | m_iron())
+)
+_roof_box_vent = (
+    box(0.62, 0.38, 0.18, at=(0.0, -0.68, 2.22)) | bevel(sharp, 0.012, segs=1) | m_armor()
+    | add(box(0.48, 0.04, 0.10, at=(0.0, -0.87, 2.22)) | m_iron())
+    | add(box(0.48, 0.04, 0.10, at=(0.0, -0.49, 2.22)) | m_iron())
+)
+
+# Twin optical sight hoods flanking forward roof corners
+def _sight_hood(sx) = (
+    box(0.40, 0.48, 0.24, at=(sx * 0.86, 0.42, 2.24)) | bevel(sharp, 0.012, segs=1) | m_kure()
+    | add(box(0.26, 0.05, 0.10, at=(sx * 0.86, 0.66, 2.25)) | m_glass())
+    | add(box(0.32, 0.10, 0.04, at=(sx * 0.86, 0.68, 2.33)) | m_armor())
+)
+
+_lift_lugs = [
+    torus(0.055, 0.016, segs=14, rings=8) | rot(90, 0, 0) | move(sx * 0.96, sy * 0.72, 2.18) | m_iron()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_roof_bolts = [
+    cyl(0.022, 0.028, segs=6, z0=2.075, at=(-1.18 + i * 0.47, -1.18, 0.0)) | m_iron()
+    for i in range(6)
+]
+
+turret_yaw = (
+    _skirt
+    | add(_inner_shadow)
+    | add(_fr_outer_l) | add(_fr_outer_r) | add(_fr_center)
+    | add(_fr_low) | add(_fr_brow)
+    | add(_slot_frame_l) | add(_slot_frame_r)
+    | add(_side_l) | add(_side_r)
+    | add(_side_ribs_l) | add(_side_ribs_r) | add(_side_vents)
+    | add(_rear_wall) | add(_rear_door_frame) | add(_rear_door_leaf)
+    | add(_rear_door_handle) | add(_rear_step)
+    | add(_roof_main) | add(_roof_cap)
+    | add(_roof_mushroom(-0.56, -0.22)) | add(_roof_mushroom(0.56, -0.22))
+    | add(_roof_box_vent)
+    | add(_sight_hood(-1)) | add(_sight_hood(1))
+    | add(_lift_lugs) | add(_roof_bolts)
+    | pivot((0.0, 0.0, 0.24))
+)
+
+assert grounded(plinth_base, z=0.0), "ship_turret_127mm_shield plinth_base must rest at z=0.0"

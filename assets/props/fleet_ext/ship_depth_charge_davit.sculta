@@ -1,0 +1,100 @@
+# Arched Steel Destroyer Stern Depth-Charge Loading Davit Crane
+# Dimensions: ~0.92m wide base x ~2.25m forward reach x ~3.28m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: crane_boom, crane_hook
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+def m_hook(g)   = g | mat("hook_hazard",        color=(0.68, 0.46, 0.14), metallic=0.45, roughness=0.55)
+
+# 1. Fixed bolted deck socket base (z = 0.0 -> 0.86)
+_flange = cyl(0.46, 0.075, segs=28, z0=0.0) | bevel(top_rim, 0.014, segs=1)
+_socket_cyl = cyl(0.21, 0.72, segs=24, z0=0.07)
+_socket_collar = cyl(0.245, 0.11, segs=24, z0=0.71) | bevel(top_rim, 0.012, segs=1)
+_base_ring = cyl(0.26, 0.08, segs=24, z0=0.065)
+_bolts = [
+    cyl(0.024, 0.036, segs=6, z0=0.068) | move(0.0, 0.38, 0.0) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_gussets = [
+    box(0.042, 0.20, 0.46) | move(0.0, 0.26, 0.29) | rot(0, 0, i * 60)
+    for i in range(6)
+]
+# Hand-winch gearbox mounted on aft-starboard socket flank
+_winch_mount = box(0.20, 0.14, 0.18, at=(0.24, -0.06, 0.52))
+_winch_box = box(0.22, 0.26, 0.26, at=(0.35, -0.08, 0.56)) | bevel(sharp, 0.012, segs=1)
+_winch_drum = cyl(0.085, 0.18, segs=18, axis=x, at=(0.35, -0.08, 0.75))
+_crank_arm = box(0.024, 0.036, 0.24, at=(0.48, -0.08, 0.64))
+_crank_grip = cyl(0.016, 0.11, segs=10, axis=x, at=(0.535, -0.08, 0.74))
+_id_plate = box(0.11, 0.02, 0.08, at=(0.0, -0.22, 0.56))
+
+davit_base = (
+    (_flange | add(_socket_cyl) | add(_socket_collar) | add(_base_ring) | add(_gussets) | add(_winch_mount) | m_grey())
+    | add((_winch_box | m_armor()))
+    | add((_bolts | add(_winch_drum) | add(_crank_arm) | add(_crank_grip) | m_iron()))
+    | add((_id_plate | m_brass()))
+)
+
+# 2. Separate animation node: crane_boom (arched swan-neck steel davit arm & sheave head)
+_arch_pts = [
+    (0.0, 0.00, 0.68),
+    (0.0, 0.00, 1.52),
+    (0.0, 0.04, 1.86),
+    (0.0, 0.16, 2.20),
+    (0.0, 0.38, 2.52),
+    (0.0, 0.66, 2.76),
+    (0.0, 0.98, 2.92),
+    (0.0, 1.32, 2.99),
+    (0.0, 1.64, 3.00),
+    (0.0, 1.88, 2.98)
+]
+_boom_arm = tube(_arch_pts, r=0.105, segs=16)
+# Upper stiffening spline along the outer curve
+_spine_pts = [
+    (0.0, -0.10, 1.60),
+    (0.0, -0.05, 1.94),
+    (0.0, 0.08, 2.28),
+    (0.0, 0.32, 2.63),
+    (0.0, 0.62, 2.89),
+    (0.0, 0.96, 3.06),
+    (0.0, 1.32, 3.12),
+    (0.0, 1.64, 3.12),
+    (0.0, 1.84, 3.09)
+]
+_boom_spine = tube(_spine_pts, r=0.042, segs=10)
+# Mid swivel collar & upper neck band
+_boom_collar_lo = cyl(0.145, 0.10, segs=20, z0=0.82)
+_boom_collar_hi = cyl(0.132, 0.10, segs=20, z0=1.50)
+# Diagonal tension stay rod spanning under the arch throat
+_stay_rod = tube([(0.0, 0.09, 1.52), (0.0, 1.24, 2.92)], r=0.022, segs=8)
+# Cheek plates & head sheave housing at forward tip (+Y)
+_head_cheek_l = box(0.036, 0.28, 0.26, at=(-0.095, 1.86, 2.92)) | bevel(sharp, 0.008, segs=1)
+_head_cheek_r = box(0.036, 0.28, 0.26, at=(0.095, 1.86, 2.92)) | bevel(sharp, 0.008, segs=1)
+_head_cap = box(0.24, 0.24, 0.06, at=(0.0, 1.86, 3.06))
+_sheave = cyl(0.125, 0.065, segs=20, axis=x, at=(0.0, 1.92, 2.86))
+_sheave_pin = cyl(0.032, 0.24, segs=12, axis=x, at=(0.0, 1.92, 2.86))
+
+crane_boom = (
+    (_boom_arm | add(_boom_spine) | add(_boom_collar_lo) | add(_boom_collar_hi)
+     | add(_head_cheek_l) | add(_head_cheek_r) | add(_head_cap) | m_armor())
+    | add((_stay_rod | add(_sheave) | add(_sheave_pin) | m_iron()))
+)
+
+# 3. Separate animation node: crane_hook (hoist cable + snatch block + forged J-hook)
+_hoist_cable = tube([(0.0, 1.92, 2.82), (0.0, 1.92, 1.72)], r=0.015, segs=8)
+_block_body = box(0.18, 0.14, 0.28, at=(0.0, 1.92, 1.60)) | bevel(sharp, 0.018, segs=1)
+_hook_shank = cyl(0.032, 0.18, segs=12, z0=1.29, at=(0.0, 1.92, 0.0))
+_hook_curve = tube([
+    (0.0, 1.92, 1.31), (0.0, 1.92, 1.12), (0.0, 2.04, 1.02),
+    (0.0, 2.16, 1.08), (0.0, 2.18, 1.20), (0.0, 2.11, 1.25)
+], r=0.028, segs=10)
+crane_hook = (
+    (_hoist_cable | m_iron())
+    | add((_block_body | add(_hook_shank) | add(_hook_curve) | m_hook()))
+)
+
+assert grounded(davit_base, z=0.0), "depth charge davit base must sit cleanly at z=0.0"

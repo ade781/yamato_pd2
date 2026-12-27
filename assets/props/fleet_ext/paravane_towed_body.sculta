@@ -1,0 +1,114 @@
+# Streamlined Naval Towed Minesweeping Paravane Body on Low Cradle Stand
+# With swept wing vane, serrated nose jaw & red stabilizer fins
+# Z-up, +Y forward (nose jaw facing +Y), base grounded cleanly at z=0.0
+units("m")
+
+_wood_col   = (0.43, 0.31, 0.19)
+_kure_grey  = (0.31, 0.35, 0.38)
+_armor_grey = (0.24, 0.27, 0.30)
+_iron_dark  = (0.14, 0.16, 0.18)
+_red_warn   = (0.68, 0.15, 0.12)
+_brass_col  = (0.76, 0.57, 0.24)
+
+_body_z = 0.62
+
+# 1. Low timber deck cradle stand (grounded z=0.0)
+_skids = [
+    box(0.095, 1.80, 0.065, at=(sx * 0.29, 0.0, 0.0325)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1]
+]
+_cross = [
+    box(0.72, 0.11, 0.065, at=(0.0, cy, 0.095)) | bevel(sharp, 0.006, segs=1)
+    for cy in [-0.62, 0.62]
+]
+_cradle_posts = [
+    box(0.11, 0.095, 0.34, at=(sx * 0.21, cy, 0.29)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for cy in [-0.62, 0.62]
+]
+_saddle_bars = [
+    box(0.54, 0.095, 0.08, at=(0.0, cy, 0.39))
+    for cy in [-0.62, 0.62]
+]
+deck_stand = add(_skids) | add(_cross) | add(_cradle_posts) | add(_saddle_bars) | mat("wood_timber", color=_wood_col, metallic=0.04, roughness=0.78)
+
+# 2. Dark iron corner brackets on stand
+stand_iron = add([
+    box(0.032, 0.12, 0.085, at=(sx * 0.355, cy, 0.095))
+    for sx in [-1, 1] for cy in [-0.62, 0.62]
+]) | mat("forged_anchor_iron", color=_iron_dark, metallic=0.80, roughness=0.44)
+
+# 3. Streamlined buoyant paravane hull body along +Y (length ~2.75 m)
+_hull = revolve([
+    (0.0,   1.38),
+    (0.062, 1.35),
+    (0.128, 1.24),
+    (0.185, 1.02),
+    (0.222, 0.72),
+    (0.236, 0.38),
+    (0.234, 0.00),
+    (0.212, -0.45),
+    (0.172, -0.85),
+    (0.118, -1.16),
+    (0.064, -1.34),
+    (0.0,   -1.38),
+], segs=36) | rot(-90, 0, 0) | move(0, 0, _body_z)
+_seam_bands = [
+    pipe(0.244, 0.228, 0.048, segs=36) | rot(-90, 0, 0) | move(0, by, _body_z)
+    for by in [-0.30, 0.42]
+]
+_dorsal_keel = box(0.032, 1.15, 0.085, at=(0.0, 0.18, _body_z + 0.22)) | bevel(sharp, 0.005, segs=1)
+body_float = _hull | add(_seam_bands) | add(_dorsal_keel) | smooth(38) | mat("kure_naval_grey", color=_kure_grey, metallic=0.66, roughness=0.44)
+
+# 4. Iconic heavy forked serrated steel cutter jaw at nose (+Y)
+_jaw_base = cyl(0.092, 0.16, segs=20, z0=1.28) | rot(-90, 0, 0) | move(0, 0, _body_z)
+_jaw_arm_u = box(0.072, 0.44, 0.042, at=(0, 0.22, 0)) | rot(19, 0, 0) | move(0, 1.38, _body_z + 0.03)
+_jaw_arm_d = box(0.072, 0.44, 0.042, at=(0, 0.22, 0)) | rot(-19, 0, 0) | move(0, 1.38, _body_z - 0.03)
+_jaw_teeth = [
+    box(0.068, 0.052, 0.048, at=(0, 1.54 + i * 0.09, _body_z + 0.035 + i * 0.028))
+    for i in range(3)
+]
+_jaw_teeth_d = [
+    box(0.068, 0.052, 0.048, at=(0, 1.54 + i * 0.09, _body_z - 0.035 - i * 0.028))
+    for i in range(3)
+]
+_tow_eye = torus(0.058, 0.015, segs=18, rings=8) | rot(0, 90, 0) | move(0.0, 1.32, _body_z + 0.15)
+nose_jaw = (
+    _jaw_base
+    | add(_jaw_arm_u)
+    | add(_jaw_arm_d)
+    | add(_jaw_teeth)
+    | add(_jaw_teeth_d)
+    | add(_tow_eye)
+    | mat("forged_anchor_iron", color=_iron_dark, metallic=0.84, roughness=0.38)
+)
+
+# 5. Swept hydrodynamic diving wing vanes projecting horizontally outward from body sides
+_wing_2d = [(0.16, 0.56), (0.98, 0.14), (0.86, -0.34), (0.16, -0.08)]
+_wing_main = extrude2d(_wing_2d, -0.022, 0.022) | rot(0, -14, 0) | move(0.0, 0.0, _body_z)
+_wing_tip = box(0.042, 0.48, 0.12, at=(0.91, -0.10, _body_z + 0.22))
+_wing_brace = box(0.62, 0.042, 0.034, at=(0, 0, 0)) | rot(0, -30, 0) | move(0.45, 0.10, _body_z + 0.02)
+_port_2d = [(-0.16, 0.50), (-0.76, 0.18), (-0.66, -0.22), (-0.16, -0.04)]
+_port_vane = extrude2d(_port_2d, -0.018, 0.018) | rot(0, 14, 0) | move(0.0, 0.0, _body_z)
+_port_tip = box(0.038, 0.40, 0.095, at=(-0.70, -0.02, _body_z + 0.16))
+wing_vane = _wing_main | add(_wing_tip) | add(_wing_brace) | add(_port_vane) | add(_port_tip) | mat("armor_belt_grey", color=_armor_grey, metallic=0.72, roughness=0.42)
+
+# 6. Painted red high-visibility cruciform stabilizer tail fins (-Y tail)
+_fin_v_2d = [(-1.34, 0.04), (-1.34, 0.34), (-1.04, 0.34), (-0.82, 0.14), (-0.82, 0.04)]
+_fin_one = extrude2d(_fin_v_2d, -0.016, 0.016) | rot(90, 0, 90)
+tail_fins = add([
+    _fin_one | rot(0,   0, 0) | move(0, 0, _body_z),
+    _fin_one | rot(0,  90, 0) | move(0, 0, _body_z),
+    _fin_one | rot(0, 180, 0) | move(0, 0, _body_z),
+    _fin_one | rot(0, 270, 0) | move(0, 0, _body_z),
+]) | mat("hull_oxide_red", color=_red_warn, metallic=0.18, roughness=0.48)
+
+# 7. Naval brass inspection plugs & tow bridle shackle pin
+_plugs = [
+    cyl(0.046, 0.028, segs=16, z0=0.220) | rot(0, 90, 0) | move(0.0, py, _body_z)
+    for py in [-0.15, 0.65]
+]
+_shackle_pin = cyl(0.018, 0.12, segs=12, z0=-0.06) | rot(0, 90, 0) | move(0.0, 1.32, _body_z + 0.15)
+_tail_cap = cyl(0.068, 0.048, segs=20, z0=-1.40) | rot(-90, 0, 0) | move(0, 0, _body_z)
+brass_fittings = add(_plugs) | add(_shackle_pin) | add(_tail_cap) | smooth(25) | mat("naval_brass", color=_brass_col, metallic=0.88, roughness=0.30)
+
+assert grounded(deck_stand, z=0.0), "paravane stand must sit on z=0.0"

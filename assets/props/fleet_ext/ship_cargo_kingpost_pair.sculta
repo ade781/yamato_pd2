@@ -1,0 +1,126 @@
+# Twin Naval Auxiliary Ship Cargo Kingpost Pair
+# Animation nodes: crane_boom_l, crane_boom_r
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)  = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.58, roughness=0.54)
+def m_steel(g) = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_cable(g) = g | mat("boot_topping_dark",  color=(0.10, 0.11, 0.12), metallic=0.45, roughness=0.62)
+
+# 1. Twin vertical tapered kingpost masts joined by overhead cross-beam
+def make_kingpost(sx) = (
+    box(1.10, 1.10, 0.14, at=(sx * 2.60, 0.0, 0.07))
+    | add(cyl(0.46, 0.38, segs=20, axis=z, at=(sx * 2.60, 0.0, 0.32)))
+    | add(cyl(0.38, 4.40, segs=20, axis=z, at=(sx * 2.60, 0.0, 2.70)))
+    | add(cyl(0.32, 4.20, segs=20, axis=z, at=(sx * 2.60, 0.0, 6.95)))
+    | add(cyl(0.38, 0.16, segs=20, axis=z, at=(sx * 2.60, 0.0, 9.08)))
+    | add(cyl(0.24, 1.10, segs=18, axis=z, at=(sx * 2.60, 0.0, 9.70)))
+    | add(cyl(0.28, 0.10, segs=18, axis=z, at=(sx * 2.60, 0.0, 10.28)))
+    # Lower winch pedestal mounting collar & deck reinforcement ribs
+    | add(box(0.86, 0.10, 0.55, at=(sx * 2.60,  0.42, 0.34)))
+    | add(box(0.86, 0.10, 0.55, at=(sx * 2.60, -0.42, 0.34)))
+    # Gooseneck pivot bracket facing forward (+Y) at z=2.05
+    | add(box(0.42, 0.44, 0.46, at=(sx * 2.60, 0.46, 2.05)))
+    | add(cyl(0.14, 0.48, segs=16, axis=z, at=(sx * 2.60, 0.62, 2.05)))
+    # Topping lift lug collar at z=8.65
+    | add(box(0.36, 0.38, 0.30, at=(sx * 2.60, 0.36, 8.65)))
+)
+
+# Overhead structural box cross-beam linking both kingposts
+_beam_main = box(5.40, 0.56, 0.52, at=(0.0, 0.0, 8.88)) | bevel(sharp, 0.03, segs=1)
+_beam_top  = box(5.60, 0.72, 0.10, at=(0.0, 0.0, 9.18))
+_beam_bot  = box(5.20, 0.68, 0.10, at=(0.0, 0.0, 8.58))
+_gusset_l  = box(0.76, 0.24, 0.76) | rot(0, 45, 0) | move(-2.12, 0.0, 8.26)
+_gusset_r  = box(0.76, 0.24, 0.76) | rot(0, 45, 0) | move( 2.12, 0.0, 8.26)
+_catwalk_grate = box(4.60, 0.90, 0.12, at=(0.0, -0.58, 8.64))
+_rail_top  = box(4.64, 0.05, 0.05, at=(0.0, -1.00, 9.52))
+_rail_mid  = box(4.64, 0.05, 0.05, at=(0.0, -1.00, 9.08))
+_rail_end_l = box(0.05, 0.72, 0.05, at=(-2.10, -0.64, 9.52))
+_rail_end_r = box(0.05, 0.72, 0.05, at=( 2.10, -0.64, 9.52))
+_rail_end_lm = box(0.05, 0.72, 0.05, at=(-2.10, -0.64, 9.08))
+_rail_end_rm = box(0.05, 0.72, 0.05, at=( 2.10, -0.64, 9.08))
+_stanchions = [
+    cyl(0.025, 0.92, segs=8, axis=z, at=(-2.1 + i * 1.05, -1.00, 9.08))
+    for i in range(5)
+]
+_vent_cowls = [
+    cyl(0.22, 0.56, segs=16, axis=z, at=(sx * 2.60, 0.0, 10.58))
+    for sx in [-1, 1]
+]
+
+kingpost_structure = (
+    make_kingpost(-1.0) | add(make_kingpost(1.0))
+    | add(_beam_main) | add(_beam_top) | add(_beam_bot)
+    | add(_gusset_l) | add(_gusset_r)
+    | add(_catwalk_grate) | add(_rail_top) | add(_rail_mid)
+    | add(_rail_end_l) | add(_rail_end_r) | add(_rail_end_lm) | add(_rail_end_rm)
+    | add(_stanchions) | add(_vent_cowls)
+    | m_grey()
+)
+
+# 2. Dark steel ladder rungs, base bolts, and overhead pulley blocks
+_ladders = [
+    box(0.05, 0.05, 8.50, at=(sx * 2.60 + side * 0.20, -0.44, 4.35))
+    for sx in [-1, 1] for side in [-1, 1]
+] + [
+    box(0.40, 0.04, 0.04, at=(sx * 2.60, -0.44, 0.55 + i * 0.42))
+    for sx in [-1, 1] for i in range(19)
+]
+_pulley_sheaves = [
+    cyl(0.24, 0.14, segs=18, axis=x, at=(sx * 2.60, 0.56, 8.65))
+    for sx in [-1, 1]
+]
+_pulley_center = cyl(0.26, 0.18, segs=18, axis=x, at=(0.0, 0.34, 8.42))
+_pulley_hanger = box(0.28, 0.16, 0.32, at=(0.0, 0.28, 8.56))
+_base_bolts = [
+    cyl(0.042, 0.10, segs=6, axis=z, at=(sx * 2.60 + bx, by, 0.18))
+    for sx in [-1, 1] for bx in [-0.42, 0.0, 0.42] for by in [-0.42, 0.42]
+]
+
+kingpost_iron = (
+    add(_ladders) | add(_pulley_sheaves)
+    | add(_pulley_center) | add(_pulley_hanger)
+    | add(_base_bolts)
+    | m_iron()
+)
+
+# Brass cap rings & gooseneck pivot pins
+_brass_accents = [
+    cyl(0.11, 0.58, segs=16, axis=z, at=(sx * 2.60, 0.62, 2.05))
+    for sx in [-1, 1]
+] + [
+    torus(0.24, 0.03, segs=10, rings=20) | move(sx * 2.60, 0.0, 10.34)
+    for sx in [-1, 1]
+]
+kingpost_brass = add(_brass_accents) | m_brass()
+
+# 3. Separate cargo derrick boom arms (animation nodes: crane_boom_l, crane_boom_r)
+# Pivoting from gooseneck (sx * 2.60, 0.62, 2.05), raised forward at ~52 deg above horizontal
+def make_boom(sx) = (
+    cyl(0.16, 6.80, segs=18, axis=z)
+    | rot(-38, 0, 0)
+    | move(sx * 2.60, 2.72, 4.74)
+    | add(cyl(0.20, 0.22, segs=16, axis=z) | rot(-38, 0, 0) | move(sx * 2.60, 0.72, 2.18))
+    | add(cyl(0.19, 0.28, segs=16, axis=z) | rot(-38, 0, 0) | move(sx * 2.60, 4.74, 7.34))
+    | add(box(0.26, 0.28, 0.24) | rot(-38, 0, 0) | move(sx * 2.60, 4.82, 7.46))
+    | m_steel()
+)
+
+def make_boom_rig(sx) = (
+    # Topping lift wire from masthead lug (0.56, 8.65) to boom tip (4.82, 7.46)
+    cyl(0.025, 4.44, segs=8, axis=y)
+    | rot(-15.5, 0, 0)
+    | move(sx * 2.60, 2.69, 8.05)
+    # Vertical cargo hoist drop cable & block from boom tip
+    | add(cyl(0.022, 3.10, segs=8, axis=z, at=(sx * 2.60, 4.82, 5.84)))
+    | add(box(0.22, 0.16, 0.34, at=(sx * 2.60, 4.82, 4.22)))
+    | m_cable()
+)
+
+crane_boom_l = make_boom(-1.0) | add(make_boom_rig(-1.0))
+crane_boom_r = make_boom( 1.0) | add(make_boom_rig( 1.0))
+
+assert grounded(kingpost_structure, z=0.0), "kingpost_structure must sit cleanly on z=0.0"

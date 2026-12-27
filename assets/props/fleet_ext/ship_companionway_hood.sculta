@@ -1,0 +1,129 @@
+# ==============================================================================
+# Armored Steel Deck Companionway Stair Entry Hood (ship_companionway_hood)
+# ~1.58m wide x ~2.60m long x ~2.16m tall | Z-up, +Y forward, grounded z=0.0
+# Sloped armored shelter with overhanging rain lip & hinged double doors.
+# Separate animated nodes:
+#   - `door_hinge_l` pivoted at (-0.48, 1.06, 0.08)
+#   - `door_hinge_r` pivoted at ( 0.48, 1.06, 0.08)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.20, 0.22, 0.25), metallic=0.64, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.09, 0.12), metallic=0.15, roughness=0.12)
+
+# 1. Bolted deck coaming base flange (grounded z=0.0)
+_base_plate = box(1.58, 2.34, 0.08, at=(0.0, -0.06, 0.04)) | bevel(sharp, 0.010, segs=1) | m_steel()
+_base_bolts_l = [
+    cyl(0.020, 0.026, segs=6, z0=0.078, at=(-0.71, -1.04 + i * 0.48, 0.0)) | m_iron()
+    for i in range(5)
+]
+_base_bolts_r = [
+    cyl(0.020, 0.026, segs=6, z0=0.078, at=( 0.71, -1.04 + i * 0.48, 0.0)) | m_iron()
+    for i in range(5)
+]
+_base_bolts_rear = [
+    cyl(0.020, 0.026, segs=6, z0=0.078, at=(-0.48 + i * 0.32, -1.16, 0.0)) | m_iron()
+    for i in range(4)
+]
+
+# 2. Hood armored side walls stepped cleanly inside sloped roof (high at +Y, low at -Y)
+_side_l = (
+    box(0.10, 0.76, 1.72, at=(-0.60,  0.66, 0.93))
+    | add(box(0.10, 0.76, 1.48, at=(-0.60, -0.04, 0.81)))
+    | add(box(0.10, 0.76, 1.24, at=(-0.60, -0.74, 0.69)))
+    | bevel(sharp, 0.006, segs=1) | m_kure()
+)
+_side_r = (
+    box(0.10, 0.76, 1.72, at=( 0.60,  0.66, 0.93))
+    | add(box(0.10, 0.76, 1.48, at=( 0.60, -0.04, 0.81)))
+    | add(box(0.10, 0.76, 1.24, at=( 0.60, -0.74, 0.69)))
+    | bevel(sharp, 0.006, segs=1) | m_kure()
+)
+_side_ribs_l = (
+    box(0.055, 0.08, 1.62, at=(-0.67,  0.70, 0.90))
+    | add(box(0.055, 0.08, 1.38, at=(-0.67, -0.04, 0.78)))
+    | add(box(0.055, 0.08, 1.14, at=(-0.67, -0.78, 0.66)))
+    | m_armor()
+)
+_side_ribs_r = (
+    box(0.055, 0.08, 1.62, at=( 0.67,  0.70, 0.90))
+    | add(box(0.055, 0.08, 1.38, at=( 0.67, -0.04, 0.78)))
+    | add(box(0.055, 0.08, 1.14, at=( 0.67, -0.78, 0.66)))
+    | m_armor()
+)
+
+# Rear armored wall under sloped roof
+_rear_wall = box(1.30, 0.10, 1.26, at=(0.0, -1.08, 0.70)) | bevel(sharp, 0.010, segs=1) | m_kure()
+_rear_trim = box(1.38, 0.14, 0.08, at=(0.0, -1.08, 1.30)) | m_armor()
+
+# Dark interior stairwell backing & threshold sill
+_back_core = box(1.10, 1.88, 1.12, at=(0.0, -0.10, 0.64)) | m_iron()
+_sill      = box(1.30, 0.24, 0.16, at=(0.0,  1.00, 0.14)) | bevel(sharp, 0.012, segs=1) | m_armor()
+
+# Front doorway armored corner jambs & lintel header
+_jamb_l = box(0.16, 0.18, 1.98, at=(-0.57, 1.02, 1.06)) | bevel(sharp, 0.010, segs=1) | m_armor()
+_jamb_r = box(0.16, 0.18, 1.98, at=( 0.57, 1.02, 1.06)) | bevel(sharp, 0.010, segs=1) | m_armor()
+_lintel = box(1.34, 0.22, 0.24, at=( 0.00, 1.02, 1.94)) | bevel(sharp, 0.010, segs=1) | m_armor()
+
+# Sloped armored roof descending from front (+Y, z=2.04) to rear (-Y, z=1.28)
+# rot(+19, 0, 0) tilts +Y higher and -Y lower!
+_roof_slope = box(1.46, 2.38, 0.11) | bevel(sharp, 0.012, segs=1) | rot(19, 0, 0) | move(0.0, -0.02, 1.68) | m_armor()
+_roof_seam  = box(1.50, 0.08, 0.14) | rot(19, 0, 0) | move(0.0, -0.04, 1.71) | m_steel()
+_rain_lip   = box(1.52, 0.42, 0.08) | rot(14, 0, 0) | move(0.0,  1.16, 2.04) | m_kure()
+_rain_drip  = box(1.52, 0.04, 0.09, at=(0.0, 1.35, 1.98)) | m_iron()
+_side_cheek_l = box(0.07, 0.34, 0.18, at=(-0.69, 1.14, 1.96)) | m_armor()
+_side_cheek_r = box(0.07, 0.34, 0.18, at=( 0.69, 1.14, 1.96)) | m_armor()
+
+# Small armored mushroom vent on sloped roof
+_vent_stem = cyl(0.085, 0.26, segs=14, z0=1.60, at=(0.0, -0.26, 0.0)) | m_armor()
+_vent_cap  = cyl(0.16, 0.06, segs=18, z0=1.84, at=(0.0, -0.26, 0.0)) | bevel(top_rim, 0.018, segs=2) | m_kure()
+
+# Exterior grab handrails flanking doorway
+_grab_l = (
+    cyl(0.018, 0.72, segs=10, z0=0.92, at=(-0.71, 1.04, 0.0))
+    | add(box(0.06, 0.04, 0.04, at=(-0.67, 1.04, 0.94)))
+    | add(box(0.06, 0.04, 0.04, at=(-0.67, 1.04, 1.62)))
+    | m_brass()
+)
+_grab_r = (
+    cyl(0.018, 0.72, segs=10, z0=0.92, at=( 0.71, 1.04, 0.0))
+    | add(box(0.06, 0.04, 0.04, at=( 0.67, 1.04, 0.94)))
+    | add(box(0.06, 0.04, 0.04, at=( 0.67, 1.04, 1.62)))
+    | m_brass()
+)
+
+hood_body = (
+    _base_plate | add(_base_bolts_l) | add(_base_bolts_r) | add(_base_bolts_rear)
+    | add(_side_l) | add(_side_r) | add(_side_ribs_l) | add(_side_ribs_r)
+    | add(_rear_wall) | add(_rear_trim)
+    | add(_back_core) | add(_sill)
+    | add(_jamb_l) | add(_jamb_r) | add(_lintel)
+    | add(_roof_slope) | add(_roof_seam) | add(_rain_lip) | add(_rain_drip)
+    | add(_side_cheek_l) | add(_side_cheek_r)
+    | add(_vent_stem) | add(_vent_cap)
+    | add(_grab_l) | add(_grab_r)
+)
+
+# 3. Separate hinged watertight double doors (side=-1 is left -X, side=+1 is right +X)
+def _door_leaf(side) = (
+    box(0.455, 0.06, 1.60, at=(side * 0.23, 1.06, 1.02)) | bevel(sharp, 0.008, segs=1) | m_kure()
+    | add(box(0.38, 0.03, 0.055, at=(side * 0.23, 1.095, 0.56)) | m_armor())
+    | add(box(0.38, 0.03, 0.055, at=(side * 0.23, 1.095, 1.04)) | m_armor())
+    | add(box(0.38, 0.03, 0.055, at=(side * 0.23, 1.095, 1.50)) | m_armor())
+    | add(cyl(0.088, 0.03, segs=18, axis=y, at=(side * 0.23, 1.095, 1.32)) | m_brass())
+    | add(cyl(0.062, 0.036, segs=16, axis=y, at=(side * 0.23, 1.098, 1.32)) | m_glass())
+    | add(box(0.09, 0.05, 0.04, at=(side * 0.06, 1.11, 0.98)) | m_brass())
+    | add(cyl(0.022, 0.14, segs=10, z0=0.40, at=(side * 0.44, 1.095, 0.0)) | m_brass())
+    | add(cyl(0.022, 0.14, segs=10, z0=1.42, at=(side * 0.44, 1.095, 0.0)) | m_brass())
+)
+
+door_hinge_l = _door_leaf(-1) | pivot((-0.46, 1.06, 0.08))
+door_hinge_r = _door_leaf( 1) | pivot(( 0.46, 1.06, 0.08))
+
+assert grounded(hood_body, z=0.0), "ship_companionway_hood hood_body must rest at z=0.0"

@@ -1,0 +1,100 @@
+# Slender 3-Legged Steel Destroyer Tripod Mast Assembly (~2.8m base x 6.85m H)
+# Grounded at z=0.0, +Y forward (forward main leg at +Y, twin aft brace legs at -Y port/starboard)
+
+hull_grey   = (0.29, 0.33, 0.36)
+armor_grey  = (0.23, 0.27, 0.30)
+dark_iron   = (0.14, 0.16, 0.18)
+brass_col   = (0.82, 0.64, 0.26)
+lamp_glow   = (0.95, 0.88, 0.62)
+
+# Forward leg base at (0.0, 0.96, 0.0); aft legs at (-1.06, -0.90, 0.0) and (1.06, -0.90, 0.0)
+_foot_pts = [(0.0, 0.96), (-1.06, -0.90), (1.06, -0.90)]
+
+_foot_plates = [
+    cyl(0.32, 0.075, segs=20, z0=0.0, at=(fx, fy, 0.0)) | bevel(top_rim, 0.012, segs=1)
+    for (fx, fy) in _foot_pts
+]
+_foot_collars = [
+    cyl(0.17, 0.16, segs=18, z0=0.06, at=(fx, fy, 0.0))
+    for (fx, fy) in _foot_pts
+]
+_foot_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.068, at=(fx + 0.255 * cos(i * pi / 3), fy + 0.255 * sin(i * pi / 3), 0.0))
+    for (fx, fy) in _foot_pts
+    for i in range(6)
+]
+mast_feet = _foot_plates | add(_foot_collars) | add(_foot_bolts) | mat("armor_belt_grey", color=armor_grey, metallic=0.66, roughness=0.50)
+
+# Tripod main leg (+Y raked slightly aft) and twin aft brace legs converging to collar at z=4.18
+_leg_fwd = tube([(0.0, 0.96, 0.12), (0.0, 0.56, 2.20), (0.0, 0.18, 4.18)], r=0.105, segs=16)
+_leg_aft_l = tube([(-1.06, -0.90, 0.12), (-0.60, -0.44, 2.20), (-0.16, -0.02, 4.18)], r=0.088, segs=14)
+_leg_aft_r = tube([(1.06, -0.90, 0.12), (0.60, -0.44, 2.20), (0.16, -0.02, 4.18)], r=0.088, segs=14)
+
+# Horizontal triangular lacing rings & diagonal struts between legs at z=1.60 and z=2.95
+_brace_low = [
+    tube([(0.0, 0.68, 1.56), (-0.74, -0.58, 1.56)], r=0.028, segs=10),
+    tube([(0.0, 0.68, 1.56), (0.74, -0.58, 1.56)], r=0.028, segs=10),
+    tube([(-0.74, -0.58, 1.56), (0.74, -0.58, 1.56)], r=0.028, segs=10),
+]
+_brace_mid = [
+    tube([(0.0, 0.42, 2.92), (-0.44, -0.28, 2.92)], r=0.026, segs=10),
+    tube([(0.0, 0.42, 2.92), (0.44, -0.28, 2.92)], r=0.026, segs=10),
+    tube([(-0.44, -0.28, 2.92), (0.44, -0.28, 2.92)], r=0.026, segs=10),
+]
+_brace_diag = [
+    tube([(0.0, 0.68, 1.56), (-0.44, -0.28, 2.92)], r=0.020, segs=8),
+    tube([(0.0, 0.68, 1.56), (0.44, -0.28, 2.92)], r=0.020, segs=8),
+    tube([(-0.74, -0.58, 1.56), (0.44, -0.28, 2.92)], r=0.020, segs=8),
+]
+
+# Tapered upper topmast rising above the lookout collar platform (z=4.18 -> 6.45m)
+_topmast = revolve([
+    (0.0, 4.10), (0.115, 4.10), (0.095, 5.28),
+    (0.106, 5.30), (0.106, 5.38), (0.072, 5.40),
+    (0.056, 6.42), (0.078, 6.44), (0.078, 6.49), (0.0, 6.49)
+], segs=20) | move(0.0, 0.08, 0.0)
+
+# Climbing ladder rungs up the forward leg
+_rungs = [
+    tube([(-0.11, 0.88 - t * 0.068, 0.62 + t * 0.36), (-0.11, 1.02 - t * 0.068, 0.62 + t * 0.36),
+          (0.11, 1.02 - t * 0.068, 0.62 + t * 0.36), (0.11, 0.88 - t * 0.068, 0.62 + t * 0.36)], r=0.011, segs=8)
+    for t in range(10)
+]
+
+mast_structure = _leg_fwd | add(_leg_aft_l) | add(_leg_aft_r) | add(_brace_low) | add(_brace_mid) | add(_brace_diag) | add(_topmast) | add(_rungs) | mat("kure_naval_grey", color=hull_grey, metallic=0.65, roughness=0.48)
+
+# Circular lookout collar platform at z=4.18 with raised bulwark lip, stanchions & twin guardrails
+_plat_deck = cyl(0.76, 0.08, segs=24, z0=4.14, at=(0.0, 0.08, 0.0)) | bevel(top_rim, 0.012, segs=1)
+_plat_under = cyl(0.38, 0.24, segs=20, z0=3.94, at=(0.0, 0.08, 0.0))
+_rail_mid = torus(0.74, 0.018, segs=24, rings=8) | move(0.0, 0.08, 4.56)
+_rail_top = torus(0.74, 0.020, segs=24, rings=8) | move(0.0, 0.08, 4.92)
+_stanchions = [
+    cyl(0.016, 0.72, segs=8, z0=4.21, at=(0.74 * cos(i * pi / 4), 0.08 + 0.74 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+lookout_platform = _plat_deck | add(_plat_under) | add(_rail_mid) | add(_rail_top) | add(_stanchions) | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.52)
+
+# Signal yardarm crossbar at z=5.36m with diagonal braces & pulley block sheaves
+_yard_bar = revolve([
+    (0.0, -1.42), (0.026, -1.42), (0.048, 0.0), (0.026, 1.42), (0.0, 1.42)
+], segs=16) | rot(0, 90, 0) | move(0.0, 0.08, 5.36)
+_yard_braces = [
+    tube([(0.0, 0.08, 4.86), (-0.58, 0.08, 5.36)], r=0.018, segs=8),
+    tube([(0.0, 0.08, 4.86), (0.58, 0.08, 5.36)], r=0.018, segs=8),
+]
+_blocks = [
+    box(0.046, 0.036, 0.082, at=(bx, 0.08, 5.29))
+    for bx in [-1.30, -0.82, 0.82, 1.30]
+]
+yardarm = _yard_bar | add(_yard_braces) | add(_blocks) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.46)
+
+# Brass top truck ball, lightning finial & masthead signal lamp
+_ball = sphere(0.095, segs=20, rings=12) | move(0.0, 0.08, 6.56)
+_finial = cone(0.036, 0.008, 0.28, segs=14, z0=6.63) | move(0.0, 0.08, 0.0)
+mast_finial = _ball | add(_finial) | mat("naval_brass", color=brass_col, metallic=0.90, roughness=0.22)
+
+signal_lamps = add([
+    cyl(0.032, 0.072, segs=12, z0=5.385, at=(lx, 0.08, 0.0)) for lx in [-1.40, 1.40]
+]) | mat("mast_lamp", color=lamp_glow, metallic=0.20, roughness=0.18, emissive=lamp_glow)
+
+assert grounded(mast_feet, z=0.0), "ship_mast_tripod_small feet must sit on z=0"

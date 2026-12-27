@@ -1,0 +1,174 @@
+# Warship Triple-Tube Revolving Deck Torpedo Launcher Mount (61 cm Type 92 style)
+# Z-up, +Y forward, base grounded cleanly at z=0.0
+# Separate animated node: turret_yaw
+units("m")
+
+_kure_grey   = (0.31, 0.35, 0.38)
+_armor_grey  = (0.24, 0.27, 0.30)
+_iron_dark   = (0.14, 0.16, 0.18)
+_brass_col   = (0.76, 0.57, 0.24)
+_red_cap     = (0.60, 0.16, 0.13)
+
+# 1. Stationary base pedestal & bolted deck ring (grounded z=0.0)
+_deck_flange = cyl(1.26, 0.065, segs=40, z0=0.0) | bevel(sharp, 0.008, segs=1)
+_ped_cone = revolve([
+    (0.0, 0.055),
+    (1.12, 0.055),
+    (1.04, 0.160),
+    (0.88, 0.420),
+    (0.92, 0.500),
+    (0.92, 0.560),
+    (0.0, 0.560),
+], segs=40)
+_gussets = [
+    box(0.075, 0.26, 0.30, at=(0.0, 0.98, 0.205)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_pivot_collar = pipe(0.96, 0.78, 0.085, segs=40) | move(0, 0, 0.560)
+base_pedestal = _deck_flange | add(_ped_cone) | add(_gussets) | add(_pivot_collar) | smooth(30) | mat("kure_naval_grey", color=_kure_grey, metallic=0.62, roughness=0.52)
+
+# 2. Dark iron base anchor bolts & training gear ring
+_anchor_bolts = [
+    cyl(0.026, 0.045, segs=6, z0=0.052) | move(1.18, 0, 0) | rot(0, 0, i * 22.5)
+    for i in range(16)
+]
+_gear_ring = pipe(1.00, 0.88, 0.070, segs=40) | move(0, 0, 0.515)
+_gear_teeth = [
+    box(0.048, 0.044, 0.066, at=(1.015, 0, 0.550)) | rot(0, 0, i * 15)
+    for i in range(24)
+]
+base_ring_iron = add(_anchor_bolts) | add(_gear_ring) | add(_gear_teeth) | mat("forged_anchor_iron", color=_iron_dark, metallic=0.80, roughness=0.42)
+
+# 3. Revolving triple torpedo tube bank (separate animation node: turret_yaw)
+_tube_xs = [-0.68, 0.0, 0.68]
+_tube_z = 1.06
+_tube_len = 6.20
+_tube_y0 = -3.05
+
+_tubes = [
+    cyl(0.320, _tube_len, segs=36, z0=_tube_y0) | rot(-90, 0, 0) | move(tx, 0, _tube_z)
+    for tx in _tube_xs
+]
+_muzzle_rims = [
+    pipe(0.362, 0.295, 0.140, segs=36) | rot(-90, 0, 0) | move(tx, _tube_y0 + _tube_len - 0.07, _tube_z)
+    for tx in _tube_xs
+]
+_breech_rims = [
+    pipe(0.362, 0.295, 0.140, segs=36) | rot(-90, 0, 0) | move(tx, _tube_y0 + 0.07, _tube_z)
+    for tx in _tube_xs
+]
+_clamp_bands = [
+    pipe(0.348, 0.312, 0.095, segs=36) | rot(-90, 0, 0) | move(tx, by, _tube_z)
+    for tx in _tube_xs for by in [-1.85, -0.55, 0.75, 2.05]
+]
+# Cradle support saddle beams joining the three tubes to the revolving turntable base
+_turntable_deck = cyl(0.94, 0.085, segs=36, z0=0.610)
+_saddle_beams = [
+    box(2.08, 0.24, 0.18, at=(0.0, by, 0.745))
+    for by in [-1.15, 0.0, 1.15]
+]
+_saddle_webs = [
+    box(0.11, 0.20, 0.36, at=(wx, by, 0.88))
+    for wx in [-0.68, 0.0, 0.68] for by in [-1.15, 0.0, 1.15]
+]
+_side_bridges = [
+    box(0.18, 0.11, 0.22, at=(bx, by, _tube_z))
+    for bx in [-0.34, 0.34] for by in [-1.85, -0.55, 0.75, 2.05]
+]
+_top_walk_plate = box(1.90, 2.20, 0.036, at=(0.0, -0.30, 1.405)) | bevel(sharp, 0.006, segs=1)
+_dorsal_rails = [
+    cyl(0.018, 2.15, segs=10, z0=-1.375) | rot(-90, 0, 0) | move(rx, 0, 1.475)
+    for rx in [-0.88, 0.88]
+]
+_rail_posts = [
+    cyl(0.016, 0.085, segs=10, z0=1.405, at=(rx, py, 0.0))
+    for rx in [-0.88, 0.88] for py in [-1.20, -0.30, 0.60]
+]
+_powder_flasks = [
+    cyl(0.095, 0.85, segs=20, z0=-2.65) | rot(-90, 0, 0) | move(tx, 0, 1.46)
+    for tx in [-0.34, 0.34]
+]
+turret_yaw = (
+    add(_tubes)
+    | add(_muzzle_rims)
+    | add(_breech_rims)
+    | add(_clamp_bands)
+    | add(_turntable_deck)
+    | add(_saddle_beams)
+    | add(_saddle_webs)
+    | add(_side_bridges)
+    | add(_top_walk_plate)
+    | add(_dorsal_rails)
+    | add(_rail_posts)
+    | add(_powder_flasks)
+    | smooth(30)
+    | mat("kure_naval_grey", color=_kure_grey, metallic=0.66, roughness=0.46)
+)
+
+# 4. Forward curved armored blast shield wrapping the operator station
+_shield_front = extrude2d([
+    (-1.26, 0.45), (-1.26, 0.90), (-0.75, 1.45),
+    (0.75, 1.45), (1.26, 0.90), (1.26, 0.45),
+    (1.16, 0.45), (1.16, 0.86), (0.71, 1.35),
+    (-0.71, 1.35), (-1.16, 0.86), (-1.16, 0.45)
+], 0.66, 1.80)
+_shield_roof = box(2.52, 0.82, 0.065, at=(0.0, 0.94, 1.825)) | bevel(sharp, 0.008, segs=1)
+_shield_ribs = [
+    box(0.06, 0.08, 1.12, at=(rx, 1.44, 1.24))
+    for rx in [-0.45, 0.45]
+]
+_side_cheek_l = box(0.075, 1.15, 1.16, at=(-1.23, 0.28, 1.24)) | bevel(sharp, 0.008, segs=1)
+_side_cheek_r = box(0.075, 1.15, 1.16, at=( 1.23, 0.28, 1.24)) | bevel(sharp, 0.008, segs=1)
+_sight_hood_l = box(0.28, 0.24, 0.18, at=(-0.92, 1.38, 1.62))
+_sight_hood_r = box(0.28, 0.24, 0.18, at=( 0.92, 1.38, 1.62))
+blast_shield = (
+    _shield_front
+    | add(_shield_roof)
+    | add(_shield_ribs)
+    | add(_side_cheek_l)
+    | add(_side_cheek_r)
+    | add(_sight_hood_l)
+    | add(_sight_hood_r)
+    | mat("armor_belt_grey", color=_armor_grey, metallic=0.72, roughness=0.44)
+)
+
+# 5. Muzzle doors, rear breech caps & dark iron latches
+_muzzle_doors = [
+    cyl(0.285, 0.048, segs=32, z0=_tube_y0 + _tube_len - 0.012) | rot(-90, 0, 0) | move(tx, 0, _tube_z)
+    for tx in _tube_xs
+]
+_breech_caps = [
+    cyl(0.290, 0.065, segs=32, z0=_tube_y0 - 0.055) | rot(-90, 0, 0) | move(tx, 0, _tube_z)
+    for tx in _tube_xs
+]
+_breech_bolts = [
+    cyl(0.018, 0.032, segs=6, z0=-0.016) | rot(-90, 0, 0) | move(tx + 0.24, _tube_y0 - 0.058, _tube_z)
+    for tx in _tube_xs
+]
+_muzzle_hinges = [
+    box(0.070, 0.085, 0.095, at=(tx + 0.30, _tube_y0 + _tube_len + 0.01, _tube_z))
+    for tx in _tube_xs
+]
+muzzle_breech_iron = add(_muzzle_doors) | add(_breech_caps) | add(_breech_bolts) | add(_muzzle_hinges) | mat("forged_anchor_iron", color=_iron_dark, metallic=0.84, roughness=0.38)
+
+# 6. Naval brass training handwheel, bearing dial & valves
+_wheel_rim = torus(0.20, 0.018, segs=24, rings=10) | rot(0, 90, 0) | move(-1.34, 0.05, 1.08)
+_wheel_spokes = [
+    cyl(0.012, 0.38, segs=8, z0=-0.19) | rot(ang, 0, 0) | move(-1.34, 0.05, 1.08)
+    for ang in [0, 60, 120]
+]
+_wheel_shaft = cyl(0.022, 0.16, segs=12, z0=-0.08) | rot(0, 90, 0) | move(-1.26, 0.05, 1.08)
+_valves = [
+    cyl(0.036, 0.065, segs=16, z0=-2.65) | rot(-90, 0, 0) | move(tx, 0, 1.46)
+    for tx in [-0.34, 0.34]
+]
+_dial_box = cyl(0.085, 0.045, segs=20, z0=0.0) | rot(0, 90, 0) | move(-1.29, 0.38, 1.32)
+brass_fittings = _wheel_rim | add(_wheel_spokes) | add(_wheel_shaft) | add(_valves) | add(_dial_box) | smooth(25) | mat("naval_brass", color=_brass_col, metallic=0.88, roughness=0.30)
+
+# 7. Painted red hazard stripe collar on muzzle ends
+muzzle_warn_red = add([
+    pipe(0.326, 0.312, 0.16, segs=36) | rot(-90, 0, 0) | move(tx, _tube_y0 + _tube_len - 0.34, _tube_z)
+    for tx in _tube_xs
+]) | smooth(30) | mat("hull_oxide_red", color=_red_cap, metallic=0.18, roughness=0.52)
+
+assert grounded(base_pedestal, z=0.0), "torpedo launcher pedestal must sit on z=0.0"

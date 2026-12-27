@@ -1,0 +1,61 @@
+# Circular Armored Warship Turret Barbette Roller Ring Base (~4.32m dia, ~1.40m tall)
+# Grounded at z=0.0, +Y forward, exposed gear teeth rim, roller bearings, access hatch_lid
+
+hull_grey   = (0.31, 0.34, 0.37)
+armor_grey  = (0.24, 0.27, 0.30)
+steel_dark  = (0.14, 0.16, 0.19)
+deck_steel  = (0.20, 0.22, 0.25)
+brass_col   = (0.80, 0.63, 0.25)
+
+# 1. Heavy circular bolted deck flange ring & 12 armor gussets (grounded at z=0.0)
+_flange_outer = cyl(2.16, 0.12, segs=48, z0=0.0) | bevel(top_rim, 0.018, segs=2)
+_flange_hole  = cyl(1.48, 0.30, segs=40, z0=-0.05)
+_flange_ring  = _flange_outer | cut(_flange_hole)
+_flange_bolts = [
+    cyl(0.036, 0.048, segs=6, z0=0.112, at=(2.00 * cos(i * pi / 12), 2.00 * sin(i * pi / 12), 0.0))
+    for i in range(24)
+]
+_gussets = [
+    box(0.28, 0.065, 0.42, at=(1.90, 0.0, 0.30)) | rot(0, 0, i * 30)
+    for i in range(12)
+]
+base_flange = _flange_ring | add(_flange_bolts) | add(_gussets) | mat("kure_naval_grey", color=hull_grey, metallic=0.62, roughness=0.52)
+
+# 2. Hollow cylindrical armored barbette wall + internal deck pit floor
+_wall_outer = cyl(1.82, 1.06, segs=48, z0=0.10)
+_wall_inner = cyl(1.48, 1.24, segs=40, z0=0.05)
+_barbette_wall = _wall_outer | cut(_wall_inner)
+_upper_ledge = cyl(1.94, 0.11, segs=48, z0=1.14) | cut(cyl(1.48, 0.20, segs=40, z0=1.10))
+# Armored access hatch coaming frame on front (+Y) wall
+_hatch_frame = box(0.64, 0.18, 0.72, at=(0.0, 1.78, 0.56)) | bevel(sharp, 0.014, segs=1)
+barbette_body = _barbette_wall | add(_upper_ledge) | add(_hatch_frame) | mat("armor_belt_grey", color=armor_grey, metallic=0.68, roughness=0.46)
+
+_pit_floor = cyl(1.52, 0.18, segs=40, z0=0.0)
+pit_deck = _pit_floor | mat("forecastle_steel", color=deck_steel, metallic=0.58, roughness=0.60)
+
+# 3. Exposed training gear teeth rim (36 teeth around outer circumference) & roller bearings
+_teeth = [
+    box(0.14, 0.095, 0.15, at=(1.96, 0.0, 1.06)) | rot(0, 0, i * 10)
+    for i in range(36)
+]
+_rollers = [
+    cyl(0.068, 0.16, segs=14, axis=z, at=(1.70 * cos(i * pi / 12), 1.70 * sin(i * pi / 12), 1.24))
+    for i in range(24)
+]
+_retainer_ring = cyl(1.90, 0.065, segs=48, z0=1.34) | cut(cyl(1.54, 0.12, segs=40, z0=1.31))
+gear_and_rollers = add(_teeth) | add(_rollers) | add(_retainer_ring) | mat("forged_anchor_iron", color=steel_dark, metallic=0.76, roughness=0.38)
+
+# 4. Brass lubrication ring pipe on inner raceway rim
+_lube_ring = torus(1.51, 0.024, segs=44, rings=10) | move(0.0, 0.0, 1.26)
+lube_pipe = _lube_ring | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# 5. Hinged watertight barbette access hatch lid (separate node on +Y)
+_lid = box(0.54, 0.065, 0.62, at=(0.0, 1.885, 0.56)) | bevel(sharp, 0.014, segs=2)
+_hinge_t = cyl(0.024, 0.09, segs=12, z0=0.68, at=(-0.275, 1.885, 0.0))
+_hinge_b = cyl(0.024, 0.09, segs=12, z0=0.36, at=(-0.275, 1.885, 0.0))
+_wheel = torus(0.11, 0.018, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 1.945, 0.56)
+_spoke1 = box(0.20, 0.022, 0.022, at=(0.0, 1.945, 0.56))
+_spoke2 = box(0.022, 0.022, 0.20, at=(0.0, 1.945, 0.56))
+hatch_lid = _lid | add(_hinge_t) | add(_hinge_b) | add(_wheel) | add(_spoke1) | add(_spoke2) | mat("hatch_steel", color=hull_grey, metallic=0.68, roughness=0.44) | pivot((-0.275, 1.885, 0.56))
+
+assert grounded(base_flange, z=0.0), "turret barbette ring must sit on z=0.0"

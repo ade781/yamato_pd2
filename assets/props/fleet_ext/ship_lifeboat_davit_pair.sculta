@@ -1,0 +1,94 @@
+# Pair of Curved Steel Warship Lifeboat Davits (~3.52m tall, 4.40m span along X)
+# Grounded at z=0.0, +Y forward (outboard), separate crane_boom_l and crane_boom_r arms
+
+hull_grey   = (0.31, 0.34, 0.37)
+armor_grey  = (0.24, 0.27, 0.30)
+iron_dark   = (0.14, 0.16, 0.19)
+brass_col   = (0.80, 0.63, 0.25)
+cable_col   = (0.22, 0.23, 0.25)
+
+# 1. Bolted rectangular deck base plate, twin pivot saddles, winch housings & cross-span stay
+_plate = box(4.40, 1.08, 0.075, at=(0.0, 0.0, 0.0375)) | bevel(top_rim, 0.012, segs=1)
+_bolts = [
+    cyl(0.022, 0.032, segs=6, z0=0.072, at=(bx, by, 0.0))
+    for bx in [-2.04, -1.36, -0.68, 0.0, 0.68, 1.36, 2.04]
+    for by in [-0.44, 0.44]
+]
+
+_ped_parts = [
+    (
+        box(0.075, 0.56, 0.56, at=(side_x - 0.16, -0.06, 0.34)) | bevel(sharp, 0.010, segs=1)
+        | add(box(0.075, 0.56, 0.56, at=(side_x + 0.16, -0.06, 0.34)) | bevel(sharp, 0.010, segs=1))
+        | add(box(0.32, 0.10, 0.48, at=(side_x, -0.29, 0.30)) | bevel(sharp, 0.008, segs=1))
+        | add(cyl(0.048, 0.48, segs=16, axis=x, at=(side_x, -0.06, 0.44)))
+        | add(box(0.05, 0.24, 0.34, at=(side_x - 0.24, 0.12, 0.22)))
+        | add(box(0.05, 0.24, 0.34, at=(side_x + 0.24, 0.12, 0.22)))
+    )
+    for side_x in [-1.75, 1.75]
+]
+
+# Structural rear cross-span stay connecting the twin davit pedestals
+_stay_lo = cyl(0.042, 3.16, segs=16, axis=x, at=(0.0, -0.29, 0.44))
+_stay_brace_l = tube([(-1.40, -0.29, 0.12), (-1.10, -0.29, 0.44)], r=0.024, segs=10)
+_stay_brace_r = tube([(1.40, -0.29, 0.12), (1.10, -0.29, 0.44)], r=0.024, segs=10)
+base_frame = _plate | add(_bolts) | add(_ped_parts) | add(_stay_lo) | add(_stay_brace_l) | add(_stay_brace_r) | mat("kure_naval_grey", color=hull_grey, metallic=0.62, roughness=0.54)
+
+# 2. Inboard hand-cranked hoist winch drums
+_winch_parts = [
+    (
+        box(0.05, 0.34, 0.38, at=(wx - 0.16, -0.18, 0.26))
+        | add(box(0.05, 0.34, 0.38, at=(wx + 0.16, -0.18, 0.26)))
+        | add(cyl(0.095, 0.28, segs=20, axis=x, at=(wx, -0.18, 0.30)))
+        | add(cyl(0.145, 0.024, segs=20, axis=x, at=(wx - 0.12, -0.18, 0.30)))
+        | add(cyl(0.145, 0.024, segs=20, axis=x, at=(wx + 0.12, -0.18, 0.30)))
+        | add(torus(0.16, 0.015, segs=20, rings=8) | rot(0, 90, 0) | move(wx + (0.22 if wx > 0 else -0.22), -0.18, 0.30))
+    )
+    for wx in [-1.20, 1.20]
+]
+winches = add(_winch_parts) | mat("forged_anchor_iron", color=iron_dark, metallic=0.70, roughness=0.45)
+
+# 3. Left & Right curved gooseneck davit crane booms (separate animated nodes!)
+_arm_pts = [
+    (-0.20, 0.36), (0.04, 0.36), (0.09, 0.85), (0.17, 1.38),
+    (0.30, 1.88), (0.48, 2.34), (0.70, 2.70), (0.98, 2.99),
+    (1.28, 3.19), (1.58, 3.26), (1.58, 3.44), (1.28, 3.46),
+    (0.92, 3.28), (0.58, 2.97), (0.30, 2.52), (0.08, 1.98),
+    (-0.08, 1.40), (-0.17, 0.86), (-0.20, 0.44)
+]
+
+_arm_l = (
+    extrude2d(_arm_pts, -0.095, 0.095) | rot(90, 0, 0) | rot(0, 0, 90) | move(-1.75, 0.0, 0.0)
+    | add(cyl(0.115, 0.24, segs=20, axis=x, at=(-1.75, -0.06, 0.44)))
+    | add(box(0.16, 0.22, 0.16, at=(-1.75, 1.48, 3.20)) | bevel(sharp, 0.008, segs=1))
+    | add(cyl(0.011, 1.18, segs=8, z0=1.96, at=(-1.78, 1.48, 0.0)))
+    | add(cyl(0.011, 1.18, segs=8, z0=1.96, at=(-1.72, 1.48, 0.0)))
+    | add(box(0.13, 0.14, 0.26, at=(-1.75, 1.48, 1.84)) | bevel(sharp, 0.012, segs=2))
+    | add(cyl(0.065, 0.085, segs=16, axis=x, at=(-1.75, 1.48, 1.84)))
+    | add(cyl(0.018, 0.12, segs=10, z0=1.60, at=(-1.75, 1.48, 0.0)))
+    | add(torus(0.055, 0.016, segs=16, rings=8) | rot(90, 0, 0) | move(-1.75, 1.48, 1.54))
+)
+crane_boom_l = _arm_l | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.46) | pivot((-1.75, -0.06, 0.44))
+
+_arm_r = (
+    extrude2d(_arm_pts, -0.095, 0.095) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.75, 0.0, 0.0)
+    | add(cyl(0.115, 0.24, segs=20, axis=x, at=(1.75, -0.06, 0.44)))
+    | add(box(0.16, 0.22, 0.16, at=(1.75, 1.48, 3.20)) | bevel(sharp, 0.008, segs=1))
+    | add(cyl(0.011, 1.18, segs=8, z0=1.96, at=(1.72, 1.48, 0.0)))
+    | add(cyl(0.011, 1.18, segs=8, z0=1.96, at=(1.78, 1.48, 0.0)))
+    | add(box(0.13, 0.14, 0.26, at=(1.75, 1.48, 1.84)) | bevel(sharp, 0.012, segs=2))
+    | add(cyl(0.065, 0.085, segs=16, axis=x, at=(1.75, 1.48, 1.84)))
+    | add(cyl(0.018, 0.12, segs=10, z0=1.60, at=(1.75, 1.48, 0.0)))
+    | add(torus(0.055, 0.016, segs=16, rings=8) | rot(90, 0, 0) | move(1.75, 1.48, 1.54))
+)
+crane_boom_r = _arm_r | mat("armor_belt_grey_r", color=armor_grey, metallic=0.64, roughness=0.46) | pivot((1.75, -0.06, 0.44))
+
+# 4. Brass pivot end caps & tip guide fairleads
+_caps = [
+    cyl(0.056, 0.035, segs=16, axis=x, at=(-1.99, -0.06, 0.44)),
+    cyl(0.056, 0.035, segs=16, axis=x, at=(-1.51, -0.06, 0.44)),
+    cyl(0.056, 0.035, segs=16, axis=x, at=(1.51, -0.06, 0.44)),
+    cyl(0.056, 0.035, segs=16, axis=x, at=(1.99, -0.06, 0.44)),
+]
+brass_caps = add(_caps) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+
+assert grounded(base_frame, z=0.0), "lifeboat davit base plate must sit on z=0.0"

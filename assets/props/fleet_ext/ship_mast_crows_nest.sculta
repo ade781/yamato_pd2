@@ -1,0 +1,119 @@
+# Circular Riveted Steel Warship Masthead Crow's Nest Lookout Tub
+# With wind-screen lip, access hatch floor (hatch_lid), ladder stub & binocular mount (yaw_pivot)
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.58, roughness=0.56)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.23, 0.25, 0.28), metallic=0.70, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.12, 0.16), metallic=0.30, roughness=0.10)
+def m_teak(g)   = g | mat("teak_deck_wood",     color=(0.44, 0.33, 0.20), metallic=0.0,  roughness=0.82)
+
+# 1. Grounded mast stub, bolted mounting collar & radiating support gussets (z=0.0 -> 0.56)
+_base_flange = cyl(0.56, 0.08, segs=28, axis=z, at=(0.0, 0.0, 0.04))
+_mast_stub   = cyl(0.40, 0.52, segs=24, axis=z, at=(0.0, 0.0, 0.28))
+_floor_plate = cyl(0.92, 0.09, segs=32, axis=z, at=(0.0, 0.0, 0.54))
+_gussets = [
+    (box(0.06, 0.52, 0.38) | rot(0, 0, i * 60) | move(0.0, 0.0, 0.36))
+    for i in range(6)
+]
+mast_support = _base_flange | add(_mast_stub) | add(_floor_plate) | add(_gussets) | m_steel()
+
+# 2. Circular riveted steel lookout tub (z=0.58 -> 1.66) with hollow interior
+_tub_outer = cyl(0.90, 1.06, segs=32, axis=z, at=(0.0, 0.0, 1.11))
+_tub_inner = cyl(0.81, 1.12, segs=32, axis=z, at=(0.0, 0.0, 1.15))
+_tub_wall  = _tub_outer | sub(_tub_inner)
+
+# Flared upper wind-screen deflector lip around top rim
+_wind_lip  = torus(0.91, 0.055, segs=32, rings=12) | move(0.0, 0.0, 1.64)
+_stiff_mid = torus(0.905, 0.025, segs=32, rings=10) | move(0.0, 0.0, 1.12)
+_stiff_low = torus(0.905, 0.028, segs=32, rings=10) | move(0.0, 0.0, 0.64)
+
+# Forward binocular pedestal mount rising inside tub
+_bino_base = cyl(0.14, 0.06, segs=16, axis=z, at=(0.0, 0.54, 0.62))
+_bino_post = cyl(0.065, 1.02, segs=16, axis=z, at=(0.0, 0.54, 1.14))
+
+crows_nest_tub = (
+    _tub_wall | add(_wind_lip) | add(_stiff_mid) | add(_stiff_low)
+    | add(_bino_base) | add(_bino_post)
+    | m_grey()
+)
+
+# Interior teak duckboard grating ring
+_duckboard = (
+    cyl(0.79, 0.035, segs=28, axis=z, at=(0.0, 0.0, 0.602))
+    | sub(box(0.46, 0.42, 0.08, at=(0.0, -0.52, 0.60)))
+)
+interior_deck = _duckboard | m_teak()
+
+# 3. Access hatch floor lid (separate named node: hatch_lid)
+hatch_lid = (
+    box(0.44, 0.40, 0.045, at=(0.0, -0.52, 0.605))
+    | bevel(top_rim, 0.008, segs=1)
+    | m_armor()
+)
+
+# 4. Rear vertical steel climbing ladder stub (-Y face, grounded z=0.0 -> 1.66)
+_rail_l = box(0.045, 0.045, 1.68, at=(-0.22, -1.04, 0.84))
+_rail_r = box(0.045, 0.045, 1.68, at=( 0.22, -1.04, 0.84))
+_rungs = [
+    cyl(0.018, 0.44, segs=10, axis=x, at=(0.0, -1.04, rz))
+    for rz in [0.18, 0.46, 0.74, 1.02, 1.30, 1.56]
+]
+_standoffs = [
+    box(0.045, 0.16, 0.045, at=(sx, -0.96, sz))
+    for sx in [-0.22, 0.22] for sz in [0.64, 1.18, 1.56]
+]
+# Base flange rivet ring
+_rivets = [
+    cyl(0.022, 0.035, segs=6, axis=z, at=(0.49 * cos(i * 30), 0.49 * sin(i * 30), 0.085))
+    for i in range(12)
+]
+# Side rivet bands around mid drum
+_tub_rivets = [
+    cyl(0.018, 0.028, segs=6, axis=x, at=(0.0, 0.0, 0.0))
+    | rot(0, 90, 0)
+    | move(0.91, 0.0, 1.12)
+    | rot(0, 0, i * 22.5)
+    for i in range(16)
+]
+ladder_and_iron = (
+    _rail_l | add(_rail_r) | add(_rungs) | add(_standoffs)
+    | add(_rivets) | add(_tub_rivets)
+    | m_iron()
+)
+
+# 5. Rotating Twin-Barrel Naval Lookout Binoculars (separate named node: yaw_pivot)
+_yoke_base = cyl(0.085, 0.08, segs=16, axis=z, at=(0.0, 0.54, 1.69))
+_yoke_l    = box(0.04, 0.06, 0.24, at=(-0.11, 0.54, 1.81))
+_yoke_r    = box(0.04, 0.06, 0.24, at=( 0.11, 0.54, 1.81))
+_yoke_bar  = box(0.26, 0.06, 0.04, at=(0.0, 0.54, 1.71))
+_tube_l    = cyl(0.055, 0.44, segs=18, axis=y, at=(-0.068, 0.62, 1.90))
+_tube_r    = cyl(0.055, 0.44, segs=18, axis=y, at=( 0.068, 0.62, 1.90))
+_bridge    = box(0.14, 0.12, 0.05, at=(0.0, 0.58, 1.90))
+_eyep_l    = cyl(0.032, 0.09, segs=14, axis=y, at=(-0.068, 0.37, 1.90))
+_eyep_r    = cyl(0.032, 0.09, segs=14, axis=y, at=( 0.068, 0.37, 1.90))
+yaw_pivot = (
+    _yoke_base | add(_yoke_l) | add(_yoke_r) | add(_yoke_bar)
+    | add(_tube_l) | add(_tube_r) | add(_bridge)
+    | add(_eyep_l) | add(_eyep_r)
+    | m_brass()
+)
+
+bino_lenses = (
+    cyl(0.048, 0.02, segs=16, axis=y, at=(-0.068, 0.842, 1.90))
+    | add(cyl(0.048, 0.02, segs=16, axis=y, at=( 0.068, 0.842, 1.90)))
+    | m_glass()
+)
+
+# Small brass speaking tube horn mounted along starboard rim
+speaking_tube = (
+    cyl(0.024, 0.48, segs=12, axis=z, at=(0.68, 0.18, 1.24))
+    | add(cone(0.024, 0.072, 0.11, segs=16) | rot(0, -55, 0) | move(0.62, 0.18, 1.50))
+    | m_brass()
+)
+
+assert grounded(mast_support, z=0.0)

@@ -1,0 +1,119 @@
+# Heavy Warship Underway-Replenishment Deck Fuel Hose Reel
+# Animation nodes: winch_drum
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.58, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_hose(g)   = g | mat("boot_topping_dark",  color=(0.09, 0.10, 0.11), metallic=0.05, roughness=0.82)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.15, 0.13), metallic=0.22, roughness=0.72)
+
+# 1. Bolted steel deck baseplate & A-frame stand
+_base_l = box(0.28, 1.50, 0.08, at=(-0.92, 0.0, 0.04))
+_base_r = box(0.28, 1.50, 0.08, at=( 0.92, 0.0, 0.04))
+_cross_f = box(2.12, 0.20, 0.08, at=(0.0,  0.65, 0.04))
+_cross_b = box(2.12, 0.20, 0.08, at=(0.0, -0.65, 0.04))
+_drip_pan = box(1.56, 1.12, 0.05, at=(0.0, 0.0, 0.025)) | bevel(top_rim, 0.01, segs=1)
+
+# A-frame legs (rot at origin BEFORE move; converging at top axle bearing!)
+def make_aframe(sx) = (
+    box(0.11, 0.13, 1.18) | rot(26, 0, 0) | move(sx * 0.92,  0.27, 0.58)
+    | add(box(0.11, 0.13, 1.18) | rot(-26, 0, 0) | move(sx * 0.92, -0.27, 0.58))
+    | add(box(0.10, 0.62, 0.10, at=(sx * 0.92, 0.0, 0.56)))
+    | add(box(0.14, 0.28, 0.22, at=(sx * 0.92, 0.0, 1.06)))
+    | add(box(0.18, 0.18, 0.04, at=(sx * 0.92,  0.54, 0.09)))
+    | add(box(0.18, 0.18, 0.04, at=(sx * 0.92, -0.54, 0.09)))
+)
+
+# Gearbox housing & crank guard on right side
+_gearbox = box(0.24, 0.36, 0.36, at=(1.14, 0.0, 1.06)) | bevel(sharp, 0.02, segs=1)
+_motor = cyl(0.14, 0.34, segs=18, axis=x, at=(1.18, -0.26, 0.72))
+_motor_mount = box(0.22, 0.24, 0.28, at=(1.14, -0.26, 0.54))
+_brake_bar = box(0.10, 0.80, 0.07, at=(-1.10, 0.0, 0.92)) | rot(-18, 0, 0) | move(0.0, 0.0, 0.0)
+_brake_bracket = box(0.14, 0.16, 0.24, at=(-1.06, -0.32, 0.90))
+
+stand_frame = (
+    _base_l | add(_base_r) | add(_cross_f) | add(_cross_b) | add(_drip_pan)
+    | add(make_aframe(-1.0)) | add(make_aframe(1.0))
+    | add(_gearbox) | add(_motor) | add(_motor_mount)
+    | add(_brake_bracket)
+    | m_grey()
+)
+
+# Deck anchor bolts & bearing caps
+_bolts = [
+    cyl(0.022, 0.05, segs=6, axis=z, at=(sx * 0.92, sy, 0.105))
+    for sx in [-1, 1] for sy in [-0.62, -0.44, 0.44, 0.62]
+] + [
+    cyl(0.020, 0.04, segs=6, axis=z, at=(bx, sy, 0.095))
+    for bx in [-0.55, 0.0, 0.55] for sy in [-0.65, 0.65]
+]
+_axle_cap_l = cyl(0.11, 0.08, segs=18, axis=x, at=(-1.04, 0.0, 1.06))
+_axle_cap_r = cyl(0.11, 0.08, segs=18, axis=x, at=( 1.30, 0.0, 1.06))
+_handwheel = torus(0.20, 0.022, segs=10, rings=24) | rot(0, 90, 0) | move(1.36, 0.0, 1.06)
+_hw_spoke1 = cyl(0.016, 0.40, segs=8, axis=z, at=(1.36, 0.0, 1.06))
+_hw_spoke2 = cyl(0.016, 0.40, segs=8, axis=y, at=(1.36, 0.0, 1.06))
+stand_hardware = (
+    add(_bolts) | add(_axle_cap_l) | add(_axle_cap_r)
+    | add(_handwheel) | add(_hw_spoke1) | add(_hw_spoke2)
+    | m_iron()
+)
+
+# 2. Rotating fuel hose reel drum (animation node: winch_drum)
+_drum_core = cyl(0.24, 1.56, segs=24, axis=x, at=(0.0, 0.0, 1.06))
+_axle = cyl(0.075, 2.26, segs=18, axis=x, at=(0.0, 0.0, 1.06))
+_flange_l = cyl(0.68, 0.06, segs=32, axis=x, at=(-0.74, 0.0, 1.06))
+_flange_r = cyl(0.68, 0.06, segs=32, axis=x, at=( 0.74, 0.0, 1.06))
+_rim_l = torus(0.66, 0.032, segs=10, rings=32) | rot(0, 90, 0) | move(-0.74, 0.0, 1.06)
+_rim_r = torus(0.66, 0.032, segs=10, rings=32) | rot(0, 90, 0) | move( 0.74, 0.0, 1.06)
+_ribs = [
+    box(0.08, 1.24, 0.045) | rot(ang, 0, 0) | move(sx * 0.79, 0.0, 1.06)
+    for sx in [-1, 1] for ang in [0, 60, 120]
+]
+# Coiled heavy black fuel hose turns wrapped tightly around drum
+_hose_turns = [
+    torus(0.50, 0.072, segs=14, rings=32) | rot(0, 90, 0) | move(-0.60 + i * 0.133, 0.0, 1.06)
+    for i in range(10)
+]
+_hose_outer = [
+    torus(0.59, 0.068, segs=14, rings=32) | rot(0, 90, 0) | move(-0.47 + i * 0.133, 0.0, 1.06)
+    for i in range(8)
+]
+# Leading tail of hose angled forward (+Y) toward nozzle coupling
+_hose_tail = cyl(0.068, 0.62, segs=14, axis=y) | rot(-22, 0, 0) | move(0.08, 0.66, 0.76)
+
+_drum_steel = (
+    _drum_core | add(_axle) | add(_flange_l) | add(_flange_r)
+    | add(_rim_l) | add(_rim_r) | add(_ribs)
+    | m_steel()
+)
+_hose_coils = add(_hose_turns) | add(_hose_outer) | add(_hose_tail) | m_hose()
+winch_drum = _drum_steel | add(_hose_coils)
+
+# 3. Forward nozzle cradle bracket & brass replenishment nozzle coupling
+_cradle_post = box(0.10, 0.10, 0.56, at=(0.08, 0.88, 0.34))
+_cradle_u = box(0.26, 0.12, 0.06, at=(0.08, 0.88, 0.62))
+_cradle_l = box(0.05, 0.12, 0.14, at=(-0.03, 0.88, 0.68))
+_cradle_r = box(0.05, 0.12, 0.14, at=( 0.19, 0.88, 0.68))
+_cradle_base = box(0.26, 0.24, 0.06, at=(0.08, 0.88, 0.03))
+nozzle_cradle = _cradle_post | add(_cradle_u) | add(_cradle_l) | add(_cradle_r) | add(_cradle_base) | m_red()
+
+_nozzle_body = cyl(0.082, 0.24, segs=18, axis=y) | rot(-22, 0, 0) | move(0.08, 0.96, 0.64)
+_nozzle_ring = torus(0.095, 0.022, segs=10, rings=20) | rot(90, 0, 0) | rot(-22, 0, 0) | move(0.08, 0.88, 0.67)
+_nozzle_flange = cyl(0.125, 0.045, segs=18, axis=y) | rot(-22, 0, 0) | move(0.08, 1.07, 0.60)
+_nozzle_lugs = [
+    cyl(0.018, 0.10, segs=8, axis=x) | rot(ang, 0, 0) | move(0.08, 1.04, 0.61)
+    for ang in [0, 90]
+]
+_gauge_face = cyl(0.065, 0.04, segs=18, axis=y, at=(1.14, 0.19, 1.12))
+nozzle_brass = (
+    _nozzle_body | add(_nozzle_ring) | add(_nozzle_flange)
+    | add(_nozzle_lugs) | add(_gauge_face)
+    | m_brass()
+)
+
+assert grounded(stand_frame, z=0.0), "stand_frame must sit cleanly on z=0.0"
+assert grounded(nozzle_cradle, z=0.0), "nozzle_cradle must sit cleanly on z=0.0"

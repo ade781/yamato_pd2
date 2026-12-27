@@ -1,0 +1,81 @@
+# Folding Naval Hull-Side Upper Accommodation Ladder Landing Platform
+# Dimensions: ~2.12m wide (X) x ~1.56m projection (Y) x ~2.30m tall (Z)
+# Z-up, +Y forward (outboard projection), grounded cleanly at z = 0.0
+# Animated nodes: ramp_hinge (hinged folding grate deck & stanchions)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Fixed grounded hull-side mounting frame & lower gusset anchor brackets (z = 0.0 -> 1.88)
+_frame_l = box(0.14, 0.18, 1.88, at=(-0.92, -0.09, 0.94)) | bevel(sharp, 0.012, segs=1)
+_frame_r = box(0.14, 0.18, 1.88, at=(0.92, -0.09, 0.94)) | bevel(sharp, 0.012, segs=1)
+_frame_bot = box(2.04, 0.24, 0.09, at=(0.0, -0.06, 0.045)) | bevel(top_rim, 0.012, segs=1)
+_frame_mid = box(1.96, 0.16, 0.12, at=(0.0, -0.09, 1.24))
+_frame_top = box(1.96, 0.14, 0.10, at=(0.0, -0.09, 1.80))
+# Hull-side diagonal support gusset brackets under the landing deck
+_gusset_l = tube([(-0.92, -0.02, 0.18), (-0.92, 1.08, 1.20)], r=0.036, segs=10)
+_gusset_r = tube([(0.92, -0.02, 0.18), (0.92, 1.08, 1.20)], r=0.036, segs=10)
+_gusset_pad_l = box(0.16, 0.16, 0.16, at=(-0.92, 0.02, 0.18))
+_gusset_pad_r = box(0.16, 0.16, 0.16, at=(0.92, 0.02, 0.18))
+# Fixed hinge knuckles welded along the deck pivot axis (y = 0.0, z = 1.24)
+_hinge_knuckles = [
+    cyl(0.048, 0.14, segs=14, axis=x, at=(hx, 0.0, 1.24))
+    for hx in [-0.72, -0.24, 0.24, 0.72]
+]
+# Wall anchor bolts
+_wall_bolts = [
+    cyl(0.020, 0.030, segs=6, axis=y, at=(sx * 0.92, 0.01, bz))
+    for sx in [-1, 1] for bz in [0.40, 0.86, 1.56]
+]
+
+platform_mount = (
+    (_frame_l | add(_frame_r) | add(_frame_bot) | add(_frame_mid) | add(_frame_top)
+     | add(_gusset_pad_l) | add(_gusset_pad_r) | m_grey())
+    | add((_gusset_l | add(_gusset_r) | add(_hinge_knuckles) | add(_wall_bolts) | m_iron()))
+)
+
+# 2. Hinged grate deck assembly (group: ramp_hinge, pivot at hinge line (0, 0, 1.24))
+_deck_front = box(1.98, 0.09, 0.11, at=(0.0, 1.28, 1.24)) | bevel(sharp, 0.010, segs=1)
+_deck_back = box(1.98, 0.09, 0.11, at=(0.0, 0.04, 1.24)) | bevel(sharp, 0.010, segs=1)
+_deck_side_l = box(0.09, 1.32, 0.11, at=(-0.945, 0.66, 1.24)) | bevel(sharp, 0.010, segs=1)
+_deck_side_r = box(0.09, 1.32, 0.11, at=(0.945, 0.66, 1.24)) | bevel(sharp, 0.010, segs=1)
+_deck_cross = box(1.86, 0.06, 0.09, at=(0.0, 0.66, 1.22))
+
+# Open steel grating bars inside frame (transverse & longitudinal)
+_grate_x = [
+    box(1.84, 0.028, 0.048, at=(0.0, 0.16 + i * 0.125, 1.25))
+    for i in range(9)
+]
+_grate_y = [
+    box(0.024, 1.18, 0.036, at=(-0.78 + i * 0.195, 0.66, 1.245))
+    for i in range(9)
+]
+
+# Corner stanchions & outboard guard rails
+_st_pos = [(-0.92, 0.10), (-0.92, 1.26), (0.92, 0.10), (0.92, 1.26)]
+_stanchions = [
+    (cyl(0.022, 1.00, segs=10, z0=1.28, at=(px, py, 0.0))
+     | add(sphere(0.030, segs=10, rings=8) | move(px, py, 2.28)))
+    for (px, py) in _st_pos
+]
+_rail_l_top = tube([(-0.92, 0.10, 2.26), (-0.92, 1.26, 2.26)], r=0.022, segs=10)
+_rail_l_mid = tube([(-0.92, 0.10, 1.78), (-0.92, 1.26, 1.78)], r=0.016, segs=8)
+_rail_r_top = tube([(0.92, 0.10, 2.26), (0.92, 1.26, 2.26)], r=0.022, segs=10)
+_rail_r_mid = tube([(0.92, 0.10, 1.78), (0.92, 1.26, 1.78)], r=0.016, segs=8)
+
+# Forward (+Y) twin brass ladder-attachment hook eyes
+_hook_l = torus(0.055, 0.015, segs=16, rings=8) | rot(0, 90, 0) | move(-0.62, 1.37, 1.24)
+_hook_r = torus(0.055, 0.015, segs=16, rings=8) | rot(0, 90, 0) | move(0.62, 1.37, 1.24)
+_hinge_pin = cyl(0.024, 1.88, segs=12, axis=x, at=(0.0, 0.0, 1.24))
+
+hinge_frame = _deck_front | add(_deck_back) | add(_deck_side_l) | add(_deck_side_r) | add(_deck_cross) | m_armor()
+hinge_grate = add(_grate_x) | add(_grate_y) | add(_stanchions) | add(_rail_l_top) | add(_rail_l_mid) | add(_rail_r_top) | add(_rail_r_mid) | add(_hinge_pin) | m_iron()
+hinge_brass = _hook_l | add(_hook_r) | m_brass()
+
+ramp_hinge = group("ramp_hinge", ["hinge_frame", "hinge_grate", "hinge_brass"], pivot=(0.0, 0.0, 1.24))
+
+assert grounded(platform_mount, z=0.0), "accommodation platform mounting frame must sit at z=0.0"

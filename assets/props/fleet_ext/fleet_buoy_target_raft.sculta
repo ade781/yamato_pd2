@@ -1,0 +1,125 @@
+# Warship Gunnery Practice Floating Lattice Target Raft
+# Twin wooden pontoons, planked cross deck, tall checkered upright target frame
+# Grounded at z=0.0, facing +Y/-Y for broadside gunnery practice
+
+timber_col  = (0.44, 0.31, 0.19)
+timber_dark = (0.31, 0.21, 0.13)
+naval_grey  = (0.28, 0.32, 0.35)
+dark_iron   = (0.14, 0.16, 0.18)
+target_wht  = (0.86, 0.84, 0.78)
+oxide_red   = (0.56, 0.17, 0.14)
+brass_col   = (0.74, 0.56, 0.24)
+
+# --- TWIN WOODEN PONTOONS (grounded at z=0.0, length along Y: -1.85..+1.85) ---
+_pont_prof = [
+    (-1.45, 0.0), (1.45, 0.0), (1.85, 0.36), (1.82, 0.52), (-1.82, 0.52), (-1.85, 0.36)
+]
+# extrude2d extrudes along Z -> rot(0, -90, 0) puts X->Z, Z->X, Y->Y. Wait: let's build profile in (Z_target, Y_target)
+# Actually simpler: start with polygon in XY where X=height(z), Y=length(y), extrude along Z [-0.36, 0.36], then rot(0, -90, 0) -> X'=Z, Y'=Y, Z'=X
+_pont_xy = [
+    (0.0, -1.45), (0.0, 1.45), (0.36, 1.85), (0.52, 1.82), (0.52, -1.82), (0.36, -1.85)
+]
+_pont_l = extrude2d(_pont_xy, -0.36, 0.36) | rot(0, -90, 0) | move(-1.45, 0.0, 0.0)
+_pont_r = extrude2d(_pont_xy, -0.36, 0.36) | rot(0, -90, 0) | move(1.45, 0.0, 0.0)
+# Top deck caps & rubbing strakes along pontoons
+_strakes = [
+    box(0.08, 3.25, 0.08, at=(sx * (1.45 + side * 0.38), 0.0, 0.38)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1, 1] for side in [-1, 1]
+]
+# Timber cross bearer beams supporting deck (resting on pontoons z=0.52..0.64)
+_bearers = [
+    box(4.20, 0.16, 0.12, at=(0.0, by, 0.58)) | bevel(sharp, 0.008, segs=1)
+    for by in [-1.20, -0.40, 0.40, 1.20]
+]
+pontoons_wood = _pont_l | add(_pont_r) | add(_strakes) | add(_bearers) | mat("wood_timber", color=timber_col, metallic=0.0, roughness=0.82)
+
+# --- PLANKED CROSS DECK (z=0.64..0.70) ---
+_planks = [
+    box(4.10, 0.24, 0.06, at=(0.0, -1.30 + i * 0.26, 0.67)) | bevel(sharp, 0.005, segs=1)
+    for i in range(11)
+]
+# Curb rails on left/right edges
+_curbs = [
+    box(0.11, 2.86, 0.09, at=(sx * 2.02, 0.0, 0.725)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1]
+]
+deck_planks = add(_planks) | add(_curbs) | mat("teak_deck_wood", color=timber_dark, metallic=0.0, roughness=0.80)
+
+# --- IRON STRAPPING, CORNER CLEATS & TOW BRIDLE HARDWARE ---
+_straps = [
+    box(0.76, 0.07, 0.54, at=(sx * 1.45, sy, 0.27))
+    for sx in [-1, 1] for sy in [-1.20, 0.0, 1.20]
+]
+# Corner mooring bollards
+_bollards = [
+    cyl(0.055, 0.22, segs=12, z0=0.52, at=(sx * 1.45, sy * 1.56, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_bollard_caps = [
+    cyl(0.072, 0.04, segs=12, z0=0.72, at=(sx * 1.45, sy * 1.56, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Tow padeyes on +Y pontoon noses + bridle steel bar
+_padeyes = [
+    box(0.12, 0.18, 0.14, at=(sx * 1.45, 1.84, 0.40))
+    for sx in [-1, 1]
+]
+_tow_bar_l = tube([(-1.45, 1.86, 0.40), (0.0, 2.38, 0.36)], r=0.022, segs=8)
+_tow_bar_r = tube([(1.45, 1.86, 0.40), (0.0, 2.38, 0.36)], r=0.022, segs=8)
+_tow_ring = torus(0.085, 0.022, segs=16, rings=8) | move(0.0, 2.45, 0.36)
+# Base mounting shoes for vertical target stanchions
+_shoes = [
+    box(0.24, 0.24, 0.08, at=(sx, 0.0, 0.74))
+    for sx in [-1.95, -0.98, 0.0, 0.98, 1.95]
+]
+_rear_shoes = [
+    box(0.20, 0.20, 0.07, at=(sx, -1.10, 0.735))
+    for sx in [-1.95, 0.0, 1.95]
+]
+iron_hardware = add(_straps) | add(_bollards) | add(_bollard_caps) | add(_padeyes) | add(_tow_bar_l) | add(_tow_bar_r) | add(_tow_ring) | add(_shoes) | add(_rear_shoes) | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.52)
+
+# --- TALL UPRIGHT LATTICE TARGET FRAME (z=0.74..4.68, X=-2.05..+2.05) ---
+_stanchions = [
+    box(0.11, 0.11, 3.96, at=(sx, 0.0, 2.72)) | bevel(sharp, 0.008, segs=1)
+    for sx in [-1.95, -0.98, 0.0, 0.98, 1.95]
+]
+_h_rails = [
+    box(4.22, 0.10, 0.10, at=(0.0, 0.0, rz)) | bevel(sharp, 0.006, segs=1)
+    for rz in [1.05, 1.92, 2.80, 3.68, 4.56]
+]
+# Rear A-frame diagonal support struts (from frame z=3.45 down to deck -1.10, 0.74)
+_diag_back = [
+    tube([(sx, -0.02, 3.55), (sx, -1.10, 0.74)], r=0.048, segs=8)
+    for sx in [-1.95, 0.0, 1.95]
+]
+_diag_front = [
+    tube([(sx, 0.02, 2.65), (sx, 0.95, 0.70)], r=0.042, segs=8)
+    for sx in [-1.95, 1.95]
+]
+# Side X-braces inside frame bays (top corners)
+_top_pole = cyl(0.036, 0.78, segs=12, z0=4.58, at=(0.0, 0.0, 0.0))
+target_frame = add(_stanchions) | add(_h_rails) | add(_diag_back) | add(_diag_front) | add(_top_pole) | mat("kure_naval_grey", color=naval_grey, metallic=0.52, roughness=0.60)
+
+# --- CHECKERED TARGET PANELS (4 cols x 4 rows, alternating white and oxide red) ---
+_panel_w = 0.88
+_panel_h = 0.78
+_xs = [-1.465, -0.49, 0.49, 1.465]
+_zs = [1.485, 2.36, 3.24, 4.12]
+_wht_panels = [
+    box(_panel_w, 0.048, _panel_h, at=(_xs[c], 0.0, _zs[r]))
+    for r in range(4) for c in range(4) if (r + c) % 2 == 0
+]
+_red_panels = [
+    box(_panel_w, 0.048, _panel_h, at=(_xs[c], 0.0, _zs[r]))
+    for r in range(4) for c in range(4) if (r + c) % 2 == 1
+]
+target_white = add(_wht_panels) | mat("target_canvas_white", color=target_wht, metallic=0.0, roughness=0.86)
+target_red = add(_red_panels) | mat("hull_oxide_red", color=oxide_red, metallic=0.05, roughness=0.78)
+
+# Top marker pennant / beacon plate (brass trim collar + red triangular vane)
+_pennant_collar = cyl(0.052, 0.08, segs=12, z0=5.32, at=(0.0, 0.0, 0.0))
+target_brass = _pennant_collar | mat("naval_brass", color=brass_col, metallic=0.82, roughness=0.32)
+_vane_pts = [(0.03, 4.92), (0.58, 5.10), (0.03, 5.28)]
+target_vane = extrude2d(_vane_pts, -0.012, 0.012) | rot(90, 0, 0) | mat("target_vane_red", color=oxide_red, metallic=0.05, roughness=0.74)
+
+assert grounded(pontoons_wood, z=0.0), "fleet_buoy_target_raft pontoons must sit on z=0"

@@ -1,0 +1,118 @@
+# ==============================================================================
+# Modular 4m Warship Watertight Bulkhead Wall (ship_watertight_bulkhead)
+# 4.00m wide x ~0.58m deep x ~2.80m tall | Z-up, +Y forward, grounded z=0.0
+# Steel bulkhead wall section with vertical stiffener ribs, brass porthole,
+# junction conduit, and central dogged watertight door.
+# Separate animated node:
+#   - `door_hinge` pivoted at (-0.42, 0.16, 0.24)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.20, 0.22, 0.25), metallic=0.64, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.06, 0.09, 0.12), metallic=0.15, roughness=0.12)
+
+# 1. Main 4m bulkhead wall plate & top/bottom structural flanges (grounded z=0.0)
+_wall_main = box(4.00, 0.16, 2.66, at=(0.0, 0.0, 1.40)) | m_kure()
+_flange_bot = box(4.00, 0.48, 0.09, at=(0.0, 0.0, 0.045)) | bevel(sharp, 0.008, segs=1) | m_steel()
+_flange_top = box(4.00, 0.46, 0.12, at=(0.0, 0.0, 2.74)) | bevel(sharp, 0.008, segs=1) | m_steel()
+_bolts_bot = [
+    cyl(0.018, 0.024, segs=6, z0=0.088, at=(-1.80 + i * 0.40, 0.18, 0.0)) | m_iron()
+    for i in range(10)
+]
+
+# 2. Vertical structural I/T stiffener ribs (front + back) flanking central door bay
+_rib_xs = [-1.92, -1.24, -0.58, 0.58, 1.24, 1.92]
+_ribs_web = [
+    box(0.06, 0.18, 2.62, at=(rx, 0.14, 1.40)) | m_armor()
+    for rx in _rib_xs
+]
+_ribs_cap = [
+    box(0.11, 0.04, 2.62, at=(rx, 0.22, 1.40)) | m_armor()
+    for rx in _rib_xs
+]
+_ribs_back = [
+    box(0.08, 0.12, 2.62, at=(rx, -0.13, 1.40)) | m_armor()
+    for rx in _rib_xs
+]
+# Horizontal welded belt seam line at mid height
+_mid_belt = box(3.98, 0.04, 0.07, at=(0.0, 0.09, 1.02)) | m_steel()
+
+# 3. Central raised watertight door coaming frame (sill z=0.08..0.28)
+_door_frame = (
+    box(1.04, 0.12, 0.18, at=(0.0, 0.13, 0.17))
+    | add(box(1.04, 0.12, 0.12, at=(0.0, 0.13, 2.02)))
+    | add(box(0.11, 0.12, 1.96, at=(-0.465, 0.13, 1.10)))
+    | add(box(0.11, 0.12, 1.96, at=( 0.465, 0.13, 1.10)))
+    | m_armor()
+)
+_door_recess = box(0.84, 0.06, 1.72, at=(0.0, 0.09, 1.10)) | m_iron()
+
+# 4. Left bay brass armored porthole (visible from both +Y and -Y)
+_port_outer = cyl(0.28, 0.24, segs=24, axis=y, at=(-0.92, 0.01, 1.68)) | m_armor()
+_port_brass = cyl(0.24, 0.27, segs=24, axis=y, at=(-0.92, 0.01, 1.68)) | m_brass()
+_port_glass = cyl(0.18, 0.29, segs=20, axis=y, at=(-0.92, 0.01, 1.68)) | m_glass()
+_port_dogs = [
+    cyl(0.018, 0.04, segs=8, axis=y, at=(-0.92 + 0.255 * cos(i * pi / 3), 0.16, 1.68 + 0.255 * sin(i * pi / 3))) | m_brass()
+    for i in range(6)
+]
+
+# 5. Right bay electrical junction box, armored conduit pipe & brass valve wheel
+_jbox = box(0.32, 0.14, 0.42, at=(0.94, 0.14, 1.56)) | bevel(sharp, 0.010, segs=1) | m_armor()
+_conduit = (
+    cyl(0.024, 1.12, segs=10, z0=1.66, at=(0.94, 0.12, 0.0))
+    | add(cyl(0.024, 0.56, segs=10, z0=0.80, at=(1.04, 0.12, 0.0)))
+    | m_iron()
+)
+_valve_stem = cyl(0.022, 0.12, segs=10, axis=y, at=(1.58, 0.14, 1.24)) | m_iron()
+_valve_wheel = (
+    torus(0.16, 0.020, segs=20, rings=8) | rot(90, 0, 0) | move(1.58, 0.21, 1.24)
+    | add([cyl(0.010, 0.30, segs=8, axis=x) | rot(0, k * 60, 0) | move(1.58, 0.21, 1.24) for k in range(3)])
+    | m_brass()
+)
+
+bulkhead_wall = (
+    _wall_main | add(_flange_bot) | add(_flange_top) | add(_bolts_bot)
+    | add(_ribs_web) | add(_ribs_cap) | add(_ribs_back) | add(_mid_belt)
+    | add(_door_frame) | add(_door_recess)
+    | add(_port_outer) | add(_port_brass) | add(_port_glass) | add(_port_dogs)
+    | add(_jbox) | add(_conduit) | add(_valve_stem) | add(_valve_wheel)
+)
+
+# 6. Separate animated dogged watertight door (`door_hinge`, pivoted at -0.42, 0.16, 0.24)
+_d_leaf   = box(0.84, 0.07, 1.72, at=(0.0, 0.16, 1.10)) | bevel(sharp, 0.016, segs=1) | m_kure()
+_d_gasket = box(0.76, 0.03, 1.64, at=(0.0, 0.195, 1.10)) | m_armor()
+_d_ribs   = (
+    box(0.68, 0.03, 0.055, at=(0.0, 0.21, 0.62))
+    | add(box(0.68, 0.03, 0.055, at=(0.0, 0.21, 1.56)))
+    | m_steel()
+)
+# 6 brass dogging levers around perimeter
+_d_dogs = [
+    box(0.032, 0.06, 0.13, at=(sx * 0.37, 0.215, dz)) | m_brass()
+    for sx in [-1, 1] for dz in [0.54, 1.10, 1.66]
+]
+# Central brass locking wheel & twin hinge knuckles
+_d_wheel = (
+    torus(0.11, 0.016, segs=18, rings=8) | rot(90, 0, 0) | move(0.0, 0.25, 1.10)
+    | add(cyl(0.025, 0.06, segs=10, axis=y, at=(0.0, 0.22, 1.10)))
+    | add([cyl(0.009, 0.20, segs=8, axis=x) | rot(0, k * 60, 0) | move(0.0, 0.25, 1.10) for k in range(3)])
+    | m_brass()
+)
+_d_hinges = (
+    cyl(0.026, 0.16, segs=10, z0=0.46, at=(-0.42, 0.19, 0.0))
+    | add(cyl(0.026, 0.16, segs=10, z0=1.52, at=(-0.42, 0.19, 0.0)))
+    | m_brass()
+)
+
+door_hinge = (
+    _d_leaf | add(_d_gasket) | add(_d_ribs) | add(_d_dogs) | add(_d_wheel) | add(_d_hinges)
+    | pivot((-0.42, 0.16, 0.24))
+)
+
+assert grounded(bulkhead_wall, z=0.0), "ship_watertight_bulkhead bulkhead_wall must rest at z=0.0"

@@ -1,0 +1,106 @@
+# Ornate Gilded 16-Petal Imperial Gold Chrysanthemum Bow Emblem Crest (Kikukamon)
+# Mounted cleanly on angled dark naval bow plate stand
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_gold(g)   = g | mat("imperial_gold",      color=(0.94, 0.74, 0.22), metallic=0.96, roughness=0.22)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_hull(g)   = g | mat("boot_topping_dark",  color=(0.14, 0.16, 0.18), metallic=0.58, roughness=0.54)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.12, 0.13, 0.14), metallic=0.80, roughness=0.46)
+
+# 1. Heavy steel floor base & angled dark naval bow plate stand
+_plinth = box(2.10, 1.38, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.025, segs=1)
+_sub_plate = box(1.94, 1.20, 0.08, at=(0.0, 0.0, 0.18))
+
+# Rear diagonal support gussets bracing the angled bow plate cleanly onto plinth
+_gusset_l = (
+    extrude2d([(-0.56, 0.20), (0.04, 0.20), (0.16, 1.38)], -0.055, 0.055)
+    | rot(90, 0, 0) | rot(0, 0, 90)
+    | move(-0.58, 0.0, 0.0)
+)
+_gusset_r = (
+    extrude2d([(-0.56, 0.20), (0.04, 0.20), (0.16, 1.38)], -0.055, 0.055)
+    | rot(90, 0, 0) | rot(0, 0, 90)
+    | move(0.58, 0.0, 0.0)
+)
+_rear_strut = box(0.14, 0.14, 1.28) | rot(-18, 0, 0) | move(0.0, -0.18, 0.80)
+
+stand_steel = (
+    _plinth | add(_sub_plate)
+    | add(_gusset_l) | add(_gusset_r) | add(_rear_strut)
+    | m_steel()
+)
+
+# Curved/angled dark naval bow stem plate facing +Y, raked slightly backward (-14 deg)
+_bow_center = box(1.66, 0.14, 1.88) | bevel(sharp, 0.025, segs=1)
+_bow_wing_l = box(0.68, 0.12, 1.84) | rot(0, 0, 16) | move(-0.98, -0.10, 0.0)
+_bow_wing_r = box(0.68, 0.12, 1.84) | rot(0, 0, -16) | move( 0.98, -0.10, 0.0)
+_bow_trim_t = box(1.74, 0.18, 0.10, at=(0.0, 0.02,  0.94))
+_bow_trim_b = box(1.74, 0.18, 0.10, at=(0.0, 0.02, -0.94))
+_stem_strip = box(0.14, 0.08, 1.88, at=(0.0, 0.08, 0.0))
+
+bow_plate = (
+    _bow_center | add(_bow_wing_l) | add(_bow_wing_r)
+    | add(_bow_trim_t) | add(_bow_trim_b) | add(_stem_strip)
+    | rot(-14, 0, 0)
+    | move(0.0, 0.14, 1.10)
+    | m_hull()
+)
+
+# Anchor bolts & rivets on base plinth
+_bolts = [
+    cyl(0.028, 0.05, segs=6, axis=z, at=(sx, sy, 0.24))
+    for sx in [-0.82, 0.82] for sy in [-0.46, 0.46]
+] + [
+    cyl(0.026, 0.04, segs=6, axis=z, at=(bx, sy, 0.16))
+    for bx in [-0.45, 0.0, 0.45] for sy in [-0.58, 0.58]
+]
+stand_bolts = add(_bolts) | m_iron()
+
+# 2. Ornate 16-Petal Imperial Gold Chrysanthemum Crest (Kikukamon)
+# Centered at local (0, 0.14, 0), tilted -14 deg and moved to (0.0, 0.14, 1.10) to sit flush on bow plate
+_back_disc = cyl(0.56, 0.055, segs=32, axis=y, at=(0.0, 0.095, 0.0))
+_outer_ring = torus(0.62, 0.038, segs=12, rings=36) | rot(90, 0, 0) | move(0.0, 0.125, 0.0)
+_inner_ring = torus(0.22, 0.026, segs=10, rings=28) | rot(90, 0, 0) | move(0.0, 0.175, 0.0)
+_center_boss = cyl(0.19, 0.10, segs=24, axis=y, at=(0.0, 0.145, 0.0)) | bevel(sharp, 0.032, segs=2)
+
+# 16 radially arranged gilded chrysanthemum petals (front layer)
+def make_petal(deg) = (
+    box(0.145, 0.095, 0.44)
+    | bevel(sharp, 0.036, segs=2)
+    | move(0.0, 0.145, 0.39)
+    | rot(0, deg, 0)
+)
+_petals_front = [make_petal(i * 22.5) for i in range(16)]
+
+# 16 slightly offset rear backing petals for rich layered chrysanthemum depth
+def make_back_petal(deg) = (
+    box(0.135, 0.065, 0.40)
+    | bevel(sharp, 0.028, segs=1)
+    | move(0.0, 0.11, 0.37)
+    | rot(0, deg + 11.25, 0)
+)
+_petals_back = [make_back_petal(i * 22.5) for i in range(16)]
+
+chrysanthemum_crest = (
+    _back_disc | add(_outer_ring) | add(_inner_ring) | add(_center_boss)
+    | add(_petals_front) | add(_petals_back)
+    | rot(-14, 0, 0)
+    | move(0.0, 0.14, 1.10)
+    | m_gold()
+)
+
+# Subtle brass mounting bezel ring & lower display plaque
+_bezel = (
+    torus(0.67, 0.024, segs=10, rings=36)
+    | rot(90, 0, 0)
+    | move(0.0, 0.09, 0.0)
+    | rot(-14, 0, 0)
+    | move(0.0, 0.14, 1.10)
+)
+_plaque = box(0.68, 0.032, 0.14, at=(0.0, 0.61, 0.09))
+crest_brass = _bezel | add(_plaque) | m_brass()
+
+assert grounded(stand_steel, z=0.0), "stand_steel must sit cleanly on z=0.0"

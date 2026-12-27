@@ -1,0 +1,123 @@
+# Steel Deck/Depot Storage Rack Cradling 2 Spare Naval Torpedo Warhead Nose Cones
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.55, roughness=0.58)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.46)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.16, 0.13), metallic=0.22, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_timber(g) = g | mat("wood_timber",        color=(0.36, 0.25, 0.16), metallic=0.0,  roughness=0.86)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.26, 0.28, 0.30), metallic=0.62, roughness=0.55)
+
+# 1. Bolted steel deck base skids & cross-members (z=0.0 -> 0.12)
+_skid_l = box(0.16, 1.56, 0.12, at=(-0.92, 0.0, 0.06))
+_skid_r = box(0.16, 1.56, 0.12, at=( 0.92, 0.0, 0.06))
+_skid_c = box(0.14, 1.48, 0.10, at=( 0.00, 0.0, 0.05))
+_foot_pads = [
+    box(0.28, 0.28, 0.03, at=(sx, sy, 0.015))
+    for sx in [-0.92, 0.92] for sy in [-0.64, 0.64]
+]
+_cross_f = box(2.04, 0.14, 0.12, at=(0.0,  0.54, 0.06))
+_cross_b = box(2.04, 0.14, 0.12, at=(0.0, -0.54, 0.06))
+
+# Vertical corner & center support uprights (z=0.12 -> 0.52)
+_posts = [
+    box(0.10, 0.10, 0.44, at=(px, py, 0.32))
+    for px in [-0.92, 0.0, 0.92] for py in [-0.46, 0.46]
+]
+# Longitudinal cradle rails connecting posts along Y
+_rail_l = box(0.10, 1.06, 0.10, at=(-0.92, 0.0, 0.44))
+_rail_c = box(0.10, 1.06, 0.10, at=( 0.00, 0.0, 0.44))
+_rail_r = box(0.10, 1.06, 0.10, at=( 0.92, 0.0, 0.44))
+# Transverse cradle beams carrying timber saddles
+_beam_f = box(2.02, 0.12, 0.12, at=(0.0,  0.34, 0.46))
+_beam_b = box(2.02, 0.12, 0.12, at=(0.0, -0.34, 0.46))
+# Lower diagonal gusset braces
+_brace_fl = box(0.06, 0.06, 0.50) | rot(0,  42, 0) | move(-0.74,  0.46, 0.28)
+_brace_fr = box(0.06, 0.06, 0.50) | rot(0, -42, 0) | move( 0.74,  0.46, 0.28)
+_brace_bl = box(0.06, 0.06, 0.50) | rot(0,  42, 0) | move(-0.74, -0.46, 0.28)
+_brace_br = box(0.06, 0.06, 0.50) | rot(0, -42, 0) | move( 0.74, -0.46, 0.28)
+
+# Side retention lugs where clamping straps bolt down
+_lugs = [
+    box(0.08, 0.10, 0.22, at=(lx, ly, 0.58))
+    for lx in [-0.82, -0.14, 0.14, 0.82] for ly in [-0.34, 0.24]
+]
+
+rack_frame = (
+    _skid_l | add(_skid_r) | add(_skid_c) | add(_foot_pads)
+    | add(_cross_f) | add(_cross_b) | add(_posts)
+    | add(_rail_l) | add(_rail_c) | add(_rail_r)
+    | add(_beam_f) | add(_beam_b)
+    | add(_brace_fl) | add(_brace_fr) | add(_brace_bl) | add(_brace_br)
+    | add(_lugs)
+    | m_grey()
+)
+
+# 2. Timber saddle cushions cradling the 2 warheads at x = ±0.48, axis center z = 0.84
+def make_saddle(cx, cy) = (
+    box(0.62, 0.14, 0.22, at=(cx, cy, 0.62))
+    | bevel(top_rim, 0.015, segs=1)
+    | sub(cyl(0.285, 0.24, segs=24, axis=y, at=(cx, cy, 0.84)))
+)
+_saddles = (
+    make_saddle(-0.48, -0.34)
+    | add(make_saddle(-0.48, 0.24))
+    | add(make_saddle( 0.48, -0.34))
+    | add(make_saddle( 0.48, 0.24))
+)
+rack_timber = _saddles | m_timber()
+
+# 3. Pair of Spare Naval Torpedo Warhead Nose Cones (facing +Y, center z=0.84)
+def make_warhead_body(cx) = (
+    cyl(0.28, 0.54, segs=28, axis=y, at=(cx, -0.30, 0.84))
+    | add(cyl(0.295, 0.07, segs=28, axis=y, at=(cx, -0.55, 0.84)))
+    | add(cyl(0.292, 0.05, segs=28, axis=y, at=(cx, -0.02, 0.84)))
+)
+def make_warhead_nose(cx) = (
+    revolve([(0.0, 0.0), (0.28, 0.0), (0.275, 0.12), (0.255, 0.26), (0.215, 0.40), (0.16, 0.52), (0.095, 0.61), (0.06, 0.64), (0.0, 0.64)], segs=28)
+    | rot(-90, 0, 0)
+    | move(cx, -0.03, 0.84)
+)
+warhead_bodies = make_warhead_body(-0.48) | add(make_warhead_body(0.48)) | m_armor()
+warhead_noses  = make_warhead_nose(-0.48) | add(make_warhead_nose(0.48)) | m_red()
+
+# 4. Heavy curved steel clamping straps locking warheads onto rack
+def make_strap(cx, cy) = (
+    torus(0.295, 0.022, segs=28, rings=10)
+    | rot(90, 0, 0)
+    | move(cx, cy, 0.84)
+    | sub(box(0.80, 0.20, 0.40, at=(cx, cy, 0.54)))
+)
+_straps = (
+    make_strap(-0.48, -0.34) | add(make_strap(-0.48, 0.24))
+    | add(make_strap( 0.48, -0.34)) | add(make_strap( 0.48, 0.24))
+)
+_strap_ears = [
+    box(0.08, 0.08, 0.18, at=(ex, ey, 0.72))
+    for ex in [-0.79, -0.17, 0.17, 0.79] for ey in [-0.34, 0.24]
+]
+clamp_straps = _straps | add(_strap_ears) | m_iron()
+
+# 5. Brass fuze covers, flange bolts, turnbuckle nuts & front ID plaque
+def make_fuze(cx) = (
+    cyl(0.072, 0.09, segs=20, axis=y, at=(cx, 0.63, 0.84))
+    | add(cyl(0.052, 0.06, segs=16, axis=y, at=(cx, 0.69, 0.84)))
+    | add(cyl(0.088, 0.03, segs=20, axis=y, at=(cx, 0.59, 0.84)))
+    | add(box(0.11, 0.025, 0.022, at=(cx, 0.725, 0.84)))
+)
+_fuzes = make_fuze(-0.48) | add(make_fuze(0.48))
+_plaque = box(0.54, 0.024, 0.095, at=(0.0, 0.615, 0.06))
+_anchor_bolts = [
+    cyl(0.022, 0.04, segs=6, axis=z, at=(bx, by, 0.04))
+    for bx in [-0.99, -0.85, 0.85, 0.99] for by in [-0.68, 0.68]
+]
+_strap_bolts = [
+    cyl(0.018, 0.06, segs=6, axis=x, at=(bx, by, 0.65))
+    for bx in [-0.82, -0.14, 0.14, 0.82] for by in [-0.34, 0.24]
+]
+brass_hardware = _fuzes | add(_plaque) | add(_anchor_bolts) | add(_strap_bolts) | m_brass()
+
+assert grounded(rack_frame, z=0.0)

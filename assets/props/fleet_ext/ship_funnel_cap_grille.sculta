@@ -1,0 +1,79 @@
+# Heavy Warship Smokestack Funnel Top Cap Rim & Anti-Bomb Slat Grating
+# Grounded at z=0.0, elongated along Y (major axis ~4.6m, minor axis ~3.0m)
+
+naval_grey  = (0.28, 0.32, 0.35)
+armor_grey  = (0.21, 0.24, 0.27)
+soot_dark   = (0.09, 0.10, 0.11)
+iron_dark   = (0.15, 0.17, 0.19)
+
+# One-line oval profile macro
+def oval_pts(rx, ry, n=36) = [(rx * cos(2 * pi * i / n), ry * sin(2 * pi * i / n)) for i in range(n)]
+
+# --- LOWER MOUNTING COLLAR & FLANGED BASE (grounded at z=0.0) ---
+_outer_base = oval_pts(1.52, 2.34, 36)
+_inner_hole = oval_pts(1.18, 1.98, 36)
+_base_flange = extrude2d(_outer_base, 0.0, 0.14, holes=[_inner_hole])
+_bolts = [
+    cyl(0.032, 0.048, segs=6, z0=0.135, at=(1.44 * cos(2 * pi * i / 20), 2.24 * sin(2 * pi * i / 20), 0.0))
+    for i in range(20)
+]
+_skirt = extrude2d(oval_pts(1.40, 2.20, 36), 0.14, 0.98, holes=[oval_pts(1.14, 1.92, 36)])
+_ribs = [
+    box(0.08, 0.08, 0.86, at=(1.40 * cos(2 * pi * i / 16), 2.20 * sin(2 * pi * i / 16), 0.56))
+    for i in range(16)
+]
+_mid_band = extrude2d(oval_pts(1.46, 2.26, 36), 0.92, 1.04, holes=[oval_pts(1.36, 2.16, 36)])
+
+funnel_skirt = _base_flange | add(_bolts) | add(_skirt) | add(_ribs) | add(_mid_band) | mat("kure_naval_grey", color=naval_grey, metallic=0.60, roughness=0.56)
+
+# --- SOOT-BLACKENED UPPER CAP RIM & INNER FLUE LINER (z=0.98..1.52) ---
+_cap_rim = extrude2d(oval_pts(1.44, 2.25, 36), 0.98, 1.48, holes=[oval_pts(1.12, 1.90, 36)])
+_top_lip = extrude2d(oval_pts(1.50, 2.31, 36), 1.40, 1.54, holes=[oval_pts(1.10, 1.88, 36)])
+_flue_floor = extrude2d(oval_pts(1.19, 1.99, 36), 0.0, 0.22)
+funnel_cap_soot = _cap_rim | add(_top_lip) | add(_flue_floor) | mat("boot_topping_dark", color=soot_dark, metallic=0.45, roughness=0.78)
+
+# --- RECESSED CURVED ANTI-BOMB STEEL SLAT GRATING (inside opening at z=1.18..1.38) ---
+_long_bars = [box(0.065, 3.82, 0.16, at=(lx, 0.0, 1.24)) for lx in [-0.58, 0.0, 0.58]]
+_slat_ys = [-1.52 + i * 0.275 for i in range(12)]
+def slat_hw(sy) = 1.12 * sqrt(max(0.08, 1.0 - min(0.95, abs(sy) / 1.90) * min(0.95, abs(sy) / 1.90)))
+_slats = [
+    tube([
+        (-slat_hw(sy) + 2.0 * slat_hw(sy) * (j / 4.0), sy, 1.22 + 0.12 * (1.0 - ((j / 4.0) * 2 - 1) * ((j / 4.0) * 2 - 1)))
+        for j in range(5)
+    ], r=0.028, segs=8)
+    for sy in _slat_ys
+]
+_armor_cross = [box(2.14, 0.09, 0.12, at=(0.0, ay, 1.32)) for ay in [-0.95, -0.32, 0.32, 0.95]]
+grate_steel = add(_long_bars) | add(_slats) | add(_armor_cross) | mat("forged_anchor_iron", color=iron_dark, metallic=0.76, roughness=0.48)
+
+# --- EXTERNAL STEAM ESCAPE / WASTE STEAM VENT PIPES (+Y forward & side flanks) ---
+_steam_main_1 = cyl(0.11, 1.44, segs=18, z0=0.06, at=(-0.44, 2.34, 0.0))
+_steam_main_2 = cyl(0.11, 1.44, segs=18, z0=0.06, at=(0.44, 2.34, 0.0))
+_steam_side_l = cyl(0.085, 1.26, segs=16, z0=0.10, at=(-1.56, 0.45, 0.0))
+_steam_side_r = cyl(0.085, 1.26, segs=16, z0=0.10, at=(1.56, 0.45, 0.0))
+_pipe_bases = [
+    cyl(0.16, 0.09, segs=16, z0=0.0, at=(-0.44, 2.34, 0.0)),
+    cyl(0.16, 0.09, segs=16, z0=0.0, at=(0.44, 2.34, 0.0)),
+    cyl(0.13, 0.10, segs=16, z0=0.0, at=(-1.56, 0.45, 0.0)),
+    cyl(0.13, 0.10, segs=16, z0=0.0, at=(1.56, 0.45, 0.0))
+]
+_pipe_tops = [
+    cyl(0.14, 0.06, segs=18, z0=1.46, at=(-0.44, 2.34, 0.0)),
+    cyl(0.14, 0.06, segs=18, z0=1.46, at=(0.44, 2.34, 0.0)),
+    cyl(0.11, 0.055, segs=16, z0=1.32, at=(-1.56, 0.45, 0.0)),
+    cyl(0.11, 0.055, segs=16, z0=1.32, at=(1.56, 0.45, 0.0))
+]
+_pipe_brks = [
+    box(0.16, 0.24, 0.09, at=(-0.44, 2.18, rz)) for rz in [0.46, 1.08]
+] + [
+    box(0.16, 0.24, 0.09, at=(0.44, 2.18, rz)) for rz in [0.46, 1.08]
+] + [
+    box(0.24, 0.14, 0.08, at=(sx * 1.42, 0.45, rz)) for sx in [-1, 1] for rz in [0.48, 0.96]
+]
+steam_vents = (
+    _steam_main_1 | add(_steam_main_2) | add(_steam_side_l) | add(_steam_side_r)
+    | add(_pipe_bases) | add(_pipe_tops) | add(_pipe_brks)
+    | mat("armor_belt_grey", color=armor_grey, metallic=0.66, roughness=0.46)
+)
+
+assert grounded(funnel_skirt, z=0.0), "ship_funnel_cap_grille skirt must sit on z=0"

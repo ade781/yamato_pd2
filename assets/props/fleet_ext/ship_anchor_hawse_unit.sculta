@@ -1,0 +1,84 @@
+# Modular Armored Warship Bow Hawse Pipe Unit (~2.2m W x 1.35m D x 2.05m H)
+# Grounded at z=0.0, +Y forward (hawse lip and anchor fluke protrude toward +Y)
+
+armor_grey  = (0.23, 0.27, 0.30)
+hull_grey   = (0.29, 0.33, 0.36)
+dark_iron   = (0.12, 0.14, 0.16)
+boot_dark   = (0.15, 0.16, 0.18)
+oxide_red   = (0.48, 0.16, 0.13)
+brass_col   = (0.78, 0.60, 0.26)
+
+# Grounded steel base plate and lower hull backing plinth
+_base_plate = box(2.20, 1.12, 0.10, at=(0.0, -0.04, 0.05)) | bevel(top_rim, 0.015, segs=1)
+_base_bolts = [
+    cyl(0.026, 0.036, segs=6, z0=0.095, at=(bx, by, 0.0))
+    for bx in [-0.96, -0.48, 0.0, 0.48, 0.96]
+    for by in [-0.50, 0.42]
+]
+
+# Armored sloping bow bulkhead plate (slight rake back toward -Y with height)
+# extrude2d(pts, -1.04, 1.04) | rot(0, -90, 0) maps (u, v, w) -> (-w, v, u), so u=Z, v=Y, w=X
+_hull_slab = extrude2d([
+    (0.08, -0.56), (0.08, 0.30), (2.00, 0.04), (2.00, -0.56)
+], -1.04, 1.04) | rot(0, -90, 0)
+_hull_lower = box(2.08, 0.24, 0.52, at=(0.0, 0.24, 0.34))
+_side_gussets = [
+    box(0.08, 0.44, 1.82, at=(sx * 0.98, -0.22, 1.00))
+    for sx in [-1, 1]
+]
+_rear_ribs = [
+    box(0.07, 0.16, 1.84, at=(rx, -0.58, 1.02))
+    for rx in [-0.62, 0.0, 0.62]
+]
+_top_cap = box(2.14, 0.68, 0.08, at=(0.0, -0.26, 2.00)) | bevel(top_rim, 0.012, segs=1)
+
+# Heavy armored lower boot-topping band
+hull_plate = _base_plate | add(_base_bolts) | add(_hull_slab) | add(_hull_lower) | add(_side_gussets) | add(_rear_ribs) | add(_top_cap) | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.52)
+
+# Lower hull oxide trim plate strip at base front
+_trim_front = box(2.06, 0.05, 0.22, at=(0.0, 0.365, 0.20))
+_trim_side = [box(0.05, 0.80, 0.22, at=(sx * 1.045, -0.02, 0.20)) for sx in [-1, 1]]
+oxide_trim = _trim_front | add(_trim_side) | mat("hull_oxide_red", color=oxide_red, metallic=0.22, roughness=0.68)
+
+# Bolted cast-steel oval/round hawse collar plate on +Y face (raked ~10 deg)
+_collar_base = cyl(0.58, 0.14, segs=28, axis=y) | rot(-10, 0, 0) | move(0.0, 0.26, 1.12)
+_collar_flange = torus(0.46, 0.095, segs=28, rings=14) | rot(80, 0, 0) | move(0.0, 0.35, 1.10)
+_collar_bolts = [
+    cyl(0.028, 0.055, segs=6, axis=y) | move(0.50 * cos(i * pi / 6), 0.33, 1.12 + 0.50 * sin(i * pi / 6))
+    for i in range(12)
+]
+_chafe_lip = box(0.76, 0.22, 0.16, at=(0.0, 0.36, 0.72)) | rot(18, 0, 0) | move(0.0, 0.04, 0.0)
+hawse_collar = _collar_base | add(_collar_flange) | add(_collar_bolts) | add(_chafe_lip) | mat("kure_naval_grey", color=hull_grey, metallic=0.68, roughness=0.46)
+
+# Dark inner hawse pipe bore throat recess
+_bore_rim = torus(0.32, 0.065, segs=24, rings=10) | rot(80, 0, 0) | move(0.0, 0.33, 1.10)
+_bore_plug = cyl(0.31, 0.26, segs=24, axis=y) | rot(-10, 0, 0) | move(0.0, 0.22, 1.12)
+hawse_bore = _bore_rim | add(_bore_plug) | mat("boot_topping_dark", color=boot_dark, metallic=0.42, roughness=0.72)
+
+# Protruding stockless forged-iron anchor crown, shank stub, and twin angled flukes
+_shank = box(0.18, 0.42, 0.24) | rot(-20, 0, 0) | move(0.0, 0.38, 1.06)
+_crown = box(0.92, 0.26, 0.30) | bevel(sharp, 0.025, segs=1) | rot(-16, 0, 0) | move(0.0, 0.56, 0.90)
+_crown_boss = cyl(0.16, 0.22, segs=16, axis=y) | rot(-16, 0, 0) | move(0.0, 0.62, 0.88)
+_fluke_l = extrude2d([
+    (-0.14, 0.0), (0.14, 0.0), (0.20, 0.22), (0.04, 0.58), (-0.06, 0.58), (-0.18, 0.24)
+], -0.055, 0.055) | rot(-48, 0, 0) | move(-0.34, 0.58, 0.84)
+_fluke_r = extrude2d([
+    (-0.14, 0.0), (0.14, 0.0), (0.20, 0.22), (0.04, 0.58), (-0.06, 0.58), (-0.18, 0.24)
+], -0.055, 0.055) | rot(-48, 0, 0) | move(0.34, 0.58, 0.84)
+_fluke_rib_l = box(0.07, 0.14, 0.38) | rot(-48, 0, 0) | move(-0.34, 0.56, 0.89)
+_fluke_rib_r = box(0.07, 0.14, 0.38) | rot(-48, 0, 0) | move(0.34, 0.56, 0.89)
+_pivot_pin = cyl(0.065, 1.04, segs=14, axis=x) | move(0.0, 0.56, 0.90)
+anchor_iron = _shank | add(_crown) | add(_crown_boss) | add(_fluke_l) | add(_fluke_r) | add(_fluke_rib_l) | add(_fluke_rib_r) | add(_pivot_pin) | mat("forged_anchor_iron", color=dark_iron, metallic=0.80, roughness=0.44)
+
+# Brass inspection plate & upper shackle ring accents seated flush on sloped bulkhead face (y ≈ 0.075 at z=1.78)
+_plaque = box(0.32, 0.04, 0.12, at=(0.0, 0.085, 1.78))
+_rivets = [
+    cyl(0.012, 0.032, segs=6, axis=y, at=(rx, 0.105, rz))
+    for rx in [-0.13, 0.13]
+    for rz in [1.74, 1.82]
+]
+_ring_pad = cyl(0.06, 0.05, segs=12, axis=y, at=(0.0, 0.085, 1.62))
+_top_ring = torus(0.065, 0.016, segs=16, rings=8) | rot(90, 0, 0) | move(0.0, 0.135, 1.59)
+brass_detail = _plaque | add(_rivets) | add(_ring_pad) | add(_top_ring) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+assert grounded(hull_plate, z=0.0), "ship_anchor_hawse_unit must sit on z=0"

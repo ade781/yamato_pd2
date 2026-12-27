@@ -1,0 +1,76 @@
+# Raked Oval Naval Escort Ship Smokestack Funnel Casing
+# Dimensions: ~1.96m wide (X) x ~3.40m long (Y) x ~4.68m tall (Z)
+# Z-up, +Y forward, raked aft (-Y), grounded cleanly at z = 0.0
+# Animated nodes: none (static ship superstructure prop)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.52)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_soot(g)   = g | mat("boot_topping_dark",  color=(0.09, 0.10, 0.11), metallic=0.35, roughness=0.82)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# 1. Grounded armored oval base coaming skirt (z = 0.0 -> 0.42)
+_base_skirt = cyl(0.94, 0.22, segs=32, z0=0.0) | scale(1.0, 1.72, 1.0)
+_base_lip = cyl(0.98, 0.075, segs=32, z0=0.0) | scale(1.0, 1.74, 1.0)
+_base_collar = cyl(0.88, 0.28, segs=32, z0=0.18) | scale(1.0, 1.70, 1.0)
+
+# 2. Main raked oval funnel casing body (tilted aft toward -Y by ~9 deg)
+# Shift down slightly so lower edge stays solidly embedded inside base skirt
+_body_raw = cyl(0.82, 4.10, segs=32, z0=0.0) | scale(1.0, 1.66, 1.0)
+_body_trim = cyl(0.85, 0.10, segs=32, z0=1.25) | scale(1.0, 1.67, 1.0)
+_body_trim2 = cyl(0.85, 0.10, segs=32, z0=2.55) | scale(1.0, 1.67, 1.0)
+_body_stack = (_body_raw | add(_body_trim) | add(_body_trim2)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+
+# Ground cut box at z<0 ensures nothing protrudes below deck plane
+_cut_floor = box(4.0, 6.0, 1.0, at=(0.0, 0.0, -0.50))
+_funnel_body = _body_stack | cut(_cut_floor)
+
+# 3. Top black soot cap band with recessed hollow exhaust aperture
+_cap_outer = cyl(0.845, 0.72, segs=32, z0=3.85) | scale(1.0, 1.66, 1.0)
+_cap_rim = cyl(0.88, 0.14, segs=32, z0=4.44) | scale(1.0, 1.67, 1.0)
+_cap_bore = cyl(0.68, 0.90, segs=28, z0=3.86) | scale(1.0, 1.60, 1.0)
+_baffle_a = box(1.38, 0.06, 0.45, at=(0.0, -0.34, 4.18))
+_baffle_b = box(1.38, 0.06, 0.45, at=(0.0, 0.34, 4.18))
+_cap_shell = ((_cap_outer | add(_cap_rim)) | cut(_cap_bore) | add(_baffle_a) | add(_baffle_b)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+
+# 4. Vertical steam waste pipes & brackets on forward (+Y) and aft (-Y) spines
+_steam_main = cyl(0.072, 3.85, segs=14, z0=0.28, at=(0.0, 1.44, 0.0)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+_steam_tip = cone(0.072, 0.105, 0.24, segs=14, z0=4.12, at=(0.0, 1.44, 0.0)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+_steam_aux_l = cyl(0.044, 3.60, segs=12, z0=0.30, at=(-0.22, -1.42, 0.0)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+_steam_aux_r = cyl(0.044, 3.60, segs=12, z0=0.30, at=(0.22, -1.42, 0.0)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+
+# Clamping brackets tying steam pipes into the casing
+_fwd_brackets = [
+    box(0.22, 0.20, 0.08, at=(0.0, 1.38, bz)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+    for bz in [1.05, 2.05, 3.05, 3.78]
+]
+_aft_brackets = [
+    box(0.58, 0.18, 0.07, at=(0.0, -1.38, bz)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+    for bz in [1.10, 2.15, 3.20]
+]
+
+# Brass ship whistle mounted high on forward steam pipe flank
+_whistle_pipe = cyl(0.032, 0.56, segs=12, z0=3.18, at=(0.17, 1.42, 0.0)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+_whistle_bell = cyl(0.058, 0.22, segs=16, z0=3.68, at=(0.17, 1.42, 0.0)) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+
+# 5. Six welded guy-wire stay lugs / padeyes around upper waist
+_lug_angles = [35, 90, 145, -35, -90, -145]
+_stay_lugs = [
+    (box(0.20, 0.055, 0.16, at=(0.86, 0.0, 3.35))
+     | add(torus(0.052, 0.015, segs=14, rings=8) | rot(90, 0, 0) | move(0.96, 0.0, 3.35)))
+    | rot(0, 0, ang) | scale(1.0, 1.48, 1.0) | rot(9, 0, 0) | move(0.0, 0.04, 0.12)
+    for ang in _lug_angles
+]
+
+funnel_base = _base_skirt | add(_base_lip) | add(_base_collar) | m_armor()
+funnel_casing = _funnel_body | m_grey()
+funnel_soot_cap = _cap_shell | m_soot()
+funnel_pipes = (
+    _steam_main | add(_steam_tip) | add(_steam_aux_l) | add(_steam_aux_r)
+    | add(_fwd_brackets) | add(_aft_brackets) | add(_stay_lugs) | m_iron()
+)
+funnel_whistle = _whistle_pipe | add(_whistle_bell) | m_brass()
+
+assert grounded(funnel_base, z=0.0), "smokestack funnel base skirt must sit cleanly at z=0.0"

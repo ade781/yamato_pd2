@@ -1,0 +1,115 @@
+# Warship Exterior Steel Degaussing Cable Armor Conduit Box & Twin Flange Junction Panels
+# Mounted on bolted base plinth, grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.58, roughness=0.56)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.52)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.22, 0.24, 0.27), metallic=0.72, roughness=0.50)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.45)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_rubber(g) = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.13), metallic=0.05, roughness=0.82)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.52, 0.15, 0.12), metallic=0.18, roughness=0.52)
+
+# 1. Bolted heavy steel base plinth (2.16m W x 0.86m D x 0.16m H, grounded z=0.0)
+_plinth_base = box(2.16, 0.86, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.02, segs=1)
+_plinth_cap  = box(1.94, 0.68, 0.06, at=(0.0, 0.0, 0.17)) | bevel(top_rim, 0.012, segs=1)
+# Twin mounting stanchions raising the junction cabinet above deck wash
+_post_l = box(0.18, 0.42, 0.42, at=(-0.62, 0.0, 0.40))
+_post_r = box(0.18, 0.42, 0.42, at=( 0.62, 0.0, 0.40))
+_gussets = [
+    box(0.08, 0.08, 0.26) | rot(0, gx * 35, 0) | move(gx * 0.72, gy, 0.28)
+    for gx in [-1, 1] for gy in [-0.15, 0.15]
+]
+base_plinth = _plinth_base | add(_plinth_cap) | add(_post_l) | add(_post_r) | add(_gussets) | m_steel()
+
+# 2. Main armored degaussing junction cabinet (z=0.58 -> 1.38)
+_cab_main = box(1.36, 0.56, 0.78, at=(0.0, 0.0, 0.97)) | bevel(sharp, 0.025, segs=1)
+_cab_hood = box(1.48, 0.68, 0.07, at=(0.0, 0.04, 1.38)) | bevel(top_rim, 0.02, segs=1)
+_cab_door = box(1.16, 0.06, 0.62, at=(0.0, 0.285, 0.97)) | bevel(sharp, 0.015, segs=1)
+_door_rib_l = box(0.06, 0.03, 0.54, at=(-0.36, 0.315, 0.97))
+_door_rib_r = box(0.06, 0.03, 0.54, at=( 0.36, 0.315, 0.97))
+
+# Twin side armor conduit boxes / cable entry housings
+_box_l = box(0.32, 0.42, 0.48, at=(-0.82, 0.0, 0.94)) | bevel(sharp, 0.015, segs=1)
+_box_r = box(0.32, 0.42, 0.48, at=( 0.82, 0.0, 0.94)) | bevel(sharp, 0.015, segs=1)
+
+# Armored vertical cable conduit channels dropping to plinth
+_conduit_l = box(0.16, 0.18, 0.56, at=(-0.84, 0.0, 0.46))
+_conduit_r = box(0.16, 0.18, 0.56, at=( 0.84, 0.0, 0.46))
+
+# Twin upper armored cable conduit arches exiting back/top
+_top_duct_l = cyl(0.075, 0.20, segs=18, axis=z, at=(-0.34, -0.06, 1.46))
+_top_duct_r = cyl(0.075, 0.20, segs=18, axis=z, at=( 0.34, -0.06, 1.46))
+
+cabinet_grey = (
+    _cab_main | add(_cab_hood) | add(_cab_door)
+    | add(_door_rib_l) | add(_door_rib_r)
+    | add(_box_l) | add(_box_r)
+    | add(_conduit_l) | add(_conduit_r)
+    | add(_top_duct_l) | add(_top_duct_r)
+    | m_grey()
+)
+
+# 3. Twin bolted flange junction panels (front & side heavy bolted plates)
+def make_flange_panel(sx) = (
+    cyl(0.18, 0.07, segs=20, axis=x, at=(sx * 1.00, 0.0, 0.94))
+    | add(cyl(0.11, 0.09, segs=18, axis=x, at=(sx * 1.06, 0.0, 0.94)))
+    | add(box(0.04, 0.40, 0.46, at=(sx * 0.98, 0.0, 0.94)))
+)
+flange_panels = make_flange_panel(-1.0) | add(make_flange_panel(1.0)) | m_armor()
+
+# 4. Dark watertight gasket rim & armored cable stubs
+_gasket = box(1.22, 0.04, 0.68, at=(0.0, 0.265, 0.97))
+_cable_stub_l = cyl(0.055, 0.22, segs=16, axis=x, at=(-1.16, 0.0, 0.94))
+_cable_stub_r = cyl(0.055, 0.22, segs=16, axis=x, at=( 1.16, 0.0, 0.94))
+_cable_top_l  = cyl(0.05, 0.16, segs=14, axis=z, at=(-0.34, -0.06, 1.56))
+_cable_top_r  = cyl(0.05, 0.16, segs=14, axis=z, at=( 0.34, -0.06, 1.56))
+rubber_trim = (
+    _gasket | add(_cable_stub_l) | add(_cable_stub_r)
+    | add(_cable_top_l) | add(_cable_top_r)
+    | m_rubber()
+)
+
+# 5. Heavy iron door hinges, clamp dogs & conduit brackets
+_hinges = [
+    cyl(0.026, 0.12, segs=10, axis=z, at=(-0.59, 0.295, hz))
+    for hz in [0.76, 1.18]
+]
+_clamps = [
+    box(0.06, 0.05, 0.09, at=(cx, 0.315, cz))
+    for cx in [-0.56, 0.56] for cz in [0.78, 0.97, 1.16]
+] + [
+    box(0.08, 0.05, 0.06, at=(cx, 0.315, cz))
+    for cx in [-0.26, 0.26] for cz in [0.66, 1.28]
+]
+_ground_bar = box(1.24, 0.06, 0.06, at=(0.0, 0.18, 0.26))
+_plinth_bolts = [
+    cyl(0.026, 0.045, segs=6, axis=z, at=(bx, by, 0.155))
+    for bx in [-0.94, -0.52, 0.52, 0.94] for by in [-0.33, 0.33]
+]
+iron_fittings = add(_hinges) | add(_clamps) | add(_ground_bar) | add(_plinth_bolts) | m_iron()
+
+# 6. Brass cable glands, wing-nuts, grounding lugs & warning plaque
+_glands = (
+    cyl(0.072, 0.06, segs=6, axis=x, at=(-1.10, 0.0, 0.94))
+    | add(cyl(0.072, 0.06, segs=6, axis=x, at=( 1.10, 0.0, 0.94)))
+    | add(cyl(0.066, 0.05, segs=6, axis=z, at=(-0.34, -0.06, 1.54)))
+    | add(cyl(0.066, 0.05, segs=6, axis=z, at=( 0.34, -0.06, 1.54)))
+)
+_plaque = box(0.42, 0.024, 0.14, at=(0.0, 0.322, 1.06))
+_lugs = [
+    cyl(0.022, 0.06, segs=10, axis=y, at=(lx, 0.20, 0.26))
+    for lx in [-0.26, 0.0, 0.26]
+]
+_flange_bolts = [
+    cyl(0.018, 0.05, segs=6, axis=x, at=(sx * 1.035, dy, 0.94 + dz))
+    for sx in [-1, 1]
+    for dy, dz in [(0.14, 0.0), (-0.14, 0.0), (0.0, 0.14), (0.0, -0.14)]
+]
+brass_parts = _glands | add(_plaque) | add(_lugs) | add(_flange_bolts) | m_brass()
+
+# 7. Small painted red high-voltage warning stripe on front door
+warning_stripe = box(0.32, 0.026, 0.045, at=(0.0, 0.323, 0.88)) | m_red()
+
+assert grounded(base_plinth, z=0.0)

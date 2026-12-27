@@ -1,0 +1,77 @@
+# Tapered Steel Warship Bow Jackstaff Mast with Brass Truck Ball & Pennant
+# Animation nodes: flag_cloth
+# Grounded cleanly at z=0.0, facing +Y
+
+units("m")
+
+def m_grey(g)  = g | mat("kure_naval_grey",    color=(0.34, 0.37, 0.40), metallic=0.58, roughness=0.54)
+def m_brass(g) = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.28)
+def m_iron(g)  = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.80, roughness=0.48)
+def m_flag(g)  = g | mat("hull_oxide_red",     color=(0.72, 0.16, 0.14), metallic=0.02, roughness=0.86)
+def m_rope(g)  = g | mat("blast_bag_canvas",   color=(0.68, 0.64, 0.54), metallic=0.0,  roughness=0.90)
+
+# 1. Bolted deck socket baseplate & tapered steel jackstaff mast
+_base_plate = box(0.58, 0.58, 0.06, at=(0.0, 0.0, 0.03)) | bevel(top_rim, 0.012, segs=1)
+_socket = cyl(0.16, 0.42, segs=18, axis=z, at=(0.0, 0.0, 0.26))
+_collar = cyl(0.185, 0.08, segs=18, axis=z, at=(0.0, 0.0, 0.48))
+_gussets = [
+    box(0.04, 0.22, 0.30) | rot(0, 0, ang) | move(0.0, 0.0, 0.20)
+    for ang in [0, 90, 180, 270]
+]
+# Tapered mast sections rising to z=5.00
+_mast_1 = cyl(0.088, 1.60, segs=16, axis=z, at=(0.0, 0.0, 1.28))
+_mast_2 = cyl(0.068, 1.60, segs=16, axis=z, at=(0.0, 0.0, 2.86))
+_mast_3 = cyl(0.050, 1.44, segs=16, axis=z, at=(0.0, 0.0, 4.34))
+_ring_1 = cyl(0.095, 0.06, segs=16, axis=z, at=(0.0, 0.0, 2.08))
+_ring_2 = cyl(0.076, 0.06, segs=16, axis=z, at=(0.0, 0.0, 3.64))
+_lamp_arm = box(0.045, 0.22, 0.045, at=(0.0, 0.14, 4.62))
+
+jackstaff_mast = (
+    _base_plate | add(_socket) | add(_collar) | add(_gussets)
+    | add(_mast_1) | add(_mast_2) | add(_mast_3)
+    | add(_ring_1) | add(_ring_2) | add(_lamp_arm)
+    | m_grey()
+)
+
+# 2. Brass truck ball finial, cleats & bow jackstaff lamp housing
+_truck_neck = cyl(0.058, 0.10, segs=16, axis=z, at=(0.0, 0.0, 5.06))
+_truck_disc = cyl(0.095, 0.05, segs=18, axis=z, at=(0.0, 0.0, 5.13))
+_truck_ball = sphere(0.11, segs=20, rings=14, at=(0.0, 0.0, 5.25))
+_cleat_stem = box(0.035, 0.09, 0.04, at=(0.0, -0.10, 1.35))
+_cleat_horn = box(0.030, 0.038, 0.24, at=(0.0, -0.145, 1.35))
+_lamp_body  = cyl(0.058, 0.14, segs=14, axis=z, at=(0.0, 0.23, 4.70))
+_lamp_cap   = cyl(0.072, 0.03, segs=14, axis=z, at=(0.0, 0.23, 4.78))
+
+jackstaff_brass = (
+    _truck_neck | add(_truck_disc) | add(_truck_ball)
+    | add(_cleat_stem) | add(_cleat_horn)
+    | add(_lamp_body) | add(_lamp_cap)
+    | m_brass()
+)
+
+# Base anchor bolts & halyard pulley block
+_bolts = [
+    cyl(0.022, 0.05, segs=6, axis=z, at=(sx * 0.21, sy * 0.21, 0.08))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_sheave = cyl(0.045, 0.04, segs=12, axis=x, at=(0.0, -0.075, 4.98))
+jackstaff_iron = add(_bolts) | add(_sheave) | m_iron()
+
+# Halyard rope running from cleat up to truck sheave
+_halyard = cyl(0.010, 3.65, segs=8, axis=z, at=(0.0, -0.085, 3.16))
+halyard_line = _halyard | m_rope()
+
+# 3. Separate smooth tapered pennant flag streaming aft (-Y) (animation node: flag_cloth)
+_pennant_body = (
+    extrude2d([
+        (0.0, -0.22), (0.0, 0.22), (-1.68, 0.03), (-1.68, -0.03)
+    ], -0.010, 0.010)
+    | rot(90, 0, 0)
+    | rot(0, 0, 90)
+    | move(0.0, -0.08, 4.62)
+)
+_hoist_band = box(0.028, 0.045, 0.46, at=(0.0, -0.068, 4.62))
+
+flag_cloth = _pennant_body | add(_hoist_band) | m_flag()
+
+assert grounded(jackstaff_mast, z=0.0), "jackstaff_mast must sit cleanly on z=0.0"

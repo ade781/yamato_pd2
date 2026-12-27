@@ -1,0 +1,100 @@
+# Naval Masthead Yardarm Signal Set (~3.05m tall, 3.24m yardarm span)
+# Grounded at z=0.0, +Y forward, twin cross-spreaders, 4 halyard pulley sheaves, nav lamp cups
+
+hull_grey   = (0.31, 0.34, 0.37)
+armor_grey  = (0.24, 0.27, 0.30)
+iron_dark   = (0.14, 0.16, 0.19)
+brass_col   = (0.80, 0.63, 0.25)
+port_red    = (0.86, 0.16, 0.14)
+stbd_green  = (0.14, 0.78, 0.32)
+mast_amber  = (0.98, 0.86, 0.48)
+
+# 1. Bolted circular masthead deck flange & gussets (grounded at z=0.0)
+_base_disk = cyl(0.36, 0.075, segs=24, z0=0.0) | bevel(top_rim, 0.012, segs=2)
+_base_collar = cyl(0.20, 0.13, segs=24, z0=0.065) | bevel(top_rim, 0.010, segs=1)
+_base_bolts = [
+    cyl(0.020, 0.030, segs=6, z0=0.068, at=(0.295 * cos(i * pi / 4), 0.295 * sin(i * pi / 4), 0.0))
+    for i in range(8)
+]
+_gussets = [
+    box(0.15, 0.026, 0.28, at=(0.155, 0.0, 0.20)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_collar) | add(_base_bolts) | add(_gussets) | mat("kure_naval_grey", color=hull_grey, metallic=0.62, roughness=0.52)
+
+# 2. Short tapered steel mast stand post with collars & climbing rungs (z=0.12 -> 2.86m)
+_post = revolve([
+    (0.0, 0.12), (0.125, 0.12), (0.105, 0.95),
+    (0.118, 0.97), (0.118, 1.04), (0.095, 1.06),
+    (0.082, 1.98), (0.096, 2.00), (0.096, 2.08),
+    (0.072, 2.10), (0.056, 2.82), (0.080, 2.84), (0.080, 2.89),
+    (0.0, 2.89)
+], segs=24)
+_rungs = [
+    tube([(-0.095, -0.06, rz), (-0.095, -0.18, rz), (0.095, -0.18, rz), (0.095, -0.06, rz)], r=0.011, segs=8)
+    for rz in [0.55, 0.90, 1.25, 1.60]
+]
+# Junction box on rear lower post
+_jbox = box(0.16, 0.11, 0.22, at=(0.0, -0.135, 0.42)) | bevel(sharp, 0.008, segs=1)
+mast_post = _post | add(_rungs) | add(_jbox) | mat("armor_belt_grey", color=armor_grey, metallic=0.64, roughness=0.48)
+
+# 3. Main yardarm signal bar (span 3.24m along X at z=2.14m) + twin cross-spreaders
+_main_collar = box(0.24, 0.20, 0.18, at=(0.0, 0.0, 2.14)) | bevel(sharp, 0.012, segs=1)
+_yard_main = revolve([
+    (0.0, -1.62), (0.026, -1.62), (0.048, -0.35), (0.056, 0.0),
+    (0.048, 0.35), (0.026, 1.62), (0.0, 1.62)
+], segs=18) | rot(0, 90, 0) | move(0.0, 0.0, 2.14)
+# Upper cross-spreader (shorter, at z=2.56m)
+_spreader_hi_collar = cyl(0.088, 0.10, segs=18, z0=2.51)
+_spreader_hi = revolve([
+    (0.0, -0.96), (0.020, -0.96), (0.036, 0.0), (0.020, 0.96), (0.0, 0.96)
+], segs=16) | rot(0, 90, 0) | move(0.0, 0.0, 2.56)
+# Lower fore-aft cross-spreader (perpendicular along Y at z=1.82m)
+_spreader_lo_collar = cyl(0.095, 0.10, segs=18, z0=1.77)
+_spreader_lo = revolve([
+    (0.0, -0.68), (0.020, -0.68), (0.034, 0.0), (0.020, 0.68), (0.0, 0.68)
+], segs=16) | rot(90, 0, 0) | move(0.0, 0.0, 1.82)
+# Diagonal brace stays supporting main yardarm & upper spreader
+_stays = [
+    tube([(0.0, 0.0, 1.50), (-0.82, 0.0, 2.14)], r=0.017, segs=10),
+    tube([(0.0, 0.0, 1.50), (0.82, 0.0, 2.14)], r=0.017, segs=10),
+    tube([(-0.46, 0.0, 2.14), (-0.46, 0.0, 2.56)], r=0.012, segs=8),
+    tube([(0.46, 0.0, 2.14), (0.46, 0.0, 2.56)], r=0.012, segs=8),
+    tube([(0.0, -0.45, 1.82), (0.0, 0.0, 2.14)], r=0.013, segs=8),
+    tube([(0.0, 0.45, 1.82), (0.0, 0.0, 2.14)], r=0.013, segs=8),
+]
+yardarm_frame = _main_collar | add(_yard_main) | add(_spreader_hi_collar) | add(_spreader_hi) | add(_spreader_lo_collar) | add(_spreader_lo) | add(_stays) | mat("forged_anchor_iron", color=iron_dark, metallic=0.72, roughness=0.44)
+
+# 4. 4 halyard pulley sheaves under main yardarm
+_sheave_parts = [
+    (
+        box(0.068, 0.044, 0.115, at=(sx, 0.0, 2.065)) | bevel(sharp, 0.006, segs=1)
+        | add(cyl(0.036, 0.028, segs=16, axis=y, at=(sx, 0.0, 2.035)))
+        | add(cyl(0.024, 0.056, segs=12, axis=x, at=(sx, 0.0, 2.135)))
+        | add(torus(0.022, 0.006, segs=12, rings=8) | rot(90, 0, 0) | move(sx, 0.0, 1.985))
+    )
+    for sx in [-1.38, -0.78, 0.78, 1.38]
+]
+pulley_sheaves = add(_sheave_parts) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.26)
+
+# 5. Navigation lamp cups on short stand posts (port -X, stbd +X, masthead top)
+_cup_p = cyl(0.058, 0.105, segs=16, z0=2.17, at=(-1.56, 0.0, 0.0)) | add(cyl(0.072, 0.022, segs=16, z0=2.265, at=(-1.56, 0.0, 0.0)))
+_cup_s = cyl(0.058, 0.105, segs=16, z0=2.17, at=(1.56, 0.0, 0.0)) | add(cyl(0.072, 0.022, segs=16, z0=2.265, at=(1.56, 0.0, 0.0)))
+_cup_top = cyl(0.062, 0.09, segs=18, z0=2.88) | add(cyl(0.080, 0.024, segs=18, z0=2.995))
+_cap_p = cone(0.068, 0.015, 0.055, segs=16, z0=2.285, at=(-1.56, 0.0, 0.0))
+_cap_s = cone(0.068, 0.015, 0.055, segs=16, z0=2.285, at=(1.56, 0.0, 0.0))
+_cap_top = cone(0.076, 0.016, 0.065, segs=18, z0=3.015)
+_spreader_caps = [
+    sphere(0.032, segs=12, rings=8) | move(-0.96, 0.0, 2.56),
+    sphere(0.032, segs=12, rings=8) | move(0.96, 0.0, 2.56),
+    sphere(0.028, segs=12, rings=8) | move(0.0, -0.68, 1.82),
+    sphere(0.028, segs=12, rings=8) | move(0.0, 0.68, 1.82),
+]
+lamp_cups = _cup_p | add(_cup_s) | add(_cup_top) | add(_cap_p) | add(_cap_s) | add(_cap_top) | add(_spreader_caps) | mat("lamp_housing_iron", color=iron_dark, metallic=0.70, roughness=0.40)
+
+# Glowing navigation lamp lenses
+nav_lamp_port = cyl(0.044, 0.062, segs=16, z0=2.205, at=(-1.56, 0.0, 0.0)) | mat("lamp_port_red", color=port_red, metallic=0.10, roughness=0.15, emissive=port_red)
+nav_lamp_stbd = cyl(0.044, 0.062, segs=16, z0=2.205, at=(1.56, 0.0, 0.0)) | mat("lamp_stbd_green", color=stbd_green, metallic=0.10, roughness=0.15, emissive=stbd_green)
+nav_lamp_top  = cyl(0.048, 0.068, segs=18, z0=2.93) | mat("lamp_mast_amber", color=mast_amber, metallic=0.10, roughness=0.15, emissive=mast_amber)
+
+assert grounded(base_flange, z=0.0), "yardarm signal set base must sit on z=0.0"

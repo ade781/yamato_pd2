@@ -1,0 +1,90 @@
+# Towed Aerial Gunnery Canvas Target Sleeve & Bridle Tow Frame on Cradle Stand
+# Grounded at z=0.0, forward tow nose (+Y), trailing open tail (-Y)
+
+iron_col    = (0.14, 0.16, 0.19)
+steel_grey  = (0.27, 0.31, 0.34)
+canvas_col  = (0.83, 0.78, 0.66)
+stripe_red  = (0.62, 0.16, 0.12)
+brass_col   = (0.76, 0.58, 0.25)
+
+# --- LOW HORIZONTAL STEEL CRADLE STAND (grounded at z=0.0) ---
+_rail_l = box(0.095, 4.10, 0.085, at=(-0.56, 0.0, 0.0425)) | bevel(sharp, 0.006, segs=1)
+_rail_r = box(0.095, 4.10, 0.085, at=(0.56, 0.0, 0.0425)) | bevel(sharp, 0.006, segs=1)
+_cross = [
+    box(1.28, 0.11, 0.075, at=(0.0, cy, 0.0375)) | bevel(sharp, 0.005, segs=1)
+    for cy in [-1.65, -0.55, 0.55, 1.65]
+]
+_foot_pads = [
+    box(0.18, 0.20, 0.024, at=(sx * 0.56, sy, 0.012))
+    for sx in [-1, 1] for sy in [-1.92, 0.0, 1.92]
+]
+
+# 3 vertical twin-leg cradle saddle frames matched to sleeve cone taper (center z=0.80)
+_saddle_specs = [(-1.45, 0.292), (0.0, 0.373), (1.35, 0.448)]
+_saddle_cross = [box(1.12, 0.075, 0.075, at=(0.0, sy, 0.115)) for (sy, sr) in _saddle_specs]
+_saddle_up_l = [tube([(-0.52, sy, 0.12), (-sr - 0.02, sy, 0.72)], r=0.032, segs=10) for (sy, sr) in _saddle_specs]
+_saddle_up_r = [tube([(0.52, sy, 0.12), (sr + 0.02, sy, 0.72)], r=0.032, segs=10) for (sy, sr) in _saddle_specs]
+_saddle_arcs = [
+    tube([
+        (-(sr + 0.018) * cos(0.05 + j * (pi - 0.10) / 14.0), sy, 0.80 - (sr + 0.018) * sin(0.05 + j * (pi - 0.10) / 14.0))
+        for j in range(15)
+    ], r=0.026, segs=8)
+    for (sy, sr) in _saddle_specs
+]
+_saddle_mid = [cyl(0.032, 0.80 - sr - 0.115, segs=12, z0=0.115, at=(0.0, sy, 0.0)) for (sy, sr) in _saddle_specs]
+
+# Forward bridle nose cradle prop at y=1.98 supporting the tow frame apex
+_nose_post = box(0.07, 0.07, 0.68, at=(0.0, 1.98, 0.39))
+_nose_brace = tube([(0.0, 1.65, 0.08), (0.0, 1.98, 0.56)], r=0.024, segs=8)
+_nose_cross = box(1.16, 0.08, 0.07, at=(0.0, 1.98, 0.035))
+_nose_fork = tube([(-0.08, 1.98, 0.75), (0.0, 1.98, 0.70), (0.08, 1.98, 0.75)], r=0.018, segs=8)
+
+cradle_stand = (
+    _rail_l | add(_rail_r) | add(_cross) | add(_foot_pads)
+    | add(_saddle_cross) | add(_saddle_up_l) | add(_saddle_up_r)
+    | add(_saddle_arcs) | add(_saddle_mid)
+    | add(_nose_post) | add(_nose_brace) | add(_nose_cross) | add(_nose_fork)
+    | mat("armor_belt_grey", color=steel_grey, metallic=0.62, roughness=0.52)
+)
+
+# --- HOLLOW TAPERED CANVAS TARGET SLEEVE (revolve rotated so +Z -> +Y) ---
+_sleeve_prof = [
+    (0.24, -1.95), (0.26, -1.95),
+    (0.32, -1.00), (0.39, 0.00), (0.45, 1.00), (0.47, 1.65),
+    (0.44, 1.65), (0.42, 1.00), (0.36, 0.00), (0.29, -1.00),
+    (0.24, -1.95)
+]
+_sleeve_shell = revolve(_sleeve_prof, segs=32) | smooth(40) | rot(-90, 0, 0) | move(0.0, 0.0, 0.80)
+_seam_rings = [
+    torus(0.26 + 0.21 * ((ry + 1.95) / 3.60), 0.012, segs=32, rings=8) | rot(90, 0, 0) | move(0.0, ry, 0.80)
+    for ry in [-1.88, -1.10, -0.30, 0.50, 1.25, 1.60]
+]
+sleeve_canvas = _sleeve_shell | add(_seam_rings) | mat("blast_bag_canvas", color=canvas_col, metallic=0.0, roughness=0.88)
+
+# --- HIGH-VIS RED SIGHTING STRIPE BANDS ON SLEEVE ---
+_band_prof1 = [(0.340, -0.58), (0.362, -0.22), (0.376, -0.22), (0.354, -0.58), (0.340, -0.58)]
+_band_prof2 = [(0.414, 0.62), (0.435, 0.96), (0.449, 0.96), (0.428, 0.62), (0.414, 0.62)]
+_band_1 = revolve(_band_prof1, segs=32) | rot(-90, 0, 0) | move(0.0, 0.0, 0.80)
+_band_2 = revolve(_band_prof2, segs=32) | rot(-90, 0, 0) | move(0.0, 0.0, 0.80)
+_tail_rim = torus(0.252, 0.016, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, -1.94, 0.80)
+sleeve_stripes = _band_1 | add(_band_2) | add(_tail_rim) | mat("hull_oxide_red", color=stripe_red, metallic=0.0, roughness=0.76)
+
+# --- HEAVY STEEL MOUTH HOOP & 4-STRUT BRIDLE TOW FRAME (+Y) ---
+_mouth_hoop = torus(0.455, 0.024, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, 1.65, 0.80)
+_mouth_lugs = [
+    box(0.055, 0.075, 0.055, at=(0.455 * cos(a), 1.67, 0.80 + 0.455 * sin(a)))
+    for a in [pi/4, 3*pi/4, 5*pi/4, 7*pi/4]
+]
+_bridle_rods = [
+    tube([(0.455 * cos(a), 1.68, 0.80 + 0.455 * sin(a)), (0.0, 2.30, 0.80)], r=0.012, segs=8)
+    for a in [pi/4, 3*pi/4, 5*pi/4, 7*pi/4]
+]
+_lead_ballast = cyl(0.042, 0.42, segs=16, axis=x, at=(0.0, 1.65, 0.36))
+tow_frame = _mouth_hoop | add(_mouth_lugs) | add(_bridle_rods) | add(_lead_ballast) | mat("forged_anchor_iron", color=iron_col, metallic=0.76, roughness=0.46)
+
+# --- BRASS SWIVEL CLEVIS & TOW SHACKLE AT BRIDLE APEX ---
+_swivel = cyl(0.036, 0.14, segs=16, axis=y, at=(0.0, 2.32, 0.80))
+_shackle = torus(0.060, 0.016, segs=18, rings=8) | move(0.0, 2.43, 0.80)
+tow_brass = _swivel | add(_shackle) | mat("naval_brass", color=brass_col, metallic=0.86, roughness=0.30)
+
+assert grounded(cradle_stand, z=0.0), "target_sleeve_towed cradle must sit on z=0"

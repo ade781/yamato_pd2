@@ -398,3 +398,53 @@
 | Fase 9 | `assets/props/coastal_ext/shore_oil_separator_tank.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tangki pemisah oli-air dermaga + catwalk, grounding `z=0.0` |
 | Fase 9 | `assets/props/coastal_ext/dock_rain_drain_grate.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Jeruji drainase air hujan beton dermaga, grounding `z=0.0` |
 | Fase 9 | `assets/props/coastal_ext/quay_step_landing_module.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Modul tangga batu turun ke air dermaga, grounding `z=0.0` |
+| Fase 10 | `assets/ships/enemy_cruiser_pt/pt_boat.sculta` | `WT=ok NM=0 B=0` | 101 | *(groups: `hull`, `bridge`, `torpedoes`, `gun_tub_f/r`, `mast`, `transom`)* | **UPGRADED** — PT boat + spray rails, glazing, 4 torpedo, AA, DC racks |
+| Fase 10 | `assets/ships/enemy_destroyer/landing_craft.sculta` | `WT=ok NM=0 B=0` | 7 | `bow_ramp` | **UPGRADED** — LCVP + engsel ramp, rusuk dek, perisai penembak, bollards |
+| Fase 10 | `assets/ships/enemy_destroyer/supply_tanker.sculta` | `WT=ok NM=0 B=0` | 16 | *(statis)* | **UPGRADED** — tanker suplai + catwalk pipa, derrick, sekoci, porthole |
+| Fase 10 | `assets/props/fleet_ext/torpedo_type93_long_lance.sculta` | `WT=ok NM=0 B=0` | 13 | `propeller` | Torpedo IJN Type 93 61 cm di chock kayu, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/torpedo_mk15_allied.sculta` | `WT=ok NM=0 B=0` | 13 | `propeller` | Torpedo Sekutu Mk 15 21 inci di chock kayu, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/torpedo_rack_deck_triple.sculta` | `WT=ok NM=0 B=0` | 7 | `turret_yaw` | Peluncur torpedo dek triple 61 cm berputar, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/depth_charge_barrel_mk6.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Sepasang drum depth charge Mk 6 di skid kayu, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/depth_charge_rack_stern.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Rak buritan 4 depth charge + tuas pelepas, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/naval_mine_horned_type93.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Ranjau laut tanduk Type 93 di cradle jangkar, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/paravane_towed_body.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Paravane tarik penyapu ranjau di stand kayu, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/fleet_buoy_target_raft.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Rakit sasaran tembak armada papan kotak-kotak, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/target_sleeve_towed.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Kantong sasaran tembak udara tarik di cradle, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_catapult_rail_base.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Rel ketapel pesawat kisi baja di turntable, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_funnel_cap_grille.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Tutup cerobong asap kapal berjeruji anti-bom, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_bridge_wing_alcove.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Sponson anjungan sayap + lampu navigasi, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_anchor_hawse_unit.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Unit hawse pipe lapis baja + ujung jangkar, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_propeller_4blade_lg.sculta` | `WT=ok NM=0 B=0` | 4 | `propeller` | Baling-baling perunggu kapal besar di plinth, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_propeller_3blade_sm.sculta` | `WT=ok NM=0 B=0` | 3 | `propeller` | Baling-baling perunggu 3-bilah di cradle kayu, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_rudder_spade_large.sculta` | `WT=ok NM=0 B=0` | 2 | `rudder` | Daun kemudi spade baja kapal perang di stand, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_mast_tripod_small.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Tiang tripod baja 3-kaki kapal perusak, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_yardarm_signal_set.sculta` | `WT=ok NM=0 B=0` | 8 | *(statis)* | Set yardarm sinyal puncak tiang + 4 puli, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_radar_dome_cover.sculta` | `WT=ok NM=0 B=0` | 7 | `hatch_lid` | Kubah pelindung radome dielektrik di pedestal, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_lifeboat_davit_pair.sculta` | `WT=ok NM=0 B=0` | 5 | `crane_boom_l`, `crane_boom_r` | Sepasang davit sekoci kapal perang melengkung, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_skylight_armored.sculta` | `WT=ok NM=0 B=0` | 7 | `hatch_lid_l`, `hatch_lid_r` | Skylight dek lapis baja + flap badai, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_turret_barbette_ring.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Cincin barbette turret bergigi 36-tooth, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_turret_127mm_shield.sculta` | `WT=ok NM=0 B=0` | 2 | `turret_yaw` | Rumah perisai turret AA 127 mm Type 89, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_director_tub_small.sculta` | `WT=ok NM=0 B=0` | 1 | *(statis)* | Tub platform director AA bundar + tangga, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_companionway_hood.sculta` | `WT=ok NM=0 B=0` | 3 | `door_hinge_l`, `door_hinge_r` | Tudung pintu tangga companionway lapis baja, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_watertight_bulkhead.sculta` | `WT=ok NM=0 B=0` | 2 | `door_hinge` | Sekat kedap air baja 4 m + pintu dogged, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_vent_trunk_intake.sculta` | `WT=ok NM=0 B=0` | 1 | *(statis)* | Trunk ventilasi intake superstruktur 3.7 m, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_fuel_hose_reel_atsea.sculta` | `WT=ok NM=0 B=0` | 5 | `winch_drum` | Gulungan selang pengisian BBM di laut, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_cargo_kingpost_pair.sculta` | `WT=ok NM=0 B=0` | 5 | `crane_boom_l`, `crane_boom_r` | Sepasang kingpost kargo kapal bantu, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_bow_chrysanthemum_crest.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Lencana krisan emas 16-kelopak haluan IJN, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_jackstaff_ensign_unit.sculta` | `WT=ok NM=0 B=0` | 5 | `flag_cloth` | Tiang jackstaff haluan kapal + panji, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_stern_ensign_unit.sculta` | `WT=ok NM=0 B=0` | 4 | `flag_cloth` | Tiang bendera buritan miring + ensign IJN, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_deck_bollards_pair.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Sepasang bollard dek ganda kapal perang, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_depth_charge_davit.sculta` | `WT=ok NM=0 B=0` | 3 | `crane_boom`, `crane_hook` | Davit pemuat depth charge buritan, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_smoke_funnel_pipe.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Cerobong asap kapal pengawal miring, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_searchlight_platform.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Sponson platform lampu sorot setengah lingkaran, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_accommodation_platform.sculta` | `WT=ok NM=0 B=0` | 4 | `ramp_hinge` | Platform lipat tangga akomodasi lambung, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_bilge_keel_module.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Modul lunas bilga kapal 6 m merah oksida, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_stern_skeg_cast.sculta` | `WT=ok NM=0 B=0` | 5 | *(statis)* | Casting skeg lunas buritan + bos poros, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_hawse_buckler_plate.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Penutup badai hawse pipe oval + flap, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_bow_fairlead_casting.sculta` | `WT=ok NM=0 B=0` | 4 | *(statis)* | Casting bullnose fairlead haluan baja, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_deck_coaming_hatch.sculta` | `WT=ok NM=0 B=0` | 6 | `hatch_lid` | Palka kargo/akses dek berbingkai paku, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_torpedo_warhead_rack.sculta` | `WT=ok NM=0 B=0` | 6 | *(statis)* | Rak 2 hulu ledak cadangan torpedo, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_minesweep_kites_pair.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Sepasang otter kite penyapu ranjau baja, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_degaussing_coil_box.sculta` | `WT=ok NM=0 B=0` | 7 | *(statis)* | Kotak konduit kabel degaussing lambung, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_bridge_signal_bridge.sculta` | `WT=ok NM=0 B=0` | 9 | `yaw_pivot` | Galeri anjungan sinyal terbuka + pelorus, grounding `z=0.0` |
+| Fase 10 | `assets/props/fleet_ext/ship_mast_crows_nest.sculta` | `WT=ok NM=0 B=0` | 8 | `hatch_lid`, `yaw_pivot` | Sarang pengintai crow's nest puncak tiang, grounding `z=0.0` |

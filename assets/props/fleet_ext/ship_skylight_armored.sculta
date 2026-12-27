@@ -1,0 +1,68 @@
+# Armored Warship Deck Skylight Trunk (~2.44m x 1.54m, ~1.22m tall with flaps raised)
+# Grounded at z=0.0, +Y forward, hinged hatch_lid_l & hatch_lid_r storm flaps, wire-glass slits
+
+hull_grey   = (0.31, 0.34, 0.37)
+armor_grey  = (0.24, 0.27, 0.30)
+iron_dark   = (0.14, 0.16, 0.19)
+brass_col   = (0.80, 0.63, 0.25)
+glass_dark  = (0.10, 0.18, 0.24)
+
+# 1. Heavy bolted deck coaming skirt (grounded at z=0.0)
+_skirt = box(2.44, 1.54, 0.10, at=(0.0, 0.0, 0.05)) | bevel(top_rim, 0.012, segs=1)
+_skirt_bolts_fb = [
+    cyl(0.022, 0.032, segs=6, z0=0.092, at=(bx, by, 0.0))
+    for bx in [-1.10, -0.66, -0.22, 0.22, 0.66, 1.10]
+    for by in [-0.67, 0.67]
+]
+_skirt_bolts_lr = [
+    cyl(0.022, 0.032, segs=6, z0=0.092, at=(bx, by, 0.0))
+    for by in [-0.30, 0.30]
+    for bx in [-1.12, 1.12]
+]
+base_coaming = _skirt | add(_skirt_bolts_fb) | add(_skirt_bolts_lr) | mat("kure_naval_grey", color=hull_grey, metallic=0.60, roughness=0.54)
+
+# 2. Sloped armored skylight trunk body with pitched roof ridge
+_trunk_profile = extrude2d([
+    (-0.62, 0.08), (0.62, 0.08), (0.58, 0.64),
+    (0.0, 0.96), (-0.58, 0.64)
+], -1.10, 1.10) | rot(90, 0, 0) | rot(0, 0, 90)
+# Outer vertical stiffener ribs around trunk walls
+_ribs_y = [box(0.055, 1.28, 0.54, at=(rx, 0.0, 0.35)) for rx in [-0.74, -0.25, 0.25, 0.74]]
+_ribs_x = [box(2.26, 0.055, 0.54, at=(0.0, ry, 0.35)) for ry in [-0.34, 0.34]]
+# Center ridge cap beam along X
+_ridge_cap = box(2.28, 0.14, 0.095, at=(0.0, 0.0, 0.965)) | bevel(top_rim, 0.012, segs=1)
+armor_trunk = _trunk_profile | add(_ribs_y) | add(_ribs_x) | add(_ridge_cap) | mat("armor_belt_grey", color=armor_grey, metallic=0.66, roughness=0.48)
+
+# 3. Recessed wire-glass skylight slits & protective steel mullion bars on both pitched slopes
+_glass_f = [box(0.50, 0.44, 0.032) | rot(29, 0, 0) | move(gx, -0.29, 0.805) for gx in [-0.66, 0.0, 0.66]]
+_glass_b = [box(0.50, 0.44, 0.032) | rot(-29, 0, 0) | move(gx, 0.29, 0.805) for gx in [-0.66, 0.0, 0.66]]
+_mull_f = [box(0.024, 0.46, 0.028) | rot(29, 0, 0) | move(gx + off, -0.29, 0.822) for gx in [-0.66, 0.0, 0.66] for off in [-0.14, 0.0, 0.14]]
+_mull_b = [box(0.024, 0.46, 0.028) | rot(-29, 0, 0) | move(gx + off, 0.29, 0.822) for gx in [-0.66, 0.0, 0.66] for off in [-0.14, 0.0, 0.14]]
+
+skylight_glass = add(_glass_f) | add(_glass_b) | mat("bridge_glass_dark", color=glass_dark, metallic=0.22, roughness=0.08)
+wire_mullions  = add(_mull_f) | add(_mull_b) | mat("forged_anchor_iron", color=iron_dark, metallic=0.72, roughness=0.42)
+
+# 4. Separate hinged armored storm flaps (hatch_lid_l on -Y slope, hatch_lid_r on +Y slope)
+# Pivoted open slightly at 52 deg so both the thick armor flap and wire-glass slits beneath are clearly visible
+_flap_l_plate = box(2.14, 0.56, 0.068, at=(0.0, -0.28, 0.0)) | bevel(sharp, 0.012, segs=1)
+_flap_l_dog1  = box(0.06, 0.48, 0.045, at=(-0.66, -0.28, 0.048))
+_flap_l_dog2  = box(0.06, 0.48, 0.045, at=(0.66, -0.28, 0.048))
+_flap_l_hinges = [cyl(0.026, 0.14, segs=12, axis=x, at=(hx, 0.0, 0.0)) for hx in [-0.82, 0.0, 0.82]]
+hatch_lid_l = (_flap_l_plate | add(_flap_l_dog1) | add(_flap_l_dog2) | add(_flap_l_hinges)) | rot(-22, 0, 0) | move(0.0, -0.075, 0.975) | mat("storm_flap_l", color=hull_grey, metallic=0.65, roughness=0.46) | pivot((0.0, -0.075, 0.975))
+
+_flap_r_plate = box(2.14, 0.56, 0.068, at=(0.0, 0.28, 0.0)) | bevel(sharp, 0.012, segs=1)
+_flap_r_dog1  = box(0.06, 0.48, 0.045, at=(-0.66, 0.28, 0.048))
+_flap_r_dog2  = box(0.06, 0.48, 0.045, at=(0.66, 0.28, 0.048))
+_flap_r_hinges = [cyl(0.026, 0.14, segs=12, axis=x, at=(hx, 0.0, 0.0)) for hx in [-0.82, 0.0, 0.82]]
+hatch_lid_r = (_flap_r_plate | add(_flap_r_dog1) | add(_flap_r_dog2) | add(_flap_r_hinges)) | rot(22, 0, 0) | move(0.0, 0.075, 0.975) | mat("storm_flap_r", color=hull_grey, metallic=0.65, roughness=0.46) | pivot((0.0, 0.075, 0.975))
+
+# 5. Brass hinge pins & central lifting eye dogs
+_pins = [
+    cyl(0.016, 2.26, segs=12, axis=x, at=(0.0, -0.075, 0.975)),
+    cyl(0.016, 2.26, segs=12, axis=x, at=(0.0, 0.075, 0.975)),
+    torus(0.045, 0.012, segs=14, rings=8) | rot(90, 0, 0) | move(-0.98, 0.0, 1.03),
+    torus(0.045, 0.012, segs=14, rings=8) | rot(90, 0, 0) | move(0.98, 0.0, 1.03),
+]
+brass_dogs = add(_pins) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+
+assert grounded(base_coaming, z=0.0), "armored skylight coaming must sit on z=0.0"

@@ -1,0 +1,76 @@
+# Naval Radar Dome Cover Pedestal (~2.68m tall, ~1.58m dome diameter)
+# Grounded at z=0.0, +Y forward, smooth oval dielectric radome housing & access hatch
+
+hull_grey   = (0.31, 0.34, 0.37)
+armor_grey  = (0.24, 0.27, 0.30)
+iron_dark   = (0.14, 0.16, 0.19)
+brass_col   = (0.80, 0.63, 0.25)
+radome_col  = (0.80, 0.80, 0.76)
+seal_dark   = (0.09, 0.09, 0.10)
+
+# 1. Heavy circular bolted deck flange & radial gussets (grounded at z=0.0)
+_base_disk = cyl(0.76, 0.085, segs=32, z0=0.0) | bevel(top_rim, 0.014, segs=2)
+_base_step = cyl(0.60, 0.065, segs=32, z0=0.075) | bevel(top_rim, 0.012, segs=1)
+_base_bolts = [
+    cyl(0.026, 0.036, segs=6, z0=0.078, at=(0.68 * cos(i * pi / 6), 0.68 * sin(i * pi / 6), 0.0))
+    for i in range(12)
+]
+_base_gussets = [
+    box(0.24, 0.038, 0.28, at=(0.48, 0.0, 0.20)) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+base_flange = _base_disk | add(_base_step) | add(_base_bolts) | add(_base_gussets) | mat("kure_naval_grey", color=hull_grey, metallic=0.60, roughness=0.54)
+
+# 2. Tapered armored pedestal trunk with stiffener band, conduit pipe & hatch frame
+_ped_body = revolve([
+    (0.0, 0.12), (0.48, 0.12), (0.44, 0.34), (0.40, 0.56),
+    (0.435, 0.58), (0.435, 0.66), (0.395, 0.68),
+    (0.385, 1.04), (0.46, 1.08), (0.56, 1.15), (0.56, 1.22),
+    (0.0, 1.22)
+], segs=32)
+# Cable conduit run on starboard side (+X)
+_conduit = tube([(0.44, -0.18, 0.08), (0.44, -0.18, 0.55), (0.42, -0.18, 0.96), (0.36, -0.18, 1.14)], r=0.032, segs=12)
+_conduit_clamps = [
+    box(0.08, 0.09, 0.04, at=(0.41, -0.18, cz)) for cz in [0.28, 0.62, 0.92]
+]
+# Junction control box on port side (-X)
+_jbox = box(0.18, 0.26, 0.30, at=(-0.44, 0.0, 0.72)) | bevel(sharp, 0.010, segs=1)
+# Access hatch coaming frame on front (+Y)
+_hatch_frame = box(0.34, 0.12, 0.44, at=(0.0, 0.39, 0.54)) | bevel(sharp, 0.010, segs=1)
+pedestal = _ped_body | add(_conduit) | add(_conduit_clamps) | add(_jbox) | add(_hatch_frame) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.50)
+
+# 3. Hinged pedestal access hatch lid (separate node pivoted on left hinge edge)
+_lid_plate = box(0.28, 0.048, 0.38, at=(0.0, 0.465, 0.54)) | bevel(sharp, 0.010, segs=2)
+_hinge_t = cyl(0.016, 0.065, segs=10, z0=0.62, at=(-0.142, 0.465, 0.0))
+_hinge_b = cyl(0.016, 0.065, segs=10, z0=0.40, at=(-0.142, 0.465, 0.0))
+_dog_handle = box(0.095, 0.032, 0.024, at=(0.095, 0.502, 0.54))
+_dog_boss = cyl(0.024, 0.030, segs=12, axis=y, at=(0.065, 0.492, 0.54))
+hatch_lid = _lid_plate | add(_hinge_t) | add(_hinge_b) | add(_dog_handle) | add(_dog_boss) | mat("forged_anchor_iron", color=iron_dark, metallic=0.68, roughness=0.46) | pivot((-0.142, 0.465, 0.54))
+
+# 4. Upper bolted collar flange ring & rubber weather seal
+_collar_low = cyl(0.68, 0.095, segs=36, z0=1.20) | bevel(top_rim, 0.012, segs=2)
+_collar_hi  = cyl(0.62, 0.085, segs=36, z0=1.29) | bevel(top_rim, 0.010, segs=1)
+_collar_bolts = [
+    cyl(0.018, 0.030, segs=6, z0=1.29, at=(0.64 * cos(i * pi / 8), 0.64 * sin(i * pi / 8), 0.0))
+    for i in range(16)
+]
+collar_ring = _collar_low | add(_collar_hi) | add(_collar_bolts) | mat("collar_steel", color=hull_grey, metallic=0.65, roughness=0.46)
+
+_seal_ring = torus(0.585, 0.024, segs=36, rings=10) | move(0.0, 0.0, 1.375)
+weather_seal = _seal_ring | mat("boot_topping_dark", color=seal_dark, metallic=0.05, roughness=0.84)
+
+# 5. Smooth oval weatherproof dielectric radome cover (z=1.32 -> 2.66m)
+_dome_shell = sphere(0.76, segs=36, rings=22) | scale(1.0, 1.0, 0.90) | move(0.0, 0.0, 1.96)
+_dome_cut_bot = box(2.0, 2.0, 0.80, at=(0.0, 0.0, 0.96))
+_dome_main = _dome_shell | cut(_dome_cut_bot) | smooth(45)
+_dome_equator = torus(0.765, 0.018, segs=36, rings=10) | move(0.0, 0.0, 1.96)
+_dome_cap = cyl(0.11, 0.028, segs=20, z0=2.625) | bevel(top_rim, 0.008, segs=1)
+radar_dome = _dome_main | add(_dome_equator) | add(_dome_cap) | mat("blast_bag_canvas", color=radome_col, metallic=0.05, roughness=0.38)
+
+# 6. Brass lightning arrestor finial & flange pressure gauge
+_finial_stem = cyl(0.018, 0.14, segs=12, z0=2.645)
+_finial_tip = sphere(0.032, segs=14, rings=10) | move(0.0, 0.0, 2.79)
+_gauge = cyl(0.042, 0.028, segs=16, axis=y, at=(-0.44, 0.14, 0.78))
+brass_trim = _finial_stem | add(_finial_tip) | add(_gauge) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.25)
+
+assert grounded(base_flange, z=0.0), "radar dome pedestal must sit on z=0.0"

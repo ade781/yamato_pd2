@@ -1,0 +1,112 @@
+# ==============================================================================
+# Compact Warship AA Director Tub Platform (ship_director_tub_small)
+# ~2.76m dia x ~2.68m tall | Z-up, +Y forward, grounded z=0.0
+# Raised circular armored splinter shield tub with support gussets, rear rung
+# access ladder, exterior weld stiffeners, and bolted central mount ring.
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_kure(g)   = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.58, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.66, roughness=0.46)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.20, 0.22, 0.25), metallic=0.64, roughness=0.52)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.84, roughness=0.34)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.57, 0.24), metallic=0.88, roughness=0.28)
+
+# 1. Grounded base flange, bolts & central cylindrical support trunk (z=0.0..1.52)
+_base_flange = cyl(0.92, 0.08, segs=32, z0=0.0) | bevel(top_rim, 0.012, segs=1)
+_base_bolts  = [
+    cyl(0.024, 0.032, segs=6, z0=0.075, at=(0.84 * cos(i * pi / 8), 0.84 * sin(i * pi / 8), 0.0))
+    for i in range(16)
+]
+_trunk = revolve([
+    (0.0, 0.07), (0.64, 0.07), (0.62, 1.38), (0.76, 1.48), (0.0, 1.48)
+], segs=32)
+_trunk_hatch = (
+    box(0.36, 0.06, 0.56, at=(0.0, 0.62, 0.66)) | bevel(sharp, 0.010, segs=1) | m_armor()
+)
+_trunk_band = cyl(0.645, 0.055, segs=32, z0=1.08) | m_armor()
+
+# 2. Radiating armored support gusset brackets under the tub deck
+_gussets = [
+    box(0.66, 0.065, 0.72) | rot(0, -32, 0) | move(0.84, 0.0, 1.18) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+_gusset_trim = [
+    box(0.08, 0.09, 0.76) | rot(0, -32, 0) | move(1.09, 0.0, 1.13) | rot(0, 0, i * 45)
+    for i in range(8)
+]
+
+# 3. Raised circular tub deck platform (z=1.46..1.58)
+_deck_plate = cyl(1.36, 0.12, segs=36, z0=1.46) | bevel(top_rim, 0.012, segs=1)
+_deck_rim   = cyl(1.40, 0.04, segs=36, z0=1.46)
+
+# 4. Circular armored splinter shield wall (open rear access gap -Y via arc boxes)
+# Hollow ring built from 26 angled armor segments skipping the rear 45° entry opening
+_shield_segs = [
+    box(0.31, 0.09, 1.06) | bevel(sharp, 0.008, segs=1)
+    | move(0.0, 1.31, 2.08)
+    | rot(0, 0, -144 + i * 12)
+    for i in range(25)
+]
+# Top rounded splinter shield coaming lip
+_shield_cap = [
+    box(0.32, 0.14, 0.06) | bevel(sharp, 0.010, segs=1)
+    | move(0.0, 1.31, 2.61)
+    | rot(0, 0, -144 + i * 12)
+    for i in range(25)
+]
+# Exterior vertical stiffener ribs around splinter shield
+_ext_ribs = [
+    box(0.055, 0.10, 0.98)
+    | move(0.0, 1.37, 2.04)
+    | rot(0, 0, -132 + i * 24)
+    for i in range(12)
+]
+# Rear entry gap side framing posts
+_post_l = box(0.09, 0.13, 1.12) | move(0.0, 1.31, 2.11) | rot(0, 0, -152)
+_post_r = box(0.09, 0.13, 1.12) | move(0.0, 1.31, 2.11) | rot(0, 0,  152)
+
+# 5. Central bolted AA director mount ring inside the tub
+_mount_base = cyl(0.56, 0.24, segs=28, z0=1.57) | bevel(top_rim, 0.010, segs=1) | m_steel()
+_mount_col  = cyl(0.42, 0.42, segs=28, z0=1.80) | bevel(top_rim, 0.010, segs=1) | m_armor()
+_mount_ring = torus(0.40, 0.045, segs=28, rings=10) | move(0.0, 0.0, 2.24) | m_brass()
+_mount_bolts = [
+    cyl(0.020, 0.028, segs=6, z0=1.80, at=(0.49 * cos(i * pi / 6), 0.49 * sin(i * pi / 6), 0.0)) | m_iron()
+    for i in range(12)
+]
+
+# 6. Rear vertical steel access ladder (z=0.0..2.18) aligned to shield gap at -Y
+_lad_rail_l = box(0.045, 0.055, 2.18, at=(-0.24, -1.46, 1.09)) | m_iron()
+_lad_rail_r = box(0.045, 0.055, 2.18, at=( 0.24, -1.46, 1.09)) | m_iron()
+_lad_rungs  = [
+    cyl(0.018, 0.48, segs=10, axis=x, at=(0.0, -1.46, 0.22 + i * 0.28)) | m_iron()
+    for i in range(6)
+]
+_lad_stay_bot = (
+    box(0.045, 0.86, 0.045, at=(-0.24, -1.03, 0.26))
+    | add(box(0.045, 0.86, 0.045, at=( 0.24, -1.03, 0.26)))
+    | m_iron()
+)
+_lad_stay_top = (
+    box(0.045, 0.22, 0.045, at=(-0.24, -1.36, 1.52))
+    | add(box(0.045, 0.22, 0.045, at=( 0.24, -1.36, 1.52)))
+    | m_iron()
+)
+
+# 7. Exterior ready-use binocular / voice-pipe bracket on forward rim
+_binoc_post = cyl(0.032, 0.34, segs=12, z0=2.60, at=(0.54, 1.20, 0.0)) | m_iron()
+_binoc_cup  = cyl(0.065, 0.09, segs=16, z0=2.90, at=(0.54, 1.20, 0.0)) | m_brass()
+
+director_tub = (
+    (_base_flange | add(_base_bolts) | add(_trunk) | add(_deck_plate) | add(_deck_rim) | m_steel())
+    | add(_trunk_hatch) | add(_trunk_band)
+    | add((_gussets | add(_gusset_trim)) | m_armor())
+    | add((_shield_segs | add(_shield_cap) | add(_ext_ribs) | add(_post_l) | add(_post_r)) | m_kure())
+    | add(_mount_base) | add(_mount_col) | add(_mount_ring) | add(_mount_bolts)
+    | add(_lad_rail_l) | add(_lad_rail_r) | add(_lad_rungs) | add(_lad_stay_bot) | add(_lad_stay_top)
+    | add(_binoc_post) | add(_binoc_cup)
+)
+
+assert grounded(director_tub, z=0.0), "ship_director_tub_small director_tub must rest at z=0.0"

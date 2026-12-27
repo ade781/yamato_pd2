@@ -1,0 +1,99 @@
+# Heavy Flared Cast-Steel Warship Bow Bullnose Towing Fairlead Casting
+# With twin side cleats & anchor bolt flange, grounded cleanly at z=0.0, +Y forward
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.34, 0.36, 0.38), metallic=0.66, roughness=0.48)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.25, 0.28, 0.31), metallic=0.76, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.82, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.26)
+
+# 1. Heavy deck anchor bolt flange plate grounded cleanly at z=0.0
+_flange_main = box(2.64, 1.92, 0.16, at=(0.0, -0.06, 0.08)) | bevel(top_rim, 0.025, segs=1)
+_flange_fwd  = cyl(0.92, 0.16, segs=24, at=(0.0, 0.92, 0.08))
+_flange_wing = box(3.04, 0.92, 0.14, at=(0.0, -0.26, 0.07)) | bevel(top_rim, 0.02, segs=1)
+flange_base = _flange_main | add(_flange_fwd) | add(_flange_wing) | m_steel()
+
+# 2. Flared cast-steel bullnose towing fairlead body (open central towing throat)
+# Rounded saddle apron floor between cheek walls
+_saddle = box(0.96, 1.32, 0.28, at=(0.0, 0.16, 0.26)) | bevel(top_rim, 0.04, segs=1)
+_saddle_lip_f = cyl(0.18, 0.98, segs=14, axis=x, at=(0.0, 0.78, 0.32))
+_saddle_lip_a = cyl(0.16, 0.92, segs=14, axis=x, at=(0.0, -0.44, 0.30))
+
+# Twin massive flared side cheek walls curving inward around towing throat
+_cheek_l = box(0.38, 1.36, 0.74) | rot(0, -10, -8) | move(-0.56, 0.16, 0.54)
+_cheek_r = box(0.38, 1.36, 0.74) | rot(0,  10,  8) | move( 0.56, 0.16, 0.54)
+# Curved outer forward bullnose horn cheeks
+_horn_l  = cyl(0.30, 0.76, segs=16, at=(-0.44, 0.76, 0.54))
+_horn_r  = cyl(0.30, 0.76, segs=16, at=( 0.44, 0.76, 0.54))
+# Flared rounded upper bullnose lip / arch cap curving forward over throat
+_cap_l   = box(0.56, 1.48, 0.22) | rot(0, -6, -8) | move(-0.58, 0.18, 0.94) | bevel(top_rim, 0.04, segs=1)
+_cap_r   = box(0.56, 1.48, 0.22) | rot(0,  6,  8) | move( 0.58, 0.18, 0.94) | bevel(top_rim, 0.04, segs=1)
+_bridge  = box(1.26, 0.62, 0.24, at=(0.0, 0.58, 0.98)) | bevel(top_rim, 0.05, segs=1)
+_bridge_lip = cyl(0.18, 1.32, segs=14, axis=x, at=(0.0, 0.88, 0.96))
+
+# Outer vertical stiffening gusset ribs connecting cheeks down to flange
+_gus_l = [
+    box(0.24, 0.10, 0.56) | rot(0, 20, 0) | move(-0.74, gy, 0.42)
+    for gy in [-0.26, 0.32]
+]
+_gus_r = [
+    box(0.24, 0.10, 0.56) | rot(0, -20, 0) | move(0.74, gy, 0.42)
+    for gy in [-0.26, 0.32]
+]
+
+fairlead_casting = (
+    _saddle | add(_saddle_lip_f) | add(_saddle_lip_a)
+    | add(_cheek_l) | add(_cheek_r) | add(_horn_l) | add(_horn_r)
+    | add(_cap_l) | add(_cap_r) | add(_bridge) | add(_bridge_lip)
+    | add(_gus_l) | add(_gus_r)
+    | m_grey()
+)
+
+# 3. Twin heavy cast-iron mooring horn cleats on port & starboard flange wings
+_cleat_bases = [
+    box(0.30, 0.58, 0.10, at=(sx * 1.24, -0.26, 0.19)) | bevel(top_rim, 0.015, segs=1)
+    for sx in [-1, 1]
+]
+_cleat_legs = [
+    box(0.16, 0.14, 0.26, at=(sx * 1.24, -0.26 + sy * 0.14, 0.34))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cleat_horns = [
+    cyl(0.085, 0.92, segs=14, axis=y, at=(sx * 1.24, -0.26, 0.48))
+    for sx in [-1, 1]
+]
+_cleat_tips = [
+    cyl(0.055, 0.18, segs=12, axis=y) | rot(10 * sy, 0, 0) | move(sx * 1.24, -0.26 + sy * 0.48, 0.50)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Perimeter heavy hex anchor bolts on flange plate
+_bolts = [
+    cyl(0.036, 0.09, segs=6, at=(bx, -0.90, 0.20))
+    for bx in [-1.14, -0.58, 0.0, 0.58, 1.14]
+] + [
+    cyl(0.036, 0.09, segs=6, at=(sx * 1.18, by, 0.20))
+    for sx in [-1, 1] for by in [-0.62, 0.26, 0.72]
+] + [
+    cyl(0.036, 0.09, segs=6, at=(sx * 0.62, 1.44, 0.20))
+    for sx in [-1, 1]
+] + [
+    cyl(0.036, 0.09, segs=6, at=(0.0, 1.66, 0.20))
+]
+# Towing keeper pin across throat mouth
+_keeper = cyl(0.042, 0.68, segs=12, at=(0.0, 0.74, 0.64))
+iron_hardware = (
+    _cleat_bases | add(_cleat_legs) | add(_cleat_horns) | add(_cleat_tips)
+    | add(_bolts) | add(_keeper)
+    | m_iron()
+)
+
+# 4. Brass wear caps on cleat tips & aft capacity plaque
+_brass_caps = [
+    cyl(0.058, 0.05, segs=12, axis=y, at=(sx * 1.24, -0.26 + sy * 0.56, 0.51))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_plaque = box(0.32, 0.025, 0.14, at=(0.0, -0.51, 0.30))
+brass_trim = _brass_caps | add(_plaque) | m_brass()
+
+assert grounded(flange_base, z=0.0)

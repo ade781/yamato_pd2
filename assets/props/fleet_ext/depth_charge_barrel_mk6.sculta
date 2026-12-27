@@ -1,0 +1,121 @@
+# Pair of WWII Mk 6 Cylindrical Depth Charge Drums on Wooden Skid
+# Z-up, +Y forward (hydrostatic fuse dials facing +Y), base grounded cleanly at z=0.0
+units("m")
+
+_wood_col   = (0.43, 0.31, 0.19)
+_iron_dark  = (0.14, 0.16, 0.18)
+_kure_grey  = (0.22, 0.25, 0.28)
+_flange_col = (0.31, 0.34, 0.37)
+_red_warn   = (0.68, 0.15, 0.12)
+_brass_col  = (0.76, 0.57, 0.24)
+
+_drum_xs = [-0.36, 0.36]
+_drum_z  = 0.420
+
+# 1. Heavy timber deck skid with 2 runners, 3 cross sleepers & curved saddle chocks (grounded z=0.0)
+_skid_runners = [
+    box(0.11, 1.06, 0.085, at=(rx, 0.0, 0.0425)) | bevel(sharp, 0.008, segs=1)
+    for rx in [-0.54, 0.0, 0.54]
+]
+_cross_beams = [
+    box(1.36, 0.12, 0.075, at=(0.0, cy, 0.120)) | bevel(sharp, 0.006, segs=1)
+    for cy in [-0.36, 0.0, 0.36]
+]
+_chock_blocks = [
+    box(0.13, 0.105, 0.17, at=(dx + sx * 0.235, cy, 0.235)) | bevel(sharp, 0.006, segs=1)
+    for dx in _drum_xs for sx in [-1, 1] for cy in [-0.36, 0.36]
+]
+wooden_skid = add(_skid_runners) | add(_cross_beams) | add(_chock_blocks) | mat("wood_timber", color=_wood_col, metallic=0.04, roughness=0.78)
+
+# 2. Iron corner brackets, tie-down straps & carriage bolts
+_brackets = [
+    box(0.036, 0.13, 0.11, at=(bx, cy, 0.105))
+    for bx in [-0.675, 0.675] for cy in [-0.36, 0.36]
+]
+_straps = [
+    arc_tube(center=(dx, cy, _drum_z), rx=0.296, rz=0.296, start=10, end=170, r=0.011, segs=24)
+    for dx in _drum_xs for cy in [-0.36, 0.36]
+]
+_bolts = [
+    cyl(0.013, 0.024, segs=6, z0=0.148, at=(bx, cy, 0.0))
+    for bx in [-0.54, 0.0, 0.54] for cy in [-0.36, 0.36]
+]
+skid_iron = add(_brackets) | add(_straps) | add(_bolts) | mat("forged_anchor_iron", color=_iron_dark, metallic=0.80, roughness=0.44)
+
+# 3. Pair of Mk 6 depth charge steel bodies
+_bodies = [
+    cyl(0.282, 0.860, segs=36, z0=-0.430) | rot(-90, 0, 0) | move(dx, 0, _drum_z)
+    for dx in _drum_xs
+]
+drum_bodies = add(_bodies) | smooth(35) | mat("kure_naval_grey", color=_kure_grey, metallic=0.74, roughness=0.44)
+
+# 4. Rolled end flanges, mid-body stiffener hoops, rim rivets, side handles & top lifting bails
+_flanges = [
+    pipe(0.308, 0.256, 0.052, segs=36) | rot(-90, 0, 0) | move(dx, fy, _drum_z)
+    for dx in _drum_xs for fy in [-0.425, 0.425]
+]
+_hoops = [
+    pipe(0.298, 0.274, 0.034, segs=36) | rot(-90, 0, 0) | move(dx, hy, _drum_z)
+    for dx in _drum_xs for hy in [-0.165, 0.165]
+]
+_bails = [
+    arc_tube(center=(dx, hy, _drum_z + 0.280), rx=0.054, rz=0.048, start=0, end=180, r=0.012, segs=16)
+    for dx in _drum_xs for hy in [-0.32, 0.32]
+]
+_handles_l = [
+    arc_tube(center=(dx, 0.0, _drum_z), rx=0.062, rz=0.105, start=-90, end=90, r=0.014, segs=16) | rot(90, 0, 0)
+    for dx in [0.36 + 0.282]
+]
+_handles_outer = [
+    tube([(-0.642, -0.10, _drum_z), (-0.695, -0.10, _drum_z), (-0.695, 0.10, _drum_z), (-0.642, 0.10, _drum_z)], r=0.013, segs=10),
+    tube([( 0.642, -0.10, _drum_z), ( 0.695, -0.10, _drum_z), ( 0.695, 0.10, _drum_z), ( 0.642, 0.10, _drum_z)], r=0.013, segs=10),
+]
+_fuse_housings = [
+    cyl(0.142, 0.034, segs=28, z0=0.415) | rot(-90, 0, 0) | move(dx, 0, _drum_z)
+    for dx in _drum_xs
+]
+_rim_rivets = [
+    cyl(0.010, 0.018, segs=6, z0=0.0) | rot(0, 90, 0) | move(0.305, 0, 0) | rot(0, i * 45, 0) | move(dx, fy, _drum_z)
+    for dx in _drum_xs for fy in [-0.425, 0.425] for i in range(8)
+]
+drum_flanges = (
+    add(_flanges)
+    | add(_hoops)
+    | add(_bails)
+    | add(_handles_outer)
+    | add(_fuse_housings)
+    | add(_rim_rivets)
+    | smooth(30)
+    | mat("armor_belt_grey", color=_flange_col, metallic=0.84, roughness=0.36)
+)
+
+# 5. Painted red hazard bands on both drums
+hazard_bands = add([
+    pipe(0.287, 0.270, 0.115, segs=36) | rot(-90, 0, 0) | move(dx, by, _drum_z)
+    for dx in _drum_xs for by in [-0.275, 0.275]
+]) | smooth(35) | mat("hull_oxide_red", color=_red_warn, metallic=0.14, roughness=0.48)
+
+# 6. Brass hydrostatic depth-setting fuse dials (+Y) and rear booster plugs (-Y)
+_dials = [
+    cyl(0.088, 0.030, segs=24, z0=0.440) | rot(-90, 0, 0) | move(dx, 0, _drum_z)
+    for dx in _drum_xs
+]
+_pointers = [
+    box(0.140, 0.016, 0.020, at=(0, 0, 0)) | rot(0, 28 if dx < 0 else -22, 0) | move(dx, 0.472, _drum_z)
+    for dx in _drum_xs
+]
+_knobs = [
+    cyl(0.026, 0.034, segs=16, z0=0.456) | rot(-90, 0, 0) | move(dx, 0, _drum_z)
+    for dx in _drum_xs
+]
+_safety_rings = [
+    torus(0.024, 0.005, segs=16, rings=8) | rot(90, 0, 0) | move(dx + 0.050, 0.464, _drum_z + 0.050)
+    for dx in _drum_xs
+]
+_rear_plugs = [
+    cyl(0.082, 0.030, segs=24, z0=-0.462) | rot(-90, 0, 0) | move(dx, 0, _drum_z)
+    for dx in _drum_xs
+]
+fuse_dials = add(_dials) | add(_pointers) | add(_knobs) | add(_safety_rings) | add(_rear_plugs) | smooth(30) | mat("naval_brass", color=_brass_col, metallic=0.90, roughness=0.30)
+
+assert grounded(wooden_skid, z=0.0), "depth charge skid must sit on z=0.0"

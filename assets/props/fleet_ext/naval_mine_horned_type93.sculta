@@ -1,0 +1,126 @@
+# Classic Spherical IJN Type 93 Hertz-Horned Moored Contact Naval Mine
+# Resting inside square iron anchor sinker cradle, grounded cleanly at z=0.0
+# Z-up, +Y forward
+units("m")
+
+_iron_dark  = (0.14, 0.16, 0.18)
+_armor_grey = (0.25, 0.28, 0.31)
+_mine_dark  = (0.12, 0.14, 0.16)
+_red_warn   = (0.64, 0.15, 0.12)
+_brass_col  = (0.76, 0.56, 0.24)
+
+_mine_z = 0.99
+_mine_r = 0.52
+
+# 1. Square welded iron anchor sinker box & cradle frame (grounded z=0.0)
+_base_plate = box(1.22, 1.22, 0.065, at=(0.0, 0.0, 0.0325)) | bevel(sharp, 0.008, segs=1)
+_sinker_body = box(1.06, 1.06, 0.36, at=(0.0, 0.0, 0.24)) | bevel(sharp, 0.010, segs=1)
+_top_collar = pipe(0.49, 0.38, 0.11, segs=36) | move(0, 0, 0.415)
+_corner_posts = [
+    box(0.11, 0.11, 0.48, at=(sx * 0.48, sy * 0.48, 0.245)) | bevel(sharp, 0.006, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_corner_gussets = [
+    box(0.055, 0.24, 0.18, at=(0.0, 0.51, 0.48)) | rot(0, 0, 45 + i * 90)
+    for i in range(4)
+]
+_lifting_eyes = [
+    torus(0.062, 0.016, segs=20, rings=10) | rot(90, 0, 0) | move(sx * 0.56, 0.0, 0.32)
+    for sx in [-1, 1]
+]
+_sinker_bolts = [
+    cyl(0.020, 0.032, segs=6, z0=0.060, at=(sx * 0.54, sy * 0.54, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+anchor_sinker = (
+    _base_plate
+    | add(_sinker_body)
+    | add(_top_collar)
+    | add(_corner_posts)
+    | add(_corner_gussets)
+    | add(_lifting_eyes)
+    | add(_sinker_bolts)
+    | mat("forged_anchor_iron", color=_iron_dark, metallic=0.80, roughness=0.46)
+)
+
+# 2. Internal mooring reel housing & hydrostatic release box on +Y side of sinker
+_reel_drum = cyl(0.16, 0.42, segs=24, z0=-0.21) | rot(0, 90, 0) | move(0.0, 0.0, 0.43)
+_hydro_box = box(0.26, 0.16, 0.22, at=(0.0, 0.58, 0.25)) | bevel(sharp, 0.006, segs=1)
+_side_plates = [
+    box(0.045, 0.64, 0.22, at=(sx * 0.545, 0.0, 0.25))
+    for sx in [-1, 1]
+]
+sinker_hardware = _reel_drum | add(_hydro_box) | add(_side_plates) | smooth(28) | mat("armor_belt_grey", color=_armor_grey, metallic=0.76, roughness=0.42)
+
+# 3. Spherical IJN Type 93 steel mine shell resting cleanly in cradle
+_shell = sphere(_mine_r, segs=44, rings=28) | move(0, 0, _mine_z)
+_eq_flange = pipe(_mine_r + 0.032, _mine_r - 0.025, 0.048, segs=44) | move(0, 0, _mine_z)
+_eq_rivets = [
+    cyl(0.014, 0.026, segs=8, z0=0.0) | rot(0, 90, 0) | move(_mine_r + 0.028, 0, 0) | rot(0, 0, i * 18) | move(0, 0, _mine_z)
+    for i in range(20)
+]
+_lat_rivets_u = [
+    sphere(0.016, segs=8, rings=6) | move(_mine_r * cos(38 * pi / 180), 0, _mine_r * sin(38 * pi / 180)) | rot(0, 0, i * 22.5) | move(0, 0, _mine_z)
+    for i in range(16)
+]
+_mooring_stem = revolve([
+    (0.0, _mine_z - 0.44),
+    (0.20, _mine_z - 0.44),
+    (0.18, _mine_z - 0.51),
+    (0.12, _mine_z - 0.56),
+    (0.0, _mine_z - 0.56),
+], segs=28)
+mine_shell = (
+    _shell
+    | add(_eq_flange)
+    | add(_eq_rivets)
+    | add(_lat_rivets_u)
+    | add(_mooring_stem)
+    | smooth(40)
+    | mat("boot_topping_dark", color=_mine_dark, metallic=0.82, roughness=0.44)
+)
+
+# 4. Painted red top loading hatch & warning collar around +Z pole
+warn_collar = (
+    pipe(0.195, 0.135, 0.042, segs=28) | move(0, 0, _mine_z + 0.505)
+    | add(cyl(0.138, 0.030, segs=28, z0=_mine_z + 0.498))
+    | smooth(30)
+    | mat("hull_oxide_red", color=_red_warn, metallic=0.22, roughness=0.48)
+)
+
+# 5. 12 radial Hertz contact horns (brass collar bases + dark lead/iron horn tubes)
+_horn_base_proto = revolve([
+    (0.0, _mine_r - 0.05),
+    (0.082, _mine_r - 0.05),
+    (0.076, _mine_r + 0.005),
+    (0.052, _mine_r + 0.042),
+    (0.0, _mine_r + 0.042),
+], segs=20) | add(
+    pipe(0.056, 0.038, 0.020, segs=20) | move(0, 0, _mine_r + 0.030)
+)
+_horn_body_proto = revolve([
+    (0.0, _mine_r + 0.032),
+    (0.043, _mine_r + 0.032),
+    (0.037, _mine_r + 0.095),
+    (0.029, _mine_r + 0.165),
+    (0.024, _mine_r + 0.198),
+    (0.017, _mine_r + 0.215),
+    (0.0, _mine_r + 0.222),
+], segs=20)
+
+_horn_dirs = [
+    (52,   0), (52,  90), (52, 180), (52, 270),
+    (16,  45), (16, 135), (16, 225), (16, 315),
+    (-20,  0), (-20, 90), (-20, 180), (-20, 270),
+]
+horn_bases = add([
+    _horn_base_proto | rot(0, 90 - p[0], 0) | rot(0, 0, p[1]) | move(0, 0, _mine_z)
+    for p in _horn_dirs
+]) | smooth(30) | mat("naval_brass", color=_brass_col, metallic=0.88, roughness=0.32)
+
+hertz_horns = add([
+    _horn_body_proto | rot(0, 90 - p[0], 0) | rot(0, 0, p[1]) | move(0, 0, _mine_z)
+    for p in _horn_dirs
+]) | smooth(35) | mat("forged_anchor_iron", color=_iron_dark, metallic=0.72, roughness=0.50)
+
+assert grounded(anchor_sinker, z=0.0), "naval mine sinker must sit on z=0.0"

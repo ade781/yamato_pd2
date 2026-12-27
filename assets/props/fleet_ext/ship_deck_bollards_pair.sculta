@@ -1,0 +1,80 @@
+# Pair of Naval Cruiser/Destroyer Double Steel Deck Mooring Bollards
+# Dimensions: ~2.30m wide (X) x ~1.56m long (Y) x ~0.78m tall (Z)
+# Z-up, +Y forward, grounded cleanly at z = 0.0
+# Animated nodes: none (static deck fitting)
+
+units("m")
+
+def m_grey(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.62, roughness=0.50)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.68, roughness=0.48)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.16, 0.18), metallic=0.82, roughness=0.42)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.86, roughness=0.30)
+
+# Two side-by-side double bollard units centered at x = -0.76 and x = +0.76
+_plates = [
+    box(0.72, 1.56, 0.09, at=(sx * 0.76, 0.0, 0.045)) | bevel(top_rim, 0.016, segs=1)
+    for sx in [-1, 1]
+]
+# Central tie sill strip joining the pair cleanly on deck
+_tie_strip = box(1.52, 0.42, 0.045, at=(0.0, 0.0, 0.0225)) | bevel(top_rim, 0.008, segs=1)
+
+# Raised collar pads under each of the 4 bitt posts
+_pads = [
+    cyl(0.245, 0.045, segs=24, z0=0.082, at=(sx * 0.76, sy * 0.40, 0.0)) | bevel(top_rim, 0.010, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Longitudinal stiffening rib web between the two posts of each unit
+_mid_webs = [
+    box(0.11, 0.44, 0.18, at=(sx * 0.76, 0.0, 0.16)) | bevel(sharp, 0.012, segs=1)
+    for sx in [-1, 1]
+]
+
+# Rivet/bolt heads around perimeter of both base plates (10 per plate = 20 total)
+_rivet_y = [-0.66, -0.33, 0.0, 0.33, 0.66]
+_rivets = [
+    cyl(0.022, 0.032, segs=6, z0=0.082, at=(sx * 0.76 + ox * 0.28, ry, 0.0))
+    for sx in [-1, 1] for ox in [-1, 1] for ry in _rivet_y
+]
+
+# Side reinforcement gussets on outer flanks of each base plate
+_gussets = [
+    box(0.09, 0.045, 0.16, at=(sx * 0.76 + ox * 0.22, sy * 0.40, 0.15))
+    for sx in [-1, 1] for ox in [-1, 1] for sy in [-1, 1]
+]
+
+# 4 heavy revolved steel bollard bitt posts with flared mushroom caps
+_bitt_prof = [
+    (0.0, 0.09), (0.205, 0.09), (0.195, 0.18), (0.172, 0.24),
+    (0.162, 0.56), (0.182, 0.61), (0.238, 0.65), (0.248, 0.70),
+    (0.225, 0.745), (0.165, 0.768), (0.0, 0.772)
+]
+_bitts = [
+    revolve(_bitt_prof, segs=26) | move(sx * 0.76, sy * 0.40, 0.0)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Mid-height cast hawser wear rings & heavy forged upper lip collars
+_wear_rings = [
+    torus(0.174, 0.022, segs=24, rings=10) | move(sx * 0.76, sy * 0.40, 0.34)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_upper_rings = [
+    torus(0.196, 0.018, segs=24, rings=10) | move(sx * 0.76, sy * 0.40, 0.60)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Brass ID/tonnage plates on forward ends of both base plates
+_plaques = [
+    box(0.18, 0.06, 0.016, at=(sx * 0.76, 0.68, 0.096)) | bevel(top_rim, 0.003, segs=1)
+    for sx in [-1, 1]
+]
+
+bollard_bases = (
+    add(_plates) | add(_tie_strip) | add(_pads) | add(_mid_webs) | add(_gussets) | m_armor()
+)
+bollard_posts = add(_bitts) | m_grey()
+bollard_iron = add(_rivets) | add(_wear_rings) | add(_upper_rings) | m_iron()
+bollard_brass = add(_plaques) | m_brass()
+
+assert grounded(bollard_bases, z=0.0), "deck bollards pair base plates must sit cleanly at z=0.0"

@@ -1,0 +1,88 @@
+# IJN Type 93 61cm "Long Lance" Oxygen Torpedo (9.0 m x 0.61 m dia)
+# Convention: Z-up, +Y = warhead forward, grounded z = 0.0 on twin timber chock cradles.
+# Animation node: `propeller` (contra-rotating brass screws pivoted at tail axis).
+
+units("m")
+
+# Centerline height z_c = 0.52 (torpedo radius = 0.305 -> bottom at z = 0.215 rests in timber chocks)
+def m_body(s) = s | mat("forged_anchor_iron", color=(0.19, 0.21, 0.23), metallic=0.72, roughness=0.38)
+def m_warhead(s) = s | mat("hull_oxide_red", color=(0.58, 0.14, 0.11), metallic=0.22, roughness=0.44)
+def m_brass(s) = s | mat("naval_brass", color=(0.74, 0.56, 0.26), metallic=0.84, roughness=0.28)
+def m_timber(s) = s | mat("wood_timber", color=(0.34, 0.24, 0.15), metallic=0.04, roughness=0.82)
+def m_iron(s) = s | mat("boot_topping_dark", color=(0.12, 0.13, 0.15), metallic=0.65, roughness=0.46)
+
+# 1. Twin timber chock cradles grounded cleanly at z = 0.0
+chock_fwd = union([
+    # Base sleeper beam on deck/ground (z = 0.0 .. 0.14)
+    box(0.92, 0.38, 0.14) | align_z0(0.0) | move(0.0, 1.85, 0.0),
+    # Side vertical saddle blocks cradling cylinder flank
+    box(0.24, 0.32, 0.38) | align_z0(0.10) | move(-0.33, 1.85, 0.0),
+    box(0.24, 0.32, 0.38) | align_z0(0.10) | move(0.33, 1.85, 0.0),
+    # Center low pad touching torpedo belly
+    box(0.54, 0.30, 0.14) | align_z0(0.10) | move(0.0, 1.85, 0.0)
+]) | m_timber() | group("cradle")
+
+chock_aft = union([
+    box(0.92, 0.38, 0.14) | align_z0(0.0) | move(0.0, -1.85, 0.0),
+    box(0.24, 0.32, 0.38) | align_z0(0.10) | move(-0.33, -1.85, 0.0),
+    box(0.24, 0.32, 0.38) | align_z0(0.10) | move(0.33, -1.85, 0.0),
+    box(0.54, 0.30, 0.14) | align_z0(0.10) | move(0.0, -1.85, 0.0)
+]) | m_timber() | group("cradle")
+
+# Iron corner straps on timber chocks
+chock_straps = union([
+    box(0.05, 0.40, 0.16) | align_z0(0.0) | move(sx * 0.45, cy, 0.0)
+    for sx in [-1, 1] for cy in [-1.85, 1.85]
+]) | m_iron() | group("cradle")
+
+# 2. Main Torpedo Air-Flask & Engine Body (cylindrical core)
+torp_body = cyl(0.305, 5.20, segs=24) | rot(90, 0, 0) | move(0.0, -0.35, 0.52) | m_body() | group("body")
+
+# Tapered aft tail cone (y = -2.95 .. -4.25), narrowing toward -Y
+tail_cone = cone(0.305, 0.115, 1.35, segs=24) | rot(90, 0, 0) | move(0.0, -3.60, 0.52) | m_body() | group("body")
+
+# Top lifting eye lug & side depth-setting access bosses
+body_fittings = union([
+    box(0.10, 0.32, 0.09) | move(0.0, 0.65, 0.84),
+    box(0.10, 0.32, 0.09) | move(0.0, -1.45, 0.84),
+    cyl(0.06, 0.08, segs=12) | rot(0, 90, 0) | move(0.305, 1.15, 0.52),
+    cyl(0.06, 0.08, segs=12) | rot(0, 90, 0) | move(-0.305, 1.15, 0.52)
+]) | m_iron() | group("body")
+
+# 3. Iconic Red Ogive Warhead (y = +2.25 .. +4.50)
+warhead_main = cyl(0.305, 1.05, segs=24) | rot(90, 0, 0) | move(0.0, 2.75, 0.52) | m_warhead() | group("warhead")
+warhead_ogive = cone(0.305, 0.12, 1.10, segs=24) | rot(-90, 0, 0) | move(0.0, 3.80, 0.52) | m_warhead() | group("warhead")
+warhead_tip = sphere(0.12, segs=16, rings=10) | move(0.0, 4.32, 0.52) | m_warhead() | group("warhead")
+
+# Contact exploder brass nose cap & striker stud
+nose_exploder = union([
+    cyl(0.08, 0.10, segs=14) | rot(90, 0, 0) | move(0.0, 4.44, 0.52),
+    cyl(0.025, 0.14, segs=10) | rot(90, 0, 0) | move(0.0, 4.52, 0.52)
+]) | m_brass() | group("warhead")
+
+# 4. Prominent Brass Seam Bands along hull
+brass_bands = union([
+    torus(0.31, 0.022, segs=24, rings=8) | rot(90, 0, 0) | move(0.0, by, 0.52)
+    for by in [2.24, 1.42, -0.55, -2.05, -2.92]
+]) | m_brass() | group("body")
+
+# 5. Four Cruciform Tail Stabilizing Fins + Control Rudders
+tail_fins = union([
+    box(0.032, 0.88, 0.66) | move(0.0, -3.72, 0.52),
+    box(0.66, 0.88, 0.032) | move(0.0, -3.72, 0.52),
+    box(0.028, 0.22, 0.42) | move(0.0, -4.18, 0.52),
+    box(0.42, 0.22, 0.028) | move(0.0, -4.18, 0.52)
+]) | m_body() | group("tail_fins")
+
+# 6. Separate Contra-Rotating Brass Propeller Node (`propeller`)
+propeller = union([
+    # Rear spinner hub + forward shaft collar
+    cyl(0.095, 0.36, segs=14) | rot(90, 0, 0) | move(0.0, -4.40, 0.52),
+    cone(0.095, 0.02, 0.18, segs=14) | rot(90, 0, 0) | move(0.0, -4.64, 0.52),
+    # Forward 4-blade ring (offset +Y)
+    box(0.56, 0.04, 0.09) | rot(0, 28, 0) | move(0.0, -4.32, 0.52),
+    box(0.56, 0.04, 0.09) | rot(0, -62, 0) | move(0.0, -4.32, 0.52),
+    # Aft contra-rotating 4-blade ring (offset -Y, opposite pitch)
+    box(0.52, 0.04, 0.09) | rot(0, -28, 0) | move(0.0, -4.46, 0.52),
+    box(0.52, 0.04, 0.09) | rot(0, 62, 0) | move(0.0, -4.46, 0.52)
+]) | m_brass() | pivot((0.0, -4.39, 0.52))

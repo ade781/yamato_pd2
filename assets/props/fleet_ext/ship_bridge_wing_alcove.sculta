@@ -1,0 +1,81 @@
+# Cantilevered Warship Bridge Wing Observation Alcove Sponson
+# Grounded at z=0.0, forward armored observation edge toward +Y
+# Features curved armored screen wall, binocular plinth & external nav light box
+
+naval_grey  = (0.28, 0.32, 0.35)
+armor_grey  = (0.21, 0.24, 0.27)
+dark_iron   = (0.14, 0.16, 0.19)
+teak_col    = (0.48, 0.36, 0.23)
+brass_col   = (0.76, 0.58, 0.25)
+glass_dark  = (0.09, 0.18, 0.28)
+nav_green   = (0.16, 0.78, 0.32)
+
+# One-line semicircular sponson polygon macro
+def sponson_pts(rx, ry_f, y_back, n=24) = [(-rx, y_back), (rx, y_back)] + [(rx * cos(pi * i / n), ry_f * sin(pi * i / n)) for i in range(n + 1)]
+def arc_pts(rx, ry_f, n=20) = [(rx * cos(pi * i / n), ry_f * sin(pi * i / n)) for i in range(n + 1)]
+def arc_pts_rev(rx, ry_f, n=20) = [(rx * cos(pi * (n - i) / n), ry_f * sin(pi * (n - i) / n)) for i in range(n + 1)]
+
+# --- REAR SUPPORT BULKHEAD SPINE & CANTILEVER KNEE BRACKETS (grounded at z=0.0) ---
+_spine_base = box(2.86, 0.42, 0.10, at=(0.0, -0.92, 0.05)) | bevel(sharp, 0.008, segs=1)
+_spine_wall = box(2.74, 0.28, 0.78, at=(0.0, -0.96, 0.46)) | bevel(sharp, 0.008, segs=1)
+_knee_xy = [(0.0, -0.86), (0.76, -0.86), (0.76, 1.12), (0.58, 1.12), (0.0, -0.22)]
+_knees = [
+    extrude2d(_knee_xy, -0.045, 0.045) | rot(0, -90, 0) | move(kx, 0.0, 0.0)
+    for kx in [-1.05, -0.35, 0.35, 1.05]
+]
+_deck_slab = extrude2d(sponson_pts(1.52, 1.28, -1.10, 24), 0.76, 0.88)
+sponson_base = _spine_base | add(_spine_wall) | add(_knees) | add(_deck_slab) | mat("armor_belt_grey", color=armor_grey, metallic=0.62, roughness=0.54)
+
+# --- CURVED ARMORED SCREEN WALL / BULWARK (z=0.88..1.98) ---
+_u_poly = [(-1.52, -1.08), (-1.38, -1.08)] + arc_pts_rev(1.38, 1.14, 20) + [(1.38, -1.08), (1.52, -1.08)] + arc_pts(1.52, 1.28, 20)
+_screen_wall = extrude2d(_u_poly, 0.88, 1.94)
+_lip_poly = [(-1.62, -1.08), (-1.35, -1.08)] + arc_pts_rev(1.35, 1.11, 20) + [(1.35, -1.08), (1.62, -1.08)] + arc_pts(1.62, 1.38, 20)
+_spray_lip = extrude2d(_lip_poly, 1.92, 2.02)
+_inner_ribs = [
+    box(0.06, 0.08, 0.98) | rot(0, 0, i * 36 - 90) | move(1.33 * cos(i * pi / 5), 1.09 * sin(i * pi / 5), 1.38)
+    for i in [1, 2, 3, 4]
+]
+screen_wall = _screen_wall | add(_spray_lip) | add(_inner_ribs) | mat("kure_naval_grey", color=naval_grey, metallic=0.60, roughness=0.50)
+
+# --- TEAK DUCKBOARD GRATING FLOOR INSIDE ALCOVE (z=0.88..0.93) ---
+_duck_planks = [
+    box(2.58 - 0.16 * max(0, i - 3), 0.16, 0.048, at=(0.0, -0.78 + i * 0.22, 0.904))
+    for i in range(8)
+]
+alcove_floor = add(_duck_planks) | mat("teak_deck_wood", color=teak_col, metallic=0.0, roughness=0.80)
+
+# --- BINOCULAR OBSERVATION PLINTH INSIDE ALCOVE (facing +Y) ---
+_ped_base = cyl(0.24, 0.06, segs=24, z0=0.92, at=(0.0, 0.34, 0.0))
+_ped_col = cyl(0.11, 0.88, segs=20, z0=0.98, at=(0.0, 0.34, 0.0))
+_ped_top = cyl(0.16, 0.07, segs=22, z0=1.84, at=(0.0, 0.34, 0.0))
+_bino_yoke = box(0.26, 0.10, 0.12, at=(0.0, 0.34, 1.98)) | bevel(sharp, 0.008, segs=1)
+_bino_l = cyl(0.058, 0.34, segs=18, axis=y, at=(-0.095, 0.44, 2.09))
+_bino_r = cyl(0.058, 0.34, segs=18, axis=y, at=(0.095, 0.44, 2.09))
+_bino_bridge = box(0.22, 0.14, 0.10, at=(0.0, 0.30, 2.09)) | bevel(sharp, 0.006, segs=1)
+_voice_box = box(0.24, 0.16, 0.34, at=(-1.12, -0.35, 1.48)) | bevel(sharp, 0.008, segs=1)
+_voice_pipe = cyl(0.032, 0.56, segs=14, z0=0.88, at=(-1.12, -0.35, 0.0))
+alcove_optics = (
+    _ped_base | add(_ped_col) | add(_ped_top) | add(_bino_yoke)
+    | add(_bino_l) | add(_bino_r) | add(_bino_bridge)
+    | add(_voice_box) | add(_voice_pipe)
+    | mat("forged_anchor_iron", color=dark_iron, metallic=0.72, roughness=0.44)
+)
+
+_az_ring = cyl(0.175, 0.028, segs=24, z0=1.88, at=(0.0, 0.34, 0.0))
+_horn = cone(0.042, 0.018, 0.09, segs=14, axis=x, at=(-0.98, -0.35, 1.56))
+alcove_brass = _az_ring | add(_horn) | mat("naval_brass", color=brass_col, metallic=0.88, roughness=0.28)
+
+_lens_l = cyl(0.048, 0.020, segs=16, axis=y, at=(-0.095, 0.61, 2.09))
+_lens_r = cyl(0.048, 0.020, segs=16, axis=y, at=(0.095, 0.61, 2.09))
+alcove_glass = _lens_l | add(_lens_r) | mat("bridge_glass_dark", color=glass_dark, metallic=0.35, roughness=0.06)
+
+# --- EXTERNAL STARBOARD NAVIGATION LIGHT BOX (+X flank) ---
+_nav_box = box(0.28, 0.44, 0.38, at=(1.62, 0.16, 1.56)) | bevel(sharp, 0.010, segs=1)
+_nav_hood = box(0.32, 0.22, 0.08, at=(1.62, 0.30, 1.72))
+_nav_brk_t = box(0.18, 0.36, 0.05, at=(1.50, 0.16, 1.72))
+_nav_brk_b = box(0.18, 0.36, 0.05, at=(1.50, 0.16, 1.40))
+nav_housing = _nav_box | add(_nav_hood) | add(_nav_brk_t) | add(_nav_brk_b) | mat("nav_box_iron", color=dark_iron, metallic=0.72, roughness=0.48)
+
+nav_lens = cyl(0.088, 0.06, segs=18, axis=y, at=(1.64, 0.38, 1.56)) | mat("nav_starboard_green", color=nav_green, metallic=0.15, roughness=0.14, emissive=nav_green)
+
+assert grounded(sponson_base, z=0.0), "ship_bridge_wing_alcove base must sit on z=0"

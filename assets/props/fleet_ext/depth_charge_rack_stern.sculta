@@ -1,0 +1,129 @@
+# Angled Steel Destroyer Stern Depth-Charge Roll-Off Drop Rack
+# Loaded with 4 depth charge barrels rolling rearward (+Y) & release levers
+# Z-up, +Y forward (drop chute exit at +Y), base grounded cleanly at z=0.0
+units("m")
+
+_kure_grey  = (0.30, 0.34, 0.37)
+_armor_grey = (0.21, 0.24, 0.27)
+_iron_dark  = (0.14, 0.16, 0.18)
+_red_warn   = (0.68, 0.15, 0.12)
+_brass_col  = (0.76, 0.57, 0.24)
+
+# Slope geometry: rails slope downward from y=-1.35 (z=1.08) to y=+1.35 (z=0.44)
+# Slope angle around X-axis: atan2(0.64, 2.70) ≈ 13.34 deg
+_slope_deg = 13.34
+_rail_mid_z = 0.76
+_rail_xs = [-0.46, 0.46]
+
+# 1. Grounded steel rack frame (deck feet, vertical stanchions, inclined C-channel rails, cross braces)
+_feet = [
+    box(0.18, 0.30, 0.045, at=(rx, fy, 0.0225)) | bevel(sharp, 0.005, segs=1)
+    for rx in _rail_xs for fy in [-1.18, 0.0, 1.18]
+]
+_base_tie = [
+    box(0.98, 0.08, 0.045, at=(0.0, fy, 0.0225))
+    for fy in [-1.18, 0.0, 1.18]
+]
+# Stanchions on both sides:
+_stanchions_all = [
+    box(0.065, 0.085, h, at=(rx, fy, zc))
+    for rx in _rail_xs
+    for (fy, h, zc) in [(-1.18, 1.04, 0.54), (0.00, 0.76, 0.40), (1.18, 0.48, 0.26)]
+]
+# Inclined side rails (bottom track + upper guard rail)
+_side_rails_low = [
+    box(0.070, 2.90, 0.085, at=(0, 0, 0)) | rot(-_slope_deg, 0, 0) | move(rx, 0.0, _rail_mid_z)
+    for rx in _rail_xs
+]
+_side_rails_high = [
+    box(0.045, 2.86, 0.055, at=(0, 0, 0)) | rot(-_slope_deg, 0, 0) | move(rx, 0.0, _rail_mid_z + 0.52)
+    for rx in _rail_xs
+]
+_side_uprights = [
+    box(0.042, 0.052, 0.52, at=(0, 0, 0)) | rot(-_slope_deg, 0, 0) | move(rx, uy, _rail_mid_z - uy * 0.237 + 0.26)
+    for rx in _rail_xs for uy in [-1.15, -0.38, 0.38, 1.15]
+]
+# Rear bumper stop at -Y end
+_rear_stop = box(0.98, 0.065, 0.42, at=(0.0, -1.36, 1.24)) | bevel(sharp, 0.006, segs=1)
+_cross_braces = [
+    box(0.94, 0.055, 0.055, at=(0.0, cy, cz))
+    for (cy, cz) in [(-1.18, 0.65), (0.0, 0.45), (1.18, 0.25)]
+]
+rack_frame = (
+    add(_feet)
+    | add(_base_tie)
+    | add(_stanchions_all)
+    | add(_side_rails_low)
+    | add(_side_rails_high)
+    | add(_side_uprights)
+    | add(_rear_stop)
+    | add(_cross_braces)
+    | mat("kure_naval_grey", color=_kure_grey, metallic=0.68, roughness=0.46)
+)
+
+# 2. Dark iron deck anchor bolts, roller axles & exit drop-gate jaws
+_deck_bolts = [
+    cyl(0.015, 0.028, segs=6, z0=0.040, at=(rx + sx * 0.06, fy + sy * 0.11, 0.0))
+    for rx in _rail_xs for sx in [-1, 1] for fy in [-1.18, 0.0, 1.18] for sy in [-1, 1]
+]
+_rollers = [
+    cyl(0.032, 0.90, segs=16, z0=-0.45) | rot(0, 90, 0) | move(0.0, ry, _rail_mid_z - ry * 0.237 + 0.03)
+    for ry in [-1.12, -0.72, -0.32, 0.08, 0.48, 0.88, 1.22]
+]
+_gate_jaws = [
+    box(0.055, 0.11, 0.40, at=(rx, 1.38, 0.62))
+    for rx in [-0.46, 0.46]
+]
+_gate_bar = cyl(0.024, 1.06, segs=14, z0=-0.53) | rot(0, 90, 0) | move(0.0, 1.40, 0.72)
+rack_iron = add(_deck_bolts) | add(_rollers) | add(_gate_jaws) | add(_gate_bar) | mat("forged_anchor_iron", color=_iron_dark, metallic=0.82, roughness=0.40)
+
+# 3. Red release levers & safety stop latches (+Y side)
+_lever_arms = [
+    box(0.032, 0.055, 0.52, at=(0, 0, 0.24)) | rot(-18, 0, 0) | move(rx, 1.26, 0.62)
+    for rx in [-0.54, 0.54]
+]
+_lever_grips = [
+    cyl(0.022, 0.12, segs=12, z0=-0.06) | rot(0, 90, 0) | move(rx, 1.41, 1.09)
+    for rx in [-0.54, 0.54]
+]
+_stop_arms = [
+    box(0.036, 0.22, 0.075, at=(rx, 1.31, 0.62))
+    for rx in [-0.40, 0.40]
+]
+release_levers = add(_lever_arms) | add(_lever_grips) | add(_stop_arms) | mat("hull_oxide_red", color=_red_warn, metallic=0.22, roughness=0.48)
+
+# 4. Four depth charge barrels lying horizontally (axis X) along the inclined slope
+_dc_ys = [-0.94, -0.32, 0.30, 0.92]
+_dc_r = 0.268
+_dc_len = 0.78
+
+_dc_bodies = [
+    cyl(_dc_r, _dc_len, segs=32, z0=-_dc_len / 2.0) | rot(0, 90, 0) | move(0.0, dy, _rail_mid_z - dy * 0.237 + _dc_r + 0.055)
+    for dy in _dc_ys
+]
+_dc_flanges = [
+    pipe(_dc_r + 0.024, _dc_r - 0.022, 0.044, segs=32) | rot(0, 90, 0) | move(fx, dy, _rail_mid_z - dy * 0.237 + _dc_r + 0.055)
+    for dy in _dc_ys for fx in [-0.368, 0.368]
+]
+_dc_hoops = [
+    pipe(_dc_r + 0.015, _dc_r - 0.010, 0.030, segs=32) | rot(0, 90, 0) | move(fx, dy, _rail_mid_z - dy * 0.237 + _dc_r + 0.055)
+    for dy in _dc_ys for fx in [-0.12, 0.12]
+]
+depth_charges = add(_dc_bodies) | add(_dc_flanges) | add(_dc_hoops) | smooth(32) | mat("armor_belt_grey", color=_armor_grey, metallic=0.74, roughness=0.44)
+
+# 5. Painted red hazard bands on each depth charge barrel
+charge_bands = add([
+    pipe(_dc_r + 0.006, _dc_r - 0.010, 0.105, segs=32) | rot(0, 90, 0) | move(bx, dy, _rail_mid_z - dy * 0.237 + _dc_r + 0.055)
+    for dy in _dc_ys for bx in [-0.24, 0.24]
+]) | smooth(32) | mat("hull_oxide_red", color=_red_warn, metallic=0.14, roughness=0.50)
+
+# 6. Brass hydrostatic depth-setting fuse dials on +X end of all 4 barrels
+charge_dials = add([
+    cyl(0.082, 0.030, segs=20, z0=_dc_len / 2.0 - 0.005) | rot(0, 90, 0) | move(0.0, dy, _rail_mid_z - dy * 0.237 + _dc_r + 0.055)
+    for dy in _dc_ys
+]) | add([
+    cyl(0.078, 0.026, segs=20, z0=-_dc_len / 2.0 - 0.022) | rot(0, 90, 0) | move(0.0, dy, _rail_mid_z - dy * 0.237 + _dc_r + 0.055)
+    for dy in _dc_ys
+]) | smooth(25) | mat("naval_brass", color=_brass_col, metallic=0.90, roughness=0.30)
+
+assert grounded(rack_frame, z=0.0), "depth charge rack must sit on z=0.0"

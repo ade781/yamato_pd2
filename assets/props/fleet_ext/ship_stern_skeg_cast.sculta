@@ -1,0 +1,98 @@
+# Heavy Cast Oxide-Red Warship Stern Keel Skeg Housing with Propeller Shaft Bossing & Bolt Flange
+# Grounded cleanly at z=0.0, +Y forward (shaft exits -Y aft)
+
+units("m")
+
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.42, 0.14, 0.11), metallic=0.35, roughness=0.62)
+def m_steel(g)  = g | mat("forecastle_steel",   color=(0.28, 0.31, 0.34), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.80, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.58, 0.24), metallic=0.88, roughness=0.26)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.48, roughness=0.58)
+
+# 1. Heavy grounded keel bolt flange base plate at z=0.0
+_base_rect = box(1.70, 3.30, 0.18, at=(0.0, 0.0, 0.09)) | bevel(top_rim, 0.025, segs=1)
+_base_fwd  = cyl(0.85, 0.18, segs=16, at=(0.0,  1.65, 0.09))
+_base_aft  = box(1.40, 0.65, 0.18, at=(0.0, -1.72, 0.09)) | bevel(top_rim, 0.02, segs=1)
+# Flared cast root fillets on lower skeg waist
+_fillet_l  = box(0.26, 2.75, 0.22) | rot(0, 28, 0) | move(-0.42, 0.05, 0.24)
+_fillet_r  = box(0.26, 2.75, 0.22) | rot(0, -28, 0) | move( 0.42, 0.05, 0.24)
+
+# 2. Streamlined cast vertical skeg housing body (rising z=0.18 -> 2.18)
+_skeg_core = box(0.76, 2.65, 1.98, at=(0.0, 0.05, 1.17)) | bevel(top_rim, 0.04, segs=1)
+_skeg_fwd  = cyl(0.38, 1.98, segs=16, at=(0.0,  1.38, 1.17))
+_skeg_aft  = box(0.62, 0.72, 1.88, at=(0.0, -1.28, 1.14))
+# Leading-edge tapered nose wedge (+Y)
+_nose_w    = box(0.46, 0.60, 1.82) | rot(0, 0, 45) | move(0.0, 1.56, 1.14)
+
+# 3. Heavy horizontal cast propeller shaft bossing tube (axis=y, exiting -Y aft)
+_boss_main  = cyl(0.48, 2.55, segs=20, axis=y, at=(0.0, -0.45, 1.24))
+_boss_flare = cyl(0.56, 0.52, segs=20, axis=y, at=(0.0, -1.58, 1.24))
+_boss_fwd   = cyl(0.40, 0.62, segs=16, axis=y, at=(0.0,  0.98, 1.24))
+
+# 4. Upper hull-mounting bolt flange cap (z=2.12 -> 2.30)
+_top_flange = box(1.52, 2.95, 0.18, at=(0.0, 0.10, 2.21)) | bevel(top_rim, 0.025, segs=1)
+_top_fwd    = cyl(0.76, 0.18, segs=16, at=(0.0, 1.57, 2.21))
+
+# 5. Side vertical casting stiffener ribs (port & starboard)
+_ribs_l = [
+    box(0.24, 0.12, 1.92, at=(-0.48, ry, 1.16))
+    for ry in [-0.75, 0.10, 0.95]
+]
+_ribs_r = [
+    box(0.24, 0.12, 1.92, at=(0.48, ry, 1.16))
+    for ry in [-0.75, 0.10, 0.95]
+]
+
+# Lower aft rudder-heel pintle shoe extension
+_shoe = box(0.58, 0.78, 0.24, at=(0.0, -2.02, 0.12)) | bevel(top_rim, 0.02, segs=1)
+
+skeg_body = (
+    _base_rect | add(_base_fwd) | add(_base_aft)
+    | add(_fillet_l) | add(_fillet_r)
+    | add(_skeg_core) | add(_skeg_fwd) | add(_skeg_aft) | add(_nose_w)
+    | add(_boss_main) | add(_boss_flare) | add(_boss_fwd)
+    | add(_top_flange) | add(_top_fwd)
+    | add(_ribs_l) | add(_ribs_r) | add(_shoe)
+    | m_oxide()
+)
+
+# 6. Naval brass stern-tube bearing gland collar & pintle bushing
+_gland_ring  = cyl(0.50, 0.22, segs=20, axis=y, at=(0.0, -1.94, 1.24))
+_gland_lip   = cyl(0.39, 0.16, segs=20, axis=y, at=(0.0, -2.08, 1.24))
+_pintle_bush = cyl(0.21, 0.26, segs=16, at=(0.0, -2.20, 0.14))
+_plaque      = box(0.03, 0.34, 0.18, at=(0.41, 0.52, 1.66))
+brass_bearings = _gland_ring | add(_gland_lip) | add(_pintle_bush) | add(_plaque) | m_brass()
+
+# 7. Steel propeller shaft stub & gland bolt circle
+_shaft_stub = cyl(0.22, 0.62, segs=20, axis=y, at=(0.0, -2.32, 1.24))
+_shaft_cap  = cyl(0.25, 0.08, segs=20, axis=y, at=(0.0, -2.62, 1.24))
+_gland_bolts = [
+    cyl(0.028, 0.12, segs=6, axis=y, at=(0.42 * cos(a), -2.04, 1.24 + 0.42 * sin(a)))
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+shaft_steel = _shaft_stub | add(_shaft_cap) | add(_gland_bolts) | m_steel()
+
+# 8. Perimeter anchor bolts on lower keel flange & upper hull flange
+_base_bolts = [
+    cyl(0.036, 0.08, segs=6, at=(sx * 0.72, by, 0.21))
+    for sx in [-1, 1] for by in [-1.4, -0.8, -0.2, 0.4, 1.0, 1.55]
+]
+_top_bolts = [
+    cyl(0.034, 0.08, segs=6, at=(sx * 0.62, by, 2.33))
+    for sx in [-1, 1] for by in [-1.15, -0.55, 0.05, 0.65, 1.25]
+]
+# Lifting lug pad-eyes on upper flange sides
+_lugs = [
+    torus(0.085, 0.026, segs=12, rings=8) | rot(0, 90, 0) | move(sx * 0.78, 0.10, 2.24)
+    for sx in [-1, 1]
+]
+flange_bolts = _base_bolts | add(_top_bolts) | add(_lugs) | m_iron()
+
+# 9. Side inspection cover plates (boot topping dark)
+_covers = [
+    box(0.06, 0.56, 0.34, at=(sx * 0.40, -0.32, 0.62))
+    for sx in [-1, 1]
+]
+inspection_covers = _covers | m_dark()
+
+assert grounded(skeg_body, z=0.0)
