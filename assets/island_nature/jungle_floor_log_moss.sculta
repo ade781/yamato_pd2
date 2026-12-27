@@ -1,0 +1,85 @@
+# ==============================================================================
+# Mossy Fallen Jungle Log & Mushrooms (jungle_floor_log_moss)
+# ~4.4m x 1.8m x ~1.15m tall | Z-up, +Y side profile, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bark(g)       = g | mat("bark_dark",       color=(0.24, 0.17, 0.12), metallic=0.00, roughness=0.94)
+def m_heart(g)      = g | mat("heartwood_rot",   color=(0.42, 0.30, 0.19), metallic=0.00, roughness=0.92)
+def m_moss_hi(g)    = g | mat("moss_bright",     color=(0.26, 0.46, 0.16), metallic=0.00, roughness=0.95)
+def m_moss_lo(g)    = g | mat("moss_dark",       color=(0.16, 0.30, 0.12), metallic=0.00, roughness=0.96)
+def m_mush_cap(g)   = g | mat("mushroom_cap",    color=(0.68, 0.24, 0.18), metallic=0.00, roughness=0.72)
+def m_mush_stem(g)  = g | mat("mushroom_stem",   color=(0.82, 0.77, 0.66), metallic=0.00, roughness=0.84)
+def m_shelf(g)      = g | mat("shelf_fungus",    color=(0.62, 0.48, 0.30), metallic=0.00, roughness=0.86)
+def m_fern(g)       = g | mat("fern_green",      color=(0.20, 0.42, 0.18), metallic=0.00, roughness=0.82)
+def m_soil(g)       = g | mat("forest_soil",     color=(0.22, 0.16, 0.11), metallic=0.00, roughness=0.97)
+
+# 1. Grounded forest humus mound pad under the log (z=0.0)
+_pad1 = cyl(1.05, 0.08, segs=12, z0=0.0) | scale(2.15, 0.82, 1.0) | bevel("all", 0.025)
+soil_pad = _pad1 | align_z0() | m_soil()
+
+# 2. Main fallen tropical trunk (gentle curve along X, resting firmly on soil pad)
+_seg1 = cone(0.42, 0.36, 1.45, segs=12, z0=-0.725) | bevel("all", 0.018) | rot(0, 90, 0) | move(-1.12,  0.04, 0.42)
+_seg2 = cone(0.36, 0.31, 1.50, segs=12, z0=-0.75)  | bevel("all", 0.018) | rot(0, 92, 4) | move( 0.26,  0.06, 0.38)
+_seg3 = cone(0.31, 0.25, 1.38, segs=12, z0=-0.69)  | bevel("all", 0.018) | rot(0, 88, -3) | move( 1.60,  0.01, 0.34)
+# Exposed rotten heartwood cross-section caps flush on both ends
+_end_l = cyl(0.37, 0.06, segs=10, z0=-0.03) | rot(0, 90, 0) | move(-1.86, 0.04, 0.42) | m_heart()
+_end_r = cyl(0.22, 0.06, segs=10, z0=-0.03) | rot(0, 88, -3) | move( 2.28, -0.02, 0.32) | m_heart()
+# Flared buttress root spurs at -X end
+_rt1 = cone(0.15, 0.05, 0.68, segs=8, z0=0.0) | rot(-54, -36, 20) | move(-1.74,  0.32, 0.28)
+_rt2 = cone(0.14, 0.05, 0.64, segs=8, z0=0.0) | rot( 56, -34, -24) | move(-1.72, -0.26, 0.27)
+_rt3 = cone(0.12, 0.04, 0.50, segs=8, z0=0.0) | rot( 10, -52,  10) | move(-1.84,  0.02, 0.62)
+# Broken upturned side branch stubs
+_br1 = cone(0.13, 0.06, 0.74, segs=9, z0=0.0) | rot(-32, 18, 0) | move(0.38, 0.22, 0.56)
+_br2 = cone(0.10, 0.04, 0.56, segs=8, z0=0.0) | rot( 26, -24, 15) | move(-0.74, -0.22, 0.54)
+log_trunk = (
+    (_seg1 | add(_seg2) | add(_seg3) | add(_rt1) | add(_rt2) | add(_rt3) | add(_br1) | add(_br2) | m_bark())
+    | add(_end_l) | add(_end_r)
+    | align_z0()
+)
+
+# 3. Draped tropical moss cushion mats across top and shoulders of the trunk
+_ms1 = sphere(0.32, segs=12) | scale(1.85, 0.92, 0.34) | move(-1.12,  0.06, 0.76) | m_moss_hi()
+_ms2 = sphere(0.28, segs=12) | scale(1.60, 0.88, 0.32) | move(-0.08,  0.08, 0.70) | m_moss_lo()
+_ms3 = sphere(0.26, segs=12) | scale(1.55, 0.85, 0.30) | move( 0.86,  0.02, 0.62) | m_moss_hi()
+_ms4 = sphere(0.22, segs=10) | scale(1.40, 0.80, 0.28) | move( 1.66, -0.02, 0.54) | m_moss_lo()
+_ms5 = sphere(0.20, segs=10) | scale(1.10, 0.65, 0.38) | move(-0.66,  0.34, 0.58) | m_moss_hi()
+_ms6 = sphere(0.18, segs=10) | scale(1.10, 0.62, 0.35) | move( 0.58, -0.28, 0.52) | m_moss_lo()
+moss_mats = _ms1 | add(_ms2) | add(_ms3) | add(_ms4) | add(_ms5) | add(_ms6)
+
+# 4. Bracket / shelf fungi tiered along the +Y bark face
+_sf1 = cyl(0.14, 0.032, segs=10) | scale(1.1, 0.72, 1.0) | move(-0.22, 0.36, 0.44)
+_sf2 = cyl(0.11, 0.028, segs=10) | scale(1.1, 0.72, 1.0) | move(-0.04, 0.35, 0.36)
+_sf3 = cyl(0.09, 0.024, segs=10) | scale(1.1, 0.72, 1.0) | move( 0.10, 0.34, 0.30)
+_sf4 = cyl(0.12, 0.028, segs=10) | scale(1.1, 0.72, 1.0) | move( 1.24, 0.26, 0.38)
+_sf5 = cyl(0.09, 0.024, segs=10) | scale(1.1, 0.72, 1.0) | move( 1.38, 0.24, 0.30)
+shelf_fungi = _sf1 | add(_sf2) | add(_sf3) | add(_sf4) | add(_sf5) | m_shelf()
+
+# 5. Small stemmed toadstool mushrooms on log top and forest floor
+def toadstool(x, y, z, s) = (
+    (cyl(0.018 * s, 0.14 * s, segs=8, z0=0.0) | move(x, y, z) | m_mush_stem())
+    | add(cone(0.075 * s, 0.018 * s, 0.055 * s, segs=10, z0=0.0) | bevel("all", 0.004 * s) | move(x, y, z + 0.13 * s) | m_mush_cap())
+)
+
+_mu1 = toadstool(-0.98,  0.10, 0.81, 1.15)
+_mu2 = toadstool(-0.84,  0.18, 0.79, 0.80)
+_mu3 = toadstool(-1.14,  0.00, 0.81, 0.70)
+_mu4 = toadstool( 0.82,  0.06, 0.67, 0.95)
+_mu5 = toadstool( 0.96, -0.02, 0.66, 0.68)
+_mu6 = toadstool(-1.32,  0.56, 0.06, 1.25)
+_mu7 = toadstool(-1.16,  0.62, 0.06, 0.85)
+_mu8 = toadstool( 1.54,  0.48, 0.06, 1.05)
+mushrooms = _mu1 | add(_mu2) | add(_mu3) | add(_mu4) | add(_mu5) | add(_mu6) | add(_mu7) | add(_mu8)
+
+# 6. Small jungle fern frond fans beside the root flare
+def fern_fan(x, y, z, yaw, s) = (
+    box(0.08 * s, 0.44 * s, 0.018 * s) | rot(-36, 0, yaw) | move(x, y + 0.14 * s, z + 0.16 * s)
+    | add(box(0.07 * s, 0.40 * s, 0.016 * s) | rot(-42, 0, yaw + 38) | move(x + 0.10 * s, y + 0.08 * s, z + 0.14 * s))
+    | add(box(0.07 * s, 0.38 * s, 0.016 * s) | rot(-38, 0, yaw - 36) | move(x - 0.10 * s, y + 0.08 * s, z + 0.14 * s))
+)
+
+_fn1 = fern_fan(-1.52, -0.44, 0.06, 180, 1.1)
+_fn2 = fern_fan( 1.48, -0.42, 0.06, 165, 0.95)
+fern_clumps = _fn1 | add(_fn2) | m_fern()

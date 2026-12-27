@@ -1,0 +1,60 @@
+# ==============================================================================
+# Modular Natural Rock Slope Ramp (rock_slope_ramp)
+# ~5.4m wide x 7.6m long x 3.35m tall | Z-up, +Y low entry to -Y high crest, z=0.0
+# Animation nodes: none (static modular terrain ramp)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",  color=(0.25, 0.25, 0.23), metallic=0.02, roughness=0.94)
+def m_basalt_dk(g)  = g | mat("basalt_dark",      color=(0.17, 0.18, 0.18), metallic=0.03, roughness=0.96)
+def m_stone(g)      = g | mat("weathered_stone",  color=(0.35, 0.33, 0.29), metallic=0.01, roughness=0.92)
+def m_moss(g)       = g | mat("pacific_moss",     color=(0.22, 0.36, 0.14), metallic=0.00, roughness=0.97)
+
+# 1. Core sloped rock wedge (side profile in XY extruded along Z, then rotated)
+_ramp_prof = [
+    (-3.75, 0.0),
+    ( 3.75, 0.0),
+    ( 3.75, 0.28),
+    ( 2.25, 0.86),
+    ( 0.75, 1.56),
+    (-0.85, 2.26),
+    (-2.35, 2.86),
+    (-3.75, 2.95)
+]
+_core_raw = extrude2d(_ramp_prof, -2.05, 2.05) | rot(90, 0, 90)
+ramp_core = _core_raw | bevel("all", 0.06, segs=1) | align_z0() | m_basalt()
+
+# 2. Left flanking craggy basalt shoulder wall
+_lw1 = box(0.95, 2.55, 1.15) | bevel("all", 0.18, segs=1) | rot(8, -5, 4) | move(-2.15, 2.25, 0.45)
+_lw2 = box(1.05, 2.85, 2.05) | bevel("all", 0.20, segs=1) | rot(6, -7, -6) | move(-2.22, 0.05, 0.88)
+_lw3 = box(1.12, 2.65, 3.05) | bevel("all", 0.22, segs=1) | rot(-3, -6, 5) | move(-2.18, -2.30, 1.42)
+side_wall_l = _lw1 | add(_lw2) | add(_lw3) | align_z0() | m_basalt_dk()
+
+# 3. Right flanking craggy basalt shoulder wall
+_rw1 = box(0.92, 2.45, 1.08) | bevel("all", 0.18, segs=1) | rot(7, 6, -5) | move(2.15, 2.30, 0.42)
+_rw2 = box(1.08, 2.78, 1.98) | bevel("all", 0.20, segs=1) | rot(5, 8, 7) | move(2.22, 0.10, 0.85)
+_rw3 = box(1.10, 2.70, 3.00) | bevel("all", 0.22, segs=1) | rot(-4, 5, -4) | move(2.18, -2.32, 1.40)
+side_wall_r = _rw1 | add(_rw2) | add(_rw3) | align_z0() | m_basalt_dk()
+
+# 4. Wide flat weathered stepping slabs embedded across the slope face
+_s1 = box(3.25, 1.05, 0.24) | bevel("all", 0.06, segs=1) | rot(10, 0, 2) | move(0.05, 2.75, 0.56)
+_s2 = box(3.35, 1.08, 0.26) | bevel("all", 0.06, segs=1) | rot(10, 0, -2) | move(-0.08, 1.48, 1.14)
+_s3 = box(3.30, 1.10, 0.26) | bevel("all", 0.06, segs=1) | rot(10, 0, 1) | move(0.04, 0.18, 1.72)
+_s4 = box(3.38, 1.12, 0.26) | bevel("all", 0.06, segs=1) | rot(8, 0, -2) | move(-0.05, -1.18, 2.30)
+_s5 = box(3.65, 1.35, 0.24) | bevel("all", 0.06, segs=1) | rot(2, 0, 1) | move(0.0, -2.85, 2.86)
+step_slabs = _s1 | add(_s2) | add(_s3) | add(_s4) | add(_s5) | m_stone()
+
+# 5. Flanking accent boulders grounded cleanly at z=0.0
+_b1 = box(1.15, 0.98, 0.82) | bevel("all", 0.18, segs=1) | rot(9, -8, 28) | move(-2.45, 3.15, 0.45)
+_b2 = box(1.08, 0.92, 0.74) | bevel("all", 0.16, segs=1) | rot(-7, 10, -24) | move(2.42, 3.10, 0.42)
+_b3 = box(1.22, 1.05, 1.08) | bevel("all", 0.20, segs=1) | rot(6, 5, 34) | move(2.42, -3.12, 0.56)
+boulder_accents = _b1 | add(_b2) | add(_b3) | align_z0() | m_basalt_dk()
+
+# 6. Visible moss strips capping the upper flanking shoulder walls
+_ms1 = box(0.86, 2.15, 0.22) | bevel("all", 0.07, segs=1) | rot(-3, -6, 5) | move(-2.18, -2.28, 3.24)
+_ms2 = box(0.84, 2.15, 0.22) | bevel("all", 0.07, segs=1) | rot(-4, 5, -4) | move(2.18, -2.30, 3.18)
+_ms3 = box(0.82, 1.80, 0.20) | bevel("all", 0.07, segs=1) | rot(6, -7, -6) | move(-2.22, 0.08, 2.18)
+_ms4 = box(0.82, 1.80, 0.20) | bevel("all", 0.07, segs=1) | rot(5, 8, 7) | move(2.22, 0.10, 2.12)
+moss_shoulders = _ms1 | add(_ms2) | add(_ms3) | add(_ms4) | m_moss()

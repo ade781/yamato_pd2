@@ -1,0 +1,88 @@
+# ==============================================================================
+# Tidal Pool Rock Ring (tidal_pool_rock_ring)
+# ~3.9m x 3.6m x ~0.82m tall | Z-up, +Y tidal breach opening, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_coral_rock(g) = g | mat("coral_rock",      color=(0.48, 0.46, 0.42), metallic=0.02, roughness=0.92)
+def m_basalt_wet(g) = g | mat("basalt_wet",      color=(0.18, 0.19, 0.21), metallic=0.08, roughness=0.52)
+def m_sand(g)       = g | mat("tidal_sand",      color=(0.66, 0.60, 0.46), metallic=0.00, roughness=0.92)
+def m_water(g)      = g | mat("pool_water",      color=(0.12, 0.42, 0.48), metallic=0.14, roughness=0.14)
+def m_algae(g)      = g | mat("sea_algae",       color=(0.16, 0.32, 0.14), metallic=0.00, roughness=0.78)
+def m_coral_p(g)    = g | mat("coral_pink",      color=(0.76, 0.48, 0.46), metallic=0.00, roughness=0.86)
+def m_star(g)       = g | mat("starfish_orange", color=(0.82, 0.34, 0.16), metallic=0.02, roughness=0.72)
+
+# Helper: grounded rock boulder
+def boulder(r, h, sx, sy, x, y, yaw) = (
+    cyl(r, h, segs=7, z0=0.0)
+    | bevel("all", r * 0.18)
+    | scale(sx, sy, 1.0)
+    | rot(0, 0, yaw)
+    | move(x, y, 0.0)
+)
+
+# 1. Submerged sand & rock basin floor (grounded z=0.0)
+_basin_outer = cyl(1.78, 0.08, segs=18, z0=0.0) | bevel("all", 0.02)
+_basin_rim = torus(1.22, 0.14, segs=20, rings=10) | scale(1.0, 0.92, 0.55) | move(0.0, 0.0, 0.08)
+pool_floor = _basin_outer | add(_basin_rim) | align_z0() | m_sand()
+
+# 2. Shallow recessed tidal water disc inside the rock ring
+pool_water = cyl(1.22, 0.08, segs=20, z0=0.06) | scale(1.0, 0.92, 1.0) | m_water()
+
+# 3. Ring of jagged coastal coral & wet basalt boulders (with low breach at +Y)
+_k01 = boulder(0.42, 0.52, 1.15, 0.92,  1.34,  0.00,  12) | m_coral_rock()
+_k02 = boulder(0.46, 0.68, 1.10, 0.96,  1.18, -0.58,  38) | m_basalt_wet()
+_k03 = boulder(0.50, 0.78, 1.18, 0.90,  0.76, -1.04, -22) | m_coral_rock()
+_k04 = boulder(0.48, 0.80, 1.12, 0.98,  0.12, -1.24,  15) | m_coral_rock()
+_k05 = boulder(0.44, 0.72, 1.08, 0.92, -0.54, -1.12,  46) | m_basalt_wet()
+_k06 = boulder(0.46, 0.64, 1.15, 0.88, -1.06, -0.72, -34) | m_coral_rock()
+_k07 = boulder(0.42, 0.58, 1.12, 0.94, -1.36, -0.14,  28) | m_basalt_wet()
+_k08 = boulder(0.38, 0.46, 1.18, 0.86, -1.24,  0.48, -18) | m_coral_rock()
+_k09 = boulder(0.36, 0.36, 1.12, 0.92, -0.84,  0.92,  32) | m_basalt_wet()
+_k10 = boulder(0.30, 0.24, 1.20, 0.85, -0.34,  1.16,  10) | m_basalt_wet()
+# Small low stepping stone in the +Y tidal breach
+_k11 = boulder(0.28, 0.22, 1.15, 0.82,  0.26,  1.18, -24) | m_basalt_wet()
+_k12 = boulder(0.38, 0.42, 1.12, 0.90,  0.86,  0.90,  40) | m_coral_rock()
+_k13 = boulder(0.40, 0.48, 1.15, 0.92,  1.24,  0.50, -14) | m_basalt_wet()
+rock_ring = (
+    _k01 | add(_k02) | add(_k03) | add(_k04) | add(_k05) | add(_k06) | add(_k07)
+    | add(_k08) | add(_k09) | add(_k10) | add(_k11) | add(_k12) | add(_k13)
+    | align_z0()
+)
+
+# 4. Outer buttress skirt cobbles to ground the ring into the beach
+_o1 = boulder(0.26, 0.28, 1.2, 0.9,  1.66, -0.26,  20) | m_basalt_wet()
+_o2 = boulder(0.30, 0.34, 1.1, 0.9,  0.48, -1.56, -15) | m_coral_rock()
+_o3 = boulder(0.28, 0.30, 1.2, 0.9, -0.88, -1.42,  34) | m_basalt_wet()
+_o4 = boulder(0.24, 0.26, 1.1, 0.9, -1.62,  0.18, -28) | m_coral_rock()
+_o5 = boulder(0.22, 0.20, 1.2, 0.8,  1.18,  1.06,  16) | m_coral_rock()
+outer_cobbles = _o1 | add(_o2) | add(_o3) | add(_o4) | add(_o5) | align_z0()
+
+# 5. Coral nodules inside the pool rim & algae tufts
+_cp1 = sphere(0.14, segs=9) | scale(1.2, 1.0, 0.65) | move(-0.62, -0.34, 0.16)
+_cp2 = sphere(0.11, segs=9) | scale(1.0, 1.3, 0.70) | move( 0.56, -0.44, 0.15)
+_cp3 = sphere(0.09, segs=8) | scale(1.1, 1.1, 0.62) | move(-0.18, -0.58, 0.14)
+coral_nodules = _cp1 | add(_cp2) | add(_cp3) | m_coral_p()
+
+_al1 = sphere(0.15, segs=9) | scale(1.25, 0.95, 0.34) | move(-0.84,  0.92, 0.36)
+_al2 = sphere(0.14, segs=9) | scale(1.20, 0.92, 0.32) | move( 1.18, -0.58, 0.67)
+_al3 = sphere(0.15, segs=9) | scale(1.18, 0.90, 0.32) | move( 0.12, -1.24, 0.79)
+_al4 = sphere(0.13, segs=9) | scale(1.15, 0.94, 0.32) | move(-1.36, -0.14, 0.57)
+_al5 = sphere(0.12, segs=9) | scale(1.12, 0.88, 0.34) | move( 0.76, -1.04, 0.77)
+sea_algae = _al1 | add(_al2) | add(_al3) | add(_al4) | add(_al5) | m_algae()
+
+# 6. Five-armed starfish perched on front-right coral rock
+_sf_c = cyl(0.055, 0.032, segs=8, z0=0.0)
+_sf1 = box(0.16, 0.042, 0.026) | bevel("all", 0.01) | move(0.06, 0.0, 0.013)
+_sf2 = _sf1 | rot(0, 0, 72)
+_sf3 = _sf1 | rot(0, 0, 144)
+_sf4 = _sf1 | rot(0, 0, 216)
+_sf5 = _sf1 | rot(0, 0, 288)
+starfish = (
+    _sf_c | add(_sf1) | add(_sf2) | add(_sf3) | add(_sf4) | add(_sf5)
+    | rot(0, 0, 25)
+    | move(0.86, 0.90, 0.42)
+    | m_star()
+)

@@ -1,0 +1,102 @@
+# ==============================================================================
+# Modular 90-Degree Curved Dirt Road (dirt_road_curve_90)
+# Connects -Y entry (0,-4) heading +Y to +X exit (4,0) heading +X | z=0.0
+# Center of curvature at (4.0, -4.0), centerline radius R = 4.0m
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_dirt(g)      = g | mat("dirt_earth_brown",    color=(0.45, 0.34, 0.22), metallic=0.0, roughness=0.95)
+def m_dirt_dark(g) = g | mat("dirt_mud_dark",       color=(0.30, 0.22, 0.14), metallic=0.0, roughness=0.86)
+def m_dirt_lt(g)   = g | mat("dirt_earth_light",    color=(0.56, 0.44, 0.30), metallic=0.0, roughness=0.94)
+def m_grass(g)     = g | mat("tropical_grass_mid",  color=(0.28, 0.44, 0.18), metallic=0.0, roughness=0.92)
+def m_grass_dk(g)  = g | mat("tropical_grass_dark", color=(0.19, 0.33, 0.13), metallic=0.0, roughness=0.92)
+def m_coral(g)     = g | mat("coral_stone_pale",    color=(0.72, 0.69, 0.61), metallic=0.0, roughness=0.88)
+
+# Helper: place a rotated box along a 90-deg arc centered at (4, -4)
+# At a_deg=0 -> tangent +Y; at a_deg=90 -> tangent +X
+def _arc_box(w, l, h, rad, zc, a_deg) = (
+    box(w, l, h)
+    | move(-rad, 0.0, zc)
+    | rot(0, 0, -a_deg)
+    | move(4.0, -4.0, 0.0)
+)
+
+_angles = [0, 7.5, 15, 22.5, 30, 37.5, 45, 52.5, 60, 67.5, 75, 82.5, 90]
+
+# Trim boxes to keep entry flat at y=-4.0 and exit flat at x=4.0
+_cut_entry = box(14.0, 4.0, 4.0, at=(2.0, -6.0, 0.5))
+_cut_exit  = box(4.0, 14.0, 4.0, at=(6.0, -2.0, 0.5))
+
+# 1. Base compacted dirt roadbed along 90-degree arc
+curve_road_base = (
+    add([_arc_box(4.6, 1.05, 0.14, 4.0, 0.07, a) for a in _angles])
+    | cut(_cut_entry) | cut(_cut_exit)
+    | m_dirt()
+)
+
+# 2. Inner & outer wheel ruts + outer rut shoulders
+_ruts_in  = [_arc_box(0.68, 0.96, 0.032, 3.08, 0.134, a) for a in _angles]
+_ruts_out = [_arc_box(0.68, 1.18, 0.032, 4.92, 0.134, a) for a in _angles]
+_berm_in  = [_arc_box(0.26, 0.90, 0.048, 2.58, 0.146, a) for a in _angles]
+_berm_out = [_arc_box(0.26, 1.24, 0.048, 5.42, 0.146, a) for a in _angles]
+curve_wheel_ruts = (
+    add(_ruts_in) | add(_ruts_out) | add(_berm_in) | add(_berm_out)
+    | cut(_cut_entry) | cut(_cut_exit)
+    | m_dirt_dark()
+)
+
+# 3. Lighter dusty center crown strip following arc centerline (R=4.0m)
+curve_center_crown = (
+    add([_arc_box(1.02, 1.02, 0.056, 4.0, 0.152, a) for a in _angles])
+    | cut(_cut_entry) | cut(_cut_exit)
+    | m_dirt_lt()
+)
+
+# 4. Raised inner & outer grassy curved verges
+_verge_in  = [_arc_box(1.08, 0.86, 0.22, 1.86, 0.11, a) for a in _angles]
+_verge_out = [_arc_box(1.08, 1.32, 0.22, 6.14, 0.11, a) for a in _angles]
+curve_grass_verges = (
+    add(_verge_in) | add(_verge_out)
+    | cut(_cut_entry) | cut(_cut_exit)
+    | m_grass()
+)
+
+# 5. Darker organic grass clumps along both curved verges
+_clump_angles = [10, 27, 45, 63, 80]
+_clumps_in = [
+    sphere(1.0, segs=10, rings=8)
+    | scale(0.30, 0.36, 0.13)
+    | move(-2.02, 0.0, 0.21)
+    | rot(0, 0, -a)
+    | move(4.0, -4.0, 0.0)
+    for a in _clump_angles
+]
+_clumps_out = [
+    sphere(1.0, segs=10, rings=8)
+    | scale(0.34, 0.42, 0.14)
+    | move(-6.02, 0.0, 0.21)
+    | rot(0, 0, -a)
+    | move(4.0, -4.0, 0.0)
+    for a in _clump_angles
+]
+curve_grass_clumps = add(_clumps_in) | add(_clumps_out) | m_grass_dk()
+
+# 6. Small gravel stones scattered along center crown and outer shoulder
+def _arc_stone(sx, sy, sz, rad, zc, a_deg) = (
+    sphere(1.0, segs=8, rings=6)
+    | scale(sx, sy, sz)
+    | move(-rad, 0.0, zc)
+    | rot(0, 0, -a_deg)
+    | move(4.0, -4.0, 0.0)
+)
+
+curve_stones = (
+    _arc_stone(0.12, 0.09, 0.05, 4.05, 0.175, 14)
+    | add(_arc_stone(0.14, 0.10, 0.06, 5.54, 0.165, 32))
+    | add(_arc_stone(0.11, 0.08, 0.05, 3.92, 0.175, 48))
+    | add(_arc_stone(0.13, 0.10, 0.06, 2.48, 0.165, 62))
+    | add(_arc_stone(0.12, 0.09, 0.05, 5.48, 0.165, 76))
+    | m_coral()
+)

@@ -1,0 +1,75 @@
+# ==============================================================================
+# Natural Coastal Cliff Arch (cliff_arch_natural)
+# ~9.2m x 3.4m x ~5.7m tall | Z-up, +Y sea-facing opening, grounded z=0.0
+# Organic faceted limestone/basalt arch with tidal base & coastal moss
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_cliff(g)     = g | mat("cliff_limestone",   color=(0.48, 0.45, 0.39), metallic=0.02, roughness=0.92)
+def m_dark(g)      = g | mat("cliff_dark",        color=(0.30, 0.28, 0.25), metallic=0.03, roughness=0.94)
+def m_wet(g)       = g | mat("cliff_wet_base",    color=(0.18, 0.19, 0.20), metallic=0.08, roughness=0.56)
+def m_strata(g)    = g | mat("cliff_strata_warm", color=(0.58, 0.50, 0.40), metallic=0.01, roughness=0.91)
+def m_moss(g)      = g | mat("cliff_moss",        color=(0.24, 0.38, 0.18), metallic=0.00, roughness=0.94)
+
+# Helper: faceted organic rock boulder
+def rock_tier(rb, rt, h, sx, sy, x, y, z, yaw) = (
+    cone(rb, rt, h, segs=8, z0=0.0)
+    | bevel("all", 0.10)
+    | scale(sx, sy, 1.0)
+    | rot(0, 0, yaw)
+    | move(x, y, z)
+)
+
+# 1. Left & right wave-eroded wet tidal bases (grounded z=0.0)
+_bl1 = rock_tier(1.88, 1.56, 0.92, 1.08, 0.92, -2.92,  0.00, 0.0,  14)
+_bl2 = rock_tier(1.22, 0.96, 0.68, 1.12, 0.88, -3.72,  0.46, 0.0,  38)
+_bl3 = rock_tier(1.04, 0.82, 0.56, 1.05, 0.94, -2.42, -0.58, 0.0, -22)
+_br1 = rock_tier(1.92, 1.60, 0.94, 1.06, 0.94,  2.96,  0.00, 0.0, -18)
+_br2 = rock_tier(1.24, 0.98, 0.66, 1.14, 0.86,  3.76, -0.44, 0.0,  26)
+_br3 = rock_tier(1.02, 0.80, 0.54, 1.08, 0.92,  2.46,  0.56, 0.0, -34)
+arch_wet_bases = _bl1 | add(_bl2) | add(_bl3) | add(_br1) | add(_br2) | add(_br3) | align_z0() | m_wet()
+
+# 2. Left & right massive organic stratified cliff piers
+_pl1 = rock_tier(1.62, 1.48, 1.62, 1.08, 0.92, -2.84,  0.02, 0.72,  22) | m_cliff()
+_pl2 = rock_tier(1.50, 1.38, 1.38, 1.04, 0.94, -2.62, -0.04, 2.12, -16) | m_strata()
+_pl3 = rock_tier(1.42, 1.24, 1.28, 1.08, 0.92, -2.28,  0.04, 3.28,  30) | m_dark()
+_pl_b1 = rock_tier(1.08, 0.72, 2.10, 1.05, 0.90, -3.72, -0.22, 0.62, -12) | m_dark()
+_pl_b2 = rock_tier(0.86, 0.62, 1.56, 1.10, 0.88, -3.50,  0.48, 1.18,  28) | m_strata()
+
+_pr1 = rock_tier(1.66, 1.52, 1.64, 1.06, 0.94,  2.88, -0.02, 0.74, -20) | m_cliff()
+_pr2 = rock_tier(1.52, 1.40, 1.40, 1.08, 0.92,  2.66,  0.04, 2.14,  18) | m_strata()
+_pr3 = rock_tier(1.44, 1.26, 1.30, 1.06, 0.94,  2.30, -0.04, 3.30, -28) | m_dark()
+_pr_b1 = rock_tier(1.10, 0.74, 2.14, 1.06, 0.90,  3.76,  0.22, 0.64,  14) | m_dark()
+_pr_b2 = rock_tier(0.88, 0.64, 1.58, 1.08, 0.90,  3.52, -0.46, 1.20, -24) | m_strata()
+arch_piers = (
+    _pl1 | add(_pl2) | add(_pl3) | add(_pl_b1) | add(_pl_b2)
+    | add(_pr1) | add(_pr2) | add(_pr3) | add(_pr_b1) | add(_pr_b2)
+)
+
+# 3. Vaulted organic spanning rock bridge segments (curved coastal arch)
+_ar1 = sphere(1.22, segs=10) | scale(1.10, 1.02, 0.62) | rot(0, -24,  12) | move(-1.54,  0.02, 4.30) | m_cliff()
+_ar2 = sphere(1.18, segs=10) | scale(1.12, 1.00, 0.56) | rot(0, -10,  -8) | move(-0.56,  0.06, 4.72) | m_strata()
+_ar3 = sphere(1.18, segs=10) | scale(1.12, 1.00, 0.56) | rot(0,  10,   8) | move( 0.58, -0.02, 4.72) | m_cliff()
+_ar4 = sphere(1.22, segs=10) | scale(1.10, 1.02, 0.62) | rot(0,  24, -14) | move( 1.56,  0.04, 4.30) | m_strata()
+_key = sphere(1.14, segs=10) | scale(1.24, 1.06, 0.54) | rot(0,   0,  16) | move( 0.02,  0.02, 4.90) | m_dark()
+arch_span = _ar1 | add(_ar2) | add(_ar3) | add(_ar4) | add(_key)
+
+# 4. Irregular stratified cliff crown boulders along top terrace
+_cp1 = rock_tier(1.68, 1.44, 0.66, 1.24, 0.84, -1.68,  0.06, 4.56,  10) | m_cliff()
+_cp2 = rock_tier(1.74, 1.48, 0.70, 1.28, 0.86,  1.58, -0.04, 4.58, -12) | m_strata()
+_cp3 = rock_tier(1.42, 1.18, 0.62, 1.32, 0.82,  0.06,  0.04, 4.86,  18) | m_cliff()
+_cp4 = rock_tier(0.96, 0.74, 0.52, 1.12, 0.84, -2.92, -0.10, 4.32,  26) | m_dark()
+_cp5 = rock_tier(0.98, 0.76, 0.54, 1.14, 0.84,  2.96,  0.12, 4.34, -22) | m_dark()
+arch_cap = _cp1 | add(_cp2) | add(_cp3) | add(_cp4) | add(_cp5)
+
+# 5. Irregular coastal cliff moss & scrub tufts on crown and rock ledges
+_cm1 = sphere(0.54, segs=9) | scale(1.55, 0.95, 0.34) | rot(0, 0,  18) | move(-1.72,  0.14, 5.20)
+_cm2 = sphere(0.46, segs=9) | scale(1.42, 0.92, 0.32) | rot(0, 0, -14) | move(-0.68, -0.18, 5.38)
+_cm3 = sphere(0.52, segs=9) | scale(1.50, 0.98, 0.34) | rot(0, 0,  26) | move( 0.24,  0.08, 5.44)
+_cm4 = sphere(0.48, segs=9) | scale(1.45, 0.90, 0.32) | rot(0, 0, -22) | move( 1.72, -0.06, 5.26)
+_cm5 = sphere(0.38, segs=9) | scale(1.25, 0.88, 0.34) | rot(0, 0,  32) | move(-2.98,  0.62, 3.36)
+_cm6 = sphere(0.36, segs=9) | scale(1.20, 0.86, 0.32) | rot(0, 0, -28) | move( 3.04, -0.60, 3.40)
+_cm7 = sphere(0.34, segs=9) | scale(1.18, 0.90, 0.30) | rot(0, 0,  12) | move( 2.86,  0.12, 4.86)
+arch_moss = _cm1 | add(_cm2) | add(_cm3) | add(_cm4) | add(_cm5) | add(_cm6) | add(_cm7) | m_moss()

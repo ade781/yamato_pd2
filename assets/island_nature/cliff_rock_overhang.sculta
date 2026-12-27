@@ -1,0 +1,54 @@
+# ==============================================================================
+# Coastal Volcanic Cliff Overhang (cliff_rock_overhang)
+# ~6.8m wide x ~5.2m deep x ~5.4m tall | Z-up, +Y jutting overhang, z=0.0
+# Animation nodes: none (static coastal rock formation)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",    color=(0.24, 0.23, 0.22), metallic=0.02, roughness=0.92)
+def m_basalt_dk(g)  = g | mat("volcanic_basalt_dk", color=(0.13, 0.13, 0.14), metallic=0.04, roughness=0.95)
+def m_basalt_lt(g)  = g | mat("volcanic_tuff_lt",   color=(0.35, 0.33, 0.30), metallic=0.01, roughness=0.90)
+def m_wet_rock(g)   = g | mat("wet_sea_basalt",     color=(0.10, 0.11, 0.12), metallic=0.08, roughness=0.58)
+def m_moss(g)       = g | mat("olive_drab",         color=(0.24, 0.33, 0.17), metallic=0.00, roughness=0.96)
+
+# 1. Wave-cut recessed dark wet base pedestal (anchors cleanly to z=0.0)
+_base_rear = box(6.50, 2.35, 2.15) | bevel("all", 0.20, segs=1) | move(0.0, -1.25, 1.075)
+_butt_l    = box(1.85, 2.85, 2.35) | bevel("all", 0.18, segs=1) | rot(-6, 5, -10) | move(-2.45, -0.55, 1.15)
+_butt_r    = box(1.90, 2.75, 2.25) | bevel("all", 0.18, segs=1) | rot(-5, -6, 12) | move( 2.48, -0.60, 1.10)
+_skirt_l   = box(1.55, 1.25, 0.72) | bevel("all", 0.14, segs=1) | rot(8, -6, 20)  | move(-2.25,  0.95, 0.34)
+_skirt_r   = box(1.45, 1.20, 0.68) | bevel("all", 0.14, segs=1) | rot(6, 8, -18)  | move( 2.35,  0.88, 0.32)
+overhang_base = _base_rear | add(_butt_l) | add(_butt_r) | add(_skirt_l) | add(_skirt_r) | align_z0() | m_wet_rock()
+
+# 2. Inner recessed cavern wall (shadowed volcanic back face)
+_cav_back = box(5.85, 1.85, 2.95) | bevel("all", 0.18, segs=1) | move(0.0, -1.15, 2.35)
+_cav_ceil = box(5.90, 3.25, 1.15) | bevel("all", 0.18, segs=1) | rot(-10, 0, 0) | move(0.0, 0.15, 3.05)
+overhang_recess = _cav_back | add(_cav_ceil) | m_basalt_dk()
+
+# 3. Cantilevered layered overhang strata jutting forward toward +Y
+_ov_1 = box(6.35, 3.55, 1.25) | bevel("all", 0.22, segs=1) | rot(-6, 2, -2)   | move( 0.00, 0.55, 3.45)
+_ov_2 = box(5.65, 3.85, 1.15) | bevel("all", 0.22, segs=1) | rot(-8, -3, 3)   | move(-0.20, 0.92, 4.18)
+_ov_3 = box(3.60, 2.95, 1.10) | bevel("all", 0.20, segs=1) | rot(-5, 4, -5)   | move( 1.25, 0.72, 4.02)
+_ov_4 = box(2.85, 2.40, 0.95) | bevel("all", 0.18, segs=1) | rot(4, -5, 6)    | move(-1.75, 0.65, 3.92)
+_ov_lip = box(4.95, 1.55, 0.78) | bevel("all", 0.16, segs=1) | rot(-12, 2, -2) | move( 0.10, 1.95, 4.32)
+overhang_mass = _ov_1 | add(_ov_2) | add(_ov_3) | add(_ov_4) | add(_ov_lip) | m_basalt()
+
+# 4. Weathered upper cap slabs & deeply anchored flank rib buttresses
+_cap_l = box(3.15, 2.55, 0.92) | bevel("all", 0.20, segs=1) | rot(-3, 4, 5)    | move(-1.45, 0.15, 4.78)
+_cap_r = box(3.30, 2.65, 0.96) | bevel("all", 0.20, segs=1) | rot(3, -3, -4)   | move( 1.40, 0.28, 4.86)
+_rib_l = box(1.45, 2.05, 2.95) | bevel("all", 0.20, segs=1) | rot(10, 5, -8)   | move(-2.48, -0.22, 2.38)
+_rib_r = box(1.48, 2.00, 2.90) | bevel("all", 0.20, segs=1) | rot(9, -6, 10)   | move( 2.45, -0.25, 2.32)
+overhang_cap = _cap_l | add(_cap_r) | add(_rib_l) | add(_rib_r) | m_basalt_lt()
+
+# 5. Scattered wet beach stones tucked near the overhang base
+_peb_1 = box(0.95, 0.82, 0.44) | bevel("all", 0.10, segs=1) | rot(10, -8, 25)  | move(-1.25, 1.35, 0.20)
+_peb_2 = box(0.78, 0.68, 0.36) | bevel("all", 0.09, segs=1) | rot(-8, 12, -32) | move( 0.75, 1.48, 0.16)
+_peb_3 = box(0.62, 0.56, 0.28) | bevel("all", 0.08, segs=1) | rot(6, 14, 18)   | move(-0.15, 1.62, 0.13)
+overhang_stones = _peb_1 | add(_peb_2) | add(_peb_3) | align_z0() | m_basalt_dk()
+
+# 6. Organic coastal moss tufts crowning the overhang brow
+_ms_1 = box(1.68, 1.25, 0.24) | bevel("all", 0.10, segs=1) | rot(-3, 4, 14)   | move(-1.65, 0.05, 5.22)
+_ms_2 = box(1.42, 1.15, 0.22) | bevel("all", 0.09, segs=1) | rot(3, -3, -18)  | move(-0.25, 0.35, 5.28)
+_ms_3 = box(1.78, 1.28, 0.26) | bevel("all", 0.10, segs=1) | rot(2, -4, 10)   | move( 1.55, 0.18, 5.30)
+overhang_moss = _ms_1 | add(_ms_2) | add(_ms_3) | m_moss()

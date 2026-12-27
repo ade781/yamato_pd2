@@ -1,0 +1,85 @@
+# ==============================================================================
+# Volcanic Crag Peak Silhouette (crag_peak_silhouette) — Pass 2 Refined
+# ~28m x 24m x 29m tall | Z-up, +Y cliff face front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g) = g | mat("basalt_dark",    color=(0.20, 0.21, 0.22), metallic=0.03, roughness=0.92)
+def m_slate(g)  = g | mat("volcanic_slate", color=(0.29, 0.29, 0.28), metallic=0.03, roughness=0.90)
+def m_ridge(g)  = g | mat("lava_ridge",     color=(0.38, 0.35, 0.31), metallic=0.02, roughness=0.94)
+def m_moss(g)   = g | mat("cliff_moss",     color=(0.23, 0.33, 0.18), metallic=0.01, roughness=0.93)
+def m_scree(g)  = g | mat("scree_grey",     color=(0.42, 0.40, 0.36), metallic=0.02, roughness=0.95)
+
+# 1. Broad volcanic plinth & basal apron (solid flat z=0.0 footing)
+_apron   = cyl(11.8, 2.2, segs=10) | scale(1.10, 0.96, 1.0) | move(0.0, -0.2, 1.1)
+_base_c  = cone(11.2, 7.6, 5.4, segs=9) | rot(0, 0, 14) | move(0.0, 0.0, 2.7)
+_base_w  = cone(7.8, 4.8, 5.2, segs=8) | rot(4, -4, 35) | move(-6.0, -1.0, 2.6)
+_base_e  = cone(7.4, 4.6, 4.8, segs=8) | rot(-3, 5, -22) | move(6.2, -0.6, 2.4)
+_base_n  = cone(6.8, 4.0, 4.4, segs=7) | rot(6, 0, 18) | move(-0.6, 4.4, 2.2)
+_base_s  = cone(7.2, 4.2, 4.6, segs=7) | rot(-6, 4, -14) | move(0.5, -4.6, 2.3)
+_volcanic_base = (
+    _apron | add(_base_c) | add(_base_w) | add(_base_e) | add(_base_n) | add(_base_s)
+    | m_basalt()
+)
+
+# 2. Central jagged crag spine & towering peak (natural tapered crags, no flat slabs)
+_mid_c   = cone(8.4, 4.4, 11.8, segs=7) | rot(5, -6, 18) | move(-0.4, 0.6, 8.8)
+_upper_c = cone(4.6, 1.4, 12.6, segs=6) | rot(8, -10, 42) | move(-1.0, 1.1, 19.0)
+_apex    = cone(2.0, 0.30, 6.2, segs=5) | rot(10, -12, 16) | move(-1.6, 1.6, 25.2)
+_spine_r = cone(4.2, 1.3, 13.8, segs=6) | rot(-10, 12, 28) | move(2.2, -0.8, 12.4)
+_spine_l = cone(4.0, 1.4, 11.6, segs=6) | rot(10, -14, -24) | move(-3.2, -0.2, 11.0)
+_central_peak = (
+    _mid_c | add(_upper_c) | add(_apex) | add(_spine_r) | add(_spine_l)
+    | m_slate()
+)
+
+# 3. Flanking secondary crags & serrated ridge buttresses
+_crag_w1 = cone(5.6, 2.0, 11.6, segs=7) | rot(-6, -14, 20) | move(-6.8, -0.6, 8.5)
+_crag_w2 = cone(3.0, 0.65, 7.6, segs=6) | rot(-8, -16, 52) | move(-7.8, -0.4, 15.6)
+_crag_e1 = cone(5.2, 1.7, 10.4, segs=7) | rot(8, 14, -18) | move(6.8, 0.4, 7.9)
+_crag_e2 = cone(2.6, 0.55, 6.8, segs=6) | rot(10, 18, -44) | move(7.9, 0.8, 14.2)
+_crag_n1 = cone(4.5, 1.2, 9.8, segs=6) | rot(12, 4, 12) | move(1.2, 4.8, 7.9)
+_fin_f1  = cone(3.2, 0.9, 9.2, segs=6) | rot(-14, -8, 16) | move(-2.4, 3.8, 7.4)
+_fin_f2  = cone(2.8, 0.8, 7.8, segs=6) | rot(-16, 10, -18) | move(3.2, 3.4, 6.4)
+_ridge_buttresses = (
+    _crag_w1 | add(_crag_w2) | add(_crag_e1) | add(_crag_e2)
+    | add(_crag_n1) | add(_fin_f1) | add(_fin_f2)
+    | m_ridge()
+)
+
+# 4. Prominent mossy jungle ledge cushions clinging to lower & mid benches
+_moss_1 = sphere(2.2, segs=8) | scale(1.35, 0.88, 0.36) | move(-4.8, 3.4, 5.2)
+_moss_2 = sphere(2.0, segs=8) | scale(1.30, 0.86, 0.34) | move(4.8, 3.2, 4.8)
+_moss_3 = sphere(2.1, segs=8) | scale(1.40, 0.82, 0.32) | move(0.2, 5.4, 4.2)
+_moss_4 = sphere(1.8, segs=8) | scale(1.25, 0.90, 0.34) | move(-1.8, -5.2, 4.6)
+_moss_5 = sphere(1.6, segs=8) | scale(1.30, 0.86, 0.36) | move(-5.4, 2.2, 11.2)
+_moss_6 = sphere(1.5, segs=8) | scale(1.25, 0.84, 0.34) | move(5.0, 1.8, 10.2)
+_cliff_vegetation = (
+    _moss_1 | add(_moss_2) | add(_moss_3) | add(_moss_4) | add(_moss_5) | add(_moss_6)
+    | m_moss()
+)
+
+# 5. Talus scree boulders around perimeter base (sitting above z=0)
+_b1 = sphere(1.8, segs=7) | scale(1.25, 1.0, 0.62) | rot(6, 6, 20) | move(-8.8, 4.0, 1.15)
+_b2 = sphere(1.6, segs=7) | scale(1.2, 0.9, 0.60) | rot(-6, 8, 48) | move(8.6, 3.6, 1.0)
+_b3 = sphere(1.9, segs=7) | scale(1.35, 1.0, 0.58) | rot(4, -8, -16) | move(-3.6, 6.8, 1.12)
+_b4 = sphere(1.6, segs=7) | scale(1.2, 1.1, 0.60) | rot(-8, 4, 34) | move(4.4, 6.4, 1.0)
+_b5 = sphere(2.0, segs=7) | scale(1.3, 0.95, 0.62) | rot(6, 8, -28) | move(0.2, -7.4, 1.25)
+_b6 = sphere(1.5, segs=7) | scale(1.15, 0.9, 0.58) | rot(-6, -8, 18) | move(-8.0, -4.8, 0.95)
+_talus_scree = (
+    _b1 | add(_b2) | add(_b3) | add(_b4) | add(_b5) | add(_b6)
+    | m_scree()
+)
+
+volcanic_crag_peak = (
+    _volcanic_base
+    | add(_central_peak)
+    | add(_ridge_buttresses)
+    | add(_cliff_vegetation)
+    | add(_talus_scree)
+    | align_z0()
+)
+
+assert grounded(volcanic_crag_peak, z=0.0), "volcanic_crag_peak must rest at z=0.0"

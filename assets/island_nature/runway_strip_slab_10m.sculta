@@ -1,0 +1,64 @@
+# ==============================================================================
+# Modular 10m Airfield Runway Strip Slab (runway_strip_slab_10m)
+# 8.0m total width (X) x 10.0m length (Y) x ~0.22m | Z-up, +Y runway dir, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_gravel(g)    = g | mat("coral_gravel_grey",  color=(0.58, 0.56, 0.51), metallic=0.0, roughness=0.95)
+def m_concrete(g)  = g | mat("concrete_grey",      color=(0.56, 0.57, 0.55), metallic=0.0, roughness=0.86)
+def m_conc_dark(g) = g | mat("concrete_dark",      color=(0.38, 0.39, 0.38), metallic=0.0, roughness=0.88)
+def m_paint_w(g)   = g | mat("runway_paint_white", color=(0.88, 0.86, 0.80), metallic=0.0, roughness=0.78)
+def m_tar(g)       = g | mat("asphalt_tar_dark",   color=(0.14, 0.14, 0.14), metallic=0.0, roughness=0.72)
+def m_coral(g)     = g | mat("coral_stone_pale",   color=(0.74, 0.71, 0.64), metallic=0.0, roughness=0.88)
+
+# 1. Compacted coral/gravel sub-base & shoulders extending to x = +/-4.1m
+_bed = box(8.2, 10.0, 0.12) | bevel("all", 0.04, segs=2) | align_z0()
+_sh_l = box(0.95, 10.0, 0.15) | bevel("all", 0.04, segs=2) | move(-3.65, 0.0, 0.075)
+_sh_r = box(0.95, 10.0, 0.15) | bevel("all", 0.04, segs=2) | move(3.65, 0.0, 0.075)
+gravel_shoulder_bed = _bed | add(_sh_l) | add(_sh_r) | align_z0() | m_gravel()
+
+# 2. Main concrete runway slab panels (4 bays: 2 wide x 2 long for joint detail)
+_bays = [
+    box(3.32, 4.90, 0.18) | bevel("all", 0.015, segs=1) | move(-1.70, -2.50, 0.10),
+    box(3.32, 4.90, 0.18) | bevel("all", 0.015, segs=1) | move( 1.70, -2.50, 0.10),
+    box(3.32, 4.90, 0.18) | bevel("all", 0.015, segs=1) | move(-1.70,  2.50, 0.10),
+    box(3.32, 4.90, 0.18) | bevel("all", 0.015, segs=1) | move( 1.70,  2.50, 0.10),
+]
+concrete_slab_deck = add(_bays) | m_concrete()
+
+# 3. Low drainage kerbs along outer runway concrete edges
+_kerb_l = box(0.24, 10.0, 0.22) | bevel("all", 0.02, segs=1) | move(-3.46, 0.0, 0.11)
+_kerb_r = box(0.24, 10.0, 0.22) | bevel("all", 0.02, segs=1) | move( 3.46, 0.0, 0.11)
+edge_kerb_stones = _kerb_l | add(_kerb_r) | align_z0() | m_conc_dark()
+
+# 4. Tar expansion joint strips between concrete slab bays
+_jt_mid_y = box(0.08, 10.0, 0.185) | move(0.0, 0.0, 0.095)
+_jt_mid_x = box(6.72, 0.10, 0.185) | move(0.0, 0.0, 0.095)
+_jt_end_n = box(6.72, 0.08, 0.185) | move(0.0,  4.96, 0.095)
+_jt_end_s = box(6.72, 0.08, 0.185) | move(0.0, -4.96, 0.095)
+expansion_joint_tar = _jt_mid_y | add(_jt_mid_x) | add(_jt_end_n) | add(_jt_end_s) | m_tar()
+
+# 5. Painted white runway markings: dashed centerline + continuous side edge lines
+_dash_s = box(0.32, 3.20, 0.022) | move(0.0, -2.50, 0.195)
+_dash_n = box(0.32, 3.20, 0.022) | move(0.0,  2.50, 0.195)
+_edge_l = box(0.22, 10.0, 0.022) | move(-3.04, 0.0, 0.195)
+_edge_r = box(0.22, 10.0, 0.022) | move( 3.04, 0.0, 0.195)
+runway_markings_white = (
+    _dash_s | add(_dash_n) | add(_edge_l) | add(_edge_r)
+    | m_paint_w()
+)
+
+# 6. Crushed coral aggregate stones scattered along gravel shoulders
+_stones = [
+    sphere(1.0, segs=8, rings=6) | scale(0.14, 0.11, 0.07) | move(-3.78, -3.6, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.12, 0.09, 0.06) | move(-3.88, -1.2, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.16, 0.12, 0.07) | move(-3.72,  2.4, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.11, 0.10, 0.06) | move(-3.92,  4.1, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.15, 0.11, 0.07) | move( 3.76, -4.0, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.13, 0.10, 0.06) | move( 3.85, -0.5, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.17, 0.12, 0.07) | move( 3.74,  1.8, 0.14),
+    sphere(1.0, segs=8, rings=6) | scale(0.12, 0.09, 0.06) | move( 3.90,  3.7, 0.14),
+]
+shoulder_pebbles = add(_stones) | m_coral()

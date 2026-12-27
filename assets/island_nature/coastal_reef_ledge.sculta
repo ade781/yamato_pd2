@@ -1,0 +1,49 @@
+# ==============================================================================
+# Flat Stepped Coastal Reef Ledge (coastal_reef_ledge)
+# ~7.6m wide x 4.9m deep x 1.48m tall | Z-up, +Y seaward drop-off, z=0.0
+# Animation nodes: none (static coastal ledge)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_coral(g)      = g | mat("weathered_coral",  color=(0.40, 0.38, 0.33), metallic=0.01, roughness=0.93)
+def m_coral_dk(g)   = g | mat("coral_limestone",  color=(0.29, 0.28, 0.25), metallic=0.02, roughness=0.95)
+def m_wet_rock(g)   = g | mat("wet_tidal_rock",   color=(0.15, 0.16, 0.16), metallic=0.09, roughness=0.68)
+def m_moss(g)       = g | mat("pacific_moss",     color=(0.22, 0.36, 0.14), metallic=0.00, roughness=0.97)
+
+# 1. Broad outer wave-washed low reef terrace (faces +Y seaward)
+_l1 = box(7.10, 2.55, 0.44) | bevel("all", 0.10, segs=1) | rot(0, 0, -2) | move(0.0, 0.85, 0.22)
+_l2 = box(5.40, 1.35, 0.40) | bevel("all", 0.09, segs=1) | rot(0, 0, 5) | move(-0.65, 1.68, 0.20)
+_l3 = box(3.60, 1.15, 0.36) | bevel("all", 0.09, segs=1) | rot(0, 0, -7) | move(1.75, 1.48, 0.18)
+reef_tier_low = _l1 | add(_l2) | add(_l3) | align_z0() | m_coral_dk()
+
+# 2. Dark wet tidal mineral skirt framing the seaward waterline edge
+_wr1 = box(6.85, 0.58, 0.24) | bevel("all", 0.06, segs=1) | rot(0, 0, -2) | move(-0.05, 2.02, 0.12)
+_wr2 = box(4.95, 0.52, 0.22) | bevel("all", 0.06, segs=1) | rot(0, 0, 6) | move(-0.85, 2.24, 0.11)
+_wr3 = box(2.85, 0.48, 0.20) | bevel("all", 0.05, segs=1) | rot(0, 0, -8) | move(2.15, 1.92, 0.10)
+wet_barnacle_rim = _wr1 | add(_wr2) | add(_wr3) | align_z0() | m_wet_rock()
+
+# 3. Middle stepped flat coral plateau
+_m1 = box(6.75, 2.25, 0.82) | bevel("all", 0.12, segs=1) | rot(0, 0, 1) | move(0.10, -0.35, 0.41)
+_m2 = box(4.20, 1.45, 0.78) | bevel("all", 0.11, segs=1) | rot(0, 0, -4) | move(-1.55, -0.05, 0.39)
+_m3 = box(3.25, 1.35, 0.72) | bevel("all", 0.10, segs=1) | rot(0, 0, 6) | move(1.95, -0.15, 0.36)
+reef_tier_mid = _m1 | add(_m2) | add(_m3) | align_z0() | m_coral()
+
+# 4. Upper rear limestone step & angular coral outcrops
+_h1 = box(6.25, 1.55, 1.24) | bevel("all", 0.14, segs=1) | rot(0, 0, -1) | move(-0.15, -1.42, 0.62)
+_h2 = cone(1.55, 1.05, 0.82, segs=6) | bevel("all", 0.10, segs=1) | rot(2, -3, 18) | move(-1.85, -1.35, 1.15)
+_h3 = cone(1.25, 0.82, 0.68, segs=7) | bevel("all", 0.08, segs=1) | rot(-2, 2, -22) | move(2.15, -1.32, 1.08)
+reef_tier_high = _h1 | add(_h2) | add(_h3) | align_z0() | m_coral_dk()
+
+# 5. Eroded coral ribs / buttress steps bridging the tiers
+_cr1 = box(1.35, 0.85, 0.58) | bevel("all", 0.10, segs=1) | rot(4, 0, 14) | move(-2.35, 0.75, 0.28)
+_cr2 = box(1.55, 0.92, 0.62) | bevel("all", 0.10, segs=1) | rot(3, 0, -11) | move(0.35, 0.82, 0.30)
+_cr3 = box(1.25, 0.78, 0.56) | bevel("all", 0.09, segs=1) | rot(5, 0, 20) | move(2.65, 0.68, 0.26)
+coral_ribs = _cr1 | add(_cr2) | add(_cr3) | align_z0() | m_coral()
+
+# 6. Rounded coastal moss/lichen mats on upper dry ledge
+_mp1 = cyl(0.76, 0.14, segs=7) | bevel("all", 0.04, segs=1) | rot(0, 0, 12) | move(-0.35, -1.42, 1.24)
+_mp2 = cyl(0.62, 0.13, segs=6) | bevel("all", 0.04, segs=1) | rot(0, 0, -18) | move(1.15, -1.36, 1.22)
+_mp3 = cyl(0.58, 0.12, segs=7) | bevel("all", 0.04, segs=1) | rot(0, 0, 25) | move(-2.25, -0.15, 0.81)
+moss_patches = _mp1 | add(_mp2) | add(_mp3) | m_moss()

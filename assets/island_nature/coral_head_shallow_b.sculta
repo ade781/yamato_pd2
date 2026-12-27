@@ -1,0 +1,69 @@
+# ==============================================================================
+# Shallow Reef Coral Head Type B — Branching Staghorn (coral_head_shallow_b) — Pass 2 Refined
+# ~2.7m x 2.3m x 1.55m tall | Z-up, +Y front, flat-bottomed z=0.0, ALL branches connected
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rock(g)  = g | mat("reef_limestone",   color=(0.54, 0.52, 0.45), metallic=0.02, roughness=0.92)
+def m_ivory(g) = g | mat("coral_ivory",      color=(0.82, 0.78, 0.66), metallic=0.02, roughness=0.80)
+def m_terra(g) = g | mat("coral_terracotta", color=(0.74, 0.36, 0.28), metallic=0.02, roughness=0.82)
+def m_amber(g) = g | mat("coral_amber",      color=(0.76, 0.54, 0.24), metallic=0.02, roughness=0.83)
+def m_algae(g) = g | mat("coral_algae",      color=(0.32, 0.44, 0.26), metallic=0.02, roughness=0.88)
+
+# 1. Flat-bottomed limestone reef mound (solid footing, no UFO underside)
+_base_slab = cyl(1.18, 0.28, segs=12) | scale(1.14, 0.96, 1.0) | move(0.0, 0.0, 0.14)
+_mound_c   = sphere(0.76, segs=10) | scale(1.12, 1.02, 0.42) | move(0.0, 0.0, 0.32)
+_mound_w   = cyl(0.56, 0.22, segs=9) | move(-0.66, -0.18, 0.11)
+_mound_e   = cyl(0.54, 0.20, segs=9) | move(0.68, 0.20, 0.10)
+_reef_base = _base_slab | add(_mound_c) | add(_mound_w) | add(_mound_e) | m_rock()
+
+# 2. Central connected branching staghorn colony (ivory tubes from mound core)
+_i1  = tube([(-0.08, 0.04, 0.30), (-0.12, 0.08, 0.85), (-0.22, 0.14, 1.48)], r=0.068, segs=8)
+_i1a = tube([(-0.12, 0.08, 0.85), (-0.34, 0.24, 1.18), (-0.42, 0.32, 1.42)], r=0.046, segs=7)
+_i1b = tube([(-0.12, 0.08, 0.85), (-0.18, -0.18, 1.24), (-0.16, -0.26, 1.44)], r=0.044, segs=7)
+_i2  = tube([(0.16, -0.06, 0.30), (0.24, -0.14, 0.82), (0.34, -0.22, 1.40)], r=0.064, segs=8)
+_i2a = tube([(0.24, -0.14, 0.82), (0.48, -0.30, 1.12), (0.58, -0.38, 1.32)], r=0.044, segs=7)
+_i2b = tube([(0.24, -0.14, 0.82), (0.34, 0.10, 1.14), (0.38, 0.18, 1.34)], r=0.042, segs=7)
+_i3  = tube([(0.02, 0.22, 0.30), (0.04, 0.34, 0.78), (0.08, 0.48, 1.28)], r=0.058, segs=8)
+_i3a = tube([(0.04, 0.34, 0.78), (-0.18, 0.52, 1.08), (-0.26, 0.58, 1.26)], r=0.040, segs=7)
+_staghorn_ivory = (
+    _i1 | add(_i1a) | add(_i1b)
+    | add(_i2) | add(_i2a) | add(_i2b)
+    | add(_i3) | add(_i3a)
+    | m_ivory()
+)
+
+# 3. Secondary terracotta connected branching thicket (west & front)
+_t1  = tube([(-0.48, 0.12, 0.26), (-0.64, 0.18, 0.68), (-0.82, 0.28, 1.14)], r=0.058, segs=8)
+_t1a = tube([(-0.64, 0.18, 0.68), (-0.88, 0.04, 0.96), (-0.98, -0.04, 1.12)], r=0.040, segs=7)
+_t1b = tube([(-0.64, 0.18, 0.68), (-0.62, 0.46, 0.94), (-0.60, 0.56, 1.10)], r=0.038, segs=7)
+_t2  = tube([(-0.36, -0.28, 0.26), (-0.48, -0.44, 0.64), (-0.62, -0.62, 1.02)], r=0.054, segs=8)
+_t2a = tube([(-0.48, -0.44, 0.64), (-0.26, -0.62, 0.92), (-0.20, -0.70, 1.06)], r=0.038, segs=7)
+_staghorn_terra = _t1 | add(_t1a) | add(_t1b) | add(_t2) | add(_t2a) | m_terra()
+
+# 4. Amber connected branching fan (east & rear)
+_a1  = tube([(0.50, 0.08, 0.26), (0.68, 0.12, 0.66), (0.86, 0.18, 1.08)], r=0.056, segs=8)
+_a1a = tube([(0.68, 0.12, 0.66), (0.84, -0.14, 0.94), (0.94, -0.22, 1.08)], r=0.038, segs=7)
+_a1b = tube([(0.68, 0.12, 0.66), (0.66, 0.38, 0.94), (0.68, 0.48, 1.10)], r=0.036, segs=7)
+_a2  = tube([(0.28, 0.42, 0.26), (0.38, 0.58, 0.62), (0.48, 0.74, 0.98)], r=0.050, segs=8)
+_staghorn_amber = _a1 | add(_a1a) | add(_a1b) | add(_a2) | m_amber()
+
+# 5. Low algae-covered coral nodules sitting securely on plinth edge
+_n1 = sphere(0.24, segs=8) | scale(1.18, 0.96, 0.56) | move(-0.84, 0.42, 0.24)
+_n2 = sphere(0.22, segs=8) | scale(1.15, 0.92, 0.54) | move(0.86, -0.34, 0.22)
+_n3 = sphere(0.21, segs=8) | scale(1.10, 1.05, 0.52) | move(0.16, -0.76, 0.21)
+_n4 = sphere(0.20, segs=8) | scale(1.22, 0.88, 0.50) | move(-0.24, 0.78, 0.20)
+_algae_nodules = _n1 | add(_n2) | add(_n3) | add(_n4) | m_algae()
+
+coral_head_shallow_b = (
+    _reef_base
+    | add(_staghorn_ivory)
+    | add(_staghorn_terra)
+    | add(_staghorn_amber)
+    | add(_algae_nodules)
+    | align_z0()
+)
+
+assert grounded(coral_head_shallow_b, z=0.0), "coral_head_shallow_b must rest at z=0.0"

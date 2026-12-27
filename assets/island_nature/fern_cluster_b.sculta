@@ -1,0 +1,103 @@
+# ==============================================================================
+# Wide Arching Tropical Fern Cluster - Type B (fern_cluster_b)
+# ~2.5m wide x 2.3m deep x 0.88m tall | Z-up, +Y forward, z=0.0
+# Broad sweeping low-arching fronds | Animation nodes: canopy_sway
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_soil(g)      = g | mat("jungle_soil",   color=(0.22, 0.16, 0.11), metallic=0.0, roughness=0.95)
+def m_stone(g)     = g | mat("concrete_grey", color=(0.35, 0.36, 0.32), metallic=0.0, roughness=0.92)
+def m_stem(g)      = g | mat("foliage_deep",  color=(0.13, 0.25, 0.09), metallic=0.0, roughness=0.80)
+def m_fern_dk(g)   = g | mat("fern_dark",     color=(0.12, 0.31, 0.10), metallic=0.0, roughness=0.74)
+def m_fern_mid(g)  = g | mat("foliage_mid",   color=(0.19, 0.41, 0.13), metallic=0.0, roughness=0.70)
+def m_fern_hi(g)   = g | mat("fern_bright",   color=(0.30, 0.54, 0.16), metallic=0.0, roughness=0.66)
+
+# 1. Wide mossy root mound with side rock anchor grounded at z=0.0
+_m1 = sphere(1.0, segs=16, rings=9) | scale(0.68, 0.60, 0.14) | move(0.0, 0.0, 0.04) | m_soil()
+_rk = sphere(1.0, segs=12, rings=8) | scale(0.28, 0.22, 0.16) | move(0.56, -0.32, 0.08) | m_stone()
+root_crown = _m1 | add(_rk) | cut(box(4.0, 4.0, 1.0, at=(0.0, 0.0, -0.46))) | align_z0()
+
+# Clean helper functions per material tone (no ternary needed)
+def _frond_dk(az, sxy, sz) = (
+    (
+        (box(0.026, 0.36, 0.022) | rot(34, 0, 0) | move(0.0, 0.15, 0.17) | m_stem())
+        | add(box(0.022, 0.38, 0.018) | rot(14, 0, 0) | move(0.0, 0.46, 0.30) | m_stem())
+        | add(box(0.018, 0.36, 0.016) | rot(-8, 0, 0) | move(0.0, 0.78, 0.32) | m_stem())
+        | add(box(0.014, 0.30, 0.014) | rot(-24, 0, 0) | move(0.0, 1.07, 0.22) | m_stem())
+        | add(box(0.18, 0.12, 0.017) | rot(24, -12, -10) | move(-0.10, 0.26, 0.23) | m_fern_dk())
+        | add(box(0.18, 0.12, 0.017) | rot(24,  12,  10) | move( 0.10, 0.26, 0.23) | m_fern_dk())
+        | add(box(0.24, 0.14, 0.017) | rot(14, -12, -12) | move(-0.13, 0.42, 0.30) | m_fern_dk())
+        | add(box(0.24, 0.14, 0.017) | rot(14,  12,  12) | move( 0.13, 0.42, 0.30) | m_fern_dk())
+        | add(box(0.26, 0.14, 0.016) | rot( 2, -12, -14) | move(-0.14, 0.59, 0.33) | m_fern_dk())
+        | add(box(0.26, 0.14, 0.016) | rot( 2,  12,  14) | move( 0.14, 0.59, 0.33) | m_fern_dk())
+        | add(box(0.22, 0.13, 0.016) | rot(-8, -11, -16) | move(-0.12, 0.76, 0.32) | m_fern_dk())
+        | add(box(0.22, 0.13, 0.016) | rot(-8,  11,  16) | move( 0.12, 0.76, 0.32) | m_fern_dk())
+        | add(box(0.17, 0.11, 0.015) | rot(-18, -10, -18) | move(-0.09, 0.92, 0.27) | m_fern_dk())
+        | add(box(0.17, 0.11, 0.015) | rot(-18,  10,  18) | move( 0.09, 0.92, 0.27) | m_fern_dk())
+        | add(box(0.12, 0.095, 0.014) | rot(-26, -8, -20) | move(-0.06, 1.07, 0.20) | m_fern_dk())
+        | add(box(0.12, 0.095, 0.014) | rot(-26,  8,  20) | move( 0.06, 1.07, 0.20) | m_fern_dk())
+        | add(box(0.10, 0.16, 0.014) | rot(-28, 0, 0) | move(0.0, 1.19, 0.13) | m_fern_dk())
+    )
+    | scale(sxy, sxy, sz)
+    | rot(0, 0, az)
+    | move(0.0, 0.0, 0.06)
+)
+
+def _frond_mid(az, sxy, sz) = (
+    (
+        (box(0.024, 0.34, 0.020) | rot(42, 0, 0) | move(0.0, 0.13, 0.20) | m_stem())
+        | add(box(0.020, 0.34, 0.017) | rot(22, 0, 0) | move(0.0, 0.40, 0.36) | m_stem())
+        | add(box(0.016, 0.30, 0.015) | rot( 0, 0, 0) | move(0.0, 0.68, 0.42) | m_stem())
+        | add(box(0.18, 0.11, 0.016) | rot(30, -14, -10) | move(-0.10, 0.26, 0.29) | m_fern_mid())
+        | add(box(0.18, 0.11, 0.016) | rot(30,  14,  10) | move( 0.10, 0.26, 0.29) | m_fern_mid())
+        | add(box(0.22, 0.13, 0.016) | rot(18, -13, -12) | move(-0.12, 0.42, 0.38) | m_fern_mid())
+        | add(box(0.22, 0.13, 0.016) | rot(18,  13,  12) | move( 0.12, 0.42, 0.38) | m_fern_mid())
+        | add(box(0.22, 0.13, 0.015) | rot( 6, -12, -14) | move(-0.12, 0.58, 0.42) | m_fern_mid())
+        | add(box(0.22, 0.13, 0.015) | rot( 6,  12,  14) | move( 0.12, 0.58, 0.42) | m_fern_mid())
+        | add(box(0.17, 0.11, 0.015) | rot(-6, -10, -16) | move(-0.09, 0.72, 0.41) | m_fern_mid())
+        | add(box(0.17, 0.11, 0.015) | rot(-6,  10,  16) | move( 0.09, 0.72, 0.41) | m_fern_mid())
+        | add(box(0.11, 0.14, 0.014) | rot(-14, 0, 0) | move(0.0, 0.85, 0.37) | m_fern_mid())
+    )
+    | scale(sxy, sxy, sz)
+    | rot(0, 0, az)
+    | move(0.0, 0.0, 0.09)
+)
+
+def _frond_hi(az, sxy, sz) = (
+    (
+        (box(0.020, 0.28, 0.018) | rot(54, 0, 0) | move(0.0, 0.09, 0.22) | m_stem())
+        | add(box(0.016, 0.26, 0.015) | rot(32, 0, 0) | move(0.0, 0.28, 0.40) | m_stem())
+        | add(box(0.15, 0.10, 0.015) | rot(40, -15, -12) | move(-0.08, 0.19, 0.34) | m_fern_hi())
+        | add(box(0.15, 0.10, 0.015) | rot(40,  15,  12) | move( 0.08, 0.19, 0.34) | m_fern_hi())
+        | add(box(0.18, 0.11, 0.015) | rot(26, -13, -14) | move(-0.10, 0.33, 0.44) | m_fern_hi())
+        | add(box(0.18, 0.11, 0.015) | rot(26,  13,  14) | move( 0.10, 0.33, 0.44) | m_fern_hi())
+        | add(box(0.12, 0.14, 0.014) | rot(10, 0, 0) | move(0.0, 0.46, 0.48) | m_fern_hi())
+    )
+    | scale(sxy, sxy, sz)
+    | rot(0, 0, az)
+    | move(0.0, 0.0, 0.11)
+)
+
+canopy_sway = (
+    # Lower wide sweeping ring (6 fronds)
+    _frond_dk(  8, 1.04, 0.92)
+    | add(_frond_dk( 68, 0.94, 0.86))
+    | add(_frond_dk(126, 1.08, 0.96))
+    | add(_frond_dk(188, 0.98, 0.88))
+    | add(_frond_dk(248, 1.06, 0.94))
+    | add(_frond_dk(306, 0.92, 0.84))
+    # Mid arching ring (5 fronds)
+    | add(_frond_mid( 38, 0.92, 1.12))
+    | add(_frond_mid(104, 0.88, 1.08))
+    | add(_frond_mid(168, 0.96, 1.16))
+    | add(_frond_mid(232, 0.90, 1.10))
+    | add(_frond_mid(294, 0.86, 1.04))
+    # Upper young bright shoots (3 fronds)
+    | add(_frond_hi( 16, 0.88, 1.24))
+    | add(_frond_hi(142, 0.92, 1.28))
+    | add(_frond_hi(266, 0.84, 1.18))
+)
+
+assert grounded(root_crown, z=0.0), "fern_cluster_b root_crown must rest at z=0.0"

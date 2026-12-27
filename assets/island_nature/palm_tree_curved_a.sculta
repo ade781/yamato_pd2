@@ -1,0 +1,88 @@
+# ==============================================================================
+# Curved Beach Coconut Palm Tree A (palm_tree_curved_a)
+# ~7.5m tall, graceful beach curve toward +Y | Z-up, +Y front, grounded z=0.0
+# Animation node: canopy_sway
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bark(g)     = g | mat("palm_bark_brown",     color=(0.44, 0.34, 0.24), metallic=0.01, roughness=0.92)
+def m_bark_dk(g)  = g | mat("palm_bark_ring_dark", color=(0.28, 0.21, 0.14), metallic=0.01, roughness=0.95)
+def m_root(g)     = g | mat("palm_root_fiber",     color=(0.36, 0.27, 0.18), metallic=0.01, roughness=0.94)
+def m_leaf_hi(g)  = g | mat("palm_frond_green",    color=(0.24, 0.46, 0.15), metallic=0.02, roughness=0.72)
+def m_leaf_md(g)  = g | mat("palm_frond_mid",      color=(0.16, 0.37, 0.11), metallic=0.02, roughness=0.76)
+def m_leaf_lo(g)  = g | mat("palm_frond_olive",    color=(0.30, 0.40, 0.14), metallic=0.02, roughness=0.80)
+def m_stem(g)     = g | mat("palm_rachis_stem",    color=(0.36, 0.44, 0.17), metallic=0.02, roughness=0.78)
+def m_nut_g(g)    = g | mat("coconut_green",       color=(0.32, 0.43, 0.15), metallic=0.03, roughness=0.60)
+def m_nut_b(g)    = g | mat("coconut_husk_brown",  color=(0.39, 0.24, 0.11), metallic=0.02, roughness=0.85)
+
+def frond_stem(length, droop) = tube([(0.0, 0.00, 0.00), (0.0, length * 0.22, length * 0.14), (0.0, length * 0.46, length * 0.18 - droop * 0.18), (0.0, length * 0.72, length * 0.09 - droop * 0.52), (0.0, length * 0.92, -droop * 0.90), (0.0, length * 1.00, -droop * 1.15)], r=0.042, segs=6) | m_stem()
+def frond_blades(length, droop, width) = (box(width * 0.62, length * 0.26, 0.036) | rot(26,  22, -16) | move(-width * 0.28, length * 0.18, length * 0.11) | add(box(width * 0.62, length * 0.26, 0.036) | rot(26, -22,  16) | move( width * 0.28, length * 0.18, length * 0.11)) | add(box(width * 0.88, length * 0.28, 0.036) | rot(10,  26, -12) | move(-width * 0.40, length * 0.36, length * 0.15 - droop * 0.10)) | add(box(width * 0.88, length * 0.28, 0.036) | rot(10, -26,  12) | move( width * 0.40, length * 0.36, length * 0.15 - droop * 0.10)) | add(box(width * 0.98, length * 0.28, 0.034) | rot(-10,  28, -10) | move(-width * 0.44, length * 0.54, length * 0.13 - droop * 0.28)) | add(box(width * 0.98, length * 0.28, 0.034) | rot(-10, -28,  10) | move( width * 0.44, length * 0.54, length * 0.13 - droop * 0.28)) | add(box(width * 0.86, length * 0.28, 0.032) | rot(-28,  28,  -8) | move(-width * 0.38, length * 0.72, length * 0.06 - droop * 0.54)) | add(box(width * 0.86, length * 0.28, 0.032) | rot(-28, -28,   8) | move( width * 0.38, length * 0.72, length * 0.06 - droop * 0.54)) | add(box(width * 0.60, length * 0.26, 0.030) | rot(-40,  24,  -6) | move(-width * 0.26, length * 0.88, -droop * 0.80)) | add(box(width * 0.60, length * 0.26, 0.030) | rot(-40, -24,   6) | move( width * 0.26, length * 0.88, -droop * 0.80)) | add(box(width * 0.36, length * 0.20, 0.028) | rot(-48, 0, 0) | move(0.0, length * 0.98, -droop * 1.08)))
+def frond_lo(l, d, w, az, el) = (frond_stem(l, d) | add(frond_blades(l, d, w) | m_leaf_lo())) | rot(el, 0, az)
+def frond_md(l, d, w, az, el) = (frond_stem(l, d) | add(frond_blades(l, d, w) | m_leaf_md())) | rot(el, 0, az)
+def frond_hi(l, d, w, az, el) = (frond_stem(l, d) | add(frond_blades(l, d, w) | m_leaf_hi())) | rot(el, 0, az)
+
+# 1. Grounded buttress root mound angled to counter the curve
+_root_core = cone(0.50, 0.30, 0.68, segs=12, z0=0.0) | m_root()
+_rb1 = cone(0.22, 0.10, 0.62, segs=8) | rot( 24, 0, 180) | move( 0.00, -0.32, 0.22) | m_root()
+_rb2 = cone(0.20, 0.09, 0.56, segs=8) | rot( 18, 0, 120) | move( 0.26, -0.18, 0.19) | m_root()
+_rb3 = cone(0.20, 0.09, 0.56, segs=8) | rot( 18, 0, 240) | move(-0.26, -0.18, 0.19) | m_root()
+_rb4 = cone(0.18, 0.09, 0.52, segs=8) | rot(-16, 0,  35) | move( 0.18,  0.24, 0.16) | m_root()
+_rb5 = cone(0.18, 0.09, 0.52, segs=8) | rot(-16, 0, 325) | move(-0.18,  0.24, 0.16) | m_root()
+root_base = _root_core | add(_rb1) | add(_rb2) | add(_rb3) | add(_rb4) | add(_rb5) | align_z0()
+
+# 2. Gracefully curved beach trunk sweeping outward along +Y
+_curve_pts = [
+    (0.00, 0.00, 0.42),
+    (0.00, 0.52, 1.55),
+    (0.02, 1.18, 2.75),
+    (0.06, 1.80, 4.05),
+    (0.10, 2.22, 5.45),
+    (0.12, 2.38, 6.65),
+]
+_t_core = tube(_curve_pts, r=0.208, segs=12) | m_bark()
+_t_rings = [
+    torus(0.214, 0.023, segs=12, rings=6) | rot(-24, 0, 0) | move(0.00, 0.44, 1.40) | m_bark_dk(),
+    torus(0.212, 0.023, segs=12, rings=6) | rot(-28, 0, 0) | move(0.01, 1.02, 2.45) | m_bark_dk(),
+    torus(0.210, 0.023, segs=12, rings=6) | rot(-26, 0, 0) | move(0.04, 1.62, 3.65) | m_bark_dk(),
+    torus(0.208, 0.022, segs=12, rings=6) | rot(-18, 0, 0) | move(0.08, 2.08, 4.95) | m_bark_dk(),
+    torus(0.206, 0.022, segs=12, rings=6) | rot(-10, 0, 0) | move(0.11, 2.32, 6.05) | m_bark_dk(),
+]
+trunk = _t_core | add(_t_rings)
+
+# 3. Animated canopy node (canopy_sway) anchored at curved crown tip
+_crown_hub = sphere(0.26, segs=10) | scale(1.0, 1.0, 1.12) | move(0.0, 0.0, -0.04) | m_root()
+_nuts = [
+    sphere(0.11, segs=8) | move( 0.16,  0.16, -0.24) | m_nut_g(),
+    sphere(0.11, segs=8) | move(-0.14,  0.18, -0.26) | m_nut_g(),
+    sphere(0.10, segs=8) | move( 0.02,  0.22, -0.36) | m_nut_b(),
+    sphere(0.10, segs=8) | move( 0.18, -0.08, -0.30) | m_nut_b(),
+]
+
+_f_lo = [
+    frond_lo(3.25, 1.72, 0.60,   0, -10),
+    frond_lo(3.05, 1.58, 0.56,  75, -12),
+    frond_lo(2.90, 1.48, 0.56, 150,  -8),
+    frond_lo(2.95, 1.50, 0.56, 215, -10),
+    frond_lo(3.15, 1.66, 0.58, 288, -11),
+]
+_f_md = [
+    frond_md(3.22, 1.18, 0.62,  35,  14),
+    frond_md(3.08, 1.10, 0.60, 112,  16),
+    frond_md(2.95, 1.05, 0.58, 185,  14),
+    frond_md(3.06, 1.10, 0.60, 255,  15),
+    frond_md(3.20, 1.16, 0.62, 326,  13),
+]
+_f_hi = [
+    frond_hi(2.45, 0.58, 0.50,  20,  40),
+    frond_hi(2.35, 0.54, 0.48, 145,  44),
+    frond_hi(2.42, 0.56, 0.50, 265,  42),
+]
+
+canopy_sway = (
+    _crown_hub | add(_nuts) | add(_f_lo) | add(_f_md) | add(_f_hi)
+    | move(0.12, 2.38, 6.72)
+)
+
+assert grounded(root_base, z=0.0), "palm_tree_curved_a root_base must rest at z=0.0"

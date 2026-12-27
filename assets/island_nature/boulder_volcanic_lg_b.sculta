@@ -1,0 +1,37 @@
+# ==============================================================================
+# Large Low Wide Volcanic Boulder Type B (boulder_volcanic_lg_b)
+# ~4.4m x 3.2m x 1.45m tall | Z-up, +Y front shelf, z=0.0
+# Animation nodes: none (static terrain boulder)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",    color=(0.24, 0.23, 0.22), metallic=0.02, roughness=0.92)
+def m_basalt_dk(g)  = g | mat("volcanic_basalt_dk", color=(0.14, 0.14, 0.15), metallic=0.04, roughness=0.95)
+def m_basalt_lt(g)  = g | mat("volcanic_tuff_lt",   color=(0.35, 0.33, 0.30), metallic=0.01, roughness=0.90)
+def m_moss(g)       = g | mat("olive_drab",         color=(0.24, 0.33, 0.17), metallic=0.00, roughness=0.96)
+
+# 1. Low wide stepped volcanic slab body
+_slab_1 = box(3.45, 2.45, 0.92) | bevel("all", 0.22, segs=1) | rot(3, -4, 10)    | move( 0.00,  0.00, 0.46)
+_slab_2 = box(2.65, 2.15, 0.85) | bevel("all", 0.20, segs=1) | rot(-5, 6, -16)   | move( 0.65, -0.25, 0.42)
+_slab_3 = box(2.35, 1.95, 0.82) | bevel("all", 0.18, segs=1) | rot(6, 5, 24)     | move(-0.85,  0.22, 0.40)
+boulder_body = _slab_1 | add(_slab_2) | add(_slab_3) | align_z0() | m_basalt()
+
+# 2. Dark lower rim skirt and flanking scree stones at z=0.0
+_rim_1  = box(3.75, 2.05, 0.52) | bevel("all", 0.15, segs=1) | rot(2, -3, -6)    | move(-0.08,  0.15, 0.26)
+_scree1 = box(1.15, 0.95, 0.48) | bevel("all", 0.12, segs=1) | rot(8, -10, 28)   | move( 1.72,  0.82, 0.22)
+_scree2 = box(0.92, 0.80, 0.38) | bevel("all", 0.10, segs=1) | rot(-8, 12, -22)  | move(-1.78, -0.78, 0.18)
+_scree3 = box(0.75, 0.65, 0.32) | bevel("all", 0.09, segs=1) | rot(10, 6, 35)    | move(-0.45,  1.32, 0.15)
+boulder_skirt = _rim_1 | add(_scree1) | add(_scree2) | add(_scree3) | align_z0() | m_basalt_dk()
+
+# 3. Flat weathered upper terrace facets
+_top_1 = box(2.55, 1.85, 0.56) | bevel("all", 0.16, segs=1) | rot(-3, 4, 6)      | move(-0.18, -0.05, 0.98)
+_top_2 = box(1.65, 1.38, 0.48) | bevel("all", 0.14, segs=1) | rot(4, -3, -12)    | move( 0.82,  0.12, 0.90)
+boulder_top = _top_1 | add(_top_2) | m_basalt_lt()
+
+# 4. Organic olive moss tufts resting on the low flat terrace
+_ms_1 = box(1.15, 0.82, 0.18) | bevel("all", 0.07, segs=1) | rot(-3, 4, 18)       | move(-0.62, -0.18, 1.28)
+_ms_2 = box(0.92, 0.72, 0.17) | bevel("all", 0.07, segs=1) | rot(2, -4, -14)      | move( 0.18,  0.08, 1.30)
+_ms_3 = box(0.76, 0.62, 0.16) | bevel("all", 0.06, segs=1) | rot(3, -3, 24)       | move( 0.85,  0.14, 1.18)
+boulder_moss = _ms_1 | add(_ms_2) | add(_ms_3) | m_moss()

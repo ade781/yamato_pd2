@@ -1,0 +1,113 @@
+# Coconut Pile Ground (~1.6m x 1.5m x 0.62m)
+# Natural heap of green unripe & brown dry coconuts on ground with fibrous sabut bed & split halves
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+
+units("m")
+
+def m_coco_green(g) = g | mat("coconut_green", color=(0.29, 0.45, 0.15), metallic=0.0, roughness=0.56)
+def m_coco_yellowgreen(g) = g | mat("coconut_yellow", color=(0.44, 0.48, 0.17), metallic=0.0, roughness=0.62)
+def m_coco_brown(g) = g | mat("coconut_brown", color=(0.36, 0.23, 0.12), metallic=0.0, roughness=0.84)
+def m_sabut(g) = g | mat("palm_coir_sabut", color=(0.49, 0.32, 0.17), metallic=0.0, roughness=0.95)
+def m_meat_white(g) = g | mat("coconut_meat", color=(0.86, 0.84, 0.78), metallic=0.0, roughness=0.45)
+def m_sand(g) = g | mat("coral_sand", color=(0.56, 0.49, 0.38), metallic=0.0, roughness=0.95)
+def m_grass(g) = g | mat("tropical_grass", color=(0.26, 0.40, 0.16), metallic=0.0, roughness=0.86)
+
+# Helper for realistic ovoid coconut tilted at arbitrary angle
+def _coco(x, y, z, rx, ry, rz, r=0.115) = (
+    sphere(r, segs=12, rings=10) | scale(1.0, 1.0, 1.24) | rot(rx, ry, rz) | move(x, y, z)
+)
+
+# 1. Subtle sand patch + loose fibrous sabut bed
+_sand_patch = (
+    (sphere(0.68, segs=14, rings=7) | scale(1.16, 0.92, 0.048) | move(-0.04, 0.02, 0.0))
+    | add(sphere(0.42, segs=12, rings=6) | scale(1.15, 0.85, 0.042) | move(0.38, -0.26, 0.0))
+    | add(sphere(0.36, segs=10, rings=6) | scale(1.10, 0.90, 0.040) | move(-0.42, -0.22, 0.0))
+    | cut(box(2.4, 2.4, 1.0, at=(0.0, 0.0, -0.5)))
+)
+_sabut_bed = (
+    (sphere(0.46, segs=12, rings=6) | scale(1.25, 1.05, 0.16) | move(-0.08, 0.06, 0.03))
+    | add(sphere(0.28, segs=10, rings=6) | scale(1.30, 0.85, 0.14) | rot(0, 0, 32) | move(0.42, -0.18, 0.02))
+    | add(sphere(0.24, segs=10, rings=6) | scale(1.25, 0.90, 0.13) | rot(0, 0, -28) | move(-0.46, -0.24, 0.02))
+    | add(box(0.22, 0.06, 0.035, at=(0.56, 0.14, 0.018)) | rot(0, 0, 48))
+    | add(box(0.18, 0.055, 0.032, at=(-0.54, 0.22, 0.016)) | rot(0, 0, -36))
+    | add(box(0.20, 0.05, 0.030, at=(0.08, 0.56, 0.015)) | rot(0, 0, 14))
+    | cut(box(2.4, 2.4, 1.0, at=(0.0, 0.0, -0.5)))
+)
+_tufts = add([
+    (cone(0.048, 0.008, 0.24, segs=5) | rot(24, 8, a) | move(gx, gy, 0.02))
+    for (gx, gy, a) in [
+        (-0.62, 0.36, 18), (-0.58, 0.42, 130),
+        (0.64, 0.34, 65), (0.68, -0.26, 200),
+    ]
+])
+ground_bed = (
+    (_sand_patch | align_z0() | m_sand())
+    | add(_sabut_bed | align_z0() | m_sabut())
+    | add(_tufts | align_z0() | m_grass())
+)
+
+# 2. Fresh green coconuts (outer ring + mid stack + top)
+_greens = (
+    _coco(-0.28, -0.18, 0.135, 76, 12, 24, 0.118)
+    | add(_coco(0.04, -0.24, 0.135, 82, -14, 112, 0.116))
+    | add(_coco(-0.18, 0.24, 0.135, 68, 22, -45, 0.120))
+    | add(_coco(0.28, 0.12, 0.135, 78, -8, 165, 0.118))
+    | add(_coco(-0.48, 0.04, 0.125, 84, 18, 52, 0.112))
+    | add(_coco(-0.08, 0.02, 0.315, 72, -18, 38, 0.116))
+    | add(_coco(0.14, -0.02, 0.310, 66, 24, 128, 0.114))
+    | add(_coco(0.02, 0.16, 0.305, 80, -10, -72, 0.112))
+    | add(_coco(0.02, 0.04, 0.440, 74, 15, 90, 0.110))
+)
+coconuts_green = _greens | m_coco_green()
+
+# 3. Yellow-green maturing coconuts for color variety
+_yg = (
+    _coco(-0.34, 0.26, 0.130, 80, -16, 80, 0.114)
+    | add(_coco(0.32, -0.18, 0.130, 74, 12, -32, 0.114))
+    | add(_coco(-0.16, -0.08, 0.305, 82, 8, 145, 0.110))
+    | add(_coco(0.18, 0.22, 0.285, 70, -22, 18, 0.108))
+)
+coconuts_maturing = _yg | m_coco_yellowgreen()
+
+# 4. Brown dry fibrous coconuts (bottom perimeter + mid accent)
+_browns = (
+    _coco(0.08, 0.36, 0.122, 86, 10, 12, 0.108)
+    | add(_coco(-0.08, -0.44, 0.120, 80, -18, 96, 0.106))
+    | add(_coco(0.46, 0.06, 0.118, 76, 16, -64, 0.106))
+    | add(_coco(-0.42, -0.34, 0.118, 84, -12, 42, 0.105))
+    | add(_coco(-0.04, 0.26, 0.285, 78, 20, 158, 0.104))
+)
+coconuts_brown = _browns | m_coco_brown()
+
+# 5. Two split coconut halves showing outer brown shell + white meat inside
+_half1_shell = (
+    sphere(0.098, segs=12, rings=8)
+    | cut(box(0.4, 0.4, 0.2, at=(0.0, 0.0, 0.10)))
+    | rot(18, -12, 32)
+    | move(0.34, -0.44, 0.092)
+)
+_half1_meat = (
+    (sphere(0.086, segs=12, rings=8) | cut(box(0.4, 0.4, 0.2, at=(0.0, 0.0, 0.10))))
+    | cut(sphere(0.066, segs=12, rings=8) | move(0.0, 0.0, 0.015))
+    | rot(18, -12, 32)
+    | move(0.34, -0.44, 0.092)
+)
+_half2_shell = (
+    sphere(0.094, segs=12, rings=8)
+    | cut(box(0.4, 0.4, 0.2, at=(0.0, 0.0, 0.10)))
+    | rot(-14, 16, -42)
+    | move(0.54, -0.34, 0.088)
+)
+_half2_meat = (
+    (sphere(0.082, segs=12, rings=8) | cut(box(0.4, 0.4, 0.2, at=(0.0, 0.0, 0.10))))
+    | cut(sphere(0.062, segs=12, rings=8) | move(0.0, 0.0, 0.015))
+    | rot(-14, 16, -42)
+    | move(0.54, -0.34, 0.088)
+)
+coconut_halves = (
+    ((_half1_shell | add(_half2_shell)) | align_z0() | m_coco_brown())
+    | add((_half1_meat | add(_half2_meat)) | move(0.0, 0.0, 0.008) | m_meat_white())
+)
+
+assert grounded(ground_bed, z=0.0), "ground_bed must rest on z=0.0"
+assert grounded(coconut_halves, z=0.0), "coconut_halves must rest on z=0.0"

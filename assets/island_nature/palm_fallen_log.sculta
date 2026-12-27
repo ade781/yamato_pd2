@@ -1,0 +1,96 @@
+# Palm Fallen Log (~1.4m x 5.6m x 0.78m)
+# Natural fallen segmented ringed palm trunk lying along Y axis (+Y crown end, -Y uprooted root ball)
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+
+units("m")
+
+def m_bark(g) = g | mat("palm_bark", color=(0.38, 0.29, 0.20), metallic=0.0, roughness=0.90)
+def m_bark_ring(g) = g | mat("palm_bark_ring", color=(0.26, 0.19, 0.13), metallic=0.0, roughness=0.93)
+def m_inner_wood(g) = g | mat("palm_inner_wood", color=(0.64, 0.52, 0.34), metallic=0.0, roughness=0.88)
+def m_coir_fiber(g) = g | mat("palm_coir_sabut", color=(0.46, 0.30, 0.16), metallic=0.0, roughness=0.95)
+def m_sand_soil(g) = g | mat("coral_sand", color=(0.45, 0.37, 0.27), metallic=0.0, roughness=0.96)
+def m_grass(g) = g | mat("tropical_grass", color=(0.25, 0.39, 0.16), metallic=0.0, roughness=0.86)
+def m_stone(g) = g | mat("concrete_grey", color=(0.50, 0.48, 0.44), metallic=0.0, roughness=0.90)
+
+# 1. Segmented ringed palm trunk lying gently arched along Y (-2.4m root end to +2.55m crown end)
+# Use single gentle curve x = sin(i * 13) * 0.16 so it reads like a natural leaning palm that fell
+_segs = [
+    cone(
+        0.23 - i * 0.0055,
+        0.222 - i * 0.0055,
+        0.41,
+        segs=14,
+        z0=0.0
+    )
+    | rot(-90, 0, 0)
+    | move(sin(i * 13) * 0.16, -2.25 + i * 0.35, 0.24 - i * 0.004)
+    for i in range(14)
+]
+_rings = [
+    cone(
+        0.246 - i * 0.0055,
+        0.236 - i * 0.0055,
+        0.072,
+        segs=14,
+        z0=0.0
+    )
+    | rot(-90, 0, 0)
+    | move(sin(i * 13) * 0.16, -2.18 + i * 0.35, 0.24 - i * 0.004)
+    for i in range(13)
+]
+_base_flare = cone(0.34, 0.23, 0.44, segs=14, z0=0.0) | rot(-90, 0, 0) | move(0.0, -2.62, 0.25)
+_roots = [
+    (cone(0.068, 0.022, 0.36, segs=6, z0=0.0) | rot(76, 0, a) | move(cos(a) * 0.18, -2.56, 0.24 + sin(a) * 0.14))
+    for a in [18, 82, 148, 212, 278, 332]
+]
+fallen_trunk = (
+    ((_base_flare | add(_segs) | add(_roots)) | smooth(30) | m_bark())
+    | add(add(_rings) | m_bark_ring())
+) | align_z0()
+
+# 2. Clinging uprooted soil clump tucked behind the root-ball end (-Y)
+_root_soil = (
+    (sphere(0.32, segs=10, rings=7) | scale(1.18, 0.62, 0.78) | move(0.0, -2.64, 0.24))
+    | add(sphere(0.22, segs=9, rings=6) | scale(1.25, 0.75, 0.48) | move(-0.20, -2.50, 0.12))
+    | add(sphere(0.18, segs=8, rings=6) | scale(1.15, 0.70, 0.42) | move(0.22, -2.54, 0.10))
+    | cut(box(3.0, 3.0, 1.0, at=(0.0, -2.5, -0.5)))
+)
+root_soil_clump = _root_soil | align_z0() | m_sand_soil()
+
+# 3. Exposed splintered inner pith at crown break end (+Y)
+# End segment i=13: x = sin(169)*0.16 = ~0.03, y = -2.25 + 13*0.35 + 0.41 = 2.71, z = 0.188
+_crown_x = 0.03
+_crown_y = 2.66
+_crown_z = 0.19
+_crown_pith = cyl(0.122, 0.12, segs=12, axis=y, at=(_crown_x, _crown_y, _crown_z))
+_crown_splinters = add([
+    cone(0.044, 0.010, 0.26, segs=5) | rot(-88, 0, a) | move(_crown_x + dx, _crown_y + 0.06, _crown_z + dz)
+    for (a, dx, dz) in [(12, 0.06, 0.05), (-14, -0.05, 0.05), (8, 0.04, -0.04), (-6, -0.06, -0.03)]
+])
+crown_splinters = (_crown_pith | add(_crown_splinters)) | m_inner_wood()
+
+# 4. Fibrous coir/sabut collar remnants at crown break (+Y)
+_coir_ring = torus(0.152, 0.028, segs=12, rings=8) | rot(90, 0, 0) | move(_crown_x, _crown_y - 0.06, _crown_z)
+_coir_pile = sphere(0.14, segs=8, rings=6) | scale(1.3, 0.9, 0.32) | move(0.26, 2.28, 0.05)
+sabut_remnants = (_coir_ring | add(_coir_pile)) | align_z0() | m_coir_fiber()
+
+# 5. Small grass tufts & coral pebbles anchoring log along sides
+_grass = add([
+    (cone(0.062, 0.010, 0.28, segs=5) | rot(20, 10, a) | move(gx, gy, 0.04))
+    for (gx, gy, a) in [
+        (0.30, -1.65, 25), (0.34, -1.52, 140),
+        (-0.22, -0.45, 78), (-0.26, -0.32, 210),
+        (0.34, 0.85, 320), (0.32, 0.98, 45),
+        (-0.20, 1.95, 165),
+    ]
+])
+_pebbles = (
+    (sphere(0.11, segs=8, rings=6) | scale(1.2, 0.9, 0.52) | move(0.36, -0.95, 0.05))
+    | add(sphere(0.085, segs=8, rings=6) | scale(1.1, 0.95, 0.48) | move(-0.26, 0.62, 0.04))
+)
+ground_accents = ((_grass | m_grass()) | add(_pebbles | m_stone())) | align_z0()
+
+assert grounded(fallen_trunk, z=0.0), "fallen_trunk must rest on z=0.0"
+assert grounded(root_soil_clump, z=0.0), "root_soil_clump must rest on z=0.0"
+assert grounded(sabut_remnants, z=0.0), "sabut_remnants must rest on z=0.0"
+assert grounded(ground_accents, z=0.0), "ground_accents must rest on z=0.0"

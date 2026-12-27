@@ -1,0 +1,80 @@
+# Palm Broken Stump (~2.2m x 2.0m x 2.3m)
+# Naturally snapped weathered Pacific palm stump (not charred) with buttress roots, fibrous coir/sabut & splintered inner wood
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+
+units("m")
+
+def m_bark(g) = g | mat("palm_bark", color=(0.39, 0.30, 0.21), metallic=0.0, roughness=0.90)
+def m_bark_ring(g) = g | mat("palm_bark_ring", color=(0.30, 0.22, 0.15), metallic=0.0, roughness=0.93)
+def m_inner_wood(g) = g | mat("palm_inner_wood", color=(0.66, 0.54, 0.36), metallic=0.0, roughness=0.88)
+def m_coir_fiber(g) = g | mat("palm_coir_sabut", color=(0.48, 0.31, 0.17), metallic=0.0, roughness=0.95)
+def m_sand_soil(g) = g | mat("coral_sand", color=(0.54, 0.47, 0.36), metallic=0.0, roughness=0.95)
+def m_grass(g) = g | mat("tropical_grass", color=(0.26, 0.40, 0.17), metallic=0.0, roughness=0.86)
+def m_dry_frond(g) = g | mat("palm_frond_dry", color=(0.46, 0.36, 0.20), metallic=0.0, roughness=0.88)
+
+# 1. Low sandy/earthy root mound + grass blades (mound anchored at z=0.0; tufts aligned so nothing dips below 0)
+_mound = (
+    (sphere(0.76, segs=14, rings=7) | scale(1.14, 0.94, 0.16) | move(0.0, 0.0, 0.0))
+    | add(sphere(0.46, segs=12, rings=6) | scale(1.18, 0.88, 0.14) | move(0.32, -0.18, 0.0))
+    | cut(box(3.0, 3.0, 1.0, at=(0.0, 0.0, -0.5)))
+) | align_z0()
+_tufts = add([
+    (cone(0.072, 0.010, 0.34, segs=5) | rot(20, 8, a) | align_z0() | move(cos(a) * d, sin(a) * d, 0.02))
+    for (a, d) in [(20, 0.54), (85, 0.48), (145, 0.58), (210, 0.50), (275, 0.54), (332, 0.48)]
+])
+root_mound = (_mound | m_sand_soil()) | add(_tufts | m_grass())
+
+# 2. Ringed natural palm stump trunk with slight organic lean & radiating roots
+_base_flare = cone(0.42, 0.27, 0.38, segs=14, z0=0.0)
+_segs = [
+    cone(0.27 - i * 0.010, 0.24 - i * 0.009, 0.26, segs=14, z0=0.0)
+    | move(i * 0.020, i * 0.012, 0.30 + i * 0.20)
+    for i in range(8)
+]
+_rings = [
+    cone(0.285 - i * 0.010, 0.265 - i * 0.010, 0.06, segs=14, z0=0.0)
+    | move(i * 0.020, i * 0.012, 0.36 + i * 0.20)
+    for i in range(7)
+]
+_roots = [
+    box(0.42, 0.11, 0.20, at=(0.30, 0.0, 0.10)) | rot(0, 22, a)
+    for a in [0, 48, 96, 146, 198, 248, 302]
+]
+stump_trunk = (
+    ((_base_flare | add(_segs) | add(_roots)) | smooth(30) | align_z0() | m_bark())
+    | add(add(_rings) | m_bark_ring())
+)
+
+# 3. Exposed pale inner fibrous pith wood & jagged splintered shards bursting out snapped top (~z=1.90..2.52)
+_pith_core = cyl(0.168, 0.24, segs=12, at=(0.14, 0.08, 2.02))
+_splinters = [
+    cone(0.086, 0.014, 0.52, segs=6) | rot(8, 10, 18) | move(0.24, 0.14, 2.22),
+    cone(0.076, 0.012, 0.44, segs=6) | rot(-10, 6, 92) | move(0.16, 0.20, 2.18),
+    cone(0.072, 0.012, 0.38, segs=6) | rot(-6, -12, 165) | move(0.02, 0.11, 2.15),
+    cone(0.080, 0.014, 0.46, segs=6) | rot(12, -8, 238) | move(0.06, -0.02, 2.19),
+    cone(0.066, 0.012, 0.34, segs=6) | rot(6, 14, 306) | move(0.22, 0.01, 2.14),
+    cone(0.056, 0.010, 0.30, segs=5) | rot(-4, 5, 55) | move(0.15, 0.09, 2.20),
+]
+stump_splinters = (_pith_core | add(_splinters)) | m_inner_wood()
+
+# 4. Fibrous brown coir / sabut collar & hanging fiber strips around the break + fallen clump
+_coir_collar = torus(0.202, 0.042, segs=14, rings=8) | move(0.14, 0.08, 1.88)
+_fiber_strips = add([
+    box(0.058, 0.024, 0.36, at=(0.212, 0.0, -0.16)) | rot(8, 14, a) | move(0.14, 0.08, 1.90)
+    for a in [10, 58, 112, 168, 224, 286, 336]
+])
+_fallen_coir = (
+    (sphere(0.18, segs=10, rings=6) | scale(1.35, 0.90, 0.38) | rot(0, 0, 28) | move(0.58, -0.32, 0.0))
+    | add(sphere(0.13, segs=8, rings=6) | scale(1.25, 0.85, 0.35) | rot(0, 0, -44) | move(-0.48, 0.42, 0.0))
+) | align_z0()
+sabut_fibers = (_coir_collar | add(_fiber_strips) | add(_fallen_coir)) | m_coir_fiber()
+
+# 5. Fallen dried wood chips / small broken frond stub on ground
+_chip1 = box(0.32, 0.075, 0.032, at=(0.56, 0.28, 0.016)) | rot(0, 0, 32)
+_chip2 = box(0.24, 0.058, 0.028, at=(-0.44, -0.36, 0.014)) | rot(0, 0, -48)
+_frond_stub = box(0.68, 0.12, 0.028, at=(0.18, 0.62, 0.014)) | rot(0, 0, 18)
+ground_debris = ((_chip1 | add(_chip2)) | align_z0() | m_inner_wood()) | add(_frond_stub | align_z0() | m_dry_frond())
+
+assert grounded(root_mound, z=0.0), "root_mound must rest on z=0.0"
+assert grounded(stump_trunk, z=0.0), "stump_trunk must rest on z=0.0"
+assert grounded(ground_debris, z=0.0), "ground_debris must rest on z=0.0"

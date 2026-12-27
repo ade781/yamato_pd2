@@ -1,0 +1,101 @@
+# ==============================================================================
+# Wide Tropical Banyan Tree with Aerial Prop Roots (banyan_tree_wide)
+# ~10.0m tall, ~12.4m wide sweeping crown | Z-up, +Y front, grounded z=0.0
+# Animated node: canopy_sway (pivoted at upper crown)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bark(g)      = g | mat("banyan_bark",       color=(0.38, 0.33, 0.26), metallic=0.02, roughness=0.92)
+def m_bark_dk(g)   = g | mat("banyan_bark_dk",    color=(0.27, 0.23, 0.18), metallic=0.02, roughness=0.95)
+def m_root(g)      = g | mat("banyan_aerial",     color=(0.42, 0.35, 0.26), metallic=0.02, roughness=0.90)
+def m_leaf_dk(g)   = g | mat("foliage_deep",      color=(0.09, 0.24, 0.09), metallic=0.02, roughness=0.84)
+def m_leaf_mid(g)  = g | mat("foliage_mid",       color=(0.15, 0.36, 0.12), metallic=0.02, roughness=0.80)
+def m_leaf_hi(g)   = g | mat("foliage_bright",    color=(0.23, 0.46, 0.16), metallic=0.02, roughness=0.76)
+
+# 1. Massive fluted central trunk, buttresses, and sweeping horizontal limbs
+_core = cone(1.22, 0.72, 4.45, segs=14, z0=0.0) | m_bark_dk() | smooth(36)
+_flute1 = tube([(0.55, 0.35, 3.8), (0.95, 0.62, 1.8), (1.58, 1.05, 0.12)], r=0.31, segs=8) | m_bark() | smooth(35)
+_flute2 = tube([(-0.52, 0.40, 3.9), (-0.98, 0.68, 1.7), (-1.62, 1.15, 0.12)], r=0.29, segs=8) | m_bark() | smooth(35)
+_flute3 = tube([(-0.48, -0.46, 3.6), (-0.88, -0.90, 1.6), (-1.52, -1.38, 0.12)], r=0.30, segs=8) | m_bark() | smooth(35)
+_flute4 = tube([(0.50, -0.44, 3.7), (0.94, -0.84, 1.5), (1.60, -1.32, 0.12)], r=0.28, segs=8) | m_bark() | smooth(35)
+_flute5 = tube([(0.05, 0.65, 3.4), (0.08, 1.12, 1.4), (0.12, 1.65, 0.10)], r=0.22, segs=8) | m_bark_dk() | smooth(35)
+_flute6 = tube([(-0.08, -0.62, 3.3), (-0.12, -1.08, 1.3), (-0.16, -1.62, 0.10)], r=0.21, segs=8) | m_bark_dk() | smooth(35)
+
+# Heavy arching primary limbs spreading wide
+_limb_1 = tube([(0.40, 0.25, 4.10), (2.25, 1.10, 5.15), (4.35, 1.75, 5.80)], r=0.28, segs=8) | m_bark() | smooth(36)
+_limb_2 = tube([(-0.40, 0.25, 4.20), (-2.30, 1.25, 5.30), (-4.40, 1.95, 5.95)], r=0.27, segs=8) | m_bark() | smooth(36)
+_limb_3 = tube([(0.35, -0.35, 4.00), (2.10, -1.65, 5.00), (3.95, -2.65, 5.55)], r=0.26, segs=8) | m_bark() | smooth(36)
+_limb_4 = tube([(-0.38, -0.32, 4.15), (-2.25, -1.55, 5.15), (-4.15, -2.55, 5.70)], r=0.26, segs=8) | m_bark() | smooth(36)
+_limb_5 = tube([(0.05, 0.42, 4.35), (0.25, 2.35, 5.45), (0.40, 4.15, 6.10)], r=0.24, segs=8) | m_bark() | smooth(36)
+_limb_6 = tube([(-0.08, -0.42, 4.25), (-0.25, -2.25, 5.35), (-0.35, -4.05, 5.95)], r=0.24, segs=8) | m_bark() | smooth(36)
+_crown_up = tube([(0.0, 0.0, 4.20), (0.15, -0.10, 6.20), (0.0, 0.15, 7.60)], r=0.24, segs=8) | m_bark() | smooth(36)
+
+trunk_banyan = (
+    _core | add(_flute1) | add(_flute2) | add(_flute3) | add(_flute4) | add(_flute5) | add(_flute6)
+    | add(_limb_1) | add(_limb_2) | add(_limb_3) | add(_limb_4) | add(_limb_5) | add(_limb_6)
+    | add(_crown_up)
+    | align_z0()
+)
+
+# 2. Curtain of hanging aerial prop roots (many anchored at z=0.0, some trailing)
+_ar1  = tube([(2.30,  1.12, 5.10), (2.42,  1.18, 2.50), (2.35,  1.15, 0.0)], r=0.11, segs=8) | m_root()
+_ar2  = tube([(3.55,  1.52, 5.55), (3.62,  1.58, 2.60), (3.68,  1.50, 0.0)], r=0.085, segs=8) | m_root()
+_ar3  = tube([(-2.35, 1.28, 5.25), (-2.48, 1.32, 2.40), (-2.40, 1.30, 0.0)], r=0.11, segs=8) | m_root()
+_ar4  = tube([(-3.65, 1.72, 5.70), (-3.72, 1.78, 2.85), (-3.68, 1.75, 0.0)], r=0.08, segs=8) | m_root()
+_ar5  = tube([(2.15, -1.68, 4.95), (2.28, -1.78, 2.35), (2.22, -1.72, 0.0)], r=0.105, segs=8) | m_root()
+_ar6  = tube([(3.30, -2.30, 5.32), (3.38, -2.35, 2.85), (3.34, -2.32, 1.15)], r=0.065, segs=8) | m_root()
+_ar7  = tube([(-2.28, -1.58, 5.10), (-2.40, -1.68, 2.45), (-2.34, -1.62, 0.0)], r=0.10, segs=8) | m_root()
+_ar8  = tube([(-3.45, -2.18, 5.45), (-3.50, -2.22, 3.00), (-3.48, -2.20, 1.35)], r=0.06, segs=8) | m_root()
+_ar9  = tube([(0.25,  2.38, 5.40), (0.32,  2.52, 2.55), (0.28,  2.45, 0.0)], r=0.095, segs=8) | m_root()
+_ar10 = tube([(-0.25, -2.28, 5.30), (-0.32, -2.42, 2.50), (-0.28, -2.35, 0.0)], r=0.095, segs=8) | m_root()
+# Shorter mid-air trailing aerial filaments
+_ar11 = tube([(1.55,  0.75, 4.78), (1.60,  0.80, 2.90), (1.58,  0.78, 1.55)], r=0.05, segs=8) | m_root()
+_ar12 = tube([(-1.50, 0.85, 4.88), (-1.56, 0.90, 2.75), (-1.54, 0.88, 1.25)], r=0.05, segs=8) | m_root()
+_ar13 = tube([(0.34,  3.45, 5.85), (0.38,  3.52, 3.30), (0.36,  3.48, 1.85)], r=0.055, segs=8) | m_root()
+_ar14 = tube([(-0.32, -3.35, 5.75), (-0.36, -3.40, 3.20), (-0.34, -3.38, 1.70)], r=0.055, segs=8) | m_root()
+
+aerial_roots = (
+    _ar1 | add(_ar2) | add(_ar3) | add(_ar4) | add(_ar5) | add(_ar6) | add(_ar7)
+    | add(_ar8) | add(_ar9) | add(_ar10) | add(_ar11) | add(_ar12) | add(_ar13) | add(_ar14)
+    | align_z0()
+)
+
+# 3. Massive broad flat-topped umbrella canopy (animated canopy_sway)
+def puff(r, sx, sy, sz, rx, ry, rz, x, y, z) = (
+    sphere(r, segs=12) | scale(sx, sy, sz) | rot(rx, ry, rz) | move(x, y, z) | smooth(45)
+)
+
+canopy_sway = (
+    # Deep wide underside skirt
+    (puff(2.15, 1.32, 1.18, 0.56,   2, -3, 18,  4.10,  1.65, 5.95) | m_leaf_dk())
+    | add(puff(2.20, 1.30, 1.20, 0.58,  -3,  4, -22, -4.15,  1.80, 6.10) | m_leaf_dk())
+    | add(puff(2.10, 1.28, 1.15, 0.56,   4,  3, 30,  3.80, -2.55, 5.75) | m_leaf_dk())
+    | add(puff(2.12, 1.26, 1.18, 0.56,  -3, -4, -12, -3.95, -2.45, 5.85) | m_leaf_dk())
+    | add(puff(2.15, 1.22, 1.30, 0.58,   2,  2, 10,  0.35,  4.00, 6.20) | m_leaf_dk())
+    | add(puff(2.10, 1.20, 1.28, 0.56,  -2, -2, -16, -0.35, -3.90, 6.05) | m_leaf_dk())
+    | add(puff(2.65, 1.18, 1.18, 0.62,   0,  0,  5,  0.00,  0.00, 6.35) | m_leaf_dk())
+    # Mid lush spreading dome
+    | add(puff(2.05, 1.28, 1.16, 0.60,   4, -4, 24,  2.85,  1.15, 6.85) | m_leaf_mid())
+    | add(puff(2.08, 1.26, 1.18, 0.62,  -4,  4, -18, -2.95,  1.25, 7.00) | m_leaf_mid())
+    | add(puff(1.98, 1.24, 1.14, 0.58,   3,  5, 36,  2.65, -1.95, 6.65) | m_leaf_mid())
+    | add(puff(2.02, 1.22, 1.16, 0.60,  -3, -5, -24, -2.75, -1.85, 6.80) | m_leaf_mid())
+    | add(puff(1.95, 1.18, 1.24, 0.62,   3,  2, 12,  0.25,  2.85, 7.10) | m_leaf_mid())
+    | add(puff(1.92, 1.16, 1.22, 0.60,  -2, -3, -20, -0.25, -2.75, 6.95) | m_leaf_mid())
+    | add(puff(1.85, 1.25, 1.12, 0.58,   5, -3, 15,  4.45, -0.35, 6.55) | m_leaf_mid())
+    | add(puff(1.88, 1.24, 1.14, 0.58,  -5,  3, -15, -4.45, -0.25, 6.70) | m_leaf_mid())
+    # Sunlit flat-topped upper crown clusters
+    | add(puff(2.15, 1.22, 1.18, 0.64,   2, -2, 16,  0.15,  0.15, 7.90) | m_leaf_hi())
+    | add(puff(1.72, 1.24, 1.12, 0.58,   4,  3, -22,  2.15,  0.85, 7.65) | m_leaf_hi())
+    | add(puff(1.75, 1.20, 1.16, 0.60,  -3,  4, 28, -2.05,  0.95, 7.80) | m_leaf_hi())
+    | add(puff(1.65, 1.18, 1.16, 0.56,   3, -4, -30,  1.65, -1.65, 7.50) | m_leaf_hi())
+    | add(puff(1.68, 1.16, 1.18, 0.56,  -4, -3, 18, -1.75, -1.55, 7.60) | m_leaf_hi())
+    | add(puff(1.55, 1.18, 1.18, 0.58,   2,  3, 12,  0.10,  2.15, 7.95) | m_leaf_hi())
+    | add(puff(1.48, 1.15, 1.15, 0.56,  -2, -2, -14, -0.10, -2.05, 7.75) | m_leaf_hi())
+    | add(puff(1.45, 1.20, 1.16, 0.62,   0,  2, 32,  0.25,  0.25, 8.85) | m_leaf_hi())
+    | pivot((0.0, 0.0, 4.60))
+)
+
+assert grounded(trunk_banyan, z=0.0), "banyan_tree_wide trunk_banyan must rest at z=0.0"
+assert grounded(aerial_roots, z=0.0), "banyan_tree_wide aerial_roots must rest at z=0.0"

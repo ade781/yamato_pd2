@@ -1,0 +1,65 @@
+# ==============================================================================
+# Layered 90-Degree Volcanic Cliff Corner (cliff_rock_corner_a)
+# ~6.2m x 6.2m x ~5.7m tall | Z-up, +Y and +X outer rock faces, z=0.0
+# Animation nodes: none (static modular terrain)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",    color=(0.24, 0.23, 0.22), metallic=0.02, roughness=0.92)
+def m_basalt_dk(g)  = g | mat("volcanic_basalt_dk", color=(0.14, 0.14, 0.15), metallic=0.04, roughness=0.95)
+def m_basalt_lt(g)  = g | mat("volcanic_tuff_lt",   color=(0.35, 0.33, 0.30), metallic=0.01, roughness=0.90)
+def m_moss(g)       = g | mat("olive_drab",         color=(0.24, 0.33, 0.17), metallic=0.00, roughness=0.96)
+def m_moss_dk(g)    = g | mat("tropical_moss_dk",   color=(0.17, 0.25, 0.13), metallic=0.00, roughness=0.97)
+
+# 1. Core 90-degree stepped L-mass anchored at (-X, -Y)
+_b_base = box(5.10, 5.10, 1.95) | bevel("all", 0.26, segs=1) | move(-0.35, -0.35, 0.975)
+_b_mid  = box(4.55, 4.55, 2.08) | bevel("all", 0.28, segs=1) | move(-0.62, -0.62, 2.75)
+_b_top  = box(3.95, 3.95, 1.78) | bevel("all", 0.28, segs=1) | move(-0.92, -0.92, 4.45)
+_back_a = box(5.25, 1.35, 5.05) | bevel("all", 0.20, segs=1) | move(-0.45, -2.25, 2.525)
+_back_b = box(1.35, 5.25, 5.05) | bevel("all", 0.20, segs=1) | move(-2.25, -0.45, 2.525)
+_bk_cr  = box(2.80, 2.80, 3.60) | bevel("all", 0.24, segs=1) | rot(4, -4, 18)   | move(-1.75, -1.75, 1.85)
+corner_core = _b_base | add(_b_mid) | add(_b_top) | add(_back_a) | add(_back_b) | add(_bk_cr) | align_z0() | m_basalt_dk()
+
+# 2. Wrapping layered basalt strata along both +Y and +X faces and corner prow
+_s_prow_1 = box(2.45, 2.45, 1.70) | bevel("all", 0.22, segs=1) | rot(4, -4, 42)   | move( 1.25,  1.25, 0.85)
+_s_prow_2 = box(2.15, 2.15, 1.85) | bevel("all", 0.22, segs=1) | rot(-5, 5, 48)   | move( 0.85,  0.85, 2.45)
+_s_prow_3 = box(1.85, 1.85, 1.65) | bevel("all", 0.20, segs=1) | rot(3, -3, 38)   | move( 0.48,  0.48, 3.95)
+
+_s_y1 = box(3.15, 1.40, 1.55) | bevel("all", 0.18, segs=1) | rot(5, -3, 4)    | move(-1.30, 1.85, 0.78)
+_s_y2 = box(2.85, 1.32, 1.68) | bevel("all", 0.18, segs=1) | rot(-4, 5, -5)   | move(-1.45, 1.35, 2.30)
+_s_y3 = box(2.55, 1.18, 1.55) | bevel("all", 0.17, segs=1) | rot(4, -4, 3)    | move(-1.55, 0.85, 3.85)
+
+_s_x1 = box(1.40, 3.15, 1.55) | bevel("all", 0.18, segs=1) | rot(-3, 5, -4)   | move( 1.85, -1.30, 0.78)
+_s_x2 = box(1.32, 2.85, 1.68) | bevel("all", 0.18, segs=1) | rot(5, -4, 5)    | move( 1.35, -1.45, 2.30)
+_s_x3 = box(1.18, 2.55, 1.55) | bevel("all", 0.17, segs=1) | rot(-4, 4, -3)   | move( 0.85, -1.55, 3.85)
+corner_strata = (
+    _s_prow_1 | add(_s_prow_2) | add(_s_prow_3) |
+    add(_s_y1) | add(_s_y2) | add(_s_y3) |
+    add(_s_x1) | add(_s_x2) | add(_s_x3) |
+    align_z0() | m_basalt()
+)
+
+# 3. Lighter weathered vertical ridge buttresses & corner cap slabs
+_r_prow = box(1.35, 1.35, 3.40) | bevel("all", 0.18, segs=1) | rot(8, -8, 45)  | move( 1.10,  1.10, 2.15)
+_r_y    = box(1.25, 1.05, 2.90) | bevel("all", 0.15, segs=1) | rot(7, 3, -6)   | move(-0.65,  1.65, 2.00)
+_r_x    = box(1.05, 1.25, 2.90) | bevel("all", 0.15, segs=1) | rot(3, 7, 6)    | move( 1.65, -0.65, 2.00)
+_c_main = box(3.60, 3.60, 0.98) | bevel("all", 0.18, segs=1) | rot(-2, 2, 10)  | move(-0.82, -0.82, 4.98)
+_c_wing = box(1.90, 1.90, 0.88) | bevel("all", 0.16, segs=1) | rot(3, -3, 45)  | move( 0.35,  0.35, 4.88)
+corner_ribs = _r_prow | add(_r_y) | add(_r_x) | add(_c_main) | add(_c_wing) | m_basalt_lt()
+
+# 4. Basal scree boulders around the +X/+Y corner skirt
+_t1 = box(1.45, 1.25, 0.88) | bevel("all", 0.16, segs=1) | rot(8, -8, 40)   | move( 2.15,  2.10, 0.42)
+_t2 = box(1.25, 1.05, 0.72) | bevel("all", 0.14, segs=1) | rot(-6, 10, 15)  | move(-0.35,  2.55, 0.34)
+_t3 = box(1.08, 1.28, 0.74) | bevel("all", 0.14, segs=1) | rot(10, -6, -18) | move( 2.55, -0.45, 0.35)
+_t4 = box(1.15, 0.92, 0.58) | bevel("all", 0.12, segs=1) | rot(12, 8, -28)  | move(-2.15,  2.35, 0.26)
+_t5 = box(0.95, 1.15, 0.60) | bevel("all", 0.12, segs=1) | rot(-8, 12, 24)  | move( 2.38, -2.05, 0.28)
+corner_talus = _t1 | add(_t2) | add(_t3) | add(_t4) | add(_t5) | align_z0() | m_basalt_dk()
+
+# 5. Organic tropical moss tufts cap on upper terrace
+_m1 = box(1.85, 1.45, 0.28) | bevel("all", 0.11, segs=1) | rot(-3, 4, 24)   | move(-1.35, -1.05, 5.46) | m_moss()
+_m2 = box(1.48, 1.28, 0.26) | bevel("all", 0.10, segs=1) | rot(4, -3, -18)  | move(-0.35, -1.45, 5.42) | m_moss_dk()
+_m3 = box(1.28, 1.15, 0.24) | bevel("all", 0.09, segs=1) | rot(3, -4, 48)   | move( 0.28,  0.28, 5.32) | m_moss()
+_m4 = box(1.05, 0.95, 0.22) | bevel("all", 0.09, segs=1) | rot(-4, 2, -32)  | move(-0.55,  0.15, 5.40) | m_moss_dk()
+corner_moss = _m1 | add(_m2) | add(_m3) | add(_m4)

@@ -1,0 +1,102 @@
+# ==============================================================================
+# Basalt Column Cluster (basalt_column_cluster)
+# ~4.2m x 3.8m x 4.1m tall | Z-up, +Y front, grounded z=0.0
+# Stepped hexagonal volcanic basalt column formation with fallen shards & moss
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt_dark(g) = g | mat("basalt_dark",  color=(0.16, 0.17, 0.19), metallic=0.04, roughness=0.88)
+def m_basalt_mid(g)  = g | mat("basalt_mid",   color=(0.24, 0.25, 0.27), metallic=0.03, roughness=0.90)
+def m_basalt_cap(g)  = g | mat("basalt_cap",   color=(0.35, 0.34, 0.32), metallic=0.02, roughness=0.93)
+def m_moss(g)        = g | mat("moss_patch",   color=(0.22, 0.34, 0.15), metallic=0.00, roughness=0.94)
+def m_soil(g)        = g | mat("volcanic_soil", color=(0.20, 0.18, 0.15), metallic=0.00, roughness=0.96)
+
+# Helper: grounded hexagonal column with slightly bevelled fractured top cap
+def hex_col(r, h, x, y, yaw) = (
+    cyl(r, h, segs=6, z0=0.0)
+    | bevel("all", 0.03)
+    | rot(0, 0, yaw)
+    | move(x, y, 0.0)
+)
+
+def hex_cap(r, t, x, y, z, yaw) = (
+    cyl(r * 0.94, t, segs=6, z0=0.0)
+    | bevel("all", 0.02)
+    | rot(0, 0, yaw)
+    | move(x, y, z)
+)
+
+# 1. Grounded dark volcanic base apron
+_base_a = cyl(1.92, 0.18, segs=9, z0=0.0) | bevel("all", 0.05) | move(0.0, 0.0, 0.0)
+_base_b = cyl(1.30, 0.14, segs=7, z0=0.0) | bevel("all", 0.04) | move(0.75, -0.55, 0.0)
+_base_c = cyl(1.15, 0.12, segs=7, z0=0.0) | bevel("all", 0.03) | move(-0.85, 0.45, 0.0)
+basalt_base = _base_a | add(_base_b) | add(_base_c) | align_z0() | m_soil()
+
+# 2. Tall core spire columns (3.1m - 4.05m)
+_t1 = hex_col(0.42, 4.02,  0.00, -0.10,  0) | m_basalt_dark()
+_t2 = hex_col(0.38, 3.68,  0.58, -0.26, 30) | m_basalt_dark()
+_t3 = hex_col(0.39, 3.45, -0.56, -0.20, 15) | m_basalt_mid()
+_t4 = hex_col(0.36, 3.18,  0.18,  0.46, 30) | m_basalt_mid()
+_t5 = hex_col(0.34, 3.30, -0.12, -0.68,  0) | m_basalt_dark()
+_c1 = hex_cap(0.40, 0.09,  0.00, -0.10, 3.98,  0) | m_basalt_cap()
+_c2 = hex_cap(0.36, 0.08,  0.58, -0.26, 3.64, 30) | m_basalt_cap()
+_c3 = hex_cap(0.37, 0.08, -0.56, -0.20, 3.41, 15) | m_basalt_cap()
+_c4 = hex_cap(0.34, 0.07,  0.18,  0.46, 3.14, 30) | m_basalt_cap()
+_c5 = hex_cap(0.32, 0.08, -0.12, -0.68, 3.26,  0) | m_basalt_cap()
+basalt_tall_columns = (
+    _t1 | add(_t2) | add(_t3) | add(_t4) | add(_t5)
+    | add(_c1) | add(_c2) | add(_c3) | add(_c4) | add(_c5)
+)
+
+# 3. Mid-tier stepped columns (1.7m - 2.75m)
+_m1 = hex_col(0.36, 2.72,  0.86,  0.28,  0) | m_basalt_mid()
+_m2 = hex_col(0.35, 2.50, -0.84,  0.32, 30) | m_basalt_dark()
+_m3 = hex_col(0.37, 2.32,  0.58, -0.82, 10) | m_basalt_mid()
+_m4 = hex_col(0.34, 2.15, -0.68, -0.78, 25) | m_basalt_dark()
+_m5 = hex_col(0.33, 2.02, -0.44,  0.78,  0) | m_basalt_mid()
+_m6 = hex_col(0.31, 1.82,  1.12, -0.22, 30) | m_basalt_dark()
+_m7 = hex_col(0.32, 1.74, -1.16, -0.22,  0) | m_basalt_mid()
+_mc1 = hex_cap(0.34, 0.07,  0.86,  0.28, 2.68,  0) | m_basalt_cap()
+_mc2 = hex_cap(0.33, 0.07, -0.84,  0.32, 2.46, 30) | m_basalt_cap()
+_mc3 = hex_cap(0.35, 0.07,  0.58, -0.82, 2.28, 10) | m_basalt_cap()
+_mc4 = hex_cap(0.32, 0.07, -0.68, -0.78, 2.11, 25) | m_basalt_cap()
+_mc5 = hex_cap(0.31, 0.07, -0.44,  0.78, 1.98,  0) | m_basalt_cap()
+basalt_mid_columns = (
+    _m1 | add(_m2) | add(_m3) | add(_m4) | add(_m5) | add(_m6) | add(_m7)
+    | add(_mc1) | add(_mc2) | add(_mc3) | add(_mc4) | add(_mc5)
+)
+
+# 4. Low stepped outer skirt columns (0.48m - 1.38m)
+_l1 = hex_col(0.32, 1.36,  0.74,  0.90, 20) | m_basalt_dark()
+_l2 = hex_col(0.30, 1.18,  0.08,  1.06,  0) | m_basalt_mid()
+_l3 = hex_col(0.29, 0.96, -0.96,  0.86, 15) | m_basalt_dark()
+_l4 = hex_col(0.33, 1.24,  1.34,  0.36, 30) | m_basalt_mid()
+_l5 = hex_col(0.30, 0.84,  1.42, -0.68,  0) | m_basalt_dark()
+_l6 = hex_col(0.28, 0.72,  0.32, -1.32, 30) | m_basalt_mid()
+_l7 = hex_col(0.31, 1.05, -1.24, -0.76, 12) | m_basalt_dark()
+_l8 = hex_col(0.28, 0.62, -1.56,  0.22, 30) | m_basalt_mid()
+_l9 = hex_col(0.26, 0.50,  0.62,  1.42,  0) | m_basalt_dark()
+_lc1 = hex_cap(0.30, 0.06,  0.74,  0.90, 1.32, 20) | m_basalt_cap()
+_lc2 = hex_cap(0.28, 0.06,  0.08,  1.06, 1.14,  0) | m_basalt_cap()
+_lc3 = hex_cap(0.31, 0.06,  1.34,  0.36, 1.20, 30) | m_basalt_cap()
+basalt_low_columns = (
+    _l1 | add(_l2) | add(_l3) | add(_l4) | add(_l5) | add(_l6) | add(_l7) | add(_l8) | add(_l9)
+    | add(_lc1) | add(_lc2) | add(_lc3)
+)
+
+# 5. Fallen / broken hexagonal column shards around the perimeter
+_s1 = cyl(0.26, 0.92, segs=6) | bevel("all", 0.025) | rot(86, 10, 34) | move( 1.22,  1.12, 0.24) | m_basalt_mid()
+_s2 = cyl(0.23, 0.76, segs=6) | bevel("all", 0.02)  | rot(92, -6, -42) | move(-1.38,  0.98, 0.21) | m_basalt_dark()
+_s3 = cyl(0.22, 0.64, segs=6) | bevel("all", 0.02)  | rot(84, 4, 18)   | move(-0.34,  1.48, 0.20) | m_basalt_mid()
+basalt_fallen_shards = _s1 | add(_s2) | add(_s3) | align_z0()
+
+# 6. Coastal moss cushions perched on lower stepped column tops
+_ms1 = sphere(0.22, segs=10) | scale(1.15, 0.95, 0.34) | move( 0.08,  1.06, 1.22)
+_ms2 = sphere(0.20, segs=10) | scale(1.05, 0.92, 0.32) | move(-0.96,  0.86, 0.98)
+_ms3 = sphere(0.21, segs=10) | scale(1.10, 0.94, 0.32) | move( 1.42, -0.68, 0.86)
+_ms4 = sphere(0.18, segs=9)  | scale(1.08, 0.88, 0.34) | move( 0.62,  1.42, 0.52)
+_ms5 = sphere(0.19, segs=9)  | scale(1.12, 0.90, 0.34) | move(-1.56,  0.22, 0.64)
+_ms6 = sphere(0.17, segs=9)  | scale(1.20, 0.92, 0.30) | move( 0.32, -1.32, 0.74)
+basalt_moss_patches = _ms1 | add(_ms2) | add(_ms3) | add(_ms4) | add(_ms5) | add(_ms6) | m_moss()

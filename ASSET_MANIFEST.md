@@ -548,3 +548,52 @@
 | Fase 12 | `assets/props/damage_debris/split_shell_casing_46cm.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Selongsong peluru 46cm terbelah gosong & cincin kuningan, grounding `z=0.0` |
 | Fase 12 | `assets/props/damage_debris/charred_palm_stump_pair.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Sepasang tunggul pohon palem patah hangus & batang rebah, grounding `z=0.0` |
 | Fase 12 | `assets/props/damage_debris/oil_slick_debris_patch.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bercak tumpahan minyak gelap mengkilap & drum penyok, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_tree_tall_a.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Palem kelapa tinggi lurus (~9.26m), akar banir & 13 pelepah, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_tree_tall_b.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Palem tinggi miring halus (~9.06m) dengan tandan kelapa, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_tree_curved_a.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Palem pantai melengkung tipe A (~8.02m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_tree_curved_b.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Palem pantai lengkung dramatis windswept (~7.00m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_tree_young.sculta` | `WT=ok NM=0 B=0` | 2 | `canopy_sway` | Palem muda pendek rimbun (~3.06m), 16 pelepah, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_cluster_3.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Rumpun 3 palem beda tinggi (~4.9-9.2m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_cluster_5.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Rumpun pesisir rapat 5 palem (~4.3-10.3m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_broken_stump.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tunggul palem patah alami berakar & sabut (~2.48m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/palm_fallen_log.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Batang palem tumbang 14 segmen cincin (~5.6m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/coconut_pile_ground.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tumpukan 18 kelapa & 2 belahan di atas sabut, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/tropical_tree_broad_a.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Pohon tropis berdaun lebar (~9.5m) kanopi 3-tone, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/tropical_tree_broad_b.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Pohon tropis asimetris dua tingkat, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/banyan_tree_wide.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Beringin tropis lebar (~13.8m) berakar gantung, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/coastal_pine_windswept.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Pinus pesisir condong di atas batu karang jangkar, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/jungle_bush_large_a.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Semak rimba besar dengan pakis & hibiscus merah, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/jungle_bush_large_b.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Semak rimba besar 3 lapis & kuncup koral, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/jungle_bush_small.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Semak tropis kecil kompak dengan bunga kuning, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/fern_cluster_a.sculta` | `WT=ok NM=0 B=0` | 2 | `canopy_sway` | Rumpun pakis hutan tegak + fiddlehead, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/fern_cluster_b.sculta` | `WT=ok NM=0 B=0` | 2 | `canopy_sway` | Rumpun pakis lebar melengkung rendah 3 ring, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/cliff_rock_wall_8m.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Dinding tebing basalt modular 8m berlapis & lumut, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/cliff_rock_corner_a.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Sudut tebing vulkanik 90° berlapis & talus, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/cliff_rock_overhang.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Tebing overhang pantai menjorok ke `+Y`, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/boulder_volcanic_lg_a.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Bongkah batu vulkanik besar tipe A berfaset, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/boulder_volcanic_lg_b.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Bongkah batu vulkanik besar rendah lebar tipe B, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/boulder_cluster_med.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Gugusan batu vulkanik sedang berlumut, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/sea_stack_pillar.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Pilar karang laut sea stack (~10.1m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/coastal_reef_ledge.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Undakan batu karang pesisir 3 tingkat, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/rock_slope_ramp.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Tanjakan lereng batu modular, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/pebble_scatter_patch.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Sebaran kerikil basalt & karang pantai, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/beach_berm_sand_8m.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Gundukan pasir pantai modular tileable 8m, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/runway_strip_slab_10m.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Pelat landasan pacu beton 10m dengan marka garis, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/dirt_road_straight_8m.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Modul jalan tanah lurus 8m & bekas roda, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/dirt_road_curve_90.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Modul jalan tanah belokan 90° (`R=4m`), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/hill_mound_small.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Bukit/gundukan tanah tropis berumput, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/crag_peak_silhouette.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Puncak tebing vulkanik siluet latar pulau (~29.1m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/coral_head_shallow_a.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Gundukan terumbu karang dangkal meja & otak, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/coral_head_shallow_b.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Terumbu karang bercabang tipe B, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/driftwood_log_beach.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Batang kayu apung pantai lapuk (~5.5m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/mangrove_root_cluster.sculta` | `WT=ok NM=0 B=0` | 2 | `canopy_sway` | Rumpun akar tunjang bakau & tajuk terpisah, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/bamboo_clump_tall.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Rumpun bambu tinggi beruas (~8.5m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/bamboo_clump_short.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Rumpun bambu pendek rimbun (~4.4m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/pandanus_coastal_tree.sculta` | `WT=ok NM=0 B=0` | 3 | `canopy_sway` | Pohon pandan pantai berakar tunjang (~5.3m), grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/vine_rock_drape.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Batu basalt berlumut & sulur merambat, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/volcanic_vent_ridge.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Punggungan batu vulkanik berventilasi fumarol, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/basalt_column_cluster.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Formasi kolom basalt heksagonal bertingkat, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/sand_dune_crest_6m.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Punggungan bukit pasir pantai ~6.5m berombak, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/tidal_pool_rock_ring.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Cincin batu karang kolam pasang surut biru-teal, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/jungle_floor_log_moss.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Batang kayu tumbang berlumut, jamur & pakis, grounding `z=0.0` |
+| Fase 13 | `assets/island_nature/cliff_arch_natural.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Lengkungan batu tebing pantai alami (~9.8m), grounding `z=0.0` |

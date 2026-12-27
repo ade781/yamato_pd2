@@ -1,0 +1,77 @@
+# ==============================================================================
+# Coastal Sand Dune Crest 6m (sand_dune_crest_6m)
+# 6.0m x 3.2m x ~1.35m tall | Z-up, +Y windward/leeward wavy beach dune ridge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_sand_top(g)   = g | mat("sand_light",     color=(0.82, 0.75, 0.57), metallic=0.00, roughness=0.92)
+def m_sand_warm(g)  = g | mat("sand_warm",      color=(0.74, 0.66, 0.48), metallic=0.00, roughness=0.95)
+def m_sand_wet(g)   = g | mat("sand_wet_base",  color=(0.60, 0.52, 0.37), metallic=0.02, roughness=0.86)
+def m_grass(g)      = g | mat("beach_grass",    color=(0.44, 0.48, 0.24), metallic=0.00, roughness=0.90)
+def m_drift(g)      = g | mat("driftwood_pale", color=(0.56, 0.50, 0.42), metallic=0.00, roughness=0.93)
+def m_pebble(g)     = g | mat("coral_pebble",   color=(0.68, 0.64, 0.58), metallic=0.00, roughness=0.90)
+
+# Helper: grounded flat-bottomed dune lobe (smooth tapered cone with bevelled base)
+def dune_lobe(r_bot, r_top, h, sx, sy, x, y, yaw) = (
+    cone(r_bot, r_top, h, segs=18, z0=0.0)
+    | scale(sx, sy, 1.0)
+    | rot(0, 0, yaw)
+    | move(x, y, 0.0)
+)
+
+# 1. Grounded broad wet-sand base skirt spanning ~6.0m x 3.2m (flat z=0.0)
+_b1 = dune_lobe(1.45, 1.18, 0.22, 1.12, 1.00, -1.65, -0.05,  8)
+_b2 = dune_lobe(1.62, 1.32, 0.26, 1.18, 1.02,  0.00,  0.08, -4)
+_b3 = dune_lobe(1.48, 1.20, 0.22, 1.12, 1.00,  1.65, -0.06,  6)
+dune_base_apron = _b1 | add(_b2) | add(_b3) | align_z0() | m_sand_wet()
+
+# 2. Mid-body undulating sand drift mounds (overlapping smoothly, flat z=0.0)
+_m1 = dune_lobe(1.18, 0.72, 0.62, 1.18, 0.96, -2.02, -0.08,  10) | m_sand_warm()
+_m2 = dune_lobe(1.30, 0.80, 0.86, 1.22, 0.98, -1.02,  0.04,  -6) | m_sand_top()
+_m3 = dune_lobe(1.38, 0.84, 1.04, 1.24, 1.00,  0.05,  0.14,   4) | m_sand_top()
+_m4 = dune_lobe(1.26, 0.76, 0.84, 1.20, 0.98,  1.12,  0.02,  -8) | m_sand_top()
+_m5 = dune_lobe(1.12, 0.66, 0.58, 1.15, 0.94,  2.08, -0.10,  12) | m_sand_warm()
+dune_mid_body = _m1 | add(_m2) | add(_m3) | add(_m4) | add(_m5) | align_z0()
+
+# 3. Sculpted wavy crest ridge caps along the spine
+_c1 = dune_lobe(0.76, 0.26, 0.88, 1.32, 0.76, -1.55, -0.06,  14) | m_sand_top()
+_c2 = dune_lobe(0.86, 0.30, 1.16, 1.38, 0.78, -0.45,  0.08,  -8) | m_sand_top()
+_c3 = dune_lobe(0.90, 0.32, 1.30, 1.36, 0.80,  0.22,  0.16,   6) | m_sand_top()
+_c4 = dune_lobe(0.82, 0.28, 1.08, 1.34, 0.76,  1.25,  0.00, -10) | m_sand_top()
+_c5 = dune_lobe(0.68, 0.22, 0.76, 1.28, 0.72,  2.12, -0.12,  10) | m_sand_warm()
+dune_crest_ridge = _c1 | add(_c2) | add(_c3) | add(_c4) | add(_c5) | align_z0()
+
+# 4. Subtle rounded wind-blown sand ripple ribs on the +Y windward slope
+_r1 = cyl(0.05, 1.35, segs=8) | rot(0, 90, 10) | move(-1.52,  0.66, 0.54)
+_r2 = cyl(0.055, 1.65, segs=8) | rot(0, 90, -4) | move( 0.08,  0.80, 0.66)
+_r3 = cyl(0.05, 1.35, segs=8) | rot(0, 90, -8) | move( 1.56,  0.62, 0.50)
+_r4 = cyl(0.042, 1.20, segs=8) | rot(0, 90,  6) | move(-0.62,  1.06, 0.34)
+_r5 = cyl(0.042, 1.20, segs=8) | rot(0, 90, -5) | move( 0.96,  1.00, 0.32)
+dune_ripples = _r1 | add(_r2) | add(_r3) | add(_r4) | add(_r5) | m_sand_top()
+
+# 5. Sparse dry beach grass tufts along the leeward crest shoulder
+def grass_tuft(x, y, z, s) = (
+    box(0.048 * s, 0.024 * s, 0.42 * s) | rot(18,  8,  10) | move(x, y, z + 0.16 * s)
+    | add(box(0.044 * s, 0.024 * s, 0.46 * s) | rot(-16, 12,  45) | move(x + 0.03, y - 0.02, z + 0.18 * s))
+    | add(box(0.044 * s, 0.024 * s, 0.38 * s) | rot(12, -18, -30) | move(x - 0.03, y + 0.02, z + 0.15 * s))
+    | add(box(0.038 * s, 0.024 * s, 0.34 * s) | rot(-20, -10, 75) | move(x + 0.02, y + 0.03, z + 0.13 * s))
+)
+
+_g1 = grass_tuft(-1.62, -0.34, 0.72, 1.0)
+_g2 = grass_tuft(-1.32, -0.22, 0.84, 0.85)
+_g3 = grass_tuft( 0.54, -0.26, 1.06, 1.1)
+_g4 = grass_tuft( 0.88, -0.18, 0.96, 0.8)
+_g5 = grass_tuft( 2.02, -0.32, 0.64, 0.9)
+dune_grass_tufts = _g1 | add(_g2) | add(_g3) | add(_g4) | add(_g5) | m_grass()
+
+# 6. Bleached driftwood & half-buried coral pebbles resting cleanly on z=0.0
+_dw1 = cyl(0.085, 1.18, segs=8) | bevel("all", 0.016) | rot(88, 4, 24) | move(-1.86, 1.16, 0.09)
+_dw2 = cyl(0.050, 0.52, segs=7) | bevel("all", 0.012) | rot(80, -12, 54) | move(-1.52, 1.24, 0.10)
+dune_driftwood = _dw1 | add(_dw2) | align_z0() | m_drift()
+
+_p1 = cyl(0.18, 0.11, segs=10, z0=0.0) | bevel("all", 0.04) | scale(1.25, 1.0, 1.0) | move( 1.92, 1.18, 0.0)
+_p2 = cyl(0.13, 0.09, segs=10, z0=0.0) | bevel("all", 0.03) | scale(1.18, 0.9, 1.0) | move( 2.24, 1.06, 0.0)
+_p3 = cyl(0.12, 0.08, segs=9,  z0=0.0) | bevel("all", 0.03) | scale(1.32, 1.0, 1.0) | move(-0.24, 1.38, 0.0)
+dune_pebbles = _p1 | add(_p2) | add(_p3) | align_z0() | m_pebble()

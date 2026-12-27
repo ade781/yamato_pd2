@@ -1,0 +1,99 @@
+# ==============================================================================
+# Large Tropical Jungle Bush Type A (jungle_bush_large_a)
+# ~2.7m tall, ~4.2m wide dense shrub mound | Z-up, +Y front, grounded z=0.0
+# Animated node: canopy_sway (pivoted at base center)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_stem(g)      = g | mat("tropical_bark",     color=(0.30, 0.22, 0.15), metallic=0.02, roughness=0.92)
+def m_rock(g)      = g | mat("coastal_rock",      color=(0.40, 0.39, 0.35), metallic=0.02, roughness=0.94)
+def m_fern(g)      = g | mat("fern_green",        color=(0.20, 0.42, 0.15), metallic=0.02, roughness=0.78)
+def m_leaf_dk(g)   = g | mat("foliage_deep",      color=(0.09, 0.25, 0.10), metallic=0.02, roughness=0.84)
+def m_leaf_mid(g)  = g | mat("foliage_mid",       color=(0.16, 0.38, 0.13), metallic=0.02, roughness=0.80)
+def m_leaf_hi(g)   = g | mat("foliage_bright",    color=(0.26, 0.49, 0.17), metallic=0.02, roughness=0.76)
+def m_blossom(g)   = g | mat("hibiscus_red",      color=(0.74, 0.18, 0.15), metallic=0.02, roughness=0.58)
+
+# 1. Woody interior branching stems & low mossy ground stones
+_s1 = tube([(0.0, 0.0, 0.0), (0.35, 0.28, 0.65), (0.72, 0.52, 1.35)], r=0.09, segs=8) | m_stem()
+_s2 = tube([(0.0, 0.0, 0.0), (-0.42, 0.30, 0.68), (-0.82, 0.58, 1.40)], r=0.09, segs=8) | m_stem()
+_s3 = tube([(0.0, 0.0, 0.0), (0.28, -0.45, 0.62), (0.62, -0.82, 1.25)], r=0.085, segs=8) | m_stem()
+_s4 = tube([(0.0, 0.0, 0.0), (-0.32, -0.42, 0.66), (-0.70, -0.78, 1.32)], r=0.085, segs=8) | m_stem()
+_s5 = tube([(0.0, 0.0, 0.0), (0.05, 0.08, 0.85), (0.12, 0.16, 1.75)], r=0.10, segs=8) | m_stem()
+_s6 = tube([(0.0, 0.0, 0.0), (0.78, -0.10, 0.55), (1.18, -0.18, 1.05)], r=0.075, segs=8) | m_stem()
+_s7 = tube([(0.0, 0.0, 0.0), (-0.75, -0.05, 0.52), (-1.15, -0.12, 1.02)], r=0.075, segs=8) | m_stem()
+_st1 = sphere(0.38, segs=10) | scale(1.25, 0.92, 0.45) | rot(5, -8, 18) | move(1.12, 0.72, 0.14) | m_rock() | smooth(28)
+_st2 = sphere(0.30, segs=10) | scale(1.18, 1.04, 0.42) | rot(-6, 7, -24) | move(-1.05, -0.82, 0.12) | m_rock() | smooth(28)
+
+bush_stems = (
+    _s1 | add(_s2) | add(_s3) | add(_s4) | add(_s5) | add(_s6) | add(_s7)
+    | add(_st1) | add(_st2)
+    | align_z0()
+)
+
+# 2. Radiating arching fern fronds forming a crisp tropical ground skirt
+def frond(angle_deg, dist, z_off, pitch_deg, len_s) = (
+    sphere(0.42, segs=10)
+    | scale(0.46, len_s, 0.10)
+    | rot(pitch_deg, 0, angle_deg)
+    | move(dist * sin(angle_deg * 0.01745329), dist * cos(angle_deg * 0.01745329), z_off)
+    | m_fern()
+    | smooth(40)
+)
+
+fern_skirt = (
+    frond(   0, 1.78, 0.36, -22, 2.15)
+    | add(frond(  38, 1.88, 0.32, -24, 2.05))
+    | add(frond(  76, 1.76, 0.38, -20, 2.10))
+    | add(frond( 118, 1.84, 0.34, -23, 2.02))
+    | add(frond( 156, 1.74, 0.37, -21, 2.12))
+    | add(frond( 194, 1.86, 0.32, -25, 2.06))
+    | add(frond( 232, 1.78, 0.36, -22, 2.10))
+    | add(frond( 274, 1.88, 0.34, -24, 2.04))
+    | add(frond( 316, 1.76, 0.38, -20, 2.14))
+    | align_z0()
+)
+
+# 3. Dense billowing multi-lobed jungle shrub canopy with hibiscus blossom accents
+def puff(r, sx, sy, sz, rx, ry, rz, x, y, z) = (
+    sphere(r, segs=12) | scale(sx, sy, sz) | rot(rx, ry, rz) | move(x, y, z) | smooth(45)
+)
+
+def flower(x, y, z) = (
+    sphere(0.15, segs=10) | scale(1.25, 1.25, 0.78) | move(x, y, z) | m_blossom() | smooth(40)
+)
+
+canopy_sway = (
+    # Deep base volume
+    (puff(0.95, 1.20, 1.12, 0.78,   5, -4, 18,  0.98,  0.62, 0.92) | m_leaf_dk())
+    | add(puff(0.98, 1.18, 1.15, 0.80,  -4,  6, -22, -1.02,  0.58, 0.96) | m_leaf_dk())
+    | add(puff(0.92, 1.16, 1.10, 0.76,   6,  4, 30,  0.88, -0.85, 0.88) | m_leaf_dk())
+    | add(puff(0.94, 1.18, 1.12, 0.78,  -5, -5, -14, -0.92, -0.82, 0.92) | m_leaf_dk())
+    | add(puff(1.12, 1.15, 1.15, 0.84,   0,  0,  8,  0.00,  0.05, 1.12) | m_leaf_dk())
+    # Mid lush leafy mounds
+    | add(puff(0.82, 1.22, 1.10, 0.80,   8, -6, 24,  1.28, -0.05, 1.24) | m_leaf_mid())
+    | add(puff(0.84, 1.20, 1.12, 0.82,  -7,  5, -18, -1.25, -0.08, 1.28) | m_leaf_mid())
+    | add(puff(0.80, 1.12, 1.22, 0.78,   6,  4, 12,  0.08,  1.18, 1.22) | m_leaf_mid())
+    | add(puff(0.78, 1.14, 1.18, 0.76,  -5, -4, -26, -0.06, -1.16, 1.18) | m_leaf_mid())
+    | add(puff(0.86, 1.16, 1.12, 0.82,   4, -5, 34,  0.65,  0.55, 1.62) | m_leaf_mid())
+    | add(puff(0.85, 1.14, 1.14, 0.80,  -4,  5, -16, -0.68,  0.52, 1.66) | m_leaf_mid())
+    | add(puff(0.82, 1.18, 1.10, 0.78,   5,  6, 20,  0.55, -0.58, 1.56) | m_leaf_mid())
+    | add(puff(0.80, 1.14, 1.12, 0.78,  -6, -4, -28, -0.58, -0.55, 1.60) | m_leaf_mid())
+    # Bright sunlit upper crown puffs
+    | add(puff(0.82, 1.16, 1.12, 0.84,   2, -4, 15,  0.05,  0.08, 2.02) | m_leaf_hi())
+    | add(puff(0.66, 1.18, 1.08, 0.74,   6,  3, -20,  0.62,  0.18, 1.98) | m_leaf_hi())
+    | add(puff(0.64, 1.14, 1.12, 0.76,  -5,  5, 28, -0.58,  0.22, 2.04) | m_leaf_hi())
+    | add(puff(0.62, 1.12, 1.14, 0.72,   4, -3, -32,  0.04, -0.62, 1.92) | m_leaf_hi())
+    # Subtle red hibiscus blossom accents protruding cleanly on sunlit outer leaves
+    | add(flower( 1.48,  0.92, 1.72))
+    | add(flower(-1.26,  1.05, 1.92))
+    | add(flower( 0.56,  1.72, 1.66))
+    | add(flower( 1.18, -1.16, 1.68))
+    | add(flower(-1.58, -0.45, 1.82))
+    | add(flower( 0.22,  0.62, 2.58))
+    | pivot((0.0, 0.0, 0.42))
+)
+
+assert grounded(bush_stems, z=0.0), "jungle_bush_large_a bush_stems must rest at z=0.0"
+assert grounded(fern_skirt, z=0.0), "jungle_bush_large_a fern_skirt must rest at z=0.0"

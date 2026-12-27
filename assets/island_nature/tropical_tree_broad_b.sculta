@@ -1,0 +1,86 @@
+# ==============================================================================
+# Tropical Broadleaf Tree Type B — Asymmetric (tropical_tree_broad_b)
+# ~8.8m tall, ~7.6m asymmetric wide spread | Z-up, +Y front, grounded z=0.0
+# Animated node: canopy_sway (pivoted at main fork)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bark(g)      = g | mat("tropical_bark",     color=(0.33, 0.25, 0.17), metallic=0.02, roughness=0.90)
+def m_bark_dk(g)   = g | mat("tropical_bark_dk",  color=(0.22, 0.17, 0.12), metallic=0.02, roughness=0.94)
+def m_rock(g)      = g | mat("coastal_rock",      color=(0.40, 0.39, 0.36), metallic=0.02, roughness=0.93)
+def m_moss(g)      = g | mat("moss_olive",        color=(0.22, 0.33, 0.13), metallic=0.02, roughness=0.92)
+def m_leaf_dk(g)   = g | mat("foliage_deep",      color=(0.10, 0.26, 0.11), metallic=0.02, roughness=0.84)
+def m_leaf_mid(g)  = g | mat("foliage_mid",       color=(0.18, 0.40, 0.15), metallic=0.02, roughness=0.80)
+def m_leaf_hi(g)   = g | mat("foliage_bright",    color=(0.28, 0.50, 0.18), metallic=0.02, roughness=0.76)
+
+# 1. Asymmetric leaning & twin-forked trunk with spreading roots
+_collar = cone(0.62, 0.31, 1.38, segs=12, z0=0.0) | move(0.0, 0.0, 0.0) | m_bark_dk() | smooth(35)
+_trunk_main = tube(
+    [(0.0, 0.0, 0.45), (0.12, 0.08, 1.65), (0.30, 0.20, 3.15), (0.85, 0.55, 4.85), (1.35, 0.85, 6.25)],
+    r=0.30, segs=10
+) | m_bark() | smooth(38)
+
+_side_limb = tube(
+    [(0.28, 0.18, 3.05), (-0.68, -0.35, 3.85), (-1.72, -0.82, 4.45), (-2.35, -1.05, 5.05)],
+    r=0.20, segs=8
+) | m_bark() | smooth(35)
+
+_sub_r1 = tube([(0.85, 0.55, 4.85), (1.95, 0.25, 5.75)], r=0.14, segs=8) | m_bark()
+_sub_r2 = tube([(0.85, 0.55, 4.85), (0.75, 1.65, 5.95)], r=0.13, segs=8) | m_bark()
+_sub_r3 = tube([(1.35, 0.85, 6.25), (1.75, 1.45, 7.05)], r=0.11, segs=8) | m_bark()
+_sub_l1 = tube([(-1.72, -0.82, 4.45), (-1.85, 0.12, 5.25)], r=0.11, segs=8) | m_bark()
+
+_root1 = tube([(0.10, 0.05, 1.10), (0.58, 0.48, 0.42), (1.12, 0.82, 0.09)], r=0.16, segs=8) | m_bark_dk()
+_root2 = tube([(-0.14, 0.08, 1.18), (-0.68, 0.35, 0.48), (-1.22, 0.62, 0.10)], r=0.17, segs=8) | m_bark_dk()
+_root3 = tube([(-0.08, -0.14, 1.15), (-0.42, -0.62, 0.44), (-0.88, -1.14, 0.09)], r=0.15, segs=8) | m_bark_dk()
+_root4 = tube([(0.14, -0.12, 0.98), (0.62, -0.46, 0.36), (1.06, -0.82, 0.08)], r=0.13, segs=8) | m_bark_dk()
+
+trunk_base = (
+    _collar | add(_trunk_main) | add(_side_limb)
+    | add(_sub_r1) | add(_sub_r2) | add(_sub_r3) | add(_sub_l1)
+    | add(_root1) | add(_root2) | add(_root3) | add(_root4)
+    | align_z0()
+)
+
+# 2. Grounded mossy boulders nestled at tree roots
+_stone1 = sphere(0.46, segs=10) | scale(1.35, 0.95, 0.56) | rot(8, -12, 22) | move(-0.78, -0.35, 0.18) | m_rock() | smooth(30)
+_stone2 = sphere(0.32, segs=10) | scale(1.15, 1.05, 0.50) | rot(-5, 10, -18) | move(0.75, -0.38, 0.13) | m_rock() | smooth(30)
+_moss1  = sphere(0.36, segs=10) | scale(1.25, 0.88, 0.25) | move(-0.72, -0.32, 0.36) | m_moss() | smooth(40)
+_moss2  = sphere(0.42, segs=10) | scale(1.30, 0.92, 0.22) | move(0.42, 0.48, 0.06) | m_moss() | smooth(40)
+
+ground_details = (_stone1 | add(_stone2) | add(_moss1) | add(_moss2)) | align_z0()
+
+# 3. Asymmetric double-tiered umbrella foliage (animated canopy_sway)
+def puff(r, sx, sy, sz, rx, ry, rz, x, y, z) = (
+    sphere(r, segs=12) | scale(sx, sy, sz) | rot(rx, ry, rz) | move(x, y, z) | smooth(45)
+)
+
+canopy_sway = (
+    # Primary high crown leaning +X, +Y
+    (puff(1.62, 1.24, 1.12, 0.66,   5, -6, 20,  1.85,  0.85, 6.20) | m_leaf_dk())
+    | add(puff(1.55, 1.18, 1.16, 0.64,  -4,  7, -14,  0.55,  1.55, 6.35) | m_leaf_dk())
+    | add(puff(1.48, 1.20, 1.08, 0.62,   6,  4, 32,  2.15, -0.25, 6.05) | m_leaf_dk())
+    | add(puff(1.52, 1.18, 1.10, 0.72,  -5, -6, 15,  1.35,  0.95, 6.95) | m_leaf_mid())
+    | add(puff(1.35, 1.22, 1.06, 0.68,   7, -4, -22,  2.55,  0.55, 6.70) | m_leaf_mid())
+    | add(puff(1.38, 1.10, 1.18, 0.68,  -6,  5, 28,  0.75,  2.05, 6.85) | m_leaf_mid())
+    | add(puff(1.26, 1.16, 1.10, 0.66,   4,  6, 10,  1.65, -0.45, 6.80) | m_leaf_mid())
+    | add(puff(1.28, 1.16, 1.08, 0.70,   2, -4, 18,  1.45,  1.15, 7.65) | m_leaf_hi())
+    | add(puff(1.08, 1.14, 1.06, 0.66,  -5,  5, -24,  2.15,  1.25, 7.40) | m_leaf_hi())
+    | add(puff(1.02, 1.12, 1.12, 0.64,   4, -5, 36,  0.85,  1.55, 7.55) | m_leaf_hi())
+    | add(puff(0.88, 1.15, 1.08, 0.68,   0,  3, 12,  1.55,  0.85, 8.20) | m_leaf_hi())
+    # Secondary lower cantilevered crown (-X, -Y)
+    | add(puff(1.32, 1.24, 1.08, 0.60,  -6,  8, -18, -2.25, -0.95, 4.95) | m_leaf_dk())
+    | add(puff(1.18, 1.15, 1.15, 0.58,   4, -5, 24, -1.75,  0.05, 5.15) | m_leaf_dk())
+    | add(puff(1.24, 1.20, 1.06, 0.64,  -4,  6, 14, -2.35, -0.85, 5.55) | m_leaf_mid())
+    | add(puff(1.08, 1.16, 1.10, 0.60,   6, -4, -30, -1.65,  0.15, 5.65) | m_leaf_mid())
+    | add(puff(1.02, 1.18, 1.08, 0.60,  -2,  5, 22, -2.15, -0.65, 6.10) | m_leaf_hi())
+    # Connecting mid-crown tuft
+    | add(puff(1.06, 1.14, 1.10, 0.62,   3, -3, -10, -0.15,  0.15, 5.75) | m_leaf_mid())
+    | add(puff(0.84, 1.12, 1.06, 0.58,  -3,  4, 28, -0.25,  0.35, 6.35) | m_leaf_hi())
+    | pivot((0.28, 0.18, 3.10))
+)
+
+assert grounded(trunk_base, z=0.0), "tropical_tree_broad_b trunk_base must rest at z=0.0"
+assert grounded(ground_details, z=0.0), "tropical_tree_broad_b ground_details must rest at z=0.0"

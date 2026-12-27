@@ -1,0 +1,173 @@
+# Palm Cluster 3 (~5.4m x 4.6m x 10.6m)
+# Natural Pacific cluster of 3 coconut palms of varied heights & curves with animated canopy_sway
+# Grounded at z = 0.0, Sculta Z-up, +Y front
+# Animation nodes: canopy_sway
+
+units("m")
+
+def m_bark(g) = g | mat("palm_bark", color=(0.36, 0.28, 0.20), metallic=0.0, roughness=0.90)
+def m_bark_ring(g) = g | mat("palm_bark_ring", color=(0.28, 0.21, 0.15), metallic=0.0, roughness=0.93)
+def m_crown_shaft(g) = g | mat("olive_drab", color=(0.34, 0.42, 0.20), metallic=0.0, roughness=0.78)
+def m_frond_hi(g) = g | mat("palm_frond_bright", color=(0.26, 0.46, 0.18), metallic=0.0, roughness=0.74)
+def m_frond_mid(g) = g | mat("palm_frond_mid", color=(0.20, 0.37, 0.15), metallic=0.0, roughness=0.78)
+def m_frond_dry(g) = g | mat("palm_frond_dry", color=(0.45, 0.36, 0.20), metallic=0.0, roughness=0.88)
+def m_coconut_green(g) = g | mat("coconut_green", color=(0.30, 0.44, 0.16), metallic=0.0, roughness=0.58)
+def m_coconut_brown(g) = g | mat("wood_timber", color=(0.38, 0.24, 0.13), metallic=0.0, roughness=0.82)
+def m_sand(g) = g | mat("coral_sand", color=(0.56, 0.49, 0.38), metallic=0.0, roughness=0.94)
+def m_grass(g) = g | mat("tropical_grass", color=(0.25, 0.38, 0.16), metallic=0.0, roughness=0.86)
+def m_stone(g) = g | mat("concrete_grey", color=(0.52, 0.50, 0.46), metallic=0.0, roughness=0.90)
+
+# Build a single curved, ringed palm trunk + base roots
+def _trunk_seg(bx, by, z, r_bot, r_top, h, dx, dy) = (
+    cone(r_bot, r_top, h, segs=12, z0=0.0) | move(bx + dx, by + dy, z)
+)
+
+def _build_trunk(bx, by, n_segs, seg_h, r_base, r_top, curve_x, curve_y, n_roots, yaw_off) = (
+    (cone(r_base * 1.48, r_base * 1.02, 0.46, segs=14, z0=0.0) | move(bx, by, 0.0))
+    | add([
+        cone(
+            r_base - (r_base - r_top) * (i / n_segs) + 0.018,
+            r_base - (r_base - r_top) * ((i + 1) / n_segs),
+            seg_h * 1.16,
+            segs=12,
+            z0=0.0
+        ) | move(
+            bx + curve_x * ((i / n_segs) * (i / n_segs)),
+            by + curve_y * ((i / n_segs) * (i / n_segs)),
+            0.34 + i * seg_h
+        )
+        for i in range(n_segs)
+    ])
+    | add([
+        (box(0.42, 0.11, 0.22, at=(r_base * 1.18, 0.0, 0.11)) | rot(0, 20, yaw_off + k * (360 / n_roots)) | move(bx, by, 0.0))
+        for k in range(n_roots)
+    ])
+    | smooth(32)
+)
+
+# Subtle dark ring collars along trunk for crisp leaf-scar banding
+def _build_rings(bx, by, n_segs, seg_h, r_base, r_top, curve_x, curve_y) = (
+    add([
+        cone(
+            r_base - (r_base - r_top) * (i / n_segs) + 0.032,
+            r_base - (r_base - r_top) * (i / n_segs) + 0.016,
+            0.065,
+            segs=12,
+            z0=0.0
+        ) | move(
+            bx + curve_x * ((i / n_segs) * (i / n_segs)),
+            by + curve_y * ((i / n_segs) * (i / n_segs)),
+            0.36 + i * seg_h
+        )
+        for i in range(1, n_segs, 2)
+    ])
+)
+
+# Build one arching feathered palm frond pointing +X at origin (rot at origin BEFORE move!)
+def _frond_single(length, width, droop, azim, pitch_up) = (
+    (
+        # Continuous arching central rachis along exact quadratic curve z(u) = u*rise - u*u*droop
+        add([
+            (box(length * 0.24, 0.068 - k * 0.008, 0.048 - k * 0.006)
+             | rot(0, -pitch_up + k * 14, 0)
+             | move(length * (0.10 + k * 0.20), 0.0, length * (0.04 + k * 0.05) - droop * (k * k * 0.034)))
+            for k in range(5)
+        ])
+        # Paired feathery leaflet blades attached directly along the same rachis curve
+        | add([
+            (box(width * (0.64 + 0.36 * (1.0 - abs(t - 0.45) * 1.4)), 0.145, 0.024, at=(0.0, width * 0.30, 0.0))
+             | rot(18, 0, -52)
+             | move(length * (0.14 + t * 0.78), 0.025, length * (0.04 + t * 0.20) - droop * (t * t * 0.54)))
+            for t in [0.05, 0.20, 0.35, 0.50, 0.65, 0.80, 0.94]
+        ])
+        | add([
+            (box(width * (0.64 + 0.36 * (1.0 - abs(t - 0.45) * 1.4)), 0.145, 0.024, at=(0.0, -width * 0.30, 0.0))
+             | rot(-18, 0, 52)
+             | move(length * (0.14 + t * 0.78), -0.025, length * (0.04 + t * 0.20) - droop * (t * t * 0.54)))
+            for t in [0.05, 0.20, 0.35, 0.50, 0.65, 0.80, 0.94]
+        ])
+    )
+    | rot(0, 0, azim)
+)
+
+# Full palm crown (shaft + green upper fronds + mid fronds + lower dry fronds + coconuts)
+def _build_crown(cx, cy, cz, scale_f, az_off) = (
+    (cone(0.18 * scale_f, 0.23 * scale_f, 0.42 * scale_f, segs=10, z0=-0.18 * scale_f) | move(cx, cy, cz) | m_crown_shaft())
+    | add([
+        (_frond_single(2.15 * scale_f, 0.48 * scale_f, 0.95 * scale_f, az_off + a, 46) | move(cx, cy, cz + 0.18 * scale_f) | m_frond_hi())
+        for a in [0, 72, 144, 216, 288]
+    ])
+    | add([
+        (_frond_single(2.55 * scale_f, 0.56 * scale_f, 1.55 * scale_f, az_off + a + 36, 26) | move(cx, cy, cz + 0.06 * scale_f) | m_frond_mid())
+        for a in [0, 60, 120, 180, 240, 300]
+    ])
+    | add([
+        (_frond_single(1.75 * scale_f, 0.42 * scale_f, 0.95 * scale_f, az_off + a + 18, 12) | move(cx, cy, cz - 0.06 * scale_f) | m_frond_dry())
+        for a in [25, 145, 265]
+    ])
+    | add([
+        (sphere(0.115 * scale_f, segs=10, rings=8)
+         | scale(1.0, 1.0, 1.22)
+         | move(cx + cos(az_off + a) * 0.20 * scale_f, cy + sin(az_off + a) * 0.20 * scale_f, cz - 0.20 * scale_f)
+         | m_coconut_green())
+        for a in [15, 95, 175, 255]
+    ])
+    | add([
+        (sphere(0.105 * scale_f, segs=10, rings=8)
+         | scale(1.0, 1.0, 1.18)
+         | move(cx + cos(az_off + a) * 0.23 * scale_f, cy + sin(az_off + a) * 0.23 * scale_f, cz - 0.34 * scale_f)
+         | m_coconut_brown())
+        for a in [55, 215]
+    ])
+)
+
+# --- 1. Grounded Sandy Soil Mound + Grass Tufts + Coral Stones ---
+_mound_main = sphere(1.95, segs=18, rings=10) | scale(1.18, 0.96, 0.14) | move(0.0, 0.05, 0.0) | cut(box(6.0, 6.0, 2.0, at=(0.0, 0.0, -1.0)))
+_mound_sub = sphere(1.15, segs=14, rings=8) | scale(1.10, 0.90, 0.12) | move(1.05, -0.55, 0.0) | cut(box(4.0, 4.0, 2.0, at=(1.05, -0.55, -1.0)))
+_stones = (
+    (sphere(0.22, segs=9, rings=6) | scale(1.3, 0.95, 0.55) | rot(0, 0, 24) | move(-0.35, -0.95, 0.08))
+    | add(sphere(0.16, segs=8, rings=6) | scale(1.1, 0.9, 0.50) | rot(0, 0, -40) | move(0.75, 0.85, 0.07))
+    | add(sphere(0.14, segs=8, rings=6) | scale(1.2, 0.85, 0.52) | rot(0, 0, 65) | move(-1.25, 0.45, 0.06))
+)
+_grass_tufts = add([
+    (cone(0.10, 0.012, 0.42, segs=5) | rot(18, 8, a) | align_z0() | move(gx, gy, 0.04))
+    for (gx, gy, a) in [
+        (-0.55, 0.42, 12), (-0.42, 0.50, 128), (-0.64, 0.35, 240),
+        (0.88, -0.25, 35), (0.98, -0.35, 165), (0.45, 0.55, 290),
+        (-1.05, -0.20, 62), (0.20, -0.78, 198),
+    ]
+])
+ground_mound = (
+    ((_mound_main | add(_mound_sub)) | align_z0() | m_sand())
+    | add(_stones | align_z0() | m_stone())
+    | add(_grass_tufts | m_grass())
+)
+
+# --- 2. Three Palm Trunks of Varied Height & Natural Curve ---
+# Palm A (Hero Tall, ~9.0m crown): base (0.12, 0.08) -> crown (0.92, 0.68, 8.72)
+_tA = _build_trunk(0.12, 0.08, 22, 0.38, 0.25, 0.135, 0.80, 0.60, 7, 10)
+_rA = _build_rings(0.12, 0.08, 22, 0.38, 0.25, 0.135, 0.80, 0.60)
+
+# Palm B (Medium, ~6.8m crown): base (-0.72, 0.34) -> crown (-1.62, 1.02, 6.46)
+_tB = _build_trunk(-0.72, 0.34, 17, 0.36, 0.215, 0.125, -0.90, 0.68, 6, 38)
+_rB = _build_rings(-0.72, 0.34, 17, 0.36, 0.215, 0.125, -0.90, 0.68)
+
+# Palm C (Shorter Leaning, ~4.9m crown): base (0.86, -0.38) -> crown (1.72, -1.04, 4.66)
+_tC = _build_trunk(0.86, -0.38, 13, 0.33, 0.19, 0.115, 0.86, -0.66, 5, 22)
+_rC = _build_rings(0.86, -0.38, 13, 0.33, 0.19, 0.115, 0.86, -0.66)
+
+palm_trunks = (
+    ((_tA | add(_tB) | add(_tC)) | align_z0() | m_bark())
+    | add((_rA | add(_rB) | add(_rC)) | m_bark_ring())
+)
+
+# --- 3. Animated Canopy Sway Node (All 3 Crowns + Coconuts) ---
+canopy_sway = (
+    _build_crown(0.92, 0.68, 8.72, 1.05, 14)
+    | add(_build_crown(-1.62, 1.02, 6.46, 0.90, 48))
+    | add(_build_crown(1.72, -1.04, 4.66, 0.78, 82))
+    | pivot((0.0, 0.0, 5.20))
+)
+
+assert grounded(ground_mound, z=0.0), "ground_mound must rest on z=0.0"
+assert grounded(palm_trunks, z=0.0), "palm_trunks must rest on z=0.0"

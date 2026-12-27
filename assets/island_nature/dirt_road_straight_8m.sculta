@@ -1,0 +1,63 @@
+# ==============================================================================
+# Modular 8m Straight Dirt Road (dirt_road_straight_8m)
+# 5.2m wide incl. verges (X) x 8.0m long (Y) | Z-up, +Y road dir, z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_dirt(g)       = g | mat("dirt_earth_brown",     color=(0.45, 0.34, 0.22), metallic=0.0, roughness=0.95)
+def m_dirt_dark(g)  = g | mat("dirt_mud_dark",        color=(0.30, 0.22, 0.14), metallic=0.0, roughness=0.86)
+def m_dirt_lt(g)    = g | mat("dirt_earth_light",     color=(0.56, 0.44, 0.30), metallic=0.0, roughness=0.94)
+def m_grass(g)      = g | mat("tropical_grass_mid",   color=(0.28, 0.44, 0.18), metallic=0.0, roughness=0.92)
+def m_grass_dk(g)   = g | mat("tropical_grass_dark",  color=(0.19, 0.33, 0.13), metallic=0.0, roughness=0.92)
+def m_coral(g)      = g | mat("coral_stone_pale",     color=(0.72, 0.69, 0.61), metallic=0.0, roughness=0.88)
+
+# 1. Compacted dirt roadbed base slab (full 8m length along Y)
+_base = box(4.6, 8.0, 0.14) | bevel("all", 0.03, segs=2) | align_z0()
+road_base_earth = _base | m_dirt()
+
+# 2. Darker twin wheel-rut tracks & raised outer track berms
+_rut_l = box(0.68, 8.0, 0.032) | bevel("all", 0.01, segs=1) | move(-0.92, 0.0, 0.132)
+_rut_r = box(0.68, 8.0, 0.032) | bevel("all", 0.01, segs=1) | move( 0.92, 0.0, 0.132)
+# Subtle mud tire-lug ridges along ruts
+_berm_l = box(0.28, 8.0, 0.048) | bevel("all", 0.02, segs=1) | move(-1.42, 0.0, 0.145)
+_berm_r = box(0.28, 8.0, 0.048) | bevel("all", 0.02, segs=1) | move( 1.42, 0.0, 0.145)
+wheel_ruts_dark = _rut_l | add(_rut_r) | add(_berm_l) | add(_berm_r) | m_dirt_dark()
+
+# 3. Lighter dusty center crown strip between the wheel tracks
+_crown = box(1.04, 8.0, 0.056) | bevel("all", 0.024, segs=2) | move(0.0, 0.0, 0.15)
+_patch1 = sphere(1.0, segs=12, rings=8) | scale(0.45, 1.05, 0.035) | move(-0.08, -1.8, 0.165)
+_patch2 = sphere(1.0, segs=12, rings=8) | scale(0.42, 1.20, 0.035) | move( 0.06,  1.6, 0.165)
+center_crown_ridge = _crown | add(_patch1) | add(_patch2) | m_dirt_lt()
+
+# 4. Raised grassy verges along left & right edges (x = +/-2.2m)
+_verge_l = box(1.08, 8.0, 0.22) | bevel("all", 0.06, segs=2) | move(-2.14, 0.0, 0.11)
+_verge_r = box(1.08, 8.0, 0.22) | bevel("all", 0.06, segs=2) | move( 2.14, 0.0, 0.11)
+grass_verge_edges = _verge_l | add(_verge_r) | align_z0() | m_grass()
+
+# 5. Organic darker grass tufts edging the road shoulder
+_clump_xs_l = [-1.85, -2.02, -1.78, -2.12, -1.90, -1.82]
+_clump_ys_l = [-3.4, -1.9, -0.5, 0.8, 2.1, 3.3]
+_clumps_l = [
+    sphere(1.0, segs=10, rings=8) | scale(0.32, 0.42, 0.13) | move(_clump_xs_l[i], _clump_ys_l[i], 0.21)
+    for i in range(6)
+]
+_clump_xs_r = [1.82, 2.08, 1.84, 2.04, 1.78, 1.98]
+_clump_ys_r = [-3.1, -1.6, -0.1, 1.2, 2.4, 3.5]
+_clumps_r = [
+    sphere(1.0, segs=10, rings=8) | scale(0.34, 0.40, 0.14) | move(_clump_xs_r[i], _clump_ys_r[i], 0.21)
+    for i in range(6)
+]
+verge_grass_clumps = add(_clumps_l) | add(_clumps_r) | m_grass_dk()
+
+# 6. Small gravel stones & pebbles along center crown and road edges
+_stones = [
+    sphere(1.0, segs=8, rings=6) | scale(0.11, 0.09, 0.05) | move(-0.22, -2.9, 0.17),
+    sphere(1.0, segs=8, rings=6) | scale(0.09, 0.08, 0.04) | move( 0.18, -0.8, 0.17),
+    sphere(1.0, segs=8, rings=6) | scale(0.13, 0.10, 0.06) | move( 1.56,  0.4, 0.16),
+    sphere(1.0, segs=8, rings=6) | scale(0.12, 0.09, 0.05) | move(-1.54,  1.7, 0.16),
+    sphere(1.0, segs=8, rings=6) | scale(0.10, 0.08, 0.05) | move( 0.08,  2.8, 0.17),
+    sphere(1.0, segs=8, rings=6) | scale(0.14, 0.11, 0.06) | move(-1.58, -2.1, 0.16),
+]
+roadside_stones = add(_stones) | m_coral()

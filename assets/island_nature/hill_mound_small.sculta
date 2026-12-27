@@ -1,0 +1,71 @@
+# ==============================================================================
+# Small Tropical Grassy Hill Mound (hill_mound_small)
+# ~7.6m x 6.6m footprint x ~2.4m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_dirt(g)    = g | mat("dirt_earth_brown",      color=(0.44, 0.32, 0.20), metallic=0.0, roughness=0.95)
+def m_grass(g)   = g | mat("tropical_grass_mid",    color=(0.27, 0.45, 0.17), metallic=0.0, roughness=0.92)
+def m_grass_lt(g)= g | mat("tropical_grass_light",  color=(0.36, 0.54, 0.22), metallic=0.0, roughness=0.90)
+def m_rock(g)    = g | mat("coral_rock_grey",       color=(0.48, 0.46, 0.42), metallic=0.0, roughness=0.90)
+def m_foliage(g) = g | mat("tropical_foliage_dark", color=(0.17, 0.33, 0.12), metallic=0.0, roughness=0.88)
+
+_clip_z0 = box(14.0, 14.0, 8.0, at=(0.0, 0.0, -4.0))
+
+# 1. Main earth mound core, clipped flat at z=0.0
+_core_main = sphere(1.0, segs=24, rings=14) | scale(3.55, 2.95, 2.05) | move(0.0, 0.0, 0.0)
+_core_east = sphere(1.0, segs=20, rings=12) | scale(2.35, 2.15, 1.50) | move(1.50, -0.35, 0.0)
+_core_west = sphere(1.0, segs=20, rings=12) | scale(2.25, 1.95, 1.40) | move(-1.55, 0.40, 0.0)
+_core_bank = sphere(1.0, segs=18, rings=10) | scale(1.65, 1.35, 1.15) | move(-0.65, 1.65, 0.0)
+
+mound_earth_core = (
+    _core_main | add(_core_east) | add(_core_west) | add(_core_bank)
+    | cut(_clip_z0)
+    | m_dirt()
+)
+
+# 2. Lush green grass mantle blanketing upper slopes & crown (clipped above base earth rim)
+_cap_main  = sphere(1.0, segs=24, rings=14) | scale(3.38, 2.80, 1.98) | move(0.04, -0.06, 0.18)
+_cap_east  = sphere(1.0, segs=20, rings=12) | scale(2.18, 1.98, 1.42) | move(1.46, -0.36, 0.14)
+_cap_west  = sphere(1.0, segs=20, rings=12) | scale(2.08, 1.80, 1.34) | move(-1.48, 0.34, 0.14)
+_cap_south = sphere(1.0, segs=18, rings=10) | scale(2.35, 1.60, 1.18) | move(0.22, -1.22, 0.12)
+_clip_grass = box(14.0, 14.0, 8.0, at=(0.0, 0.0, -3.72))
+
+mound_grass_cap = (
+    _cap_main | add(_cap_east) | add(_cap_west) | add(_cap_south)
+    | cut(_clip_grass)
+    | m_grass()
+)
+
+# 3. Sunlit lighter turf crown patch on top of hill
+_crest_1 = sphere(1.0, segs=18, rings=10) | scale(1.85, 1.42, 0.72) | move(0.18, -0.14, 1.54)
+_crest_2 = sphere(1.0, segs=16, rings=10) | scale(1.22, 0.98, 0.56) | move(-0.82, 0.12, 1.42)
+mound_crest_highlight = _crest_1 | add(_crest_2) | cut(_clip_grass) | m_grass_lt()
+
+# 4. Exposed mossy coral/volcanic rock outcrops emerging from the steeper north flank
+_rocks = [
+    box(1.22, 0.90, 0.74) | bevel("all", 0.22, segs=2) | rot(8, -12, 22) | move(-1.12, 1.82, 0.88),
+    box(0.88, 0.70, 0.62) | bevel("all", 0.18, segs=2) | rot(-6, 14, -18) | move(-0.28, 2.15, 0.66),
+    box(0.96, 0.78, 0.58) | bevel("all", 0.18, segs=2) | rot(10, 8, 36) | move(1.92, 1.42, 0.62),
+    sphere(1.0, segs=10, rings=8) | scale(0.62, 0.48, 0.36) | move(-2.55, 1.15, 0.46),
+    sphere(1.0, segs=10, rings=8) | scale(0.54, 0.42, 0.32) | move(2.45, -1.28, 0.42),
+]
+outcrop_rocks = add(_rocks) | cut(_clip_z0) | m_rock()
+
+# 5. Low tropical shrub / fern clumps sitting cleanly on the hill crown & slopes
+def _shrub(sx, sy, sz, sc) = (
+    sphere(1.0, segs=12, rings=8) | scale(0.58 * sc, 0.50 * sc, 0.38 * sc) | move(sx, sy, sz)
+    | add(sphere(1.0, segs=10, rings=8) | scale(0.40 * sc, 0.38 * sc, 0.32 * sc) | move(sx + 0.34 * sc, sy - 0.14 * sc, sz - 0.04 * sc))
+    | add(sphere(1.0, segs=10, rings=8) | scale(0.38 * sc, 0.36 * sc, 0.30 * sc) | move(sx - 0.30 * sc, sy + 0.18 * sc, sz - 0.05 * sc))
+)
+
+shrub_clumps = (
+    _shrub(0.75, -0.45, 2.12, 0.95)
+    | add(_shrub(-0.98, -0.38, 1.98, 0.86))
+    | add(_shrub(-1.82, 1.42, 1.18, 1.04))
+    | add(_shrub(1.68, 0.94, 1.24, 0.92))
+    | add(_shrub(2.35, -0.82, 0.82, 0.88))
+    | m_foliage()
+)

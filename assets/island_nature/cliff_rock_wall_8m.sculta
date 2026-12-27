@@ -1,0 +1,71 @@
+# ==============================================================================
+# Modular Volcanic Cliff Rock Wall 8m (cliff_rock_wall_8m)
+# 8.0m wide x ~3.8m deep x ~5.6m tall | Z-up, +Y front face, z=0.0
+# Animation nodes: none (static modular terrain)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",    color=(0.24, 0.23, 0.22), metallic=0.02, roughness=0.92)
+def m_basalt_dk(g)  = g | mat("volcanic_basalt_dk", color=(0.14, 0.14, 0.15), metallic=0.04, roughness=0.95)
+def m_basalt_lt(g)  = g | mat("volcanic_tuff_lt",   color=(0.35, 0.33, 0.30), metallic=0.01, roughness=0.90)
+def m_moss(g)       = g | mat("olive_drab",         color=(0.24, 0.33, 0.17), metallic=0.00, roughness=0.96)
+def m_moss_dk(g)    = g | mat("tropical_moss_dk",   color=(0.17, 0.25, 0.13), metallic=0.00, roughness=0.97)
+
+# 1. Core layered cliff mass (flush around x = -4.0 .. +4.0 for tiling)
+_core_base = box(8.0, 2.95, 1.90) | bevel("all", 0.24, segs=1) | move(0.0, -0.55, 0.95)
+_core_mid  = box(8.0, 2.50, 2.10) | bevel("all", 0.26, segs=1) | move(0.0, -0.82, 2.75)
+_core_top  = box(8.0, 2.10, 1.80) | bevel("all", 0.26, segs=1) | move(0.0, -1.08, 4.42)
+_rear_fill = box(8.0, 1.10, 4.95) | bevel("all", 0.18, segs=1) | move(0.0, -1.48, 2.48)
+_rear_r1   = box(3.20, 0.95, 3.20) | bevel("all", 0.20, segs=1) | rot(-5, 4, -6)  | move(-2.10, -1.68, 1.65)
+_rear_r2   = box(3.40, 1.00, 3.60) | bevel("all", 0.20, segs=1) | rot(-4, -5, 5)  | move( 1.65, -1.72, 1.85)
+cliff_core = _core_base | add(_core_mid) | add(_core_top) | add(_rear_fill) | add(_rear_r1) | add(_rear_r2) | align_z0() | m_basalt_dk()
+
+# 2. Front sculpted volcanic strata ledges & angled buttresses
+_st_1 = box(3.10, 1.35, 1.45) | bevel("all", 0.16, segs=1) | rot(6, -4, 4)   | move(-2.40, 0.52, 0.72)
+_st_2 = box(2.85, 1.55, 1.65) | bevel("all", 0.18, segs=1) | rot(4, 3, -5)   | move( 0.25, 0.64, 0.80)
+_st_3 = box(3.00, 1.30, 1.40) | bevel("all", 0.15, segs=1) | rot(5, 5, 3)    | move( 2.55, 0.48, 0.68)
+
+_st_4 = box(2.70, 1.25, 1.60) | bevel("all", 0.17, segs=1) | rot(-5, 6, -3)  | move(-2.75, 0.18, 2.05)
+_st_5 = box(3.25, 1.40, 1.75) | bevel("all", 0.18, segs=1) | rot(-4, -5, 4)  | move(-0.15, 0.36, 2.25)
+_st_6 = box(2.75, 1.28, 1.65) | bevel("all", 0.16, segs=1) | rot(-6, 4, -6)  | move( 2.65, 0.22, 2.10)
+
+_st_7 = box(2.90, 1.15, 1.55) | bevel("all", 0.18, segs=1) | rot(4, -3, 5)   | move(-2.25, -0.25, 3.65)
+_st_8 = box(3.05, 1.22, 1.65) | bevel("all", 0.19, segs=1) | rot(-3, 5, -4)  | move( 0.55, -0.10, 3.78)
+_st_9 = box(2.50, 1.05, 1.50) | bevel("all", 0.16, segs=1) | rot(5, -6, 3)   | move( 2.85, -0.28, 3.55)
+cliff_strata = (
+    _st_1 | add(_st_2) | add(_st_3) |
+    add(_st_4) | add(_st_5) | add(_st_6) |
+    add(_st_7) | add(_st_8) | add(_st_9) |
+    align_z0() | m_basalt()
+)
+
+# 3. Lighter weathered vertical basalt ribs & upper cap facets
+_rib_1 = box(1.25, 0.95, 2.85) | bevel("all", 0.14, segs=1) | rot(8, -5, 8)   | move(-3.15, 0.45, 1.90)
+_rib_2 = box(1.40, 1.05, 3.15) | bevel("all", 0.15, segs=1) | rot(7, 4, -6)   | move(-0.95, 0.58, 2.15)
+_rib_3 = box(1.30, 0.98, 2.75) | bevel("all", 0.14, segs=1) | rot(9, -3, 5)   | move( 1.55, 0.48, 1.95)
+_cap_1 = box(2.80, 1.35, 0.95) | bevel("all", 0.15, segs=1) | rot(-2, 3, 2)   | move(-2.45, -0.68, 4.95)
+_cap_2 = box(3.15, 1.48, 1.05) | bevel("all", 0.16, segs=1) | rot(3, -2, -3)  | move( 0.25, -0.58, 5.05)
+_cap_3 = box(2.75, 1.30, 0.92) | bevel("all", 0.14, segs=1) | rot(-3, 2, 3)   | move( 2.65, -0.72, 4.88)
+cliff_ribs = (
+    _rib_1 | add(_rib_2) | add(_rib_3) |
+    add(_cap_1) | add(_cap_2) | add(_cap_3) |
+    m_basalt_lt()
+)
+
+# 4. Damp basal talus boulders grounding the cliff front at z=0.0
+_tl_1 = box(1.35, 1.10, 0.78) | bevel("all", 0.14, segs=1) | rot(8, -10, 18)  | move(-3.10, 1.18, 0.36)
+_tl_2 = box(1.10, 0.95, 0.62) | bevel("all", 0.12, segs=1) | rot(-6, 12, -22) | move(-1.35, 1.32, 0.28)
+_tl_3 = box(1.48, 1.18, 0.85) | bevel("all", 0.15, segs=1) | rot(10, 6, 14)   | move( 0.85, 1.26, 0.40)
+_tl_4 = box(1.22, 1.00, 0.72) | bevel("all", 0.13, segs=1) | rot(-8, -8, -15) | move( 2.95, 1.14, 0.32)
+_tl_5 = box(0.75, 0.68, 0.45) | bevel("all", 0.10, segs=1) | rot(12, 8, 32)   | move(-0.20, 1.48, 0.20)
+cliff_talus = _tl_1 | add(_tl_2) | add(_tl_3) | add(_tl_4) | add(_tl_5) | align_z0() | m_basalt_dk()
+
+# 5. Organic tropical moss turf tufts draped along the top ledge
+_ms_1 = box(1.55, 0.92, 0.26) | bevel("all", 0.10, segs=1) | rot(-3, 5, 14)   | move(-2.85, -0.68, 5.42) | m_moss()
+_ms_2 = box(1.18, 0.80, 0.24) | bevel("all", 0.09, segs=1) | rot(4, -4, -18)  | move(-1.55, -0.88, 5.46) | m_moss_dk()
+_ms_3 = box(1.75, 0.98, 0.28) | bevel("all", 0.11, segs=1) | rot(3, -3, -12)  | move( 0.20, -0.58, 5.56) | m_moss()
+_ms_4 = box(1.25, 0.78, 0.22) | bevel("all", 0.09, segs=1) | rot(-4, 4, 22)   | move( 1.45, -0.78, 5.44) | m_moss_dk()
+_ms_5 = box(1.48, 0.86, 0.24) | bevel("all", 0.10, segs=1) | rot(-2, 3, 16)   | move( 2.85, -0.72, 5.36) | m_moss()
+cliff_moss = _ms_1 | add(_ms_2) | add(_ms_3) | add(_ms_4) | add(_ms_5)

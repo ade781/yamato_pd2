@@ -1,0 +1,64 @@
+# ==============================================================================
+# Shallow Reef Coral Head Type A (coral_head_shallow_a) — Pass 2 Refined
+# ~3.3m x 2.7m x 1.2m tall | Z-up, +Y front shelf, grounded flat z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rock(g)   = g | mat("reef_limestone", color=(0.56, 0.54, 0.46), metallic=0.02, roughness=0.92)
+def m_sand(g)   = g | mat("coral_sand",     color=(0.76, 0.72, 0.60), metallic=0.01, roughness=0.95)
+def m_ochre(g)  = g | mat("coral_ochre",    color=(0.72, 0.56, 0.30), metallic=0.02, roughness=0.84)
+def m_peach(g)  = g | mat("coral_peach",    color=(0.78, 0.48, 0.38), metallic=0.02, roughness=0.82)
+def m_olive(g)  = g | mat("coral_olive",    color=(0.44, 0.48, 0.28), metallic=0.02, roughness=0.86)
+
+# 1. Flat-bottomed organic limestone reef plinth (nothing dips below bottom plane)
+_plinth = cyl(1.42, 0.26, segs=12) | scale(1.12, 0.96, 1.0) | move(0.0, 0.0, 0.13)
+_step_w = cyl(0.76, 0.22, segs=10) | scale(1.18, 0.92, 1.0) | move(-0.74, -0.26, 0.11)
+_step_e = cyl(0.70, 0.20, segs=10) | scale(1.12, 0.95, 1.0) | move(0.80, 0.24, 0.10)
+_step_f = cyl(0.62, 0.20, segs=10) | scale(1.18, 0.90, 1.0) | move(0.10, 0.80, 0.10)
+_reef_base = _plinth | add(_step_w) | add(_step_e) | add(_step_f) | m_rock()
+
+# 2. Central massive brain coral domes (smooth clustered lobes, no boxy ridges)
+_dome_c = sphere(0.66, segs=12) | scale(1.10, 0.98, 0.78) | move(-0.12, 0.04, 0.56)
+_lobe_1 = sphere(0.46, segs=10) | scale(1.08, 0.88, 0.74) | move(-0.56, 0.34, 0.46)
+_lobe_2 = sphere(0.48, segs=10) | scale(0.95, 1.12, 0.72) | move(0.46, -0.28, 0.44)
+_lobe_3 = sphere(0.38, segs=10) | scale(1.05, 0.92, 0.70) | move(0.06, -0.56, 0.38)
+_lobe_4 = sphere(0.34, segs=10) | scale(1.12, 0.94, 0.68) | move(-0.34, 0.06, 0.86)
+_brain_coral = _dome_c | add(_lobe_1) | add(_lobe_2) | add(_lobe_3) | add(_lobe_4) | m_ochre()
+
+# 3. Tiered flat Acropora table coral shelves projecting forward (+Y) and east
+_stem_1  = cyl(0.20, 0.42, segs=9) | move(0.64, 0.48, 0.38)
+_shelf_1 = cyl(0.60, 0.10, segs=12) | scale(1.12, 0.92, 1.0) | rot(4, -5, 16) | move(0.66, 0.52, 0.60)
+_stem_2  = cyl(0.16, 0.38, segs=9) | move(0.86, 0.12, 0.46)
+_shelf_2 = cyl(0.46, 0.09, segs=12) | scale(1.08, 0.88, 1.0) | rot(-3, 6, -12) | move(0.88, 0.14, 0.70)
+_stem_3  = cyl(0.15, 0.32, segs=8) | move(-0.62, 0.60, 0.34)
+_shelf_3 = cyl(0.42, 0.09, segs=11) | scale(1.15, 0.86, 1.0) | rot(5, 4, 28) | move(-0.64, 0.62, 0.52)
+_table_coral = (
+    _stem_1 | add(_shelf_1) | add(_stem_2) | add(_shelf_2) | add(_stem_3) | add(_shelf_3)
+    | m_peach()
+)
+
+# 4. Encrusting olive mound polyps nestled cleanly on top of plinth
+_ol_1 = sphere(0.32, segs=10) | scale(1.22, 0.92, 0.58) | move(-0.88, -0.18, 0.34)
+_ol_2 = sphere(0.27, segs=9)  | scale(1.15, 0.96, 0.55) | move(0.34, 0.76, 0.30)
+_ol_3 = sphere(0.29, segs=9)  | scale(1.05, 1.18, 0.56) | move(-0.40, -0.74, 0.30)
+_olive_coral = _ol_1 | add(_ol_2) | add(_ol_3) | m_olive()
+
+# 5. Coral rubble nodules sitting firmly on the reef perimeter (z >= 0.04)
+_p1 = sphere(0.18, segs=7) | scale(1.25, 0.95, 0.56) | move(-1.12, 0.50, 0.14)
+_p2 = sphere(0.16, segs=7) | scale(1.18, 0.90, 0.52) | move(1.12, -0.48, 0.13)
+_p3 = sphere(0.15, segs=7) | scale(1.28, 0.88, 0.50) | move(0.22, -1.00, 0.12)
+_p4 = sphere(0.14, segs=7) | scale(1.10, 1.05, 0.54) | move(-0.92, -0.78, 0.12)
+_rubble = _p1 | add(_p2) | add(_p3) | add(_p4) | m_sand()
+
+coral_head_shallow_a = (
+    _reef_base
+    | add(_brain_coral)
+    | add(_table_coral)
+    | add(_olive_coral)
+    | add(_rubble)
+    | align_z0()
+)
+
+assert grounded(coral_head_shallow_a, z=0.0), "coral_head_shallow_a must rest at z=0.0"

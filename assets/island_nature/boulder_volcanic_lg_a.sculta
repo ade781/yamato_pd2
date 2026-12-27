@@ -1,0 +1,36 @@
+# ==============================================================================
+# Large Faceted Volcanic Boulder Type A (boulder_volcanic_lg_a)
+# ~3.4m x 2.9m x 2.3m tall | Z-up, +Y front facet, z=0.0
+# Animation nodes: none (static terrain boulder)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",    color=(0.24, 0.23, 0.22), metallic=0.02, roughness=0.92)
+def m_basalt_dk(g)  = g | mat("volcanic_basalt_dk", color=(0.14, 0.14, 0.15), metallic=0.04, roughness=0.95)
+def m_basalt_lt(g)  = g | mat("volcanic_tuff_lt",   color=(0.35, 0.33, 0.30), metallic=0.01, roughness=0.90)
+def m_moss(g)       = g | mat("olive_drab",         color=(0.24, 0.33, 0.17), metallic=0.00, roughness=0.96)
+
+# 1. Angular faceted core mass (overlapping rotated beveled basalt wedges)
+_core_a = box(2.45, 2.05, 1.55) | bevel("all", 0.26, segs=1) | rot(8, -10, 18)   | move( 0.00,  0.00, 0.85)
+_core_b = box(2.05, 1.75, 1.40) | bevel("all", 0.24, segs=1) | rot(-14, 12, -26) | move( 0.38, -0.18, 0.92)
+_core_c = box(1.85, 1.65, 1.50) | bevel("all", 0.22, segs=1) | rot(16, 14, 38)   | move(-0.42,  0.22, 0.82)
+_crown  = box(1.65, 1.45, 1.05) | bevel("all", 0.22, segs=1) | rot(-10, -12, 12) | move(-0.08, -0.05, 1.58)
+boulder_main = _core_a | add(_core_b) | add(_core_c) | add(_crown) | align_z0() | m_basalt()
+
+# 2. Dark basal anchor skirt & side fracture slabs grounded at z=0.0
+_base_1 = box(2.35, 1.80, 0.78) | bevel("all", 0.18, segs=1) | rot(5, -6, -14)   | move(-0.22, -0.20, 0.38)
+_base_2 = box(1.65, 1.45, 0.86) | bevel("all", 0.16, segs=1) | rot(-8, 10, 28)   | move( 0.72,  0.48, 0.42)
+_chip_1 = box(0.95, 0.82, 0.48) | bevel("all", 0.12, segs=1) | rot(12, 8, -32)   | move(-1.18, -0.68, 0.22)
+boulder_base = _base_1 | add(_base_2) | add(_chip_1) | align_z0() | m_basalt_dk()
+
+# 3. Lighter weathered top shoulder facets (clearly proud of core)
+_fac_1 = box(1.52, 1.24, 0.78) | bevel("all", 0.17, segs=1) | rot(-10, 12, 22)   | move( 0.48,  0.32, 1.72)
+_fac_2 = box(1.32, 1.08, 0.72) | bevel("all", 0.16, segs=1) | rot(14, -10, -18)  | move(-0.68, -0.22, 1.56)
+boulder_facets = _fac_1 | add(_fac_2) | m_basalt_lt()
+
+# 4. Subtle tropical moss patches clinging to upper face
+_ms_1 = box(0.95, 0.78, 0.22) | bevel("all", 0.08, segs=1) | rot(-10, -10, 18)  | move(-0.08, -0.02, 2.38)
+_ms_2 = box(0.68, 0.56, 0.18) | bevel("all", 0.07, segs=1) | rot(-8, 12, 26)    | move( 0.42,  0.26, 2.12)
+boulder_moss = _ms_1 | add(_ms_2) | m_moss()

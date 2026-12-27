@@ -1,0 +1,53 @@
+# ==============================================================================
+# Medium Volcanic Boulder Cluster with Moss (boulder_cluster_med)
+# ~4.5m wide x 3.9m deep x 2.30m tall | Z-up, +Y front, z=0.0
+# Animation nodes: none (static terrain rock cluster)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_basalt(g)     = g | mat("volcanic_basalt",  color=(0.24, 0.24, 0.23), metallic=0.02, roughness=0.94)
+def m_basalt_dk(g)  = g | mat("basalt_dark",      color=(0.17, 0.18, 0.18), metallic=0.03, roughness=0.96)
+def m_basalt_lt(g)  = g | mat("weathered_stone",  color=(0.33, 0.32, 0.29), metallic=0.01, roughness=0.92)
+def m_moss(g)       = g | mat("pacific_moss",     color=(0.22, 0.36, 0.14), metallic=0.00, roughness=0.97)
+def m_moss_lt(g)    = g | mat("olive_drab",       color=(0.30, 0.42, 0.18), metallic=0.00, roughness=0.96)
+
+# 1. Main central volcanic boulder (stacked angular basalt facets)
+_m1 = box(2.25, 1.95, 1.55) | bevel("all", 0.28, segs=1) | rot(6, -8, 18) | move(-0.15, -0.10, 0.72)
+_m2 = box(1.65, 1.50, 1.25) | bevel("all", 0.24, segs=1) | rot(-10, 12, 42) | move(0.18, -0.22, 1.18)
+_m3 = cone(1.38, 0.72, 1.15, segs=7) | bevel("all", 0.10, segs=1) | rot(5, -6, 15) | move(-0.22, -0.05, 0.90)
+_m4 = box(1.55, 1.20, 0.85) | bevel("all", 0.18, segs=1) | rot(4, 5, -24) | move(-0.40, 0.25, 0.38)
+main_boulder = _m1 | add(_m2) | add(_m3) | add(_m4) | align_z0() | m_basalt()
+
+# 2. West flanking angular boulder
+_w1 = box(1.50, 1.40, 1.22) | bevel("all", 0.22, segs=1) | rot(-7, 9, -32) | move(-1.38, -0.28, 0.56)
+_w2 = cone(0.98, 0.48, 0.92, segs=6) | bevel("all", 0.08, segs=1) | rot(8, 5, 22) | move(-1.45, -0.18, 0.62)
+side_boulder_w = _w1 | add(_w2) | align_z0() | m_basalt_dk()
+
+# 3. East front weathered boulder
+_e1 = box(1.38, 1.18, 0.96) | bevel("all", 0.20, segs=1) | rot(9, -6, 28) | move(1.22, 0.48, 0.44)
+_e2 = cone(0.86, 0.42, 0.72, segs=7) | bevel("all", 0.07, segs=1) | rot(-5, -8, -14) | move(1.28, 0.52, 0.48)
+side_boulder_e = _e1 | add(_e2) | align_z0() | m_basalt_lt()
+
+# 4. Low rear-right basalt slab anchoring cluster
+_s1 = box(1.90, 1.35, 0.68) | bevel("all", 0.14, segs=1) | rot(3, 4, -15) | move(0.85, -0.95, 0.30)
+_s2 = box(1.15, 0.92, 0.52) | bevel("all", 0.12, segs=1) | rot(-4, -5, 36) | move(-0.68, 1.02, 0.22)
+low_slab = _s1 | add(_s2) | align_z0() | m_basalt_dk()
+
+# 5. Thick tropical moss caps visibly seated atop the upper boulder facets
+_mc1 = cyl(0.72, 0.24, segs=7) | bevel("all", 0.07, segs=1) | rot(-9, 10, 22) | move(0.16, -0.22, 2.08)
+_mc2 = cyl(0.56, 0.20, segs=7) | bevel("all", 0.06, segs=1) | rot(6, -7, 14) | move(-0.46, 0.08, 1.72)
+_mc3 = cyl(0.52, 0.20, segs=6) | bevel("all", 0.06, segs=1) | rot(-6, 8, -28) | move(-1.38, -0.26, 1.38)
+moss_cap_main = _mc1 | add(_mc2) | add(_mc3) | m_moss()
+
+_ms1 = cyl(0.46, 0.18, segs=7) | bevel("all", 0.05, segs=1) | rot(8, -5, 24) | move(1.20, 0.46, 1.12)
+_ms2 = cyl(0.52, 0.16, segs=7) | bevel("all", 0.05, segs=1) | rot(3, 4, -15) | move(0.82, -0.96, 0.78)
+moss_cap_side = _ms1 | add(_ms2) | m_moss_lt()
+
+# 6. Small angular rubble stones nestled at the base
+_r1 = box(0.56, 0.48, 0.36) | bevel("all", 0.09, segs=1) | rot(8, -10, 19) | move(0.32, 1.24, 0.14)
+_r2 = box(0.48, 0.40, 0.30) | bevel("all", 0.08, segs=1) | rot(-6, 9, -40) | move(-1.72, 0.68, 0.12)
+_r3 = box(0.62, 0.46, 0.34) | bevel("all", 0.09, segs=1) | rot(5, 7, 52) | move(1.78, -0.35, 0.13)
+_r4 = box(0.44, 0.38, 0.28) | bevel("all", 0.07, segs=1) | rot(-9, -6, 12) | move(-0.98, -1.28, 0.11)
+rubble_stones = _r1 | add(_r2) | add(_r3) | add(_r4) | align_z0() | m_basalt_lt()

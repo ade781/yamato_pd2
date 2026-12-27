@@ -1,0 +1,102 @@
+# ==============================================================================
+# Tall Straight Coconut Palm Tree A (palm_tree_tall_a)
+# ~9.0m tall | Z-up, +Y front, grounded z=0.0
+# Animation node: canopy_sway
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bark(g)     = g | mat("palm_bark_brown",     color=(0.40, 0.31, 0.22), metallic=0.01, roughness=0.92)
+def m_bark_dk(g)  = g | mat("palm_bark_ring_dark", color=(0.28, 0.21, 0.14), metallic=0.01, roughness=0.95)
+def m_root(g)     = g | mat("palm_root_fiber",     color=(0.33, 0.25, 0.17), metallic=0.01, roughness=0.94)
+def m_leaf_hi(g)  = g | mat("palm_frond_green",    color=(0.22, 0.44, 0.14), metallic=0.02, roughness=0.72)
+def m_leaf_md(g)  = g | mat("palm_frond_mid",      color=(0.16, 0.35, 0.11), metallic=0.02, roughness=0.76)
+def m_leaf_lo(g)  = g | mat("palm_frond_olive",    color=(0.28, 0.38, 0.13), metallic=0.02, roughness=0.80)
+def m_stem(g)     = g | mat("palm_rachis_stem",    color=(0.34, 0.42, 0.16), metallic=0.02, roughness=0.78)
+def m_nut_g(g)    = g | mat("coconut_green",       color=(0.32, 0.42, 0.15), metallic=0.03, roughness=0.62)
+def m_nut_b(g)    = g | mat("coconut_husk_brown",  color=(0.38, 0.24, 0.12), metallic=0.02, roughness=0.86)
+
+# Helper: single arched palm frond with curved rachis and paired V-angled leaflets
+def frond_stem(length, droop) = tube([(0.0, 0.00, 0.00), (0.0, length * 0.22, length * 0.14), (0.0, length * 0.46, length * 0.18 - droop * 0.18), (0.0, length * 0.72, length * 0.09 - droop * 0.52), (0.0, length * 0.92, -droop * 0.90), (0.0, length * 1.00, -droop * 1.15)], r=0.044, segs=6) | m_stem()
+def frond_blades(length, droop, width) = (box(width * 0.62, length * 0.26, 0.036) | rot(26,  22, -16) | move(-width * 0.28, length * 0.18, length * 0.11) | add(box(width * 0.62, length * 0.26, 0.036) | rot(26, -22,  16) | move( width * 0.28, length * 0.18, length * 0.11)) | add(box(width * 0.88, length * 0.28, 0.036) | rot(10,  26, -12) | move(-width * 0.40, length * 0.36, length * 0.15 - droop * 0.10)) | add(box(width * 0.88, length * 0.28, 0.036) | rot(10, -26,  12) | move( width * 0.40, length * 0.36, length * 0.15 - droop * 0.10)) | add(box(width * 0.98, length * 0.28, 0.034) | rot(-10,  28, -10) | move(-width * 0.44, length * 0.54, length * 0.13 - droop * 0.28)) | add(box(width * 0.98, length * 0.28, 0.034) | rot(-10, -28,  10) | move( width * 0.44, length * 0.54, length * 0.13 - droop * 0.28)) | add(box(width * 0.86, length * 0.28, 0.032) | rot(-28,  28,  -8) | move(-width * 0.38, length * 0.72, length * 0.06 - droop * 0.54)) | add(box(width * 0.86, length * 0.28, 0.032) | rot(-28, -28,   8) | move( width * 0.38, length * 0.72, length * 0.06 - droop * 0.54)) | add(box(width * 0.60, length * 0.26, 0.030) | rot(-40,  24,  -6) | move(-width * 0.26, length * 0.88, -droop * 0.80)) | add(box(width * 0.60, length * 0.26, 0.030) | rot(-40, -24,   6) | move( width * 0.26, length * 0.88, -droop * 0.80)) | add(box(width * 0.36, length * 0.20, 0.028) | rot(-48, 0, 0) | move(0.0, length * 0.98, -droop * 1.08)))
+def frond_lo(l, d, w, az, el) = (frond_stem(l, d) | add(frond_blades(l, d, w) | m_leaf_lo())) | rot(el, 0, az)
+def frond_md(l, d, w, az, el) = (frond_stem(l, d) | add(frond_blades(l, d, w) | m_leaf_md())) | rot(el, 0, az)
+def frond_hi(l, d, w, az, el) = (frond_stem(l, d) | add(frond_blades(l, d, w) | m_leaf_hi())) | rot(el, 0, az)
+
+# 1. Grounded root flare & flared trunk bole (z=0.0)
+_root_core = cone(0.46, 0.29, 0.72, segs=12, z0=0.0) | m_root()
+_r_a = cone(0.20, 0.09, 0.58, segs=8) | rot( 18,  0,   0) | move( 0.00,  0.26, 0.20) | m_root()
+_r_b = cone(0.18, 0.08, 0.55, segs=8) | rot(-18,  0,  72) | move( 0.24,  0.08, 0.18) | m_root()
+_r_c = cone(0.19, 0.09, 0.56, segs=8) | rot( 16,  0, 144) | move( 0.16, -0.22, 0.19) | m_root()
+_r_d = cone(0.18, 0.08, 0.54, segs=8) | rot(-16,  0, 216) | move(-0.18, -0.20, 0.18) | m_root()
+_r_e = cone(0.19, 0.09, 0.57, segs=8) | rot( 17,  0, 288) | move(-0.25,  0.09, 0.19) | m_root()
+root_base = (
+    _root_core | add(_r_a) | add(_r_b) | add(_r_c) | add(_r_d) | add(_r_e)
+    | align_z0()
+)
+
+# 2. Straight tall ringed trunk (~7.8m to crown center)
+_t_s1 = cone(0.28, 0.25, 1.55, segs=12, z0=0.55, at=( 0.00,  0.00, 0.0)) | m_bark()
+_t_s2 = cone(0.25, 0.22, 1.65, segs=12, z0=2.05, at=( 0.02,  0.03, 0.0)) | m_bark()
+_t_s3 = cone(0.22, 0.20, 1.65, segs=12, z0=3.65, at=( 0.04,  0.08, 0.0)) | m_bark()
+_t_s4 = cone(0.20, 0.18, 1.55, segs=12, z0=5.25, at=( 0.03,  0.11, 0.0)) | m_bark()
+_t_s5 = cone(0.18, 0.16, 1.25, segs=12, z0=6.75, at=( 0.00,  0.12, 0.0)) | m_bark()
+
+# Subtle growth rings along the trunk
+_rings = [
+    torus(0.255, 0.028, segs=12, rings=6) | move(0.00, 0.01, 1.05) | m_bark_dk(),
+    torus(0.242, 0.026, segs=12, rings=6) | move(0.01, 0.02, 1.85) | m_bark_dk(),
+    torus(0.230, 0.025, segs=12, rings=6) | move(0.02, 0.04, 2.75) | m_bark_dk(),
+    torus(0.215, 0.024, segs=12, rings=6) | move(0.03, 0.06, 3.65) | m_bark_dk(),
+    torus(0.202, 0.023, segs=12, rings=6) | move(0.04, 0.08, 4.55) | m_bark_dk(),
+    torus(0.190, 0.022, segs=12, rings=6) | move(0.03, 0.10, 5.45) | m_bark_dk(),
+    torus(0.178, 0.022, segs=12, rings=6) | move(0.02, 0.11, 6.35) | m_bark_dk(),
+    torus(0.168, 0.022, segs=12, rings=6) | move(0.00, 0.12, 7.20) | m_bark_dk(),
+]
+trunk = _t_s1 | add(_t_s2) | add(_t_s3) | add(_t_s4) | add(_t_s5) | add(_rings)
+
+# 3. Animated canopy node (canopy_sway) anchored near crown z=7.95
+_crown_cx = 0.00
+_crown_cy = 0.12
+_crown_cz = 7.95
+
+_crown_hub = sphere(0.26, segs=10) | scale(1.0, 1.0, 1.15) | move(0.0, 0.0, -0.05) | m_root()
+# Small coconut cluster hanging beneath crown
+_nuts = [
+    sphere(0.11, segs=8) | move( 0.18,  0.14, -0.22) | m_nut_g(),
+    sphere(0.10, segs=8) | move( 0.24, -0.02, -0.32) | m_nut_b(),
+    sphere(0.11, segs=8) | move(-0.16,  0.16, -0.25) | m_nut_g(),
+    sphere(0.10, segs=8) | move(-0.22, -0.06, -0.30) | m_nut_g(),
+    sphere(0.10, segs=8) | move( 0.02, -0.22, -0.28) | m_nut_b(),
+]
+
+# Lower drooping older fronds (5)
+_f_lo = [
+    frond_lo(3.35, 1.65, 0.62,   0,  -8),
+    frond_lo(3.25, 1.58, 0.60,  72, -10),
+    frond_lo(3.40, 1.70, 0.62, 144,  -6),
+    frond_lo(3.20, 1.55, 0.58, 216, -12),
+    frond_lo(3.30, 1.62, 0.60, 288,  -8),
+]
+# Mid wide-arching fronds (5)
+_f_md = [
+    frond_md(3.25, 1.18, 0.64,  36,  14),
+    frond_md(3.15, 1.12, 0.62, 108,  16),
+    frond_md(3.28, 1.22, 0.64, 180,  12),
+    frond_md(3.18, 1.14, 0.60, 252,  15),
+    frond_md(3.22, 1.16, 0.62, 324,  13),
+]
+# Upper fresh young fronds (3)
+_f_hi = [
+    frond_hi(2.55, 0.62, 0.52,  15,  38),
+    frond_hi(2.45, 0.58, 0.50, 135,  42),
+    frond_hi(2.50, 0.60, 0.50, 255,  40),
+]
+
+canopy_sway = (
+    _crown_hub | add(_nuts) | add(_f_lo) | add(_f_md) | add(_f_hi)
+    | move(_crown_cx, _crown_cy, _crown_cz)
+)
+
+assert grounded(root_base, z=0.0), "palm_tree_tall_a root_base must rest at z=0.0"

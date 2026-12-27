@@ -1,0 +1,108 @@
+# ==============================================================================
+# Coastal Pandanus / Screw Pine Tree (pandanus_coastal_tree)
+# ~3.8m spread x ~5.2m tall | Z-up, +Y front, grounded z=0.0
+# Iconic stilt prop roots, forked ringed trunk, spiral sword-leaf rosettes & fruit
+# Animation node: canopy_sway
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_sand(g)     = g | mat("coral_sand",        color=(0.76, 0.70, 0.56), metallic=0.02, roughness=0.95)
+def m_bark(g)     = g | mat("pandanus_bark",     color=(0.44, 0.37, 0.28), metallic=0.02, roughness=0.90)
+def m_bark_dk(g)  = g | mat("pandanus_bark_dk",  color=(0.30, 0.24, 0.18), metallic=0.02, roughness=0.92)
+def m_leaf(g)     = g | mat("pandanus_leaf",     color=(0.24, 0.43, 0.17), metallic=0.03, roughness=0.66)
+def m_leaf_lt(g)  = g | mat("pandanus_leaf_lt",  color=(0.35, 0.54, 0.21), metallic=0.03, roughness=0.62)
+def m_leaf_dry(g) = g | mat("pandanus_leaf_dry", color=(0.56, 0.48, 0.27), metallic=0.02, roughness=0.80)
+def m_fruit(g)    = g | mat("pandanus_fruit",    color=(0.84, 0.46, 0.14), metallic=0.03, roughness=0.70)
+
+# Helper: angled prop/stilt root starting at z=0 in local space and leaning INWARD to meet trunk
+def stilt_root(rb, rt, h, rx, ry, x, y) = (
+    cone(rb, rt, h, segs=8, z0=0.0) | m_bark_dk()
+    | add(torus(rt * 1.15, rt * 0.24, segs=8, rings=6) | move(0, 0, h * 0.72) | m_bark())
+    | rot(rx, ry, 0) | move(x, y, 0.0)
+)
+
+# 1. Grounded organic sand mound & conical buttress stilt roots converging at z=1.55m
+prop_roots = (
+    sphere(1.22, segs=14, rings=8) | scale(1.06, 1.02, 0.14) | move(0.0, 0.0, 0.06) | m_sand()
+    # Outer tall prop roots leaning inward cleanly onto trunk collar
+    | add(stilt_root(0.068, 0.052, 1.82,  28,   0,  0.00,  0.84))
+    | add(stilt_root(0.068, 0.052, 1.82, -28,   0,  0.00, -0.84))
+    | add(stilt_root(0.066, 0.050, 1.80,   0, -28,  0.82,  0.00))
+    | add(stilt_root(0.066, 0.050, 1.80,   0,  28, -0.82,  0.00))
+    | add(stilt_root(0.060, 0.048, 1.78,  20, -20,  0.60,  0.60))
+    | add(stilt_root(0.060, 0.048, 1.78,  20,  20, -0.60,  0.60))
+    | add(stilt_root(0.060, 0.048, 1.78, -20, -20,  0.60, -0.60))
+    | add(stilt_root(0.060, 0.048, 1.78, -20,  20, -0.60, -0.60))
+    # Inner shorter bracing roots meeting trunk around z=1.05m
+    | add(stilt_root(0.054, 0.042, 1.24,  28, -10,  0.22,  0.58))
+    | add(stilt_root(0.054, 0.042, 1.24, -28,  10, -0.22, -0.58))
+    | add(stilt_root(0.052, 0.040, 1.22, -10, -28,  0.58, -0.20))
+    | add(stilt_root(0.052, 0.040, 1.22,  10,  28, -0.58,  0.20))
+) | align_z0()
+
+# 2. Central ringed trunk (grounded cleanly at z=0.08 inside mound) splitting UPWARD into 4 forked limbs
+def trunk_ring(r, z, x, y) = (
+    torus(r, r * 0.14, segs=12, rings=6) | move(x, y, z) | m_bark_dk()
+)
+
+trunk_branches = (
+    cone(0.18, 0.19, 1.85, segs=12, z0=0.0) | move(0.0, 0.0, 0.08) | m_bark()
+    | add(cone(0.19, 0.16, 1.22, segs=12, z0=0.0) | rot(-5, 4, 0) | move(0.00, 0.00, 1.88) | m_bark())
+    | add(trunk_ring(0.19, 1.15,  0.00,  0.00))
+    | add(trunk_ring(0.19, 1.58,  0.00,  0.00))
+    | add(trunk_ring(0.18, 2.02,  0.02,  0.02))
+    | add(trunk_ring(0.17, 2.46,  0.05,  0.06))
+    | add(trunk_ring(0.16, 2.86,  0.08,  0.10))
+    # Fork junction collar
+    | add(sphere(0.19, segs=12, rings=8) | move(0.09, 0.11, 3.04) | m_bark_dk())
+    # 4 branches growing cleanly UP & OUT from (0.09, 0.11, 3.04)
+    | add(cone(0.13, 0.085, 1.48, segs=10, z0=0.0) | rot(-28,  22, 0) | move(0.09, 0.11, 3.02) | m_bark())
+    | add(cone(0.125,0.082, 1.42, segs=10, z0=0.0) | rot( 26, -30, 0) | move(0.09, 0.11, 3.02) | m_bark())
+    | add(cone(0.12, 0.080, 1.32, segs=10, z0=0.0) | rot(-32, -24, 0) | move(0.09, 0.11, 3.02) | m_bark())
+    | add(cone(0.115,0.078, 1.26, segs=10, z0=0.0) | rot( 28,  26, 0) | move(0.09, 0.11, 3.02) | m_bark())
+) | align_z0()
+
+# Helper: single long tapered sword-blade leaf starting at rosette center (z0=0.0)
+def sword_blade(len, w, yaw, pitch, sc) = (
+    cone(w, 0.012 * sc, len, segs=4, z0=0.0) | scale(1.0, 0.24, 1.0) | rot(pitch, 0, yaw)
+)
+
+# Helper: spiral rosette crown of pandanus sword leaves
+def pandanus_rosette(x, y, z, sc) = (
+    (sword_blade(1.12 * sc, 0.095 * sc,   0,  22, sc) | m_leaf_lt())
+    | add(sword_blade(1.10 * sc, 0.092 * sc,  72,  24, sc) | m_leaf_lt())
+    | add(sword_blade(1.12 * sc, 0.094 * sc, 144,  23, sc) | m_leaf_lt())
+    | add(sword_blade(1.08 * sc, 0.090 * sc, 216,  25, sc) | m_leaf_lt())
+    | add(sword_blade(1.10 * sc, 0.092 * sc, 288,  24, sc) | m_leaf_lt())
+    | add(sword_blade(1.38 * sc, 0.105 * sc,  25,  54, sc) | m_leaf())
+    | add(sword_blade(1.36 * sc, 0.102 * sc,  85,  56, sc) | m_leaf())
+    | add(sword_blade(1.35 * sc, 0.102 * sc, 145,  55, sc) | m_leaf())
+    | add(sword_blade(1.38 * sc, 0.105 * sc, 205,  56, sc) | m_leaf())
+    | add(sword_blade(1.36 * sc, 0.102 * sc, 265,  54, sc) | m_leaf())
+    | add(sword_blade(1.35 * sc, 0.102 * sc, 325,  57, sc) | m_leaf())
+    | add(sword_blade(1.32 * sc, 0.095 * sc,  52,  94, sc) | m_leaf())
+    | add(sword_blade(1.30 * sc, 0.092 * sc, 112,  96, sc) | m_leaf_dry())
+    | add(sword_blade(1.32 * sc, 0.094 * sc, 172,  95, sc) | m_leaf())
+    | add(sword_blade(1.28 * sc, 0.092 * sc, 232,  98, sc) | m_leaf_dry())
+    | add(sword_blade(1.32 * sc, 0.095 * sc, 292,  95, sc) | m_leaf())
+    | add(sword_blade(1.30 * sc, 0.092 * sc, 352,  96, sc) | m_leaf())
+    | add(sphere(0.11 * sc, segs=10, rings=6) | m_bark_dk())
+    | move(x, y, z)
+)
+
+# 3. Animated canopy rosettes anchored at the 4 branch tips + hanging orange pandanus fruit
+canopy_sway = (
+    pandanus_rosette( 0.62,  0.74, 4.24, 1.02)
+    | add(pandanus_rosette(-0.58, -0.44, 4.14, 0.96))
+    | add(pandanus_rosette(-0.42,  0.74, 4.00, 0.92))
+    | add(pandanus_rosette( 0.58, -0.42, 3.96, 0.88))
+    # Signature bright orange-gold pandanus fruit cones hanging cleanly beneath rosettes
+    | add(cyl(0.025, 0.24, segs=8, z0=0.0) | move( 0.52,  0.60, 3.86) | m_bark_dk())
+    | add(sphere(0.15, segs=10, rings=8) | scale(1.0, 1.0, 1.18) | move( 0.52,  0.60, 3.74) | m_fruit())
+    | add(cyl(0.022, 0.22, segs=8, z0=0.0) | move(-0.48, -0.32, 3.78) | m_bark_dk())
+    | add(sphere(0.135, segs=10, rings=8) | scale(1.0, 1.0, 1.15) | move(-0.48, -0.32, 3.66) | m_fruit())
+)
+
+assert grounded(prop_roots, z=0.0), "pandanus_coastal_tree prop_roots must rest at z=0.0"

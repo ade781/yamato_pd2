@@ -1,0 +1,89 @@
+# ==============================================================================
+# Tropical Broadleaf Tree Type A (tropical_tree_broad_a)
+# ~9.4m tall, ~6.8m canopy spread | Z-up, +Y front, grounded z=0.0
+# Animated node: canopy_sway (pivoted at crown base)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bark(g)      = g | mat("tropical_bark",     color=(0.30, 0.23, 0.16), metallic=0.02, roughness=0.90)
+def m_bark_dk(g)   = g | mat("tropical_bark_dk",  color=(0.21, 0.16, 0.11), metallic=0.02, roughness=0.94)
+def m_moss(g)      = g | mat("moss_olive",        color=(0.24, 0.34, 0.14), metallic=0.02, roughness=0.92)
+def m_leaf_dk(g)   = g | mat("foliage_deep",      color=(0.11, 0.27, 0.10), metallic=0.02, roughness=0.84)
+def m_leaf_mid(g)  = g | mat("foliage_mid",       color=(0.16, 0.38, 0.13), metallic=0.02, roughness=0.80)
+def m_leaf_hi(g)   = g | mat("foliage_bright",    color=(0.24, 0.48, 0.17), metallic=0.02, roughness=0.76)
+
+# 1. Main trunk, buttress roots, and primary spreading boughs
+_collar = cone(0.68, 0.34, 1.55, segs=12, z0=0.0) | m_bark_dk() | smooth(35)
+_trunk_main = tube(
+    [(0.0, 0.0, 0.50), (0.08, -0.06, 2.0), (-0.06, 0.10, 3.6), (0.04, 0.14, 5.1)],
+    r=0.34, segs=10
+) | m_bark() | smooth(38)
+
+_root1 = tube([(0.12, 0.10, 1.25), (0.48, 0.42, 0.52), (0.98, 0.80, 0.10)], r=0.17, segs=8) | m_bark_dk() | smooth(35)
+_root2 = tube([(-0.14, 0.08, 1.15), (-0.54, 0.38, 0.46), (-1.04, 0.72, 0.10)], r=0.16, segs=8) | m_bark_dk() | smooth(35)
+_root3 = tube([(-0.10, -0.14, 1.20), (-0.42, -0.56, 0.48), (-0.82, -1.06, 0.10)], r=0.16, segs=8) | m_bark_dk() | smooth(35)
+_root4 = tube([(0.16, -0.10, 1.10), (0.60, -0.44, 0.44), (1.12, -0.78, 0.10)], r=0.15, segs=8) | m_bark_dk() | smooth(35)
+_root5 = tube([(0.0, 0.18, 1.00), (0.05, 0.62, 0.38), (0.08, 1.12, 0.09)], r=0.13, segs=8) | m_bark_dk() | smooth(35)
+
+_bough_1 = tube([(0.02, 0.10, 4.35), (0.95, 0.65, 5.45), (1.85, 1.15, 6.25)], r=0.17, segs=8) | m_bark() | smooth(35)
+_bough_2 = tube([(-0.02, 0.08, 4.55), (-1.05, 0.55, 5.70), (-1.95, 0.95, 6.50)], r=0.16, segs=8) | m_bark() | smooth(35)
+_bough_3 = tube([(0.02, 0.06, 4.20), (0.75, -0.95, 5.30), (1.45, -1.78, 6.05)], r=0.16, segs=8) | m_bark() | smooth(35)
+_bough_4 = tube([(-0.04, 0.06, 4.65), (-0.85, -0.85, 5.85), (-1.62, -1.55, 6.55)], r=0.15, segs=8) | m_bark() | smooth(35)
+_bough_5 = tube([(0.04, 0.14, 5.05), (0.12, 0.28, 6.45), (0.05, 0.42, 7.35)], r=0.14, segs=8) | m_bark() | smooth(35)
+
+_sub_b1 = tube([(0.95, 0.65, 5.45), (1.45, -0.05, 6.35)], r=0.10, segs=8) | m_bark()
+_sub_b2 = tube([(-1.05, 0.55, 5.70), (-1.35, 1.45, 6.60)], r=0.10, segs=8) | m_bark()
+_sub_b3 = tube([(0.75, -0.95, 5.30), (0.10, -1.65, 6.20)], r=0.10, segs=8) | m_bark()
+
+trunk_base = (
+    _collar | add(_trunk_main)
+    | add(_root1) | add(_root2) | add(_root3) | add(_root4) | add(_root5)
+    | add(_bough_1) | add(_bough_2) | add(_bough_3) | add(_bough_4) | add(_bough_5)
+    | add(_sub_b1) | add(_sub_b2) | add(_sub_b3)
+    | align_z0()
+)
+
+# 2. Ground moss cushions & bark bracket details
+_moss1 = sphere(0.62, segs=10) | scale(1.30, 0.95, 0.34) | move(0.72, 0.48, 0.11) | m_moss() | smooth(40)
+_moss2 = sphere(0.54, segs=10) | scale(1.20, 1.00, 0.32) | move(-0.66, -0.52, 0.10) | m_moss() | smooth(40)
+_moss3 = sphere(0.48, segs=10) | scale(1.15, 0.92, 0.30) | move(0.52, -0.62, 0.09) | m_moss() | smooth(40)
+_knot1 = sphere(0.18, segs=8) | scale(1.0, 0.72, 1.35) | move(0.28, 0.02, 2.75) | m_bark_dk() | smooth(35)
+_knot2 = sphere(0.16, segs=8) | scale(0.85, 1.15, 1.20) | move(-0.26, 0.14, 3.85) | m_moss() | smooth(35)
+
+bark_detail = (_moss1 | add(_moss2) | add(_moss3) | add(_knot1) | add(_knot2)) | align_z0()
+
+# 3. Layered broadleaf canopy (animated sway node pivoted at crown base)
+def puff(r, sx, sy, sz, rx, ry, rz, x, y, z) = (
+    sphere(r, segs=12) | scale(sx, sy, sz) | rot(rx, ry, rz) | move(x, y, z) | smooth(45)
+)
+
+canopy_sway = (
+    # Deep underside volume
+    (puff(1.65, 1.20, 1.12, 0.72,   6, -4, 15,  1.65,  1.05, 6.20) | m_leaf_dk())
+    | add(puff(1.70, 1.18, 1.15, 0.70,  -5,  7, 42, -1.75,  0.85, 6.45) | m_leaf_dk())
+    | add(puff(1.60, 1.22, 1.08, 0.68,   4,  5, -22, 1.30, -1.60, 6.00) | m_leaf_dk())
+    | add(puff(1.62, 1.15, 1.16, 0.70,  -6, -5, 18, -1.45, -1.40, 6.40) | m_leaf_dk())
+    | add(puff(1.85, 1.12, 1.12, 0.76,   0,  0,  8,  0.00,  0.15, 6.55) | m_leaf_dk())
+    # Mid sunlit crown lobes
+    | add(puff(1.45, 1.18, 1.08, 0.74,  10, -6, 30,  2.15,  0.25, 6.85) | m_leaf_mid())
+    | add(puff(1.52, 1.15, 1.10, 0.78,  -8,  6, -15, -1.95, 0.10, 7.15) | m_leaf_mid())
+    | add(puff(1.48, 1.10, 1.20, 0.76,   8,  4, 24,  0.40,  1.85, 6.90) | m_leaf_mid())
+    | add(puff(1.42, 1.14, 1.16, 0.72,  -7, -4, -32, -0.35, -1.85, 6.75) | m_leaf_mid())
+    | add(puff(1.55, 1.18, 1.05, 0.78,   5, -8, 12,  1.15,  1.15, 7.35) | m_leaf_mid())
+    | add(puff(1.50, 1.12, 1.14, 0.76,  -5,  8, -18, -1.10,  1.15, 7.45) | m_leaf_mid())
+    | add(puff(1.45, 1.16, 1.08, 0.74,   4,  6, 40,  1.05, -1.05, 7.10) | m_leaf_mid())
+    | add(puff(1.42, 1.12, 1.12, 0.74,  -4, -6, 10, -1.05, -0.95, 7.25) | m_leaf_mid())
+    # Bright upper crown tufts catching tropical sun
+    | add(puff(1.38, 1.14, 1.10, 0.78,   3, -5, 22,  0.15,  0.35, 8.20) | m_leaf_hi())
+    | add(puff(1.18, 1.18, 1.04, 0.68,   8,  4, -12,  1.25,  0.45, 7.95) | m_leaf_hi())
+    | add(puff(1.15, 1.12, 1.10, 0.70,  -6,  7, 28, -1.05,  0.55, 8.10) | m_leaf_hi())
+    | add(puff(1.12, 1.10, 1.12, 0.66,   5, -4, -36,  0.15, -1.05, 7.80) | m_leaf_hi())
+    | add(puff(1.05, 1.16, 1.06, 0.68,  -4, -6, 15,  0.00,  1.35, 7.90) | m_leaf_hi())
+    | add(puff(0.92, 1.12, 1.08, 0.72,   2,  3, 45,  0.35,  0.15, 8.85) | m_leaf_hi())
+    | pivot((0.0, 0.10, 4.30))
+)
+
+assert grounded(trunk_base, z=0.0), "tropical_tree_broad_a trunk_base must rest at z=0.0"
+assert grounded(bark_detail, z=0.0), "tropical_tree_broad_a bark_detail must rest at z=0.0"

@@ -1,0 +1,100 @@
+# ==============================================================================
+# Large Layered Tropical Jungle Bush - Type B (jungle_bush_large_b)
+# ~4.2m wide x 3.5m deep x 2.35m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: canopy_sway
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_soil(g)      = g | mat("jungle_soil",    color=(0.24, 0.18, 0.12), metallic=0.0, roughness=0.95)
+def m_stone(g)     = g | mat("concrete_grey",  color=(0.36, 0.35, 0.32), metallic=0.0, roughness=0.92)
+def m_bark(g)      = g | mat("wood_timber",    color=(0.28, 0.21, 0.14), metallic=0.0, roughness=0.90)
+def m_leaf_dk(g)   = g | mat("foliage_deep",   color=(0.11, 0.24, 0.09), metallic=0.0, roughness=0.80)
+def m_leaf_mid(g)  = g | mat("foliage_mid",    color=(0.18, 0.36, 0.13), metallic=0.0, roughness=0.76)
+def m_leaf_hi(g)   = g | mat("foliage_light",  color=(0.28, 0.48, 0.16), metallic=0.0, roughness=0.72)
+def m_bud(g)       = g | mat("tropical_coral", color=(0.76, 0.23, 0.18), metallic=0.0, roughness=0.58)
+
+# 1. Low asymmetric mossy soil & pebble mound grounded at z=0.0
+_m1 = sphere(1.0, segs=18, rings=10) | scale(1.75, 1.38, 0.28) | move(0.0, 0.0, 0.08) | m_soil()
+_m2 = sphere(1.0, segs=14, rings=8)  | scale(0.95, 0.85, 0.22) | move(0.95, -0.35, 0.06) | m_soil()
+_m3 = sphere(1.0, segs=14, rings=8)  | scale(0.88, 0.72, 0.20) | move(-0.92, 0.38, 0.05) | m_soil()
+_peb1 = sphere(1.0, segs=10, rings=7) | scale(0.24, 0.18, 0.12) | move(1.32, 0.55, 0.07) | m_stone()
+_peb2 = sphere(1.0, segs=10, rings=7) | scale(0.19, 0.16, 0.10) | move(-1.25, -0.48, 0.06) | m_stone()
+_peb3 = sphere(1.0, segs=10, rings=7) | scale(0.15, 0.14, 0.09) | move(0.22, 1.15, 0.05) | m_stone()
+soil_mound = (
+    _m1 | add(_m2) | add(_m3)
+    | add(_peb1) | add(_peb2) | add(_peb3)
+    | cut(box(8.0, 8.0, 2.0, at=(0.0, 0.0, -0.92)))
+    | align_z0()
+)
+
+# 2. Multi-stem gnarled woody base rising from the soil mound
+def _stem(r, h, rx, ry, rz, x, y, z) = (
+    cyl(r, h, segs=9) | rot(rx, ry, rz) | move(x, y, z) | m_bark()
+)
+woody_stems = (
+    _stem(0.11, 0.90,  14,  -8,   0,  0.00,  0.00, 0.56)
+    | add(_stem(0.085, 0.84, -18,  22,  10,  0.25, -0.10, 0.54))
+    | add(_stem(0.080, 0.82,  22, -20, -12, -0.28,  0.14, 0.52))
+    | add(_stem(0.065, 0.76, -12,  38,  15,  0.62, -0.22, 0.48))
+    | add(_stem(0.065, 0.74,  16, -34, -18, -0.58,  0.24, 0.47))
+    | add(_stem(0.055, 0.64,  34,   8,   0,  0.08,  0.42, 0.44))
+    | add(_stem(0.055, 0.62, -32, -12,   0, -0.12, -0.44, 0.42))
+)
+
+# 3. Layered asymmetric tropical foliage canopy (animated node: canopy_sway)
+def _lobe(sx, sy, sz, rx, ry, rz, x, y, z, mat_fn) = (
+    sphere(1.0, segs=14, rings=10)
+    | scale(sx, sy, sz)
+    | rot(rx, ry, rz)
+    | move(x, y, z)
+)
+
+# Deep shaded lower tier
+_dk1 = _lobe(1.18, 0.98, 0.64,  0,   0,  15,  0.00,  0.00, 0.74, 0) | m_leaf_dk()
+_dk2 = _lobe(0.92, 0.78, 0.56,  8, -10,  35,  0.98, -0.28, 0.66, 0) | m_leaf_dk()
+_dk3 = _lobe(0.88, 0.74, 0.54, -6,  12, -25, -0.96,  0.26, 0.64, 0) | m_leaf_dk()
+_dk4 = _lobe(0.76, 0.72, 0.48, 12,   4,  10, -0.18,  0.84, 0.58, 0) | m_leaf_dk()
+_dk5 = _lobe(0.78, 0.68, 0.50, -10, -6, -15,  0.24, -0.82, 0.60, 0) | m_leaf_dk()
+_dk6 = _lobe(0.66, 0.58, 0.42,  6, -14,  28,  1.38,  0.26, 0.50, 0) | m_leaf_dk()
+_dk7 = _lobe(0.62, 0.56, 0.40, -8,  14, -32, -1.36, -0.22, 0.48, 0) | m_leaf_dk()
+
+# Mid lush spreading tier
+_md1 = _lobe(0.96, 0.84, 0.62,  6,  -5,  22, -0.32,  0.14, 1.24, 0) | m_leaf_mid()
+_md2 = _lobe(0.90, 0.78, 0.58, -5,   8, -18,  0.56, -0.16, 1.18, 0) | m_leaf_mid()
+_md3 = _lobe(0.74, 0.66, 0.52, 10,   8,  40,  0.14,  0.66, 1.06, 0) | m_leaf_mid()
+_md4 = _lobe(0.72, 0.62, 0.48, -12, -8, -30, -0.26, -0.62, 1.02, 0) | m_leaf_mid()
+_md5 = _lobe(0.68, 0.58, 0.46,  4, -14,  15,  1.16,  0.18, 0.94, 0) | m_leaf_mid()
+_md6 = _lobe(0.66, 0.56, 0.46, -6,  16, -20, -1.12, -0.12, 0.96, 0) | m_leaf_mid()
+_md7 = _lobe(0.56, 0.48, 0.36, 14, -10,  45,  0.76,  0.62, 0.82, 0) | m_leaf_mid()
+_md8 = _lobe(0.54, 0.46, 0.36, -12, 10, -40, -0.74, -0.58, 0.80, 0) | m_leaf_mid()
+
+# Sunlit upper crown clusters (asymmetric peak shifted slightly left-rear)
+_hi1 = _lobe(0.68, 0.62, 0.52,  4,  -6,  12, -0.28, -0.06, 1.76, 0) | m_leaf_hi()
+_hi2 = _lobe(0.58, 0.52, 0.44, -8,  10, -25,  0.34,  0.16, 1.66, 0) | m_leaf_hi()
+_hi3 = _lobe(0.48, 0.44, 0.36, 10,   4,  30, -0.76,  0.22, 1.46, 0) | m_leaf_hi()
+_hi4 = _lobe(0.46, 0.42, 0.34, -6, -12, -18,  0.86, -0.28, 1.38, 0) | m_leaf_hi()
+_hi5 = _lobe(0.42, 0.38, 0.30,  8,  -8,  20, -0.08,  0.48, 1.48, 0) | m_leaf_hi()
+_hi6 = _lobe(0.36, 0.34, 0.28,  0,   6, -10, -0.32, -0.10, 2.08, 0) | m_leaf_hi()
+_hi7 = _lobe(0.34, 0.30, 0.24,  6, -14,  35,  1.24, -0.18, 1.06, 0) | m_leaf_hi()
+
+# Subtle tropical coral hibiscus buds nestled on outer-upper sprigs
+def _bud(x, y, z) = sphere(0.082, segs=10, rings=7) | move(x, y, z) | m_bud()
+_buds = (
+    _bud(-0.18, 1.18, 1.38)
+    | add(_bud( 0.56, 0.92, 1.48))
+    | add(_bud( 1.24, 0.38, 1.34))
+    | add(_bud(-1.02, 0.58, 1.62))
+    | add(_bud( 0.22, -0.62, 2.02))
+    | add(_bud(-0.68, -0.84, 1.32))
+)
+
+canopy_sway = (
+    _dk1 | add(_dk2) | add(_dk3) | add(_dk4) | add(_dk5) | add(_dk6) | add(_dk7)
+    | add(_md1) | add(_md2) | add(_md3) | add(_md4) | add(_md5) | add(_md6) | add(_md7) | add(_md8)
+    | add(_hi1) | add(_hi2) | add(_hi3) | add(_hi4) | add(_hi5) | add(_hi6) | add(_hi7)
+    | add(_buds)
+)
+
+assert grounded(soil_mound, z=0.0), "jungle_bush_large_b soil_mound must rest at z=0.0"

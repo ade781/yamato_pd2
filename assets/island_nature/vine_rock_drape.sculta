@@ -1,0 +1,89 @@
+# ==============================================================================
+# Mossy Boulder Draped with Jungle Vines (vine_rock_drape)
+# ~3.2m x 2.6m x 2.2m tall | Z-up, +Y front, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rock(g)     = g | mat("basalt_rock",       color=(0.30, 0.30, 0.29), metallic=0.04, roughness=0.92)
+def m_rock_dk(g)  = g | mat("basalt_rock_dk",    color=(0.20, 0.20, 0.20), metallic=0.05, roughness=0.94)
+def m_moss(g)     = g | mat("moss_cushion",      color=(0.24, 0.39, 0.14), metallic=0.02, roughness=0.92)
+def m_moss_lt(g)  = g | mat("moss_bright",       color=(0.33, 0.50, 0.17), metallic=0.02, roughness=0.88)
+def m_vine(g)     = g | mat("vine_stem",         color=(0.23, 0.32, 0.13), metallic=0.02, roughness=0.84)
+def m_leaf(g)     = g | mat("vine_leaf",         color=(0.20, 0.45, 0.16), metallic=0.02, roughness=0.66)
+def m_leaf_lt(g)  = g | mat("vine_leaf_fresh",   color=(0.33, 0.56, 0.20), metallic=0.02, roughness=0.62)
+
+# 1. Layered grounded volcanic/coastal boulders (z=0.0)
+_r_main = box(2.10, 1.66, 1.50) | bevel("all", 0.38, segs=2) | rot( 3, -5,   8) | move(-0.10, -0.04, 0.72) | m_rock()
+_r_peak = box(1.22, 1.02, 0.88) | bevel("all", 0.26, segs=2) | rot(-6,  5, -14) | move(-0.30, -0.20, 1.44) | m_rock_dk()
+_r_side = box(1.22, 1.14, 0.94) | bevel("all", 0.26, segs=2) | rot( 5,  7,  22) | move( 0.96,  0.12, 0.46) | m_rock_dk()
+_r_frnt = box(0.92, 0.84, 0.58) | bevel("all", 0.18, segs=2) | rot(-4, -3, -10) | move(-0.74,  0.74, 0.28) | m_rock()
+_r_back = box(1.06, 0.88, 0.78) | bevel("all", 0.22, segs=2) | rot( 6, -4,  18) | move( 0.28, -0.76, 0.36) | m_rock()
+_r_peb1 = box(0.46, 0.40, 0.28) | bevel("all", 0.10, segs=1) | rot( 4,  8,  35) | move( 0.24,  0.96, 0.12) | m_rock_dk()
+_r_peb2 = box(0.38, 0.34, 0.24) | bevel("all", 0.08, segs=1) | rot(-6,  4, -20) | move(-1.18,  0.18, 0.10) | m_rock()
+boulder_base = (
+    _r_main | add(_r_peak) | add(_r_side) | add(_r_frnt)
+    | add(_r_back) | add(_r_peb1) | add(_r_peb2)
+) | align_z0()
+
+# 2. Hugged moss cushions nestled directly onto top rock ledges
+moss_caps = (
+    sphere(0.54, segs=12, rings=8) | scale(1.12, 0.96, 0.26) | rot( 3, -4,   8) | move(-0.30, -0.18, 1.80) | m_moss()
+    | add(sphere(0.52, segs=12, rings=8) | scale(1.16, 0.92, 0.22) | rot(-3,  5, -10) | move( 0.34,  0.20, 1.40) | m_moss_lt())
+    | add(sphere(0.46, segs=10, rings=7) | scale(1.08, 0.98, 0.22) | rot( 4,  6,  18) | move( 0.94,  0.14, 0.86) | m_moss())
+    | add(sphere(0.40, segs=10, rings=7) | scale(1.06, 0.88, 0.20) | rot(-4, -3, -12) | move(-0.76,  0.68, 0.52) | m_moss_lt())
+    | add(sphere(0.42, segs=10, rings=7) | scale(1.12, 0.92, 0.22) | rot( 5, -3,   8) | move(-0.12, -0.66, 0.94) | m_moss())
+)
+
+# Helper: vine stem cylinder using z0=0.0 so segments chain predictably outside the rock face
+def vseg(r, h, rx, ry, x, y, z) = (
+    cyl(r, h, segs=8, z0=0.0) | rot(rx, ry, 0) | move(x, y, z) | m_vine()
+)
+
+def vleaf(x, y, z, yaw, pitch, sc) = (
+    cone(0.14 * sc, 0.02 * sc, 0.32 * sc, segs=4, z0=0.0) | scale(1.0, 0.25, 1.0) | rot(pitch, 0, yaw) | move(x, y, z)
+)
+
+# 3. Prominent trailing jungle vines & broad leaf sprays hugging the boulders cleanly (z >= 0.04)
+vine_drape = (
+    # Front (+Y) cascading vine draped down the outer stone face
+    vseg(0.032, 0.62,  -4,  4, -0.06,  0.88, 0.96)
+    | add(vseg(0.028, 0.64,   4, -4, -0.08,  0.88, 0.34))
+    # Front-left vine cascading onto front-left boulder
+    | add(vseg(0.030, 0.56,  -8,  6, -0.70,  0.84, 0.98))
+    | add(vseg(0.026, 0.52,   4,  0, -0.74,  0.96, 0.48))
+    # Right side (+X) vine draping over shoulder boulder
+    | add(vseg(0.030, 0.56,   0, -8,  1.42,  0.18, 0.72))
+    | add(vseg(0.024, 0.42,   0,  0,  1.52,  0.20, 0.24))
+    # Rear (-Y) vine drape so back view is equally finished
+    | add(vseg(0.030, 0.58,   8,  0, -0.10, -0.96, 1.06))
+    | add(vseg(0.024, 0.54,   4,  0, -0.12, -1.04, 0.54))
+    # Broad lush leaves hanging down front primary vine
+    | add(vleaf(-0.12,  0.88, 1.50,  28, 114, 1.15) | m_leaf_lt())
+    | add(vleaf( 0.04,  0.90, 1.32, -32, 118, 1.20) | m_leaf())
+    | add(vleaf(-0.14,  0.94, 1.14,  38, 122, 1.12) | m_leaf())
+    | add(vleaf( 0.06,  0.95, 0.92, -36, 118, 1.16) | m_leaf_lt())
+    | add(vleaf(-0.14,  0.95, 0.68,  32, 124, 1.08) | m_leaf())
+    | add(vleaf( 0.04,  0.93, 0.44, -28, 122, 1.04) | m_leaf_lt())
+    # Leaves along front-left vine
+    | add(vleaf(-0.68,  0.80, 1.34, -40, 114, 1.08) | m_leaf())
+    | add(vleaf(-0.78,  0.88, 1.06,  25, 120, 1.06) | m_leaf_lt())
+    | add(vleaf(-0.72,  0.98, 0.78, -30, 122, 1.00) | m_leaf())
+    | add(vleaf(-0.80,  1.02, 0.52,  28, 116, 0.96) | m_leaf_lt())
+    # Leaves along right shoulder vine
+    | add(vleaf( 1.08,  0.22, 1.12, 110, 118, 1.10) | m_leaf())
+    | add(vleaf( 1.38,  0.24, 0.84,  90, 122, 1.05) | m_leaf_lt())
+    | add(vleaf( 1.50,  0.24, 0.56, 115, 124, 1.00) | m_leaf())
+    # Leaves along rear vine
+    | add(vleaf(-0.14, -0.94, 1.32, 165, 116, 1.12) | m_leaf())
+    | add(vleaf( 0.04, -1.00, 1.08, 200, 120, 1.08) | m_leaf_lt())
+    | add(vleaf(-0.18, -1.06, 0.82, 155, 122, 1.02) | m_leaf())
+    | add(vleaf( 0.02, -1.08, 0.56, 196, 124, 0.98) | m_leaf_lt())
+    # Base tropical fern tuft at front-right corner
+    | add(vleaf( 0.58,  0.96, 0.08,  15,  48, 1.35) | m_leaf_lt())
+    | add(vleaf( 0.74,  0.88, 0.08,  62,  54, 1.25) | m_leaf())
+    | add(vleaf( 0.44,  0.90, 0.08, -32,  50, 1.25) | m_leaf())
+)
+
+assert grounded(boulder_base, z=0.0), "vine_rock_drape boulder_base must rest at z=0.0"
