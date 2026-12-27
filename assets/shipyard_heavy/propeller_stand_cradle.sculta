@@ -1,0 +1,94 @@
+# ==============================================================================
+# Giant Bronze Ship Propeller Stand Cradle (propeller_stand_cradle)
+# ~2.80m W x 1.85m D x 3.22m H | Z-up, +Y forward, z=0.0
+# Heavy steel drydock cradle holding a massive 4-blade naval bronze propeller
+# Animation nodes: propeller
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.76, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.40)
+def m_bronze(g) = g | mat("naval_brass",        color=(0.76, 0.58, 0.26), metallic=0.88, roughness=0.28)
+def m_bronze_dk(g) = g | mat("imperial_gold",   color=(0.62, 0.46, 0.20), metallic=0.86, roughness=0.34)
+def m_timber(g) = g | mat("teak_deck_wood",     color=(0.48, 0.34, 0.21), metallic=0.02, roughness=0.86)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.58)
+
+# 1. Heavy H-beam steel skid base (grounded z=0.0)
+_skid_l = box(0.28, 1.84, 0.18, at=(-0.92, 0.0, 0.09)) | bevel("all", 0.015, segs=1) | m_iron()
+_skid_r = box(0.28, 1.84, 0.18, at=( 0.92, 0.0, 0.09)) | bevel("all", 0.015, segs=1) | m_iron()
+_cross_f = box(2.38, 0.26, 0.16, at=(0.0,  0.66, 0.08)) | bevel("all", 0.014, segs=1) | m_steel()
+_cross_r = box(2.38, 0.26, 0.16, at=(0.0, -0.66, 0.08)) | bevel("all", 0.014, segs=1) | m_steel()
+_cross_c = box(2.12, 0.22, 0.14, at=(0.0,  0.00, 0.07)) | m_iron()
+_deck_plate = box(1.88, 1.48, 0.05, at=(0.0, 0.0, 0.165)) | m_steel()
+_bumper_f = box(0.32, 0.10, 0.20, at=(-0.92,  0.91, 0.10)) | m_hazard()
+_bumper_r = box(0.32, 0.10, 0.20, at=( 0.92,  0.91, 0.10)) | m_hazard()
+_bumper_fl = box(0.32, 0.10, 0.20, at=(-0.92, -0.91, 0.10)) | m_hazard()
+_bumper_rr = box(0.32, 0.10, 0.20, at=( 0.92, -0.91, 0.10)) | m_hazard()
+_timbers = [
+    box(0.56, 0.22, 0.10, at=(sx * 0.92, sy * 0.42, 0.21)) | bevel("all", 0.01, segs=1) | m_timber()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+cradle_base = (
+    _skid_l | add(_skid_r) | add(_cross_f) | add(_cross_r) | add(_cross_c)
+    | add(_deck_plate) | add(_bumper_f) | add(_bumper_r) | add(_bumper_fl) | add(_bumper_rr)
+    | add(_timbers)
+    | align_z0()
+)
+
+# 2. Front & rear heavy A-frame support pedestals holding shaft bearing pillow blocks
+def make_pedestal(cy) = (
+    box(0.46, 0.26, 1.48, at=(0.0, cy, 0.92)) | bevel("all", 0.016, segs=1) | m_steel()
+    | add(box(0.24, 0.22, 1.56) | rot(0,  22, 0) | move(-0.42, cy, 0.88) | m_steel())
+    | add(box(0.24, 0.22, 1.56) | rot(0, -22, 0) | move( 0.42, cy, 0.88) | m_steel())
+    | add(box(0.06, 0.42, 0.62, at=(-0.18, cy, 0.50)) | m_iron())
+    | add(box(0.06, 0.42, 0.62, at=( 0.18, cy, 0.50)) | m_iron())
+    | add(cyl(0.28, 0.26, segs=20, z0=-0.13) | rot(90, 0, 0) | move(0.0, cy, 1.72) | m_iron())
+    | add(box(0.64, 0.34, 0.14, at=(0.0, cy, 1.92)) | bevel("all", 0.012, segs=1) | m_iron())
+    | add([
+        cyl(0.028, 0.10, segs=6, z0=1.94, at=(sx * 0.24, cy + sy * 0.09, 0.0)) | m_bronze()
+        for sx in [-1, 1]
+        for sy in [-1, 1]
+    ])
+)
+
+cradle_pillars = make_pedestal(0.56) | add(make_pedestal(-0.56))
+
+# 3. Horizontal forged steel mandrel shaft bridging pedestals
+_shaft = cyl(0.165, 1.48, segs=20, z0=-0.74) | rot(90, 0, 0) | move(0.0, 0.0, 1.72) | m_iron()
+_collar_f = cyl(0.215, 0.10, segs=20, z0=-0.05) | rot(90, 0, 0) | move(0.0,  0.40, 1.72) | m_steel()
+_collar_r = cyl(0.215, 0.10, segs=20, z0=-0.05) | rot(90, 0, 0) | move(0.0, -0.40, 1.72) | m_steel()
+cradle_shaft_sleeve = _shaft | add(_collar_f) | add(_collar_r)
+
+# 4. Separate rotating massive 4-blade bronze ship propeller (node: propeller)
+_hub = cyl(0.32, 0.62, segs=24, z0=-0.31) | rot(90, 0, 0) | move(0.0, 0.0, 1.72) | m_bronze()
+_flange_f = cyl(0.36, 0.08, segs=24, z0=-0.04) | rot(90, 0, 0) | move(0.0,  0.32, 1.72) | m_bronze_dk()
+_flange_r = cyl(0.36, 0.08, segs=24, z0=-0.04) | rot(90, 0, 0) | move(0.0, -0.32, 1.72) | m_bronze_dk()
+_hub_cone_f = revolve([(0.00, 0.00), (0.30, 0.00), (0.24, 0.14), (0.12, 0.28), (0.00, 0.30)], segs=20) | rot(-90, 0, 0) | move(0.0,  0.34, 1.72) | m_bronze()
+_hub_cap_r  = revolve([(0.00, 0.00), (0.30, 0.00), (0.26, 0.12), (0.16, 0.22), (0.00, 0.24)], segs=20) | rot( 90, 0, 0) | move(0.0, -0.34, 1.72) | m_bronze()
+_rivets = [
+    cyl(0.020, 0.05, segs=6, z0=-0.025) | rot(90, 0, 0)
+    | move(cos(rad(a)) * 0.24, 0.56, 1.72 + sin(rad(a)) * 0.24) | m_bronze_dk()
+    for a in [0, 60, 120, 180, 240, 300]
+]
+
+# Sculpted hydrofoil broad propeller blades (pitched around radial Z axis)
+def make_blade(angle_deg) = (
+    (
+        cyl(0.14, 0.34, segs=16, z0=0.22) | scale(1.15, 0.72, 1.0) | m_bronze_dk()
+        | add(cyl(0.36, 0.11, segs=20, z0=-0.055) | rot(90, 0, 0) | scale(1.02, 1.0, 1.65) | rot(0, 0, 26) | move(0.02, 0.0, 0.86) | m_bronze())
+        | add(cyl(0.28, 0.08, segs=18, z0=-0.04) | rot(90, 0, 0) | scale(1.08, 1.0, 1.15) | rot(0, 0, 30) | move(0.08, 0.0, 1.18) | m_bronze())
+    ) | rot(0, angle_deg, 0) | move(0.0, 0.0, 1.72)
+)
+
+propeller = (
+    _hub | add(_flange_f) | add(_flange_r) | add(_hub_cone_f) | add(_hub_cap_r) | add(_rivets)
+    | add(make_blade(0))
+    | add(make_blade(90))
+    | add(make_blade(180))
+    | add(make_blade(270))
+)
+
+assert grounded(cradle_base, z=0.0), "propeller_stand_cradle base must rest at z=0.0"

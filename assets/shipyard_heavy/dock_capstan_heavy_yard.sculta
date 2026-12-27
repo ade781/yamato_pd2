@@ -1,0 +1,113 @@
+# ==============================================================================
+# Heavy Shipyard Electric Vessel-Hauling Capstan (dock_capstan_heavy_yard)
+# ~2.24m W x 2.24m D x 1.78m H | Z-up, +Y front, grounded z=0.0
+# Animated node: yaw_pivot (heavy ribbed capstan barrel drum + brass dome)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.29, 0.33, 0.36), metallic=0.74, roughness=0.42)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.22, 0.25, 0.28), metallic=0.78, roughness=0.40)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.09, 0.10, 0.11), metallic=0.38, roughness=0.68)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.78, 0.59, 0.25), metallic=0.88, roughness=0.28)
+
+# 1. Grounded heavy chamfered concrete foundation plinth (z=0.0..0.30)
+_conc_foot = box(2.24, 2.24, 0.08, at=(0.0, 0.0, 0.04))
+_conc_body = box(2.12, 2.12, 0.24, at=(0.0, 0.0, 0.18)) | bevel("all", 0.045, segs=1)
+concrete_plinth = _conc_foot | add(_conc_body) | align_z0() | m_conc()
+
+# 2. Heavy bolted cast-iron bedplate, corner armor, junction box & foot switches
+_plate = box(1.78, 1.78, 0.09, at=(0.0, 0.0, 0.345)) | bevel("all", 0.015, segs=1)
+_plate_step = box(1.56, 1.56, 0.045, at=(0.0, 0.0, 0.405)) | bevel("all", 0.01, segs=1)
+_corner_guards = [
+    box(0.11, 0.11, 0.30, at=(sx * 1.04, sy * 1.04, 0.16))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_bolt_pts = [
+    (-0.78, -0.78), (0.0, -0.78), (0.78, -0.78),
+    (-0.78,  0.0),                (0.78,  0.0),
+    (-0.78,  0.78), (0.0,  0.78), (0.78,  0.78),
+    (-0.56, -0.56), (0.56, -0.56), (-0.56, 0.56), (0.56, 0.56),
+]
+_anchor_bolts = [
+    cyl(0.036, 0.055, segs=6, z0=0.385, at=(bx, by, 0.0))
+    for (bx, by) in _bolt_pts
+]
+
+# Circular fixed gearbox pedestal rising from bedplate
+_pedestal = revolve([
+    (0.0, 0.41), (0.66, 0.41), (0.66, 0.50), (0.60, 0.56),
+    (0.60, 0.62), (0.0, 0.62)
+], segs=28)
+
+# Rear heavy electrical drive junction box & armored cable conduit (-Y side)
+_jbox = box(0.48, 0.28, 0.26, at=(0.0, -0.78, 0.51)) | bevel("all", 0.015, segs=1)
+_conduit = tube([
+    (0.0, -0.88, 0.48), (0.0, -0.98, 0.46), (0.0, -1.04, 0.38), (0.0, -1.04, 0.06)
+], r=0.038, segs=10)
+
+# Twin front foot-switch guard arches (+Y corners)
+_guard_r = tube([
+    (0.44, 0.68, 0.38), (0.44, 0.68, 0.56), (0.68, 0.68, 0.56), (0.68, 0.68, 0.38)
+], r=0.018, segs=10)
+_guard_l = tube([
+    (-0.68, 0.68, 0.38), (-0.68, 0.68, 0.56), (-0.44, 0.68, 0.56), (-0.44, 0.68, 0.38)
+], r=0.018, segs=10)
+_sw_r = cyl(0.088, 0.055, segs=16, z0=0.38, at=(0.56, 0.68, 0.0))
+_sw_l = cyl(0.088, 0.055, segs=16, z0=0.38, at=(-0.56, 0.68, 0.0))
+
+bedplate_iron = (
+    _plate | add(_plate_step) | add(_corner_guards) | add(_anchor_bolts)
+    | add(_pedestal) | add(_jbox) | add(_conduit)
+    | add(_guard_r) | add(_guard_l) | add(_sw_r) | add(_sw_l)
+    | m_iron()
+)
+
+# Dark bearing seal ring between fixed pedestal and rotating drum
+bearing_seal = torus(R=0.56, r=0.024, segs=26, rings=10) | move(0.0, 0.0, 0.625) | m_dark()
+
+# Brass foot-switch treadle buttons & rear builder nameplate
+_pedal_r = cyl(0.068, 0.042, segs=18, z0=0.43, at=(0.56, 0.68, 0.0)) | bevel("all", 0.008, segs=1)
+_pedal_l = cyl(0.068, 0.042, segs=18, z0=0.43, at=(-0.56, 0.68, 0.0)) | bevel("all", 0.008, segs=1)
+_nameplate = box(0.30, 0.018, 0.11, at=(0.0, -0.926, 0.51)) | bevel("all", 0.004, segs=1)
+deck_brass = _pedal_r | add(_pedal_l) | add(_nameplate) | m_brass()
+
+# 3. Separate rotating heavy capstan barrel drum node (`yaw_pivot`)
+_drum_profile = revolve([
+    (0.0, 0.63), (0.58, 0.63), (0.58, 0.72), (0.52, 0.78),
+    (0.41, 0.90), (0.35, 1.08), (0.34, 1.24), (0.38, 1.40),
+    (0.49, 1.51), (0.56, 1.57), (0.56, 1.64), (0.49, 1.67), (0.0, 1.67)
+], segs=28)
+
+# 10 bold vertical whelp ribs gripping heavy battleship hawser lines
+_whelps = [
+    box(0.070, 0.115, 0.66, at=(0.0, 0.37, 1.16)) | bevel("all", 0.010, segs=1) | rot(0, 0, a)
+    for a in [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]
+]
+
+# Lower ratchet/pawl ring teeth
+_ratchet = [
+    box(0.062, 0.070, 0.062, at=(0.0, 0.57, 0.675)) | rot(0, 0, a)
+    for a in [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+]
+
+# Upper flared flange cap & sockets
+_cap_dome = revolve([
+    (0.0, 1.78), (0.18, 1.775), (0.36, 1.74), (0.48, 1.685),
+    (0.49, 1.66), (0.44, 1.66), (0.0, 1.66)
+], segs=24)
+_cap_bolts = [
+    cyl(0.024, 0.042, segs=6, z0=1.728, at=(0.35, 0.0, 0.0)) | rot(0, 0, a)
+    for a in [0, 45, 90, 135, 180, 225, 270, 315]
+]
+_center_nut = cyl(0.082, 0.045, segs=6, z0=1.76)
+
+yaw_pivot = (
+    (_drum_profile | add(_whelps) | add(_ratchet) | m_steel())
+    | add((_cap_dome | add(_cap_bolts) | add(_center_nut)) | m_brass())
+)
+
+assert grounded(concrete_plinth, z=0.0), "dock_capstan_heavy_yard must sit at z=0.0"

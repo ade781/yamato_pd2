@@ -1,0 +1,120 @@
+# ==============================================================================
+# Hammerhead Crane Top Assembly (hammerhead_crane_top)
+# Rotating hammerhead upper structure with concrete counterweight block
+# ~16.0m total span (-5.6m to +10.4m) x 5.2m tall | Z-up, +Y forward, z=0.0
+# Animation nodes: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.39, 0.41, 0.42), metallic=0.68, roughness=0.48)
+def m_dark(g)     = g | mat("forecastle_steel",   color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.36)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.56, 0.55, 0.51), metallic=0.02, roughness=0.92)
+def m_glass(g)    = g | mat("bridge_glass_dark",  color=(0.10, 0.16, 0.22), metallic=0.35, roughness=0.14)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.18, 0.14), metallic=0.22, roughness=0.64)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.32)
+
+# 1. Fixed slewing collar base grounded at z=0.0
+_base_flange = cyl(1.92, 0.28, segs=24, z0=0.0, at=(0.0, 0.0, 0.0)) | m_dark()
+_slew_ring   = cyl(1.66, 0.32, segs=24, z0=0.28, at=(0.0, 0.0, 0.0)) | m_iron()
+_slew_rim    = torus(1.68, 0.05, segs=24, rings=10) | move(0.0, 0.0, 0.44) | m_brass()
+_base_bolts  = [
+    cyl(0.045, 0.10, segs=8, z0=0.26, at=(1.80 * cos(i * pi / 8), 1.80 * sin(i * pi / 8), 0.0)) | m_brass()
+    for i in range(16)
+]
+
+pedestal_ring = _base_flange | add(_slew_ring) | add(_slew_rim) | add(_base_bolts) | align_z0()
+
+# 2. Rotating hammerhead superstructure (animated node: yaw_pivot)
+_turntable = cyl(1.60, 0.22, segs=24, z0=0.60, at=(0.0, 0.0, 0.0)) | m_steel()
+_core_frame = box(2.40, 2.60, 1.35, at=(0.0, 0.0, 1.48)) | bevel("all", 0.03, segs=1) | m_steel()
+
+# Central apex pylon tower rising to z=5.0m
+def _pylon_leg(sx, sy) = box(0.22, 0.22, 3.20) | rot(sy * 12, sx * -14, 0) | move(sx * 0.72, sy * 0.65, 3.55) | m_armor()
+_pylon = (
+    _pylon_leg(-1, -1) | add(_pylon_leg(1, -1)) | add(_pylon_leg(-1, 1)) | add(_pylon_leg(1, 1))
+    | add(box(1.10, 0.90, 0.34, at=(0.0, 0.0, 5.00)) | bevel("all", 0.03, segs=1) | m_dark())
+    | add(cyl(0.11, 1.36, segs=12, z0=-0.68) | rot(0, 90, 0) | move(0.0, 0.0, 5.00) | m_brass())
+    | add(box(1.60, 0.14, 0.14, at=(0.0,  0.65, 3.55)) | m_dark())
+    | add(box(1.60, 0.14, 0.14, at=(0.0, -0.65, 3.55)) | m_dark())
+)
+
+# Forward cantilever lattice jib (+Y: y=1.1 to +10.3m)
+def _jib_chord(sx, z_h) = box(0.20, 9.40, 0.20, at=(sx * 0.92, 5.65, z_h)) | bevel("all", 0.02, segs=1) | m_steel()
+def _jib_post(by) = (
+    box(0.12, 0.12, 1.36, at=(-0.92, by, 1.62)) | m_armor()
+    | add(box(0.12, 0.12, 1.36, at=( 0.92, by, 1.62)) | m_armor())
+    | add(box(1.96, 0.12, 0.14, at=(0.0, by, 2.30)) | m_armor())
+    | add(box(1.96, 0.12, 0.14, at=(0.0, by, 0.94)) | m_dark())
+)
+def _jib_diag(by, sign) = (
+    box(0.10, 1.92, 0.10) | rot(sign * 42, 0, 0) | move(-0.92, by + 0.72, 1.62) | m_dark()
+    | add(box(0.10, 1.92, 0.10) | rot(-sign * 42, 0, 0) | move( 0.92, by + 0.72, 1.62) | m_dark())
+)
+
+_fwd_jib = (
+    _jib_chord(-1, 0.94) | add(_jib_chord(1, 0.94)) | add(_jib_chord(-1, 2.30)) | add(_jib_chord(1, 2.30))
+    | add([_jib_post(1.60 + i * 1.45) for i in range(6)])
+    | add([_jib_diag(1.60 + i * 1.45, 1 if i % 2 == 0 else -1) for i in range(5)])
+    # Lower trolley running rails
+    | add(box(0.14, 9.50, 0.18, at=(-0.64, 5.65, 0.80)) | m_iron())
+    | add(box(0.14, 9.50, 0.18, at=( 0.64, 5.65, 0.80)) | m_iron())
+    # Tip end bumper plate & warning beacon box
+    | add(box(2.14, 0.30, 1.58, at=(0.0, 10.28, 1.62)) | bevel("all", 0.03, segs=1) | m_oxide())
+)
+
+# Rear tail boom (-Y: y=-1.1 to -5.5m)
+def _tail_chord(sx, z_h) = box(0.22, 4.45, 0.22, at=(sx * 0.92, -3.28, z_h)) | bevel("all", 0.02, segs=1) | m_steel()
+_tail_boom = (
+    _tail_chord(-1, 0.94) | add(_tail_chord(1, 0.94)) | add(_tail_chord(-1, 2.30)) | add(_tail_chord(1, 2.30))
+    | add(box(2.04, 0.16, 0.16, at=(0.0, -2.50, 2.30)) | m_armor())
+    | add(box(2.04, 0.16, 0.16, at=(0.0, -2.50, 0.94)) | m_dark())
+    | add(box(0.16, 2.80, 0.16) | rot(32, 0, 0) | move(-0.92, -2.60, 1.62) | m_dark())
+    | add(box(0.16, 2.80, 0.16) | rot(-32, 0, 0) | move( 0.92, -2.60, 1.62) | m_dark())
+)
+
+# Heavy concrete counterweight block stack at rear (-Y)
+_cw_blocks = (
+    box(2.90, 1.95, 1.85, at=(0.0, -4.65, 1.80)) | bevel("all", 0.05, segs=1) | m_concrete()
+    # Steel strapping bands around concrete block
+    | add(box(2.98, 0.16, 1.92, at=(0.0, -4.10, 1.80)) | m_dark())
+    | add(box(2.98, 0.16, 1.92, at=(0.0, -5.20, 1.80)) | m_dark())
+    | add(box(2.98, 2.02, 0.14, at=(0.0, -4.65, 1.00)) | m_iron())
+    | add(box(2.98, 2.02, 0.14, at=(0.0, -4.65, 2.66)) | m_iron())
+    # Oxide hazard rear face plate
+    | add(box(2.70, 0.08, 0.36, at=(0.0, -5.64, 1.80)) | m_oxide())
+)
+
+# Winch machinery house behind pylon
+_mach_house = (
+    box(2.10, 2.25, 1.55, at=(0.0, -2.15, 2.20)) | bevel("all", 0.03, segs=1) | m_armor()
+    | add(box(2.22, 2.38, 0.12, at=(0.0, -2.15, 3.00)) | m_dark())
+    # Side louver vent panel
+    | add(box(0.08, 0.96, 0.62, at=(-1.06, -2.15, 2.32)) | m_iron())
+    | add(box(0.08, 0.96, 0.62, at=( 1.06, -2.15, 2.32)) | m_iron())
+)
+
+# Operator cab cantilevered on right-front side (+X, +Y)
+_cab = (
+    box(1.18, 1.52, 1.56, at=(1.68, 1.15, 1.72)) | bevel("all", 0.03, segs=1) | m_steel()
+    | add(box(1.06, 0.08, 0.72, at=(1.68, 1.92, 1.86)) | m_glass())
+    | add(box(0.08, 1.16, 0.68, at=(2.28, 1.22, 1.86)) | m_glass())
+    | add(box(1.28, 1.62, 0.10, at=(1.68, 1.15, 2.52)) | m_dark())
+)
+
+# Tension tie-rods from pylon apex down to forward jib (y=+8.85, z=2.30) and rear counterweight (y=-4.65, z=2.66)
+_tie_f_l = cyl(0.048, 9.25, segs=8, z0=0.0) | rot(-107.0, 0, 0) | move(-0.62, 0.0, 5.00) | m_iron()
+_tie_f_r = cyl(0.048, 9.25, segs=8, z0=0.0) | rot(-107.0, 0, 0) | move( 0.62, 0.0, 5.00) | m_iron()
+_tie_b_l = cyl(0.055, 5.22, segs=8, z0=0.0) | rot( 116.7, 0, 0) | move(-0.72, 0.0, 5.00) | m_iron()
+_tie_b_r = cyl(0.055, 5.22, segs=8, z0=0.0) | rot( 116.7, 0, 0) | move( 0.72, 0.0, 5.00) | m_iron()
+
+yaw_pivot = (
+    _turntable | add(_core_frame) | add(_pylon) | add(_fwd_jib) | add(_tail_boom)
+    | add(_cw_blocks) | add(_mach_house) | add(_cab)
+    | add(_tie_f_l) | add(_tie_f_r) | add(_tie_b_l) | add(_tie_b_r)
+)
+
+assert grounded(pedestal_ring, z=0.0), "hammerhead_crane_top base must be grounded at z=0.0"

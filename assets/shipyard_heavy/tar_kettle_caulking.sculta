@@ -1,0 +1,89 @@
+# ==============================================================================
+# Wheeled Tar / Asphalt Caulking Melting Kettle
+# ~1.65m x 2.35m x 1.78m tall | Z-up, +Y front (tow bar), grounded z=0.0
+# Animatable nodes: wheel_rl, wheel_rr, hatch_lid
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.80, roughness=0.48)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_tar(g)    = g | mat("boot_topping_dark",  color=(0.08, 0.08, 0.09), metallic=0.18, roughness=0.22)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.28), metallic=0.85, roughness=0.30)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.45, 0.21, 0.16), metallic=0.34, roughness=0.68)
+
+# 1. Steel axle chassis, A-frame tow tongue (+Y), and folding front prop leg (z=0.0)
+_axle = cyl(0.042, 1.38, segs=12, z0=-0.69, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move((0.0, -0.10, 0.34))
+_rail_l = box(0.08, 1.38, 0.09, at=(-0.44, -0.10, 0.42))
+_rail_r = box(0.08, 1.38, 0.09, at=( 0.44, -0.10, 0.42))
+_cross_f = box(0.96, 0.08, 0.09, at=(0.0,  0.56, 0.42))
+_cross_b = box(0.96, 0.08, 0.09, at=(0.0, -0.76, 0.42))
+
+# A-frame tow bar extending forward to +Y=1.22
+_tow_l = tube([(-0.42, 0.56, 0.42), (-0.04, 1.18, 0.38)], r=0.036, segs=8)
+_tow_r = tube([( 0.42, 0.56, 0.42), ( 0.04, 1.18, 0.38)], r=0.036, segs=8)
+_tow_eye = torus(0.075, 0.022, segs=14, rings=6) | move((0.0, 1.24, 0.38))
+
+# Front support prop leg resting solidly at z=0.0
+_prop_leg = cyl(0.028, 0.38, segs=10, z0=0.02, at=(0.0, 0.88, 0.0))
+_prop_foot = box(0.20, 0.16, 0.03, at=(0.0, 0.88, 0.015))
+
+chassis_frame = (
+    _axle | add(_rail_l) | add(_rail_r) | add(_cross_f) | add(_cross_b)
+    | add(_tow_l) | add(_tow_r) | add(_tow_eye)
+    | add(_prop_leg) | add(_prop_foot)
+    | m_steel()
+    | align_z0()
+)
+
+# 2. Separate heavy spoked iron wheels (radius 0.34, grounded z=0.0)
+def make_wheel(wx) = (
+    (torus(0.30, 0.042, segs=22, rings=8) | rot(0, 90, 0) | move((wx, -0.10, 0.34)) | m_iron())
+    | add(cyl(0.085, 0.13, segs=14, z0=-0.065, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move((wx, -0.10, 0.34)) | m_rust())
+    | add(add([
+        box(0.03, 0.038, 0.56, at=(0.0, 0.0, 0.0)) | rot(i * 45, 0, 0) | move((wx, -0.10, 0.34))
+        for i in range(4)
+    ]) | m_iron())
+)
+wheel_rl = make_wheel(-0.62)
+wheel_rr = make_wheel( 0.62)
+
+# 3. Insulated cylindrical/barrel firebox & tar melting vat
+_vat_body = box(0.92, 1.18, 0.68, at=(0.0, -0.10, 0.80)) | bevel("all", 0.06, segs=2) | m_iron()
+_vat_band_f = box(0.95, 0.06, 0.70, at=(0.0,  0.34, 0.80)) | m_rust()
+_vat_band_b = box(0.95, 0.06, 0.70, at=(0.0, -0.54, 0.80)) | m_rust()
+_top_collar = box(0.84, 0.96, 0.08, at=(0.0, -0.08, 1.16)) | m_steel()
+_tar_pool = box(0.72, 0.82, 0.04, at=(0.0, -0.08, 1.19)) | m_tar()
+
+# Firebox rear stoking door on -Y face
+_fbox_door = box(0.46, 0.05, 0.30, at=(0.0, -0.71, 0.66)) | bevel("all", 0.015, segs=1) | m_rust()
+_fbox_latch = box(0.04, 0.04, 0.14, at=(0.18, -0.74, 0.66)) | m_brass()
+
+# Rear chimney stack with rain cap
+_stack = cyl(0.085, 0.78, segs=14, z0=0.96, at=(0.30, -0.60, 0.0)) | m_iron()
+_stack_cap = cone(0.16, 0.02, 0.13, segs=14, z0=1.70, at=(0.30, -0.60, 0.0)) | m_iron()
+
+# Front/side brass drawoff spigot valve + side fender bars (seated flush into vat front wall)
+_spigot_flange = cyl(0.062, 0.04, segs=12, z0=-0.02, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.49, 0.66)) | m_brass()
+_spigot_pipe = cyl(0.036, 0.28, segs=10, z0=-0.14, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.58, 0.66)) | m_brass()
+_spigot_spout = cyl(0.032, 0.14, segs=10, z0=0.54, at=(0.0, 0.70, 0.0)) | m_brass()
+_spigot_lever = box(0.14, 0.025, 0.025, at=(0.05, 0.66, 0.705)) | m_brass()
+_spigot_stem = cyl(0.014, 0.05, segs=8, z0=0.66, at=(0.0, 0.66, 0.0)) | m_brass()
+
+_fender_l = box(0.04, 0.94, 0.05, at=(-0.51, -0.10, 0.98)) | m_steel()
+_fender_r = box(0.04, 0.94, 0.05, at=( 0.51, -0.10, 0.98)) | m_steel()
+
+kettle_body = (
+    _vat_body | add(_vat_band_f) | add(_vat_band_b)
+    | add(_top_collar) | add(_tar_pool)
+    | add(_fbox_door) | add(_fbox_latch)
+    | add(_stack) | add(_stack_cap)
+    | add(_spigot_flange) | add(_spigot_pipe) | add(_spigot_spout) | add(_spigot_stem) | add(_spigot_lever)
+    | add(_fender_l) | add(_fender_r)
+)
+
+# 4. Separate hinged top lid (propped open slightly to show tar vat)
+_lid_plate = box(0.80, 0.92, 0.045, at=(0.0, -0.46, 0.025)) | bevel("all", 0.01, segs=1) | m_steel()
+_lid_handle = tube([(-0.18, -0.82, 0.04), (-0.18, -0.82, 0.12), (0.18, -0.82, 0.12), (0.18, -0.82, 0.04)], r=0.016, segs=8) | m_iron()
+hatch_lid = _lid_plate | add(_lid_handle) | rot(-34, 0, 0) | move((0.0, 0.36, 1.19))

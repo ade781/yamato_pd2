@@ -1,0 +1,94 @@
+# ==============================================================================
+# Heavy Shipyard Steel Sawhorse Trestle (sawhorse_steel_heavy)
+# ~2.64m L x 1.12m W x 1.16m H | Z-up, +Y forward, z=0.0
+# Welded I-beam heavy-duty shipyard trestle with sacrificial timber pad
+# Animation nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.76, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.40)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.58)
+def m_timber(g) = g | mat("teak_deck_wood",     color=(0.48, 0.34, 0.21), metallic=0.02, roughness=0.86)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.59, 0.28), metallic=0.84, roughness=0.34)
+
+# 1. Four heavy bolted rectangular steel footpads (grounded z=0.0)
+_feet = [
+    box(0.24, 0.26, 0.045, at=(sx * 1.06, sy * 0.43, 0.0225)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_anchor_studs = [
+    cyl(0.016, 0.04, segs=6, z0=0.03, at=(sx * 1.06 + dx, sy * 0.43 + dy, 0.0)) | m_brass()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+    for dx in [-0.075, 0.075]
+    for dy in [-0.085, 0.085]
+]
+_foot_skids = [
+    box(0.14, 1.08, 0.055, at=(sx * 1.06, 0.0, 0.045)) | bevel("all", 0.008, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+sawhorse_feet = _feet | add(_anchor_studs) | add(_foot_skids) | align_z0()
+
+# 2. Four splayed A-frame heavy square-tube steel legs + corner gussets
+_legs = [
+    box(0.10, 0.10, 0.94) | rot(sy * 19, sx * -7, 0) | move(sx * 1.00, sy * 0.28, 0.49) | m_steel()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_leg_plates = [
+    box(0.18, 0.34, 0.16, at=(sx * 0.95, 0.0, 0.84)) | bevel("all", 0.01, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+sawhorse_legs = _legs | add(_leg_plates)
+
+# 3. End crossbars, central longitudinal stiffening pipe & knee braces
+_end_bars = [
+    box(0.08, 0.72, 0.09, at=(sx * 1.02, 0.0, 0.36)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+_end_bars_hi = [
+    box(0.08, 0.50, 0.08, at=(sx * 0.98, 0.0, 0.62)) | bevel("all", 0.008, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+_spine_tube = cyl(0.048, 2.08, segs=14, z0=-1.04) | rot(0, 90, 0) | move(0.0, 0.0, 0.36) | m_iron()
+_spine_collars = [
+    cyl(0.068, 0.10, segs=14, z0=-0.05) | rot(0, 90, 0) | move(sx * 0.98, 0.0, 0.36) | m_steel()
+    for sx in [-1, 1]
+]
+_knee_l = box(0.92, 0.065, 0.075) | rot(0, -37, 0) | move(-0.67, 0.0, 0.64) | m_steel()
+_knee_r = box(0.92, 0.065, 0.075) | rot(0,  37, 0) | move( 0.67, 0.0, 0.64) | m_steel()
+_center_post = box(0.08, 0.08, 0.54, at=(0.0, 0.0, 0.62)) | m_iron()
+sawhorse_bracing = (
+    _end_bars | add(_end_bars_hi) | add(_spine_tube) | add(_spine_collars)
+    | add(_knee_l) | add(_knee_r) | add(_center_post)
+)
+
+# 4. Heavy top wide-flange I-beam, web stiffeners, hazard ends & sacrificial timber wear pad
+_flange_bot = box(2.58, 0.28, 0.045, at=(0.0, 0.0, 0.90)) | bevel("all", 0.006, segs=1) | m_steel()
+_web        = box(2.54, 0.055, 0.19, at=(0.0, 0.0, 1.00)) | m_iron()
+_flange_top = box(2.60, 0.30, 0.048, at=(0.0, 0.0, 1.09)) | bevel("all", 0.006, segs=1) | m_steel()
+_stiffeners = [
+    box(0.032, 0.26, 0.18, at=(x, 0.0, 0.995)) | m_steel()
+    for x in [-1.18, -0.78, -0.39, 0.0, 0.39, 0.78, 1.18]
+]
+_end_hz = [
+    box(0.055, 0.31, 0.24, at=(sx * 1.29, 0.0, 0.995)) | bevel("all", 0.008, segs=1) | m_hazard()
+    for sx in [-1, 1]
+]
+# Bolted sacrificial hardwood wear strip on top
+_wear_strip = box(2.44, 0.22, 0.068, at=(0.0, 0.0, 1.142)) | bevel("all", 0.01, segs=1) | m_timber()
+_wear_bolts = [
+    cyl(0.018, 0.025, segs=6, z0=1.16, at=(x, y, 0.0)) | m_iron()
+    for x in [-1.04, -0.52, 0.0, 0.52, 1.04]
+    for y in [-0.065, 0.065]
+]
+sawhorse_beam = (
+    _flange_bot | add(_web) | add(_flange_top)
+    | add(_stiffeners) | add(_end_hz) | add(_wear_strip) | add(_wear_bolts)
+)
+
+assert grounded(sawhorse_feet, z=0.0), "sawhorse_steel_heavy must rest at z=0.0"

@@ -1,0 +1,116 @@
+# ==============================================================================
+# Hull Oxide Red Paint Drum Steel Rack (2-Tier, 5x 200L Drums + 1x 20L Tin)
+# ~2.6m x 1.15m x 1.72m tall | Z-up, +Y front, grounded z=0.0
+# Static shipyard industrial prop
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.45)
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.48, 0.17, 0.13), metallic=0.35, roughness=0.56)
+def m_primer(g) = g | mat("armor_belt_grey",    color=(0.45, 0.48, 0.50), metallic=0.45, roughness=0.52)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.28), metallic=0.85, roughness=0.28)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.44, 0.32, 0.20), metallic=0.02, roughness=0.84)
+
+# 1. Heavy welded steel 2-tier drum rack frame + drip tray pan
+_baseplates = [
+    box(0.18, 0.18, 0.035, at=(sx * 1.18, sy * 0.46, 0.0175))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_posts = [
+    box(0.085, 0.085, 1.38, at=(sx * 1.18, sy * 0.46, 0.72)) | bevel("all", 0.008, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_tier1_rails = [
+    box(2.44, 0.075, 0.085, at=(0.0, sy * 0.34, 0.32))
+    for sy in [-1, 1]
+]
+_tier2_rails = [
+    box(2.44, 0.075, 0.085, at=(0.0, sy * 0.34, 1.04))
+    for sy in [-1, 1]
+]
+_side_bars = [
+    box(0.07, 0.98, 0.075, at=(sx * 1.18, 0.0, z))
+    for sx in [-1, 1] for z in [0.32, 1.04, 1.38]
+]
+_side_xbr = [
+    tube([(sx * 1.18, -0.44, 0.34), (sx * 1.18,  0.44, 1.02)], r=0.024, segs=8)
+    for sx in [-1, 1]
+] + [
+    tube([(sx * 1.18,  0.44, 0.34), (sx * 1.18, -0.44, 1.02)], r=0.024, segs=8)
+    for sx in [-1, 1]
+]
+_center_ties = [
+    box(0.06, 0.78, 0.06, at=(x, 0.0, z))
+    for x in [-0.40, 0.40] for z in [0.32, 1.04]
+]
+# Steel spill containment drip pan grounded beneath tier 1
+_drip_base = box(2.26, 0.92, 0.04, at=(0.0, 0.02, 0.04))
+_drip_walls = (
+    box(2.26, 0.04, 0.09, at=(0.0,  0.46, 0.08))
+    | add(box(2.26, 0.04, 0.09, at=(0.0, -0.42, 0.08)))
+    | add(box(0.04, 0.92, 0.09, at=(-1.11, 0.02, 0.08)))
+    | add(box(0.04, 0.92, 0.09, at=( 1.11, 0.02, 0.08)))
+)
+
+rack_frame = (
+    add(_baseplates) | add(_posts)
+    | add(_tier1_rails) | add(_tier2_rails)
+    | add(_side_bars) | add(_side_xbr) | add(_center_ties)
+    | m_steel()
+    | add((_drip_base | add(_drip_walls)) | m_iron())
+    | align_z0()
+)
+
+# 2. Wooden anti-roll chock wedges along rails
+_chocks = [
+    box(0.08, 0.14, 0.065, at=(x, sy * 0.24, z))
+    for x in [-0.74, 0.0, 0.74] for sy in [-1, 1] for z in [0.37]
+] + [
+    box(0.08, 0.14, 0.065, at=(x, sy * 0.24, 1.09))
+    for x in [-0.74, 0.0] for sy in [-1, 1]
+]
+chocks = add(_chocks) | m_wood()
+
+# 3. Lower tier: 3x hull oxide red 200L drums
+drums_lower = (
+    (cyl(0.285, 0.88, segs=20, z0=-0.44, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((-0.74, 0.0, 0.64)) | m_oxide())
+    | add(cyl(0.285, 0.88, segs=20, z0=-0.44, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(( 0.00, 0.0, 0.64)) | m_oxide())
+    | add(cyl(0.285, 0.88, segs=20, z0=-0.44, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(( 0.74, 0.0, 0.64)) | m_oxide())
+    | add(add([
+        torus(0.292, 0.018, segs=20, rings=6) | rot(90, 0, 0) | move((cx, dy, 0.64))
+        for cx in [-0.74, 0.0, 0.74] for dy in [-0.42, -0.15, 0.15, 0.42]
+    ]) | m_iron())
+    | add(add([
+        cyl(0.032, 0.09, segs=10, z0=0.0, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((cx, 0.48, 0.50))
+        for cx in [-0.74, 0.0, 0.74]
+    ]) | m_brass())
+    | add(add([
+        box(0.08, 0.025, 0.022, at=(cx, 0.53, 0.54))
+        for cx in [-0.74, 0.0, 0.74]
+    ]) | m_brass())
+)
+
+# 4. Upper tier: 2x oxide red drums + 1x naval grey primer drum + small upright tin
+_upper_shelf = box(0.68, 0.86, 0.035, at=(0.76, 0.0, 1.07)) | m_iron()
+_u_d1 = cyl(0.285, 0.88, segs=20, z0=-0.44, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((-0.74, 0.0, 1.36)) | m_oxide()
+_u_d2 = cyl(0.285, 0.88, segs=20, z0=-0.44, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move(( 0.00, 0.0, 1.36)) | m_primer()
+_u_rings = add([
+    torus(0.292, 0.018, segs=20, rings=6) | rot(90, 0, 0) | move((cx, dy, 1.36))
+    for cx in [-0.74, 0.0] for dy in [-0.42, -0.15, 0.15, 0.42]
+]) | m_iron()
+_u_taps = add([
+    cyl(0.032, 0.09, segs=10, z0=0.0, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((cx, 0.48, 1.22))
+    for cx in [-0.74, 0.0]
+]) | m_brass()
+_tin = cyl(0.16, 0.38, segs=16, z0=1.08, at=(0.76, 0.06, 0.0)) | m_oxide()
+_tin_lid = cyl(0.168, 0.03, segs=16, z0=1.45, at=(0.76, 0.06, 0.0)) | m_primer()
+_bucket = cone(0.12, 0.155, 0.28, segs=16, z0=0.06, at=(0.0, 0.36, 0.0)) | m_primer()
+_bucket_rim = torus(0.155, 0.012, segs=16, rings=6) | move((0.0, 0.36, 0.34)) | m_iron()
+
+drums_upper = (
+    _upper_shelf | add(_u_d1) | add(_u_d2) | add(_u_rings) | add(_u_taps)
+    | add(_tin) | add(_tin_lid) | add(_bucket) | add(_bucket_rim)
+)

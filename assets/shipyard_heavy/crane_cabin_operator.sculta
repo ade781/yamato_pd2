@@ -1,0 +1,133 @@
+# ==============================================================================
+# Shipyard Gantry Crane Operator Cabin (crane_cabin_operator)
+# ~3.1m wide x 3.6m deep x 3.15m tall | Z-up, +Y front windshield, grounded z=0.0
+# Animated node: door_hinge (rear-side entry door with porthole window)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.72, roughness=0.45)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.44, 0.47, 0.50), metallic=0.68, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.44)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.11, 0.19, 0.24), metallic=0.28, roughness=0.14)
+def m_hazard(g) = g | mat("imperial_gold",      color=(0.84, 0.58, 0.14), metallic=0.14, roughness=0.58)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.26), metallic=0.85, roughness=0.34)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.22, 0.17), metallic=0.36, roughness=0.68)
+
+# 1. Grounded structural steel pedestal skirt & catwalk deck platform
+_skid_beams = [
+    box(0.24, 3.20, 0.36, at=(sx * 0.92, -0.10, 0.18)) | m_iron()
+    for sx in [-1, 1]
+]
+_cross_skids = [
+    box(2.12, 0.24, 0.36, at=(0.0, sy, 0.18)) | m_iron()
+    for sy in [-1.52, 0.0, 1.32]
+]
+_deck = box(3.04, 3.44, 0.16, at=(0.0, 0.02, 0.44)) | bevel("all", 0.02, segs=1) | m_armor()
+_toe_f = box(3.04, 0.06, 0.14, at=(0.0, 1.71, 0.58)) | m_hazard()
+_toe_l = box(0.06, 3.44, 0.14, at=(-1.49, 0.02, 0.58)) | m_hazard()
+_toe_r = box(0.06, 3.44, 0.14, at=( 1.49, 0.02, 0.58)) | m_hazard()
+
+# Walk-around exterior steel safety handrails (front + both sides)
+_post_locs = [
+    (-1.46,  1.66), (-0.72, 1.66), (0.0, 1.66), (0.72, 1.66), (1.46, 1.66),
+    (-1.46,  0.65), (-1.46, -0.45), (-1.46, -1.62),
+    ( 1.46,  0.65), ( 1.46, -0.45), ( 1.46, -1.62)
+]
+_posts = [
+    cyl(0.030, 1.04, segs=8, z0=0.50, at=(px, py, 0.0)) | m_iron()
+    for (px, py) in _post_locs
+]
+_rail_f_hi = tube([(-1.46, 1.66, 1.50), (1.46, 1.66, 1.50)], r=0.028, segs=8) | m_iron()
+_rail_f_lo = tube([(-1.46, 1.66, 1.02), (1.46, 1.66, 1.02)], r=0.024, segs=8) | m_iron()
+_rail_l_hi = tube([(-1.46, -1.62, 1.50), (-1.46, 1.66, 1.50)], r=0.028, segs=8) | m_iron()
+_rail_l_lo = tube([(-1.46, -1.62, 1.02), (-1.46, 1.66, 1.02)], r=0.024, segs=8) | m_iron()
+_rail_r_hi = tube([( 1.46, -1.62, 1.50), ( 1.46, 1.66, 1.50)], r=0.028, segs=8) | m_iron()
+_rail_r_lo = tube([( 1.46, -1.62, 1.02), ( 1.46, 1.66, 1.02)], r=0.024, segs=8) | m_iron()
+
+base_platform = (
+    add(_skid_beams) | add(_cross_skids) | add(_deck)
+    | add(_toe_f) | add(_toe_l) | add(_toe_r)
+    | add(_posts)
+    | add(_rail_f_hi) | add(_rail_f_lo)
+    | add(_rail_l_hi) | add(_rail_l_lo)
+    | add(_rail_r_hi) | add(_rail_r_lo)
+    | align_z0()
+)
+
+# 2. Main operator cabin lower steel hull & corner mullions
+_lower_hull = box(2.08, 2.28, 0.92, at=(0.0, 0.14, 0.98)) | bevel("all", 0.025, segs=1) | m_steel()
+_bumper_band = (
+    box(2.14, 0.10, 0.12, at=(0.0, 1.27, 1.42))
+    | add(box(0.10, 2.34, 0.12, at=(-1.05, 0.14, 1.42)))
+    | add(box(0.10, 2.34, 0.12, at=( 1.05, 0.14, 1.42)))
+    | add(box(0.92, 0.10, 0.12, at=(-0.60, -0.99, 1.42)))
+    | add(box(0.28, 0.10, 0.12, at=( 0.92, -0.99, 1.42)))
+    | m_hazard()
+)
+
+# Four structural corner pillars supporting the roof
+_pillars = [
+    box(0.16, 0.16, 1.32, at=(sx * 0.96, sy, 2.06)) | m_iron()
+    for sx in [-1, 1] for sy in [-0.92, 1.20]
+]
+# Center vertical windshield mullion & rear side mullions
+_mullion_f = box(0.09, 0.12, 1.24, at=(0.0, 1.22, 2.06)) | m_iron()
+_mullion_l = box(0.12, 0.09, 1.24, at=(-0.98, 0.14, 2.06)) | m_iron()
+_mullion_r = box(0.12, 0.09, 1.24, at=( 0.98, 0.14, 2.06)) | m_iron()
+
+# Recessed dark naval panoramic glazing panels (front & sides)
+_glass_fl = box(0.84, 0.06, 1.06, at=(-0.48, 1.20, 2.04)) | m_glass()
+_glass_fr = box(0.84, 0.06, 1.06, at=( 0.48, 1.20, 2.04)) | m_glass()
+_glass_l1 = box(0.06, 0.94, 1.06, at=(-0.96, 0.68, 2.04)) | m_glass()
+_glass_l2 = box(0.06, 0.94, 1.06, at=(-0.96, -0.38, 2.04)) | m_glass()
+_glass_r1 = box(0.06, 0.94, 1.06, at=( 0.96, 0.68, 2.04)) | m_glass()
+_glass_r2 = box(0.06, 0.94, 1.06, at=( 0.96, -0.38, 2.04)) | m_glass()
+
+# Rear bulkhead wall (split around door opening at x=-0.10..0.72)
+_rear_wall_l = box(0.92, 0.14, 2.18, at=(-0.58, -0.94, 1.60)) | m_steel()
+_rear_wall_r = box(0.28, 0.14, 2.18, at=( 0.90, -0.94, 1.60)) | m_steel()
+_rear_header = box(0.92, 0.14, 0.34, at=( 0.30, -0.94, 2.52)) | m_steel()
+
+# Interior control console hint & operator levers
+_console = box(1.38, 0.42, 0.62, at=(0.0, 0.86, 1.54)) | m_iron()
+_levers = [
+    cyl(0.022, 0.32, segs=8, z0=1.82, at=(-0.38 + i * 0.25, 0.82, 0.0)) | m_brass()
+    for i in range(4)
+]
+
+# Overhanging steel cabin roof, front sun visor, ventilator cowl & floodlight
+_roof = box(2.42, 2.74, 0.16, at=(0.0, 0.20, 2.76)) | bevel("all", 0.03, segs=1) | m_armor()
+_visor = box(2.26, 0.42, 0.08) | rot(-18, 0, 0) | move(0.0, 1.48, 2.66) | m_iron()
+_vent_base = cyl(0.22, 0.18, segs=14, z0=2.84, at=(-0.45, -0.25, 0.0)) | m_steel()
+_vent_cap  = cone(0.32, 0.08, 0.16, segs=14, z0=3.00, at=(-0.45, -0.25, 0.0)) | m_iron()
+_beacon = cyl(0.11, 0.18, segs=12, z0=2.84, at=(0.68, 0.92, 0.0)) | m_hazard()
+_flood = box(0.28, 0.22, 0.20, at=(0.0, 1.38, 2.90)) | bevel("all", 0.02, segs=1) | m_rust()
+
+cabin_shell = (
+    _lower_hull | add(_bumper_band)
+    | add(_pillars) | add(_mullion_f) | add(_mullion_l) | add(_mullion_r)
+    | add(_glass_fl) | add(_glass_fr)
+    | add(_glass_l1) | add(_glass_l2)
+    | add(_glass_r1) | add(_glass_r2)
+    | add(_rear_wall_l) | add(_rear_wall_r) | add(_rear_header)
+    | add(_console) | add(_levers)
+    | add(_roof) | add(_visor)
+    | add(_vent_base) | add(_vent_cap) | add(_beacon) | add(_flood)
+)
+
+# 3. Animated node: door_hinge (rear entry door fitting x=-0.12..0.76, y=-0.95)
+_door_panel = box(0.84, 0.09, 1.82, at=(0.32, -0.95, 1.44)) | bevel("all", 0.015, segs=1) | m_armor()
+_door_win_f = box(0.48, 0.06, 0.56, at=(0.32, -1.00, 1.94)) | m_iron()
+_door_win_g = box(0.38, 0.04, 0.46, at=(0.32, -1.02, 1.94)) | m_glass()
+_door_hinges = [
+    cyl(0.028, 0.14, segs=10, z0=hz, at=(0.74, -1.00, 0.0)) | m_iron()
+    for hz in [0.78, 1.40, 2.02]
+]
+_door_handle = box(0.045, 0.08, 0.22, at=(-0.02, -1.02, 1.38)) | m_brass()
+
+door_hinge = (
+    _door_panel | add(_door_win_f) | add(_door_win_g)
+    | add(_door_hinges) | add(_door_handle)
+)

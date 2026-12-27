@@ -647,3 +647,53 @@
 | Fase 14 | `assets/props/sea_obstacles/salvage_anchor_marker.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Jangkar Admiralty penanda penyelamatan bertali, grounding `z=0.0` |
 | Fase 14 | `assets/props/sea_obstacles/coastal_depth_staff_pair.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Sepasang tiang pengukur kedalaman air pantai, grounding `z=0.0` |
 | Fase 14 | `assets/props/sea_obstacles/beach_supply_net_bundle.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Bundel kargo peti & drum terikat jaring tali, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_keel_block_lg.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Blok lunas galangan besar kayu ek & baji baja, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_keel_block_sm.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Blok lunas galangan kecil berpelat besi, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_bilge_crib_a.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Tumpuan lambung kayu bertingkat tipe A, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_bilge_crib_b.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Tumpuan lambung kayu lebar 2-bay tipe B, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_side_shore_timber.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Balok penyangga samping kayu miring & pelat baja, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/hull_scaffolding_tower_a.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Menara perancah lambung 3 tingkat bertangga, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/hull_scaffolding_tower_b.sculta` | `WT=ok NM=0 B=0` | 7 | - (statis) | Menara perancah lebar 2-bay berplatform, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/hull_scaffolding_plank_6m.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Modul papan titian perancah 6m berpagar, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/shipyard_staging_frame.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rangka staging baja berat 3 tingkat, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_step_wall_module.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Modul dinding bertangga (altar steps) drydock beton, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/portal_crane_rail_base.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Rangka kaki portal derek rel berat beroda, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/portal_crane_jib_heavy.sculta` | `WT=ok NM=0 B=0` | 3 | `crane_boom`, `crane_hook` | Lengan derek portal kisi baja berat, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/hammerhead_crane_top.sculta` | `WT=ok NM=0 B=0` | 2 | `yaw_pivot` | Bagian atas derek hammerhead berpenyeimbang beton, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/gantry_bridge_truss_12m.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Gelagar jembatan gantry rangka baja truss 12m, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/overhead_crane_trolley.sculta` | `WT=ok NM=0 B=0` | 3 | `winch_drum`, `crane_hook` | Troli derek atas dengan drum winch & kait, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/jib_wall_crane_yard.sculta` | `WT=ok NM=0 B=0` | 3 | `crane_boom`, `crane_hook` | Derek jib dinding bengkel galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/crane_rail_track_10m.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Modul rel baja berat derek portal 10m, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/crane_buffer_stop_heavy.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Bumper penahan ujung rel derek berat, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/crane_power_box_yard.sculta` | `WT=ok NM=0 B=0` | 2 | `door_hinge` | Kotak panel listrik tegangan tinggi derek, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/crane_cabin_operator.sculta` | `WT=ok NM=0 B=0` | 3 | `door_hinge` | Kabin operator derek kaca berpagar, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/steel_plate_rack_vertical.sculta` | `WT=ok NM=0 B=0` | 8 | - (statis) | Rak baja vertikal penyimpan 5 pelat lambung, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/steel_plate_stack_flat.sculta` | `WT=ok NM=0 B=0` | 9 | - (statis) | Tumpukan datar 8 pelat baja di atas dunnage, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/rivet_forge_hearth_cart.sculta` | `WT=ok NM=0 B=0` | 12 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Gerobak tungku pemanas paku keling beroda, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/plate_bending_press.sculta` | `WT=ok NM=0 B=0` | 10 | - (statis) | Mesin pres hidrolik penekuk pelat baja galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/shipyard_welding_cart.sculta` | `WT=ok NM=0 B=0` | 14 | `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Gerobak mesin las galangan bertabung oksigen/asetilen, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/gas_cylinder_rack_6.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Rak baja isi 6 tabung gas oksigen & asetilen, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/timber_framing_bents.sculta` | `WT=ok NM=0 B=0` | 6 | - (statis) | Rangka trestle kayu berat 2-bay konstruksi kapal, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/sawhorse_steel_heavy.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Kuda-kuda penyangga baja I-beam berat galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/propeller_stand_cradle.sculta` | `WT=ok NM=0 B=0` | 4 | `propeller` | Baling-baling kuningan 4-daun raksasa di cradle A-frame, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/rudder_cradle_yard.sculta` | `WT=ok NM=0 B=0` | 4 | `rudder` | Daun kemudi kapal merah oksida di atas cradle baja, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/caisson_pump_house_sm.sculta` | `WT=ok NM=0 B=0` | 7 | `door_hinge` | Rumah pompa pintu caisson drydock kecil, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/drydock_flood_sluice_gate.sculta` | `WT=ok NM=0 B=0` | 6 | `gate_hinge` | Pintu air pengisi drydock roda ulir, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/dock_capstan_heavy_yard.sculta` | `WT=ok NM=0 B=0` | 5 | `yaw_pivot` | Kapstan listrik penarik kapal berat galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/dock_bollard_giant_cast.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Bollard besi cor ganda raksasa dermaga drydock, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/dock_drain_trench_10m.sculta` | `WT=ok NM=0 B=0` | 5 | - (statis) | Modul saluran drainase lantai drydock 10m berjeruji, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/shipyard_hose_manifold.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Manifold pipa & 5 katup selang udara/air galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/electric_junction_pillar.sculta` | `WT=ok NM=0 B=0` | 3 | `door_hinge` | Pilar kotak sambungan listrik shore-power galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/floodlight_tower_yard.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Menara lampu sorot galangan malam rangka kisi (~12.8m), grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/dock_safety_rail_8m.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Pagar pengaman tepi drydock modular 8m + lifebuoy, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/dock_gangway_truss_10m.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Jembatan tangga akses kapal Warren-truss 10m, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/boiler_drum_cradle.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Drum ketel uap kapal raksasa di atas cradle kayu/baja, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/turbine_casing_stand.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Rumah turbin uap HP/IP/LP di atas dudukan baja, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/shaft_propeller_12m_rack.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Poros baling-baling kapal 12m pada 4 trestle kayu, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/armor_plate_crate_heavy.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Peti rangka kayu berat berisi 3 pelat baja zirah, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/ship_chain_bin_yard.sculta` | `WT=ok NM=0 B=0` | 1 | - (statis) | Bak baja besar penyimpan tumpukan rantai jangkar, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/dock_tool_shack_timber.sculta` | `WT=ok NM=0 B=0` | 4 | `door_hinge` | Gubuk alat kayu galangan beratap seng, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/yard_notice_gantry_sign.sculta` | `WT=ok NM=0 B=0` | 3 | - (statis) | Papan pengumuman keselamatan rangka besi galangan, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/paint_drum_rack_oxide.sculta` | `WT=ok NM=0 B=0` | 4 | - (statis) | Rak baja isi drum cat lambung merah oksida 2 tingkat, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/tar_kettle_caulking.sculta` | `WT=ok NM=0 B=0` | 5 | `wheel_rl`, `wheel_rr`, `hatch_lid` | Tungku peleleh ter/aspal dempul kapal beroda, grounding `z=0.0` |
+| Fase 15 | `assets/shipyard_heavy/keel_alignment_transit.sculta` | `WT=ok NM=0 B=0` | 3 | `yaw_pivot` | Alat optik teodolit penjajar lunas di atas tripod, grounding `z=0.0` |

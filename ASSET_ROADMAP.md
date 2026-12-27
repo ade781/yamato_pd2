@@ -190,7 +190,7 @@
 ---
 
 ## Fase 15 — Shipyard & Drydock Heavy Infrastructure *(50 Aset)*
-- **Status:** `TODO`
+- **Status:** `DONE`
 - **Folder:** `assets/shipyard_heavy/`
 - **Node Animasi Wajib:** `crane_boom`, `crane_hook`, `yaw_pivot`, `winch_drum`, `door_hinge`, `gate_hinge`, `wheel_fl/fr/rl/rr`.
 - **Aset (10 grup × 5):**
@@ -340,4 +340,5 @@
 | `2026-12-27T07:22Z` | Fase 11 | `50/50 OK` | 50 figur karakter kru/pelaut/pilot `assets/characters/ijn_crew/` berartikulasi 6-node (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview; catatan minor bahu `sentry_guard_crouch` agak kotak) | `66b1310` |
 | `2026-12-27T11:15Z` | Fase 12 | `50/50 OK` | 50 aset puing, kawah & rongsokan `assets/props/damage_debris/` (7 file syntax/assert `ground->align_z0` & `bevel` diperbaiki koordinator; `WT=ok NM=0 B=0`, spot-check 8 preview) | `dcd1caa` |
 | `2026-12-27T11:37Z` | Fase 13 | `49/50 OK, 1 SKIP` | 49 vegetasi, tebing & medan `assets/island_nature/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview; `tall_grass_tuft_group.sculta` SKIPPED karena coplanar boolean setelah 2× retry) | `7395a35` |
-| `2026-12-27T11:56Z` | Fase 14 | `50/50 OK` | 50 rintangan laut, ranjau, ponton & properti pantai `assets/props/sea_obstacles/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-14` |
+| `2026-12-27T11:56Z` | Fase 14 | `50/50 OK` | 50 rintangan laut, ranjau, ponton & properti pantai `assets/props/sea_obstacles/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `7fb2b41` |
+| `2026-12-27T12:15Z` | Fase 15 | `50/50 OK` | 50 infrastruktur berat galangan & drydock `assets/shipyard_heavy/` (`WT=ok NM=0 B=0`, 2-pass visual + spot-check 4 preview) | `phase-15` |

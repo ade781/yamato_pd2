@@ -1,0 +1,150 @@
+# ==============================================================================
+# Heavy Hydraulic Shipyard Plate Bending Press (plate_bending_press)
+# ~3.60m wide x 2.05m deep x 3.28m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_body(g)      = g | mat("kure_naval_grey",    color=(0.33, 0.36, 0.39), metallic=0.58, roughness=0.50)
+def m_frame_dk(g)  = g | mat("armor_belt_grey",    color=(0.23, 0.26, 0.29), metallic=0.68, roughness=0.46)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.48)
+def m_chrome(g)    = g | mat("hydraulic_chrome",   color=(0.78, 0.80, 0.83), metallic=0.95, roughness=0.14)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.76, 0.56, 0.22), metallic=0.86, roughness=0.30)
+def m_plate(g)     = g | mat("hull_oxide_red",     color=(0.48, 0.18, 0.14), metallic=0.22, roughness=0.65)
+def m_yellow(g)    = g | mat("safety_yellow",      color=(0.82, 0.64, 0.12), metallic=0.14, roughness=0.52)
+def m_dial(g)      = g | mat("gauge_dial",         color=(0.90, 0.88, 0.82), metallic=0.05, roughness=0.42)
+def m_red(g)       = g | mat("control_red",        color=(0.72, 0.15, 0.12), metallic=0.16, roughness=0.48)
+
+# --- 1. Massive Base Bedplate & Anchor Bolts (grounded cleanly at z=0.0) ---
+_bed_plinth = box(3.56, 1.98, 0.18) | bevel("all", 0.015, segs=1) | move(0.0, 0.0, 0.09)
+_bed_lower  = box(3.18, 1.56, 0.56) | bevel("all", 0.012, segs=1) | move(0.0, 0.0, 0.46)
+# Base anchor bolts around perimeter
+_bolts = [
+    cyl(0.032, 0.06, segs=6) | move(bx, sy * 0.88, 0.195)
+    for bx in [-1.52, -0.76, 0.0, 0.76, 1.52]
+    for sy in [-1, 1]
+]
+
+# --- 2. Twin Heavy Side Columns & Structural Gussets ---
+_col_xs = [-1.22, 1.22]
+_columns = [
+    box(0.58, 1.38, 2.28) | bevel("all", 0.014, segs=1) | move(cx, 0.0, 1.88)
+    for cx in _col_xs
+]
+# Recessed vertical stiffening ribs on outer faces
+_col_ribs = [
+    box(0.10, 0.12, 2.18) | move(sx * 1.53, ry, 1.86)
+    for sx in [-1, 1]
+    for ry in [-0.46, 0.0, 0.46]
+]
+# Heavy triangular-ish gussets tying columns to bedplate
+_gussets = [
+    box(0.26, 1.58, 0.46) | move(cx, 0.0, 0.86)
+    for cx in _col_xs
+]
+
+# --- 3. Overhead Crown Beam Supporting Hydraulic Cylinders ---
+_crown = box(3.16, 1.46, 0.52) | bevel("all", 0.014, segs=1) | move(0.0, 0.0, 2.86)
+_crown_cap = box(2.88, 1.18, 0.12) | move(0.0, 0.0, 3.16)
+
+press_body = (
+    _bed_plinth | add(_bed_lower) | add(_columns) | add(_col_ribs) | add(_gussets)
+    | add(_crown) | add(_crown_cap)
+    | m_body()
+)
+
+# --- 4. Lower Anvil Bolster, V-Die Block & Upper Moving Ram/Punch ---
+_bolster = box(1.94, 1.06, 0.24) | bevel("all", 0.008, segs=1) | move(0.0, 0.0, 0.86)
+# V-die rails on top of bolster leaving a center bending trough
+_die_f = box(1.88, 0.28, 0.16) | move(0.0,  0.22, 1.06)
+_die_b = box(1.88, 0.28, 0.16) | move(0.0, -0.22, 1.06)
+
+# Upper moving ram beam
+_ram_beam = box(1.86, 0.62, 0.34) | bevel("all", 0.010, segs=1) | move(0.0, 0.0, 1.66)
+# Sharp wedge punch blade descending from ram toward the work plate
+_punch_blade = box(1.82, 0.18, 0.26) | move(0.0, 0.0, 1.38)
+
+# Side cylindrical guide columns (left & right inside throat)
+_guides = [
+    cyl(0.068, 1.92, segs=18) | move(gx, 0.42, 1.82)
+    for gx in [-0.92, 0.92]
+]
+
+# Dual Hydraulic Cylinder Barrels mounted prominently atop crown beam
+_cyl_xs = [-0.56, 0.56]
+_hyd_barrels = [
+    cyl(0.24, 1.04, segs=24) | move(cx, 0.0, 2.94)
+    for cx in _cyl_xs
+]
+_hyd_flanges = [
+    cyl(0.30, 0.09, segs=24) | move(cx, 0.0, 2.58)
+    for cx in _cyl_xs
+]
+_hyd_caps = [
+    cyl(0.28, 0.10, segs=24) | move(cx, 0.0, 3.48)
+    for cx in _cyl_xs
+]
+
+# Hydraulic oil reservoir tank mounted on right (-X) or left (+X) side column
+_oil_tank = box(0.46, 0.72, 0.88) | bevel("all", 0.012, segs=1) | move(-1.74, -0.18, 1.48)
+_tank_bracket = box(0.32, 0.60, 0.08) | move(-1.58, -0.18, 1.02)
+
+# Workpiece steel plate being pressed into a slight V-bend
+_work_l = box(1.68, 0.58, 0.052) | rot(-14, 0, 0) | move(0.0, -0.26, 1.24)
+_work_r = box(1.68, 0.58, 0.052) | rot( 14, 0, 0) | move(0.0,  0.26, 1.24)
+
+frame_dark = (
+    _bolster | add(_die_f) | add(_die_b) | add(_ram_beam)
+    | add(_hyd_barrels) | add(_hyd_flanges) | add(_hyd_caps)
+    | add(_oil_tank) | add(_tank_bracket)
+    | m_frame_dk()
+)
+
+iron_hardware = add(_bolts) | add(_punch_blade) | m_iron()
+chrome_rods   = (
+    add(_guides)
+    | add([cyl(0.115, 0.62, segs=20) | move(cx, 0.0, 2.08) for cx in _cyl_xs])
+    | m_chrome()
+)
+work_plate = _work_l | add(_work_r) | m_plate()
+
+# --- 5. Hydraulic Piping, Operator Control Station & Safety Trim ---
+_pipe_l = tube([
+    (-1.62, -0.18, 1.92),
+    (-1.62, -0.18, 2.95),
+    (-0.56, -0.18, 2.95),
+    (-0.56, -0.18, 2.66),
+], r=0.032, segs=12)
+_pipe_r = tube([
+    (-1.52, 0.10, 1.92),
+    (-1.52, 0.10, 3.06),
+    ( 0.56, 0.10, 3.06),
+    ( 0.56, 0.10, 2.66),
+], r=0.030, segs=12)
+
+# Control console pedestal on right front (+X, +Y)
+_ctrl_box = box(0.38, 0.34, 0.58) | bevel("all", 0.008, segs=1) | move(1.66, 0.42, 1.38)
+_ctrl_arm = box(0.24, 0.18, 0.10) | move(1.48, 0.42, 1.38)
+
+_gauge_bezel_1 = cyl(0.058, 0.028, segs=20) | rot(90, 0, 0) | move(1.58, 0.595, 1.54)
+_gauge_bezel_2 = cyl(0.058, 0.028, segs=20) | rot(90, 0, 0) | move(1.74, 0.595, 1.54)
+_dial_1 = cyl(0.046, 0.012, segs=20) | rot(90, 0, 0) | move(1.58, 0.608, 1.54)
+_dial_2 = cyl(0.046, 0.012, segs=20) | rot(90, 0, 0) | move(1.74, 0.608, 1.54)
+
+# Control valve levers & emergency stop button
+_lever_1 = cyl(0.012, 0.24, segs=10) | rot(25, 0, 0) | move(1.58, 0.62, 1.34)
+_lever_2 = cyl(0.012, 0.24, segs=10) | rot(-18, 0, 0) | move(1.72, 0.62, 1.34)
+_e_stop  = cyl(0.028, 0.036, segs=14) | rot(90, 0, 0) | move(1.66, 0.605, 1.20)
+
+# Hazard yellow trim stripes on both front (+Y) and rear (-Y) ram & bolster edges
+_ram_stripe = [box(1.88, 0.020, 0.075) | move(0.0, sy * 0.318, 1.56) for sy in [-1, 1]]
+_bed_stripe = [box(1.96, 0.020, 0.065) | move(0.0, sy * 0.538, 0.80) for sy in [-1, 1]]
+
+brass_fittings = _pipe_l | add(_pipe_r) | add(_gauge_bezel_1) | add(_gauge_bezel_2) | m_brass()
+ctrl_cabinet   = _ctrl_box | add(_ctrl_arm) | add(_lever_1) | add(_lever_2) | m_frame_dk()
+gauge_dials    = _dial_1 | add(_dial_2) | m_dial()
+safety_yellow  = add(_ram_stripe) | add(_bed_stripe) | m_yellow()
+stop_button    = _e_stop | m_red()
+
+assert grounded(press_body, z=0.0), "plate bending press base must rest on z=0.0"

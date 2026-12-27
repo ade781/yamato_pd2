@@ -1,0 +1,118 @@
+# ==============================================================================
+# Shipyard Timber Framing Bents (timber_framing_bents)
+# ~3.80m W x 2.40m D x 3.22m H | Z-up, +Y forward, z=0.0
+# Heavy bolted timber trestle bents for ship hull framing construction
+# Animation nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g)    = g | mat("teak_deck_wood",     color=(0.48, 0.34, 0.21), metallic=0.02, roughness=0.86)
+def m_timber_dk(g) = g | mat("wood_timber",        color=(0.35, 0.24, 0.15), metallic=0.02, roughness=0.90)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.46)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.48)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.60)
+
+# 1. Heavy timber mud sills & transverse sleeper ties (grounded z=0.0)
+_sill_fl = box(3.60, 0.30, 0.20, at=(0.0,  0.90, 0.10)) | bevel("all", 0.015, segs=1) | m_timber_dk()
+_sill_fr = box(3.60, 0.30, 0.20, at=(0.0, -0.90, 0.10)) | bevel("all", 0.015, segs=1) | m_timber_dk()
+_tie_l   = box(0.26, 2.36, 0.16, at=(-1.42, 0.0, 0.08)) | bevel("all", 0.012, segs=1) | m_timber_dk()
+_tie_c   = box(0.26, 2.36, 0.16, at=( 0.00, 0.0, 0.08)) | bevel("all", 0.012, segs=1) | m_timber_dk()
+_tie_r   = box(0.26, 2.36, 0.16, at=( 1.42, 0.0, 0.08)) | bevel("all", 0.012, segs=1) | m_timber_dk()
+_shoe_pads = [
+    box(0.32, 0.34, 0.04, at=(x, y, 0.21)) | m_iron()
+    for x in [-1.42, -0.48, 0.48, 1.42]
+    for y in [-0.90, 0.90]
+]
+timber_mud_sills = (
+    _sill_fl | add(_sill_fr) | add(_tie_l) | add(_tie_c) | add(_tie_r)
+    | add(_shoe_pads)
+    | align_z0()
+)
+
+# 2. Front and rear vertical & battered A-frame timber columns
+def make_bent_cols(cy) = (
+    box(0.22, 0.22, 2.52, at=(-0.48, cy, 1.46)) | bevel("all", 0.012, segs=1) | m_timber()
+    | add(box(0.22, 0.22, 2.52, at=( 0.48, cy, 1.46)) | bevel("all", 0.012, segs=1) | m_timber())
+    | add(box(0.22, 0.22, 2.66) | rot(0, -14, 0) | move(-1.14, cy, 1.46) | m_timber())
+    | add(box(0.22, 0.22, 2.66) | rot(0,  14, 0) | move( 1.14, cy, 1.46) | m_timber())
+)
+
+bent_columns_front = make_bent_cols( 0.90)
+bent_columns_rear  = make_bent_cols(-0.90)
+
+# 3. Horizontal girt beams, diagonal X-bracing & longitudinal sway braces
+def make_face_brace(cy, y_off) = (
+    box(2.68, 0.14, 0.18, at=(0.0, cy + y_off, 1.38)) | bevel("all", 0.01, segs=1) | m_timber_dk()
+    | add(box(2.38, 0.09, 0.14) | rot(0,  34, 0) | move(0.0, cy + y_off * 1.15, 0.84) | m_timber_dk())
+    | add(box(2.38, 0.09, 0.14) | rot(0, -34, 0) | move(0.0, cy + y_off * 1.15, 0.84) | m_timber_dk())
+    | add(box(2.04, 0.09, 0.14) | rot(0,  38, 0) | move(0.0, cy + y_off * 1.15, 2.02) | m_timber_dk())
+    | add(box(2.04, 0.09, 0.14) | rot(0, -38, 0) | move(0.0, cy + y_off * 1.15, 2.02) | m_timber_dk())
+)
+
+_long_girters = [
+    box(0.14, 2.10, 0.18, at=(x, 0.0, 1.38)) | bevel("all", 0.01, segs=1) | m_timber_dk()
+    for x in [-0.48, 0.48]
+]
+_long_top = [
+    box(0.16, 2.24, 0.20, at=(x, 0.0, 2.52)) | bevel("all", 0.01, segs=1) | m_timber()
+    for x in [-0.90, 0.90]
+]
+_side_diag = [
+    box(0.09, 2.10, 0.14) | rot( 32, 0, 0) | move(x, 0.0, 0.82) | m_timber_dk()
+    for x in [-0.56, 0.56]
+]
+_side_diag2 = [
+    box(0.09, 2.10, 0.14) | rot(-32, 0, 0) | move(x, 0.0, 2.00) | m_timber_dk()
+    for x in [-0.56, 0.56]
+]
+timber_cross_bracing = (
+    make_face_brace(0.90, 0.14) | add(make_face_brace(-0.90, -0.14))
+    | add(_long_girters) | add(_long_top) | add(_side_diag) | add(_side_diag2)
+)
+
+# 4. Top double cap beams & hull cribbing saddle wedges
+_cap_f = box(3.64, 0.30, 0.26, at=(0.0,  0.90, 2.76)) | bevel("all", 0.015, segs=1) | m_timber()
+_cap_r = box(3.64, 0.30, 0.26, at=(0.0, -0.90, 2.76)) | bevel("all", 0.015, segs=1) | m_timber()
+# Timber saddle blocks / cribbing on top of cap beams
+_crib_l = box(0.72, 2.26, 0.22, at=(-1.12, 0.0, 3.00)) | bevel("all", 0.014, segs=1) | m_timber_dk()
+_crib_r = box(0.72, 2.26, 0.22, at=( 1.12, 0.0, 3.00)) | bevel("all", 0.014, segs=1) | m_timber_dk()
+_crib_c = box(0.68, 2.26, 0.18, at=( 0.00, 0.0, 2.98)) | bevel("all", 0.012, segs=1) | m_timber_dk()
+# Tapered shimming wedges sitting atop outer cribs
+_wedge_l = box(0.46, 2.12, 0.16) | rot(0,  10, 0) | move(-1.12, 0.0, 3.12) | m_timber()
+_wedge_r = box(0.46, 2.12, 0.16) | rot(0, -10, 0) | move( 1.12, 0.0, 3.12) | m_timber()
+# Painted end markers on cap beams
+_end_caps = [
+    box(0.06, 0.32, 0.28, at=(sx * 1.81, sy * 0.90, 2.76)) | m_hazard()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+cap_beam_and_cribbing = (
+    _cap_f | add(_cap_r) | add(_crib_l) | add(_crib_r) | add(_crib_c)
+    | add(_wedge_l) | add(_wedge_r) | add(_end_caps)
+)
+
+# 5. Forged iron bolted gusset plates & steel tie bolts
+_gussets = [
+    box(0.32, 0.04, 0.30, at=(x, sy * 1.04, z)) | bevel("all", 0.008, segs=1) | m_iron()
+    for x in [-0.48, 0.48]
+    for sy in [-1, 1]
+    for z in [1.38, 2.72]
+]
+_out_gussets = [
+    box(0.34, 0.04, 0.28, at=(sx * 0.86, sy * 1.04, 2.72)) | bevel("all", 0.008, segs=1) | m_iron()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+_bolts = [
+    cyl(0.024, 0.36, segs=6, z0=-0.18) | rot(90, 0, 0) | move(x + dx, sy * 0.90, z + dz) | m_steel()
+    for x in [-0.48, 0.48]
+    for sy in [-1, 1]
+    for z in [1.38, 2.72]
+    for dx in [-0.08, 0.08]
+    for dz in [-0.07, 0.07]
+]
+iron_gussets_and_bolts = _gussets | add(_out_gussets) | add(_bolts)
+
+assert grounded(timber_mud_sills, z=0.0), "timber_framing_bents must rest at z=0.0"

@@ -1,0 +1,80 @@
+# ==============================================================================
+# Angled Timber Side Shore with Steel Plates (drydock_side_shore_timber)
+# ~0.96m W x 4.40m D x 3.65m H | Z-up, +Y forward toward hull, grounded z=0.0
+# Heavy braced oak raking shore beam with bolted steel gusset shoes & pad head
+# Animation nodes: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_oak(g)      = g | mat("wood_timber",        color=(0.31, 0.22, 0.14), metallic=0.0,  roughness=0.88)
+def m_cap_wood(g) = g | mat("teak_deck_wood",     color=(0.45, 0.34, 0.21), metallic=0.0,  roughness=0.84)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.50)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.72, 0.56, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Grounded heavy steel anchor sill & rear thrust shoe (z=0.0..0.10)
+_base_shoe = box(0.96, 3.60, 0.10, at=(0.0, -0.10, 0.05)) | bevel("all", 0.015, segs=1)
+_heel_stop = box(0.92, 0.24, 0.44, at=(0.0, -1.78, 0.28)) | bevel("all", 0.018, segs=1)
+_cheek_rl = box(0.06, 0.92, 0.62, at=(-0.26, -1.32, 0.36))
+_cheek_rr = box(0.06, 0.92, 0.62, at=( 0.26, -1.32, 0.36))
+_cheek_fl = box(0.06, 0.56, 0.42, at=(-0.22,  1.22, 0.26))
+_cheek_fr = box(0.06, 0.56, 0.42, at=( 0.22,  1.22, 0.26))
+steel_base = (
+    _base_shoe | add(_heel_stop)
+    | add(_cheek_rl) | add(_cheek_rr)
+    | add(_cheek_fl) | add(_cheek_fr)
+    | align_z0()
+    | m_steel()
+)
+
+# 2. Horizontal oak ground runner beam seated on steel sill (z=0.10..0.38)
+_runner = box(0.38, 3.16, 0.28, at=(0.0, -0.14, 0.24)) | bevel("all", 0.018, segs=1)
+# Main angled oak raking shore beam: from (0, -1.45, 0.30) to (0, +1.55, 3.35)
+# Vector dy=3.00, dz=3.05 -> length ~4.28m, rot X around -44.5 deg (tilting +Z toward +Y)
+_main_shore = box(0.40, 0.40, 4.46) | bevel("all", 0.022, segs=1) | rot(-44.5, 0, 0) | move(0.0, 0.05, 1.82)
+# Forward vertical prop post supporting mid-span of angled shore (y=+0.95, z=0.34..2.52)
+_prop_post = box(0.30, 0.30, 2.38, at=(0.0, 0.95, 1.50)) | bevel("all", 0.018, segs=1)
+# Lower diagonal knee brace from runner (0, -0.15, 0.34) to prop mid (0, +0.95, 1.65)
+_knee_brace = box(0.24, 0.24, 1.72) | bevel("all", 0.015, segs=1) | rot(-40.0, 0, 0) | move(0.0, 0.40, 1.00)
+oak_frame = _runner | add(_main_shore) | add(_prop_post) | add(_knee_brace) | m_oak()
+
+# 3. Upper hull-contact timber cushion head pad (+Y face angled toward hull)
+_head_back = box(0.86, 0.16, 0.96, at=(0.0, 1.66, 3.22)) | bevel("all", 0.016, segs=1)
+_head_pad  = box(0.82, 0.18, 0.90, at=(0.0, 1.82, 3.22)) | bevel("all", 0.02, segs=1)
+head_cushion = _head_back | add(_head_pad) | m_cap_wood()
+
+# 4. Bolted steel gusset collars, head backing plate & iron tie straps
+_head_steel = box(0.88, 0.08, 0.98, at=(0.0, 1.56, 3.22))
+_head_collar = box(0.48, 0.48, 0.22) | rot(-44.5, 0, 0) | move(0.0, 1.32, 3.06)
+_mid_collar_l = box(0.06, 0.64, 0.56, at=(-0.23, 0.95, 2.66))
+_mid_collar_r = box(0.06, 0.64, 0.56, at=( 0.23, 0.95, 2.66))
+_low_strap_l = box(0.055, 0.48, 0.34, at=(-0.22, -0.15, 0.38))
+_low_strap_r = box(0.055, 0.48, 0.34, at=( 0.22, -0.15, 0.38))
+_prop_base_l = box(0.055, 0.42, 0.34, at=(-0.18, 0.95, 0.38))
+_prop_base_r = box(0.055, 0.42, 0.34, at=( 0.18, 0.95, 0.38))
+_ring_l = torus(0.09, 0.022, segs=10, rings=18) | rot(0, 90, 0) | move(-0.34, -1.62, 0.26)
+_ring_r = torus(0.09, 0.022, segs=10, rings=18) | rot(0, 90, 0) | move( 0.34, -1.62, 0.26)
+iron_plates = (
+    _head_steel | add(_head_collar)
+    | add(_mid_collar_l) | add(_mid_collar_r)
+    | add(_low_strap_l) | add(_low_strap_r)
+    | add(_prop_base_l) | add(_prop_base_r)
+    | add(_ring_l) | add(_ring_r)
+    | m_iron()
+)
+
+# 5. Anchor bolts on steel base & clamping hex bolts on side gussets
+_base_bolts = [
+    cyl(0.032, 0.05, segs=6, z0=0.09, at=(sx * 0.38, sy, 0.0))
+    for sx in [-1, 1] for sy in [-1.52, -0.42, 0.68, 1.46]
+]
+_gusset_bolts = [
+    cyl(0.026, 0.04, segs=6) | rot(0, 90, 0) | move(sx * 0.295, -1.32, bz)
+    for sx in [-1, 1] for bz in [0.24, 0.48]
+] + [
+    cyl(0.026, 0.04, segs=6) | rot(0, 90, 0) | move(sx * 0.265, 0.95, bz)
+    for sx in [-1, 1] for bz in [2.52, 2.80]
+]
+brass_bolts = add(_base_bolts) | add(_gusset_bolts) | m_brass()

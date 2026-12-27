@@ -1,0 +1,92 @@
+# ==============================================================================
+# 12m Battleship Propeller Shaft on Timber Rack (shaft_propeller_12m_rack)
+# ~12.4m long (Y) x 2.0m wide (X) x 1.75m tall (Z) | Z-up, +Y forward, z=0.0
+# Static shipyard heavy cargo assembly (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_shaft(g)    = g | mat("kure_naval_grey",    color=(0.38, 0.41, 0.43), metallic=0.86, roughness=0.28)
+def m_flange(g)   = g | mat("forecastle_steel",   color=(0.25, 0.27, 0.29), metallic=0.82, roughness=0.36)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.42)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.76, 0.61, 0.26), metallic=0.88, roughness=0.28)
+def m_primer(g)   = g | mat("hull_oxide_red",     color=(0.45, 0.17, 0.13), metallic=0.18, roughness=0.72)
+def m_canvas(g)   = g | mat("blast_bag_canvas",   color=(0.54, 0.50, 0.41), metallic=0.00, roughness=0.94)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.39, 0.28, 0.17), metallic=0.00, roughness=0.88)
+def m_teak(g)     = g | mat("teak_deck_wood",     color=(0.47, 0.35, 0.21), metallic=0.00, roughness=0.84)
+
+# 1. Four heavy timber trestle racks cradling the 12m shaft at z=1.18
+def _rack(y_pos) = (
+    # Heavy ground sleeper timber (z=0.0)
+    box(2.02, 0.34, 0.20, at=(0.0, y_pos, 0.10)) | bevel("all", 0.015, segs=1) | m_wood()
+    # Twin splayed A-frame legs
+    | add(box(0.24, 0.26, 1.06) | rot(0,  18, 0) | move(-0.62, y_pos, 0.64) | m_wood())
+    | add(box(0.24, 0.26, 1.06) | rot(0, -18, 0) | move( 0.62, y_pos, 0.64) | m_wood())
+    # Horizontal mid tie beam
+    | add(box(1.36, 0.18, 0.16, at=(0.0, y_pos, 0.48)) | m_teak())
+    # Heavy V-notched cradle saddle block
+    | add(box(1.06, 0.30, 0.26, at=(0.0, y_pos, 0.90)) | bevel("all", 0.015, segs=1) | m_teak())
+    | add(box(0.26, 0.30, 0.34) | rot(0, -34, 0) | move(-0.34, y_pos, 1.06) | m_wood())
+    | add(box(0.26, 0.30, 0.34) | rot(0,  34, 0) | move( 0.34, y_pos, 1.06) | m_wood())
+    # Iron corner gusset plates & bolt heads
+    | add(box(0.18, 0.32, 0.16, at=(-0.48, y_pos, 0.90)) | m_iron())
+    | add(box(0.18, 0.32, 0.16, at=( 0.48, y_pos, 0.90)) | m_iron())
+    # Top retaining steel arch clamp strap
+    | add(torus(0.285, 0.026, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, y_pos, 1.18) | m_iron())
+)
+
+_racks = [_rack(-4.50), _rack(-1.50), _rack(1.50), _rack(4.50)]
+
+# Longitudinal ground timber tie skids connecting the 4 racks
+_runner_l = box(0.22, 9.40, 0.14, at=(-0.82, 0.0, 0.07)) | m_wood()
+_runner_r = box(0.22, 9.40, 0.14, at=( 0.82, 0.0, 0.07)) | m_wood()
+
+# 2. Exact 12.0m forged battleship propeller shaft (y = -6.0 to +6.0, z=1.18)
+_shaft_main = cyl(0.255, 10.60, segs=28, z0=-5.00) | rot(-90, 0, 0) | move(0.0, 0.0, 1.18) | m_shaft()
+# Tapered stern propeller cone (-Y)
+_shaft_taper = cone(0.255, 0.165, 1.00, segs=28, z0=0.0) | rot(90, 0, 0) | move(0.0, -5.00, 1.18) | m_shaft()
+# Keyway bar along tapered section
+_keyway = box(0.08, 0.78, 0.09, at=(0.0, -5.42, 1.40)) | m_iron()
+# Heavy brass propeller nut at aft tip (y = -6.0)
+_prop_nut = cyl(0.19, 0.24, segs=6, z0=0.0) | rot(90, 0, 0) | move(0.0, -5.76, 1.18) | m_brass()
+
+# 3. Three heavy bolted coupling flanges along the shaft
+def _coupling(y_pos) = (
+    cyl(0.44, 0.18, segs=24, z0=-0.09) | rot(90, 0, 0) | move(0.0, y_pos, 1.18) | m_flange()
+    | add([
+        cyl(0.032, 0.26, segs=6, z0=-0.13) | rot(90, 0, 0)
+        | move(0.35 * cos(i * pi / 5), y_pos, 1.18 + 0.35 * sin(i * pi / 5)) | m_brass()
+        for i in range(10)
+    ])
+)
+_couplings = [_coupling(-1.95), _coupling(2.05), _coupling(5.68)]
+
+# Forward (+Y) oxide-red shipping end cap right up to y = +6.0
+_fwd_cap = cyl(0.45, 0.14, segs=24, z0=0.0) | rot(-90, 0, 0) | move(0.0, 5.86, 1.18) | m_primer()
+
+# 4. Bronze stern-tube bearing sleeves & protective canvas wrap
+def _sleeve(y_pos, length) = (
+    cyl(0.285, length, segs=28, z0=-length * 0.5) | rot(90, 0, 0) | move(0.0, y_pos, 1.18) | m_brass()
+    | add(torus(0.292, 0.018, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, y_pos - length * 0.35, 1.18) | m_iron())
+    | add(torus(0.292, 0.018, segs=28, rings=8) | rot(90, 0, 0) | move(0.0, y_pos + length * 0.35, 1.18) | m_iron())
+)
+_sleeves = [_sleeve(-3.45, 1.35), _sleeve(3.55, 1.15)]
+
+# Protective canvas shipping wrap around mid journal
+_canvas_wrap = cyl(0.295, 0.90, segs=20, z0=-0.45) | rot(90, 0, 0) | move(0.0, 0.15, 1.18) | m_canvas()
+_wrap_ties = [
+    torus(0.300, 0.018, segs=20, rings=8) | rot(90, 0, 0) | move(0.0, y, 1.18) | m_iron()
+    for y in [-0.20, 0.15, 0.50]
+]
+
+# Spare brass shaft spacer ring resting neatly inside rack bay at z=0.0
+_spare_ring = torus(0.28, 0.045, segs=20, rings=10) | move(-0.34, -3.00, 0.045) | m_brass()
+
+shaft_propeller_12m_rack = (
+    _racks | add(_runner_l) | add(_runner_r)
+    | add(_shaft_main) | add(_shaft_taper) | add(_keyway) | add(_prop_nut)
+    | add(_couplings) | add(_fwd_cap)
+    | add(_sleeves) | add(_canvas_wrap) | add(_wrap_ties) | add(_spare_ring)
+    | align_z0()
+)

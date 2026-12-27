@@ -1,0 +1,159 @@
+# ==============================================================================
+# Hull Scaffolding Tower Type B (hull_scaffolding_tower_b)
+# ~7.2m wide (X) x 3.4m deep (Y) x 8.6m tall (Z) | Z-up, +Y toward hull, z=0.0
+# Wide double-bay servicing platform tower with inclined stair flights & locker
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.42, 0.31, 0.20), metallic=0.02, roughness=0.86)
+def m_plank(g)    = g | mat("teak_deck_wood",     color=(0.52, 0.40, 0.26), metallic=0.02, roughness=0.82)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+def m_dark(g)     = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.28), metallic=0.62, roughness=0.52)
+
+def strut_x(x0, x1, y, z0, z1, r) = box(sqrt((x1 - x0)*(x1 - x0) + (z1 - z0)*(z1 - z0)), r, r) | rot(0, -deg(atan2(z1 - z0, x1 - x0)), 0) | move((x0 + x1)*0.5, y, (z0 + z1)*0.5)
+
+def strut_y(x, y0, y1, z0, z1, r) = box(r, sqrt((y1 - y0)*(y1 - y0) + (z1 - z0)*(z1 - z0)), r) | rot(deg(atan2(z1 - z0, y1 - y0)), 0, 0) | move(x, (y0 + y1)*0.5, (z0 + z1)*0.5)
+
+# 1. Heavy timber mudsills & steel baseplates (z=0.0)
+_mudsills = [
+    box(0.52, 3.30, 0.10, at=(x, 0.0, 0.05)) | bevel("all", 0.015, segs=1) | m_wood()
+    for x in [-3.30, 0.0, 3.30]
+]
+_baseplates = [
+    box(0.32, 0.32, 0.06, at=(x, y, 0.13)) | bevel("all", 0.01, segs=1) | m_iron()
+    for x in [-3.30, 0.0, 3.30] for y in [-1.35, 1.35]
+]
+base_foundation = _mudsills | add(_baseplates)
+
+# 2. 6 vertical heavy steel standards (3 across X, 2 across Y) + splices
+_posts = [
+    cyl(0.08, 8.20, segs=12, z0=0.16, at=(x, y, 0.0)) | m_steel()
+    for x in [-3.30, 0.0, 3.30] for y in [-1.35, 1.35]
+]
+_couplers = [
+    cyl(0.115, 0.20, segs=10, z0=z, at=(x, y, 0.0)) | m_iron()
+    for x in [-3.30, 0.0, 3.30] for y in [-1.35, 1.35]
+    for z in [0.24, 3.60, 7.20, 8.16]
+]
+_caps = [
+    cyl(0.095, 0.06, segs=10, z0=8.36, at=(x, y, 0.0)) | m_hazard()
+    for x in [-3.30, 0.0, 3.30] for y in [-1.35, 1.35]
+]
+tower_standards = _posts | add(_couplers) | add(_caps)
+
+# 3. Horizontal framing beams at ground tie (0.36), Tier 1 (3.60), Tier 2 (7.20)
+_ledgers = [
+    box(6.82, 0.12, 0.16, at=(0.0, y, z)) | m_steel()
+    for y in [-1.35, 1.35] for z in [0.36, 3.60, 7.20]
+]
+_transoms = [
+    box(0.11, 2.86, 0.16, at=(x, 0.0, z)) | m_steel()
+    for x in [-3.30, -1.65, 0.0, 1.65, 3.30] for z in [3.60, 7.20]
+]
+_base_transoms = [
+    box(0.11, 2.86, 0.12, at=(x, 0.0, 0.36)) | m_steel()
+    for x in [-3.30, 0.0, 3.30]
+]
+# Forward hull-facing cantilevered apron brackets & timber fenders (+Y)
+_apron_brackets = [
+    box(0.10, 0.72, 0.14, at=(x, 1.68, z)) | m_dark()
+    for x in [-3.0, -1.5, 0.0, 1.5, 3.0] for z in [3.60, 7.20]
+]
+_fenders = [
+    box(6.96, 0.14, 0.18, at=(0.0, 2.02, z)) | bevel("all", 0.02, segs=1) | m_wood()
+    for z in [3.68, 7.28]
+]
+tower_framing = _ledgers | add(_transoms) | add(_base_transoms) | add(_apron_brackets) | add(_fenders)
+
+# 4. Full double-bay X-bracing on rear (-Y) & side frames
+_rear_braces_l = [
+    strut_x(-3.26, -0.04, -1.35, z0, z1, 0.065) | m_dark()
+    for (z0, z1) in [(0.38, 3.58), (3.62, 7.18)]
+] + [
+    strut_x(-0.04, -3.26, -1.35, z0, z1, 0.065) | m_dark()
+    for (z0, z1) in [(0.38, 3.58), (3.62, 7.18)]
+]
+_rear_braces_r = [
+    strut_x(0.04, 3.26, -1.35, z0, z1, 0.065) | m_dark()
+    for (z0, z1) in [(0.38, 3.58), (3.62, 7.18)]
+] + [
+    strut_x(3.26, 0.04, -1.35, z0, z1, 0.065) | m_dark()
+    for (z0, z1) in [(0.38, 3.58), (3.62, 7.18)]
+]
+_side_braces = [
+    strut_y(x, -1.32, 1.32, z0, z1, 0.065) | m_dark()
+    for x in [-3.30, 3.30] for (z0, z1) in [(0.38, 3.58), (3.62, 7.18)]
+] + [
+    strut_y(x, 1.32, -1.32, z0, z1, 0.065) | m_dark()
+    for x in [-3.30, 3.30] for (z0, z1) in [(0.38, 3.58), (3.62, 7.18)]
+]
+diagonal_bracing = _rear_braces_l | add(_rear_braces_r) | add(_side_braces)
+
+# 5. Wide plank working decks (2 tiers) + kickboards + safety railings
+_decks = [
+    box(6.78, 0.44, 0.07, at=(0.0, y, z + 0.11)) | bevel("all", 0.01, segs=1) | m_plank()
+    for z in [3.60, 7.20] for y in [-1.12, -0.62, -0.12, 0.38, 0.88, 1.38, 1.82]
+]
+_kick_rear = [
+    box(6.82, 0.06, 0.18, at=(0.0, -1.34, z + 0.23)) | m_hazard()
+    for z in [3.60, 7.20]
+]
+_kick_sides = [
+    box(0.06, 2.74, 0.18, at=(x, 0.0, z + 0.23)) | m_hazard()
+    for x in [-3.34, 3.34] for z in [3.60, 7.20]
+]
+_rails_rear = [
+    box(6.78, 0.06, 0.06, at=(0.0, -1.35, z + h)) | m_steel()
+    for z in [3.60, 7.20] for h in [0.64, 1.14]
+]
+_rails_sides = [
+    box(0.06, 2.82, 0.06, at=(x, 0.0, z + h)) | m_steel()
+    for x in [-3.30, 3.30] for z in [3.60, 7.20] for h in [0.64, 1.14]
+]
+_front_bar = [
+    box(6.78, 0.055, 0.055, at=(0.0, 1.35, z + 1.10)) | m_hazard()
+    for z in [3.60, 7.20]
+]
+working_decks = _decks | add(_kick_rear) | add(_kick_sides) | add(_rails_rear) | add(_rails_sides) | add(_front_bar)
+
+# 6. Inclined steel stair flights on left bay (tier 0->1, tier 1->2)
+_str_0_l = strut_x(-3.00, -0.40, -1.78, 0.08, 3.66, 0.09) | m_iron()
+_str_0_r = strut_x(-3.00, -0.40, -2.58, 0.08, 3.66, 0.09) | m_iron()
+_steps_0 = [
+    box(0.28, 0.78, 0.05, at=(-2.85 + i * 0.24, -2.18, 0.30 + i * 0.32)) | m_plank()
+    for i in range(11)
+]
+_handrail_0 = strut_x(-3.00, -0.40, -2.58, 1.02, 4.56, 0.045) | m_hazard()
+_st_posts_0 = [
+    box(0.05, 0.05, 0.96, at=(x, -2.58, z)) | m_steel()
+    for (x, z) in [(-2.95, 0.56), (-1.70, 2.30), (-0.45, 4.08)]
+]
+# Landing at Tier 1 rear
+_landing_1 = box(1.20, 1.24, 0.08, at=(0.10, -2.02, 3.66)) | m_plank()
+_str_1_l = strut_x(0.40, 3.00, -1.78, 3.66, 7.26, 0.09) | m_iron()
+_str_1_r = strut_x(0.40, 3.00, -2.58, 3.66, 7.26, 0.09) | m_iron()
+_steps_1 = [
+    box(0.28, 0.78, 0.05, at=(0.55 + i * 0.24, -2.18, 3.90 + i * 0.32)) | m_plank()
+    for i in range(11)
+]
+_handrail_1 = strut_x(0.40, 3.00, -2.58, 4.60, 8.16, 0.045) | m_hazard()
+_st_posts_1 = [
+    box(0.05, 0.05, 0.96, at=(x, -2.58, z)) | m_steel()
+    for (x, z) in [(0.45, 4.14), (1.70, 5.90), (2.95, 7.68)]
+]
+stair_flights = (
+    _str_0_l | add(_str_0_r) | add(_steps_0) | add(_handrail_0) | add(_st_posts_0)
+    | add(_landing_1) | add(_str_1_l) | add(_str_1_r) | add(_steps_1) | add(_handrail_1) | add(_st_posts_1)
+)
+
+# 7. Tool locker chest & timber crate on upper platform
+_locker = box(1.40, 0.62, 0.92, at=(-2.10, -0.82, 7.80)) | bevel("all", 0.03, segs=1) | m_dark()
+_locker_lid = box(1.44, 0.66, 0.08, at=(-2.10, -0.82, 8.28)) | bevel("all", 0.02, segs=1) | m_steel()
+_crate = box(0.86, 0.68, 0.56, at=(2.10, -0.80, 7.62)) | bevel("all", 0.02, segs=1) | m_wood()
+deck_gear = _locker | add(_locker_lid) | add(_crate)
+
+assert grounded(base_foundation, z=0.0), "hull_scaffolding_tower_b must rest at z=0.0"

@@ -1,0 +1,79 @@
+# ==============================================================================
+# Heavy Portal Crane Steel Rail Track Module 10m (crane_rail_track_10m)
+# ~3.6m wide x 10.0m long x 0.62m tall | Z-up, +Y rail axis, grounded z=0.0
+# Concrete ballast slab, cross sleepers, twin heavy I-section crane rails
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.55, 0.54, 0.50), metallic=0.02, roughness=0.92)
+def m_curb(g)   = g | mat("armor_belt_grey",    color=(0.45, 0.44, 0.42), metallic=0.06, roughness=0.88)
+def m_rail(g)   = g | mat("forged_anchor_iron", color=(0.24, 0.25, 0.27), metallic=0.82, roughness=0.38)
+def m_plate(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.36), metallic=0.72, roughness=0.50)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.42, 0.24, 0.19), metallic=0.45, roughness=0.68)
+
+# 1. Grounded reinforced concrete ballast bed & side curbs (z=0.0..0.22)
+_bed = box(3.55, 10.0, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.03, segs=1) | m_conc()
+_curb_l = box(0.26, 10.0, 0.26, at=(-1.66, 0.0, 0.13)) | bevel("all", 0.02, segs=1) | m_curb()
+_curb_r = box(0.26, 10.0, 0.26, at=( 1.66, 0.0, 0.13)) | bevel("all", 0.02, segs=1) | m_curb()
+
+# Center drainage channel recess lip strips
+_drain_l = box(0.10, 9.96, 0.06, at=(-0.22, 0.0, 0.21)) | m_curb()
+_drain_r = box(0.10, 9.96, 0.06, at=( 0.22, 0.0, 0.21)) | m_curb()
+
+# 13 Heavy poured concrete cross-sleepers spaced every 0.80m along Y
+_sleepers = [
+    box(3.12, 0.34, 0.16, at=(0.0, -4.80 + i * 0.80, 0.26)) | bevel("all", 0.02, segs=1) | m_conc()
+    for i in range(13)
+]
+
+concrete_bed = (
+    _bed | add(_curb_l) | add(_curb_r)
+    | add(_drain_l) | add(_drain_r)
+    | add(_sleepers)
+    | align_z0()
+)
+
+# 2. Steel sole plates, rail clip clamps & bolt heads at each sleeper under both rails (x = +/-1.10)
+_sole_plates = [
+    box(0.46, 0.30, 0.04, at=(sx * 1.10, -4.80 + i * 0.80, 0.355)) | bevel("all", 0.008, segs=1) | m_plate()
+    for sx in [-1, 1] for i in range(13)
+]
+_clips = [
+    box(0.08, 0.12, 0.06, at=(sx * 1.10 + cx * 0.17, -4.80 + i * 0.80, 0.39)) | m_rust()
+    for sx in [-1, 1] for cx in [-1, 1] for i in range(13)
+]
+_tie_bolts = [
+    cyl(0.022, 0.07, segs=6, z0=0.38, at=(sx * 1.10 + cx * 0.17, -4.80 + i * 0.80, 0.0)) | m_rail()
+    for sx in [-1, 1] for cx in [-1, 1] for i in range(13)
+]
+
+rail_fasteners = add(_sole_plates) | add(_clips) | add(_tie_bolts)
+
+# 3. Twin heavy shipyard crane I-section rails (length 10.0m, gauge 2.20m center-to-center)
+_rail_foot_l = box(0.28, 10.0, 0.055, at=(-1.10, 0.0, 0.402)) | bevel("all", 0.008, segs=1) | m_rail()
+_rail_web_l  = box(0.09, 10.0, 0.145, at=(-1.10, 0.0, 0.495)) | m_rust()
+_rail_head_l = box(0.18, 10.0, 0.065, at=(-1.10, 0.0, 0.590)) | bevel("all", 0.012, segs=1) | m_rail()
+
+_rail_foot_r = box(0.28, 10.0, 0.055, at=( 1.10, 0.0, 0.402)) | bevel("all", 0.008, segs=1) | m_rail()
+_rail_web_r  = box(0.09, 10.0, 0.145, at=( 1.10, 0.0, 0.495)) | m_rust()
+_rail_head_r = box(0.18, 10.0, 0.065, at=( 1.10, 0.0, 0.590)) | bevel("all", 0.012, segs=1) | m_rail()
+
+# Cross steel tie-bars bracing the gauge at both ends and center
+_tie_bars = [
+    box(2.02, 0.09, 0.06, at=(0.0, ty, 0.43)) | m_plate()
+    for ty in [-4.40, 0.0, 4.40]
+]
+
+# Bolted fishplate rail splice joints near both module ends
+_fishplates = [
+    box(0.045, 0.56, 0.125, at=(sx * 1.10 + cx * 0.075, fy, 0.495)) | m_plate()
+    for sx in [-1, 1] for cx in [-1, 1] for fy in [-4.68, 4.68]
+]
+
+crane_rails = (
+    _rail_foot_l | add(_rail_web_l) | add(_rail_head_l)
+    | add(_rail_foot_r) | add(_rail_web_r) | add(_rail_head_r)
+    | add(_tie_bars) | add(_fishplates)
+)

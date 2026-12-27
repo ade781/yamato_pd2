@@ -1,0 +1,156 @@
+# ==============================================================================
+# Shipyard Portable Rivet Forge Hearth Cart (rivet_forge_hearth_cart)
+# ~1.36m long x 0.86m wide x 1.32m tall | Z-up, +Y forward, grounded z=0.0
+# Animated wheels: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.17, 0.18, 0.20), metallic=0.80, roughness=0.52)
+def m_cast(g)      = g | mat("cast_iron_hearth",   color=(0.24, 0.24, 0.25), metallic=0.72, roughness=0.62)
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.35, 0.38, 0.40), metallic=0.62, roughness=0.48)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.76, 0.56, 0.22), metallic=0.84, roughness=0.34)
+def m_wood(g)      = g | mat("wood_timber",        color=(0.38, 0.26, 0.16), metallic=0.04, roughness=0.86)
+def m_coal(g)      = g | mat("anthracite_coal",    color=(0.07, 0.07, 0.08), metallic=0.05, roughness=0.92)
+def m_ember(g)     = g | mat("forge_ember_glow",   color=(0.98, 0.32, 0.06), metallic=0.02, roughness=0.40, emissive=(0.95, 0.28, 0.04))
+def m_rivet_hot(g) = g | mat("hot_rivet_orange",   color=(1.00, 0.52, 0.10), metallic=0.20, roughness=0.35, emissive=(1.00, 0.46, 0.08))
+
+# --- 1. Separate Animated Cast-Iron Spoked Wheels (radius = 0.20m -> center z=0.20m) ---
+def make_iron_wheel(px, py) = (
+    torus(0.175, 0.025, segs=28, rings=12)
+    | add(cyl(0.155, 0.036, segs=24, z0=-0.018))
+    | add(cyl(0.048, 0.078, segs=16, z0=-0.039))
+    | add([
+        box(0.026, 0.30, 0.022) | rot(0, 0, i * 30)
+        for i in range(6)
+    ])
+    | rot(0, 90, 0)
+    | move(px, py, 0.20)
+    | m_iron()
+)
+
+wheel_fl = make_iron_wheel(-0.37,  0.34)
+wheel_fr = make_iron_wheel( 0.37,  0.34)
+wheel_rl = make_iron_wheel(-0.37, -0.34)
+wheel_rr = make_iron_wheel( 0.37, -0.34)
+
+# --- 2. Heavy Steel Frame, Axles, Lower Shelf & Tubular Push Handle ---
+_axle_f = cyl(0.020, 0.78, segs=14) | rot(0, 90, 0) | move(0.0,  0.34, 0.20)
+_axle_r = cyl(0.020, 0.78, segs=14) | rot(0, 90, 0) | move(0.0, -0.34, 0.20)
+
+_rail_l = box(0.048, 0.96, 0.055) | move(-0.27, 0.0, 0.255)
+_rail_r = box(0.048, 0.96, 0.055) | move( 0.27, 0.0, 0.255)
+_cross_f = box(0.59, 0.050, 0.055) | move(0.0,  0.46, 0.255)
+_cross_r = box(0.59, 0.050, 0.055) | move(0.0, -0.46, 0.255)
+
+# Lower tool & coal storage tray
+_tray_base = box(0.56, 0.88, 0.024) | move(0.0, 0.0, 0.285)
+_tray_lip_l = box(0.020, 0.88, 0.075) | move(-0.275, 0.0, 0.322)
+_tray_lip_r = box(0.020, 0.88, 0.075) | move( 0.275, 0.0, 0.322)
+_tray_lip_f = box(0.56, 0.020, 0.075) | move(0.0,  0.435, 0.322)
+_tray_lip_b = box(0.56, 0.020, 0.075) | move(0.0, -0.435, 0.322)
+
+# Four stout corner support legs rising to hearth pan at z=0.72
+_legs = [
+    box(0.042, 0.042, 0.45) | move(sx * 0.255, sy * 0.34, 0.505)
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+# Cross bracing between legs
+_leg_brace_l = box(0.026, 0.68, 0.026) | move(-0.255, 0.0, 0.50)
+_leg_brace_r = box(0.026, 0.68, 0.026) | move( 0.255, 0.0, 0.50)
+_leg_brace_f = box(0.51, 0.026, 0.026) | move(0.0,  0.34, 0.50)
+_leg_brace_b = box(0.51, 0.026, 0.026) | move(0.0, -0.34, 0.50)
+
+# Push handle bars at front (+Y) & wooden grip bar
+_handle_arms = [
+    tube([(sx * 0.27, 0.46, 0.26), (sx * 0.27, 0.62, 0.66), (sx * 0.27, 0.68, 0.84)], r=0.016, segs=10)
+    for sx in [-1, 1]
+]
+_handle_grip = cyl(0.020, 0.56, segs=14) | rot(0, 90, 0) | move(0.0, 0.68, 0.84)
+
+# Cold rivet bucket seated in lower tray
+_bucket = cyl(0.11, 0.18, segs=18) | move(-0.12, -0.22, 0.385)
+_bucket_rim = torus(0.11, 0.010, segs=18, rings=8) | move(-0.12, -0.22, 0.475)
+
+# Long rivet tongs leaning/resting beside hearth pan
+_tong_l = box(0.016, 0.56, 0.012) | rot(0, 0, 12) | move(0.28, -0.10, 0.84)
+_tong_r = box(0.016, 0.56, 0.012) | rot(0, 0, -6) | move(0.30, -0.10, 0.84)
+
+cart_frame = (
+    _axle_f | add(_axle_r)
+    | add(_rail_l) | add(_rail_r) | add(_cross_f) | add(_cross_r)
+    | add(_tray_base) | add(_tray_lip_l) | add(_tray_lip_r) | add(_tray_lip_f) | add(_tray_lip_b)
+    | add(_legs) | add(_leg_brace_l) | add(_leg_brace_r) | add(_leg_brace_f) | add(_leg_brace_b)
+    | add(_handle_arms) | add(_bucket) | add(_bucket_rim) | add(_tong_l) | add(_tong_r)
+    | m_iron()
+)
+
+wood_handle = _handle_grip | m_wood()
+
+# --- 3. Cast-Iron Forge Hearth Pan, Wind Hood & Short Chimney Stack ---
+_pan_base = cyl(0.34, 0.055, segs=24) | move(0.0, 0.0, 0.745)
+_pan_wall = torus(0.32, 0.042, segs=24, rings=12) | move(0.0, 0.0, 0.79)
+_pan_rim  = cyl(0.36, 0.024, segs=24) | move(0.0, 0.0, 0.74)
+
+# Half-round wind hood shielding the rear (-Y) side of the fire
+_hood_back = box(0.56, 0.045, 0.36) | move(0.0, -0.28, 0.98)
+_hood_l    = box(0.036, 0.30, 0.34) | move(-0.265, -0.14, 0.97)
+_hood_r    = box(0.036, 0.30, 0.34) | move( 0.265, -0.14, 0.97)
+_hood_top  = box(0.57, 0.32, 0.038) | move(0.0, -0.14, 1.15)
+
+# Short flue stack atop hood
+_flue = cyl(0.068, 0.19, segs=18) | move(0.0, -0.18, 1.24)
+_flue_cap = cyl(0.098, 0.018, segs=18) | move(0.0, -0.18, 1.35)
+
+forge_hearth = (
+    _pan_base | add(_pan_wall) | add(_pan_rim)
+    | add(_hood_back) | add(_hood_l) | add(_hood_r) | add(_hood_top)
+    | add(_flue) | add(_flue_cap)
+    | m_cast()
+)
+
+# --- 4. Side Hand-Crank Rotary Blower & Air Blast Pipe ---
+_blower_housing = cyl(0.115, 0.095, segs=20) | rot(0, 90, 0) | move(-0.34, 0.05, 0.68)
+_blower_hub     = cyl(0.038, 0.125, segs=14) | rot(0, 90, 0) | move(-0.36, 0.05, 0.68)
+_blower_mount   = box(0.12, 0.08, 0.08) | move(-0.28, 0.05, 0.66)
+_blast_pipe     = tube([
+    (-0.34, 0.05, 0.57),
+    (-0.34, 0.05, 0.48),
+    (-0.18, 0.02, 0.48),
+    ( 0.00, 0.00, 0.62),
+    ( 0.00, 0.00, 0.72),
+], r=0.030, segs=12)
+# Crank arm & brass handle pin
+_crank_arm = box(0.020, 0.15, 0.024) | rot(25, 0, 0) | move(-0.425, 0.10, 0.72)
+_crank_pin = cyl(0.015, 0.075, segs=12) | rot(0, 90, 0) | move(-0.455, 0.155, 0.75)
+
+blower_assembly = (
+    _blower_housing | add(_blower_hub) | add(_blower_mount) | add(_blast_pipe) | add(_crank_arm)
+    | m_steel()
+)
+blower_brass = _crank_pin | m_brass()
+
+# --- 5. Glowing Coal Bed & Heating Red-Hot Rivets ---
+_coal_mound = sphere(0.24, segs=18) | scale(1.0, 0.90, 0.34) | move(0.0, 0.01, 0.785)
+_coal_chunks = [
+    box(0.07, 0.06, 0.05) | rot(18, 22, i * 47) | move(0.14 * cos(i * 1.1), 0.12 * sin(i * 1.1), 0.80)
+    for i in range(7)
+]
+coal_bed = _coal_mound | add(_coal_chunks) | m_coal()
+
+_ember_core = sphere(0.145, segs=16) | scale(1.05, 0.92, 0.28) | move(0.0, 0.02, 0.815)
+ember_glow = _ember_core | m_ember()
+
+# 5 red-hot rivets sticking out of the embers ready for tongs
+_hot_rivets = [
+    cyl(0.014, 0.065, segs=10) | rot(30, -15 + i * 10, 0) | move(-0.08 + i * 0.04, 0.04 + (i % 2) * 0.03, 0.845)
+    for i in range(5)
+]
+hot_rivets = add(_hot_rivets) | m_rivet_hot()
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must rest at z=0.0"

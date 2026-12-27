@@ -1,0 +1,137 @@
+# ==============================================================================
+# Heavy Shipyard Anchor Chain Storage Bin (ship_chain_bin_yard)
+# ~5.4m long (Y) x 3.6m wide (X) x 1.85m tall (Z) | Z-up, +Y forward, z=0.0
+# Static shipyard heavy infrastructure (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_bin(g)      = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.48)
+def m_rim(g)      = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.28), metallic=0.78, roughness=0.42)
+def m_chain(g)    = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.84, roughness=0.46)
+def m_chain2(g)   = g | mat("boot_topping_dark",  color=(0.11, 0.12, 0.13), metallic=0.72, roughness=0.56)
+def m_primer(g)   = g | mat("hull_oxide_red",     color=(0.44, 0.17, 0.13), metallic=0.22, roughness=0.72)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+
+# 1. Grounded steel skid runners (z=0.0) & thick bin floor
+_skids = [
+    box(3.32, 0.28, 0.18, at=(0.0, y, 0.09)) | bevel("all", 0.015, segs=1) | m_chain2()
+    for y in [-2.15, -0.72, 0.72, 2.15]
+]
+_floor = box(3.26, 5.06, 0.14, at=(0.0, 0.0, 0.25)) | m_rim()
+
+# 2. Four ribbed heavy steel bin walls with lower oxide-red anti-rust skirt
+_wall_l = box(0.14, 5.06, 1.32, at=(-1.56, 0.0, 0.98)) | m_bin()
+_wall_r = box(0.14, 5.06, 1.32, at=( 1.56, 0.0, 0.98)) | m_bin()
+_wall_f = box(3.26, 0.14, 1.32, at=( 0.0,  2.46, 0.98)) | m_bin()
+_wall_b = box(3.26, 0.14, 1.32, at=( 0.0, -2.46, 0.98)) | m_bin()
+
+_rust_l = box(0.16, 5.10, 0.34, at=(-1.56, 0.0, 0.48)) | m_primer()
+_rust_r = box(0.16, 5.10, 0.34, at=( 1.56, 0.0, 0.48)) | m_primer()
+_rust_f = box(3.30, 0.16, 0.34, at=( 0.0,  2.46, 0.48)) | m_primer()
+_rust_b = box(3.30, 0.16, 0.34, at=( 0.0, -2.46, 0.48)) | m_primer()
+
+# External vertical I-beam buttress ribs around all 4 sides
+_ribs_side = [
+    box(0.22, 0.16, 1.34, at=(x, y, 0.98)) | bevel("all", 0.015, segs=1) | m_rim()
+    for x in [-1.68, 1.68] for y in [-2.05, -1.02, 0.0, 1.02, 2.05]
+]
+_ribs_end = [
+    box(0.16, 0.22, 1.34, at=(x, y, 0.98)) | bevel("all", 0.015, segs=1) | m_rim()
+    for x in [-1.05, 0.0, 1.05] for y in [-2.58, 2.58]
+]
+
+# Wide box-girder top rim lip
+_rim_l = box(0.26, 5.26, 0.14, at=(-1.56, 0.0, 1.66)) | bevel("all", 0.015, segs=1) | m_rim()
+_rim_r = box(0.26, 5.26, 0.14, at=( 1.56, 0.0, 1.66)) | bevel("all", 0.015, segs=1) | m_rim()
+_rim_f = box(3.38, 0.26, 0.14, at=( 0.0,  2.46, 1.66)) | bevel("all", 0.015, segs=1) | m_rim()
+_rim_b = box(3.38, 0.26, 0.14, at=( 0.0, -2.46, 1.66)) | bevel("all", 0.015, segs=1) | m_rim()
+
+# Corner heavy crane lifting padeyes
+_lugs = [
+    torus(0.10, 0.03, segs=14, rings=8) | rot(0, 90, 0) | move(x, y, 1.80) | m_chain()
+    for x in [-1.56, 1.56] for y in [-2.46, 2.46]
+]
+
+# Front (+Y) brass stencil tag plate & drainage hatch panel
+_tag = box(0.82, 0.06, 0.28, at=(-0.55, 2.57, 1.22)) | m_brass()
+_drain_frame = box(0.56, 0.08, 0.42, at=(0.68, 2.55, 0.56)) | m_chain2()
+
+# 3. Massive heaped anchor chain bed inside the bin
+# Solid lower mass representing deep buried chain links (no empty void)
+_chain_bed = box(2.94, 4.72, 0.88, at=(0.0, 0.0, 0.76)) | m_chain2()
+_chain_mound = box(2.40, 3.80, 0.34, at=(0.0, -0.10, 1.26)) | bevel("all", 0.14, segs=2) | m_chain2()
+
+# Dense layers of oversized forged stud-link anchor chain torus rings
+def _link(x, y, z, rx, ry, rz) = (
+    torus(0.22, 0.072, segs=16, rings=8) | scale(1.38, 0.88, 1.0) | rot(rx, ry, rz) | move(x, y, z) | m_chain()
+)
+
+_layer_1 = [
+    _link(-1.05, -1.75, 1.32,  14,  8,  15),
+    _link(-0.42, -1.55, 1.38, -22, 12,  75),
+    _link( 0.28, -1.68, 1.34,  18,-10,  22),
+    _link( 0.96, -1.48, 1.36, -15, 18, 110),
+    _link(-0.98, -0.82, 1.42,  25,-12,  65),
+    _link(-0.32, -0.78, 1.50, -18, 15,  10),
+    _link( 0.38, -0.85, 1.48,  20,  8, 125),
+    _link( 1.02, -0.74, 1.38, -28,-14,  40),
+    _link(-1.02,  0.12, 1.40,  16, 18, 130),
+    _link(-0.34,  0.08, 1.54, -12,-16,  55),
+    _link( 0.36,  0.15, 1.52,  24, 10,  95),
+    _link( 1.00,  0.18, 1.40, -18, 22,   5),
+    _link(-0.96,  1.02, 1.38,  22,-15,  45),
+    _link(-0.28,  0.96, 1.46, -24, 12, 140),
+    _link( 0.42,  1.04, 1.44,  14, 16,  20),
+    _link( 1.02,  0.98, 1.36, -20,-12,  80),
+    _link(-0.88,  1.78, 1.30,  18, 10, 105),
+    _link(-0.18,  1.72, 1.36, -16,-14,  30),
+    _link( 0.56,  1.78, 1.34,  22, 12,  70),
+    _link( 1.04,  1.86, 1.38, -14, 24,  10),
+]
+
+_layer_2 = [
+    _link(-0.66, -1.18, 1.58,  32, 16,  42),
+    _link( 0.04, -1.12, 1.66, -26,-18, 118),
+    _link( 0.68, -1.08, 1.56,  22, 24,  18),
+    _link(-0.62, -0.32, 1.68, -34, 14,  88),
+    _link( 0.08, -0.28, 1.74,  28,-22,  12),
+    _link( 0.72, -0.26, 1.62, -20, 18, 145),
+    _link(-0.58,  0.54, 1.64,  26,-14, 128),
+    _link( 0.12,  0.58, 1.70, -28, 16,  52),
+    _link( 0.76,  0.62, 1.58,  20, 22,  92),
+    _link( 0.02,  1.32, 1.54, -22, 12,  35),
+    _link( 0.78,  1.42, 1.56,  30,-16, 115),
+    _link(-0.08, -1.62, 1.48,  20,-12,  82),
+    _link(-0.82, -1.28, 1.46, -18, 16,  14),
+    _link( 0.34, -0.52, 1.60,  16, 22,  66),
+    _link(-0.28,  0.34, 1.62, -24,-14,  18),
+    _link( 0.48,  0.36, 1.60,  22, 14, 108),
+    _link(-0.62,  1.28, 1.48, -16, 18,  74),
+]
+
+# Dramatic draped tail section spilling over the +Y front-right rim down to z=0.0
+_drape_chain = [
+    _link(0.92, 2.26, 1.68,  38,  0,  86),
+    _link(0.92, 2.52, 1.62,  76, 18,  86),
+    _link(0.92, 2.68, 1.36,  84,  0,   0),
+    _link(0.92, 2.70, 1.04,  86, 14,  90),
+    _link(0.92, 2.71, 0.72,  84,  0,   0),
+    _link(0.92, 2.72, 0.40,  72, 12,  90),
+    _link(0.92, 2.86, 0.12,  10,  0,  15),
+    _link(0.92, 3.16, 0.072,  0,  0,  85),
+    _link(0.92, 3.48, 0.072,  0,  0,  20),
+]
+
+ship_chain_bin_yard = (
+    _skids | add(_floor)
+    | add(_wall_l) | add(_wall_r) | add(_wall_f) | add(_wall_b)
+    | add(_rust_l) | add(_rust_r) | add(_rust_f) | add(_rust_b)
+    | add(_ribs_side) | add(_ribs_end)
+    | add(_rim_l) | add(_rim_r) | add(_rim_f) | add(_rim_b)
+    | add(_lugs) | add(_tag) | add(_drain_frame)
+    | add(_chain_bed) | add(_chain_mound)
+    | add(_layer_1) | add(_layer_2) | add(_drape_chain)
+    | align_z0()
+)

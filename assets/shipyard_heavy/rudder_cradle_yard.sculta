@@ -1,0 +1,103 @@
+# ==============================================================================
+# Large Ship Rudder Yard Cradle (rudder_cradle_yard)
+# ~2.30m W x 3.20m L x 3.45m H | Z-up, +Y forward, z=0.0
+# Heavy steel & timber drydock cradle supporting a large semi-balanced rudder
+# Animation nodes: rudder
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.76, roughness=0.45)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.84, roughness=0.40)
+def m_oxide(g)  = g | mat("hull_oxide_red",     color=(0.46, 0.15, 0.12), metallic=0.14, roughness=0.66)
+def m_boot(g)   = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.18, roughness=0.58)
+def m_timber(g) = g | mat("teak_deck_wood",     color=(0.48, 0.34, 0.21), metallic=0.02, roughness=0.86)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.58)
+def m_zinc(g)   = g | mat("armor_belt_grey",    color=(0.64, 0.66, 0.68), metallic=0.72, roughness=0.42)
+
+# 1. Heavy welded steel channel-iron skid frame (grounded z=0.0)
+_skid_l = box(0.24, 3.16, 0.18, at=(-0.98, 0.0, 0.09)) | bevel("all", 0.015, segs=1) | m_iron()
+_skid_r = box(0.24, 3.16, 0.18, at=( 0.98, 0.0, 0.09)) | bevel("all", 0.015, segs=1) | m_iron()
+_cross  = [
+    box(2.22, 0.20, 0.16, at=(0.0, y, 0.08)) | bevel("all", 0.012, segs=1) | m_steel()
+    for y in [-1.35, -0.45, 0.45, 1.35]
+]
+# Central longitudinal keel bed rails & timber blocking
+_bed_rail = box(0.56, 2.74, 0.16, at=(0.0, 0.0, 0.21)) | bevel("all", 0.012, segs=1) | m_iron()
+_keel_pads = [
+    box(0.62, 0.28, 0.18, at=(0.0, y, 0.36)) | bevel("all", 0.014, segs=1) | m_timber()
+    for y in [-0.92, -0.30, 0.30, 0.92]
+]
+_lugs = [
+    torus(0.065, 0.020, segs=14, rings=8) | rot(0, 90, 0) | move(sx * 0.98, sy * 1.48, 0.24) | m_hazard()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+cradle_skid_base = (
+    _skid_l | add(_skid_r) | add(_cross) | add(_bed_rail) | add(_keel_pads) | add(_lugs)
+    | align_z0()
+)
+
+# 2. Six angled A-frame steel side brace stanchions with screw pad cushions
+def make_stanchion(sx, cy) = (
+    box(0.14, 0.16, 1.72) | rot(0, sx * -24, 0) | move(sx * 0.62, cy, 0.92) | m_steel()
+    | add(box(0.13, 0.15, 0.56, at=(sx * 0.80, cy, 0.42)) | m_iron())
+    | add(box(0.68, 0.12, 0.12, at=(sx * 0.56, cy, 0.64)) | m_steel())
+    | add(cyl(0.042, 0.28, segs=12, z0=-0.14) | rot(0, 90, 0) | move(sx * 0.36, cy, 1.38) | m_iron())
+    | add(box(0.10, 0.26, 0.32, at=(sx * 0.22, cy, 1.38)) | bevel("all", 0.012, segs=1) | m_timber())
+)
+
+cradle_stanchions = (
+    make_stanchion(-1, -0.88) | add(make_stanchion(1, -0.88))
+    | add(make_stanchion(-1, 0.0)) | add(make_stanchion(1, 0.0))
+    | add(make_stanchion(-1,  0.88)) | add(make_stanchion(1,  0.88))
+)
+
+# 3. Separate large streamlined semi-balanced naval ship rudder (node: rudder)
+# Main lower oxide-red blade body + aft tapered trailing wedge
+_blade_lo_main = box(0.32, 1.56, 1.92, at=(0.0, 0.10, 1.40)) | bevel("all", 0.036, segs=1) | m_oxide()
+_blade_lo_aft  = box(0.22, 0.68, 1.88, at=(0.0, -0.82, 1.40)) | bevel("all", 0.028, segs=1) | m_oxide()
+_blade_lo_fwd  = box(0.28, 0.42, 1.72, at=(0.0, 0.94, 1.38)) | bevel("all", 0.040, segs=1) | m_oxide()
+# Upper boot-topping dark waterline band
+_blade_hi_main = box(0.33, 1.54, 0.56, at=(0.0, 0.10, 2.58)) | bevel("all", 0.032, segs=1) | m_boot()
+_blade_hi_aft  = box(0.23, 0.66, 0.54, at=(0.0, -0.81, 2.56)) | bevel("all", 0.025, segs=1) | m_boot()
+# Horizontal welded rib seams along both faces
+_ribs = [
+    box(0.36, 1.98, 0.042, at=(0.0, -0.06, z)) | m_oxide()
+    for z in [0.92, 1.42, 1.92]
+]
+# Sacrificial zinc anodes bolted onto rudder plating
+_anodes = [
+    box(0.055, 0.34, 0.095, at=(sx * 0.18, y, z)) | bevel("all", 0.008, segs=1) | m_zinc()
+    for sx in [-1, 1]
+    for y in [-0.36, 0.42]
+    for z in [1.14, 1.72]
+]
+# Heavy forged cylindrical rudder stock shaft & top bolted coupling flange
+_stock_collar = cyl(0.23, 0.22, segs=20, z0=2.76, at=(0.0, 0.32, 0.0)) | m_iron()
+_stock_shaft  = cyl(0.17, 0.66, segs=20, z0=2.84, at=(0.0, 0.32, 0.0)) | m_steel()
+_stock_flange = cyl(0.32, 0.08, segs=20, z0=3.36, at=(0.0, 0.32, 0.0)) | m_iron()
+_flange_bolts = [
+    cyl(0.022, 0.06, segs=6, z0=3.42, at=(cos(rad(a)) * 0.25, 0.32 + sin(rad(a)) * 0.25, 0.0)) | m_zinc()
+    for a in [0, 60, 120, 180, 240, 300]
+]
+_lift_padeye = box(0.08, 0.24, 0.22, at=(0.0, -0.78, 2.90)) | bevel("all", 0.015, segs=1) | m_iron()
+_lift_ring   = torus(0.055, 0.018, segs=14, rings=8) | rot(0, 90, 0) | move(0.0, -0.78, 2.96) | m_hazard()
+
+rudder = (
+    _blade_lo_main | add(_blade_lo_aft) | add(_blade_lo_fwd)
+    | add(_blade_hi_main) | add(_blade_hi_aft)
+    | add(_ribs) | add(_anodes)
+    | add(_stock_collar) | add(_stock_shaft) | add(_stock_flange) | add(_flange_bolts)
+    | add(_lift_padeye) | add(_lift_ring)
+)
+
+# 4. Front & rear steel end-stop clamps & hazard bumper stops
+_stop_f = box(0.74, 0.16, 0.36, at=(0.0,  1.24, 0.36)) | bevel("all", 0.012, segs=1) | m_hazard()
+_stop_r = box(0.74, 0.16, 0.36, at=(0.0, -1.24, 0.36)) | bevel("all", 0.012, segs=1) | m_hazard()
+_chock_f = box(0.56, 0.14, 0.24, at=(0.0,  1.12, 0.42)) | m_timber()
+_chock_r = box(0.56, 0.14, 0.24, at=(0.0, -1.12, 0.42)) | m_timber()
+cradle_locking_bar = _stop_f | add(_stop_r) | add(_chock_f) | add(_chock_r)
+
+assert grounded(cradle_skid_base, z=0.0), "rudder_cradle_yard base must rest at z=0.0"

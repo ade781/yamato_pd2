@@ -1,0 +1,108 @@
+# ==============================================================================
+# Heavy Crane Rail End Buffer Stop (crane_buffer_stop_heavy)
+# ~3.4m wide x 3.2m deep x 2.15m tall | Z-up, +Y impact buffer face, grounded z=0.0
+# Concrete anchor block, stub rails, gusseted A-frame, twin hydraulic buffers
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.72, roughness=0.46)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.82, roughness=0.40)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.48, 0.22, 0.17), metallic=0.38, roughness=0.68)
+def m_hazard(g) = g | mat("imperial_gold",      color=(0.84, 0.58, 0.14), metallic=0.14, roughness=0.58)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.36, 0.26, 0.16), metallic=0.05, roughness=0.82)
+
+# 1. Grounded heavy concrete anchor plinth + twin stub gantry rails
+_plinth = box(3.38, 3.10, 0.34, at=(0.0, -0.08, 0.17)) | bevel("all", 0.04, segs=1) | m_conc()
+_rear_mass = box(3.12, 0.88, 0.62, at=(0.0, -1.16, 0.60)) | bevel("all", 0.04, segs=1) | m_conc()
+
+_stub_feet = [
+    box(0.28, 3.22, 0.055, at=(sx * 1.10, 0.02, 0.365)) | m_iron()
+    for sx in [-1, 1]
+]
+_stub_webs = [
+    box(0.09, 3.22, 0.145, at=(sx * 1.10, 0.02, 0.460)) | m_rust()
+    for sx in [-1, 1]
+]
+_stub_heads = [
+    box(0.18, 3.22, 0.065, at=(sx * 1.10, 0.02, 0.555)) | bevel("all", 0.01, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+
+anchor_base = (
+    _plinth | add(_rear_mass)
+    | add(_stub_feet) | add(_stub_webs) | add(_stub_heads)
+    | align_z0()
+)
+
+# 2. Heavy bolted steel A-frame bumper structure clamping onto both rails
+_shoes = [
+    box(0.46, 0.92, 0.28, at=(sx * 1.10, 0.62, 0.48)) | bevel("all", 0.02, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+_front_legs = [
+    box(0.28, 0.30, 1.36) | rot(12, 0, 0) | move(sx * 1.10, 0.54, 1.16) | m_steel()
+    for sx in [-1, 1]
+]
+_rear_struts = [
+    box(0.24, 0.26, 1.78) | rot(-58, 0, 0) | move(sx * 1.10, -0.34, 1.28) | m_steel()
+    for sx in [-1, 1]
+]
+_gussets = [
+    box(0.08, 0.68, 0.72, at=(sx * 1.10, 0.18, 0.92)) | m_rust()
+    for sx in [-1, 1]
+]
+_rear_plates = [
+    box(0.56, 0.52, 0.14, at=(sx * 1.10, -1.06, 0.94)) | bevel("all", 0.015, segs=1) | m_iron()
+    for sx in [-1, 1]
+]
+_cross_beam_lo = box(2.85, 0.28, 0.28, at=(0.0, 0.30, 0.88)) | bevel("all", 0.02, segs=1) | m_steel()
+_cross_beam_hi = box(3.04, 0.34, 0.44, at=(0.0, 0.38, 1.74)) | bevel("all", 0.025, segs=1) | m_steel()
+
+frame_body = (
+    add(_shoes) | add(_front_legs) | add(_rear_struts)
+    | add(_gussets) | add(_rear_plates)
+    | add(_cross_beam_lo) | add(_cross_beam_hi)
+)
+
+# 3. Hazard impact face beam, timber shock blocks & twin hydraulic spring buffers (+Y)
+_hazard_bar = box(3.08, 0.12, 0.46, at=(0.0, 0.60, 1.74)) | bevel("all", 0.015, segs=1) | m_hazard()
+_stripe_bands = [
+    box(0.28, 0.14, 0.46, at=(-1.20 + i * 0.60, 0.61, 1.74)) | m_iron()
+    for i in range(5)
+]
+
+_buf_mounts = [
+    cyl(0.24, 0.14, segs=16) | rot(90, 0, 0) | move(sx * 1.02, 0.72, 1.74) | m_iron()
+    for sx in [-1, 1]
+]
+_buf_cyls = [
+    cyl(0.18, 0.54, segs=16) | rot(90, 0, 0) | move(sx * 1.02, 1.02, 1.74) | m_rust()
+    for sx in [-1, 1]
+]
+_buf_rods = [
+    cyl(0.10, 0.34, segs=14) | rot(90, 0, 0) | move(sx * 1.02, 1.38, 1.74) | m_iron()
+    for sx in [-1, 1]
+]
+_buf_heads = [
+    cyl(0.27, 0.12, segs=16) | rot(90, 0, 0) | move(sx * 1.02, 1.56, 1.74) | m_hazard()
+    for sx in [-1, 1]
+]
+_shock_blocks = [
+    box(0.56, 0.14, 0.28, at=(sx * 1.02, 1.66, 1.74)) | bevel("all", 0.015, segs=1) | m_wood()
+    for sx in [-1, 1]
+]
+
+# Top warning beacon / lifting lugs
+_lugs = [
+    torus(0.085, 0.025, segs=12, rings=6) | rot(90, 0, 0) | move(sx * 1.10, 0.38, 2.02) | m_iron()
+    for sx in [-1, 1]
+]
+
+buffer_head = (
+    _hazard_bar | add(_stripe_bands)
+    | add(_buf_mounts) | add(_buf_cyls) | add(_buf_rods) | add(_buf_heads)
+    | add(_shock_blocks) | add(_lugs)
+)

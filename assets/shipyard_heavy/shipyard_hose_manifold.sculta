@@ -1,0 +1,144 @@
+# ==============================================================================
+# Shipyard Air & Water Hose Manifold Station (shipyard_hose_manifold)
+# ~2.80m x 1.15m x 1.52m tall | Z-up, +Y outlets, grounded z=0.0
+# Static industrial dockside prop with 5 flanged valves & handwheels
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.72, roughness=0.45)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.44)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.30)
+def m_valve(g)  = g | mat("hull_oxide_red",     color=(0.56, 0.20, 0.16), metallic=0.38, roughness=0.58)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.60)
+def m_hose(g)   = g | mat("blast_bag_canvas",   color=(0.24, 0.25, 0.23), metallic=0.04, roughness=0.86)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.12, 0.16, 0.18), metallic=0.25, roughness=0.12)
+
+# 1. Grounded concrete plinth + steel skid frame (z=0.0)
+_pad = box(2.80, 1.12, 0.14, at=(0.0, 0.0, 0.07)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+_skid_rails = [
+    box(2.56, 0.10, 0.08, at=(0.0, sy * 0.34, 0.18)) | m_dark()
+    for sy in [-1, 1]
+]
+_skid_cross = [
+    box(0.10, 0.78, 0.08, at=(sx * 1.18, 0.0, 0.18)) | m_dark()
+    for sx in [-1, 1]
+]
+_bolts = [
+    cyl(0.022, 0.04, segs=6, z0=0.14, at=(sx * 1.24, sy * 0.44, 0.0)) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_base_skid = _pad | add(_skid_rails) | add(_skid_cross) | add(_bolts)
+
+# 2. Main horizontal steel header pipe, stanchions, supply riser & gauge
+_stanchions = [
+    box(0.14, 0.38, 0.52, at=(x, -0.06, 0.44)) | bevel("all", 0.012, segs=1) | m_dark()
+    for x in [-0.95, 0.0, 0.95]
+]
+_saddles = [
+    cyl(0.175, 0.14, segs=16) | rot(0, 90, 0) | move(x, -0.06, 0.76) | m_dark()
+    for x in [-0.95, 0.0, 0.95]
+]
+_header = cyl(0.135, 2.28, segs=20) | rot(0, 90, 0) | move(0.0, -0.06, 0.76) | m_steel()
+_end_flanges = [
+    cyl(0.205, 0.06, segs=20) | rot(0, 90, 0) | move(x, -0.06, 0.76) | m_dark()
+    for x in [-1.14, 1.14]
+]
+_end_caps = [
+    cyl(0.195, 0.04, segs=20) | rot(0, 90, 0) | move(x, -0.06, 0.76) | m_steel()
+    for x in [1.19]
+]
+# Vertical main supply riser on -X side going into concrete pad
+_riser_pipe = cyl(0.115, 0.66, segs=16, z0=0.12, at=(-1.12, -0.06, 0.0)) | m_steel()
+_riser_elbow = sphere(0.135, segs=16, rings=12) | move(-1.12, -0.06, 0.76) | m_dark()
+_riser_base_fl = cyl(0.19, 0.06, segs=16, z0=0.14, at=(-1.12, -0.06, 0.0)) | m_dark()
+# Central pressure gauge & relief stem on top of header
+_gauge_stem = cyl(0.032, 0.24, segs=10, z0=0.88, at=(0.0, -0.06, 0.0)) | m_brass()
+_gauge_body = cyl(0.11, 0.07, segs=18) | rot(90, 0, 0) | move(0.0, -0.02, 1.18) | m_brass()
+_gauge_face = cyl(0.088, 0.02, segs=18) | rot(90, 0, 0) | move(0.0, 0.018, 1.18) | m_glass()
+_relief_cap = cyl(0.055, 0.14, segs=12, z0=0.88, at=(0.68, -0.06, 0.0)) | m_valve()
+
+_header_pipe = (
+    add(_stanchions) | add(_saddles) | add(_header)
+    | add(_end_flanges) | add(_end_caps)
+    | add(_riser_pipe) | add(_riser_elbow) | add(_riser_base_fl)
+    | add(_gauge_stem) | add(_gauge_body) | add(_gauge_face) | add(_relief_cap)
+)
+
+# 3. Five branch gate-valves along +Y with brass hose couplings & handwheels
+_vx = [-0.84, -0.42, 0.0, 0.42, 0.84]
+_branch_necks = [
+    cyl(0.052, 0.28, segs=12) | rot(-90, 0, 0) | move(x, 0.10, 0.76) | m_steel()
+    for x in _vx
+]
+_branch_flanges = [
+    cyl(0.085, 0.035, segs=12) | rot(-90, 0, 0) | move(x, 0.12, 0.76) | m_dark()
+    for x in _vx
+]
+_valve_bodies = [
+    box(0.13, 0.13, 0.16, at=(x, 0.22, 0.76)) | bevel("all", 0.015, segs=1) | m_valve()
+    for x in _vx
+]
+_valve_bonnets = [
+    cyl(0.042, 0.14, segs=10, z0=0.82, at=(x, 0.22, 0.0)) | m_valve()
+    for x in _vx
+]
+_valve_stems = [
+    cyl(0.018, 0.11, segs=8, z0=0.95, at=(x, 0.22, 0.0)) | m_brass()
+    for x in _vx
+]
+_handwheels = [
+    torus(0.095, 0.016, segs=16, rings=8) | move(x, 0.22, 1.05) | m_valve()
+    for x in _vx
+]
+_spokes_x = [
+    cyl(0.011, 0.18, segs=6) | rot(0, 90, 0) | move(x, 0.22, 1.05) | m_valve()
+    for x in _vx
+]
+_spokes_y = [
+    cyl(0.011, 0.18, segs=6) | rot(-90, 0, 0) | move(x, 0.22, 1.05) | m_valve()
+    for x in _vx
+]
+_couplings = [
+    cyl(0.060, 0.09, segs=12) | rot(-90, 0, 0) | move(x, 0.30, 0.76) | m_brass()
+    for x in _vx
+]
+# Two coiled hose stubs attached to outer outlets (-0.84, +0.84)
+_hose_l = torus(0.16, 0.036, segs=18, rings=8) | rot(0, 90, 0) | move(-0.84, 0.40, 0.56) | m_hose()
+_hose_r = torus(0.16, 0.036, segs=18, rings=8) | rot(0, 90, 0) | move( 0.84, 0.40, 0.56) | m_hose()
+_hose_nozzle_l = cyl(0.038, 0.24, segs=10) | rot(10, 0, 0) | move(-0.84, 0.35, 0.54) | m_hose()
+_hose_nozzle_r = cyl(0.038, 0.24, segs=10) | rot(10, 0, 0) | move( 0.84, 0.35, 0.54) | m_hose()
+
+_branch_valves = (
+    add(_branch_necks) | add(_branch_flanges)
+    | add(_valve_bodies) | add(_valve_bonnets) | add(_valve_stems)
+    | add(_handwheels) | add(_spokes_x) | add(_spokes_y)
+    | add(_couplings)
+    | add(_hose_l) | add(_hose_r) | add(_hose_nozzle_l) | add(_hose_nozzle_r)
+)
+
+# 4. Protective hazard steel tubular frame & sloped weather hood
+_frame_posts = [
+    cyl(0.036, 1.32, segs=10, z0=0.14, at=(sx * 1.26, sy * 0.42, 0.0)) | m_hazard()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_top_rails_y = [
+    tube([(sx * 1.26, -0.42, 1.42), (sx * 1.26, 0.42, 1.42)], r=0.032, segs=8) | m_dark()
+    for sx in [-1, 1]
+]
+_mid_rails_y = [
+    tube([(sx * 1.26, -0.42, 0.56), (sx * 1.26, 0.42, 0.56)], r=0.026, segs=8) | m_hazard()
+    for sx in [-1, 1]
+]
+_bumper_back = tube([(-1.26, -0.42, 0.56), (1.26, -0.42, 0.56)], r=0.026, segs=8) | m_hazard()
+_hood = box(2.74, 1.06, 0.055) | bevel("all", 0.012, segs=1) | rot(5, 0, 0) | move(0.0, 0.0, 1.48) | m_steel()
+_hood_lip = box(2.74, 0.055, 0.07, at=(0.0, 0.52, 1.46)) | m_hazard()
+
+_protective_frame = (
+    add(_frame_posts) | add(_top_rails_y) | add(_mid_rails_y)
+    | add(_bumper_back) | add(_hood) | add(_hood_lip)
+)
+
+shipyard_hose_manifold = _base_skid | add(_header_pipe) | add(_branch_valves) | add(_protective_frame) | align_z0()

@@ -1,0 +1,87 @@
+# ==============================================================================
+# Keel Alignment Optical Transit / Theodolite on Wooden Survey Tripod
+# ~0.92m x 0.92m x 1.62m tall | Z-up, +Y front (telescope aim), grounded z=0.0
+# Animatable node: yaw_pivot
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_wood(g)   = g | mat("wood_timber",        color=(0.50, 0.34, 0.19), metallic=0.02, roughness=0.76)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.80, 0.63, 0.28), metallic=0.88, roughness=0.26)
+def m_dark(g)   = g | mat("kure_naval_grey",    color=(0.16, 0.18, 0.20), metallic=0.68, roughness=0.42)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.16, 0.22), metallic=0.30, roughness=0.08)
+
+# 1. Three splayed wooden tripod legs with iron pointed shoes & foot spurs (z=0.0..1.18)
+def make_leg(angle_deg) = (
+    (
+        # Twin wooden rail struts converging toward head plate
+        tube([(-0.042, 0.12, 1.18), (-0.014, 0.44, 0.12)], r=0.020, segs=8)
+        | add(tube([( 0.042, 0.12, 1.18), ( 0.014, 0.44, 0.12)], r=0.020, segs=8))
+        | add(box(0.068, 0.04, 0.06, at=(0.0, 0.28, 0.64)))
+        | m_wood()
+    )
+    | add(
+        # Forged iron shoe tip grounded at z=0.0 + foot spur step
+        cone(0.012, 0.032, 0.14, segs=10, z0=0.0, at=(0.0, 0.44, 0.0))
+        | add(box(0.09, 0.04, 0.022, at=(0.0, 0.46, 0.14)))
+        | add(box(0.082, 0.048, 0.04, at=(0.0, 0.28, 0.64)))
+        | m_iron()
+    )
+    | rot(0, 0, angle_deg)
+)
+
+tripod_legs = (
+    make_leg(0) | add(make_leg(120)) | add(make_leg(240)) | align_z0()
+)
+
+# 2. Triangular tripod crown head, tribrach leveling screws & hanging plumb bob
+_head_plate = cyl(0.145, 0.048, segs=18, z0=1.16, at=(0.0, 0.0, 0.0)) | m_iron()
+_tribrach = cyl(0.115, 0.028, segs=18, z0=1.245, at=(0.0, 0.0, 0.0)) | m_brass()
+_level_screws = add([
+    cyl(0.014, 0.048, segs=10, z0=1.20, at=(0.082 * cos(a), 0.082 * sin(a), 0.0))
+    for a in [0, 120, 240]
+]) | m_brass()
+_screw_knobs = add([
+    cyl(0.024, 0.018, segs=10, z0=1.22, at=(0.082 * cos(a), 0.082 * sin(a), 0.0))
+    for a in [0, 120, 240]
+]) | m_brass()
+_plumb_cord = cyl(0.004, 0.68, segs=6, z0=0.48, at=(0.0, 0.0, 0.0)) | m_iron()
+_plumb_bob = cone(0.006, 0.028, 0.068, segs=12, z0=0.42, at=(0.0, 0.0, 0.0)) | m_brass()
+
+tripod_head = (
+    _head_plate | add(_tribrach) | add(_level_screws) | add(_screw_knobs)
+    | add(_plumb_cord) | add(_plumb_bob)
+)
+
+# 3. Rotating alidade / optical transit assembly (yaw_pivot) aiming along +Y
+_deg_circle = cyl(0.125, 0.030, segs=24, z0=1.27, at=(0.0, 0.0, 0.0)) | m_brass()
+_alidade_base = box(0.19, 0.12, 0.028, at=(0.0, 0.0, 1.312)) | m_dark()
+
+# Twin upright A-frame standards supporting telescope trunnion at z=1.48
+_std_l = box(0.030, 0.085, 0.18, at=(-0.078, 0.0, 1.405)) | bevel("all", 0.006, segs=1) | m_brass()
+_std_r = box(0.030, 0.085, 0.18, at=( 0.078, 0.0, 1.405)) | bevel("all", 0.006, segs=1) | m_brass()
+_trunnion = cyl(0.018, 0.21, segs=12, z0=-0.105, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move((0.0, 0.0, 1.48)) | m_brass()
+
+# Vertical elevation vernier arc / circle on right standard
+_v_circle = cyl(0.068, 0.016, segs=20, z0=0.0, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move((0.098, 0.0, 1.48)) | m_brass()
+
+# Optical telescope pointing along +Y (objective lens hood +Y, eyepiece -Y)
+_scope_body = cyl(0.032, 0.34, segs=16, z0=-0.16, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.0, 1.48)) | m_dark()
+_scope_hood = cyl(0.038, 0.09, segs=16, z0=0.14, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.0, 1.48)) | m_brass()
+_lens_obj = cyl(0.032, 0.015, segs=16, z0=0.22, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.0, 1.48)) | m_glass()
+_eyepiece = cyl(0.022, 0.065, segs=14, z0=-0.22, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.0, 1.48)) | m_brass()
+_focus_knob = cyl(0.018, 0.026, segs=12, z0=0.0, at=(0.0, 0.0, 0.0)) | rot(0, 90, 0) | move((0.034, -0.05, 1.48)) | m_brass()
+
+# Bubble spirit level mounted beneath telescope tube
+_level_tube = cyl(0.012, 0.14, segs=10, z0=-0.07, at=(0.0, 0.0, 0.0)) | rot(90, 0, 0) | move((0.0, 0.0, 1.43)) | m_brass()
+_sight_vane = box(0.012, 0.02, 0.036, at=(0.0, 0.12, 1.53)) | m_brass()
+
+yaw_pivot = (
+    _deg_circle | add(_alidade_base) | add(_std_l) | add(_std_r)
+    | add(_trunnion) | add(_v_circle)
+    | add(_scope_body) | add(_scope_hood) | add(_lens_obj)
+    | add(_eyepiece) | add(_focus_knob)
+    | add(_level_tube) | add(_sight_vane)
+)

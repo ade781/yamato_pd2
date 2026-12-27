@@ -1,0 +1,94 @@
+# ==============================================================================
+# Large Drydock Keel Block (drydock_keel_block_lg)
+# ~3.60m W x 1.25m D x 1.80m H | Z-up, +Y forward, grounded at z=0.0
+# Stacked oak cribbing tiers with forged steel wedges, tie straps & soft cap
+# Animation nodes: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.46, 0.45, 0.42), metallic=0.02, roughness=0.92)
+def m_oak(g)      = g | mat("wood_timber",        color=(0.30, 0.21, 0.13), metallic=0.0,  roughness=0.88)
+def m_cap_wood(g) = g | mat("teak_deck_wood",     color=(0.44, 0.33, 0.20), metallic=0.0,  roughness=0.84)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.52)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.72, 0.56, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Heavy concrete base plinth pad (3.60 x 1.28 x 0.20m) seated on z=0.0
+_base_main = box(3.60, 1.28, 0.20, at=(0.0, 0.0, 0.10)) | bevel("all", 0.02, segs=1)
+_base_curb_l = box(0.20, 1.22, 0.07, at=(-1.66, 0.0, 0.21)) | bevel("all", 0.01, segs=1)
+_base_curb_r = box(0.20, 1.22, 0.07, at=( 1.66, 0.0, 0.21)) | bevel("all", 0.01, segs=1)
+base_plinth = _base_main | add(_base_curb_l) | add(_base_curb_r) | align_z0() | m_concrete()
+
+# 2. Tier 1-3 massive stacked oak keel timbers (0.20 -> 1.18m)
+_t1 = box(3.12, 1.16, 0.34, at=(0.0, 0.0, 0.37)) | bevel("all", 0.02, segs=1)
+_t2 = box(2.88, 1.08, 0.32, at=(0.0, 0.0, 0.69)) | bevel("all", 0.02, segs=1)
+_t3 = box(2.64, 1.02, 0.30, at=(0.0, 0.0, 0.99)) | bevel("all", 0.02, segs=1)
+# Tier 4 upper oak block resting above steel wedge pair (1.28 -> 1.56m)
+_t4 = box(2.38, 0.94, 0.28, at=(0.0, 0.0, 1.42)) | bevel("all", 0.02, segs=1)
+oak_tiers = _t1 | add(_t2) | add(_t3) | add(_t4) | m_oak()
+
+# 3. Softwood crushing cap pad on top (1.56 -> 1.80m)
+_cap_main = box(2.14, 0.88, 0.24, at=(0.0, 0.0, 1.68)) | bevel("all", 0.022, segs=1)
+_cap_shim_l = box(0.18, 0.82, 0.08, at=(-1.16, 0.0, 1.58))
+_cap_shim_r = box(0.18, 0.82, 0.08, at=( 1.16, 0.0, 1.58))
+cap_timber = _cap_main | add(_cap_shim_l) | add(_cap_shim_r) | m_cap_wood()
+
+# 4. Opposing forged steel adjustment wedges (baji baja) between tier 3 & 4 (z=1.14..1.28)
+_wedge_plate_b = box(2.58, 0.98, 0.04, at=(0.0, 0.0, 1.15))
+_wedge_plate_t = box(2.44, 0.94, 0.04, at=(0.0, 0.0, 1.27))
+_w_prof_l = [(-0.98, 0.00), (0.00, 0.00), (0.00, 0.11), (-0.98, 0.03)]
+_w_prof_r = [(0.00, 0.00), (0.98, 0.00), (0.98, 0.03), (0.00, 0.11)]
+_wedge_l_bot = extrude2d(_w_prof_l, -0.44, 0.44) | rot(90, 0, 0) | move(-0.22, 0.0, 1.16)
+_wedge_r_bot = extrude2d(_w_prof_r, -0.44, 0.44) | rot(90, 0, 0) | move( 0.22, 0.0, 1.16)
+_wedge_tab_l = box(0.16, 0.92, 0.11, at=(-1.24, 0.0, 1.21))
+_wedge_tab_r = box(0.16, 0.92, 0.11, at=( 1.24, 0.0, 1.21))
+_wedge_center = box(0.46, 0.90, 0.11, at=(0.0, 0.0, 1.21))
+steel_wedges = (
+    _wedge_plate_b | add(_wedge_plate_t)
+    | add(_wedge_l_bot) | add(_wedge_r_bot)
+    | add(_wedge_tab_l) | add(_wedge_tab_r) | add(_wedge_center)
+    | m_steel()
+)
+
+# 5. Heavy iron binding straps, dog-irons, anchor cleats & lifting rings
+_strap_fl = box(0.14, 0.05, 0.88, at=(-0.92,  0.58, 0.68))
+_strap_fr = box(0.14, 0.05, 0.88, at=( 0.92,  0.58, 0.68))
+_strap_bl = box(0.14, 0.05, 0.88, at=(-0.92, -0.58, 0.68))
+_strap_br = box(0.14, 0.05, 0.88, at=( 0.92, -0.58, 0.68))
+_strap_fc = box(0.14, 0.05, 0.72, at=( 0.00,  0.57, 0.62))
+_strap_bc = box(0.14, 0.05, 0.72, at=( 0.00, -0.57, 0.62))
+_strap_ul = box(0.12, 0.045, 0.42, at=(-0.74,  0.48, 1.50))
+_strap_ur = box(0.12, 0.045, 0.42, at=( 0.74,  0.48, 1.50))
+_strap_ulb = box(0.12, 0.045, 0.42, at=(-0.74, -0.48, 1.50))
+_strap_urb = box(0.12, 0.045, 0.42, at=( 0.74, -0.48, 1.50))
+_end_plate_l = box(0.06, 0.86, 0.28, at=(-1.56, 0.0, 0.37))
+_end_plate_r = box(0.06, 0.86, 0.28, at=( 1.56, 0.0, 0.37))
+_ring_l = torus(0.12, 0.028, segs=10, rings=20) | rot(0, 90, 0) | move(-1.66, 0.0, 0.37)
+_ring_r = torus(0.12, 0.028, segs=10, rings=20) | rot(0, 90, 0) | move( 1.66, 0.0, 0.37)
+_anchor_cleats = [
+    box(0.18, 0.14, 0.14, at=(sx * 1.48, sy * 0.56, 0.26))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+iron_hardware = (
+    _strap_fl | add(_strap_fr) | add(_strap_bl) | add(_strap_br)
+    | add(_strap_fc) | add(_strap_bc)
+    | add(_strap_ul) | add(_strap_ur) | add(_strap_ulb) | add(_strap_urb)
+    | add(_end_plate_l) | add(_end_plate_r)
+    | add(_ring_l) | add(_ring_r)
+    | add(_anchor_cleats)
+    | m_iron()
+)
+
+# 6. Hex bolt heads along iron straps & side index plate
+_bolts_f = [
+    cyl(0.028, 0.04, segs=6) | rot(90, 0, 0) | move(bx, 0.615, bz)
+    for bx in [-0.92, 0.0, 0.92] for bz in [0.38, 0.68, 0.98]
+]
+_bolts_b = [
+    cyl(0.028, 0.04, segs=6) | rot(90, 0, 0) | move(bx, -0.615, bz)
+    for bx in [-0.92, 0.0, 0.92] for bz in [0.38, 0.68, 0.98]
+]
+_id_plate = box(0.46, 0.025, 0.14, at=(0.45, 0.59, 0.69))
+brass_details = add(_bolts_f) | add(_bolts_b) | add(_id_plate) | m_brass()

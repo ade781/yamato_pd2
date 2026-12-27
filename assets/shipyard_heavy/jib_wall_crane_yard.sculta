@@ -1,0 +1,137 @@
+# ==============================================================================
+# Yard Workshop Wall-Mounted Jib Crane (jib_wall_crane_yard)
+# ~1.8m wide x 5.8m reach (+Y) x 5.6m tall | Z-up, +Y front, grounded z=0.0
+# Animated nodes: crane_boom, crane_hook
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.38), metallic=0.72, roughness=0.44)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.42, 0.45, 0.48), metallic=0.70, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.44)
+def m_hazard(g) = g | mat("imperial_gold",      color=(0.82, 0.56, 0.14), metallic=0.14, roughness=0.58)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.46, 0.22, 0.18), metallic=0.38, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.60, 0.28), metallic=0.84, roughness=0.34)
+
+# 1. Grounded wall-mount column, concrete plinth & trunnion brackets
+_plinth = box(1.85, 1.35, 0.38, at=(0.0, -0.35, 0.19)) | bevel("all", 0.04, segs=1) | m_conc()
+_base_plate = box(1.25, 0.90, 0.10, at=(0.0, -0.35, 0.43)) | bevel("all", 0.015, segs=1) | m_iron()
+_bolts_base = [
+    cyl(0.045, 0.14, segs=8, z0=0.42, at=(sx * 0.48, -0.35 + sy * 0.32, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Rear workshop wall mounting plate & H-column stanchion
+_wall_plate = box(1.42, 0.16, 4.95, at=(0.0, -0.78, 2.92)) | bevel("all", 0.02, segs=1) | m_steel()
+_wall_bolts = [
+    cyl(0.04, 0.12, segs=8) | rot(90, 0, 0) | move(sx * 0.56, -0.68, 0.95 + i * 0.95)
+    for sx in [-1, 1] for i in range(5)
+]
+_col_web = box(0.28, 0.52, 4.88, at=(0.0, -0.44, 2.88)) | m_steel()
+_col_fl_l = box(0.10, 0.62, 4.88, at=(-0.18, -0.44, 2.88)) | m_armor()
+_col_fl_r = box(0.10, 0.62, 4.88, at=( 0.18, -0.44, 2.88)) | m_armor()
+_col_cap = box(0.68, 0.88, 0.12, at=(0.0, -0.42, 5.36)) | bevel("all", 0.02, segs=1) | m_iron()
+
+# Upper & lower cast trunnion / pintle brackets supporting the slewing jib
+_brk_lo = box(0.56, 0.72, 0.30, at=(0.0, -0.05, 1.38)) | bevel("all", 0.025, segs=1) | m_iron()
+_brk_lo_gus = [
+    box(0.08, 0.52, 0.42) | rot(25, 0, 0) | move(sx * 0.20, -0.22, 1.18) | m_steel()
+    for sx in [-1, 1]
+]
+_brk_hi = box(0.56, 0.74, 0.32, at=(0.0, -0.05, 4.92)) | bevel("all", 0.025, segs=1) | m_iron()
+_pintle_lo = cyl(0.16, 0.42, segs=16, z0=1.28, at=(0.0, 0.18, 0.0)) | m_brass()
+_pintle_hi = cyl(0.16, 0.46, segs=16, z0=4.74, at=(0.0, 0.18, 0.0)) | m_brass()
+_slewing_collar = cyl(0.28, 0.44, segs=18, z0=1.42, at=(0.0, 0.18, 0.0)) | m_armor()
+_slewing_motor = cyl(0.17, 0.42, segs=14, z0=1.52, at=(0.36, 0.02, 0.0)) | m_rust()
+
+# Side electrical conduit box & riser pipe
+_ebox = box(0.32, 0.22, 0.48, at=(-0.44, -0.58, 1.85)) | bevel("all", 0.02, segs=1) | m_rust()
+_conduit = cyl(0.032, 2.25, segs=8, z0=0.42, at=(-0.44, -0.60, 0.0)) | m_iron()
+
+wall_mount = (
+    _plinth
+    | add(_base_plate) | add(_bolts_base)
+    | add(_wall_plate) | add(_wall_bolts)
+    | add(_col_web) | add(_col_fl_l) | add(_col_fl_r) | add(_col_cap)
+    | add(_brk_lo) | add(_brk_lo_gus) | add(_brk_hi)
+    | add(_pintle_lo) | add(_pintle_hi)
+    | add(_slewing_collar) | add(_slewing_motor)
+    | add(_ebox) | add(_conduit)
+    | align_z0()
+)
+
+# 2. Animated node: crane_boom (rotates around pintle center near x=0, y=0.18)
+_mast = cyl(0.19, 3.35, segs=18, z0=1.60, at=(0.0, 0.18, 0.0)) | m_steel()
+_mast_rings = [
+    torus(0.22, 0.035, segs=18, rings=8) | move((0.0, 0.18, z))
+    for z in [1.95, 3.10, 4.25, 4.72]
+]
+
+# Main horizontal I-beam jib boom extending +Y from y=0.18 to y=5.45
+_boom_web = box(0.14, 5.28, 0.42, at=(0.0, 2.82, 4.18)) | m_steel()
+_boom_top = box(0.34, 5.34, 0.07, at=(0.0, 2.82, 4.41)) | bevel("all", 0.01, segs=1) | m_armor()
+_boom_bot = box(0.34, 5.34, 0.07, at=(0.0, 2.82, 3.95)) | bevel("all", 0.01, segs=1) | m_armor()
+_boom_stiff = [
+    box(0.30, 0.06, 0.40, at=(0.0, 0.85 + i * 0.72, 4.18))
+    for i in range(7)
+]
+_boom_tip = box(0.36, 0.22, 0.50, at=(0.0, 5.42, 4.18)) | bevel("all", 0.02, segs=1) | m_hazard()
+_tip_sheave = cyl(0.14, 0.10, segs=14) | rot(0, 90, 0) | move(0.0, 5.44, 4.22) | m_iron()
+
+# Upper diagonal tie-rods (double steel rods from top pintle to outer boom)
+_tie_l = tube([(-0.14, 0.20, 4.86), (-0.14, 4.55, 4.42)], r=0.042, segs=10) | m_iron()
+_tie_r = tube([( 0.14, 0.20, 4.86), ( 0.14, 4.55, 4.42)], r=0.042, segs=10) | m_iron()
+# Lower knee strut brace for heavy load rigidity
+_knee_strut = tube([(0.0, 0.22, 2.25), (0.0, 2.35, 3.94)], r=0.095, segs=10) | m_steel()
+_knee_plate = box(0.32, 0.36, 0.24, at=(0.0, 2.35, 3.86)) | m_iron()
+
+# Hazard stripe collars on boom nose
+_haz_a = box(0.36, 0.22, 0.09, at=(0.0, 4.95, 4.41)) | m_hazard()
+_haz_b = box(0.36, 0.22, 0.09, at=(0.0, 4.95, 3.95)) | m_hazard()
+
+# Trolley carriage sitting on lower flange of boom near y=4.15
+_trolley_frame = box(0.46, 0.56, 0.22, at=(0.0, 4.15, 3.82)) | bevel("all", 0.015, segs=1) | m_rust()
+_trolley_wheels = [
+    cyl(0.075, 0.08, segs=12) | rot(0, 90, 0) | move(sx * 0.21, 4.15 + sy * 0.19, 3.98)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_hoist_drum = cyl(0.11, 0.32, segs=14) | rot(0, 90, 0) | move(0.0, 4.15, 3.74) | m_iron()
+
+crane_boom = (
+    _mast
+    | add(_mast_rings)
+    | add(_boom_web) | add(_boom_top) | add(_boom_bot) | add(_boom_stiff)
+    | add(_boom_tip) | add(_tip_sheave)
+    | add(_tie_l) | add(_tie_r)
+    | add(_knee_strut) | add(_knee_plate)
+    | add(_haz_a) | add(_haz_b)
+    | add(_trolley_frame) | add(_trolley_wheels) | add(_hoist_drum)
+)
+
+# 3. Animated node: crane_hook (wire rope + sheave block + forged J-hook)
+_cable_l = cyl(0.018, 1.52, segs=8, z0=2.24, at=(-0.06, 4.15, 0.0)) | m_iron()
+_cable_r = cyl(0.018, 1.52, segs=8, z0=2.24, at=( 0.06, 4.15, 0.0)) | m_iron()
+_block_body = box(0.24, 0.30, 0.34, at=(0.0, 4.15, 2.12)) | bevel("all", 0.025, segs=1) | m_hazard()
+_block_cheek_l = box(0.04, 0.34, 0.38, at=(-0.13, 4.15, 2.12)) | m_iron()
+_block_cheek_r = box(0.04, 0.34, 0.38, at=( 0.13, 4.15, 2.12)) | m_iron()
+_sheave_pin = cyl(0.036, 0.32, segs=10) | rot(0, 90, 0) | move(0.0, 4.15, 2.14) | m_brass()
+_hook_shank = cyl(0.042, 0.24, segs=10, z0=1.74, at=(0.0, 4.15, 0.0)) | m_iron()
+_hook_col = cyl(0.068, 0.08, segs=12, z0=1.88, at=(0.0, 4.15, 0.0)) | m_brass()
+_hook_curve = tube([
+    (0.0, 4.15, 1.76),
+    (0.0, 4.24, 1.66),
+    (0.0, 4.24, 1.50),
+    (0.0, 4.12, 1.44),
+    (0.0, 4.02, 1.52),
+    (0.0, 4.02, 1.61)
+], r=0.040, segs=10) | m_iron()
+_hook_latch = box(0.028, 0.16, 0.028) | rot(-28, 0, 0) | move(0.0, 4.08, 1.66) | m_hazard()
+
+crane_hook = (
+    _cable_l | add(_cable_r)
+    | add(_block_body) | add(_block_cheek_l) | add(_block_cheek_r)
+    | add(_sheave_pin)
+    | add(_hook_shank) | add(_hook_col) | add(_hook_curve) | add(_hook_latch)
+)

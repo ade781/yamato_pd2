@@ -1,0 +1,92 @@
+# ==============================================================================
+# Shipyard Steel Warren-Truss Gangway Bridge 10m (dock_gangway_truss_10m)
+# 1.80m wide x 10.20m long x 1.56m tall | Z-up, +Y span, grounded z=0.0
+# Static heavy ship-access gangway with teak deck, cleats & lifting lugs
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.72, roughness=0.45)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.45)
+def m_wood(g)   = g | mat("teak_deck_wood",     color=(0.46, 0.34, 0.22), metallic=0.04, roughness=0.84)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.60)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.27), metallic=0.86, roughness=0.30)
+
+# 1. Grounded end shoes, longitudinal box stringers, teak deck & cleats
+_shoes = [
+    box(0.28, 0.54, 0.14, at=(sx * 0.78, sy * 4.55, 0.07)) | bevel("all", 0.015, segs=1) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rollers = [
+    cyl(0.068, 0.22, segs=14) | rot(0, 90, 0) | move(sx * 0.78, -4.68, 0.068) | m_dark()
+    for sx in [-1, 1]
+]
+_stringers = [
+    box(0.14, 9.50, 0.18, at=(sx * 0.78, 0.0, 0.22)) | m_steel()
+    for sx in [-1, 1]
+]
+_cross_bearers = [
+    box(1.56, 0.10, 0.12, at=(0.0, -4.50 + i * 1.125, 0.19)) | m_dark()
+    for i in range(9)
+]
+_deck = box(1.48, 9.52, 0.07, at=(0.0, 0.0, 0.285)) | m_wood()
+_cleats = [
+    box(1.40, 0.055, 0.035, at=(0.0, -4.40 + i * 0.55, 0.335)) | m_dark()
+    for i in range(17)
+]
+_toe_plates = [
+    box(0.045, 9.50, 0.14, at=(sx * 0.71, 0.0, 0.39)) | m_hazard()
+    for sx in [-1, 1]
+]
+_deck_and_cleats = (
+    add(_shoes) | add(_rollers) | add(_stringers) | add(_cross_bearers)
+    | add(_deck) | add(_cleats) | add(_toe_plates)
+)
+
+# 2. Port & starboard steel Warren-truss side frames (z=0.30..1.32)
+_yn = [-4.50, -3.00, -1.50, 0.0, 1.50, 3.00, 4.50]
+
+_top_chords = [
+    box(0.10, 9.20, 0.08, at=(sx * 0.78, 0.0, 1.32)) | bevel("all", 0.012, segs=1) | m_steel()
+    for sx in [-1, 1]
+]
+_mid_rails = [
+    tube([(sx * 0.78, -4.50, 0.84), (sx * 0.78, 4.50, 0.84)], r=0.024, segs=8) | m_dark()
+    for sx in [-1, 1]
+]
+_verticals = [
+    box(0.08, 0.08, 1.06, at=(sx * 0.78, y, 0.80)) | m_steel()
+    for sx in [-1, 1] for y in _yn
+]
+_diags_up = [
+    tube([(sx * 0.78, _yn[i], 0.28), (sx * 0.78, _yn[i + 1], 1.30)], r=0.030, segs=8) | m_steel()
+    for sx in [-1, 1] for i in range(0, 6, 2)
+]
+_diags_dn = [
+    tube([(sx * 0.78, _yn[i], 1.30), (sx * 0.78, _yn[i + 1], 0.28)], r=0.030, segs=8) | m_steel()
+    for sx in [-1, 1] for i in range(1, 6, 2)
+]
+_end_caps = [
+    sphere(0.062, segs=10, rings=8) | move(sx * 0.78, sy * 4.50, 1.38) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_truss_sides = (
+    add(_top_chords) | add(_mid_rails) | add(_verticals)
+    | add(_diags_up) | add(_diags_dn) | add(_end_caps)
+)
+
+# 3. Sloped entry/exit steel ramp aprons touching z=0.0 + crane lifting lugs
+_ramp_n = box(1.52, 0.68, 0.06) | bevel("all", 0.01, segs=1) | rot(-24, 0, 0) | move(0.0, 4.86, 0.16) | m_dark()
+_ramp_s = box(1.52, 0.68, 0.06) | bevel("all", 0.01, segs=1) | rot(24, 0, 0) | move(0.0, -4.86, 0.16) | m_dark()
+_lugs = [
+    torus(0.09, 0.024, segs=14, rings=6) | rot(0, 90, 0) | move(sx * 0.78, sy * 2.25, 1.44) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_lug_plates = [
+    box(0.09, 0.18, 0.12, at=(sx * 0.78, sy * 2.25, 1.38)) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_end_landings = _ramp_n | add(_ramp_s) | add(_lugs) | add(_lug_plates)
+
+dock_gangway_truss_10m = _deck_and_cleats | add(_truss_sides) | add(_end_landings) | align_z0()

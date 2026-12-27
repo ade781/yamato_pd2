@@ -1,0 +1,124 @@
+# ==============================================================================
+# Shipyard Welding Gas Cylinder Rack - 6 Bottles (gas_cylinder_rack_6)
+# ~1.10m W x 0.80m D x 1.65m H | Z-up, +Y forward, z=0.0
+# 3x Oxygen (rear row, teal) + 3x Acetylene (front row, maroon)
+# Animation nodes: none
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.42)
+def m_hazard(g)    = g | mat("hazard_yellow",      color=(0.84, 0.60, 0.12), metallic=0.08, roughness=0.58)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.76, 0.60, 0.26), metallic=0.86, roughness=0.32)
+def m_oxygen(g)    = g | mat("oxygen_teal",        color=(0.14, 0.38, 0.34), metallic=0.32, roughness=0.40)
+def m_acetylene(g) = g | mat("acetylene_maroon",   color=(0.48, 0.14, 0.14), metallic=0.28, roughness=0.44)
+def m_placard(g)   = g | mat("concrete_grey",      color=(0.68, 0.67, 0.62), metallic=0.05, roughness=0.75)
+
+# 1. Heavy steel skid base & deck plate (grounded z=0.0)
+_skid_l = box(0.10, 0.78, 0.05, at=(-0.48, 0.0, 0.025)) | bevel("all", 0.008, segs=1) | m_iron()
+_skid_r = box(0.10, 0.78, 0.05, at=( 0.48, 0.0, 0.025)) | bevel("all", 0.008, segs=1) | m_iron()
+_skid_c = box(0.10, 0.78, 0.05, at=( 0.00, 0.0, 0.025)) | bevel("all", 0.008, segs=1) | m_iron()
+_plate  = box(1.08, 0.78, 0.035, at=(0.0, 0.0, 0.065)) | bevel("all", 0.006, segs=1) | m_steel()
+_lip_f  = box(1.08, 0.035, 0.09, at=(0.0, -0.372, 0.11)) | m_steel()
+_lip_b  = box(1.08, 0.035, 0.09, at=(0.0,  0.372, 0.11)) | m_steel()
+_lip_l  = box(0.035, 0.78, 0.09, at=(-0.522, 0.0, 0.11)) | m_steel()
+_lip_r  = box(0.035, 0.78, 0.09, at=( 0.522, 0.0, 0.11)) | m_steel()
+rack_base = (
+    _skid_l | add(_skid_r) | add(_skid_c) | add(_plate)
+    | add(_lip_f) | add(_lip_b) | add(_lip_l) | add(_lip_r)
+    | align_z0()
+)
+
+# 2. Corner posts, divider frame, top lifting eyes & guard rails
+_posts = [
+    box(0.052, 0.052, 1.38, at=(x, y, 0.76)) | bevel("all", 0.006, segs=1) | m_steel()
+    for x in [-0.505, 0.505]
+    for y in [-0.355, 0.355]
+]
+# Mid horizontal side & back retainer bars
+_side_mid = [
+    box(0.042, 0.74, 0.052, at=(x, 0.0, z)) | m_steel()
+    for x in [-0.505, 0.505]
+    for z in [0.58, 0.98]
+]
+_back_mid = [
+    box(1.05, 0.042, 0.052, at=(0.0, 0.355, z)) | m_steel()
+    for z in [0.58, 0.98, 1.42]
+]
+# Internal divider between front and rear rows
+_div_bar = [
+    box(1.02, 0.038, 0.045, at=(0.0, -0.01, z)) | m_iron()
+    for z in [0.58, 0.98]
+]
+_div_cross = [
+    box(0.032, 0.70, 0.038, at=(x, 0.0, 0.98)) | m_iron()
+    for x in [-0.165, 0.165]
+]
+# Top perimeter frame
+_top_l = box(0.055, 0.76, 0.055, at=(-0.505, 0.0, 1.44)) | m_steel()
+_top_r = box(0.055, 0.76, 0.055, at=( 0.505, 0.0, 1.44)) | m_steel()
+_top_f = box(1.06, 0.055, 0.055, at=(0.0, -0.355, 1.44)) | m_steel()
+# Crane lifting lugs on top corners (center-left & center-right arches)
+_lug_l = box(0.04, 0.16, 0.15, at=(-0.505, 0.0, 1.54)) | bevel("all", 0.01, segs=1) | m_hazard()
+_lug_r = box(0.04, 0.16, 0.15, at=( 0.505, 0.0, 1.54)) | bevel("all", 0.01, segs=1) | m_hazard()
+_eye_l = torus(0.045, 0.014, segs=14, rings=8) | rot(0, 90, 0) | move(-0.505, 0.0, 1.58) | m_iron()
+_eye_r = torus(0.045, 0.014, segs=14, rings=8) | rot(0, 90, 0) | move( 0.505, 0.0, 1.58) | m_iron()
+# Corner gussets at base
+_gussets = [
+    box(0.09, 0.09, 0.12, at=(sx * 0.46, sy * 0.31, 0.14)) | m_iron()
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+rack_cage = (
+    _posts | add(_side_mid) | add(_back_mid)
+    | add(_div_bar) | add(_div_cross)
+    | add(_top_l) | add(_top_r) | add(_top_f)
+    | add(_lug_l) | add(_lug_r) | add(_eye_l) | add(_eye_r)
+    | add(_gussets)
+)
+
+# 3. Three tall oxygen cylinders (rear row y=+0.17)
+def make_oxygen(cx, cy) = (
+    cyl(0.112, 1.18, segs=20, z0=0.08, at=(cx, cy, 0.0)) | m_oxygen()
+    | add(cyl(0.118, 0.06, segs=20, z0=0.08, at=(cx, cy, 0.0)) | m_iron())
+    | add(sphere(0.112, segs=20, rings=10) | move(cx, cy, 1.255) | m_oxygen())
+    | add(cyl(0.044, 0.075, segs=14, z0=1.34, at=(cx, cy, 0.0)) | m_iron())
+    | add(cyl(0.022, 0.095, segs=12, z0=1.41, at=(cx, cy, 0.0)) | m_brass())
+    | add(torus(0.036, 0.008, segs=12, rings=8) | move(cx, cy, 1.51) | m_iron())
+    | add(cyl(0.014, 0.06, segs=10, z0=-0.03) | rot(90, 0, 0) | move(cx, cy - 0.026, 1.45) | m_brass())
+    | add(cyl(0.056, 0.03, segs=14, z0=1.385, at=(cx, cy, 0.0)) | m_hazard())
+)
+
+oxygen_cylinders = make_oxygen(-0.31, 0.175) | add(make_oxygen(0.0, 0.175)) | add(make_oxygen(0.31, 0.175))
+
+# 4. Three shorter fatter acetylene cylinders (front row y=-0.185)
+def make_acetylene(cx, cy) = (
+    cyl(0.122, 0.32, segs=20, z0=0.08, at=(cx, cy, 0.0)) | m_acetylene()
+    | add(cyl(0.132, 0.065, segs=20, z0=0.08, at=(cx, cy, 0.0)) | m_iron())
+    | add(cyl(0.126, 0.075, segs=20, z0=0.38, at=(cx, cy, 0.0)) | m_hazard())
+    | add(cyl(0.122, 0.52, segs=20, z0=0.44, at=(cx, cy, 0.0)) | m_acetylene())
+    | add(sphere(0.122, segs=20, rings=10) | scale(1.0, 1.0, 0.72) | move(cx, cy, 0.955) | m_acetylene())
+    | add(cyl(0.062, 0.075, segs=14, z0=1.02, at=(cx, cy, 0.0)) | m_iron())
+    | add(cyl(0.022, 0.085, segs=12, z0=1.08, at=(cx, cy, 0.0)) | m_brass())
+    | add(cyl(0.034, 0.026, segs=14, z0=-0.013) | rot(90, 0, 0) | move(cx + 0.042, cy - 0.022, 1.13) | m_brass())
+    | add(cyl(0.026, 0.012, segs=12, z0=-0.006) | rot(90, 0, 0) | move(cx + 0.042, cy - 0.034, 1.13) | m_placard())
+    | add(box(0.06, 0.018, 0.016, at=(cx, cy, 1.17)) | m_iron())
+)
+
+acetylene_cylinders = make_acetylene(-0.31, -0.185) | add(make_acetylene(0.0, -0.185)) | add(make_acetylene(0.31, -0.185))
+
+# 5. Front safety locking bar & hazard placard
+_lock_bar  = box(1.06, 0.036, 0.062, at=(0.0, -0.355, 0.58)) | bevel("all", 0.005, segs=1) | m_hazard()
+_lock_bar2 = box(1.06, 0.032, 0.048, at=(0.0, -0.355, 0.92)) | bevel("all", 0.005, segs=1) | m_hazard()
+_latch_l   = box(0.06, 0.065, 0.095, at=(-0.505, -0.355, 0.58)) | m_iron()
+_latch_r   = box(0.06, 0.065, 0.095, at=( 0.505, -0.355, 0.58)) | m_iron()
+_placard   = box(0.28, 0.016, 0.16, at=(0.0, -0.376, 0.92)) | m_placard()
+_plac_bdr  = box(0.31, 0.010, 0.19, at=(0.0, -0.371, 0.92)) | m_iron()
+front_safety_trim = (
+    _lock_bar | add(_lock_bar2) | add(_latch_l) | add(_latch_r)
+    | add(_placard) | add(_plac_bdr)
+)
+
+assert grounded(rack_base, z=0.0), "gas_cylinder_rack_6 base must rest at z=0.0"

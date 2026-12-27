@@ -1,0 +1,153 @@
+# ==============================================================================
+# Shipyard Dual-Cylinder Welding Cart (shipyard_welding_cart)
+# ~1.18m long x 0.74m wide x 1.28m tall | Z-up, +Y forward, grounded z=0.0
+# Animated wheels: wheel_fl, wheel_fr, wheel_rl, wheel_rr
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_cart(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.76, roughness=0.50)
+def m_rubber(g)    = g | mat("tire_rubber",        color=(0.09, 0.09, 0.10), metallic=0.04, roughness=0.88)
+def m_welder(g)    = g | mat("kure_naval_grey",    color=(0.32, 0.36, 0.38), metallic=0.52, roughness=0.50)
+def m_oxy(g)       = g | mat("oxygen_tank_blue",   color=(0.14, 0.34, 0.44), metallic=0.38, roughness=0.42)
+def m_acet(g)      = g | mat("acetylene_tank_red", color=(0.56, 0.14, 0.12), metallic=0.35, roughness=0.45)
+def m_brass(g)     = g | mat("naval_brass",        color=(0.76, 0.56, 0.22), metallic=0.86, roughness=0.30)
+def m_dial(g)      = g | mat("gauge_dial",         color=(0.90, 0.88, 0.82), metallic=0.05, roughness=0.40)
+def m_hose_red(g)  = g | mat("hose_red",           color=(0.64, 0.14, 0.12), metallic=0.05, roughness=0.74)
+def m_hose_grn(g)  = g | mat("hose_green",         color=(0.15, 0.42, 0.24), metallic=0.05, roughness=0.74)
+def m_yellow(g)    = g | mat("safety_yellow",      color=(0.82, 0.64, 0.12), metallic=0.14, roughness=0.52)
+
+# --- 1. Separate Animated Wheels (all grounded cleanly at z=0.0) ---
+# Rear large wheels (radius = 0.20m -> center z = 0.20m)
+def make_wheel(px, py, r_maj, r_min, width) = (
+    torus(r_maj, r_min, segs=26, rings=12)
+    | add(cyl(r_maj - r_min * 0.4, width, segs=18, z0=-width * 0.5))
+    | add(cyl(r_min * 1.15, width + 0.025, segs=14, z0=-(width + 0.025) * 0.5))
+    | rot(0, 90, 0)
+    | move(px, py, r_maj + r_min)
+)
+
+wheel_rl = make_wheel(-0.34, -0.28, 0.155, 0.045, 0.055) | m_rubber()
+wheel_rr = make_wheel( 0.34, -0.28, 0.155, 0.045, 0.055) | m_rubber()
+
+# Front smaller caster wheels (radius = 0.10m -> center z = 0.10m)
+wheel_fl = make_wheel(-0.26,  0.34, 0.072, 0.028, 0.042) | m_rubber()
+wheel_fr = make_wheel( 0.26,  0.34, 0.072, 0.028, 0.042) | m_rubber()
+
+# --- 2. Steel Cart Chassis, Caster Forks, Tank Cradle & Push Handle ---
+_rear_axle = cyl(0.018, 0.72, segs=12) | rot(0, 90, 0) | move(0.0, -0.28, 0.20)
+_front_forks = [
+    box(0.032, 0.046, 0.125) | move(sx * 0.26, 0.34, 0.145)
+    for sx in [-1, 1]
+]
+# Base deck steel plate
+_deck = box(0.58, 0.92, 0.026) | move(0.0, 0.02, 0.213)
+_lip_f = box(0.58, 0.024, 0.075) | move(0.0,  0.47, 0.245)
+_lip_r = box(0.58, 0.024, 0.075) | move(0.0, -0.43, 0.245)
+_lip_l = box(0.024, 0.92, 0.075) | move(-0.28, 0.02, 0.245)
+_lip_r_s = box(0.024, 0.92, 0.075) | move( 0.28, 0.02, 0.245)
+
+# Vertical rear backrest uprights supporting gas cylinders
+_back_posts = [
+    box(0.038, 0.038, 0.86) | move(sx * 0.26, -0.34, 0.65)
+    for sx in [-1, 1]
+]
+_back_cross_m = box(0.56, 0.034, 0.038) | move(0.0, -0.34, 0.78)
+_back_cross_t = box(0.56, 0.034, 0.038) | move(0.0, -0.34, 1.02)
+
+# Curved cylinder retention guard bands wrapping the front of both tanks
+_guard_band = box(0.56, 0.022, 0.042) | move(0.0, -0.055, 0.78)
+_guard_side_l = box(0.022, 0.30, 0.042) | move(-0.27, -0.20, 0.78)
+_guard_side_r = box(0.022, 0.30, 0.042) | move( 0.27, -0.20, 0.78)
+
+# Rear tubular push handle
+_push_handle = tube([
+    (-0.26, -0.34, 0.98),
+    (-0.26, -0.48, 1.08),
+    ( 0.26, -0.48, 1.08),
+    ( 0.26, -0.34, 0.98),
+], r=0.016, segs=10)
+
+# Side cable hooks (+X)
+_hook_1 = tube([(0.29,  0.16, 0.56), (0.37,  0.16, 0.56), (0.37,  0.16, 0.62)], r=0.009, segs=8)
+_hook_2 = tube([(0.29, -0.02, 0.56), (0.37, -0.02, 0.56), (0.37, -0.02, 0.62)], r=0.009, segs=8)
+
+cart_frame = (
+    _rear_axle | add(_front_forks)
+    | add(_deck) | add(_lip_f) | add(_lip_r) | add(_lip_l) | add(_lip_r_s)
+    | add(_back_posts) | add(_back_cross_m) | add(_back_cross_t)
+    | add(_guard_band) | add(_guard_side_l) | add(_guard_side_r)
+    | add(_push_handle) | add(_hook_1) | add(_hook_2)
+    | m_cart()
+)
+
+# --- 3. Dual High-Pressure Gas Cylinders (Oxygen & Acetylene) ---
+# Oxygen tank (left, -X): taller & slimmer
+_oxy_body = cyl(0.112, 0.84, segs=22) | move(-0.135, -0.18, 0.646)
+_oxy_dome = sphere(0.112, segs=20) | move(-0.135, -0.18, 1.066)
+_oxy_neck = cyl(0.036, 0.08, segs=14) | move(-0.135, -0.18, 1.185)
+oxygen_tank = _oxy_body | add(_oxy_dome) | add(_oxy_neck) | m_oxy()
+
+# Acetylene tank (right, +X): slightly shorter & wider
+_acet_body = cyl(0.120, 0.72, segs=22) | move(0.135, -0.18, 0.586)
+_acet_dome = sphere(0.120, segs=20) | scale(1.0, 1.0, 0.68) | move(0.135, -0.18, 0.946)
+_acet_neck = cyl(0.036, 0.08, segs=14) | move(0.135, -0.18, 1.045)
+acetylene_tank = _acet_body | add(_acet_dome) | add(_acet_neck) | m_acet()
+
+# Brass valves, stem links, regulators & dials (connected solidly to valves)
+_valve_oxy  = cyl(0.022, 0.07, segs=12) | move(-0.135, -0.18, 1.24)
+_valve_acet = cyl(0.022, 0.07, segs=12) | move( 0.135, -0.18, 1.10)
+_stem_oxy   = cyl(0.012, 0.08, segs=10) | rot(90, 0, 0) | move(-0.135, -0.15, 1.225)
+_stem_acet  = cyl(0.012, 0.08, segs=10) | rot(90, 0, 0) | move( 0.135, -0.15, 1.095)
+_reg_oxy    = cyl(0.038, 0.042, segs=16) | rot(90, 0, 0) | move(-0.135, -0.125, 1.22)
+_reg_acet   = cyl(0.038, 0.042, segs=16) | rot(90, 0, 0) | move( 0.135, -0.125, 1.09)
+_dial_oxy   = cyl(0.030, 0.012, segs=16) | rot(90, 0, 0) | move(-0.135, -0.103, 1.22)
+_dial_acet  = cyl(0.030, 0.012, segs=16) | rot(90, 0, 0) | move( 0.135, -0.103, 1.09)
+
+# --- 4. Forward Arc-Welder Power Box & Safety Bumper ---
+_welder_box = box(0.46, 0.40, 0.36) | bevel("all", 0.008, segs=1) | move(0.0, 0.22, 0.406)
+_louvers = [
+    box(0.014, 0.26, 0.016) | move(sx * 0.232, 0.22, lz)
+    for sx in [-1, 1]
+    for lz in [0.32, 0.38, 0.44, 0.50]
+]
+_amp_dial_b = cyl(0.044, 0.022, segs=16) | rot(90, 0, 0) | move(-0.10, 0.425, 0.47)
+_amp_dial_f = cyl(0.034, 0.010, segs=16) | rot(90, 0, 0) | move(-0.10, 0.436, 0.47)
+_amp_knob   = cyl(0.028, 0.034, segs=12) | rot(90, 0, 0) | move( 0.10, 0.43, 0.47)
+
+_bumper_f = box(0.60, 0.036, 0.064) | move(0.0, 0.488, 0.245)
+
+welder_unit = _welder_box | add(_louvers) | add(_amp_knob) | m_welder()
+brass_parts = _valve_oxy | add(_valve_acet) | add(_stem_oxy) | add(_stem_acet) | add(_reg_oxy) | add(_reg_acet) | add(_amp_dial_b) | m_brass()
+gauge_dials = _dial_oxy | add(_dial_acet) | add(_amp_dial_f) | m_dial()
+safety_trim = _bumper_f | m_yellow()
+
+# --- 5. Dual Welding Hoses & Coiled Black Cable ---
+_hose_g = tube([
+    (-0.135, -0.12, 1.19),
+    (-0.22,  0.02, 0.96),
+    (-0.34,  0.06, 0.64),
+    (-0.32,  0.08, 0.42),
+    (-0.22,  0.14, 0.59),
+], r=0.012, segs=10)
+_hose_r = tube([
+    (0.135, -0.12, 1.06),
+    (0.24,  0.02, 0.88),
+    (0.35,  0.06, 0.60),
+    (0.34,  0.08, 0.40),
+    (0.24,  0.14, 0.59),
+], r=0.012, segs=10)
+_cable_coil = (
+    torus(0.13, 0.014, segs=22, rings=10) | rot(0, 90, 0) | move(0.34, 0.07, 0.45)
+    | add(torus(0.125, 0.014, segs=22, rings=10) | rot(0, 90, 0) | move(0.365, 0.07, 0.45))
+)
+
+hose_green = _hose_g | m_hose_grn()
+hose_red   = _hose_r | m_hose_red()
+cable_blk  = _cable_coil | m_rubber()
+
+assert grounded(wheel_fl, z=0.0), "wheel_fl must rest at z=0.0"
+assert grounded(wheel_fr, z=0.0), "wheel_fr must rest at z=0.0"
+assert grounded(wheel_rl, z=0.0), "wheel_rl must rest at z=0.0"
+assert grounded(wheel_rr, z=0.0), "wheel_rr must rest at z=0.0"

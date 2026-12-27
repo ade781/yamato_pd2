@@ -1,0 +1,115 @@
+# ==============================================================================
+# Shipyard Electric Junction Pillar (electric_junction_pillar)
+# ~1.06m x 0.88m x 2.12m tall | Z-up, +Y hinged door, grounded z=0.0
+# Separate animated node: `door_hinge`
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.72, roughness=0.44)
+def m_door(g)   = g | mat("armor_belt_grey",    color=(0.40, 0.43, 0.45), metallic=0.68, roughness=0.42)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.17, 0.19, 0.21), metallic=0.82, roughness=0.45)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.27), metallic=0.86, roughness=0.29)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.60)
+def m_beacon(g) = g | mat("beacon_glow",        color=(0.98, 0.26, 0.12), metallic=0.05, roughness=0.22, emissive=(0.98, 0.26, 0.12))
+
+# 1. Grounded concrete anchor plinth + armored cable conduits (z=0.0)
+_plinth = box(1.06, 0.88, 0.24, at=(0.0, 0.0, 0.12)) | bevel(top_rim, 0.03, segs=1) | m_conc()
+_flange = box(0.92, 0.72, 0.06, at=(0.0, 0.0, 0.27)) | bevel("all", 0.01, segs=1) | m_dark()
+_bolts = [
+    cyl(0.018, 0.04, segs=6, z0=0.29, at=(sx * 0.40, sy * 0.30, 0.0)) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+# Two vertical armored conduit pipes on back (-Y) rising from concrete pad
+_conduits = [
+    cyl(0.042, 0.78, segs=12, z0=0.22, at=(sx * 0.26, -0.36, 0.0)) | m_dark()
+    for sx in [-1, 1]
+]
+_conduit_clamps = [
+    box(0.11, 0.08, 0.05, at=(sx * 0.26, -0.34, z)) | m_steel()
+    for sx in [-1, 1] for z in [0.46, 0.82]
+]
+_conduit_elbows = [
+    box(0.095, 0.14, 0.09, at=(sx * 0.26, -0.32, 0.96)) | m_dark()
+    for sx in [-1, 1]
+]
+base_plinth = _plinth | add(_flange) | add(_bolts) | add(_conduits) | add(_conduit_clamps) | add(_conduit_elbows)
+
+# 2. Heavy riveted steel junction cabinet shell, louvers, sockets & beacon
+_back = box(0.84, 0.56, 1.44, at=(0.0, -0.04, 1.02)) | bevel("all", 0.02, segs=1) | m_steel()
+# Recessed front interior panel + busbar blocks (visible when door opens)
+_interior_frame_l = box(0.06, 0.08, 1.38, at=(-0.39, 0.26, 1.02)) | m_dark()
+_interior_frame_r = box(0.06, 0.08, 1.38, at=( 0.39, 0.26, 1.02)) | m_dark()
+_interior_frame_t = box(0.84, 0.08, 0.06, at=(0.0, 0.26, 1.69)) | m_dark()
+_interior_frame_b = box(0.84, 0.08, 0.06, at=(0.0, 0.26, 0.35)) | m_dark()
+_breakers = [
+    box(0.14, 0.05, 0.22, at=(x, 0.245, 1.18)) | m_dark()
+    for x in [-0.20, 0.0, 0.20]
+]
+_busbars = [
+    box(0.56, 0.03, 0.04, at=(0.0, 0.25, z)) | m_brass()
+    for z in [0.76, 0.88]
+]
+# Rain-shedding sloped overhanging roof hood
+_hood = box(0.98, 0.78, 0.08) | bevel("all", 0.015, segs=1) | rot(6, 0, 0) | move(0.0, 0.02, 1.79) | m_dark()
+_hood_trim = box(0.96, 0.055, 0.075, at=(0.0, 0.385, 1.77)) | m_hazard()
+# Side cooling louver slats (+X and -X upper sides)
+_louvers_l = [
+    box(0.04, 0.32, 0.035) | rot(0, -18, 0) | move(-0.43, -0.04, 1.24 + i * 0.08) | m_dark()
+    for i in range(4)
+]
+_louvers_r = [
+    box(0.04, 0.32, 0.035) | rot(0, 18, 0) | move( 0.43, -0.04, 1.24 + i * 0.08) | m_dark()
+    for i in range(4)
+]
+# Two shore-power armored outlet sockets on +X lower side
+_sockets = [
+    cyl(0.068, 0.11, segs=14) | rot(0, 90, 0) | move(0.40, -0.04, z) | m_brass()
+    for z in [0.64, 0.86]
+]
+_socket_caps = [
+    cyl(0.056, 0.03, segs=14) | rot(0, 90, 0) | move(0.50, -0.04, z) | m_dark()
+    for z in [0.64, 0.86]
+]
+# Top red warning beacon lamp
+_beacon_stem = cyl(0.048, 0.10, segs=12, z0=1.82, at=(0.0, 0.0, 0.0)) | m_dark()
+_beacon_lens = cyl(0.058, 0.14, segs=14, z0=1.91, at=(0.0, 0.0, 0.0)) | m_beacon()
+_beacon_cap  = cone(0.066, 0.02, 0.05, segs=14, z0=2.04, at=(0.0, 0.0, 0.0)) | m_dark()
+
+cabinet_body = (
+    _back
+    | add(_interior_frame_l) | add(_interior_frame_r)
+    | add(_interior_frame_t) | add(_interior_frame_b)
+    | add(_breakers) | add(_busbars)
+    | add(_hood) | add(_hood_trim)
+    | add(_louvers_l) | add(_louvers_r)
+    | add(_sockets) | add(_socket_caps)
+    | add(_beacon_stem) | add(_beacon_lens) | add(_beacon_cap)
+)
+
+# 3. Separate animated front hinged door leaf (`door_hinge`, hinged on -X edge)
+_door_leaf = box(0.76, 0.055, 1.32, at=(0.0, 0.315, 1.02)) | bevel("all", 0.012, segs=1) | m_door()
+_door_ribs = [
+    box(0.64, 0.03, 0.06, at=(0.0, 0.352, z)) | m_dark()
+    for z in [0.58, 1.46]
+]
+_hinge_pins = [
+    cyl(0.024, 0.11, segs=10, z0=z, at=(-0.385, 0.318, 0.0)) | m_dark()
+    for z in [0.54, 1.00, 1.44]
+]
+_latch_plate = box(0.075, 0.025, 0.18, at=(0.28, 0.350, 1.02)) | m_dark()
+_latch_handle = box(0.030, 0.055, 0.12, at=(0.28, 0.375, 1.02)) | m_brass()
+_warn_plate = box(0.28, 0.018, 0.14, at=(0.0, 0.350, 1.24)) | m_hazard()
+_serial_plate = box(0.20, 0.018, 0.06, at=(0.0, 0.350, 0.78)) | m_brass()
+
+door_hinge = (
+    _door_leaf | add(_door_ribs) | add(_hinge_pins)
+    | add(_latch_plate) | add(_latch_handle)
+    | add(_warn_plate) | add(_serial_plate)
+)
+
+base_plinth = base_plinth | align_z0()
+cabinet_body = cabinet_body
+door_hinge = door_hinge

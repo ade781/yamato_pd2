@@ -1,0 +1,151 @@
+# ==============================================================================
+# Giant Marine Boiler Drum on Timber/Steel Cradle (boiler_drum_cradle)
+# ~7.2m long (Y) x 3.0m wide (X) x 3.65m tall (Z) | Z-up, +Y forward, z=0.0
+# Static shipyard heavy cargo assembly (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_drum(g)     = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.28), metallic=0.78, roughness=0.40)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.21, 0.23, 0.25), metallic=0.80, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.42)
+def m_primer(g)   = g | mat("hull_oxide_red",     color=(0.44, 0.17, 0.13), metallic=0.18, roughness=0.74)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.60, roughness=0.58)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.38, 0.27, 0.16), metallic=0.00, roughness=0.88)
+def m_teak(g)     = g | mat("teak_deck_wood",     color=(0.46, 0.34, 0.21), metallic=0.00, roughness=0.84)
+
+# 1. Grounded timber runner skids & cross-sleepers (z=0.0)
+_skid_l = box(0.46, 6.80, 0.26, at=(-1.12, 0.0, 0.13)) | bevel("all", 0.02, segs=1) | m_wood()
+_skid_r = box(0.46, 6.80, 0.26, at=( 1.12, 0.0, 0.13)) | bevel("all", 0.02, segs=1) | m_wood()
+_skid_c = box(0.34, 6.50, 0.26, at=( 0.00, 0.0, 0.13)) | bevel("all", 0.015, segs=1) | m_wood()
+
+_cross_ties = [
+    box(2.88, 0.34, 0.18, at=(0.0, y, 0.35)) | bevel("all", 0.015, segs=1) | m_teak()
+    for y in [-2.70, -1.35, 0.0, 1.35, 2.70]
+]
+
+# Longitudinal steel base channels anchoring saddles to skids
+_chan_l = box(0.28, 5.80, 0.12, at=(-1.12, 0.0, 0.44)) | m_dark()
+_chan_r = box(0.28, 5.80, 0.12, at=( 1.12, 0.0, 0.44)) | m_dark()
+
+# 2. Four heavy steel saddle cradles with timber chock pads
+def _saddle(y_pos) = (
+    # Lower steel saddle web
+    box(2.74, 0.24, 0.78, at=(0.0, y_pos, 0.83)) | bevel("all", 0.02, segs=1) | m_steel()
+    # Left & right tall curved-approximation saddle cheeks cradling drum flanks
+    | add(box(0.46, 0.28, 1.30, at=(-1.08, y_pos, 1.12)) | bevel("all", 0.02, segs=1) | m_steel())
+    | add(box(0.46, 0.28, 1.30, at=( 1.08, y_pos, 1.12)) | bevel("all", 0.02, segs=1) | m_steel())
+    # Angled inner cheek gussets hugging lower barrel curve
+    | add(box(0.36, 0.26, 0.68) | rot(0, -34, 0) | move(-0.74, y_pos, 1.18) | m_armor())
+    | add(box(0.36, 0.26, 0.68) | rot(0,  34, 0) | move( 0.74, y_pos, 1.18) | m_armor())
+    # Front/back vertical flange stiffener ribs on saddle
+    | add(box(0.10, 0.44, 0.78, at=(-1.08, y_pos, 0.84)) | m_dark())
+    | add(box(0.10, 0.44, 0.78, at=( 1.08, y_pos, 0.84)) | m_dark())
+    | add(box(0.10, 0.42, 0.54, at=( 0.00, y_pos, 0.72)) | m_dark())
+    # Timber chock blocks between steel saddle and drum shell
+    | add(box(0.34, 0.36, 0.22) | rot(0, -38, 0) | move(-0.68, y_pos, 1.30) | m_wood())
+    | add(box(0.34, 0.36, 0.22) | rot(0,  38, 0) | move( 0.68, y_pos, 1.30) | m_wood())
+    | add(box(0.68, 0.36, 0.14, at=(0.0, y_pos, 1.08)) | m_wood())
+    # Anchor tie-down bolt plates on outer edge
+    | add(cyl(0.045, 0.14, segs=8, z0=0.44, at=(-1.32, y_pos, 0.0)) | m_brass())
+    | add(cyl(0.045, 0.14, segs=8, z0=0.44, at=( 1.32, y_pos, 0.0)) | m_brass())
+)
+
+_saddles = [_saddle(-2.25), _saddle(-0.75), _saddle(0.75), _saddle(2.25)]
+
+# Diagonal timber cross-braces between saddles
+_braces = [
+    box(0.14, 1.42, 0.14) | rot(0, 0,  0) | move(-1.12, y, 0.62) | m_wood()
+    for y in [-1.50, 0.0, 1.50]
+] + [
+    box(0.14, 1.42, 0.14) | rot(0, 0,  0) | move( 1.12, y, 0.62) | m_wood()
+    for y in [-1.50, 0.0, 1.50]
+]
+
+# 3. Giant boiler steam drum body (axis along Y, center z=2.12, radius=1.02)
+_drum_main = cyl(1.02, 5.40, segs=32, z0=-2.70) | rot(90, 0, 0) | move(0.0, 0.0, 2.12) | m_drum()
+
+# Hemispherical domed end caps (scaled spheres)
+_cap_f = sphere(1.02, segs=32, rings=16) | scale(1.0, 0.56, 1.0) | move(0.0,  2.70, 2.12) | m_drum()
+_cap_r = sphere(1.02, segs=32, rings=16) | scale(1.0, 0.56, 1.0) | move(0.0, -2.70, 2.12) | m_drum()
+
+# Circumferential riveted seam bands & oxide-red primer shipping stripe
+_girth_bands = [
+    torus(1.025, 0.042, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, y, 2.12) | m_armor()
+    for y in [-2.68, -1.50, 0.0, 1.50, 2.68]
+]
+_primer_band = cyl(1.032, 0.42, segs=32, z0=-0.21) | rot(90, 0, 0) | move(0.0, 0.75, 2.12) | m_primer()
+
+# Rivet studs along main flange seam rings
+_rivets = [
+    sphere(0.026, segs=8, rings=6) | move(1.06 * cos(i * pi / 12), 2.68, 2.12 + 1.06 * sin(i * pi / 12)) | m_iron()
+    for i in range(24)
+] + [
+    sphere(0.026, segs=8, rings=6) | move(1.06 * cos(i * pi / 12), -2.68, 2.12 + 1.06 * sin(i * pi / 12)) | m_iron()
+    for i in range(24)
+]
+
+# 4. Front (+Y) and rear (-Y) elliptical/circular manhole doors & strongback yokes
+_manhole_f = (
+    cyl(0.42, 0.16, segs=20, z0=0.0) | rot(-90, 0, 0) | move(0.0, 3.16, 2.12) | m_armor()
+    | add(cyl(0.32, 0.12, segs=20, z0=0.0) | rot(-90, 0, 0) | move(0.0, 3.28, 2.12) | m_steel())
+    | add(box(0.56, 0.08, 0.10, at=(0.0, 3.40, 2.12)) | m_iron())
+    | add(cyl(0.055, 0.12, segs=10, z0=0.0) | rot(-90, 0, 0) | move(-0.18, 3.38, 2.12) | m_brass())
+    | add(cyl(0.055, 0.12, segs=10, z0=0.0) | rot(-90, 0, 0) | move( 0.18, 3.38, 2.12) | m_brass())
+)
+_manhole_r = (
+    cyl(0.38, 0.16, segs=20, z0=0.0) | rot(90, 0, 0) | move(0.0, -3.16, 2.12) | m_armor()
+    | add(cyl(0.28, 0.10, segs=20, z0=0.0) | rot(90, 0, 0) | move(0.0, -3.28, 2.12) | m_steel())
+    | add(box(0.48, 0.08, 0.10, at=(0.0, -3.39, 2.12)) | m_iron())
+)
+
+# 5. Top steam outlet domes, safety valve stubs, and bolted blind flanges
+def _nozzle(y_pos, rad, h) = (
+    cyl(rad, h, segs=20, z0=2.92, at=(0.0, y_pos, 0.0)) | m_steel()
+    | add(cyl(rad + 0.10, 0.07, segs=20, z0=2.92 + h, at=(0.0, y_pos, 0.0)) | m_armor())
+    | add(cyl(rad + 0.09, 0.05, segs=20, z0=2.99 + h, at=(0.0, y_pos, 0.0)) | m_primer())
+    | add([
+        cyl(0.024, 0.14, segs=6, z0=2.90 + h, at=((rad + 0.06) * cos(i * pi / 4), y_pos + (rad + 0.06) * sin(i * pi / 4), 0.0)) | m_brass()
+        for i in range(8)
+    ])
+)
+
+_nozzles = [
+    _nozzle( 1.75, 0.24, 0.44),
+    _nozzle( 0.00, 0.34, 0.56),
+    _nozzle(-1.65, 0.22, 0.40),
+    _nozzle(-2.25, 0.13, 0.34),
+]
+
+# Brass gauge/drain valve stub on front right shoulder
+_valve_stem = cyl(0.06, 0.28, segs=12, z0=0.0) | rot(0, 62, 0) | move(0.76, 2.05, 2.66) | m_brass()
+_valve_wheel = torus(0.11, 0.02, segs=14, rings=8) | rot(0, 62, 0) | move(1.00, 2.05, 2.79) | m_primer()
+
+# 6. Heavy forged lifting padeyes & side tie-down turnbuckle straps
+def _lug(x_s, y_pos) = (
+    box(0.24, 0.30, 0.24, at=(x_s * 1.02, y_pos, 2.38)) | bevel("all", 0.02, segs=1) | m_iron()
+    | add(torus(0.09, 0.028, segs=14, rings=8) | rot(0, 90, 0) | move(x_s * 1.15, y_pos, 2.40) | m_iron())
+)
+_lugs = [_lug(-1, -1.80), _lug(1, -1.80), _lug(-1, 1.80), _lug(1, 1.80)]
+
+def _strap(x_s, y_pos) = (
+    box(0.05, 0.10, 1.38) | rot(0, x_s * 12, 0) | move(x_s * 1.12, y_pos, 1.24) | m_iron()
+    | add(box(0.14, 0.14, 0.10, at=(x_s * 0.99, y_pos, 1.88)) | m_armor())
+    | add(cyl(0.054, 0.26, segs=10, z0=-0.13) | rot(0, x_s * 12, 0) | move(x_s * 1.18, y_pos, 1.00) | m_brass())
+)
+_straps = [_strap(-1, -1.50), _strap(1, -1.50), _strap(-1, 1.50), _strap(1, 1.50)]
+
+# 7. Lower water-tube sheet stub bank header plate
+_tube_header = box(0.92, 3.80, 0.14, at=(0.0, 0.0, 1.16)) | m_dark()
+
+boiler_drum_cradle = (
+    _skid_l | add(_skid_r) | add(_skid_c) | add(_cross_ties) | add(_chan_l) | add(_chan_r)
+    | add(_saddles) | add(_braces) | add(_drum_main) | add(_cap_f) | add(_cap_r)
+    | add(_girth_bands) | add(_primer_band) | add(_rivets)
+    | add(_manhole_f) | add(_manhole_r) | add(_nozzles)
+    | add(_valve_stem) | add(_valve_wheel) | add(_lugs) | add(_straps) | add(_tube_header)
+    | align_z0()
+)

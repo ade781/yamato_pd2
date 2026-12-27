@@ -1,0 +1,86 @@
+# ==============================================================================
+# Multi-Tier Timber Bilge Crib Type A (drydock_bilge_crib_a)
+# ~3.00m W x 2.20m D x 1.96m H | Z-up, +Y forward, grounded at z=0.0
+# Cross-laid interlocking oak cribbing with sloped hull bilge cap & iron clamps
+# Animation nodes: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_oak(g)      = g | mat("wood_timber",        color=(0.30, 0.21, 0.13), metallic=0.0,  roughness=0.88)
+def m_oak_dark(g) = g | mat("oak_aged",           color=(0.24, 0.17, 0.11), metallic=0.0,  roughness=0.90)
+def m_cap_wood(g) = g | mat("teak_deck_wood",     color=(0.44, 0.33, 0.20), metallic=0.0,  roughness=0.84)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.70, roughness=0.52)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+
+# 1. Steel ground bearing sole skids resting squarely on z=0.0
+_skid_l = box(0.46, 2.20, 0.08, at=(-1.12, 0.0, 0.04)) | bevel("all", 0.01, segs=1)
+_skid_c = box(0.46, 2.20, 0.08, at=( 0.00, 0.0, 0.04)) | bevel("all", 0.01, segs=1)
+_skid_r = box(0.46, 2.20, 0.08, at=( 1.12, 0.0, 0.04)) | bevel("all", 0.01, segs=1)
+steel_skids = _skid_l | add(_skid_c) | add(_skid_r) | align_z0() | m_steel()
+
+# 2. Tier 1 (Y-axis heavy sills, z=0.08..0.38)
+_t1 = [
+    box(0.36, 2.16, 0.30, at=(px, 0.0, 0.23)) | bevel("all", 0.018, segs=1)
+    for px in [-1.12, 0.0, 1.12]
+]
+# Tier 3 (Y-axis cross beams, z=0.68..0.96)
+_t3 = [
+    box(0.34, 1.96, 0.28, at=(px, 0.0, 0.82)) | bevel("all", 0.016, segs=1)
+    for px in [-0.98, 0.0, 0.98]
+]
+# Tier 5 (Y-axis upper bearers, z=1.24..1.50)
+_t5 = [
+    box(0.30, 1.72, 0.26, at=(px, 0.0, 1.37)) | bevel("all", 0.016, segs=1)
+    for px in [-0.82, 0.0, 0.82]
+]
+oak_y_tiers = add(_t1) | add(_t3) | add(_t5) | m_oak()
+
+# 3. Tier 2 (X-axis interlocking beams, z=0.38..0.68)
+_t2 = [
+    box(2.96, 0.34, 0.30, at=(0.0, py, 0.53)) | bevel("all", 0.018, segs=1)
+    for py in [-0.76, 0.0, 0.76]
+]
+# Tier 4 (X-axis interlocking beams, z=0.96..1.24)
+_t4 = [
+    box(2.58, 0.32, 0.28, at=(0.0, py, 1.10)) | bevel("all", 0.016, segs=1)
+    for py in [-0.66, 0.0, 0.66]
+]
+oak_x_tiers = add(_t2) | add(_t4) | m_oak_dark()
+
+# 4. Sloped hull-bilge cap saddle conforming to curve of bilge (z=1.50..1.96)
+_cap_prof = [
+    (-1.08, 0.00),
+    ( 1.08, 0.00),
+    ( 1.08, 0.44),
+    (-1.08, 0.20),
+]
+_cap_wedge = extrude2d(_cap_prof, -0.78, 0.78) | rot(90, 0, 0) | move(0.0, 0.0, 1.50)
+_pad_prof = [
+    (-1.02, 0.18),
+    ( 1.02, 0.42),
+    ( 1.02, 0.54),
+    (-1.02, 0.30),
+]
+_cap_pad = extrude2d(_pad_prof, -0.72, 0.72) | rot(90, 0, 0) | move(0.0, 0.0, 1.50)
+bilge_cap = _cap_wedge | add(_cap_pad) | m_cap_wood()
+
+# 5. Vertical steel tie-bolts & corner dog-iron angle straps locking tiers together
+_ties = [
+    box(0.10, 0.10, 1.44, at=(sx * 1.12, sy * 0.76, 0.80))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_brackets = [
+    box(0.18, 0.18, 0.16, at=(sx * 1.04, sy * 0.72, bz))
+    for sx in [-1, 1] for sy in [-1, 1] for bz in [0.38, 0.96, 1.48]
+]
+_tie_bars_f = [box(0.08, 0.05, 1.38, at=(px,  0.86, 0.78)) for px in [-0.98, 0.98]]
+_tie_bars_b = [box(0.08, 0.05, 1.38, at=(px, -0.86, 0.78)) for px in [-0.98, 0.98]]
+_ring_l = torus(0.11, 0.025, segs=10, rings=18) | rot(0, 90, 0) | move(-1.50, 0.0, 0.53)
+_ring_r = torus(0.11, 0.025, segs=10, rings=18) | rot(0, 90, 0) | move( 1.50, 0.0, 0.53)
+iron_clamps = (
+    add(_ties) | add(_brackets) | add(_tie_bars_f) | add(_tie_bars_b)
+    | add(_ring_l) | add(_ring_r)
+    | m_iron()
+)

@@ -1,0 +1,85 @@
+# ==============================================================================
+# Drydock Stepped Concrete Wall Module (drydock_step_wall_module)
+# 8.0m wide (X) x 7.6m deep (Y) x 9.2m tall (Z) | Z-up, +Y toward dock floor, z=0.0
+# Classic Kure Drydock No. 4 concrete altar steps, drainage channel, stairs & bollards
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_weath(g)    = g | mat("armor_belt_grey",    color=(0.36, 0.37, 0.35), metallic=0.05, roughness=0.90)
+def m_algae(g)    = g | mat("boot_topping_dark",  color=(0.18, 0.21, 0.19), metallic=0.04, roughness=0.88)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.42)
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.46)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Stepped altar wall core profile (extruded 8.0m along X, grounded z=0.0)
+# Rear face at y=-3.80, steps descend inward toward +Y dock floor (y=+3.80)
+_altar_1 = box(8.00, 7.60, 1.50, at=(0.0, 0.00, 0.75)) | bevel("all", 0.04, segs=1) | m_algae()
+_altar_2 = box(8.00, 6.45, 1.50, at=(0.0, -0.575, 2.25)) | bevel("all", 0.04, segs=1) | m_weath()
+_altar_3 = box(8.00, 5.45, 1.50, at=(0.0, -1.075, 3.75)) | bevel("all", 0.04, segs=1) | m_weath()
+_altar_4 = box(8.00, 4.50, 1.50, at=(0.0, -1.55, 5.25)) | bevel("all", 0.04, segs=1) | m_concrete()
+_altar_5 = box(8.00, 3.60, 1.50, at=(0.0, -2.00, 6.75)) | bevel("all", 0.04, segs=1) | m_concrete()
+_altar_6 = box(8.00, 2.80, 1.70, at=(0.0, -2.40, 8.35)) | bevel("all", 0.05, segs=1) | m_concrete()
+altar_steps = _altar_1 | add(_altar_2) | add(_altar_3) | add(_altar_4) | add(_altar_5) | add(_altar_6)
+
+# 2. Chamfered coping ledges, expansion buttresses & safety edge stripe
+_coping_top = box(8.02, 0.56, 0.24, at=(0.0, -1.16, 9.16)) | bevel("all", 0.03, segs=1) | m_weath()
+_hazard_stripe = box(8.00, 0.22, 0.04, at=(0.0, -1.08, 9.28)) | m_hazard()
+# Concrete drain curb at bottom front edge
+_drain_curb = box(8.00, 0.36, 0.18, at=(0.0, 3.72, 0.09)) | bevel("all", 0.02, segs=1) | m_weath()
+# Vertical structural pilasters along the rear retaining wall
+_pilasters = [
+    box(0.64, 0.34, 9.18, at=(x, -3.90, 4.59)) | bevel("all", 0.03, segs=1) | m_weath()
+    for x in [-3.40, 0.0, 3.40]
+]
+wall_trim = _coping_top | add(_hazard_stripe) | add(_drain_curb) | add(_pilasters)
+
+# 3. Cast-iron timber-shore cleat pockets on alternating altar steps
+_cleat_brackets = [
+    box(0.26, 0.24, 0.18, at=(x, y, z)) | bevel("all", 0.02, segs=1) | m_iron()
+    for x in [-2.8, -0.8, 1.2]
+    for (y, z) in [(3.20, 1.56), (2.15, 3.06), (1.18, 4.56), (0.28, 6.06)]
+]
+shore_cleats = _cleat_brackets[0] | add(_cleat_brackets[1:])
+
+# 4. Narrow concrete service staircase & steel pipe handrail on right wing (x=+2.75)
+_stair_treads = [
+    box(1.16, 0.34, 0.34, at=(2.75, 3.45 - i * 0.24, 0.18 + i * 0.44)) | m_weath()
+    for i in range(21)
+]
+_hr_posts = [
+    cyl(0.032, 0.96, segs=10, z0=z, at=(3.28, y, 0.0)) | m_steel()
+    for (y, z) in [(3.35, 0.36), (2.15, 2.56), (0.95, 4.76), (-0.25, 6.96), (-1.45, 9.16)]
+]
+_hr_bar = (
+    box(0.055, sqrt(4.80*4.80 + 8.80*8.80), 0.055)
+    | rot(-deg(atan2(8.80, 4.80)), 0, 0)
+    | move(3.28, 0.95, 5.72)
+    | m_hazard()
+)
+service_stairs = _stair_treads | add(_hr_posts) | add(_hr_bar)
+
+# 5. Top quay heavy cast-iron mooring bollard & safety railing
+_bol_base = box(0.92, 0.72, 0.14, at=(-1.80, -2.55, 9.27)) | bevel("all", 0.02, segs=1) | m_iron()
+_bol_posts = [
+    cyl(0.18, 0.68, segs=14, z0=9.34, at=(x, -2.55, 0.0)) | m_iron()
+    for x in [-2.05, -1.55]
+]
+_bol_caps = [
+    cyl(0.24, 0.12, segs=14, z0=9.96, at=(x, -2.55, 0.0)) | m_iron()
+    for x in [-2.05, -1.55]
+]
+_top_rail_posts = [
+    cyl(0.032, 1.08, segs=10, z0=9.24, at=(x, -1.16, 0.0)) | m_steel()
+    for x in [-3.80, -1.90, 0.0, 1.90]
+]
+_top_rail_bar = box(5.80, 0.05, 0.05, at=(-0.95, -1.16, 10.26)) | m_hazard()
+_top_rail_mid = box(5.80, 0.04, 0.04, at=(-0.95, -1.16, 9.76)) | m_steel()
+quay_fittings = (
+    _bol_base | add(_bol_posts) | add(_bol_caps)
+    | add(_top_rail_posts) | add(_top_rail_bar) | add(_top_rail_mid)
+)
+
+assert grounded(altar_steps, z=0.0), "drydock_step_wall_module must rest at z=0.0"

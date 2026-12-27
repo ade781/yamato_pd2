@@ -1,0 +1,114 @@
+# ==============================================================================
+# Portal Crane Rail Base (portal_crane_rail_base)
+# Heavy shipyard rail-mounted portal gantry leg frame with steel bogie wheels
+# ~6.8m wide x 6.4m long x 5.8m tall | Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.38, 0.40, 0.41), metallic=0.68, roughness=0.48)
+def m_dark(g)     = g | mat("forecastle_steel",   color=(0.22, 0.25, 0.27), metallic=0.78, roughness=0.40)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.84, roughness=0.38)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.44, 0.17, 0.14), metallic=0.22, roughness=0.68)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.32)
+
+# 1. Rail wheel bogies (4 corners, wheels seated cleanly at z=0.0)
+def _rail_wheel(x_pos, y_pos) = (
+    cyl(0.40, 0.20, segs=20, z0=-0.10) | rot(0, 90, 0) | move(x_pos, y_pos, 0.40) | m_iron()
+    | add(cyl(0.45, 0.045, segs=20, z0=-0.12) | rot(0, 90, 0) | move(x_pos, y_pos, 0.40) | m_dark())
+    | add(cyl(0.45, 0.045, segs=20, z0= 0.075) | rot(0, 90, 0) | move(x_pos, y_pos, 0.40) | m_dark())
+    | add(cyl(0.14, 0.36, segs=14, z0=-0.18) | rot(0, 90, 0) | move(x_pos, y_pos, 0.40) | m_armor())
+    | add(cyl(0.06, 0.44, segs=10, z0=-0.22) | rot(0, 90, 0) | move(x_pos, y_pos, 0.40) | m_brass())
+)
+
+def _bogie_unit(x_side, y_end) = (
+    _rail_wheel(x_side, y_end - 0.56)
+    | add(_rail_wheel(x_side, y_end + 0.56))
+    # Bogie side frame cheeks
+    | add(box(0.12, 1.92, 0.46, at=(x_side - 0.24, y_end, 0.52)) | bevel("all", 0.02, segs=1) | m_dark())
+    | add(box(0.12, 1.92, 0.46, at=(x_side + 0.24, y_end, 0.52)) | bevel("all", 0.02, segs=1) | m_dark())
+    # Top bolster bridge
+    | add(box(0.68, 1.72, 0.20, at=(x_side, y_end, 0.84)) | bevel("all", 0.02, segs=1) | m_steel())
+    # End rail sweepers / bumpers
+    | add(box(0.56, 0.14, 0.22, at=(x_side, y_end - 1.00, 0.34)) | bevel("all", 0.02, segs=1) | m_oxide())
+    | add(box(0.56, 0.14, 0.22, at=(x_side, y_end + 1.00, 0.34)) | bevel("all", 0.02, segs=1) | m_oxide())
+    # Pivot saddle block
+    | add(box(0.56, 0.62, 0.36, at=(x_side, y_end, 1.12)) | bevel("all", 0.03, segs=1) | m_armor())
+)
+
+_bogies = (
+    _bogie_unit(-2.90, -2.05)
+    | add(_bogie_unit(-2.90,  2.05))
+    | add(_bogie_unit( 2.90, -2.05))
+    | add(_bogie_unit( 2.90,  2.05))
+)
+
+# 2. Longitudinal sill girders connecting front & rear bogies
+def _sill_beam(x_side) = (
+    box(0.56, 5.40, 0.54, at=(x_side, 0.0, 1.38)) | bevel("all", 0.03, segs=1) | m_steel()
+    | add(box(0.72, 5.52, 0.10, at=(x_side, 0.0, 1.66)) | m_dark())
+    | add(box(0.72, 5.52, 0.10, at=(x_side, 0.0, 1.10)) | m_dark())
+    # Vertical web stiffener ribs
+    | add([box(0.66, 0.10, 0.50, at=(x_side, -2.20 + i * 0.88, 1.38)) | m_armor() for i in range(6)])
+)
+
+_sills = _sill_beam(-2.90) | add(_sill_beam(2.90))
+
+# 3. Four inclined heavy box-section portal legs converging toward turntable ring
+def _portal_leg(sx, sy) = (
+    box(0.54, 0.54, 4.05) | rot(sy * 15.5, sx * -17.5, 0) | move(sx * 2.28, sy * 1.48, 3.45) | bevel("all", 0.03, segs=1) | m_steel()
+    # Lower foot gusset plate
+    | add(box(0.74, 0.74, 0.34, at=(sx * 2.86, sy * 2.02, 1.72)) | bevel("all", 0.02, segs=1) | m_dark())
+    # Upper cap gusset plate
+    | add(box(0.72, 0.72, 0.30, at=(sx * 1.72, sy * 0.96, 5.14)) | bevel("all", 0.02, segs=1) | m_dark())
+    # Mid-height flange collar
+    | add(box(0.66, 0.66, 0.16) | rot(sy * 15.5, sx * -17.5, 0) | move(sx * 2.28, sy * 1.48, 3.45) | m_armor())
+)
+
+_legs = (
+    _portal_leg(-1, -1)
+    | add(_portal_leg( 1, -1))
+    | add(_portal_leg(-1,  1))
+    | add(_portal_leg( 1,  1))
+)
+
+# 4. Horizontal & diagonal portal cross-bracing (leaving clear central rail passage)
+_x_tie_f = box(4.90, 0.30, 0.36, at=(0.0,  1.26, 3.85)) | bevel("all", 0.02, segs=1) | m_armor()
+_x_tie_b = box(4.90, 0.30, 0.36, at=(0.0, -1.26, 3.85)) | bevel("all", 0.02, segs=1) | m_armor()
+_y_tie_l = box(0.30, 2.95, 0.36, at=(-2.12, 0.0, 3.85)) | bevel("all", 0.02, segs=1) | m_armor()
+_y_tie_r = box(0.30, 2.95, 0.36, at=( 2.12, 0.0, 3.85)) | bevel("all", 0.02, segs=1) | m_armor()
+
+# Lower arch knee braces on side faces (clear center span)
+_knee_lf = box(0.20, 0.22, 1.85) | rot(-38, 0, 0) | move(-2.45,  1.15, 2.40) | m_dark()
+_knee_lb = box(0.20, 0.22, 1.85) | rot( 38, 0, 0) | move(-2.45, -1.15, 2.40) | m_dark()
+_knee_rf = box(0.20, 0.22, 1.85) | rot(-38, 0, 0) | move( 2.45,  1.15, 2.40) | m_dark()
+_knee_rb = box(0.20, 0.22, 1.85) | rot( 38, 0, 0) | move( 2.45, -1.15, 2.40) | m_dark()
+
+_braces = _x_tie_f | add(_x_tie_b) | add(_y_tie_l) | add(_y_tie_r) | add(_knee_lf) | add(_knee_lb) | add(_knee_rf) | add(_knee_rb)
+
+# 5. Upper portal box deck & slewing ring turntable
+_top_deck = box(4.20, 3.20, 0.42, at=(0.0, 0.0, 5.26)) | bevel("all", 0.04, segs=1) | m_steel()
+_top_skirt = box(3.80, 2.80, 0.26, at=(0.0, 0.0, 4.96)) | bevel("all", 0.03, segs=1) | m_dark()
+_slew_base = cyl(1.75, 0.24, segs=24, z0=5.46, at=(0.0, 0.0, 0.0)) | m_iron()
+_slew_gear = cyl(1.62, 0.16, segs=24, z0=5.70, at=(0.0, 0.0, 0.0)) | m_armor()
+_slew_rim  = torus(1.64, 0.045, segs=24, rings=10) | move(0.0, 0.0, 5.78) | m_brass()
+_slew_bolts = [
+    cyl(0.04, 0.08, segs=8, z0=5.70, at=(1.70 * cos(i * pi / 8), 1.70 * sin(i * pi / 8), 0.0)) | m_brass()
+    for i in range(16)
+]
+
+# Access ladder on left-front leg face
+_lad_l = cyl(0.03, 3.60, segs=8, z0=1.65, at=(-2.12, 1.56, 0.0)) | m_iron()
+_lad_r = cyl(0.03, 3.60, segs=8, z0=1.65, at=(-1.62, 1.56, 0.0)) | m_iron()
+_rungs = [
+    cyl(0.02, 0.50, segs=8, z0=-0.25) | rot(0, 90, 0) | move(-1.87, 1.56, 1.95 + i * 0.34) | m_brass()
+    for i in range(10)
+]
+
+_upper = _top_deck | add(_top_skirt) | add(_slew_base) | add(_slew_gear) | add(_slew_rim) | add(_slew_bolts) | add(_lad_l) | add(_lad_r) | add(_rungs)
+
+portal_base = _bogies | add(_sills) | add(_legs) | add(_braces) | add(_upper) | align_z0()
+
+assert grounded(portal_base, z=0.0), "portal_crane_rail_base must be grounded at z=0.0"

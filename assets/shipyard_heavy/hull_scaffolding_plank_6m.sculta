@@ -1,0 +1,80 @@
+# ==============================================================================
+# Modular 6m Scaffolding Plank Catwalk (hull_scaffolding_plank_6m)
+# 6.0m long (X) x 1.24m wide (Y) x 1.52m tall (Z) | Z-up, +Y front, z=0.0
+# Timber plank walkway with steel under-truss, saddle supports & guardrails
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.72, roughness=0.45)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_wood(g)     = g | mat("wood_timber",        color=(0.42, 0.31, 0.20), metallic=0.02, roughness=0.86)
+def m_plank(g)    = g | mat("teak_deck_wood",     color=(0.52, 0.40, 0.26), metallic=0.02, roughness=0.82)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+
+# 1. Twin steel saddle trestle supports grounded at z=0.0
+_feet = [
+    box(0.28, 1.32, 0.06, at=(x, 0.0, 0.03)) | bevel("all", 0.01, segs=1) | m_iron()
+    for x in [-2.65, 2.65]
+]
+_trestle_legs = [
+    box(0.10, 0.10, 0.30, at=(x, y, 0.19)) | m_steel()
+    for x in [-2.65, 2.65] for y in [-0.52, 0.52]
+]
+_trestle_beams = [
+    box(0.14, 1.24, 0.10, at=(x, 0.0, 0.32)) | m_iron()
+    for x in [-2.65, 2.65]
+]
+saddle_supports = _feet | add(_trestle_legs) | add(_trestle_beams)
+
+# 2. Longitudinal steel side stringers, cross transoms & end hook lugs
+_stringers = [
+    box(6.00, 0.08, 0.14, at=(0.0, y, 0.34)) | m_steel()
+    for y in [-0.56, 0.56]
+]
+_transoms = [
+    box(0.08, 1.16, 0.10, at=(x, 0.0, 0.33)) | m_iron()
+    for x in [-2.96, -2.0, -1.0, 0.0, 1.0, 2.0, 2.96]
+]
+_hook_lugs = [
+    box(0.18, 0.09, 0.14, at=(x, y, 0.36)) | bevel("all", 0.015, segs=1) | m_iron()
+    for x in [-3.04, 3.04] for y in [-0.50, 0.50]
+]
+underframe = _stringers | add(_transoms) | add(_hook_lugs)
+
+# 3. Four heavy timber walkway planks with steel clamp end-bands
+_planks = [
+    box(5.96, 0.255, 0.065, at=(0.0, y, 0.425)) | bevel("all", 0.01, segs=1) | m_plank()
+    for y in [-0.41, -0.135, 0.135, 0.41]
+]
+_end_bands = [
+    box(0.09, 1.12, 0.08, at=(x, 0.0, 0.43)) | m_iron()
+    for x in [-2.92, 0.0, 2.92]
+]
+plank_deck = _planks | add(_end_bands)
+
+# 4. Double-sided safety stanchions, hazard kickboards & tubular guardrails
+_stanchions = [
+    cyl(0.032, 1.14, segs=10, z0=0.36, at=(x, y, 0.0)) | m_steel()
+    for x in [-2.85, -0.95, 0.95, 2.85] for y in [-0.59, 0.59]
+]
+_stanchion_caps = [
+    cyl(0.04, 0.04, segs=10, z0=1.50, at=(x, y, 0.0)) | m_hazard()
+    for x in [-2.85, -0.95, 0.95, 2.85] for y in [-0.59, 0.59]
+]
+_rails_top = [
+    cyl(0.026, 5.84, segs=10, z0=-2.92) | rot(0, 90, 0) | move(0.0, y, 1.44) | m_steel()
+    for y in [-0.59, 0.59]
+]
+_rails_mid = [
+    cyl(0.024, 5.84, segs=10, z0=-2.92) | rot(0, 90, 0) | move(0.0, y, 0.96) | m_steel()
+    for y in [-0.59, 0.59]
+]
+_kickboards = [
+    box(5.88, 0.04, 0.16, at=(0.0, y, 0.53)) | m_hazard()
+    for y in [-0.56, 0.56]
+]
+guardrails = _stanchions | add(_stanchion_caps) | add(_rails_top) | add(_rails_mid) | add(_kickboards)
+
+assert grounded(saddle_supports, z=0.0), "hull_scaffolding_plank_6m must rest at z=0.0"

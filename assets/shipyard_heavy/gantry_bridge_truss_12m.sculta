@@ -1,0 +1,84 @@
+# ==============================================================================
+# Gantry Bridge Truss 12m (gantry_bridge_truss_12m)
+# 12.0m heavy steel Warren-Pratt gantry bridge girder with top rails & walkway
+# 2.8m wide x 12.0m long x 2.35m tall | Z-up, +Y forward, grounded at z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.39, 0.41, 0.42), metallic=0.68, roughness=0.48)
+def m_dark(g)     = g | mat("forecastle_steel",   color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.36)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.45, 0.17, 0.14), metallic=0.22, roughness=0.66)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.32)
+
+# 1. Grounded end-carriage bearing shoes (y = -5.82 & +5.82, z = 0.0)
+def _end_shoe(y_pos) = (
+    box(2.76, 0.48, 0.22, at=(0.0, y_pos, 0.11)) | bevel("all", 0.02, segs=1) | m_dark()
+    | add(box(2.44, 0.36, 2.02, at=(0.0, y_pos, 1.12)) | bevel("all", 0.03, segs=1) | m_steel())
+    # End warning bumper plate
+    | add(box(2.54, 0.10, 0.34, at=(0.0, y_pos + (0.20 if y_pos > 0 else -0.20), 0.34)) | m_oxide())
+    # Bearing flange bolts
+    | add([cyl(0.038, 0.08, segs=8, z0=0.22, at=(-1.12 + i * 0.56, y_pos, 0.0)) | m_brass() for i in range(5)])
+)
+
+_ends = _end_shoe(-5.76) | add(_end_shoe(5.76))
+
+# 2. Longitudinal top & bottom box chords (12.0m full length)
+def _chord_pair(x_side) = (
+    box(0.28, 12.00, 0.26, at=(x_side, 0.0, 0.30)) | bevel("all", 0.02, segs=1) | m_steel()
+    | add(box(0.28, 12.00, 0.26, at=(x_side, 0.0, 2.06)) | bevel("all", 0.02, segs=1) | m_steel())
+    # Outer flange cover strips
+    | add(box(0.36, 12.00, 0.07, at=(x_side, 0.0, 2.20)) | m_dark())
+    | add(box(0.36, 12.00, 0.07, at=(x_side, 0.0, 0.17)) | m_dark())
+    # Overhead trolley running rail on top chord
+    | add(box(0.11, 11.90, 0.14, at=(x_side, 0.0, 2.30)) | m_iron())
+)
+
+_chords = _chord_pair(-1.08) | add(_chord_pair(1.08))
+
+# 3. Eight truss bays along 12.0m span (-5.6 to +5.6 -> step 1.4m)
+def _truss_vertical(by) = (
+    box(0.18, 0.16, 1.80, at=(-1.08, by, 1.18)) | m_armor()
+    | add(box(0.18, 0.16, 1.80, at=( 1.08, by, 1.18)) | m_armor())
+    # Transverse bottom floor cross-beam
+    | add(box(2.24, 0.22, 0.22, at=(0.0, by, 0.30)) | m_dark())
+    # Transverse top tie beam
+    | add(box(2.14, 0.16, 0.16, at=(0.0, by, 2.02)) | m_armor())
+)
+
+def _truss_diag(by, sign) = (
+    # Side truss diagonal web bars
+    box(0.12, 2.15, 0.12) | rot(sign * 48, 0, 0) | move(-1.08, by + 0.70, 1.18) | m_dark()
+    | add(box(0.12, 2.15, 0.12) | rot(-sign * 48, 0, 0) | move( 1.08, by + 0.70, 1.18) | m_dark())
+    # Lower wind bracing diagonal across bottom deck
+    | add(box(0.10, 2.38, 0.08) | rot(0, 0, sign * 53) | move(0.0, by + 0.70, 0.28) | m_armor())
+)
+
+_bays = (
+    [_truss_vertical(-4.90 + i * 1.40) for i in range(8)]
+)
+_diags = (
+    [_truss_diag(-5.60 + i * 1.40, 1 if i % 2 == 0 else -1) for i in range(8)]
+)
+
+# 4. Side maintenance catwalk with toe board & safety handrail (+X outer edge)
+_walk_deck = box(0.56, 11.40, 0.06, at=(1.50, 0.0, 0.38)) | m_armor()
+_walk_rail_t = box(0.05, 11.40, 0.05, at=(1.76, 0.0, 1.24)) | m_oxide()
+_walk_rail_m = box(0.04, 11.40, 0.04, at=(1.76, 0.0, 0.82)) | m_dark()
+_walk_posts = [
+    box(0.05, 0.05, 0.88, at=(1.76, -5.60 + i * 1.40, 0.82)) | m_dark()
+    for i in range(9)
+]
+_walk_brackets = [
+    box(0.58, 0.08, 0.10, at=(1.46, -5.60 + i * 1.40, 0.30)) | m_iron()
+    for i in range(9)
+]
+
+_catwalk = _walk_deck | add(_walk_rail_t) | add(_walk_rail_m) | add(_walk_posts) | add(_walk_brackets)
+
+truss_bridge = _ends | add(_chords) | add(_bays) | add(_diags) | add(_catwalk) | align_z0()
+
+assert grounded(truss_bridge, z=0.0), "gantry_bridge_truss_12m must be grounded at z=0.0"

@@ -1,0 +1,88 @@
+# ==============================================================================
+# Giant Cast-Iron Drydock Pier Bollard (dock_bollard_giant_cast)
+# ~1.84m W x 3.04m L x 1.56m H | Z-up, +Y longitudinal axis, grounded z=0.0
+# Static heavy mooring monolith for capital ship drydock berths
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.17), metallic=0.82, roughness=0.44)
+def m_worn(g)   = g | mat("armor_belt_grey",    color=(0.26, 0.28, 0.30), metallic=0.78, roughness=0.36)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.57, 0.23), metallic=0.88, roughness=0.30)
+
+# 1. Grounded stepped chamfered concrete pier block (z=0.0..0.44)
+_foot = box(1.84, 3.04, 0.14, at=(0.0, 0.0, 0.07)) | bevel("all", 0.025, segs=1)
+_body = box(1.66, 2.86, 0.32, at=(0.0, 0.0, 0.28)) | bevel("all", 0.055, segs=2)
+_side_ribs = [
+    box(0.10, 0.20, 0.28, at=(sx * 0.80, sy * 1.18, 0.22))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+concrete_plinth = _foot | add(_body) | add(_side_ribs) | align_z0() | m_conc()
+
+# 2. Extra-heavy cast-iron anchor baseplate, central spine gusset & twin giant posts
+_plate = box(1.16, 2.40, 0.10, at=(0.0, 0.0, 0.48)) | bevel("all", 0.022, segs=1)
+_spine = box(0.38, 1.38, 0.26, at=(0.0, 0.0, 0.62)) | bevel("all", 0.030, segs=1)
+
+# Twin colossal flared mushroom bollard posts via revolve
+def make_giant_post(py) = (
+    revolve([
+        (0.0, 0.52), (0.38, 0.52), (0.37, 0.62), (0.30, 0.72),
+        (0.265, 0.96), (0.285, 1.18), (0.375, 1.27), (0.415, 1.34),
+        (0.415, 1.46), (0.35, 1.52), (0.16, 1.56), (0.0, 1.56)
+    ], segs=28) | move(0.0, py, 0.0)
+)
+_post_n = make_giant_post( 0.68)
+_post_s = make_giant_post(-0.68)
+
+# Side anti-slip rope horn lugs projecting outward on each post head
+_horns = [
+    cyl(0.075, 0.98, segs=14) | rot(0, 90, 0) | move(0.0, py, 1.36)
+    for py in [-0.68, 0.68]
+]
+
+# Massive hex anchor bolts & square washers around baseplate perimeter
+_bolt_pts = [
+    (-0.44, -1.04), (0.0, -1.04), (0.44, -1.04),
+    (-0.44, -0.34),               (0.44, -0.34),
+    (-0.44,  0.34),               (0.44,  0.34),
+    (-0.44,  1.04), (0.0,  1.04), (0.44,  1.04),
+]
+_washers = [
+    box(0.13, 0.13, 0.028, at=(bx, by, 0.535))
+    for (bx, by) in _bolt_pts
+]
+_hex_bolts = [
+    cyl(0.044, 0.068, segs=6, z0=0.545, at=(bx, by, 0.0))
+    for (bx, by) in _bolt_pts
+]
+
+# Steel corner armor guards protecting concrete block
+_edge_guards = [
+    box(0.08, 0.08, 0.34, at=(sx * 0.86, sy * 1.46, 0.22))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+bollard_iron = (
+    _plate | add(_spine) | add(_post_n) | add(_post_s) | add(_horns)
+    | add(_washers) | add(_hex_bolts) | add(_edge_guards)
+    | m_iron()
+)
+
+# 3. Rope-burnished steel wear collars around post waists (clean clearance over revolve waist)
+_wear_bands = [
+    cyl(0.296, 0.18, segs=28, z0=0.84, at=(0.0, py, 0.0))
+    for py in [-0.68, 0.68]
+]
+bollard_wear = _wear_bands | m_worn()
+
+# 4. Naval brass maker's specification plaque on +X face of concrete plinth
+_plaque_plate = box(0.026, 0.54, 0.19, at=(0.832, 0.0, 0.26)) | bevel("all", 0.005, segs=1)
+_plaque_rivets = [
+    cyl(0.015, 0.022, segs=8) | rot(0, 90, 0) | move(0.844, ry, rz)
+    for ry in [-0.22, 0.22] for rz in [0.20, 0.32]
+]
+brass_plaque = _plaque_plate | add(_plaque_rivets) | m_brass()
+
+assert grounded(concrete_plinth, z=0.0), "dock_bollard_giant_cast must sit at z=0.0"

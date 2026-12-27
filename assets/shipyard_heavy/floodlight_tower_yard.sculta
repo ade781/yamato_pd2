@@ -1,0 +1,146 @@
+# ==============================================================================
+# Shipyard Night Floodlight Lattice Tower (floodlight_tower_yard)
+# ~3.40m x 3.40m base x 12.80m tall | Z-up, +Y aimed bank, grounded z=0.0
+# Static industrial yard lighting tower with caged ladder & 8-lamp bank
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.72, roughness=0.45)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.45)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.27), metallic=0.86, roughness=0.30)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.60)
+def m_lamp(g)   = g | mat("floodlight_glow",    color=(1.00, 0.94, 0.78), metallic=0.05, roughness=0.15, emissive=(1.00, 0.94, 0.78))
+
+# 1. Grounded concrete corner piers + feeder junction box (z=0.0)
+def _tw(z) = 1.20 - 0.80 * ((z - 0.42) / 10.18)
+_zl = [0.42, 2.46, 4.50, 6.54, 8.58, 10.60]
+
+_piers = [
+    box(0.86, 0.86, 0.44, at=(sx * 1.20, sy * 1.20, 0.22)) | bevel(top_rim, 0.05, segs=1) | m_conc()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_baseplates = [
+    box(0.46, 0.46, 0.06, at=(sx * 1.20, sy * 1.20, 0.46)) | m_dark()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_feeder_pad = box(0.66, 0.56, 0.24, at=(0.0, 0.0, 0.12)) | m_conc()
+_feeder_box = box(0.44, 0.34, 0.64, at=(0.0, 0.0, 0.56)) | bevel("all", 0.015, segs=1) | m_steel()
+_conduit = cyl(0.055, 10.0, segs=10, z0=0.84, at=(0.0, 0.0, 0.0)) | m_dark()
+
+_foundation = (
+    add(_piers) | add(_baseplates)
+    | add(_feeder_pad) | add(_feeder_box) | add(_conduit)
+)
+
+# 2. Tapered 4-leg steel lattice mast + horizontal girts + X-bracing
+_legs = [
+    tube([(sx * _tw(0.42), sy * _tw(0.42), 0.46),
+          (sx * _tw(10.60), sy * _tw(10.60), 10.65)], r=0.082, segs=8)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_girts_x = [
+    tube([(-_tw(z), sy * _tw(z), z), (_tw(z), sy * _tw(z), z)], r=0.048, segs=8)
+    for z in _zl[1:] for sy in [-1, 1]
+]
+_girts_y = [
+    tube([(sx * _tw(z), -_tw(z), z), (sx * _tw(z), _tw(z), z)], r=0.048, segs=8)
+    for z in _zl[1:] for sx in [-1, 1]
+]
+_xbr_x = [
+    tube([(-_tw(_zl[i]), sy * _tw(_zl[i]), _zl[i]),
+          ( _tw(_zl[i + 1]), sy * _tw(_zl[i + 1]), _zl[i + 1])], r=0.030, segs=6)
+    for i in range(5) for sy in [-1, 1]
+] + [
+    tube([( _tw(_zl[i]), sy * _tw(_zl[i]), _zl[i]),
+          (-_tw(_zl[i + 1]), sy * _tw(_zl[i + 1]), _zl[i + 1])], r=0.030, segs=6)
+    for i in range(5) for sy in [-1, 1]
+]
+_xbr_y = [
+    tube([(sx * _tw(_zl[i]), -_tw(_zl[i]), _zl[i]),
+          (sx * _tw(_zl[i + 1]),  _tw(_zl[i + 1]), _zl[i + 1])], r=0.030, segs=6)
+    for i in range(5) for sx in [-1, 1]
+] + [
+    tube([(sx * _tw(_zl[i]),  _tw(_zl[i]), _zl[i]),
+          (sx * _tw(_zl[i + 1]), -_tw(_zl[i + 1]), _zl[i + 1])], r=0.030, segs=6)
+    for i in range(5) for sx in [-1, 1]
+]
+# Caged steel ladder along -Y face (opposite aimed side)
+_lad_l = tube([(-0.22, -1.36, 0.0), (-0.22, -0.58, 10.65)], r=0.026, segs=8)
+_lad_r = tube([( 0.22, -1.36, 0.0), ( 0.22, -0.58, 10.65)], r=0.026, segs=8)
+_rungs = [
+    tube([(-0.22, -1.36 + 0.78 * (i / 25.0), 0.36 + i * 0.41),
+          ( 0.22, -1.36 + 0.78 * (i / 25.0), 0.36 + i * 0.41)], r=0.017, segs=6)
+    for i in range(26)
+]
+_hoops = [
+    torus(0.32, 0.018, segs=14, rings=6)
+    | move(0.0, -1.36 + 0.78 * ((z - 0.36) / 10.25) - 0.18, z)
+    for z in [2.6, 4.2, 5.8, 7.4, 9.0]
+]
+_lattice_tower = (
+    add(_legs) | add(_girts_x) | add(_girts_y)
+    | add(_xbr_x) | add(_xbr_y)
+    | add(_lad_l) | add(_lad_r) | add(_rungs) | add(_hoops)
+    | m_steel()
+)
+
+# 3. Upper service platform deck & safety railing (z=10.60..11.68)
+_deck = box(2.46, 1.56, 0.14, at=(0.0, 0.0, 10.67)) | bevel(top_rim, 0.02, segs=1) | m_dark()
+_posts = [
+    cyl(0.030, 1.02, segs=8, z0=10.72, at=(sx * 1.18, sy * 0.72, 0.0)) | m_hazard()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_rails_top = [
+    tube([(-1.18, -0.72, 11.72), (1.18, -0.72, 11.72)], r=0.026, segs=8),
+    tube([(-1.18,  0.72, 11.72), (1.18,  0.72, 11.72)], r=0.026, segs=8),
+    tube([(-1.18, -0.72, 11.72), (-1.18, 0.72, 11.72)], r=0.026, segs=8),
+    tube([( 1.18, -0.72, 11.72), ( 1.18, 0.72, 11.72)], r=0.026, segs=8),
+]
+_rails_mid = [
+    tube([(-1.18, -0.72, 11.22), (1.18, -0.72, 11.22)], r=0.020, segs=8),
+    tube([(-1.18,  0.72, 11.22), (1.18,  0.72, 11.22)], r=0.020, segs=8),
+    tube([(-1.18, -0.72, 11.22), (-1.18, 0.72, 11.22)], r=0.020, segs=8),
+    tube([( 1.18, -0.72, 11.22), ( 1.18, 0.72, 11.22)], r=0.020, segs=8),
+]
+_service_platform = _deck | add(_posts) | add(_rails_top) | add(_rails_mid) | m_dark()
+
+# 4. Floodlight gantry rack & 8 angled industrial reflector drums (2x4)
+_rack_posts = [
+    box(0.10, 0.10, 1.38, at=(sx * 1.05, 0.42, 11.40)) | m_dark()
+    for sx in [-1, 1]
+]
+_rack_bars = [
+    box(2.38, 0.10, 0.10, at=(0.0, 0.42, z)) | m_dark()
+    for z in [11.32, 11.96]
+]
+_lx = [-0.84, -0.28, 0.28, 0.84]
+_lz = [11.32, 11.96]
+
+_yokes = [
+    box(0.32, 0.08, 0.26, at=(x, 0.48, z)) | m_brass()
+    for x in _lx for z in _lz
+]
+_housings = [
+    cyl(0.205, 0.28, segs=16) | rot(-108, 0, 0) | move(x, 0.56, z) | m_steel()
+    for x in _lx for z in _lz
+]
+_lenses = [
+    cyl(0.185, 0.05, segs=16) | rot(-108, 0, 0) | move(x, 0.71, z - 0.048) | m_lamp()
+    for x in _lx for z in _lz
+]
+_visors = [
+    torus(0.205, 0.024, segs=16, rings=6) | rot(-108, 0, 0) | move(x, 0.72, z - 0.050) | m_dark()
+    for x in _lx for z in _lz
+]
+_finial_rod = cyl(0.020, 0.86, segs=8, z0=11.96, at=(0.0, 0.42, 0.0)) | m_dark()
+
+_floodlight_bank = (
+    add(_rack_posts) | add(_rack_bars)
+    | add(_yokes) | add(_housings) | add(_lenses) | add(_visors)
+    | add(_finial_rod)
+)
+
+floodlight_tower_yard = _foundation | add(_lattice_tower) | add(_service_platform) | add(_floodlight_bank) | align_z0()

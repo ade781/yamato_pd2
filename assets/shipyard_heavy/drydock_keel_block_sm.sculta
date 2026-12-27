@@ -1,0 +1,74 @@
+# ==============================================================================
+# Small Steel-Plated Drydock Keel Block (drydock_keel_block_sm)
+# ~2.10m W x 0.90m D x 1.15m H | Z-up, +Y forward, grounded at z=0.0
+# Compact hardwood stack armored with bolted steel cheek plates & iron saddle
+# Animation nodes: none (static)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.24, 0.27, 0.30), metallic=0.72, roughness=0.50)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.30, 0.32, 0.34), metallic=0.68, roughness=0.56)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.44)
+def m_oak(g)      = g | mat("wood_timber",        color=(0.31, 0.22, 0.14), metallic=0.0,  roughness=0.88)
+def m_cap_wood(g) = g | mat("teak_deck_wood",     color=(0.45, 0.34, 0.21), metallic=0.0,  roughness=0.84)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.72, 0.56, 0.24), metallic=0.86, roughness=0.32)
+
+# 1. Heavy steel base sole plate with corner gusset webs (z=0.0..0.08)
+_sole = box(2.10, 0.90, 0.08, at=(0.0, 0.0, 0.04)) | bevel("all", 0.012, segs=1)
+_gussets = [
+    box(0.18, 0.08, 0.22, at=(sx * 0.88, sy * 0.36, 0.18))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+base_plate = _sole | add(_gussets) | align_z0() | m_steel()
+
+# 2. Compact 3-tier stacked hardwood timbers (0.08 -> 0.88m)
+_t1 = box(1.86, 0.78, 0.26, at=(0.0, 0.0, 0.21)) | bevel("all", 0.016, segs=1)
+_t2 = box(1.68, 0.72, 0.24, at=(0.0, 0.0, 0.46)) | bevel("all", 0.016, segs=1)
+_t3 = box(1.48, 0.68, 0.22, at=(0.0, 0.0, 0.77)) | bevel("all", 0.016, segs=1)
+oak_stack = _t1 | add(_t2) | add(_t3) | m_oak()
+
+# 3. Top softwood cushion pad framed by iron saddle (0.88 -> 1.15m)
+_cap_pad = box(1.36, 0.64, 0.21, at=(0.0, 0.0, 1.045)) | bevel("all", 0.018, segs=1)
+cap_wood = _cap_pad | m_cap_wood()
+
+# 4. Bolted steel side cheek plates & mid wedge plate clamping the oak stack
+_cheek_f = box(1.52, 0.05, 0.68, at=(0.0,  0.39, 0.44)) | bevel("all", 0.008, segs=1)
+_cheek_b = box(1.52, 0.05, 0.68, at=(0.0, -0.39, 0.44)) | bevel("all", 0.008, segs=1)
+_wedge_plate = box(1.66, 0.74, 0.08, at=(0.0, 0.0, 0.62))
+_wedge_lip_l = box(0.14, 0.70, 0.09, at=(-0.86, 0.0, 0.62))
+_wedge_lip_r = box(0.14, 0.70, 0.09, at=( 0.86, 0.0, 0.62))
+_saddle_base = box(1.46, 0.70, 0.06, at=(0.0, 0.0, 0.91))
+_saddle_flange_l = box(0.06, 0.66, 0.14, at=(-0.71, 0.0, 0.98))
+_saddle_flange_r = box(0.06, 0.66, 0.14, at=( 0.71, 0.0, 0.98))
+cheek_armor = (
+    _cheek_f | add(_cheek_b)
+    | add(_wedge_plate) | add(_wedge_lip_l) | add(_wedge_lip_r)
+    | add(_saddle_base) | add(_saddle_flange_l) | add(_saddle_flange_r)
+    | m_armor()
+)
+
+# 5. Vertical rib stiffeners & lifting rings on ends
+_ribs_f = [box(0.07, 0.045, 0.64, at=(rx,  0.425, 0.44)) for rx in [-0.56, 0.0, 0.56]]
+_ribs_b = [box(0.07, 0.045, 0.64, at=(rx, -0.425, 0.44)) for rx in [-0.56, 0.0, 0.56]]
+_end_l = box(0.05, 0.56, 0.24, at=(-0.95, 0.0, 0.22))
+_end_r = box(0.05, 0.56, 0.24, at=( 0.95, 0.0, 0.22))
+_ring_l = torus(0.09, 0.022, segs=10, rings=18) | rot(0, 90, 0) | move(-1.02, 0.0, 0.22)
+_ring_r = torus(0.09, 0.022, segs=10, rings=18) | rot(0, 90, 0) | move( 1.02, 0.0, 0.22)
+iron_trim = add(_ribs_f) | add(_ribs_b) | add(_end_l) | add(_end_r) | add(_ring_l) | add(_ring_r) | m_iron()
+
+# 6. Corner anchor bolts on base plate & cheek plate hex bolts
+_base_bolts = [
+    cyl(0.032, 0.05, segs=6, z0=0.07, at=(sx * 0.92, sy * 0.34, 0.0))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_cheek_bolts_f = [
+    cyl(0.024, 0.04, segs=6) | rot(90, 0, 0) | move(bx, 0.43, bz)
+    for bx in [-0.56, 0.0, 0.56] for bz in [0.22, 0.46, 0.70]
+]
+_cheek_bolts_b = [
+    cyl(0.024, 0.04, segs=6) | rot(90, 0, 0) | move(bx, -0.43, bz)
+    for bx in [-0.56, 0.0, 0.56] for bz in [0.22, 0.46, 0.70]
+]
+bolts_brass = add(_base_bolts) | add(_cheek_bolts_f) | add(_cheek_bolts_b) | m_brass()

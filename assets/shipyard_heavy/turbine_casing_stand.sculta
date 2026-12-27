@@ -1,0 +1,131 @@
+# ==============================================================================
+# Marine Steam Turbine Casing on Welded Steel Stand (turbine_casing_stand)
+# ~6.4m long (Y) x 3.4m wide (X) x 3.25m tall (Z) | Z-up, +Y forward, z=0.0
+# Static shipyard heavy infrastructure (no animated nodes)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_casing(g)   = g | mat("kure_naval_grey",    color=(0.31, 0.34, 0.36), metallic=0.72, roughness=0.43)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.28), metallic=0.78, roughness=0.40)
+def m_steel(g)    = g | mat("forecastle_steel",   color=(0.19, 0.21, 0.23), metallic=0.82, roughness=0.38)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.17), metallic=0.85, roughness=0.42)
+def m_dark(g)     = g | mat("boot_topping_dark",  color=(0.12, 0.13, 0.14), metallic=0.58, roughness=0.60)
+def m_primer(g)   = g | mat("hull_oxide_red",     color=(0.45, 0.17, 0.13), metallic=0.18, roughness=0.72)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.30)
+
+# 1. Heavy welded steel workshop stand (z=0.0)
+_foot_pads = [
+    box(0.56, 0.56, 0.08, at=(x, y, 0.04)) | bevel("all", 0.01, segs=1) | m_dark()
+    for x in [-1.25, 1.25] for y in [-2.65, -0.88, 0.88, 2.65]
+]
+_anchor_bolts = [
+    cyl(0.032, 0.12, segs=8, z0=0.04, at=(x + dx, y + dy, 0.0)) | m_brass()
+    for x in [-1.25, 1.25] for y in [-2.65, 2.65] for dx in [-0.18, 0.18] for dy in [-0.18, 0.18]
+]
+
+# Base longitudinal & transverse H-beam runners
+_rail_l = box(0.26, 5.80, 0.24, at=(-1.25, 0.0, 0.20)) | m_steel()
+_rail_r = box(0.26, 5.80, 0.24, at=( 1.25, 0.0, 0.20)) | m_steel()
+_cross_low = [box(2.76, 0.24, 0.22, at=(0.0, y, 0.19)) | m_steel() for y in [-2.65, -0.88, 0.88, 2.65]]
+
+# Vertical support legs rising to flange cradle height (z=1.12)
+_legs = [
+    box(0.24, 0.26, 0.90, at=(x, y, 0.72)) | bevel("all", 0.015, segs=1) | m_steel()
+    for x in [-1.22, 1.22] for y in [-2.50, -0.85, 0.85, 2.50]
+]
+# Upper deck beams carrying the turbine lower casing feet
+_top_l = box(0.38, 5.60, 0.20, at=(-1.22, 0.0, 1.20)) | m_armor()
+_top_r = box(0.38, 5.60, 0.20, at=( 1.22, 0.0, 1.20)) | m_armor()
+_cross_top = [box(2.72, 0.26, 0.18, at=(0.0, y, 1.18)) | m_armor() for y in [-2.50, -0.85, 0.85, 2.50]]
+
+# Diagonal side sway braces between stand legs
+_diag_braces = [
+    box(0.10, 1.65, 0.12) | rot(26, 0, 0) | move(x, -1.68, 0.70) | m_dark()
+    for x in [-1.22, 1.22]
+] + [
+    box(0.10, 1.65, 0.12) | rot(-26, 0, 0) | move(x, 1.68, 0.70) | m_dark()
+    for x in [-1.22, 1.22]
+] + [
+    box(0.10, 1.65, 0.12) | rot(26, 0, 0) | move(x, 0.0, 0.70) | m_dark()
+    for x in [-1.22, 1.22]
+]
+
+# 2. Stepped marine steam turbine casing (HP +Y -> IP mid -> LP exhaust -Y)
+# Horizontal split axis sits at z = 1.92
+_hp_body = cyl(0.68, 1.45, segs=28, z0=0.0) | rot(-90, 0, 0) | move(0.0,  0.90, 1.92) | m_casing()
+_ip_cone = cone(0.92, 0.68, 1.35, segs=28, z0=0.0) | rot(-90, 0, 0) | move(0.0, -0.42, 1.92) | m_casing()
+_lp_body = cyl(0.96, 1.65, segs=32, z0=0.0) | rot(-90, 0, 0) | move(0.0, -2.05, 1.92) | m_casing()
+_lp_cone = cone(0.96, 0.64, 0.60, segs=28, z0=0.0) | rot(90, 0, 0) | move(0.0, -2.05, 1.92) | m_casing()
+
+# Lower cast-steel footing skirts resting squarely on the top beams
+_foot_hp_l = box(0.42, 1.35, 0.64, at=(-1.18,  1.50, 1.60)) | bevel("all", 0.02, segs=1) | m_armor()
+_foot_hp_r = box(0.42, 1.35, 0.64, at=( 1.18,  1.50, 1.60)) | bevel("all", 0.02, segs=1) | m_armor()
+_foot_lp_l = box(0.42, 2.05, 0.64, at=(-1.18, -1.25, 1.60)) | bevel("all", 0.02, segs=1) | m_armor()
+_foot_lp_r = box(0.42, 2.05, 0.64, at=( 1.18, -1.25, 1.60)) | bevel("all", 0.02, segs=1) | m_armor()
+
+# 3. Prominent horizontal split-flange skirt with heavy perimeter bolts
+_flange_l = box(0.56, 4.90, 0.22, at=(-1.04, -0.05, 1.92)) | bevel("all", 0.015, segs=1) | m_armor()
+_flange_r = box(0.56, 4.90, 0.22, at=( 1.04, -0.05, 1.92)) | bevel("all", 0.015, segs=1) | m_armor()
+
+_flange_bolts = [
+    cyl(0.036, 0.34, segs=6, z0=1.75, at=(x, y, 0.0)) | m_brass()
+    for x in [-1.22, 1.22] for y in [-2.20, -1.65, -1.10, -0.55, 0.0, 0.55, 1.10, 1.65, 2.15]
+]
+
+# External circumferential stiffening ribs arching over HP/IP/LP barrels
+_ribs_lp = [
+    torus(0.98, 0.055, segs=32, rings=10) | rot(90, 0, 0) | move(0.0, y, 1.92) | m_armor()
+    for y in [-1.85, -1.25, -0.65]
+]
+_ribs_hp = [
+    torus(0.70, 0.048, segs=28, rings=10) | rot(90, 0, 0) | move(0.0, y, 1.92) | m_armor()
+    for y in [1.15, 1.65, 2.15]
+]
+
+# 4. Fore (+Y) and aft (-Y) bearing pedestals, rotor bore stub & brass caps
+_brg_f = (
+    box(0.86, 0.68, 0.72, at=(0.0, 2.68, 1.62)) | bevel("all", 0.02, segs=1) | m_steel()
+    | add(cyl(0.36, 0.68, segs=20, z0=0.0) | rot(-90, 0, 0) | move(0.0, 2.34, 1.92) | m_brass())
+    | add(cyl(0.22, 0.36, segs=20, z0=0.0) | rot(-90, 0, 0) | move(0.0, 2.92, 1.92) | m_iron())
+    | add(cyl(0.11, 0.12, segs=16, z0=0.0) | rot(-90, 0, 0) | move(0.0, 3.22, 1.92) | m_armor())
+)
+_brg_r = (
+    box(0.96, 0.70, 0.72, at=(0.0, -2.76, 1.62)) | bevel("all", 0.02, segs=1) | m_steel()
+    | add(cyl(0.40, 0.70, segs=20, z0=0.0) | rot(90, 0, 0) | move(0.0, -2.42, 1.92) | m_brass())
+    | add(cyl(0.26, 0.38, segs=20, z0=0.0) | rot(90, 0, 0) | move(0.0, -3.02, 1.92) | m_iron())
+    | add(cyl(0.14, 0.14, segs=16, z0=0.0) | rot(90, 0, 0) | move(0.0, -3.32, 1.92) | m_armor())
+)
+
+# 5. Top steam admission manifold chest (+Y) & crossover pipe flange
+_chest = box(0.98, 1.18, 0.56, at=(0.0, 1.62, 2.74)) | bevel("all", 0.03, segs=1) | m_armor()
+_inlet_f = cyl(0.26, 0.30, segs=20, z0=2.96, at=(0.0, 1.62, 0.0)) | m_steel()
+_inlet_cap = cyl(0.34, 0.08, segs=20, z0=3.18, at=(0.0, 1.62, 0.0)) | m_primer()
+
+# Huge rectangular exhaust trunk hood at top of LP end with oxide-red blanking plate
+_exhaust_trunk = box(1.56, 1.28, 0.44, at=(0.0, -1.25, 2.92)) | bevel("all", 0.03, segs=1) | m_armor()
+_exhaust_lid = box(1.66, 1.38, 0.08, at=(0.0, -1.25, 3.16)) | m_primer()
+
+# 6. Four heavy forged lifting lugs on upper flange corners
+_lugs = [
+    torus(0.11, 0.03, segs=14, rings=8) | rot(0, 90, 0) | move(x, y, 2.18) | m_iron()
+    for x in [-1.18, 1.18] for y in [-1.85, 1.85]
+]
+
+# Lower condenser throat pan suspended beneath LP section
+_cond_throat = box(1.42, 1.50, 0.48, at=(0.0, -1.25, 0.86)) | bevel("all", 0.02, segs=1) | m_dark()
+_cond_cap = box(1.52, 1.60, 0.08, at=(0.0, -1.25, 0.60)) | m_primer()
+
+turbine_casing_stand = (
+    _foot_pads | add(_anchor_bolts) | add(_rail_l) | add(_rail_r) | add(_cross_low)
+    | add(_legs) | add(_top_l) | add(_top_r) | add(_cross_top) | add(_diag_braces)
+    | add(_hp_body) | add(_ip_cone) | add(_lp_body) | add(_lp_cone)
+    | add(_foot_hp_l) | add(_foot_hp_r) | add(_foot_lp_l) | add(_foot_lp_r)
+    | add(_flange_l) | add(_flange_r) | add(_flange_bolts)
+    | add(_ribs_lp) | add(_ribs_hp) | add(_brg_f) | add(_brg_r)
+    | add(_chest) | add(_inlet_f) | add(_inlet_cap)
+    | add(_exhaust_trunk) | add(_exhaust_lid)
+    | add(_lugs) | add(_cond_throat) | add(_cond_cap)
+    | align_z0()
+)

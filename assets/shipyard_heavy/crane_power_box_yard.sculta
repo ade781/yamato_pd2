@@ -1,0 +1,101 @@
+# ==============================================================================
+# Yard Heavy Crane High-Voltage Power Panel Box (crane_power_box_yard)
+# ~1.55m wide x 0.90m deep x 2.38m tall | Z-up, +Y front door, grounded z=0.0
+# Animated node: door_hinge (front cabinet door hinged on left edge)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.31, 0.35, 0.38), metallic=0.72, roughness=0.45)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.43, 0.46, 0.49), metallic=0.70, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.44)
+def m_hazard(g) = g | mat("imperial_gold",      color=(0.85, 0.58, 0.14), metallic=0.14, roughness=0.56)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.74, 0.58, 0.26), metallic=0.85, roughness=0.32)
+def m_rust(g)   = g | mat("hull_oxide_red",     color=(0.52, 0.18, 0.15), metallic=0.35, roughness=0.62)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.12, 0.18, 0.22), metallic=0.25, roughness=0.16)
+
+# 1. Grounded concrete plinth & steel skid channel base
+_plinth = box(1.62, 0.96, 0.26, at=(0.0, 0.0, 0.13)) | bevel("all", 0.03, segs=1) | m_conc()
+_skid_l = box(0.14, 0.80, 0.12, at=(-0.58, 0.0, 0.32)) | m_iron()
+_skid_r = box(0.14, 0.80, 0.12, at=( 0.58, 0.0, 0.32)) | m_iron()
+
+# 2. Hollow-style cabinet enclosure (back wall + left/right/top/bottom walls)
+_back_wall  = box(1.38, 0.12, 1.82, at=(0.0, -0.32, 1.29)) | bevel("all", 0.015, segs=1) | m_steel()
+_side_l     = box(0.10, 0.68, 1.82, at=(-0.64, -0.02, 1.29)) | m_steel()
+_side_r     = box(0.10, 0.68, 1.82, at=( 0.64, -0.02, 1.29)) | m_steel()
+_bottom_pl  = box(1.38, 0.72, 0.10, at=(0.0, -0.02, 0.43)) | m_iron()
+_top_pl     = box(1.38, 0.72, 0.10, at=(0.0, -0.02, 2.15)) | m_steel()
+
+# Overhanging sloped rain hood drip roof
+_hood = box(1.52, 0.92, 0.09) | bevel("all", 0.015, segs=1) | rot(7, 0, 0) | move(0.0, 0.02, 2.24) | m_armor()
+
+# Top ceramic high-voltage insulator bushings & lifting eyes
+_bushings = [
+    cyl(0.055, 0.22, segs=12, z0=2.22, at=(-0.38 + i * 0.38, -0.18, 0.0)) | m_rust()
+    for i in range(3)
+]
+_bushing_caps = [
+    cyl(0.072, 0.04, segs=12, z0=2.34, at=(-0.38 + i * 0.38, -0.18, 0.0)) | m_conc()
+    for i in range(3)
+]
+_lift_eyes = [
+    torus(0.058, 0.018, segs=12, rings=6) | rot(90, 0, 0) | move(sx * 0.56, -0.06, 2.31) | m_iron()
+    for sx in [-1, 1]
+]
+
+# Side cooling louver vents & heavy rotary isolator handle
+_louvers_l = [
+    box(0.06, 0.44, 0.06) | rot(0, -18, 0) | move(-0.70, -0.02, 0.85 + i * 0.11) | m_iron()
+    for i in range(5)
+]
+_iso_box = box(0.12, 0.22, 0.30, at=(0.74, 0.02, 1.38)) | bevel("all", 0.015, segs=1) | m_armor()
+_iso_lever = box(0.06, 0.06, 0.24) | rot(24, 0, 0) | move(0.82, 0.08, 1.44) | m_rust()
+
+# Heavy lower power cable conduit risers into concrete plinth
+_conduits = [
+    cyl(0.052, 0.24, segs=10, z0=0.22, at=(-0.32 + i * 0.32, -0.18, 0.0)) | m_iron()
+    for i in range(3)
+]
+
+# Interior switchboard details (busbars, breakers, meters) visible when door_hinge opens
+_busbars = [
+    box(0.05, 0.04, 1.18, at=(-0.32 + i * 0.32, -0.22, 1.32)) | m_brass()
+    for i in range(3)
+]
+_breakers = [
+    box(0.24, 0.16, 0.26, at=(-0.32 + i * 0.32, -0.14, 0.98)) | bevel("all", 0.015, segs=1) | m_iron()
+    for i in range(3)
+]
+_meter_bg = box(0.72, 0.08, 0.28, at=(0.0, -0.20, 1.72)) | m_armor()
+
+cabinet_body = (
+    _plinth | add(_skid_l) | add(_skid_r)
+    | add(_back_wall) | add(_side_l) | add(_side_r)
+    | add(_bottom_pl) | add(_top_pl) | add(_hood)
+    | add(_bushings) | add(_bushing_caps) | add(_lift_eyes)
+    | add(_louvers_l) | add(_iso_box) | add(_iso_lever)
+    | add(_conduits)
+    | add(_busbars) | add(_breakers) | add(_meter_bg)
+    | align_z0()
+)
+
+# 3. Animated node: door_hinge (hinged at left front edge x=-0.59, y=0.33)
+_door_panel = box(1.18, 0.07, 1.62, at=(0.0, 0.33, 1.29)) | bevel("all", 0.015, segs=1) | m_armor()
+_door_trim  = box(1.06, 0.04, 1.50, at=(0.0, 0.37, 1.29)) | bevel("all", 0.01, segs=1) | m_steel()
+_hinges = [
+    cyl(0.032, 0.14, segs=10, z0=hz, at=(-0.60, 0.36, 0.0)) | m_iron()
+    for hz in [0.68, 1.22, 1.76]
+]
+_gauge_frame = box(0.32, 0.05, 0.24, at=(0.0, 0.39, 1.72)) | bevel("all", 0.01, segs=1) | m_iron()
+_gauge_glass = box(0.24, 0.03, 0.16, at=(0.0, 0.41, 1.72)) | m_glass()
+_warn_plate  = box(0.46, 0.04, 0.26, at=(0.0, 0.39, 1.32)) | m_hazard()
+_warn_border = box(0.40, 0.04, 0.05, at=(0.0, 0.40, 1.32)) | m_rust()
+_handle = box(0.05, 0.08, 0.24, at=(0.45, 0.41, 1.24)) | bevel("all", 0.01, segs=1) | m_iron()
+
+door_hinge = (
+    _door_panel | add(_door_trim) | add(_hinges)
+    | add(_gauge_frame) | add(_gauge_glass)
+    | add(_warn_plate) | add(_warn_border) | add(_handle)
+)

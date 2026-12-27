@@ -1,0 +1,94 @@
+# ==============================================================================
+# Overhead Crane Trolley (overhead_crane_trolley)
+# Heavy industrial overhead crane crab trolley with winch drum & hoist hook
+# ~2.9m wide x 3.2m long x 2.3m tall | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: winch_drum, crane_hook
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.39, 0.41, 0.42), metallic=0.68, roughness=0.48)
+def m_dark(g)     = g | mat("forecastle_steel",   color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.36)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.18, 0.14), metallic=0.22, roughness=0.64)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.32)
+
+# 1. Trolley chassis, 4 flanged rail wheels (grounded at z=0.0), drive motor & gearbox
+def _trolley_wheel(sx, sy) = (
+    cyl(0.28, 0.15, segs=18, z0=-0.075) | rot(0, 90, 0) | move(sx * 1.12, sy * 1.05, 0.28) | m_iron()
+    | add(cyl(0.32, 0.035, segs=18, z0=-0.095) | rot(0, 90, 0) | move(sx * 1.12, sy * 1.05, 0.28) | m_dark())
+    | add(cyl(0.32, 0.035, segs=18, z0= 0.060) | rot(0, 90, 0) | move(sx * 1.12, sy * 1.05, 0.28) | m_dark())
+    | add(cyl(0.08, 0.30, segs=10, z0=-0.15) | rot(0, 90, 0) | move(sx * 1.12, sy * 1.05, 0.28) | m_brass())
+)
+
+_side_l = box(0.34, 2.95, 0.42, at=(-1.12, 0.0, 0.64)) | bevel("all", 0.02, segs=1) | m_steel()
+_side_r = box(0.34, 2.95, 0.42, at=( 1.12, 0.0, 0.64)) | bevel("all", 0.02, segs=1) | m_steel()
+_cross_f = box(2.58, 0.36, 0.38, at=(0.0,  0.96, 0.88)) | bevel("all", 0.02, segs=1) | m_dark()
+_cross_b = box(2.58, 0.36, 0.38, at=(0.0, -0.96, 0.88)) | bevel("all", 0.02, segs=1) | m_dark()
+
+# End rubber/steel rail bumpers
+_bumpers = [
+    cyl(0.09, 0.18, segs=12, z0=0.0) | rot(90 if sy < 0 else -90, 0, 0) | move(sx * 1.12, sy * 1.46, 0.64) | m_oxide()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Winch drum pillow block bearing pedestals
+_ped_l = box(0.24, 0.56, 0.72, at=(-0.78, 0.0, 1.30)) | bevel("all", 0.02, segs=1) | m_armor()
+_ped_r = box(0.24, 0.56, 0.72, at=( 0.78, 0.0, 1.30)) | bevel("all", 0.02, segs=1) | m_armor()
+
+# Electric hoist motor & reduction gearbox housing on +Y side
+_motor = cyl(0.30, 0.78, segs=16, z0=-0.39) | rot(0, 90, 0) | move(0.62, 0.96, 1.38) | m_dark()
+_motor_fins = [
+    torus(0.31, 0.018, segs=16, rings=8) | rot(0, 90, 0) | move(0.34 + i * 0.11, 0.96, 1.38) | m_iron()
+    for i in range(6)
+]
+_gearbox = box(0.46, 0.96, 0.78, at=(-0.92, 0.42, 1.40)) | bevel("all", 0.03, segs=1) | m_oxide()
+
+# Electrical control cabinet on -Y side
+_ctrl_box = box(0.84, 0.48, 0.82, at=(-0.56, -0.96, 1.46)) | bevel("all", 0.02, segs=1) | m_armor()
+
+# Service deck plate & top lift lugs
+_deck_l = box(0.48, 1.56, 0.06, at=(0.98, 0.0, 1.08)) | m_dark()
+_deck_r = box(0.48, 1.56, 0.06, at=(-0.98, 0.0, 1.08)) | m_dark()
+
+trolley_frame = (
+    _trolley_wheel(-1, -1) | add(_trolley_wheel(1, -1))
+    | add(_trolley_wheel(-1,  1)) | add(_trolley_wheel(1,  1))
+    | add(_side_l) | add(_side_r) | add(_cross_f) | add(_cross_b)
+    | add(_bumpers) | add(_ped_l) | add(_ped_r)
+    | add(_motor) | add(_motor_fins) | add(_gearbox) | add(_ctrl_box)
+    | add(_deck_l) | add(_deck_r)
+    | align_z0()
+)
+
+# 2. Rotating grooved steel winch drum (animated node: winch_drum)
+_drum_core = cyl(0.42, 1.24, segs=22, z0=-0.62) | rot(0, 90, 0) | move(0.0, 0.0, 1.54) | m_iron()
+_flange_l  = cyl(0.56, 0.06, segs=22, z0=-0.65) | rot(0, 90, 0) | move(0.0, 0.0, 1.54) | m_steel()
+_flange_r  = cyl(0.56, 0.06, segs=22, z0= 0.59) | rot(0, 90, 0) | move(0.0, 0.0, 1.54) | m_steel()
+_axle      = cyl(0.11, 1.88, segs=12, z0=-0.94) | rot(0, 90, 0) | move(0.0, 0.0, 1.54) | m_brass()
+_bull_gear = cyl(0.52, 0.11, segs=24, z0=-0.90) | rot(0, 90, 0) | move(0.0, 0.0, 1.54) | m_dark()
+_cable_wraps = [
+    torus(0.435, 0.022, segs=20, rings=8) | rot(0, 90, 0) | move(-0.52 + i * 0.08, 0.0, 1.54) | m_armor()
+    for i in range(14)
+]
+
+winch_drum = _drum_core | add(_flange_l) | add(_flange_r) | add(_axle) | add(_bull_gear) | add(_cable_wraps)
+
+# 3. Suspended double-cable sheave block & forged hook (animated node: crane_hook)
+_cbl_l = cyl(0.024, 0.72, segs=8, z0=0.82, at=(-0.22, 0.0, 0.0)) | m_iron()
+_cbl_r = cyl(0.024, 0.72, segs=8, z0=0.82, at=( 0.22, 0.0, 0.0)) | m_iron()
+_shv_blk = box(0.56, 0.34, 0.44, at=(0.0, 0.0, 0.72)) | bevel("all", 0.03, segs=1) | m_oxide()
+_shv_pin = cyl(0.065, 0.68, segs=12, z0=-0.34) | rot(0, 90, 0) | move(0.0, 0.0, 0.72) | m_brass()
+_h_shank = cyl(0.062, 0.24, segs=10, z0=0.34, at=(0.0, 0.0, 0.0)) | m_iron()
+_h_bot   = box(0.14, 0.38, 0.14, at=(0.0, 0.12, 0.16)) | bevel("all", 0.03, segs=1) | m_iron()
+_h_back  = box(0.14, 0.14, 0.28, at=(0.0, -0.02, 0.26)) | bevel("all", 0.03, segs=1) | m_iron()
+_h_tip   = box(0.12, 0.14, 0.22) | rot(-20, 0, 0) | move(0.0, 0.28, 0.25) | bevel("all", 0.03, segs=1) | m_iron()
+
+crane_hook = (
+    _cbl_l | add(_cbl_r) | add(_shv_blk) | add(_shv_pin)
+    | add(_h_shank) | add(_h_bot) | add(_h_back) | add(_h_tip)
+)
+
+assert grounded(trolley_frame, z=0.0), "overhead_crane_trolley frame must be grounded at z=0.0"

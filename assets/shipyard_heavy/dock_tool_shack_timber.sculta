@@ -1,0 +1,129 @@
+# ==============================================================================
+# Dockside Timber Tool Shack (Corrugated Zinc Roof + Hinged Door)
+# ~3.2m x 2.4m x 2.65m tall | Z-up, +Y front, grounded z=0.0
+# Animatable node: door_hinge
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_wood(g)   = g | mat("wood_timber",        color=(0.42, 0.30, 0.20), metallic=0.02, roughness=0.86)
+def m_darkw(g)  = g | mat("teak_deck_wood",     color=(0.28, 0.20, 0.13), metallic=0.02, roughness=0.88)
+def m_zinc(g)   = g | mat("armor_belt_grey",    color=(0.48, 0.51, 0.53), metallic=0.68, roughness=0.44)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.78, roughness=0.46)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.28), metallic=0.85, roughness=0.30)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.11, 0.16, 0.20), metallic=0.25, roughness=0.14)
+def m_red(g)    = g | mat("hull_oxide_red",     color=(0.46, 0.22, 0.17), metallic=0.30, roughness=0.72)
+
+# 1. Concrete foundation piers, front step, and timber floor deck (z=0.0..0.24)
+_piers = [
+    box(0.42, 0.42, 0.16, at=(sx * 1.38, sy * 0.98, 0.08)) | bevel("all", 0.02, segs=1)
+    for sx in [-1, 0, 1] for sy in [-1, 1]
+]
+_step = box(1.10, 0.46, 0.12, at=(0.0, 1.40, 0.06)) | bevel("all", 0.015, segs=1)
+_deck = box(3.20, 2.40, 0.10, at=(0.0, 0.0, 0.20)) | bevel("all", 0.01, segs=1) | m_darkw()
+foundation = add(_piers) | add(_step) | m_conc() | add(_deck) | align_z0()
+
+# 2. Timber wall shell with doorway opening on +Y front (-0.45..0.45, z=0.24..1.98)
+_wall_back = box(3.04, 0.12, 1.98, at=(0.0, -1.10, 1.24))
+_wall_left = box(0.12, 2.32, 1.98, at=(-1.50, 0.0, 1.24))
+_wall_right = box(0.12, 2.32, 1.98, at=(1.50, 0.0, 1.24))
+_wall_fl = box(1.06, 0.12, 1.98, at=(-0.99, 1.10, 1.24))
+_wall_fr = box(1.06, 0.12, 1.98, at=(0.99, 1.10, 1.24))
+_wall_ft = box(0.94, 0.12, 0.26, at=(0.0, 1.10, 2.10))
+
+# Gable end triangles emulated with stepped horizontal planks tucked under roof slope
+_gable_l1 = box(0.12, 1.56, 0.14, at=(-1.50, 0.0, 2.28))
+_gable_l2 = box(0.12, 0.96, 0.14, at=(-1.50, 0.0, 2.41))
+_gable_l3 = box(0.12, 0.38, 0.14, at=(-1.50, 0.0, 2.53))
+_gable_r1 = box(0.12, 1.56, 0.14, at=(1.50, 0.0, 2.28))
+_gable_r2 = box(0.12, 0.96, 0.14, at=(1.50, 0.0, 2.41))
+_gable_r3 = box(0.12, 0.38, 0.14, at=(1.50, 0.0, 2.53))
+
+# Corner posts & doorway jambs
+_posts = [
+    box(0.16, 0.16, 2.02, at=(sx * 1.52, sy * 1.12, 1.25)) | bevel("all", 0.012, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+_jamb_l = box(0.10, 0.18, 1.80, at=(-0.47, 1.11, 1.14))
+_jamb_r = box(0.10, 0.18, 1.80, at=(0.47, 1.11, 1.14))
+_lintel = box(1.12, 0.19, 0.10, at=(0.0, 1.11, 2.00))
+
+# Horizontal siding battens for crisp plank relief
+_battens_b = [box(3.08, 0.03, 0.05, at=(0.0, -1.17, 0.50 + i * 0.34)) for i in range(5)]
+_battens_l = [box(0.03, 2.28, 0.05, at=(-1.57, 0.0, 0.50 + i * 0.34)) for i in range(5)]
+_battens_r = [box(0.03, 2.28, 0.05, at=(1.57, 0.0, 0.50 + i * 0.34)) for i in range(5)]
+
+# Side mullioned windows (framed glass mounted proud on +/-X walls)
+_win_frame_l = box(0.08, 0.84, 0.66, at=(-1.57, 0.10, 1.40)) | m_darkw()
+_win_glass_l = box(0.04, 0.70, 0.52, at=(-1.60, 0.10, 1.40)) | m_glass()
+_win_mul_lv  = box(0.06, 0.05, 0.54, at=(-1.61, 0.10, 1.40)) | m_darkw()
+_win_mul_lh  = box(0.06, 0.72, 0.05, at=(-1.61, 0.10, 1.40)) | m_darkw()
+
+_win_frame_r = box(0.08, 0.84, 0.66, at=(1.57, 0.10, 1.40)) | m_darkw()
+_win_glass_r = box(0.04, 0.70, 0.52, at=(1.60, 0.10, 1.40)) | m_glass()
+_win_mul_rv  = box(0.06, 0.05, 0.54, at=(1.61, 0.10, 1.40)) | m_darkw()
+_win_mul_rh  = box(0.06, 0.72, 0.05, at=(1.61, 0.10, 1.40)) | m_darkw()
+
+# Small front window on +Y left side
+_win_frame_f = box(0.62, 0.08, 0.60, at=(-0.99, 1.17, 1.42)) | m_darkw()
+_win_glass_f = box(0.48, 0.04, 0.46, at=(-0.99, 1.20, 1.42)) | m_glass()
+_win_mul_fv  = box(0.05, 0.06, 0.48, at=(-0.99, 1.21, 1.42)) | m_darkw()
+
+# Wall-mounted exterior tool shelf & red toolbox on +Y right side
+_shelf = box(0.76, 0.28, 0.06, at=(1.02, 1.30, 1.05)) | m_darkw()
+_sbr_l = box(0.05, 0.24, 0.18, at=(0.74, 1.26, 0.94)) | m_iron()
+_sbr_r = box(0.05, 0.24, 0.18, at=(1.30, 1.26, 0.94)) | m_iron()
+_tbox  = box(0.46, 0.22, 0.22, at=(1.02, 1.30, 1.19)) | bevel("all", 0.015, segs=1) | m_red()
+_thand = box(0.20, 0.04, 0.05, at=(1.02, 1.30, 1.32)) | m_iron()
+
+walls_timber = (
+    _wall_back | add(_wall_left) | add(_wall_right)
+    | add(_wall_fl) | add(_wall_fr) | add(_wall_ft)
+    | add(_gable_l1) | add(_gable_l2) | add(_gable_l3)
+    | add(_gable_r1) | add(_gable_r2) | add(_gable_r3)
+    | add(_battens_b) | add(_battens_l) | add(_battens_r)
+    | m_wood()
+    | add(add(_posts) | add(_jamb_l) | add(_jamb_r) | add(_lintel) | m_darkw())
+    | add(_win_frame_l) | add(_win_glass_l) | add(_win_mul_lv) | add(_win_mul_lh)
+    | add(_win_frame_r) | add(_win_glass_r) | add(_win_mul_rv) | add(_win_mul_rh)
+    | add(_win_frame_f) | add(_win_glass_f) | add(_win_mul_fv)
+    | add(_shelf) | add(_sbr_l) | add(_sbr_r) | add(_tbox) | add(_thand)
+)
+
+# 3. Corrugated galvanized zinc gable roof + ridge cap + ribs
+_roof_f = box(3.66, 1.56, 0.07, at=(0.0, 0.0, 0.0)) | rot(-22, 0, 0) | move((0.0, 0.72, 2.40))
+_roof_b = box(3.66, 1.56, 0.07, at=(0.0, 0.0, 0.0)) | rot(22, 0, 0) | move((0.0, -0.72, 2.40))
+_ribs_f = [
+    box(0.055, 1.54, 0.035, at=(0.0, 0.0, 0.0)) | rot(-22, 0, 0) | move((-1.65 + i * 0.22, 0.72, 2.445))
+    for i in range(16)
+]
+_ribs_b = [
+    box(0.055, 1.54, 0.035, at=(0.0, 0.0, 0.0)) | rot(22, 0, 0) | move((-1.65 + i * 0.22, -0.72, 2.445))
+    for i in range(16)
+]
+_ridge = box(3.70, 0.24, 0.09, at=(0.0, 0.0, 2.71)) | bevel("all", 0.02, segs=1) | m_iron()
+_vent_pipe = cyl(0.08, 0.65, segs=12, z0=2.35, at=(0.95, -0.60, 0.0)) | m_iron()
+_vent_cap  = cone(0.16, 0.02, 0.14, segs=12, z0=2.98, at=(0.95, -0.60, 0.0)) | m_iron()
+
+roof_zinc = (
+    _roof_f | add(_roof_b) | add(_ribs_f) | add(_ribs_b) | m_zinc()
+    | add(_ridge) | add(_vent_pipe) | add(_vent_cap)
+)
+
+# 4. Separate hinged wooden door node (slightly open outward for clarity)
+_dpanel = box(0.84, 0.065, 1.72, at=(0.42, 0.0, 0.86)) | bevel("all", 0.008, segs=1) | m_darkw()
+_drail_t = box(0.82, 0.03, 0.11, at=(0.42, 0.045, 1.54)) | m_wood()
+_drail_b = box(0.82, 0.03, 0.11, at=(0.42, 0.045, 0.22)) | m_wood()
+_dbrace  = box(0.09, 0.03, 1.48, at=(0.0, 0.0, 0.0)) | rot(0, 26, 0) | move((0.42, 0.045, 0.88)) | m_wood()
+_h_top   = box(0.28, 0.025, 0.06, at=(0.14, 0.048, 1.46)) | m_iron()
+_h_bot   = box(0.28, 0.025, 0.06, at=(0.14, 0.048, 0.30)) | m_iron()
+_knob    = sphere(0.038, segs=10) | move((0.72, 0.075, 0.90)) | m_brass()
+_plate   = box(0.06, 0.02, 0.16, at=(0.72, 0.048, 0.90)) | m_iron()
+
+door_hinge = (
+    _dpanel | add(_drail_t) | add(_drail_b) | add(_dbrace)
+    | add(_h_top) | add(_h_bot) | add(_knob) | add(_plate)
+    | rot(0, 0, -18) | move((-0.42, 1.13, 0.25))
+)

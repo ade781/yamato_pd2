@@ -1,0 +1,113 @@
+# ==============================================================================
+# Drydock Flood Sluice Gate with Screw-Wheel Actuator (drydock_flood_sluice_gate)
+# ~2.8m W x 1.3m D x 3.85m H | Z-up, +Y front discharge face, grounded z=0.0
+# Animated node: gate_hinge (heavy ribbed cast-iron sluice gate leaf)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.76, roughness=0.44)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.30, 0.34, 0.38), metallic=0.80, roughness=0.40)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.09, 0.10, 0.11), metallic=0.35, roughness=0.70)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.57, 0.23), metallic=0.88, roughness=0.28)
+
+# 1. Grounded concrete spillway sill apron & flanking headwall piers (z=0.0)
+_sill = box(2.84, 1.32, 0.28, at=(0.0, 0.0, 0.14)) | bevel("all", 0.02, segs=1)
+_pier_l = box(0.64, 1.12, 2.38, at=(-1.08, 0.0, 1.44)) | bevel("all", 0.025, segs=1)
+_pier_r = box(0.64, 1.12, 2.38, at=( 1.08, 0.0, 1.44)) | bevel("all", 0.025, segs=1)
+_cap_l = box(0.72, 1.20, 0.16, at=(-1.08, 0.0, 2.66)) | bevel("all", 0.015, segs=1)
+_cap_r = box(0.72, 1.20, 0.16, at=( 1.08, 0.0, 2.66)) | bevel("all", 0.015, segs=1)
+_culvert_dark = box(1.52, 0.12, 1.56, at=(0.0, 0.34, 1.06))
+
+concrete_frame = (
+    _sill | add(_pier_l) | add(_pier_r) | add(_cap_l) | add(_cap_r)
+    | align_z0()
+    | m_conc()
+)
+culvert_backing = _culvert_dark | m_dark()
+
+# 2. Steel guide channels, overhead gantry bridge & gear housing
+_guide_l_f = box(0.10, 0.10, 2.52, at=(-0.74,  0.18, 1.52))
+_guide_l_b = box(0.10, 0.10, 2.52, at=(-0.74, -0.18, 1.52))
+_guide_r_f = box(0.10, 0.10, 2.52, at=( 0.74,  0.18, 1.52))
+_guide_r_b = box(0.10, 0.10, 2.52, at=( 0.74, -0.18, 1.52))
+
+# Heavy bolted side stanchions rising from pier caps to overhead actuator yoke
+_stanch_l = box(0.18, 0.42, 0.88, at=(-0.92, 0.0, 3.12)) | bevel("all", 0.012, segs=1)
+_stanch_r = box(0.18, 0.42, 0.88, at=( 0.92, 0.0, 3.12)) | bevel("all", 0.012, segs=1)
+_foot_l = box(0.42, 0.62, 0.08, at=(-0.92, 0.0, 2.74))
+_foot_r = box(0.42, 0.62, 0.08, at=( 0.92, 0.0, 2.74))
+
+# Main horizontal steel yoke cross-beam spanning channel
+_beam_top = box(2.36, 0.46, 0.24, at=(0.0, 0.0, 3.02)) | bevel("all", 0.015, segs=1)
+_beam_upper = box(2.12, 0.34, 0.16, at=(0.0, 0.0, 3.44)) | bevel("all", 0.012, segs=1)
+_gussets = [
+    box(0.24, 0.08, 0.28, at=(sx * 0.74, sy * 0.16, 2.86))
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Anchor bolts on pier footplates
+_bolts = [
+    cyl(0.026, 0.045, segs=6, z0=2.78, at=(sx * 0.92 + bx, by, 0.0))
+    for sx in [-1, 1] for bx in [-0.14, 0.14] for by in [-0.22, 0.22]
+]
+
+# Central cast-iron gear pedestal housing
+_gear_box = cyl(0.24, 0.42, segs=18, z0=3.10, at=(0.0, 0.0, 0.0))
+_gear_flange = cyl(0.30, 0.07, segs=18, z0=3.10, at=(0.0, 0.0, 0.0))
+_side_gear = box(0.28, 0.22, 0.26, at=(0.30, 0.0, 3.30)) | bevel("all", 0.012, segs=1)
+
+steel_gantry = (
+    _guide_l_f | add(_guide_l_b) | add(_guide_r_f) | add(_guide_r_b)
+    | add(_stanch_l) | add(_stanch_r) | add(_foot_l) | add(_foot_r)
+    | add(_beam_top) | add(_beam_upper) | add(_gussets) | add(_bolts)
+    | add(_gear_box) | add(_gear_flange) | add(_side_gear)
+    | m_iron()
+)
+
+# 3. Threaded rising actuator screw shaft & large naval brass handwheel
+_screw_shaft = cyl(0.055, 2.15, segs=14, z0=1.72, at=(0.0, 0.0, 0.0))
+_screw_threads = [
+    torus(R=0.058, r=0.011, segs=14, rings=6) | move(0.0, 0.0, 2.02 + i * 0.105)
+    for i in range(16)
+]
+_thrust_collar = cyl(0.11, 0.12, segs=16, z0=3.52, at=(0.0, 0.0, 0.0))
+_wheel_rim = torus(R=0.44, r=0.032, segs=24, rings=10) | move(0.0, 0.0, 3.66)
+_wheel_spokes = [
+    box(0.84, 0.036, 0.036) | rot(0, 0, a) | move(0.0, 0.0, 3.66)
+    for a in [0, 60, 120]
+]
+_wheel_hub = cyl(0.10, 0.10, segs=14, z0=3.61, at=(0.0, 0.0, 0.0))
+_wheel_handle = cyl(0.024, 0.14, segs=10, z0=3.68, at=(0.44, 0.0, 0.0))
+
+actuator_screw = _screw_shaft | add(_screw_threads) | m_steel()
+actuator_wheel = (
+    _thrust_collar | add(_wheel_rim) | add(_wheel_spokes) | add(_wheel_hub) | add(_wheel_handle)
+    | m_brass()
+)
+
+# 4. Separate articulated sluice gate leaf node (`gate_hinge`) — ribbed on both faces
+_leaf_plate = box(1.44, 0.14, 1.56, at=(0.0, 0.0, 1.06)) | bevel("all", 0.012, segs=1)
+_leaf_ribs_h = [
+    box(1.40, 0.26, 0.095, at=(0.0, 0.0, 0.44 + i * 0.36))
+    for i in range(4)
+]
+_leaf_ribs_v = [
+    box(0.09, 0.27, 1.50, at=(sx * 0.46, 0.0, 1.06))
+    for sx in [-1, 1]
+]
+_lift_clevis = box(0.26, 0.24, 0.22, at=(0.0, 0.0, 1.92)) | bevel("all", 0.012, segs=1)
+_clevis_pin = cyl(0.036, 0.32, segs=10) | rot(0, 90, 0) | move(0.0, 0.0, 1.94)
+_brass_seal_b = box(1.46, 0.18, 0.065, at=(0.0, 0.0, 0.31))
+_brass_seal_l = box(0.065, 0.18, 1.52, at=(-0.71, 0.0, 1.06))
+_brass_seal_r = box(0.065, 0.18, 1.52, at=( 0.71, 0.0, 1.06))
+
+gate_hinge = (
+    (_leaf_plate | add(_leaf_ribs_h) | add(_leaf_ribs_v) | add(_lift_clevis) | add(_clevis_pin) | m_armor())
+    | add((_brass_seal_b | add(_brass_seal_l) | add(_brass_seal_r)) | m_brass())
+)
+
+assert grounded(concrete_frame, z=0.0), "drydock_flood_sluice_gate must sit at z=0.0"

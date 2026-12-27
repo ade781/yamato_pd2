@@ -1,0 +1,98 @@
+# ==============================================================================
+# Heavy Portal Crane Lattice Jib (portal_crane_jib_heavy)
+# Truss lattice crane jib with pedestal mount, tip sheaves & heavy hook
+# ~11.2m reach | Z-up, +Y forward, grounded at z=0.0
+# Animation nodes: crane_boom, crane_hook
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.35), metallic=0.72, roughness=0.44)
+def m_armor(g)    = g | mat("armor_belt_grey",    color=(0.39, 0.41, 0.42), metallic=0.68, roughness=0.48)
+def m_dark(g)     = g | mat("forecastle_steel",   color=(0.22, 0.24, 0.26), metallic=0.78, roughness=0.40)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.14, 0.15, 0.16), metallic=0.86, roughness=0.36)
+def m_oxide(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.18, 0.14), metallic=0.22, roughness=0.64)
+def m_brass(g)    = g | mat("naval_brass",        color=(0.74, 0.60, 0.26), metallic=0.85, roughness=0.32)
+
+# 1. Grounded pivot pedestal base (z=0.0)
+_base_plate = box(2.40, 2.20, 0.26, at=(0.0, 0.0, 0.13)) | bevel("all", 0.03, segs=1) | m_dark()
+_cheek_l = box(0.28, 1.38, 1.24, at=(-0.82, 0.0, 0.86)) | bevel("all", 0.03, segs=1) | m_steel()
+_cheek_r = box(0.28, 1.38, 1.24, at=( 0.82, 0.0, 0.86)) | bevel("all", 0.03, segs=1) | m_steel()
+_web_c   = box(1.40, 0.84, 0.64, at=(0.0, -0.10, 0.56)) | m_armor()
+_hinge_pin = cyl(0.14, 2.18, segs=16, z0=-1.09) | rot(0, 90, 0) | move(0.0, 0.0, 1.05) | m_brass()
+_pin_cap_l = cyl(0.22, 0.10, segs=12, z0=-1.14) | rot(0, 90, 0) | move(0.0, 0.0, 1.05) | m_iron()
+_pin_cap_r = cyl(0.22, 0.10, segs=12, z0= 1.04) | rot(0, 90, 0) | move(0.0, 0.0, 1.05) | m_iron()
+
+# Base flange anchor bolts
+_base_bolts = [
+    cyl(0.045, 0.12, segs=8, z0=0.24, at=(sx * 0.98, sy * 0.88, 0.0)) | m_brass()
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+jib_pedestal = _base_plate | add(_cheek_l) | add(_cheek_r) | add(_web_c) | add(_hinge_pin) | add(_pin_cap_l) | add(_pin_cap_r) | add(_base_bolts) | align_z0()
+
+# 2. Lattice boom truss (animated node: crane_boom) built along +Y in local space, then pitched up 34 deg
+# Length = 10.6m from pivot (y=0) to headframe sheave tip (y=10.6)
+def _chord(sx, sz) = box(0.18, 10.40, 0.18, at=(sx * 0.62, 5.20, sz * 0.62)) | bevel("all", 0.02, segs=1) | m_steel()
+
+def _bay_frame(by) = (
+    box(1.38, 0.11, 0.11, at=(0.0, by,  0.62)) | m_armor()
+    | add(box(1.38, 0.11, 0.11, at=(0.0, by, -0.62)) | m_armor())
+    | add(box(0.11, 0.11, 1.38, at=(-0.62, by, 0.0)) | m_armor())
+    | add(box(0.11, 0.11, 1.38, at=( 0.62, by, 0.0)) | m_armor())
+)
+
+def _bay_diags(by, sign) = (
+    # Side X faces
+    box(0.09, 1.72, 0.09) | rot(sign * 42, 0, 0) | move(-0.62, by + 0.65, 0.0) | m_dark()
+    | add(box(0.09, 1.72, 0.09) | rot(-sign * 42, 0, 0) | move( 0.62, by + 0.65, 0.0) | m_dark())
+    # Top & bottom Z faces
+    | add(box(0.09, 1.72, 0.09) | rot(0, 0,  sign * 42) | move(0.0, by + 0.65,  0.62) | m_dark())
+    | add(box(0.09, 1.72, 0.09) | rot(0, 0, -sign * 42) | move(0.0, by + 0.65, -0.62) | m_dark())
+)
+
+_boom_local = (
+    _chord(-1, -1) | add(_chord(1, -1)) | add(_chord(-1, 1)) | add(_chord(1, 1))
+    # Butt reinforcement box at pivot
+    | add(box(1.48, 0.90, 1.48, at=(0.0, 0.35, 0.0)) | bevel("all", 0.03, segs=1) | m_dark())
+    # Cross frames along 10.4m boom
+    | add([_bay_frame(1.10 + i * 1.30) for i in range(8)])
+    # Alternating diagonal lattice struts
+    | add([_bay_diags(1.10 + i * 1.30, 1 if i % 2 == 0 else -1) for i in range(7)])
+    # Tip sheave headframe
+    | add(box(1.46, 0.96, 1.46, at=(0.0, 10.45, 0.0)) | bevel("all", 0.03, segs=1) | m_oxide())
+    | add(cyl(0.56, 0.14, segs=20, z0=-0.26) | rot(0, 90, 0) | move(0.0, 10.85, 0.24) | m_iron())
+    | add(cyl(0.56, 0.14, segs=20, z0= 0.12) | rot(0, 90, 0) | move(0.0, 10.85, 0.24) | m_iron())
+    | add(cyl(0.10, 1.56, segs=12, z0=-0.78) | rot(0, 90, 0) | move(0.0, 10.85, 0.24) | m_brass())
+    # Upper pendant lug ears
+    | add(box(0.18, 0.60, 0.44, at=(-0.56, 10.10, 0.88)) | m_armor())
+    | add(box(0.18, 0.60, 0.44, at=( 0.56, 10.10, 0.88)) | m_armor())
+)
+
+# Pitch boom up 34 deg at origin before moving to hinge pin (0, 0, 1.05)
+crane_boom = _boom_local | rot(34, 0, 0) | move(0.0, 0.0, 1.05)
+
+# 3. Suspended hoist cable & heavy hook block (animated node: crane_hook)
+# Tip sheave center approx: y = 10.85*cos(34) - 0.24*sin(34) = 8.86, z = 1.05 + 10.85*sin(34) + 0.24*cos(34) = 7.31
+_hook_y = 8.86
+_hook_top_z = 7.31
+_block_z = 2.85
+
+_cable_l = cyl(0.032, _hook_top_z - _block_z - 0.25, segs=8, z0=_block_z + 0.25, at=(-0.18, _hook_y, 0.0)) | m_iron()
+_cable_r = cyl(0.032, _hook_top_z - _block_z - 0.25, segs=8, z0=_block_z + 0.25, at=( 0.18, _hook_y, 0.0)) | m_iron()
+_blk_body = box(0.68, 0.42, 0.72, at=(0.0, _hook_y, _block_z)) | bevel("all", 0.04, segs=1) | m_oxide()
+_blk_cheek = box(0.76, 0.28, 0.52, at=(0.0, _hook_y, _block_z)) | m_dark()
+_blk_pin = cyl(0.09, 0.84, segs=12, z0=-0.42) | rot(0, 90, 0) | move(0.0, _hook_y, _block_z) | m_brass()
+_shank = cyl(0.085, 0.48, segs=12, z0=_block_z - 0.82, at=(0.0, _hook_y, 0.0)) | m_iron()
+_hook_neck = box(0.22, 0.22, 0.24, at=(0.0, _hook_y, _block_z - 0.90)) | bevel("all", 0.04, segs=1) | m_iron()
+_hook_bot = box(0.20, 0.56, 0.20, at=(0.0, _hook_y + 0.18, _block_z - 1.38)) | bevel("all", 0.05, segs=1) | m_iron()
+_hook_back = box(0.20, 0.22, 0.52, at=(0.0, _hook_y - 0.06, _block_z - 1.18)) | bevel("all", 0.04, segs=1) | m_iron()
+_hook_tip = box(0.16, 0.20, 0.36) | rot(-20, 0, 0) | move(0.0, _hook_y + 0.42, _block_z - 1.22) | bevel("all", 0.04, segs=1) | m_iron()
+
+crane_hook = (
+    _cable_l | add(_cable_r) | add(_blk_body) | add(_blk_cheek) | add(_blk_pin)
+    | add(_shank) | add(_hook_neck) | add(_hook_bot) | add(_hook_back) | add(_hook_tip)
+)
+
+assert grounded(jib_pedestal, z=0.0), "portal_crane_jib_heavy pedestal must be grounded at z=0.0"

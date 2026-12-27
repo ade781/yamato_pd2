@@ -1,0 +1,121 @@
+# ==============================================================================
+# Shipyard Heavy Steel Staging Frame (shipyard_staging_frame)
+# ~6.4m wide (X) x 4.0m deep (Y) x 9.8m tall (Z) | Z-up, +Y forward, z=0.0
+# Heavy bolted H-column staging frame with box girders, X-rods & caged ladder
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_steel(g)    = g | mat("kure_naval_grey",    color=(0.30, 0.33, 0.36), metallic=0.74, roughness=0.44)
+def m_iron(g)     = g | mat("forged_anchor_iron", color=(0.18, 0.19, 0.21), metallic=0.82, roughness=0.40)
+def m_concrete(g) = g | mat("concrete_grey",      color=(0.52, 0.51, 0.47), metallic=0.02, roughness=0.92)
+def m_dark(g)     = g | mat("armor_belt_grey",    color=(0.24, 0.26, 0.28), metallic=0.66, roughness=0.48)
+def m_hazard(g)   = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.08, roughness=0.62)
+def m_wood(g)     = g | mat("teak_deck_wood",     color=(0.50, 0.38, 0.25), metallic=0.02, roughness=0.82)
+
+def strut_x(x0, x1, y, z0, z1, r) = box(sqrt((x1 - x0)*(x1 - x0) + (z1 - z0)*(z1 - z0)), r, r) | rot(0, -deg(atan2(z1 - z0, x1 - x0)), 0) | move((x0 + x1)*0.5, y, (z0 + z1)*0.5)
+
+def strut_y(x, y0, y1, z0, z1, r) = box(r, sqrt((y1 - y0)*(y1 - y0) + (z1 - z0)*(z1 - z0)), r) | rot(deg(atan2(z1 - z0, y1 - y0)), 0, 0) | move(x, (y0 + y1)*0.5, (z0 + z1)*0.5)
+
+# 1. Four concrete plinth pads & heavy bolted steel baseplates (z=0.0)
+_plinths = [
+    box(1.10, 1.10, 0.34, at=(x, y, 0.17)) | bevel("all", 0.04, segs=1) | m_concrete()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45]
+]
+_plates = [
+    box(0.76, 0.76, 0.08, at=(x, y, 0.38)) | bevel("all", 0.015, segs=1) | m_iron()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45]
+]
+_anchor_bolts = [
+    cyl(0.036, 0.10, segs=6, z0=0.42, at=(x + dx, y + dy, 0.0)) | m_dark()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45]
+    for dx in [-0.28, 0.28] for dy in [-0.28, 0.28]
+]
+plinth_bases = _plinths | add(_plates) | add(_anchor_bolts)
+
+# 2. Four heavy H-columns (web + 2 flanges) + bolted splice plates
+_col_webs = [
+    box(0.32, 0.08, 9.20, at=(x, y, 5.02)) | m_steel()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45]
+]
+_col_flanges = [
+    box(0.36, 0.34, 9.20, at=(x, y, 5.02)) | bevel("all", 0.01, segs=1) | m_dark()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45]
+]
+# Just hollow out visually by adding outer flange plates instead of solid overlap
+_splice_plates = [
+    box(0.44, 0.42, 0.32, at=(x, y, z)) | m_iron()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45] for z in [3.20, 6.40, 9.48]
+]
+_padeyes = [
+    box(0.18, 0.08, 0.24, at=(x, y, 9.74)) | bevel("all", 0.03, segs=1) | m_hazard()
+    for x in [-2.65, 2.65] for y in [-1.45, 1.45]
+]
+columns = _col_webs | add(_col_flanges) | add(_splice_plates) | add(_padeyes)
+
+# 3. Horizontal box-girders at 3 tiers (z=3.2, 6.4, 9.4) & forward outrigger arms
+_girders_x = [
+    box(5.70, 0.26, 0.34, at=(0.0, y, z)) | bevel("all", 0.015, segs=1) | m_steel()
+    for y in [-1.45, 1.45] for z in [3.20, 6.40, 9.40]
+]
+_girders_y = [
+    box(0.24, 3.24, 0.34, at=(x, 0.0, z)) | bevel("all", 0.015, segs=1) | m_steel()
+    for x in [-2.65, 0.0, 2.65] for z in [3.20, 6.40, 9.40]
+]
+_outriggers = [
+    box(0.20, 0.88, 0.24, at=(x, 1.88, z)) | bevel("all", 0.015, segs=1) | m_dark()
+    for x in [-2.65, 2.65] for z in [3.20, 6.40, 9.40]
+]
+_outrigger_tips = [
+    box(0.26, 0.14, 0.30, at=(x, 2.30, z)) | m_hazard()
+    for x in [-2.65, 2.65] for z in [3.20, 6.40, 9.40]
+]
+girders = _girders_x | add(_girders_y) | add(_outriggers) | add(_outrigger_tips)
+
+# 4. Tension X-bracing rods & corner gusset plates on rear and sides
+_rear_x = [
+    strut_x(-2.55, 2.55, -1.45, z0, z1, 0.07) | m_iron()
+    for (z0, z1) in [(0.52, 3.12), (3.30, 6.32), (6.50, 9.32)]
+] + [
+    strut_x(2.55, -2.55, -1.45, z0, z1, 0.07) | m_iron()
+    for (z0, z1) in [(0.52, 3.12), (3.30, 6.32), (6.50, 9.32)]
+]
+_side_x = [
+    strut_y(x, -1.35, 1.35, z0, z1, 0.07) | m_iron()
+    for x in [-2.65, 2.65] for (z0, z1) in [(0.52, 3.12), (3.30, 6.32), (6.50, 9.32)]
+] + [
+    strut_y(x, 1.35, -1.35, z0, z1, 0.07) | m_iron()
+    for x in [-2.65, 2.65] for (z0, z1) in [(0.52, 3.12), (3.30, 6.32), (6.50, 9.32)]
+]
+bracing = _rear_x | add(_side_x)
+
+# 5. Catwalk deck strips & safety railings on Tiers 1 & 2 (z=3.2, 6.4)
+_catwalk_planks = [
+    box(5.40, 0.44, 0.07, at=(0.0, y, z + 0.21)) | m_wood()
+    for z in [3.20, 6.40] for y in [-1.18, -0.68, -0.18, 0.32, 0.82]
+]
+_deck_rails = [
+    box(5.46, 0.06, 0.06, at=(0.0, -1.45, z + h)) | m_hazard()
+    for z in [3.20, 6.40] for h in [0.72, 1.24]
+]
+_rail_posts = [
+    box(0.06, 0.06, 1.12, at=(x, -1.45, z + 0.72)) | m_steel()
+    for z in [3.20, 6.40] for x in [-2.65, -0.90, 0.90, 2.65]
+]
+catwalks = _catwalk_planks | add(_deck_rails) | add(_rail_posts)
+
+# 6. Right-side vertical access ladder with safety cage hoops
+_lad_l = box(0.05, 0.08, 9.40, at=(2.94, -0.32, 4.76)) | m_iron()
+_lad_r = box(0.05, 0.08, 9.40, at=(2.94,  0.32, 4.76)) | m_iron()
+_lad_rungs = [
+    cyl(0.022, 0.64, segs=8, z0=-0.32) | rot(90, 0, 0) | move(2.94, 0.0, 0.40 + i * 0.32) | m_steel()
+    for i in range(28)
+]
+_hoops = [
+    torus(0.40, 0.026, segs=14, rings=8) | move(3.26, 0.0, z) | m_iron()
+    for z in [4.2, 5.4, 6.6, 7.8, 9.0]
+]
+access_ladder = _lad_l | add(_lad_r) | add(_lad_rungs) | add(_hoops)
+
+assert grounded(plinth_bases, z=0.0), "shipyard_staging_frame must rest at z=0.0"

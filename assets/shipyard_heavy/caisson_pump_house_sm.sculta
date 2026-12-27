@@ -1,0 +1,163 @@
+# ==============================================================================
+# Small Drydock Caisson Gate Pump House (caisson_pump_house_sm)
+# ~3.6m W x 3.2m D x 3.4m H | Z-up, +Y front doorway, grounded z=0.0
+# Animated node: door_hinge (reinforced steel bulkhead door)
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.50, 0.49, 0.46), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.74, roughness=0.45)
+def m_armor(g)  = g | mat("armor_belt_grey",    color=(0.24, 0.27, 0.30), metallic=0.78, roughness=0.42)
+def m_iron(g)   = g | mat("forged_anchor_iron", color=(0.15, 0.16, 0.18), metallic=0.82, roughness=0.46)
+def m_dark(g)   = g | mat("boot_topping_dark",  color=(0.09, 0.10, 0.11), metallic=0.38, roughness=0.68)
+def m_glass(g)  = g | mat("bridge_glass_dark",  color=(0.08, 0.13, 0.17), metallic=0.65, roughness=0.18)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.57, 0.23), metallic=0.88, roughness=0.30)
+
+# 1. Grounded concrete plinth, step & reinforced masonry walls (z=0.0)
+_slab = box(3.56, 3.00, 0.22, at=(0.0, 0.0, 0.11)) | bevel("all", 0.02, segs=1)
+_step = box(1.56, 0.54, 0.14, at=(0.0, 1.62, 0.07)) | bevel("all", 0.015, segs=1)
+
+# Walls leaving clean front doorway opening (x in -0.58..0.58, z in 0.22..2.22)
+_w_back  = box(3.24, 0.24, 2.50, at=(0.0, -1.26, 1.47))
+_w_left  = box(0.24, 2.76, 2.50, at=(-1.50, 0.0, 1.47))
+_w_right = box(0.24, 2.76, 2.50, at=( 1.50, 0.0, 1.47))
+_w_fl    = box(1.04, 0.24, 2.50, at=(-1.10, 1.26, 1.47))
+_w_fr    = box(1.04, 0.24, 2.50, at=( 1.10, 1.26, 1.47))
+_w_hdr   = box(1.24, 0.24, 0.52, at=(0.0, 1.26, 2.46))
+
+# Corner chamfered concrete pilasters for heavy industrial silhouette
+_pilasters = [
+    box(0.32, 0.32, 2.54, at=(sx * 1.52, sy * 1.28, 1.49)) | bevel("all", 0.025, segs=1)
+    for sx in [-1, 1] for sy in [-1, 1]
+]
+
+# Base water-table plinth collar band around exterior
+_skirt = box(3.38, 2.88, 0.36, at=(0.0, 0.0, 0.38))
+
+# Heavy concrete roof slab with parapet lip
+_roof_deck = box(3.68, 3.16, 0.22, at=(0.0, 0.0, 2.83)) | bevel("all", 0.03, segs=1)
+_parapet_f = box(3.68, 0.16, 0.20, at=(0.0,  1.50, 3.04))
+_parapet_b = box(3.68, 0.16, 0.20, at=(0.0, -1.50, 3.04))
+_parapet_l = box(0.16, 2.84, 0.20, at=(-1.76, 0.0, 3.04))
+_parapet_r = box(0.16, 2.84, 0.20, at=( 1.76, 0.0, 3.04))
+
+# Side pipe foundation saddle block on -X side
+_pipe_pad = box(0.86, 1.50, 0.24, at=(-2.04, -0.35, 0.12)) | bevel("all", 0.015, segs=1)
+
+concrete_shell = (
+    _slab | add(_step) | add(_w_back) | add(_w_left) | add(_w_right)
+    | add(_w_fl) | add(_w_fr) | add(_w_hdr) | add(_pilasters) | add(_skirt)
+    | add(_roof_deck) | add(_parapet_f) | add(_parapet_b) | add(_parapet_l) | add(_parapet_r)
+    | add(_pipe_pad)
+    | align_z0()
+    | m_conc()
+)
+
+# 2. Steel doorway frame, roof hatch, louver vents, windows & exhaust stack
+_df_l = box(0.10, 0.28, 2.02, at=(-0.57, 1.27, 1.23))
+_df_r = box(0.10, 0.28, 2.02, at=( 0.57, 1.27, 1.23))
+_df_t = box(1.24, 0.30, 0.12, at=(0.0, 1.27, 2.24))
+_lintel_beam = box(1.48, 0.34, 0.14, at=(0.0, 1.32, 2.34))
+
+# Overhead lifting davit beam above doorway
+_davit_arm = box(0.14, 0.66, 0.18, at=(0.0, 1.62, 2.54))
+_davit_gus = box(0.08, 0.42, 0.26, at=(0.0, 1.48, 2.38))
+_davit_eye = torus(R=0.075, r=0.018, segs=14, rings=8) | rot(0, 90, 0) | move(0.0, 1.88, 2.40)
+
+# Side steel louver vent panels on +X face (separated cleanly from window)
+_vent_frame = box(0.12, 0.92, 0.68, at=(1.62, -0.52, 1.82))
+_louvers = [
+    box(0.08, 0.80, 0.055, at=(1.66, -0.52, 1.58 + i * 0.115))
+    for i in range(5)
+]
+
+# Industrial window frame + glass on +X front side and rear wall
+_win_frame_r = box(0.12, 0.78, 0.66, at=(1.62, 0.56, 1.82))
+_win_glass_r = box(0.04, 0.64, 0.52, at=(1.65, 0.56, 1.82))
+_win_mull_r1 = box(0.07, 0.04, 0.56, at=(1.66, 0.56, 1.82))
+_win_mull_r2 = box(0.07, 0.68, 0.04, at=(1.66, 0.56, 1.82))
+
+_win_frame_b = box(1.10, 0.12, 0.62, at=(0.45, -1.39, 1.88))
+_win_glass_b = box(0.96, 0.04, 0.48, at=(0.45, -1.42, 1.88))
+_win_mull_b1 = box(0.04, 0.07, 0.52, at=(0.45, -1.43, 1.88))
+
+# Raised steel roof maintenance hatch
+_hatch_coaming = box(1.10, 0.96, 0.24, at=(0.55, -0.25, 3.04))
+_hatch_cap = box(1.22, 1.08, 0.08, at=(0.55, -0.25, 3.18)) | bevel("all", 0.015, segs=1)
+
+# Rear/roof exhaust stack with rain cap
+_stack = cyl(0.14, 0.82, segs=16, z0=2.88, at=(-0.92, -0.78, 0.0))
+_stack_flange = cyl(0.21, 0.06, segs=16, z0=2.92, at=(-0.92, -0.78, 0.0))
+_stack_cap = cone(0.26, 0.04, 0.16, segs=16, z0=3.74, at=(-0.92, -0.78, 0.0))
+
+# Exterior dark shadow backing inside doorway recess so ajar/closed door looks solid
+_door_recess = box(1.04, 0.08, 1.98, at=(0.0, 1.18, 1.21)) | m_dark()
+
+steel_fittings = (
+    _df_l | add(_df_r) | add(_df_t) | add(_lintel_beam)
+    | add(_davit_arm) | add(_davit_gus) | add(_davit_eye)
+    | add(_vent_frame) | add(_louvers)
+    | add(_win_frame_r) | add(_win_mull_r1) | add(_win_mull_r2)
+    | add(_win_frame_b) | add(_win_mull_b1)
+    | add(_hatch_coaming) | add(_hatch_cap)
+    | m_steel()
+)
+glass_panes = _win_glass_r | add(_win_glass_b) | m_glass()
+exhaust_iron = _stack | add(_stack_flange) | add(_stack_cap) | m_iron()
+
+# 3. Twin flanged caisson discharge pipes & brass gate valve wheel on -X side
+_pipe1_v = cyl(0.15, 1.72, segs=18, z0=0.22, at=(-1.98, -0.05, 0.0))
+_pipe1_h = cyl(0.15, 0.56, segs=18) | rot(0, 90, 0) | move(-1.74, -0.05, 1.84)
+_pipe1_fl1 = cyl(0.22, 0.06, segs=18, z0=0.24, at=(-1.98, -0.05, 0.0))
+_pipe1_fl2 = cyl(0.22, 0.06, segs=18, z0=1.20, at=(-1.98, -0.05, 0.0))
+_pipe1_elb = sphere(0.165, segs=14) | move(-1.98, -0.05, 1.84)
+
+_pipe2_v = cyl(0.13, 1.38, segs=18, z0=0.22, at=(-1.98, -0.72, 0.0))
+_pipe2_h = cyl(0.13, 0.56, segs=18) | rot(0, 90, 0) | move(-1.74, -0.72, 1.50)
+_pipe2_fl1 = cyl(0.19, 0.06, segs=18, z0=0.24, at=(-1.98, -0.72, 0.0))
+_pipe2_fl2 = cyl(0.19, 0.06, segs=18, z0=0.98, at=(-1.98, -0.72, 0.0))
+_pipe2_elb = sphere(0.145, segs=14) | move(-1.98, -0.72, 1.50)
+
+_valve_stem = cyl(0.032, 0.30, segs=10) | rot(90, 0, 0) | move(-1.98, 0.22, 1.23)
+_valve_wheel = torus(R=0.19, r=0.024, segs=18, rings=8) | rot(90, 0, 0) | move(-1.98, 0.36, 1.23)
+_valve_spokes = [
+    box(0.36, 0.026, 0.028) | rot(0, a, 0) | move(-1.98, 0.36, 1.23)
+    for a in [0, 60, 120]
+]
+pump_pipes = (
+    _pipe1_v | add(_pipe1_h) | add(_pipe1_fl1) | add(_pipe1_fl2) | add(_pipe1_elb)
+    | add(_pipe2_v) | add(_pipe2_h) | add(_pipe2_fl1) | add(_pipe2_fl2) | add(_pipe2_elb)
+    | add(_valve_stem)
+    | m_armor()
+)
+valve_brass = _valve_wheel | add(_valve_spokes) | m_brass()
+
+# 4. Bulkhead lamp hood & brass identification plaque on +Y front face
+_lamp_box = box(0.24, 0.16, 0.18, at=(0.86, 1.44, 2.22)) | m_iron()
+_lamp_lens = cyl(0.055, 0.04, segs=12) | rot(90, 0, 0) | move(0.86, 1.52, 2.22) | m_brass()
+_plaque = box(0.42, 0.025, 0.18, at=(-0.98, 1.40, 1.62)) | bevel("all", 0.005, segs=1) | m_brass()
+
+# 5. Articulated steel bulkhead door node (`door_hinge`)
+_door_leaf = box(1.00, 0.09, 1.94, at=(0.0, 1.32, 1.20)) | bevel("all", 0.012, segs=1)
+_door_ribs = [
+    box(0.88, 0.04, 0.075, at=(0.0, 1.375, 0.56 + i * 0.42))
+    for i in range(4)
+]
+_hinge_pins = [
+    cyl(0.028, 0.16, segs=10, z0=z_h, at=(-0.50, 1.365, 0.0))
+    for z_h in [0.46, 1.12, 1.78]
+]
+_wheel_boss = cyl(0.042, 0.08, segs=12) | rot(90, 0, 0) | move(0.26, 1.39, 1.18)
+_door_wheel = torus(R=0.14, r=0.018, segs=16, rings=8) | rot(90, 0, 0) | move(0.26, 1.43, 1.18)
+_door_spokes = [
+    box(0.26, 0.022, 0.024) | rot(0, a, 0) | move(0.26, 1.43, 1.18)
+    for a in [0, 60, 120]
+]
+door_hinge = (
+    (_door_leaf | add(_door_ribs) | add(_hinge_pins) | m_steel())
+    | add((_wheel_boss | add(_door_wheel) | add(_door_spokes)) | m_brass())
+)
+
+assert grounded(concrete_shell, z=0.0), "caisson_pump_house_sm must sit at z=0.0"

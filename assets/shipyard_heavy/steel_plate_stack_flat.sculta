@@ -1,0 +1,88 @@
+# ==============================================================================
+# Shipyard Flat Steel Plate Stack on Timber Dunnage (steel_plate_stack_flat)
+# ~3.85m wide x 1.95m deep x 0.92m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_timber(g)    = g | mat("wood_timber",        color=(0.38, 0.27, 0.17), metallic=0.04, roughness=0.88)
+def m_kure(g)      = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.42), metallic=0.55, roughness=0.48)
+def m_armor(g)     = g | mat("armor_belt_grey",    color=(0.27, 0.30, 0.33), metallic=0.68, roughness=0.46)
+def m_primer(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.18, 0.14), metallic=0.18, roughness=0.68)
+def m_steel(g)     = g | mat("forecastle_steel",   color=(0.42, 0.45, 0.48), metallic=0.72, roughness=0.42)
+def m_iron(g)      = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.78, roughness=0.50)
+def m_yellow(g)    = g | mat("safety_yellow",      color=(0.82, 0.64, 0.12), metallic=0.12, roughness=0.55)
+def m_stencil(g)   = g | mat("stencil_white",      color=(0.84, 0.82, 0.76), metallic=0.05, roughness=0.72)
+
+# --- 1. Heavy Timber Dunnage Sleepers (grounded cleanly at z=0.0) ---
+_sleeper_xs = [-1.42, -0.48, 0.48, 1.42]
+_sleepers = [
+    box(0.20, 1.88, 0.16) | bevel("all", 0.008, segs=1) | move(sx, 0.0, 0.08)
+    for sx in _sleeper_xs
+]
+# Wedge chocks placed near ends of outer sleepers
+_chocks = [
+    box(0.18, 0.16, 0.09) | rot(22, 0, 0) | move(sx, sy * 0.86, 0.175)
+    for sx in [-1.42, 1.42]
+    for sy in [-1, 1]
+]
+# Mid-stack wooden spacer battens between lower and upper plate bundles
+_mid_battens = [
+    box(0.13, 1.72, 0.065) | move(sx, 0.0, 0.4625)
+    for sx in [-1.18, 0.0, 1.18]
+]
+
+dunnage_timber = add(_sleepers) | add(_chocks) | add(_mid_battens) | m_timber()
+
+# --- 2. Lower Bundle of Heavy Hull Steel Plates (z=0.16 to z=0.43) ---
+_lp1 = box(3.72, 1.76, 0.068) | bevel("all", 0.006, segs=1) | rot(0, 0, 0.8)  | move( 0.00,  0.00, 0.194)
+_lp2 = box(3.64, 1.70, 0.068) | bevel("all", 0.006, segs=1) | rot(0, 0, -1.2) | move( 0.04, -0.02, 0.262)
+_lp3 = box(3.58, 1.74, 0.068) | bevel("all", 0.006, segs=1) | rot(0, 0, 0.5)  | move(-0.05,  0.03, 0.330)
+_lp4 = box(3.50, 1.66, 0.066) | bevel("all", 0.006, segs=1) | rot(0, 0, -0.9) | move( 0.03, -0.01, 0.397)
+
+plates_lower_armor  = _lp1 | add(_lp3) | m_armor()
+plates_lower_primer = _lp2 | m_primer()
+plates_lower_kure   = _lp4 | m_kure()
+
+# --- 3. Upper Bundle of Steel Plates (z=0.495 to z=0.75) ---
+_up1 = box(3.48, 1.64, 0.064) | bevel("all", 0.006, segs=1) | rot(0, 0, 1.4)  | move(-0.03,  0.02, 0.527)
+_up2 = box(3.38, 1.60, 0.064) | bevel("all", 0.006, segs=1) | rot(0, 0, -1.6) | move( 0.06, -0.03, 0.591)
+_up3 = box(3.30, 1.56, 0.062) | bevel("all", 0.006, segs=1) | rot(0, 0, 0.7)  | move(-0.02,  0.04, 0.654)
+_up4 = box(2.85, 1.48, 0.058) | bevel("all", 0.006, segs=1) | rot(0, 0, -2.2) | move( 0.14, -0.04, 0.714)
+
+plates_upper_primer = _up1 | add(_up3) | m_primer()
+plates_upper_steel  = _up2 | add(_up4) | m_steel()
+
+# --- 4. Steel Strapping Bands & Lifting Dog Clamps on Top Plate ---
+_strap_xs = [-1.05, 1.05]
+_straps_top = [box(0.055, 1.68, 0.014) | move(sx, 0.0, 0.692) for sx in _strap_xs]
+_straps_side = [
+    box(0.055, 0.014, 0.24) | move(sx, sy * 0.84, 0.578)
+    for sx in _strap_xs
+    for sy in [-1, 1]
+]
+# Two heavy forged lifting plate clamps resting on top plate
+_clamps = [
+    box(0.18, 0.14, 0.08) | move(cx, 0.0, 0.783)
+    for cx in [-0.62, 0.88]
+]
+_clamp_rings = [
+    torus(0.055, 0.016, segs=18, rings=10) | rot(90, 0, 0) | move(cx, 0.0, 0.865)
+    for cx in [-0.62, 0.88]
+]
+# Corner safety paint stripe pads on lower & upper plates
+_corner_marks = [
+    box(0.24, 0.12, 0.012) | rot(0, 0, -2.2) | move(-1.12, 0.56, 0.745),
+    box(0.28, 0.08, 0.012) | rot(0, 0, -2.2) | move( 1.24, -0.58, 0.745),
+]
+_stencil_top = (
+    box(0.42, 0.16, 0.008) | rot(0, 0, -2.2) | move(-0.08, 0.26, 0.745)
+    | add(box(0.32, 0.09, 0.008) | rot(0, 0, -2.2) | move(-0.08, 0.06, 0.745))
+)
+
+hardware_iron = add(_straps_top) | add(_straps_side) | add(_clamps) | add(_clamp_rings) | m_iron()
+safety_marks  = add(_corner_marks) | m_yellow()
+stencil_top   = _stencil_top | m_stencil()
+
+assert grounded(dunnage_timber, z=0.0), "dunnage timber sleepers must rest at z=0.0"

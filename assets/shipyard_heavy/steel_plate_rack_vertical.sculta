@@ -1,0 +1,168 @@
+# ==============================================================================
+# Shipyard Heavy Vertical Steel Plate Rack (steel_plate_rack_vertical)
+# ~4.20m wide x 1.80m deep x 2.45m tall | Z-up, +Y forward, grounded z=0.0
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_rack(g)      = g | mat("forged_anchor_iron", color=(0.20, 0.22, 0.24), metallic=0.76, roughness=0.52)
+def m_kure(g)      = g | mat("kure_naval_grey",    color=(0.36, 0.39, 0.42), metallic=0.55, roughness=0.48)
+def m_armor(g)     = g | mat("armor_belt_grey",    color=(0.27, 0.30, 0.33), metallic=0.68, roughness=0.46)
+def m_primer(g)    = g | mat("hull_oxide_red",     color=(0.48, 0.18, 0.14), metallic=0.18, roughness=0.68)
+def m_steel(g)     = g | mat("forecastle_steel",   color=(0.42, 0.45, 0.48), metallic=0.72, roughness=0.42)
+def m_yellow(g)    = g | mat("safety_yellow",      color=(0.82, 0.64, 0.12), metallic=0.15, roughness=0.55)
+def m_stencil(g)   = g | mat("stencil_white",      color=(0.84, 0.82, 0.76), metallic=0.05, roughness=0.72)
+
+# --- 1. Heavy Base Skids, Cross Beams & Vertical A-Frame Dividers ---
+# 3 longitudinal H-beam style skids resting cleanly at z=0.0
+_skid_xs = [-1.65, 0.0, 1.65]
+_base_foot = [
+    box(0.24, 1.78, 0.032) | move(sx, 0.0, 0.016)
+    for sx in _skid_xs
+]
+_base_web = [
+    box(0.06, 1.74, 0.11) | move(sx, 0.0, 0.087)
+    for sx in _skid_xs
+]
+_base_top = [
+    box(0.22, 1.76, 0.028) | move(sx, 0.0, 0.156)
+    for sx in _skid_xs
+]
+
+# Cross tie-rails linking the 3 skids (plates rest on top at z=0.17)
+_tie_ys = [-0.80, -0.48, -0.16, 0.16, 0.48, 0.80]
+_tie_rails = [
+    box(3.80, 0.075, 0.11) | move(0.0, ty, 0.115)
+    for ty in _tie_ys
+]
+
+# Heavy end curb stops (front & rear)
+_curbs = [
+    box(3.84, 0.09, 0.18) | move(0.0, sy * 0.845, 0.14)
+    for sy in [-1, 1]
+]
+
+# Vertical upright dividers (6 slot rows x 3 stations)
+_post_ys = [-0.80, -0.48, -0.16, 0.16, 0.48, 0.80]
+_uprights = [
+    box(0.09, 0.065, 1.72) | move(sx, py, 1.03)
+    for sx in _skid_xs
+    for py in _post_ys
+]
+# Angled gusset braces at outer posts
+_gussets_f = [
+    box(0.06, 0.22, 0.34) | rot(26, 0, 0) | move(sx, 0.72, 0.32)
+    for sx in _skid_xs
+]
+_gussets_r = [
+    box(0.06, 0.22, 0.34) | rot(-26, 0, 0) | move(sx, -0.72, 0.32)
+    for sx in _skid_xs
+]
+# Horizontal longitudinal tie bars across side stations at mid-height
+_side_bars = [
+    box(3.82, 0.055, 0.055) | move(0.0, sy * 0.80, 1.48)
+    for sy in [-1, 1]
+]
+# Bolted corner foot anchor pads (12 pads)
+_anchors = [
+    cyl(0.022, 0.045, segs=8) | move(sx + ox, sy * 0.82, 0.032)
+    for sx in _skid_xs
+    for sy in [-1, 1]
+    for ox in [-0.08, 0.08]
+]
+# Diagonal end trusses removed from plate interior; outer side rail stiffeners instead
+_end_diags = [
+    box(0.06, 1.66, 0.06) | move(sx * 1.88, 0.0, 0.65)
+    for sx in [-1, 1]
+]
+
+# Yellow hazard bumper strips at front & rear corners
+_hazard_tips = [
+    box(0.28, 0.045, 0.14) | move(sx, sy * 0.885, 0.14)
+    for sx in [-1.78, 1.78]
+    for sy in [-1, 1]
+]
+
+# Top spacer keeper caps
+_post_caps = [
+    box(0.11, 0.085, 0.03) | move(sx, py, 1.90)
+    for sx in _skid_xs
+    for py in _post_ys
+]
+
+rack_frame = (
+    add(_base_foot) | add(_base_web) | add(_base_top)
+    | add(_tie_rails) | add(_curbs)
+    | add(_uprights) | add(_gussets_f) | add(_gussets_r)
+    | add(_side_bars) | add(_anchors) | add(_end_diags) | add(_post_caps)
+    | m_rack()
+)
+
+safety_bumpers = add(_hazard_tips) | m_yellow()
+
+# --- 2. Stored Hull Steel Plates Standing Upright Between Dividers ---
+# Slot centers along Y: -0.64, -0.32, 0.00, 0.32, 0.64
+# Slight lean angles & offsets for realistic shipyard staging
+
+# Plate 1 (slot -0.64): Large Kure naval grey hull plate
+_p1_body = box(3.62, 0.058, 2.08) | bevel("all", 0.006, segs=1)
+_p1_lugs = [
+    box(0.14, 0.045, 0.16) | move(lx, 0.0, 1.09)
+    for lx in [-1.25, 1.25]
+]
+plate_1_kure = (
+    _p1_body | add(_p1_lugs)
+    | rot(3.2, 0, 0) | move(-0.08, -0.635, 1.21)
+    | m_kure()
+)
+
+# Plate 2 (slot -0.32): Heavy oxide-red primer plate
+_p2_body = box(3.96, 0.072, 2.22) | bevel("all", 0.006, segs=1)
+_p2_lugs = [
+    box(0.16, 0.052, 0.18) | move(lx, 0.0, 1.16)
+    for lx in [-1.35, 1.35]
+]
+plate_2_primer = (
+    _p2_body | add(_p2_lugs)
+    | rot(-2.5, 0, 0) | move(0.06, -0.325, 1.28)
+    | m_primer()
+)
+
+# Plate 3 (slot 0.00): Thick armor belt steel plate
+_p3_body = box(3.40, 0.095, 1.92) | bevel("all", 0.008, segs=1)
+_p3_lugs = [
+    box(0.18, 0.062, 0.18) | move(lx, 0.0, 1.02)
+    for lx in [-1.10, 1.10]
+]
+plate_3_armor = (
+    _p3_body | add(_p3_lugs)
+    | rot(2.2, 0, 0) | move(-0.18, 0.005, 1.13)
+    | m_armor()
+)
+
+# Plate 4 (slot 0.32): Bare forecastle steel plate
+_p4_body = box(3.78, 0.052, 2.15) | bevel("all", 0.005, segs=1)
+plate_4_steel = (
+    _p4_body
+    | rot(-3.0, 0, 0) | move(0.12, 0.315, 1.245)
+    | m_steel()
+)
+
+# Plate 5 (slot 0.64): Medium oxide-red primer plate
+_p5_body = box(3.25, 0.062, 1.84) | bevel("all", 0.006, segs=1)
+plate_5_primer = (
+    _p5_body
+    | rot(2.8, 0, 0) | move(-0.10, 0.635, 1.09)
+    | m_primer()
+)
+
+# White stencil markings flush on outer plate faces
+_stencils = [
+    box(0.32, 0.012, 0.12) | rot(2.8, 0, 0) | move(0.85, 0.648, 1.56),
+    box(0.24, 0.012, 0.08) | rot(2.8, 0, 0) | move(0.85, 0.657, 1.38),
+    box(0.36, 0.012, 0.12) | rot(3.2, 0, 0) | move(-1.05, -0.646, 1.62),
+]
+stencil_marks = add(_stencils) | m_stencil()
+
+assert grounded(rack_frame, z=0.0), "rack_frame must sit on z=0.0"

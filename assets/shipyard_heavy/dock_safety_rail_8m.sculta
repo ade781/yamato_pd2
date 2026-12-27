@@ -1,0 +1,89 @@
+# ==============================================================================
+# Modular Drydock Edge Safety Railing 8m (dock_safety_rail_8m)
+# 8.00m wide x 0.36m deep x 1.18m tall | Z-up, +Y dock face, grounded z=0.0
+# Static modular barrier with hazard curb, 5 stanchions & lifebuoy ring
+# ==============================================================================
+
+units("m")
+scene = true
+
+def m_conc(g)   = g | mat("concrete_grey",      color=(0.54, 0.53, 0.49), metallic=0.02, roughness=0.92)
+def m_steel(g)  = g | mat("kure_naval_grey",    color=(0.30, 0.34, 0.37), metallic=0.72, roughness=0.45)
+def m_dark(g)   = g | mat("forged_anchor_iron", color=(0.18, 0.20, 0.22), metallic=0.80, roughness=0.44)
+def m_hazard(g) = g | mat("hazard_yellow",      color=(0.82, 0.58, 0.14), metallic=0.10, roughness=0.60)
+def m_buoy(g)   = g | mat("hull_oxide_red",     color=(0.76, 0.22, 0.15), metallic=0.08, roughness=0.62)
+def m_brass(g)  = g | mat("naval_brass",        color=(0.76, 0.60, 0.27), metallic=0.86, roughness=0.30)
+
+# 1. Grounded concrete dock-edge anchor curb (8.0m x 0.34m x 0.16m)
+_curb = box(8.00, 0.34, 0.16, at=(0.0, 0.0, 0.08)) | bevel(top_rim, 0.025, segs=1) | m_conc()
+_hazard_blocks = [
+    box(0.72, 0.04, 0.11, at=(-3.20 + i * 1.60, 0.16, 0.09)) | m_hazard()
+    for i in range(5)
+]
+_scuppers = [
+    box(0.42, 0.36, 0.03, at=(-2.95 + i * 1.96, 0.0, 0.015)) | m_dark()
+    for i in range(4)
+]
+_coping_curb = _curb | add(_hazard_blocks) | add(_scuppers)
+
+# 2. Five bolted steel stanchion posts spaced cleanly across 8.0m
+_px = [-3.88, -1.94, 0.0, 1.94, 3.88]
+_baseplates = [
+    box(0.24, 0.24, 0.04, at=(x, 0.0, 0.175)) | m_dark()
+    for x in _px
+]
+_bolts = [
+    cyl(0.014, 0.032, segs=6, z0=0.19, at=(x + sx * 0.085, sy * 0.085, 0.0)) | m_dark()
+    for x in _px for sx in [-1, 1] for sy in [-1, 1]
+]
+_posts = [
+    cyl(0.038, 0.96, segs=12, z0=0.18, at=(x, 0.0, 0.0)) | m_steel()
+    for x in _px
+]
+_caps = [
+    sphere(0.046, segs=12, rings=8) | move(x, 0.0, 1.14) | m_hazard()
+    for x in _px
+]
+_gussets = [
+    box(0.14, 0.03, 0.16, at=(x, 0.0, 0.26)) | m_dark()
+    for x in _px
+]
+_rail_posts = add(_baseplates) | add(_bolts) | add(_posts) | add(_caps) | add(_gussets)
+
+# 3. Continuous top handrail, mid safety rail, toe-board & end connector lugs
+_top_rail = cyl(0.032, 7.96, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 1.10) | m_steel()
+_mid_rail = cyl(0.025, 7.96, segs=12) | rot(0, 90, 0) | move(0.0, 0.0, 0.68) | m_steel()
+_toe_bar  = box(7.92, 0.035, 0.12, at=(0.0, 0.0, 0.28)) | m_hazard()
+_collars_top = [
+    cyl(0.048, 0.08, segs=12) | rot(0, 90, 0) | move(x, 0.0, 1.10) | m_dark()
+    for x in _px
+]
+_collars_mid = [
+    cyl(0.040, 0.08, segs=12) | rot(0, 90, 0) | move(x, 0.0, 0.68) | m_dark()
+    for x in _px
+]
+_end_lugs = [
+    box(0.06, 0.08, 0.08, at=(sx * 3.98, 0.0, z)) | m_dark()
+    for sx in [-1, 1] for z in [0.68, 1.10]
+]
+_rail_bars = (
+    _top_rail | add(_mid_rail) | add(_toe_bar)
+    | add(_collars_top) | add(_collars_mid) | add(_end_lugs)
+)
+
+# 4. Center-mounted naval lifebuoy ring on brass hooks
+_buoy_hook_l = box(0.035, 0.11, 0.045, at=(-0.18, -0.06, 0.88)) | m_brass()
+_buoy_hook_r = box(0.035, 0.11, 0.045, at=( 0.18, -0.06, 0.88)) | m_brass()
+_buoy_ring = torus(0.28, 0.068, segs=22, rings=10) | rot(90, 0, 0) | move(0.0, -0.10, 0.72) | m_buoy()
+_buoy_straps = [
+    box(0.06, 0.15, 0.075, at=(sx * 0.28, -0.10, 0.72)) | m_brass()
+    for sx in [-1, 1]
+] + [
+    box(0.075, 0.15, 0.06, at=(0.0, -0.10, 0.72 + sz * 0.28)) | m_brass()
+    for sz in [-1, 1]
+]
+# Simple brass mount bracket plate on center post
+_buoy_plate = box(0.46, 0.03, 0.12, at=(0.0, -0.04, 0.88)) | m_dark()
+_lifebuoy_station = _buoy_plate | add(_buoy_hook_l) | add(_buoy_hook_r) | add(_buoy_ring) | add(_buoy_straps)
+
+dock_safety_rail_8m = _coping_curb | add(_rail_posts) | add(_rail_bars) | add(_lifebuoy_station) | align_z0()
